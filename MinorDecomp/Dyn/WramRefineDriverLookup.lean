@@ -8,6 +8,7 @@ public import MinorDecomp.Dyn.WramLeanRcPrep
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The edge lookup of the torso, for `refRefine`

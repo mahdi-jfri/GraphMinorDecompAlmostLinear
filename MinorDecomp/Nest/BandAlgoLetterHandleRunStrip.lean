@@ -12,6 +12,7 @@ import MinorDecomp.Nest.BandAlgoLetterHandleRunStripAux
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 2a Strip Call of the Handle Lemma 10.7 Program (`lhRunStrip`)

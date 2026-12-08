@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.BodlRecMath
 public import MinorDecomp.Lean.BodlSmallMath
 public import MinorDecomp.Lean.UnbrLeanMergeEquiv
 public import MinorDecomp.Lean.SBDMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the vertices without edges

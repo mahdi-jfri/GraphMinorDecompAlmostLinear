@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.Lemma107ContractCross
 public import MinorDecomp.Surface.Contract
 import all MinorDecomp.Nest.BandAlgoLetterCrossCertStrip
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Crosscap Run Helpers, Bounds, Hypothesis Specs, and Reclamation (`BandAlgoLetterCrossRunMainAux`)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.SmallAdhesionLoop
 public import MinorDecomp.Lean.SmallAdhesionBfs
 import MinorDecomp.Lean.SmallAdhesionCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.6 as a program

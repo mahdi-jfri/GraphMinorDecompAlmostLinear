@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoCropProcs
 public import MinorDecomp.Nest.BandAlgoGlueOuter
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: hole masks and compacted lists

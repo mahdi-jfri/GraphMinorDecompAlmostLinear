@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoGlueHandle
 public import MinorDecomp.Nest.BandAlgoGlueHandle2Far
 public import MinorDecomp.Nest.BandAlgoGlueHostRend
 public import MinorDecomp.Nest.BandAlgoPasteSkelMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Intermediate Definitions and Pure Facts Interface (`BandAlgoLetterHandleRunHostDefs`)

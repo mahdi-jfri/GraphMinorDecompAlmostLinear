@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoRectMain
 public import MinorDecomp.Nest.BandAlgoGluePiece
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Single-Chord Tracer and Cycle Builder (`lhRunSphTraceChord`)

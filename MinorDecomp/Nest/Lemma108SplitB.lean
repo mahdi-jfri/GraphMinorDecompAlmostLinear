@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108SplitB2
 public import MinorDecomp.Nest.Lemma108ProgPrep
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase B of `splitEntry`: the cuts

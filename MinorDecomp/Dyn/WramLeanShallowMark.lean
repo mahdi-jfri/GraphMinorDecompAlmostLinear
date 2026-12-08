@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramLeanShallowMath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rake-and-Compress Marking & Compaction Invariants (`[BH98, Lemma 2.2]`)

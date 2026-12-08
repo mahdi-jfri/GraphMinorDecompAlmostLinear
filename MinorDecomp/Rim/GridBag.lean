@@ -5,6 +5,7 @@ public import MinorDecomp.TreeDecomp.Basic
 public import MinorDecomp.Statement.Graph
 import MinorDecomp.TreeDecomp.BagOwnership
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Grid blocks, subtree Helly, and grid bag-order lower bound (Claim 9.A)

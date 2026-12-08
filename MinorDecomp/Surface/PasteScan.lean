@@ -5,6 +5,7 @@ public import WordRAM.Layout
 public import WordRAM.Sep.Layouts
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The corner search as a program

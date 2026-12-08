@@ -6,6 +6,8 @@ public import MinorDecomp.Dyn.WramDynOpsUnifCl1
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uniform-Constant Verification of Typical Sequences and BK Core/Checks (`WramDynOpsUnifBk1`)
@@ -27,21 +29,21 @@ open WordRAM WordRAM.Sep WordRAM.Std
 theorem equal_meets_unif {w : ℕ} {p : Program} {idx : String → ℕ}
     (ha : arrayMod.Placed p idx) :
     Meets w p (idx "equal") ((equalSpec w).withCost fun x _ => 21 * (x.1.length + 1)) :=
-  (equal_meets (ha "equal" (fun _ => equal) (by simp [arrayMod]))).withCost_mono
+  (equal_meets (ha "equal" (fun _ => equal) (by first | mem_step | simp [arrayMod]))).withCost_mono
     fun x _ => by wr_omega
 
 /-- Uniform-constant verification of `"reverse"` in `arrayMod`. -/
 theorem reverse_meets_unif {w : ℕ} {p : Program} {idx : String → ℕ}
     (ha : arrayMod.Placed p idx) :
     Meets w p (idx "reverse") ((reverseSpec w).withCost fun xs _ => 21 * (xs.length + 1)) :=
-  (reverse_meets (ha "reverse" (fun _ => reverse) (by simp [arrayMod]))).withCost_mono
+  (reverse_meets (ha "reverse" (fun _ => reverse) (by first | mem_step | simp [arrayMod]))).withCost_mono
     fun xs _ => by wr_omega
 
 /-- Uniform-constant verification of `"copySlice"` in `arrayMod`. -/
 theorem copySlice_meets_unif {w : ℕ} {p : Program} {idx : String → ℕ}
     (ha : arrayMod.Placed p idx) :
     Meets w p (idx "copySlice") ((copySliceSpec w).withCost fun x _ => 21 * (x.2.2.2.2 + 1)) :=
-  (copySlice_meets (ha "copySlice" (fun _ => copySlice) (by simp [arrayMod]))).withCost_mono
+  (copySlice_meets (ha "copySlice" (fun _ => copySlice) (by first | mem_step | simp [arrayMod]))).withCost_mono
     fun x _ => by wr_omega
 
 /-! ## Section 2: `typSeqMod` -/
@@ -64,14 +66,18 @@ private theorem typLeft_unif (K1 K2 K3 : ℕ) :
   refine hm.withCost_mono fun ⟨_, len, _, _, _⟩ _ => ?_
   dsimp only
   have hsq1 : len + 1 ≤ (len + 1) * (len + 1) := Nat.le_mul_self _
-  have hsq2 : len + 2 ≤ 2 * ((len + 1) * (len + 1)) := by wr_nlinarith
-  have hsq3 : len * (len + 1) ≤ (len + 1) * (len + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+  have hsq2 : len + 2 ≤ 2 * ((len + 1) * (len + 1)) := Nat.le.intro (k := 2 * len ^ 2 + 3 * len) (by ring)
+  have hsq3 : len * (len + 1) ≤ (len + 1) * (len + 1) := Nat.mul_le_mul_right _ (Nat.le_succ _)
+  have h1 : 1 ≤ (len + 1) * (len + 1) := Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
   calc len * (Ks * (len + 1) + 50) + K3 * (len + 1 + 1) + 45
       = Ks * (len * (len + 1)) + 50 * len + K3 * (len + 2) + 45 := by ring
     _ ≤ Ks * ((len + 1) * (len + 1)) + 50 * ((len + 1) * (len + 1)) +
-        K3 * (2 * ((len + 1) * (len + 1))) + 45 * ((len + 1) * (len + 1)) := by
-        have : 1 ≤ (len + 1) * (len + 1) := by wr_nlinarith
-        gcongr <;> wr_nlinarith
+        K3 * (2 * ((len + 1) * (len + 1))) + 45 * ((len + 1) * (len + 1)) :=
+      Nat.add_le_add (Nat.add_le_add (Nat.add_le_add
+        (Nat.mul_le_mul_left Ks hsq3)
+        (Nat.mul_le_mul_left 50 (le_trans (Nat.le_succ _) hsq1)))
+        (Nat.mul_le_mul_left K3 hsq2))
+        (Nat.le_mul_of_pos_right 45 h1)
     _ = (Ks + 2 * K3 + 95) * ((len + 1) * (len + 1)) := by ring
 
 private theorem typRight_unif (K1 K2 K3 : ℕ) :
@@ -88,15 +94,19 @@ private theorem typRight_unif (K1 K2 K3 : ℕ) :
   refine hm.withCost_mono fun ⟨_, _, len, _, _, _, _⟩ _ => ?_
   dsimp only
   have hsq1 : len + 1 ≤ (len + 1) * (len + 1) := Nat.le_mul_self _
-  have hsq2 : len + 2 ≤ 2 * ((len + 1) * (len + 1)) := by wr_nlinarith
-  have h1 : 1 ≤ (len + 1) * (len + 1) := by wr_nlinarith
+  have hsq2 : len + 2 ≤ 2 * ((len + 1) * (len + 1)) := Nat.le.intro (k := 2 * len ^ 2 + 3 * len) (by ring)
+  have h1 : 1 ≤ (len + 1) * (len + 1) := Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
   calc K1 * (len + 1) + K2 * (len + 1) + K3 * ((len + 1) * (len + 1)) + K2 * (len + 1 + 1) + 40
       = K1 * (len + 1) + K2 * (len + 1) + K2 * (len + 2) + K3 * ((len + 1) * (len + 1)) + 40 := by
         ring
     _ ≤ K1 * ((len + 1) * (len + 1)) + K2 * ((len + 1) * (len + 1)) +
         K2 * (2 * ((len + 1) * (len + 1))) + K3 * ((len + 1) * (len + 1)) +
-        40 * ((len + 1) * (len + 1)) := by gcongr; wr_nlinarith
-    _ ≤ (K1 + 4 * K2 + K3 + 40) * ((len + 1) * (len + 1)) := by wr_nlinarith
+        40 * ((len + 1) * (len + 1)) :=
+      Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add
+        (Nat.mul_le_mul_left K1 hsq1) (Nat.mul_le_mul_left K2 hsq1))
+        (Nat.mul_le_mul_left K2 hsq2)) le_rfl) (Nat.le_mul_of_pos_right 40 h1)
+    _ ≤ (K1 + 4 * K2 + K3 + 40) * ((len + 1) * (len + 1)) :=
+      Nat.le.intro (k := K2 * ((len + 1) * (len + 1))) (by ring)
 
 private theorem typSeq_unif (K1 K2 K3 K4 K5 K6 : ℕ) :
     ∃ K, ∀ {w : ℕ} {p : Program} {f fMin lMin fMax lMax typLeftP typRightP : ℕ},
@@ -127,12 +137,14 @@ private theorem typSeq_unif (K1 K2 K3 K4 K5 K6 : ℕ) :
   refine hm.withCost_mono fun ⟨xs, _, _⟩ _ => ?_
   dsimp only
   have hsq1 : xs.length + 1 ≤ (xs.length + 1) * (xs.length + 1) := Nat.le_mul_self _
-  have h1' : 1 ≤ (xs.length + 1) * (xs.length + 1) := by wr_nlinarith
+  have h1' : 1 ≤ (xs.length + 1) * (xs.length + 1) := Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
   calc 4 * (Ks * (xs.length + 1)) + K5 * ((xs.length + 1) * (xs.length + 1)) +
         K6 * ((xs.length + 1) * (xs.length + 1)) + 120
       ≤ 4 * (Ks * ((xs.length + 1) * (xs.length + 1))) + K5 * ((xs.length + 1) * (xs.length + 1)) +
-        K6 * ((xs.length + 1) * (xs.length + 1)) + 120 * ((xs.length + 1) * (xs.length + 1)) := by
-        gcongr; wr_nlinarith
+        K6 * ((xs.length + 1) * (xs.length + 1)) + 120 * ((xs.length + 1) * (xs.length + 1)) :=
+      Nat.add_le_add (Nat.add_le_add (Nat.add_le_add
+        (Nat.mul_le_mul_left 4 (Nat.mul_le_mul_left Ks hsq1)) le_rfl) le_rfl)
+        (Nat.le_mul_of_pos_right 120 h1')
     _ = (4 * Ks + K5 + K6 + 120) * ((xs.length + 1) * (xs.length + 1)) := by ring
 
 private theorem inTypSums_unif (K1 K2 K3 K4 K5 : ℕ) :
@@ -199,39 +211,39 @@ theorem typSeqMod_meets_unif :
   have hodo := odoNext_meets_unif (ws := w) hp
   have hextRow : Meets w p (idx "extLeRow")
       ((extLeRowSpec w).withCost fun x _ => 95 * (x.2.1.length + 1)) :=
-    (extLeRow_meets (hp "extLeRow" (fun _ => extLeRow) (by simp [typSeqMod]))).withCost_mono
+    (extLeRow_meets (hp "extLeRow" (fun _ => extLeRow) (by first | mem_step | simp [typSeqMod]))).withCost_mono
       fun x _ => by wr_omega
   have hext : Meets w p (idx "extLe")
       ((extLeSpec w).withCost fun x _ => (95 + 60) * (x.1.length * x.2.length + x.1.length + 1)) :=
     (extLe_meets (Trow := fun n => 95 * (n + 1))
-      (hp "extLe" (fun i => extLe (i "extLeRow")) (by simp [typSeqMod])) hextRow).withCost_mono
-      fun x _ => by wr_nlinarith
+      (hp "extLe" (fun i => extLe (i "extLeRow")) (by first | mem_step | simp [typSeqMod])) hextRow).withCost_mono
+      fun x _ => by ring_nf; wr_omega
   have hfMin : Meets w p (idx "firstMin") ((firstMinSpec w).withCost fun x _ => 25 * (x.2 + 1)) :=
-    (firstMin_meets (hp "firstMin" (fun _ => firstMin) (by simp [typSeqMod]))).withCost_mono
+    (firstMin_meets (hp "firstMin" (fun _ => firstMin) (by first | mem_step | simp [typSeqMod]))).withCost_mono
       fun x _ => by wr_omega
   have hlMin : Meets w p (idx "lastMin") ((lastMinSpec w).withCost fun xs _ => 25 * (xs.length + 1)) :=
-    (lastMin_meets (hp "lastMin" (fun _ => lastMin) (by simp [typSeqMod]))).withCost_mono
+    (lastMin_meets (hp "lastMin" (fun _ => lastMin) (by first | mem_step | simp [typSeqMod]))).withCost_mono
       fun xs _ => by wr_omega
   have hfMax : Meets w p (idx "firstMax") ((firstMaxSpec w).withCost fun x _ => 25 * (x.2 + 1)) :=
-    (firstMax_meets (hp "firstMax" (fun _ => firstMax) (by simp [typSeqMod]))).withCost_mono
+    (firstMax_meets (hp "firstMax" (fun _ => firstMax) (by first | mem_step | simp [typSeqMod]))).withCost_mono
       fun x _ => by wr_omega
   have hlMax : Meets w p (idx "lastMax") ((lastMaxSpec w).withCost fun xs _ => 25 * (xs.length + 1)) :=
-    (lastMax_meets (hp "lastMax" (fun _ => lastMax) (by simp [typSeqMod]))).withCost_mono
+    (lastMax_meets (hp "lastMax" (fun _ => lastMax) (by first | mem_step | simp [typSeqMod]))).withCost_mono
       fun xs _ => by wr_omega
   have hrev := reverse_meets_unif (w := w) ha
   have hcs := copySlice_meets_unif (w := w) ha
   have htl := hKtl (hp "typLeft" (fun i => typLeft (i "firstMin") (i "firstMax") (i "reverse"))
-    (by simp [typSeqMod])) hfMin hfMax hrev
+    (by first | mem_step | simp [typSeqMod])) hfMin hfMax hrev
   have htr := hKtr (hp "typRight" (fun i => typRight (i "copySlice") (i "reverse") (i "typLeft"))
-    (by simp [typSeqMod])) hcs hrev htl
+    (by first | mem_step | simp [typSeqMod])) hcs hrev htl
   have hts := hKts (hp "typSeq" (fun i => typSeq (i "firstMin") (i "lastMin") (i "firstMax")
-    (i "lastMax") (i "typLeft") (i "typRight")) (by simp [typSeqMod])) hfMin hlMin hfMax hlMax htl htr
+    (i "lastMax") (i "typLeft") (i "typRight")) (by first | mem_step | simp [typSeqMod])) hfMin hlMin hfMax hlMax htl htr
   have hsim : Meets w p (idx "simSumPath")
       ((simSumPathSpec w).withCost fun x _ => 95 * (x.2.2.1.length + 1)) :=
-    (simSumPath_meets (hp "simSumPath" (fun _ => simSumPath) (by simp [typSeqMod]))).withCost_mono
+    (simSumPath_meets (hp "simSumPath" (fun _ => simSumPath) (by first | mem_step | simp [typSeqMod]))).withCost_mono
       fun x _ => by wr_omega
   have hin := hKin (hp "inTypSums" (fun i => inTypSums (i "fill") (i "odoNext") (i "simSumPath")
-    (i "typSeq") (i "equal")) (by simp [typSeqMod]))
+    (i "typSeq") (i "equal")) (by first | mem_step | simp [typSeqMod]))
     (fill_meets_unif (ws := w) ha) hodo hsim hts (equal_meets_unif (w := w) ha)
   exact ⟨hodo, hext, hts, hin⟩
 
@@ -253,41 +265,38 @@ theorem bkCoreMod_meets_unif :
     fun {ws prog idx} ha hp => ?_⟩
   have hseq : Meets ws prog (idx "sliceEqual")
       ((sliceEqualSpec ws).withCost fun x _ => 30 * (x.2.2.2.2 + 1)) :=
-    (sliceEqual_meets (hp "sliceEqual" (fun _ => sliceEqual) (by simp [bkCoreMod]))).withCost_mono
+    (sliceEqual_meets (hp "sliceEqual" (fun _ => sliceEqual) (by first | mem_step | simp [bkCoreMod]))).withCost_mono
       fun x _ => by wr_omega
   have hcov : Meets ws prog (idx "bkCoversEdge")
       ((bkCoversEdgeSpec ws).withCost fun (buf, _, _, _, _) _ => 48 * (buf.getD 0 0 + 1)) :=
-    (bkCoversEdge_meets (hp "bkCoversEdge" (fun _ => bkCoversEdge) (by simp [bkCoreMod]))).withCost_mono
+    (bkCoversEdge_meets (hp "bkCoversEdge" (fun _ => bkCoversEdge) (by first | mem_step | simp [bkCoreMod]))).withCost_mono
       fun (buf, _, _, _, _) _ => by dsimp only; wr_omega
   have hrow : Meets ws prog (idx "bkEdgesCovRow")
       ((bkEdgesCovRowSpec ws).withCost fun (buf, _, _, b, _, _) _ =>
         (48 + 40) * (b * (buf.getD 0 0 + 1) + 1)) :=
     (bkEdgesCovRow_meets (Tcov := fun m => 48 * (m + 1))
-      (hp "bkEdgesCovRow" (fun i => bkEdgesCovRow (i "bkCoversEdge")) (by simp [bkCoreMod]))
-      hcov).withCost_mono fun (buf, _, _, b, _, _) _ => by dsimp only; wr_nlinarith
+      (hp "bkEdgesCovRow" (fun i => bkEdgesCovRow (i "bkCoversEdge")) (by first | mem_step | simp [bkCoreMod]))
+      hcov).withCost_mono fun (buf, _, _, b, _, _) _ => by dsimp only; ring_nf; wr_omega
   have hedges : Meets ws prog (idx "bkEdgesCov")
       ((bkEdgesCovSpec ws).withCost fun (buf, _, _, b, _) _ =>
         (48 + 40 + 32) * (b * b * (buf.getD 0 0 + 1) + b + 1)) :=
     (bkEdgesCov_meets (Trow := fun b m => (48 + 40) * (b * (m + 1) + 1))
-      (hp "bkEdgesCov" (fun i => bkEdgesCov (i "bkEdgesCovRow")) (by simp [bkCoreMod]))
-      hrow).withCost_mono fun (buf, _, _, b, _) _ => by dsimp only; wr_nlinarith
+      (hp "bkEdgesCov" (fun i => bkEdgesCov (i "bkEdgesCovRow")) (by first | mem_step | simp [bkCoreMod]))
+      hrow).withCost_mono fun (buf, _, _, b, _) _ => by dsimp only; ring_nf; wr_omega
   have hst : Meets ws prog (idx "bkSameTrunk")
       ((bkSameTrunkSpec ws).withCost fun (buf1, _, _, W) _ =>
         (3 * 30 + 40) * (buf1.getD 0 0 * (W + 1) + 1)) :=
     (bkSameTrunk_meets (Tseq := fun n => 30 * (n + 1))
-      (hp "bkSameTrunk" (fun i => bkSameTrunk (i "sliceEqual")) (by simp [bkCoreMod]))
+      (hp "bkSameTrunk" (fun i => bkSameTrunk (i "sliceEqual")) (by first | mem_step | simp [bkCoreMod]))
       hseq).withCost_mono fun (buf1, _, _, W) _ => by
-      dsimp only
-      have h1 : 30 * (W + 2 + 1) + 40 ≤ (3 * 30 + 40) * (W + 1) := by wr_nlinarith
-      have h2 := Nat.mul_le_mul_left (buf1.getD 0 0) h1
-      wr_nlinarith
+      dsimp only; ring_nf; wr_omega
   have hpb : Meets ws prog (idx "bkCheckParBounds")
       ((bkCheckParBoundsSpec ws).withCost fun (_, _, m) _ => 48 * (m + 1)) :=
     (bkCheckParBounds_meets (hp "bkCheckParBounds" (fun _ => bkCheckParBounds)
-      (by simp [bkCoreMod]))).withCost_mono fun (_, _, m) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkCoreMod]))).withCost_mono fun (_, _, m) _ => by dsimp only; wr_omega
   have hwalk : Meets ws prog (idx "bkAncWalk")
       ((bkAncWalkSpec ws).withCost fun (_, _, m, _, _) _ => 48 * (m + 1)) :=
-    (bkAncWalk_meets (hp "bkAncWalk" (fun _ => bkAncWalk) (by simp [bkCoreMod]))).withCost_mono
+    (bkAncWalk_meets (hp "bkAncWalk" (fun _ => bkAncWalk) (by first | mem_step | simp [bkCoreMod]))).withCost_mono
       fun (_, _, m, _, _) _ => by dsimp only; wr_omega
   have hanc : Meets ws prog (idx "bkAncMat")
       ((bkAncMatSpec ws).withCost fun (buf, _, _) _ =>
@@ -295,12 +304,12 @@ theorem bkCoreMod_meets_unif :
     (bkAncMat_meets (Tfill := fun n => kUnifFill * (n + 1)) (Tpar := fun m => 48 * (m + 1))
       (Twalk := fun m => 48 * (m + 1))
       (hp "bkAncMat" (fun i => bkAncMat (i "fill") (i "bkCheckParBounds") (i "bkAncWalk"))
-        (by simp [bkCoreMod]))
+        (by first | mem_step | simp [bkCoreMod]))
       (fill_meets_unif (ws := ws) ha) hpb hwalk).withCost_mono fun (buf, _, _) _ => by
       dsimp only
       wr_set m := buf.getD 0 0
-      have hm_sq : m ≤ m * m := Nat.le_mul_self m
-      wr_nlinarith
+      have hm_sq : m ≤ m ^ 2 := by rw [sq]; exact Nat.le_mul_self m
+      ring_nf; wr_omega
   exact ⟨hseq, hedges, hst, hanc⟩
 
 /-! ## Section 4: `bkChecksMod` -/
@@ -321,7 +330,8 @@ private theorem bkCheckPermNode_unif (K0 K1 K2 K3 : ℕ) :
     (Text := fun a b => K3 * (a * b + a + 1)) hp hK0 hK1 hK2 hK3
     (fun _ _ h => Nat.mul_le_mul_left _ (by wr_omega))
     (fun _ _ h => Nat.mul_le_mul_left _ (by wr_omega))
-    (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left _ (by wr_nlinarith))
+    (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left _
+      (Nat.add_le_add_right (Nat.add_le_add (Nat.mul_le_mul h1 h2) h1) 1))
   refine hm.withCost_mono fun (_, _, tw, W, _, _, _) _ => ?_
   dsimp only
   wr_set S := W + (tw + 1) * (tw + 1) + 1
@@ -329,16 +339,19 @@ private theorem bkCheckPermNode_unif (K0 K1 K2 K3 : ℕ) :
   have h1a : K1 * (W + 1 + 1) ≤ 2 * K1 * S := by
     calc K1 * (W + 1 + 1) ≤ K1 * (2 * S) := Nat.mul_le_mul_left K1 (by wr_omega)
       _ = 2 * K1 * S := by ring
+  have h2t_6 : 2 * tw + 3 + 1 ≤ 6 * S :=
+    Nat.le.intro (k := 6 * W + 6 * tw ^ 2 + 10 * tw + 8) (by dsimp only [S]; ring)
   have h1b : K1 * (2 * tw + 3 + 1) ≤ 6 * K1 * S := by
-    calc K1 * (2 * tw + 3 + 1) ≤ K1 * (6 * S) := Nat.mul_le_mul_left K1 (by dsimp only [S]; wr_nlinarith)
+    calc K1 * (2 * tw + 3 + 1) ≤ K1 * (6 * S) := Nat.mul_le_mul_left K1 h2t_6
       _ = 6 * K1 * S := by ring
   have h2 : 2 * (K2 * (2 * tw + 3 + 1)) ≤ 12 * K2 * S := by
     calc 2 * (K2 * (2 * tw + 3 + 1)) ≤ 2 * (K2 * (6 * S)) :=
-          Nat.mul_le_mul_left 2 (Nat.mul_le_mul_left K2 (by dsimp only [S]; wr_nlinarith))
+          Nat.mul_le_mul_left 2 (Nat.mul_le_mul_left K2 h2t_6)
       _ = 12 * K2 * S := by ring
   have h3 : K3 * ((2 * tw + 3) * (2 * tw + 3) + (2 * tw + 3) + 1) ≤ 24 * K3 * S := by
     calc K3 * ((2 * tw + 3) * (2 * tw + 3) + (2 * tw + 3) + 1) ≤ K3 * (24 * S) :=
-          Nat.mul_le_mul_left K3 (by dsimp only [S]; wr_nlinarith)
+          Nat.mul_le_mul_left K3
+            (Nat.le.intro (k := 24 * W + 20 * tw ^ 2 + 34 * tw + 35) (by dsimp only [S]; ring))
       _ = 24 * K3 * S := by ring
   have h4 : 120 ≤ 120 * S := by wr_omega
   have hsum : (K0 + 8 * K1 + 12 * K2 + 24 * K3 + 120) * S =
@@ -454,7 +467,8 @@ private theorem bkJoinNode_unif (K1 K2 K3 : ℕ) :
   refine hm.withCost_mono fun (_, _, _, tw, W, _) _ => ?_
   dsimp only
   have h1 : 1 ≤ 3 ^ (4 * tw + 4) := Nat.one_le_pow _ _ (by wr_omega)
-  have h2 : 2 * tw + 4 ≤ (4 * tw + 7) * (4 * tw + 7) := by wr_nlinarith
+  have h2 : 2 * tw + 4 ≤ (4 * tw + 7) * (4 * tw + 7) :=
+    Nat.le.intro (k := 16 * tw ^ 2 + 54 * tw + 45) (by ring)
   have h3 : 2 * tw + 4 ≤ 3 ^ (4 * tw + 4) * ((4 * tw + 7) * (4 * tw + 7)) :=
     le_trans h2 (Nat.le_mul_of_pos_left _ h1)
   have h4 : 2 * tw + 3 + (2 * tw + 3) - 2 = 4 * tw + 4 := by wr_omega
@@ -538,16 +552,21 @@ private theorem bkCheckValidNode_unif (K1 K2 K3 K4 K5 : ℕ) :
   dsimp only
   wr_set S := W + (tw + 1) * (tw + 1) + 1
   have h1 : K1 * (W + 1) ≤ K1 * S := Nat.mul_le_mul_left K1 (by wr_omega)
-  have h2 : K2 * (tw + 1) ≤ 2 * K2 * S := Nat.mul_le_mul (by wr_omega) (by dsimp only [S]; wr_nlinarith)
+  have h2 : K2 * (tw + 1) ≤ 2 * K2 * S :=
+    Nat.mul_le_mul (by wr_omega)
+      (Nat.le.intro (k := W + tw ^ 2 + tw + 1) (by dsimp only [S]; ring))
+  have h2t_8 : 2 * tw + 3 + 1 ≤ 8 * S :=
+    Nat.le.intro (k := 8 * W + 8 * tw ^ 2 + 14 * tw + 12) (by dsimp only [S]; ring)
   have h3 : K3 * (2 * tw + 3 + 1) ≤ 8 * K3 * S := by
-    calc K3 * (2 * tw + 3 + 1) ≤ K3 * (8 * S) := Nat.mul_le_mul_left K3 (by dsimp only [S]; wr_nlinarith)
+    calc K3 * (2 * tw + 3 + 1) ≤ K3 * (8 * S) := Nat.mul_le_mul_left K3 h2t_8
       _ = 8 * K3 * S := by ring
   have h4 : K4 * ((2 * tw + 3 + 1) * (2 * tw + 3 + 1)) ≤ 24 * K4 * S := by
     calc K4 * ((2 * tw + 3 + 1) * (2 * tw + 3 + 1)) ≤ K4 * (24 * S) :=
-          Nat.mul_le_mul_left K4 (by dsimp only [S]; wr_nlinarith)
+          Nat.mul_le_mul_left K4
+            (Nat.le.intro (k := 24 * W + 20 * tw ^ 2 + 32 * tw + 32) (by dsimp only [S]; ring))
       _ = 24 * K4 * S := by ring
   have h5 : K5 * (2 * tw + 3 + 1) ≤ 8 * K5 * S := by
-    calc K5 * (2 * tw + 3 + 1) ≤ K5 * (8 * S) := Nat.mul_le_mul_left K5 (by dsimp only [S]; wr_nlinarith)
+    calc K5 * (2 * tw + 3 + 1) ≤ K5 * (8 * S) := Nat.mul_le_mul_left K5 h2t_8
       _ = 8 * K5 * S := by ring
   have h6 : 120 ≤ 120 * S := Nat.le_mul_of_pos_right 120 (by wr_omega)
   have hsum : (K1 + 2 * K2 + 8 * K3 + 24 * K4 + 8 * K5 + 120) * S =
@@ -630,47 +649,47 @@ theorem bkChecksMod_meets_unif :
   have hbij : Meets ws prog (idx "bkCheckBij")
       ((bkCheckBijSpec ws).withCost fun perm _ => (kUnifFill + 50) * (perm.length + 1)) :=
     (bkCheckBij_meets (Tfill := fun n => kUnifFill * (n + 1))
-      (hp "bkCheckBij" (fun i => bkCheckBij (i "fill")) (by simp [bkChecksMod])) hfill).withCost_mono
-      fun perm _ => by wr_nlinarith
+      (hp "bkCheckBij" (fun i => bkCheckBij (i "fill")) (by first | mem_step | simp [bkChecksMod])) hfill).withCost_mono
+      fun perm _ => by ring_nf; wr_omega
   have hpar : Meets ws prog (idx "bkCheckParNode")
       ((bkCheckParNodeSpec ws).withCost fun _ _ => 80 * 1) :=
     (bkCheckParNode_meets (hp "bkCheckParNode" (fun _ => bkCheckParNode)
-      (by simp [bkChecksMod]))).withCost_mono fun _ _ => by wr_omega
+      (by first | mem_step | simp [bkChecksMod]))).withCost_mono fun _ _ => by wr_omega
   have hpn := hKpn (hp "bkCheckPermNode" (fun i => bkCheckPermNode (i "bkCheckParNode")
-    (i "sliceEqual") (i "copySlice") (i "extLe")) (by simp [bkChecksMod])) hpar hseq hcs hext
+    (i "sliceEqual") (i "copySlice") (i "extLe")) (by first | mem_step | simp [bkChecksMod])) hpar hseq hcs hext
   have hcp := hKcp (hp "bkCheckPerm" (fun i => bkCheckPerm (i "bkCheckBij") (i "bkCheckPermNode"))
-    (by simp [bkChecksMod])) hbij hpn
+    (by first | mem_step | simp [bkChecksMod])) hbij hpn
   have hrel := hKrel (hp "bkCharRel" (fun i => bkCharRel (i "fill") (i "odoNext") (i "bkCheckPerm"))
-    (by simp [bkChecksMod])) hfill hodo hcp
+    (by first | mem_step | simp [bkChecksMod])) hfill hodo hcp
   have hiso := bkCharIso_unif Krel (hp "bkCharIso" (fun i => bkCharIso (i "bkCharRel"))
-    (by simp [bkChecksMod])) hrel
+    (by first | mem_step | simp [bkChecksMod])) hrel
   have hle := bkCharLe_unif Krel (hp "bkCharLe" (fun i => bkCharLe (i "bkCharRel"))
-    (by simp [bkChecksMod])) hrel
+    (by first | mem_step | simp [bkChecksMod])) hrel
   have hac : Meets ws prog (idx "bkAlphaCard")
       ((bkAlphaCardSpec ws).withCost fun (_, _, W, _) _ => 72 * (W + 1)) :=
-    (bkAlphaCard_meets (hp "bkAlphaCard" (fun _ => bkAlphaCard) (by simp [bkChecksMod]))).withCost_mono
+    (bkAlphaCard_meets (hp "bkAlphaCard" (fun _ => bkAlphaCard) (by first | mem_step | simp [bkChecksMod]))).withCost_mono
       fun (_, _, W, _) _ => by dsimp only; wr_omega
   have hjn := hKjn (hp "bkJoinNode" (fun i => bkJoinNode (i "bkAlphaCard") (i "copySlice")
-    (i "inTypSums")) (by simp [bkChecksMod])) hac hcs hin
+    (i "inTypSums")) (by first | mem_step | simp [bkChecksMod])) hac hcs hin
   have hjs := hKjs (hp "bkJoinSame" (fun i => bkJoinSame (i "bkSameTrunk") (i "bkJoinNode"))
-    (by simp [bkChecksMod])) hst hjn
+    (by first | mem_step | simp [bkChecksMod])) hst hjn
   have hna : Meets ws prog (idx "bkCheckNodeAlpha")
       ((bkCheckNodeAlphaSpec ws).withCost fun (_, _, W, _, _) _ => 100 * (W + 1)) :=
     (bkCheckNodeAlpha_meets (hp "bkCheckNodeAlpha" (fun _ => bkCheckNodeAlpha)
-      (by simp [bkChecksMod]))).withCost_mono fun (_, _, W, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkChecksMod]))).withCost_mono fun (_, _, W, _, _) _ => by dsimp only; wr_omega
   have hns : Meets ws prog (idx "bkCheckNodeSeq")
       ((bkCheckNodeSeqSpec ws).withCost fun (_, tw, _, _, _, _) _ => 210 * (tw + 1)) :=
     (bkCheckNodeSeq_meets (hp "bkCheckNodeSeq" (fun _ => bkCheckNodeSeq)
-      (by simp [bkChecksMod]))).withCost_mono fun (_, tw, _, _, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkChecksMod]))).withCost_mono fun (_, tw, _, _, _, _) _ => by dsimp only; wr_omega
   have hvn := hKvn (hp "bkCheckValidNode" (fun i => bkCheckValidNode (i "bkCheckNodeAlpha")
-    (i "bkCheckNodeSeq") (i "copySlice") (i "typSeq") (i "equal")) (by simp [bkChecksMod]))
+    (i "bkCheckNodeSeq") (i "copySlice") (i "typSeq") (i "equal")) (by first | mem_step | simp [bkChecksMod]))
     hna hns hcs hts heq
   have hvb : Meets ws prog (idx "bkCheckValidBnd")
       ((bkCheckValidBndSpec ws).withCost fun (buf, _, _, _) _ => 80 * (buf.getD 0 0 + 1)) :=
     (bkCheckValidBnd_meets (hp "bkCheckValidBnd" (fun _ => bkCheckValidBnd)
-      (by simp [bkChecksMod]))).withCost_mono fun (buf, _, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkChecksMod]))).withCost_mono fun (buf, _, _, _) _ => by dsimp only; wr_omega
   have hcv := hKcv (hp "bkCheckValid" (fun i => bkCheckValid (i "bkAncMat") (i "bkCheckValidNode")
-    (i "bkCheckValidBnd")) (by simp [bkChecksMod])) hanc hvn hvb
+    (i "bkCheckValidBnd")) (by first | mem_step | simp [bkChecksMod])) hanc hvn hvb
   exact ⟨hcp, hiso, hle, hjs, hcv⟩
 
 end MinorDecomp.Dyn

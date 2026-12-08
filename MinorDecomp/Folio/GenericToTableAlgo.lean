@@ -7,6 +7,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Conversion from `IsGenericFolioOutput` to `IsFolioTable` (`GenericToTableAlgo`)

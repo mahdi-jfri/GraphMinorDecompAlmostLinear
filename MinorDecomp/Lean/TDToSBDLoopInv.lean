@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDLoopMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The invariant of the split loop of Main Lemma 4.2

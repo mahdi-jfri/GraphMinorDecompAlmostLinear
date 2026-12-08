@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueHostRend
 public import MinorDecomp.Nest.BandAlgoGluePlanar2
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: planar two-hole host (`lpPeelHost`)

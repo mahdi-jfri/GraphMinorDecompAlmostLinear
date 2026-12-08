@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108SplitC2
 public import MinorDecomp.Nest.Lemma108SplitW
 public import MinorDecomp.Nest.Lemma108Build
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The end of `splitEntry`: phase C and the move of its output

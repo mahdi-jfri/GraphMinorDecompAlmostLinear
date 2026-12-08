@@ -8,6 +8,7 @@ import MinorDecomp.Maps.ChangeSurface
 import MinorDecomp.Society.Peel
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Clearing deep square-grid pockets (Lemma 9.4)

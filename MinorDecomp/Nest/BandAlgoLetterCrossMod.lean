@@ -13,6 +13,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueChords
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueHost
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueStripRect
 public import MinorDecomp.Nest.BandAlgoLetterChildEntryCross
+import MinorDecomp.Wram.FastNames
 public import MinorDecomp.Nest.BandAlgoPasteMain
 public import MinorDecomp.Nest.BandAlgoLetterBuildMain
 import MinorDecomp.Nest.BandAlgoLetterChildEntryMeets
@@ -21,6 +22,9 @@ import MinorDecomp.Nest.BandAlgoLetterCrossRunOutFootprint
 import MinorDecomp.Wall.StripCutsCrosscapContract
 import MinorDecomp.Society.DiskAlgo
 import MinorDecomp.Lean.TubrAlgoLeanContract
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Crosscap Letter Module (`bandLetterCrossMod`)
@@ -187,72 +191,15 @@ private theorem lc_nodup_flatten {gs : List (List String)}
     obtain ⟨g', hg', hy'⟩ := List.mem_flatten.mp hy
     exact h2.1 g' hg' x hx y hy'
 
-private theorem lcFixed_nodup_each : ∀ g ∈ lcFixedNameGroups, g.Nodup := by
-  intro g hg
-  simp only [lcFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lcFixed_disj_g1 :
-    ∀ g ∈ [lcFixedNamesG2, lcFixedNamesG3, lcFixedNamesG4, lcFixedNamesG7,
-           lcFixedNamesG5, lcFixedNamesG6],
-      ∀ x ∈ lcFixedNamesG1, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lcFixed_disj_g2 :
-    ∀ g ∈ [lcFixedNamesG3, lcFixedNamesG4, lcFixedNamesG7, lcFixedNamesG5, lcFixedNamesG6],
-      ∀ x ∈ lcFixedNamesG2, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lcFixed_disj_g3 :
-    ∀ g ∈ [lcFixedNamesG4, lcFixedNamesG7, lcFixedNamesG5, lcFixedNamesG6],
-      ∀ x ∈ lcFixedNamesG3, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lcFixed_disj_g4 :
-    ∀ g ∈ [lcFixedNamesG7, lcFixedNamesG5, lcFixedNamesG6],
-      ∀ x ∈ lcFixedNamesG4, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lcFixed_disj_g7 :
-    ∀ g ∈ [lcFixedNamesG5, lcFixedNamesG6],
-      ∀ x ∈ lcFixedNamesG7, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lcFixed_disj_g5 :
-    ∀ x ∈ lcFixedNamesG5, ∀ y ∈ lcFixedNamesG6, x ≠ y := by
-  decide
-
 private theorem lcFixed_no_sc_prefix :
     ∀ g ∈ lcFixedNameGroups, ∀ x ∈ g, x.toList.take 3 ≠ "sc:".toList := by
-  intro g hg
-  simp only [lcFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  have hall : ∀ x ∈ lcFixedNameGroups.flatten, x.toList.take 3 ≠ "sc:".toList := by
+    fast_names_no_prefix
+  intro g hg x hx
+  exact hall x (List.mem_flatten.mpr ⟨g, hg, hx⟩)
 
-private theorem lcFixed_nodup : lcFixedNameGroups.flatten.Nodup :=
-  lc_nodup_flatten lcFixed_nodup_each (by
-    simp only [lcFixedNameGroups, List.pairwise_cons, List.Pairwise.nil, and_true]
-    refine ⟨lcFixed_disj_g1, lcFixed_disj_g2, lcFixed_disj_g3, lcFixed_disj_g4, lcFixed_disj_g7,
-      ?_, by simp⟩
-    intro g hg
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-    subst hg
-    exact lcFixed_disj_g5)
+private theorem lcFixed_nodup : lcFixedNameGroups.flatten.Nodup := by
+  fast_names_nodup
 
 private theorem lc_prefix_injective (pfx : String) : Function.Injective (pfx ++ ·) := by
   intro x y h
@@ -337,23 +284,23 @@ public theorem bandLetterCrossMod_childCyl_meets {w : ℕ} {p : Program} {idx : 
     (hCore : Meets w p (idx "l107ChildCylCore") (l107ChildCylCoreSpec w)) :
     Meets w p (idx "letterChildCylCross")
       ((lcRunChildCylSpec w).withCost fun x _ => letterChildCylCrossCost x) := by
-  have hCC := bandLetterCrossMod_sub_placed hpl (m := lcChildCylMod) (by simp [lcFixedMods])
-  have hGB := bandLetterCrossMod_sub_placed hpl (m := lcGlueBaseMod) (by simp [lcFixedMods])
-  have hBL := bandLetterCrossMod_sub_placed hpl (m := bandLayersMod) (by simp [lcFixedMods])
-  have hArr := bandLetterCrossMod_sub_placed hpl (m := arrayMod) (by simp [lcFixedMods])
-  have hCopy := copy_meets (w := w) (hArr.get (n := "copy") (by simp [arrayMod]; rfl))
-  have hFill := fill_meets (w := w) (hArr.get (n := "fill") (by simp [arrayMod]; rfl))
+  have hCC := bandLetterCrossMod_sub_placed hpl (m := lcChildCylMod) (by mem_step)
+  have hGB := bandLetterCrossMod_sub_placed hpl (m := lcGlueBaseMod) (by mem_step)
+  have hBL := bandLetterCrossMod_sub_placed hpl (m := bandLayersMod) (by mem_step)
+  have hArr := bandLetterCrossMod_sub_placed hpl (m := arrayMod) (by mem_step)
+  have hCopy := copy_meets (w := w) (get_proc hArr "copy")
+  have hFill := fill_meets (w := w) (get_proc hArr "fill")
   have hMapW := letterChildCylMapW_meets
-    (hCC.get (n := "letterChildCylMapW") (by simp [lcChildCylMod]; rfl)) hCopy
+    (get_proc hCC "letterChildCylMapW") hCopy
   have hSphW := letterChildCylSphW_meets
-    (hCC.get (n := "letterChildCylSphW") (by simp [lcChildCylMod]; rfl))
+    (get_proc hCC "letterChildCylSphW")
     hMapW (lcGlueBaseMod_packSphereWords_meets hGB hBL)
   have hPack := letterChildCylPack_meets
-    (hCC.get (n := "letterChildCylPack") (by simp [lcChildCylMod]; rfl)) hSphW hFill
+    (get_proc hCC "letterChildCylPack") hSphW hFill
   have hChild := letterChildCyl_meets
-    (hCC.get (n := "letterChildCyl") (by simp [lcChildCylMod]; rfl)) hPack hCore
+    (get_proc hCC "letterChildCyl") hPack hCore
   exact letterChildCylCross_meets
-    (hCC.get (n := "letterChildCylCross") (by simp [lcChildCylMod]; rfl)) hChild
+    (get_proc hCC "letterChildCylCross") hChild
 
 private theorem bandLetterCrossRunC_computable
     {C_strip : ℕ → ℕ}
@@ -397,22 +344,22 @@ public theorem bandLetterCrossMod_meets_of_callees :
     bandLetterCrossRunC_computable lcStripSpec.1, ?_⟩
   intro w p idx hpl hSphere hHost hOut hCore
   have _hChildCyl := bandLetterCrossMod_childCyl_meets hpl hCore
-  have hMain := bandLetterCrossMod_sub_placed hpl (m := lcRunMainMod) (by simp [lcFixedMods])
-  have hCropM := bandLetterCrossMod_sub_placed hpl (m := lcRunCropMod) (by simp [lcFixedMods])
+  have hMain := bandLetterCrossMod_sub_placed hpl (m := lcRunMainMod) (by mem_step)
+  have hCropM := bandLetterCrossMod_sub_placed hpl (m := lcRunCropMod) (by mem_step)
   have hStripM := bandLetterCrossMod_sub_placed hpl
-    (m := lcRunStripMod ("sc:" ++ lcStripEntry)) (by simp [lcFixedMods])
-  have hRectM := bandLetterCrossMod_sub_placed hpl (m := lcRunRectMod) (by simp [lcFixedMods])
-  have hRefM := bandLetterCrossMod_sub_placed hpl (m := lcRunRefineMod) (by simp [lcFixedMods])
-  have hGB := bandLetterCrossMod_sub_placed hpl (m := lcGlueBaseMod) (by simp [lcFixedMods])
-  have hGC := bandLetterCrossMod_sub_placed hpl (m := lcGlueChordsMod) (by simp [lcFixedMods])
-  have hGSR := bandLetterCrossMod_sub_placed hpl (m := lcGlueStripRectMod) (by simp [lcFixedMods])
-  have hBSR := bandLetterCrossMod_sub_placed hpl (m := bandStripRectMod) (by simp [lcFixedMods])
-  have hBC := bandLetterCrossMod_sub_placed hpl (m := bandCropMod) (by simp [lcFixedMods])
-  have hBL := bandLetterCrossMod_sub_placed hpl (m := bandLayersMod) (by simp [lcFixedMods])
-  have hBR := bandLetterCrossMod_sub_placed hpl (m := bandRectMod) (by simp [lcFixedMods])
+    (m := lcRunStripMod ("sc:" ++ lcStripEntry)) (by mem_step)
+  have hRectM := bandLetterCrossMod_sub_placed hpl (m := lcRunRectMod) (by mem_step)
+  have hRefM := bandLetterCrossMod_sub_placed hpl (m := lcRunRefineMod) (by mem_step)
+  have hGB := bandLetterCrossMod_sub_placed hpl (m := lcGlueBaseMod) (by mem_step)
+  have hGC := bandLetterCrossMod_sub_placed hpl (m := lcGlueChordsMod) (by mem_step)
+  have hGSR := bandLetterCrossMod_sub_placed hpl (m := lcGlueStripRectMod) (by mem_step)
+  have hBSR := bandLetterCrossMod_sub_placed hpl (m := bandStripRectMod) (by mem_step)
+  have hBC := bandLetterCrossMod_sub_placed hpl (m := bandCropMod) (by mem_step)
+  have hBL := bandLetterCrossMod_sub_placed hpl (m := bandLayersMod) (by mem_step)
+  have hBR := bandLetterCrossMod_sub_placed hpl (m := bandRectMod) (by mem_step)
   have hSC : lcStripMod.Placed p (idx ∘ ("sc:" ++ ·)) :=
     placed_of_renameModule (bandLetterCrossMod_sub_placed hpl
-      (m := renameModule ("sc:" ++ ·) lcStripMod) (by simp [lcFixedMods]))
+      (m := renameModule ("sc:" ++ ·) lcStripMod) (by mem_step))
   have hStripRect := lcGlueStripRectMod_bandStripRect_meets (w := w) hBSR hGSR hGB hGC hBC hBL hBR
   have hCrop := lcRunCropMod_meets (w := w) hCropM hBC hBL hBR
     (lcGlueBaseMod_write10_meets hGB)
@@ -434,9 +381,9 @@ public theorem bandLetterCrossMod_meets_of_callees :
   have hRefine := lcRunRefineMod_meets (w := w) hRefM hBL
     (lcGlueBaseMod_bandRefineMap_meets hGB hBL hBR)
   have hRun := bandLetterCrossRun_meets_stages
-    (hMain.get (n := "bandLetterCrossRun") (by simp [lcRunMainMod]; rfl))
-    (hMain.get (n := "lcRunMainStageAB") (by simp [lcRunMainMod]; rfl))
-    (hMain.get (n := "lcRunMainStageBC") (by simp [lcRunMainMod]; rfl))
+    (get_proc hMain "bandLetterCrossRun")
+    (get_proc hMain "lcRunMainStageAB")
+    (get_proc hMain "lcRunMainStageBC")
     hCrop hStrip hRect hRefine hSphere hHost hOut
   exact lemma107CrossRun_meets_letterSpec letterCrossDet_certifies hRun
 

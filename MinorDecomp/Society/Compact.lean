@@ -5,6 +5,7 @@ public import MinorDecomp.Folio.Exchange
 public import MinorDecomp.Society.LinkedBag
 public import MinorDecomp.Wram.ComponentsOff
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.4 (Replacing components by bounded graphs) — mathematical part

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Statement.Graph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rectangular grids and grid paths

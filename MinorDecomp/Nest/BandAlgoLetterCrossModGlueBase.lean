@@ -10,6 +10,8 @@ public import MinorDecomp.Nest.BandAlgoCropMain
 public import MinorDecomp.Nest.BandAlgoLayersMain
 public import MinorDecomp.Nest.BandAlgoRectMain
 import all MinorDecomp.Nest.BandAlgoGlueChordTab
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Base Glue Sub-Module for the Crosscap Letter Program (`lcGlueBaseMod`)
@@ -102,68 +104,68 @@ public section
 theorem lcGlueBaseMod_unpackMap_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcUnpackMap") ((lcUnpackMapSpec w).withCost fun x _ => lcUnpackMapCost x.1.F) :=
-  lcUnpackMap_meets (hpl.get (n := "lcUnpackMap") (by simp [lcGlueBaseMod]; rfl))
+  lcUnpackMap_meets (get_proc hpl "lcUnpackMap")
 
 theorem lcGlueBaseMod_nodeMask_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcNodeMask") ((lcNodeMaskSpec w).withCost fun x _ => lcNodeMaskCost x.1.F) :=
-  lcNodeMask_meets (hpl.get (n := "lcNodeMask") (by simp [lcGlueBaseMod]; rfl))
+  lcNodeMask_meets (get_proc hpl "lcNodeMask")
 
 theorem lcGlueBaseMod_setSlice_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcSetSlice") ((lcSetSliceSpec w).withCost fun x _ => 55 * x.2.2.1 + 30) :=
-  lcSetSlice_meets (hpl.get (n := "lcSetSlice") (by simp [lcGlueBaseMod]; rfl))
+  lcSetSlice_meets (get_proc hpl "lcSetSlice")
 
 theorem lcGlueBaseMod_edgeCellTab_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcEdgeCellTab") ((lcEdgeCellTabSpec w).withCost fun x _ =>
       lcEdgeCellTabCost (x.1.map Cell.edges).flatten.length x.1.length) :=
-  lcEdgeCellTab_meets (hpl.get (n := "lcEdgeCellTab") (by simp [lcGlueBaseMod]; rfl))
+  lcEdgeCellTab_meets (get_proc hpl "lcEdgeCellTab")
     (lcGlueBaseMod_setSlice_meets hpl)
 
 theorem lcGlueBaseMod_readCells_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lcReadCells") ((lcReadCellsSpec w).withCost fun x _ =>
       lcReadCellsCost x.cells.length (x.cells.flatMap Cell.encode).length) :=
-  lcReadCells_meets (hpl.get (n := "lcReadCells") (by simp [lcGlueBaseMod]; rfl))
-    (layerCopyOff_meets (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)))
+  lcReadCells_meets (get_proc hpl "lcReadCells")
+    (layerCopyOff_meets (get_proc hBL "bl.copyOff"))
 
 theorem lcGlueBaseMod_portCodes_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcPortCodes") ((lcPortCodesSpec w).withCost fun x _ =>
       lcPortCodesCost x.1.length) :=
-  lcPortCodes_meets (hpl.get (n := "lcPortCodes") (by simp [lcGlueBaseMod]; rfl))
-    (lcPortCode_meets (hpl.get (n := "lcPortCode") (by simp [lcGlueBaseMod]; rfl)))
+  lcPortCodes_meets (get_proc hpl "lcPortCodes")
+    (lcPortCode_meets (get_proc hpl "lcPortCode"))
 
 theorem lcGlueBaseMod_cylChordTab_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcCylChordTab") ((lcCylChordTabSpec w).withCost fun x _ =>
       lcCylChordTabCost x.cells.length) :=
-  lcCylChordTab_meets (hpl.get (n := "lcCylChordTab") (by simp [lcGlueBaseMod]; rfl))
-    (lcReadOr0_meets (hpl.get (n := "lcReadOr0") (by simp [lcGlueBaseMod]; rfl)))
+  lcCylChordTab_meets (get_proc hpl "lcCylChordTab")
+    (lcReadOr0_meets (get_proc hpl "lcReadOr0"))
 
 theorem lcGlueBaseMod_selectShrunk_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcSelectShrunk") ((lcSelectShrunkSpec w).withCost fun x _ =>
       lcSelectShrunkCost x.2) :=
-  lcSelectShrunk_meets (hpl.get (n := "lcSelectShrunk") (by simp [lcGlueBaseMod]; rfl))
+  lcSelectShrunk_meets (get_proc hpl "lcSelectShrunk")
 
 theorem lcGlueBaseMod_flagLabels_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcFlagLabels") ((lcFlagLabelsSpec w).withCost fun x _ =>
       lcFlagLabelsCost x.2.2.length) :=
-  lcFlagLabels_meets (hpl.get (n := "lcFlagLabels") (by simp [lcGlueBaseMod]; rfl))
+  lcFlagLabels_meets (get_proc hpl "lcFlagLabels")
 
 theorem lcGlueBaseMod_orientAlign_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw2 : 2 < 2 ^ w) (hpl : lcGlueBaseMod.Placed p idx) (hBC : bandCropMod.Placed p idx) :
     Meets w p (idx "lcOrientAlign") ((lcOrientAlignSpec w).withCost fun x _ =>
       lcOrientAlignCost x.Ω.length x.C.length) := by
   have hw1 : 1 < 2 ^ w := by wr_omega
-  exact lcOrientAlign_meets (hpl.get (n := "lcOrientAlign") (by simp [lcGlueBaseMod]; rfl))
-    (cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))
-    (cropRotateCopy_meets hw1 (hBC.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl)))
-    (lcDirCycle_meets (hpl.get (n := "lcDirCycle") (by simp [lcGlueBaseMod]; rfl)))
-    (alignCycleBySide_meets hw2 (hBC.get (n := "bc.alignCycleBySide") (by simp [bandCropMod]; rfl)))
+  exact lcOrientAlign_meets (get_proc hpl "lcOrientAlign")
+    (cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx"))
+    (cropRotateCopy_meets hw1 (get_proc hBC "bc.rotateCopy"))
+    (lcDirCycle_meets (get_proc hpl "lcDirCycle"))
+    (alignCycleBySide_meets hw2 (get_proc hBC "bc.alignCycleBySide"))
     (lcGlueBaseMod_flagLabels_meets hpl)
 
 theorem lcGlueBaseMod_innerVertMask_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -171,51 +173,51 @@ theorem lcGlueBaseMod_innerVertMask_meets {w : ℕ} {p : Program} {idx : String 
     Meets w p (idx "lcInnerVertMask") ((lcInnerVertMaskSpec w).withCost fun x _ =>
       lcInnerVertMaskCost x) := by
   have hms := layerMarkSlice_meets (w := w)
-    (hBL.get (n := "bl.markSlice") (by simp [bandLayersMod]; rfl))
+    (get_proc hBL "bl.markSlice")
   have hsc := layerMarkSideCells_meets
-    (hBL.get (n := "bl.markSideCells") (by simp [bandLayersMod]; rfl)) hms
+    (get_proc hBL "bl.markSideCells") hms
   have hfl := layerMarkFlagLabs_meets (w := w)
-    (hBL.get (n := "bl.markFlagLabs") (by simp [bandLayersMod]; rfl))
-  exact lcInnerVertMask_meets (hpl.get (n := "lcInnerVertMask") (by simp [lcGlueBaseMod]; rfl))
+    (get_proc hBL "bl.markFlagLabs")
+  exact lcInnerVertMask_meets (get_proc hpl "lcInnerVertMask")
     hms hsc hfl
 
 theorem lcGlueBaseMod_mapSliceOff_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcMapSliceOff") ((lcMapSliceOffSpec w).withCost fun x _ =>
       50 * x.len + 20) :=
-  lcMapSliceOff_meets (hpl.get (n := "lcMapSliceOff") (by simp [lcGlueBaseMod]; rfl))
+  lcMapSliceOff_meets (get_proc hpl "lcMapSliceOff")
 
 theorem lcGlueBaseMod_packCropTx_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcPackCropTx") ((lcPackCropTxSpec w).withCost fun x _ =>
       lcPackCropTxCost x) :=
-  lcPackCropTx_meets (hpl.get (n := "lcPackCropTx") (by simp [lcGlueBaseMod]; rfl))
+  lcPackCropTx_meets (get_proc hpl "lcPackCropTx")
     (lcGlueBaseMod_mapSliceOff_meets hpl)
 
 theorem lcGlueBaseMod_copyCsrItem_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lcCopyCsrItem") ((lcCopyCsrItemSpec w).withCost fun x _ =>
       45 * (x.xss.getD x.i []).length + 60) :=
-  lcCopyCsrItem_meets (hpl.get (n := "lcCopyCsrItem") (by simp [lcGlueBaseMod]; rfl))
-    (layerCopyOff_meets (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)))
+  lcCopyCsrItem_meets (get_proc hpl "lcCopyCsrItem")
+    (layerCopyOff_meets (get_proc hBL "bl.copyOff"))
 
 theorem lcGlueBaseMod_filterOuterCells_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lcFilterOuterCells") ((lcFilterOuterCellsSpec w).withCost fun x _ =>
       lcFilterOuterCellsCost x) :=
-  lcFilterOuterCells_meets (hpl.get (n := "lcFilterOuterCells") (by simp [lcGlueBaseMod]; rfl))
+  lcFilterOuterCells_meets (get_proc hpl "lcFilterOuterCells")
     (lcGlueBaseMod_copyCsrItem_meets hpl hBL)
 
 theorem lcGlueBaseMod_write10_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcWrite10") ((lcWrite10Spec w).withCost fun _ _ => lcWrite10Cost) :=
-  lcWrite10_meets (hpl.get (n := "lcWrite10") (by simp [lcGlueBaseMod]; rfl))
+  lcWrite10_meets (get_proc hpl "lcWrite10")
 
 theorem lcGlueBaseMod_refineTabs_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) :
     Meets w p (idx "lcRefineTabs") ((lcRefineTabsSpec w).withCost fun x _ =>
       lcRefineTabsCost x.cells.length) :=
-  lcRefineTabs_meets (hpl.get (n := "lcRefineTabs") (by simp [lcGlueBaseMod]; rfl))
+  lcRefineTabs_meets (get_proc hpl "lcRefineTabs")
     (lcGlueBaseMod_write10_meets hpl)
 
 theorem lcGlueBaseMod_bandRefineMap_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -223,8 +225,8 @@ theorem lcGlueBaseMod_bandRefineMap_meets {w : ℕ} {p : Program} {idx : String 
     (hBR : bandRectMod.Placed p idx) :
     Meets w p (idx "bandRefineMap") ((bandRefineMapSpec w).withCost fun x _ =>
       bandRefineMapCost x) :=
-  bandRefineMap_meets (hpl.get (n := "bandRefineMap") (by simp [lcGlueBaseMod]; rfl))
-    (layerCopyOff_meets (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)))
+  bandRefineMap_meets (get_proc hpl "bandRefineMap")
+    (layerCopyOff_meets (get_proc hBL "bl.copyOff"))
     (lcGlueBaseMod_portCodes_meets hpl)
     (bandRectMod_refine_meets (w := w) hBR)
     (lcGlueBaseMod_refineTabs_meets hpl)
@@ -235,34 +237,34 @@ theorem lcGlueBaseMod_emitCell_meets {w : ℕ} {p : Program} {idx : String → �
     (hpl : lcGlueBaseMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lcEmitCell") ((lcEmitCellSpec w).withCost fun x _ =>
       lcEmitCellCost (x.cells.getD x.k emptyCell)) :=
-  lcEmitCell_meets (hpl.get (n := "lcEmitCell") (by simp [lcGlueBaseMod]; rfl))
-    (layerCopyOff_meets (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)))
+  lcEmitCell_meets (get_proc hpl "lcEmitCell")
+    (layerCopyOff_meets (get_proc hBL "bl.copyOff"))
 
 theorem lcGlueBaseMod_packSphereWords_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueBaseMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lpPackSphereWords") ((lpPackSphereWordsSpec w).withCost fun x _ =>
       lpPackSphereWordsCost x.sp) := by
   have hcopy := layerCopyOff_meets (w := w)
-    (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl))
+    (get_proc hBL "bl.copyOff")
   have hpart := lpEmitEncPart_meets
-    (hpl.get (n := "lpEmitEncPart") (by simp [lcGlueBaseMod]; rfl)) hcopy
+    (get_proc hpl "lpEmitEncPart") hcopy
   have hcsr := lpEmitEncCsr_meets
-    (hpl.get (n := "lpEmitEncCsr") (by simp [lcGlueBaseMod]; rfl)) hpart
+    (get_proc hpl "lpEmitEncCsr") hpart
   have henc3 := lpEmitEnc3_meets (w := w)
-    (hpl.get (n := "lpEmitEnc3") (by simp [lcGlueBaseMod]; rfl))
+    (get_proc hpl "lpEmitEnc3")
   have hcells := lpEmitSphereCells_meets
-    (hpl.get (n := "lpEmitSphereCells") (by simp [lcGlueBaseMod]; rfl))
+    (get_proc hpl "lpEmitSphereCells")
     (lcGlueBaseMod_emitCell_meets (w := w) hpl hBL)
   have hlook := lpChordLookup10Proc_meets (w := w)
-    (hpl.get (n := "lpChordLookup10Proc") (by simp [lcGlueBaseMod]; rfl))
+    (get_proc hpl "lpChordLookup10Proc")
   have hrow := lpEmitRefRow_meets
-    (hpl.get (n := "lpEmitRefRow") (by simp [lcGlueBaseMod]; rfl)) hlook
+    (get_proc hpl "lpEmitRefRow") hlook
   have hrefW := lpEmitRefWords_meets
-    (hpl.get (n := "lpEmitRefWords") (by simp [lcGlueBaseMod]; rfl)) hrow
+    (get_proc hpl "lpEmitRefWords") hrow
   have hrefs := lpEmitSphereRefs_meets
-    (hpl.get (n := "lpEmitSphereRefs") (by simp [lcGlueBaseMod]; rfl)) hrefW
+    (get_proc hpl "lpEmitSphereRefs") hrefW
   exact lpPackSphereWords_meets
-    (hpl.get (n := "lpPackSphereWords") (by simp [lcGlueBaseMod]; rfl))
+    (get_proc hpl "lpPackSphereWords")
     hpart henc3 hcells hrefs hcsr
 
 end

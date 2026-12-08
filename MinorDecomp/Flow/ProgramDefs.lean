@@ -6,6 +6,7 @@ public import WordRAM.Std.Stack
 public import WordRAM.Std.Array
 public import WordRAM.Syntax
 public import WordRAM.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # WordRAM procedures and internal specifications for disjoint paths

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoBlocks
 import Mathlib.Data.List.Range
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Collecting the clean blocks of a transaction

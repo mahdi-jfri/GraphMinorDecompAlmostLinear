@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallLeanLoopStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 15.13: the refinement loop

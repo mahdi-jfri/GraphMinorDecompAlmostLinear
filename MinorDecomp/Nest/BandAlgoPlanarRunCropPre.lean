@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunTabs
 public import MinorDecomp.Nest.BandAlgoPlanarRunCrop3B
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) First Half: Setup, Orient, Masks, and Main Restriction (`BandAlgoPlanarRunCropPre`)

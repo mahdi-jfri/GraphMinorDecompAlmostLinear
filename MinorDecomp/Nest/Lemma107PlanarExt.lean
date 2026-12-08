@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma103
 public import MinorDecomp.Nest.InnerCrop
 import MinorDecomp.Nest.PathOps
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Splitting a Radial path into a Leg (Lemma 10.7 & Lemma 10.8)

@@ -8,6 +8,7 @@ import MinorDecomp.Nest.BandAlgoRectRefineMath
 import MinorDecomp.Nest.BandAlgoCropMath
 import MinorDecomp.Wall.L131CylTablesMath
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Fixed Traced Map of Lemma 13.1 (`L131Pinned`)

@@ -10,6 +10,8 @@ public import WordRAM.Module
 public import WordRAM.Sep.Spec
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flipped-Society Bridge and Word-RAM Helper for Crosscap Lemma 10.6
@@ -614,18 +616,18 @@ theorem ccStripFlipMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   · exact hp.get (n := "sc_cc_build_flip_sites")
       (b := fun idx => ccStripBuildFlipSites (idx "sc_cc_copy") (idx "sc_cc_reverse")
         (idx "sc_cc_fill") (idx "sc_cc_mark") (idx "sc_cc_append_unmarked"))
-      (by simp [ccStripFlipMod])
+      (by first | mem_step | simp [ccStripFlipMod])
   · exact WordRAM.Std.copy_meets
-      (hp.get (n := "sc_cc_copy") (b := fun _ => WordRAM.Std.copy) (by simp [ccStripFlipMod]))
+      (hp.get (n := "sc_cc_copy") (b := fun _ => WordRAM.Std.copy) (by first | mem_step | simp [ccStripFlipMod]))
   · exact WordRAM.Std.reverse_meets
-      (hp.get (n := "sc_cc_reverse") (b := fun _ => WordRAM.Std.reverse) (by simp [ccStripFlipMod]))
+      (hp.get (n := "sc_cc_reverse") (b := fun _ => WordRAM.Std.reverse) (by first | mem_step | simp [ccStripFlipMod]))
   · exact WordRAM.Std.fill_meets
-      (hp.get (n := "sc_cc_fill") (b := fun _ => WordRAM.Std.fill) (by simp [ccStripFlipMod]))
+      (hp.get (n := "sc_cc_fill") (b := fun _ => WordRAM.Std.fill) (by first | mem_step | simp [ccStripFlipMod]))
   · exact markSlice_meets
-      (hp.get (n := "sc_cc_mark") (b := fun _ => markSlice) (by simp [ccStripFlipMod]))
+      (hp.get (n := "sc_cc_mark") (b := fun _ => markSlice) (by first | mem_step | simp [ccStripFlipMod]))
   · exact ccStripAppendUnmarked_meets
       (hp.get (n := "sc_cc_append_unmarked") (b := fun _ => ccStripAppendUnmarked)
-        (by simp [ccStripFlipMod]))
+        (by first | mem_step | simp [ccStripFlipMod]))
 
 theorem ccStripFlipMod_deterministic :
     ccStripFlipMod.NoRand ∧ ccStripFlipMod.names.Nodup := by

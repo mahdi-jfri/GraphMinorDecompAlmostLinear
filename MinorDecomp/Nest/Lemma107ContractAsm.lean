@@ -9,6 +9,8 @@ public import MinorDecomp.Surface.Lemma101Contracts
 import MinorDecomp.Drivers.BandConst
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Assembly of `Lemma107Contract` from the Two Letter Programs
@@ -393,13 +395,13 @@ theorem lemma107Contract_of_letters
         some (bandLetterRun (idx ("l107c:" ++ eCross)) (idx ("l107h:" ++ eHandle))) :=
       hpl.get (n := "bandLetterRun")
         (b := fun i => bandLetterRun (i ("l107c:" ++ eCross)) (i ("l107h:" ++ eHandle)))
-        (by simp [lemma107AsmMod])
+        (by first | mem_step | simp [lemma107AsmMod])
     have hpCross : mCross.Placed p (idx ∘ ("l107c:" ++ ·)) :=
-      placed_of_renameModule (fun n b hq => hpl n b (by simp [lemma107AsmMod, hq]))
+      placed_of_renameModule (fun n b hq => hpl n b (by first | mem_step | simp [lemma107AsmMod, hq]))
     have hpHandle : mHandle.Placed p (idx ∘ ("l107h:" ++ ·)) :=
-      placed_of_renameModule (fun n b hq => hpl n b (by simp [lemma107AsmMod, hq]))
+      placed_of_renameModule (fun n b hq => hpl n b (by first | mem_step | simp [lemma107AsmMod, hq]))
     have hpConst : mConst.Placed p (idx ∘ ("l107d:" ++ ·)) :=
-      placed_of_renameModule (fun n b hq => hpl n b (by simp [lemma107AsmMod, hq]))
+      placed_of_renameModule (fun n b hq => hpl n b (by first | mem_step | simp [lemma107AsmMod, hq]))
     have hCM : Meets w p (idx ("l107c:" ++ eCross))
         (lemma107LetterSpec w wallBandStepD cMax .crosscap) :=
       lemma107LetterSpec_mono (fun pn => le_max_left _ _) (hCrossM w p _ hpCross)

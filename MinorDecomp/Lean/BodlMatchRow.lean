@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlMatchGreedy
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.8: the triples of one free vertex

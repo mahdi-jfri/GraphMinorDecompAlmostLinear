@@ -7,6 +7,8 @@ import Mathlib.Computability.Primrec.List
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Core driver theorem for Theorem 2.1 (`Decompose(G, H)`)
@@ -675,27 +677,27 @@ theorem decomposeProg_runs_at_wordSize
   -- Placement of every sub-module in `P`.
   have hpl_dec : (decomposeMod E dF_wt rmQuery rmFits wtEntry wtFits spEntry spFits spBound).Placed
       P (linkIndex mods) :=
-    link_placed hnd (by simp [mods, decomposeMods])
+    link_placed hnd (by first | mem_step | simp [mods, decomposeMods])
   have hpl_smMod : smallMinorMod.Placed P (linkIndex mods) :=
-    link_placed hnd (by simp [mods, decomposeMods])
+    link_placed hnd (by first | mem_step | simp [mods, decomposeMods])
   have hpl_chkMod : smallMinorCheckMod.Placed P (linkIndex mods) :=
-    link_placed hnd (by simp [mods, decomposeMods])
+    link_placed hnd (by first | mem_step | simp [mods, decomposeMods])
   have hpl_gr : ∀ m ∈ growForestModules ("sp:" ++ spEntry), m.Placed P (linkIndex mods) :=
     fun m hm => link_placed hnd (by
       simp only [mods, decomposeMods, List.mem_cons, List.mem_append]
       exact Or.inl (Or.inl (Or.inr (Or.inr (Or.inr hm)))))
   have hpl_arr : arrayMod.Placed P (linkIndex mods) :=
-    hpl_gr arrayMod (by simp [growForestModules, growProcedureModules])
+    hpl_gr arrayMod (by first | mem_step | simp [growForestModules, growProcedureModules])
   have hpl_pl : ∀ m ∈ planarTargetModules, m.Placed P (linkIndex mods ∘ ("pl:" ++ ·)) :=
     fun m hm => placed_of_renameModule (link_placed hnd (by
       simp only [mods, decomposeMods, List.mem_cons, List.mem_append, List.mem_map]
       exact Or.inl (Or.inr ⟨m, hm, rfl⟩)))
   have hpl_rm : mRM.Placed P (linkIndex mods ∘ ("rm:" ++ ·)) :=
-    placed_of_renameModule (link_placed hnd (by simp [mods, decomposeMods]))
+    placed_of_renameModule (link_placed hnd (by first | mem_step | simp [mods, decomposeMods]))
   have hpl_wt : mWT.Placed P (linkIndex mods ∘ ("wt:" ++ ·)) :=
-    placed_of_renameModule (link_placed hnd (by simp [mods, decomposeMods]))
+    placed_of_renameModule (link_placed hnd (by first | mem_step | simp [mods, decomposeMods]))
   have hpl_sp : mSp.Placed P (linkIndex mods ∘ ("sp:" ++ ·)) :=
-    placed_of_renameModule (link_placed hnd (by simp [mods, decomposeMods]))
+    placed_of_renameModule (link_placed hnd (by first | mem_step | simp [mods, decomposeMods]))
   -- Main statement witness.
   refine ⟨c, β, D_out, costEnvelope C_tot, P, hβ_comp, hDout_comp, hEnv_al, hP_det,
     fun H G hH hG ω w hw => ?_⟩

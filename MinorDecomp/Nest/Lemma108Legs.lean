@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108MarkOps
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The legs of the gap radial paths in the masks (a step of `splitEntry`, the program)

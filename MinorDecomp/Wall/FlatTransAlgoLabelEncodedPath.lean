@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoLabelSlice
 public import MinorDecomp.Wall.FlatTransAlgoPathHeader
 import MinorDecomp.Wall.FlatTransAlgoOrientEncoded
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Labeling the inner part of an encoded transaction path
@@ -98,11 +100,11 @@ theorem flatLabelEncodedPathMod_meets {w : ℕ} {p : Program} {idx : String → 
   apply flatLabelEncodedPath_meets
   · exact hp.get (n := "flat_inner_label_encoded")
       (b := fun idx => flatLabelEncodedPath (idx "flat_path_header") (idx "flat_label_slice"))
-      (by simp [flatLabelEncodedPathMod])
+      (by first | mem_step | simp [flatLabelEncodedPathMod])
   · exact flatPathHeader_meets (hp.get (n := "flat_path_header")
-      (b := fun _ => flatPathHeader) (by simp [flatLabelEncodedPathMod]))
+      (b := fun _ => flatPathHeader) (by first | mem_step | simp [flatLabelEncodedPathMod]))
   · exact flatLabelSlice_meets (hp.get (n := "flat_label_slice")
-      (b := fun _ => flatLabelSlice) (by simp [flatLabelEncodedPathMod]))
+      (b := fun _ => flatLabelSlice) (by first | mem_step | simp [flatLabelEncodedPathMod]))
 
 /-- The inner-path labeling module is deterministic and has distinct names. -/
 theorem flatLabelEncodedPathMod_deterministic :

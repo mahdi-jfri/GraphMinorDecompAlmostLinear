@@ -7,6 +7,8 @@ public import MinorDecomp.Dyn.WramPrefixDriver
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uniform-Constant Shrink Dependency Verification (`WramDynOpsUnifShrink`)
@@ -59,13 +61,13 @@ theorem tdExtractGraph_meets_unif {ws : ℕ} {prog : Program} {idx : String → 
     Meets ws prog (idx "tdExtractGraph")
       ((tdExtractGraphSpec ws).withCost fun d _ => kExtractGraph * (d.m * (d.B * d.B + 1) + 1)) := by
   have hrow := tdExtractEdgesRow_meets (ws := ws)
-    (hg "tdExtractEdgesRow" (fun _ => tdExtractEdgesRow) (by simp [graphExtractMod]))
+    (hg "tdExtractEdgesRow" (fun _ => tdExtractEdgesRow) (by first | mem_step | simp [graphExtractMod]))
   have hbag := tdExtractEdgesBag_meets
     (hg "tdExtractEdgesBag" (fun i => tdExtractEdgesBag (i "tdExtractEdgesRow"))
-      (by simp [graphExtractMod])) hrow
+      (by first | mem_step | simp [graphExtractMod])) hrow
   have hgr := tdExtractGraph_meets
     (hg "tdExtractGraph" (fun i => tdExtractGraph (i "tdExtractEdgesBag"))
-      (by simp [graphExtractMod])) hbag
+      (by first | mem_step | simp [graphExtractMod])) hbag
   refine hgr.withCost_mono fun d _ => ?_
   dsimp only [kExtractGraph]
   have hB : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
@@ -88,7 +90,7 @@ theorem tdComputeDepths_meets_unif {ws : ℕ} {prog : Program} {idx : String →
     Meets ws prog (idx "tdComputeDepths")
       ((tdComputeDepthsSpec ws).withCost fun (_, order, _, _) _ => 70 * (order.length + 1)) :=
   (tdComputeDepths_meets (he "tdComputeDepths" (fun _ => tdComputeDepths)
-    (by simp [prefixEngineMod]))).withCost_mono fun (_, order, _, _) _ => by dsimp only; wr_omega
+    (by first | mem_step | simp [prefixEngineMod]))).withCost_mono fun (_, order, _, _) _ => by dsimp only; wr_omega
 
 /-- Uniform-constant verification of `"tdPlaceEdge"` in `prefixEngineMod`. -/
 theorem tdPlaceEdge_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
@@ -98,7 +100,7 @@ theorem tdPlaceEdge_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ
       ((tdPlaceEdgeSpec ws).withCost fun d _ => kTdPlaceEdge * (d.B + 1)) := by
   have hidx := (clCoreMod_meets_unif (ws := ws) ha ht hc).1
   have hm := tdPlaceEdge_meets (Tidx := fun l => kClIdxOf * (l + 1))
-    (he "tdPlaceEdge" (fun i => tdPlaceEdge (i "clIdxOf")) (by simp [prefixEngineMod]))
+    (he "tdPlaceEdge" (fun i => tdPlaceEdge (i "clIdxOf")) (by first | mem_step | simp [prefixEngineMod]))
     hidx (fun _ _ h => Nat.mul_le_mul_left kClIdxOf (by wr_omega))
   exact hm.withCost_mono fun d _ => by dsimp only [kTdPlaceEdge, kClIdxOf]; wr_omega
 
@@ -115,7 +117,7 @@ theorem tdUpdateTopList_meets_unif {ws : ℕ} {recompName : String} {prog : Prog
   have htop1 : Meets ws prog (idx "tdUpdateTopOne")
       ((tdUpdateTopOneSpec ws).withCost fun d _ => (2 * kClIdxOf + 160) * (d.B * d.B + 1)) :=
     (tdUpdateTopOne_meets (Tidx := fun l => kClIdxOf * (l + 1))
-      (he "tdUpdateTopOne" (fun i => tdUpdateTopOne (i "clIdxOf")) (by simp [prefixEngineMod]))
+      (he "tdUpdateTopOne" (fun i => tdUpdateTopOne (i "clIdxOf")) (by first | mem_step | simp [prefixEngineMod]))
       hidx (fun _ _ h => Nat.mul_le_mul_left kClIdxOf (by wr_omega))).withCost_mono fun d _ => by
         dsimp only [kClIdxOf]
         have hB : d.B ≤ d.B * d.B := Nat.le_mul_self d.B

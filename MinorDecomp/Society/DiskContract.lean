@@ -5,6 +5,7 @@ public import MinorDecomp.Society.Disk
 public import MinorDecomp.Wram.ComponentsOff
 import MinorDecomp.Maps.Basic
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Module contract for `Disk` (Lemma 8.3, A vortex-free disk test)

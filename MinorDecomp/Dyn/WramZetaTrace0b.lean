@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramZetaTrace0
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # 1-Child Traceback Matcher (`WramZetaTrace0b`)

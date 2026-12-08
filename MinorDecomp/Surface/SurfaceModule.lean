@@ -3,6 +3,9 @@ module
 public import MinorDecomp.Surface.SurfaceProg
 public import MinorDecomp.Nest.Lemma102Algo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of Lemma 10.1
@@ -89,73 +92,73 @@ theorem surfProgMod_meets {w : ℕ} {P : Program} {idx : String → ℕ}
     (hcrop : Meets w P (idx cropN) (cropTestSpec w F.T_RM))
     (hpaste : Meets w P (idx pasteN) (cellPasteSpec w F.cPaste)) :
     Meets w P (idx "sp.main") (lemma101Spec w F T_D c1) := by
-  have hOrder := meshOrderMod_meets (w := w) (hmo _ (by simp [meshOrderMods]))
-    (hmo _ (by simp [meshOrderMods])) (hmo _ (by simp [meshOrderMods]))
-    (hmo _ (by simp [meshOrderMods])) (hmo _ (by simp [meshOrderMods]))
-    (hmo _ (by simp [meshOrderMods]))
+  have hOrder := meshOrderMod_meets (w := w) (hmo _ (by first | mem_step | simp [meshOrderMods]))
+    (hmo _ (by first | mem_step | simp [meshOrderMods])) (hmo _ (by first | mem_step | simp [meshOrderMods]))
+    (hmo _ (by first | mem_step | simp [meshOrderMods])) (hmo _ (by first | mem_step | simp [meshOrderMods]))
+    (hmo _ (by first | mem_step | simp [meshOrderMods]))
   have hAt := meshOrderAt_meets (hb.get (n := "sb:meshAt")
-    (b := fun i => meshOrderAt (i "mo:order")) (by simp [surfBoundsMod])) hOrder
+    (b := fun i => meshOrderAt (i "mo:order")) (by first | mem_step | simp [surfBoundsMod])) hOrder
   obtain ⟨-, hsize, hsig⟩ := surfSizesMod_meets hm_ge hsz hm
   have hpow := surfPow_meets (w := w)
-    (hsz.get (n := "surf.pow") (b := fun i => surfPow (i "surf.pow")) (by simp [surfSizesMod]))
-  have harr : arrayMod.Placed P idx := hmo _ (by simp [meshOrderMods])
-  have hmom : meshOrderMod.Placed P idx := hmo _ (by simp [meshOrderMods])
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
+    (hsz.get (n := "surf.pow") (b := fun i => surfPow (i "surf.pow")) (by first | mem_step | simp [surfSizesMod]))
+  have harr : arrayMod.Placed P idx := hmo _ (by first | mem_step | simp [meshOrderMods])
+  have hmom : meshOrderMod.Placed P idx := hmo _ (by first | mem_step | simp [meshOrderMods])
+  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
   have hslice := WordRAM.Std.copySlice_meets (w := w)
-    (arrayMod_get harr (n := "copySlice") (by simp [arrayMod]))
+    (arrayMod_get harr (n := "copySlice") (by first | mem_step | simp [arrayMod]))
   have hup := writeUpPairs_meets (w := w)
-    (hmom.get (n := "mo:up") (b := fun _ => writeUpPairs) (by simp [meshOrderMod]))
+    (hmom.get (n := "mo:up") (b := fun _ => writeUpPairs) (by first | mem_step | simp [meshOrderMod]))
   have hdown := writeDownPairs_meets (w := w)
-    (hmom.get (n := "mo:down") (b := fun _ => writeDownPairs) (by simp [meshOrderMod]))
+    (hmom.get (n := "mo:down") (b := fun _ => writeDownPairs) (by first | mem_step | simp [meshOrderMod]))
   have hpairs := writeLetterPairs_meets (hmom.get (n := "mo:letter")
-    (b := fun i => writeLetterPairs (i "mo:up") (i "mo:down")) (by simp [meshOrderMod])) hup hdown
+    (b := fun i => writeLetterPairs (i "mo:up") (i "mo:down")) (by first | mem_step | simp [meshOrderMod])) hup hdown
   have hrange := writeRange_meets (w := w)
-    (hpl.get (n := "sp.range") (b := fun _ => writeRange) (by simp [surfProgMod]))
+    (hpl.get (n := "sp.range") (b := fun _ => writeRange) (by first | mem_step | simp [surfProgMod]))
   have hparts := copyParts_meets (hpl.get (n := "sp.parts")
-    (b := fun i => copyParts (i "copySlice")) (by simp [surfProgMod])) hslice
+    (b := fun i => copyParts (i "copySlice")) (by first | mem_step | simp [surfProgMod])) hslice
   have hrestr := restrictCyl_meets (hpl.get (n := "sp.restrict")
-    (b := fun i => restrictCyl (i "sp.range") (i "sp.parts")) (by simp [surfProgMod]))
+    (b := fun i => restrictCyl (i "sp.range") (i "sp.parts")) (by first | mem_step | simp [surfProgMod]))
     hrange hparts
   have hends := writeEnds_meets (w := w)
-    (hpl.get (n := "sp.ends") (b := fun _ => writeEnds) (by simp [surfProgMod]))
+    (hpl.get (n := "sp.ends") (b := fun _ => writeEnds) (by first | mem_step | simp [surfProgMod]))
   have hdel := writeDel_meets (w := w)
-    (hpl.get (n := "sp.del") (b := fun _ => writeDel) (by simp [surfProgMod]))
+    (hpl.get (n := "sp.del") (b := fun _ => writeDel) (by first | mem_step | simp [surfProgMod]))
   have hlet := letterTest_meets (hpl.get (n := "sp.letter")
     (b := fun i => letterTest (i "copySlice") (i "sp.ends") (i "sp.del") (i "mo:letter")
-      (i cropN)) (by simp [surfProgMod])) hslice hends hdel hpairs hcrop
+      (i cropN)) (by first | mem_step | simp [surfProgMod])) hslice hends hdel hpairs hcrop
   have hmap := mapThrough_meets (w := w)
-    (hpl.get (n := "sp.map") (b := fun _ => mapThrough) (by simp [surfProgMod]))
+    (hpl.get (n := "sp.map") (b := fun _ => mapThrough) (by first | mem_step | simp [surfProgMod]))
   have hasm := stageAssemble_meets (hpl.get (n := "sp.asm")
-    (b := fun i => stageAssemble (i "sp.map") (i "copy")) (by simp [surfProgMod])) hmap hcopy
+    (b := fun i => stageAssemble (i "sp.map") (i "copy")) (by first | mem_step | simp [surfProgMod])) hmap hcopy
   have htail := hitTail_meets (hpl.get (n := "sp.tail")
-    (b := fun i => hitTail (i "sp.restrict") (i "sp.asm")) (by simp [surfProgMod])) hrestr hasm
+    (b := fun i => hitTail (i "sp.restrict") (i "sp.asm")) (by first | mem_step | simp [surfProgMod])) hrestr hasm
   have hhit := surfHit_meets (hpl.get (n := "sp.hit")
     (b := fun i => surfHit (i "sp.range") (i l107N) (i "sp.map") (i pasteN) (i "sp.tail"))
-    (by simp [surfProgMod])) hrange h107 hmap hpaste htail
+    (by first | mem_step | simp [surfProgMod])) hrange h107 hmap hpaste htail
   have hout := writeOut_meets (hpl.get (n := "sp.out")
-    (b := fun i => writeOut (i "copy")) (by simp [surfProgMod])) hcopy
+    (b := fun i => writeOut (i "copy")) (by first | mem_step | simp [surfProgMod])) hcopy
   have hfillS := surfFill_meets (hpl.get (n := "sp.fill")
     (b := fun i => surfFill (i "sp.restrict") (i fillN) (i "sp.map") (i pasteN) (i "sp.out"))
-    (by simp [surfProgMod])) hrestr hfill hmap hpaste hout
+    (by first | mem_step | simp [surfProgMod])) hrestr hfill hmap hpaste hout
   rw [← hFB] at hfillS
   have hstage := surfStage_meets hm_ge hm_div (hpl.get (n := "sp.stage")
     (b := fun i => surfStage (i "surf.sizeFrom") (i "surf.pow") (i mN) (i "sp.try"))
-    (by simp [surfProgMod])) (hpl.get (n := "sp.try")
-    (b := fun i => surfTry (i "sp.letter") (i "sp.go") (i "sp.cross")) (by simp [surfProgMod]))
+    (by first | mem_step | simp [surfProgMod])) (hpl.get (n := "sp.try")
+    (b := fun i => surfTry (i "sp.letter") (i "sp.go") (i "sp.cross")) (by first | mem_step | simp [surfProgMod]))
     (hpl.get (n := "sp.cross")
-    (b := fun i => surfCross (i "sp.letter") (i "sp.go") (i "sp.fill")) (by simp [surfProgMod]))
+    (b := fun i => surfCross (i "sp.letter") (i "sp.go") (i "sp.fill")) (by first | mem_step | simp [surfProgMod]))
     (hpl.get (n := "sp.go") (b := fun i => surfGo (i "sp.hit") (i "sp.stage"))
-      (by simp [surfProgMod])) hsize hpow hm hlet hhit hfillS
+      (by first | mem_step | simp [surfProgMod])) hsize hpow hm hlet hhit hfillS
   have hwrite := openWrite_meets (hpl.get (n := "sp.write")
-    (b := fun i => openWrite (i "copySlice") (i "copy")) (by simp [surfProgMod])) hslice hcopy
+    (b := fun i => openWrite (i "copySlice") (i "copy")) (by first | mem_step | simp [surfProgMod])) hslice hcopy
   have hopen := surfOpen_meets (hpl.get (n := "sp.open")
     (b := fun i => surfOpen (i "copySlice") (i "sp.restrict") (i "sp.write"))
-    (by simp [surfProgMod])) hslice hrestr hwrite
+    (by first | mem_step | simp [surfProgMod])) hslice hrestr hwrite
   have hstart := surfStart_meets (hpl.get (n := "sp.start")
-    (b := fun i => surfStart (i "sp.open") (i "sp.stage")) (by simp [surfProgMod])) hopen hstage
+    (b := fun i => surfStart (i "sp.open") (i "sp.stage")) (by first | mem_step | simp [surfProgMod])) hopen hstage
   exact surfMain_meets (hpl.get (n := "sp.main")
     (b := fun i => surfMain (i constN) (i "sb:meshAt") (i "surf.sigma") (i l131N)
-      (i "surf.sizeFrom") (i "sp.start")) (by simp [surfProgMod])) hD hAt hsig hC1 hsize hstart
+      (i "surf.sizeFrom") (i "sp.start")) (by first | mem_step | simp [surfProgMod])) hD hAt hsig hC1 hsize hstart
 
 /-! ## The module of Lemma 10.1 -/
 
@@ -192,13 +195,27 @@ theorem lemma101Base_names (l131E hE l107E constE mE pasteE : String) :
     surfProgMod, surfSizesMod, surfBoundsMod, List.map_cons, List.map_nil]
 
 private theorem lemma101Base_nodup :
-    ((linkProcs (lemma101Base "" "" "" "" "" "")).map Prod.fst).Nodup :=
-  nodup_of_check (by decide)
+    ((linkProcs (lemma101Base "" "" "" "" "" "")).map Prod.fst).Nodup := by
+  fast_names_nodup
 
 private theorem lemma101Base_no_pref :
     ∀ s ∈ (linkProcs (lemma101Base "" "" "" "" "" "")).map Prod.fst,
       ∀ q ∈ (["C.", "K.", "D.", "L.", "R.", "P."] : List String), s.toList.take 2 ≠ q.toList := by
-  decide
+  have hall : ∀ s ∈ (linkProcs (lemma101Base "" "" "" "" "" "")).map Prod.fst,
+      s.toList.take 2 ≠ "C.".toList ∧ s.toList.take 2 ≠ "K.".toList ∧
+      s.toList.take 2 ≠ "D.".toList ∧ s.toList.take 2 ≠ "L.".toList ∧
+      s.toList.take 2 ≠ "R.".toList ∧ s.toList.take 2 ≠ "P.".toList := by
+    fast_names_avoids
+  intro s hs q hq
+  have h := hall s hs
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact h.1
+  · exact h.2.1
+  · exact h.2.2.1
+  · exact h.2.2.2.1
+  · exact h.2.2.2.2.1
+  · exact h.2.2.2.2.2
 
 private theorem pref_inj (q : String) : Function.Injective (q ++ ·) := by
   intro a b h
@@ -353,17 +370,17 @@ theorem lemma101_program (hC1 : Lemma131Contract) (h107 : Lemma107Hyp) (h107c : 
   have hbase : ∀ m ∈ lemma101Base l131E hE l107E constE mE pasteE, m.Placed P idx :=
     fun m hm => hsub m (List.mem_append_left _ hm)
   have hC1m := hc1m w P (idx ∘ ("C." ++ ·))
-    (placed_of_renameModule (hsub _ (by simp [lemma101Mods])))
+    (placed_of_renameModule (hsub _ (by first | mem_step | simp [lemma101Mods])))
   have h107m := hk107m w P (idx ∘ ("K." ++ ·))
-    (placed_of_renameModule (hsub _ (by simp [lemma101Mods])))
+    (placed_of_renameModule (hsub _ (by first | mem_step | simp [lemma101Mods])))
   have hmm := (hspm w P (idx ∘ ("D." ++ ·)) hw
-    (placed_of_renameModule (hsub _ (by simp [lemma101Mods])))).1
+    (placed_of_renameModule (hsub _ (by first | mem_step | simp [lemma101Mods])))).1
   have hfill := hl102m w P (idx ∘ ("L." ++ ·)) hw
-    (placed_of_renameModule (hsub _ (by simp [lemma101Mods])))
+    (placed_of_renameModule (hsub _ (by first | mem_step | simp [lemma101Mods])))
   have hcrop := (hl104m w P (idx ∘ ("R." ++ ·)) hw
-    (placed_of_renameModule (hsub _ (by simp [lemma101Mods])))).2.1
+    (placed_of_renameModule (hsub _ (by first | mem_step | simp [lemma101Mods])))).2.1
   have hpaste := hpm w P (idx ∘ ("P." ++ ·))
-    (placed_of_renameModule (hsub _ (by simp [lemma101Mods])))
+    (placed_of_renameModule (hsub _ (by first | mem_step | simp [lemma101Mods])))
   have hsz : (surfSizesMod ("D." ++ mE)).Placed P idx := hbase _ (by simp [lemma101Base])
   have hb : (surfBoundsMod ("K." ++ constE) ("C." ++ hE)).Placed P idx :=
     hbase _ (by simp [lemma101Base])

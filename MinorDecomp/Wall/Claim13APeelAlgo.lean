@@ -7,6 +7,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Word-RAM Apex-Peeling Phase (Claim 13.A, `[RS95, (9.4), (9.6)]`)

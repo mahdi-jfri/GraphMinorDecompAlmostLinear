@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Guard
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The arm of a fan in Lemma 10.8

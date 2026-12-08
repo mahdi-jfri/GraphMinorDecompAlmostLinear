@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoCropMain
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The outer flag of the rectangle of a strip: `bandStripRectCutPick`

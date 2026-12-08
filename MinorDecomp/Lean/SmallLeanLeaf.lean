@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.SmallLeanStore
 public import MinorDecomp.Lean.UnbrLeanCutAux
 public import MinorDecomp.Lean.SmallLeanSide
 public import MinorDecomp.Flow.MainProof
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One test of the small bags (Lemma 15.22)

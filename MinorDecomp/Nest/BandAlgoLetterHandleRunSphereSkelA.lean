@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 1b: Cycle-8 Sphere Skeleton Builder (`lhRunSphereSkelA`)

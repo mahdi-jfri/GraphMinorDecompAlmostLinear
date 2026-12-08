@@ -1,44 +1,34 @@
 module
 
 public import MinorDecomp.Rim.RimTrace
-public import MinorDecomp.Rim.PermittedEmit
-public import MinorDecomp.Rim.SquareEmitProg
+public import MinorDecomp.Rim.SquareTemplates
 public import MinorDecomp.Drivers.ForcingBound
+public import MinorDecomp.Folio.PartrecEntries
 import Mathlib.Computability.Primrec.List
+import WordRAM.Sep.Tactic
+import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
-# Almost-linear budget, computable threshold, and threshold tester for `FindRim`
+# Almost-linear budget, computable threshold, and universal emitters for `FindRim`
 
-This file builds the parameter-accounting and capped-evaluation layer of `FindRimContract`
-(Section 2, "Module contracts"; Theorem 9.1) of
-M. Hajiaghayi and M. JafariRaviz, *Graph Minor Decomposition in Almost-Linear Time*
-(version of November 27, 2026):
-
-1. **Computable parameter functions and formula-encoding primitivity:**
-   `rimGridN`, `rimKMiss`, `rimKDyn`, `rimKBq`, `primrec_permittedPairFormula_encode`, and
-   `primrec_squareGridDynFormula_encode`.
-2. **Global almost-linear budget `rimBudget`:** upper-bounds both heap space and total running
-   time of `findRimEntry` on any valid society `S` of size `N`, proved `AlmostLinear` in
-   `rimBudget_almostLinear`.
-3. **Computable threshold `rimThreshold`:** guarantees `rimBudget ... (d, b) N ≤ (N + 2) ^ e_rim`
-   for a fixed exponent `e_rim = 2 * e_dyn + e_wt + e_bq + 20` independent of `(d, b)`
-   (`rimBudget_le_pow`).
-4. **Verified threshold tester `findRimFits` (`rimFitsMod`):** tests `rimThreshold ... (d, b) ≤ N`
-   on the Word RAM in polynomial space `fitsSpace2 (rimFitsDegree d_dyn d_wt d_bq) d b N` and
-   `AlmostLinear` time `rimFitsCost`, meeting `thresholdFitsSpec2`.
+This file provides the parameter-accounting and computability layer of `FindRimContract`
+(Theorem 9.1):
+1. Computable parameter functions `rimGridN`, `rimKMiss`, `rimKDyn`, `rimKBq`, and primitivity
+   of `(permittedPairFormula d).encode` and `(squareGridDynFormula p).encode`.
+2. Global almost-linear budget `rimBudget`, computable threshold `rimThreshold`, and polynomial
+   bound `rimBudget_le_pow` above `rimThreshold`.
+3. Turnkey `PartrecEval` / `RocRowFormula` modules for `rimKMiss`, `squareGridDynFormula`, and
+   `permittedPairFormula`.
 -/
 
 namespace MinorDecomp
 
 open WordRAM WordRAM.Sep MinorDecomp.Mso MinorDecomp.Dyn
 
-/-! ## Part 1: Parameter functions and computability -/
+/-! ## Part 1: Parameter functions, budget, and threshold -/
 
 @[expose] public section
-
-/-- Concrete base constant ensuring all template lengths and word-size constants fit below `N`. -/
-def rimMinBase : ℕ :=
-  max 2000 (max sqStaticLen (max permStaticLen sqTplMax))
 
 /-- Grid parameter `n_g = (2 * p * (h + 2))^2` passed to `planarForcingBound` in Theorem 9.1. -/
 def rimGridN (d b : ℕ) : ℕ :=
@@ -57,17 +47,13 @@ def rimKDyn (d b : ℕ) : ℕ :=
 def rimKBq (d b : ℕ) : ℕ :=
   widthTestBound (rimKDyn d b)
 
-/-- Exact length of `(permittedPairFormula d).encode`. -/
-def rimPermLen (d : ℕ) : ℕ :=
-  permStaticLen + 16 * d + 6
-
-/-- Parameter-dependent overhead (independent of `N`) for formula emission and bound evaluation. -/
-def rimParamOverhead (d b : ℕ) : ℕ :=
-  rimKBq d b + 15 * rimGridN d b + squareEmitLenBound (rimParam d b) +
-  squareEmitCost (rimParam d b) + emitPermittedPairCost d + 1150 * rimGridN d b + 5000
+/-- Parameter-dependent overhead (independent of `N`) for `kMiss` evaluation and formula emission. -/
+def rimParamOverhead (T_km T_sq T_perm : ℕ × ℕ → ℕ) (d b : ℕ) : ℕ :=
+  rimKBq d b + T_km (d, b) + T_sq (d, b) + T_perm (d, b) + 5000
 
 /-- Global time and space budget `T_rim (d, b) N` of `findRimEntry`. -/
 noncomputable def rimBudget
+    (T_km T_sq T_perm : ℕ × ℕ → ℕ)
     (c_dyn : ℕ × ℕ × List ℕ → ℕ) (C_wt : ℕ → ℕ) (C_bq : ℕ × List ℕ → ℕ)
     (q : ℕ × ℕ) (N : ℕ) : ℕ :=
   let d := q.1
@@ -83,81 +69,36 @@ noncomputable def rimBudget
   let bqB := cbq * bqIn
   let bqOut := witnessBound 1 2 (N + 2) (4 * N)
   let linWork := 8000 * (N + 1) + 125 * wtB + 5000
-  rimParamOverhead d b +
+  rimParamOverhead T_km T_sq T_perm d b +
     clearingSweepSpace c0 (N + 1) (3 * N) +
     clearingSweepCost c0 (N + 1) (3 * N) +
     2 * wtB + 2 * bqB + bqOut + linWork
 
 /-- Computable threshold `θ_rim (d, b)` beyond which `rimBudget` fits in `(N + 2) ^ e_rim`. -/
 def rimThreshold
+    (T_km T_sq T_perm : ℕ × ℕ → ℕ)
     (θ_dyn : ℕ × ℕ × List ℕ → ℕ) (θ_wt : ℕ → ℕ) (θ_bq : ℕ × List ℕ → ℕ)
     (q : ℕ × ℕ) : ℕ :=
   let d := q.1
   let b := q.2
   let p := rimParam d b
-  let n_g := rimGridN d b
   let k_dyn := rimKDyn d b
   let k_bq := rimKBq d b
-  max rimMinBase
-    (max d
-      (max b
-        (max p
-          (max (15 * n_g)
-            (max (squareEmitLenBound p)
-              (max (rimPermLen d)
-                (max k_bq
-                  (max (θ_dyn (k_dyn, 1, (squareGridDynFormula p).encode) - 2)
-                    (max (θ_wt k_dyn)
-                      (θ_bq (k_bq, (permittedPairFormula d).encode)))))))))))
-
-/-- Fixed space exponent for `findRimFits`, chosen large enough that `rimMinBase < 2 ^ (dFits + 1)`
-even at `d = b = N = 0` and all three sub-testers fit inside `fitsSpace2`. -/
-def rimFitsDegree (d_dyn d_wt d_bq : ℕ) : ℕ :=
-  2 * max d_dyn (max d_wt d_bq) + max 12 (Nat.log2 rimMinBase + 2)
+  max 2000
+    (max (rimParamOverhead T_km T_sq T_perm d b)
+      (max (θ_dyn (k_dyn, 1, (squareGridDynFormula p).encode) - 2)
+        (max (θ_wt k_dyn)
+          (θ_bq (k_bq, (permittedPairFormula d).encode)))))
 
 /-- Fixed polynomial bound exponent for `rimBudget` above `rimThreshold`. -/
 def rimBudgetExp (e_dyn e_wt e_bq : ℕ) : ℕ :=
   2 * e_dyn + e_wt + e_bq + 20
 
-/-- Numeric early-exit guards of `findRimFits` checked before emitting the formulas and calling
-the three sub-testers (`dynFitsP`, `wtFitsP`, `bqFitsP`). -/
-def rimFitsGuards (d b N : ℕ) : Prop :=
-  rimMinBase ≤ N ∧ d ≤ N ∧ b ≤ N ∧ rimParam d b ≤ N ∧
-    15 * rimGridN d b ≤ N ∧ squareEmitLenBound (rimParam d b) ≤ N ∧
-    rimPermLen d ≤ N ∧ rimKBq d b ≤ N
-
-instance (d b N : ℕ) : Decidable (rimFitsGuards d b N) := by
-  unfold rimFitsGuards; infer_instance
-
-/-- Almost-linear and polynomial-in-`(d, b, N)` time bound of `findRimFits`.
-Guards each stage by the exact early-exit checks that precede it in `findRimFits`. -/
-def rimFitsCost
-    (T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ) (T_wt : ℕ → ℕ → ℕ) (T_bq : ℕ × List ℕ → ℕ → ℕ)
-    (q : ℕ × ℕ) (N : ℕ) : ℕ :=
-  let d := q.1
-  let b := q.2
-  let p := rimParam d b
-  let k_dyn := rimKDyn d b
-  let k_bq := rimKBq d b
-  (if 15 * rimGridN d b ≤ N then 1150 * rimGridN d b else 0) +
-    (if rimFitsGuards d b N then
-      squareEmitCost p + emitPermittedPairCost d +
-        T_dyn (k_dyn, 1, (squareGridDynFormula p).encode) (N + 2) +
-        T_wt k_dyn N +
-        T_bq (k_bq, (permittedPairFormula d).encode) N
-     else 0) + 1000
-
 end
 
-/-! ## Monotonicity of `dynAmortizedCost` and `rimPermLen` -/
+/-! ## Monotonicity of `dynAmortizedCost` -/
 
 public section
-
-theorem rimPermLen_eq (d : ℕ) : (permittedPairFormula d).encode.length = rimPermLen d := by
-  rw [permittedPairFormula_encode_eq d]
-  simp only [List.length_append, List.length_replicate, vNotInBoundWords_length, rimPermLen,
-    permStaticLen]
-  wr_omega
 
 theorem dynAmortizedCost_mono {c n₁ n₂ : ℕ} (h : n₁ ≤ n₂) :
     dynAmortizedCost c n₁ ≤ dynAmortizedCost c n₂ := by
@@ -200,7 +141,7 @@ private lemma primrec_list_replicate : Primrec₂ (List.replicate : ℕ → ℕ 
   rw [Primrec₂, h]
   exact Primrec.list_map (Primrec.list_range.comp Primrec.fst) (Primrec.snd.comp Primrec.fst)
 
-private lemma primrec_rimParam : Primrec (fun q : ℕ × ℕ => rimParam q.1 q.2) := by
+public theorem primrec_rimParam : Primrec (fun q : ℕ × ℕ => rimParam q.1 q.2) := by
   unfold rimParam
   exact Primrec.nat_add.comp (Primrec.const 1)
     (primrec_max.comp
@@ -243,7 +184,7 @@ private lemma primrec_planarForcingBound : Primrec planarForcingBound := by
     (primrec_nat_pow.comp (Primrec.const 2) (Primrec.nat_mul.comp (Primrec.const 15) Primrec.id))
     (primrec_nat_pow.comp Primrec.id (Primrec.nat_mul.comp (Primrec.const 8) Primrec.id))
 
-private lemma primrec_rimKMiss : Primrec (fun q : ℕ × ℕ => rimKMiss q.1 q.2) :=
+public theorem primrec_rimKMiss : Primrec (fun q : ℕ × ℕ => rimKMiss q.1 q.2) :=
   primrec_planarForcingBound.comp primrec_rimGridN
 
 private lemma primrec_rimKDyn : Primrec (fun q : ℕ × ℕ => rimKDyn q.1 q.2) :=
@@ -253,97 +194,15 @@ private lemma primrec_rimKBq : Primrec (fun q : ℕ × ℕ => rimKBq q.1 q.2) :=
   unfold rimKBq widthTestBound
   exact Primrec.nat_mul.comp (Primrec.const 3) (Primrec.nat_add.comp primrec_rimKDyn (Primrec.const 1))
 
-private lemma primrec_rimPermLen : Primrec rimPermLen := by
-  unfold rimPermLen
-  exact Primrec.nat_add.comp
-    (Primrec.nat_add.comp (Primrec.const permStaticLen)
-      (Primrec.nat_mul.comp (Primrec.const 16) Primrec.id))
-    (Primrec.const 6)
-
-private lemma primrec_emitPermittedPairCost : Primrec emitPermittedPairCost := by
-  unfold emitPermittedPairCost
-  exact Primrec.nat_add.comp
-    (Primrec.nat_add.comp (Primrec.const (10 * permStaticLen))
-      (Primrec.nat_mul.comp (Primrec.const 250) Primrec.id))
-    (Primrec.const 300)
-
-private lemma primrec_squareEmitLenBound : Primrec squareEmitLenBound := by
-  unfold squareEmitLenBound
-  have hh : Primrec hParam := primrec_hParam
-  have hN : Primrec (fun p => hParam p * hParam p) := Primrec.nat_mul.comp hh hh
-  have hL : Primrec (fun p => ringLen (hParam p) 0) := primrec_ringLen0.comp hh
-  have hsum : Primrec (fun p =>
-      hParam p * hParam p + hParam p * hParam p * (hParam p * hParam p) +
-        2 * (hParam p * hParam p) + ringLen (hParam p) 0 + ringLen (hParam p) 0 +
-        ringLen (hParam p) 0 * ringLen (hParam p) 0) :=
-    Primrec.nat_add.comp
-      (Primrec.nat_add.comp
-        (Primrec.nat_add.comp
-          (Primrec.nat_add.comp
-            (Primrec.nat_add.comp hN (Primrec.nat_mul.comp hN hN))
-            (Primrec.nat_mul.comp (Primrec.const 2) hN))
-          hL)
-        hL)
-      (Primrec.nat_mul.comp hL hL)
-  exact Primrec.nat_add.comp
-    (Primrec.nat_add.comp
-      (Primrec.nat_add.comp (Primrec.const sqStaticLen)
-        (Primrec.nat_mul.comp (Primrec.const 2) (Primrec.nat_add.comp hN (Primrec.const 3))))
-      (Primrec.nat_mul.comp (Primrec.const 7) hL))
-    (Primrec.nat_mul.comp hsum (Primrec.const sqTplMax))
-
-private lemma primrec_squareEmitCost : Primrec squareEmitCost := by
-  unfold squareEmitCost
-  have hh : Primrec hParam := primrec_hParam
-  have hN : Primrec (fun p => hParam p * hParam p) := Primrec.nat_mul.comp hh hh
-  have hL : Primrec (fun p => ringLen (hParam p) 0) := primrec_ringLen0.comp hh
-  have h1 := Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 50) hN) (Primrec.const 500)
-  have h2 := Primrec.nat_add.comp
-    (Primrec.nat_add.comp
-      (Primrec.nat_add.comp
-        (Primrec.nat_mul.comp hN (Primrec.const (11 * tplVConnC.length + 50)))
-        (Primrec.nat_mul.comp (Primrec.nat_mul.comp hN hN) (Primrec.const (11 * tplVDisjC.length + 50))))
-      (Primrec.nat_mul.comp (Primrec.const 60) hN))
-    (Primrec.const 300)
-  have h3 := Primrec.nat_add.comp
-    (Primrec.nat_add.comp
-      (Primrec.nat_mul.comp (Primrec.nat_mul.comp (Primrec.const 2) hN) (Primrec.const (11 * tplEdgeBetwC.length + 65)))
-      (Primrec.nat_mul.comp (Primrec.const 120) hh))
-    (Primrec.const 300)
-  have h4 := Primrec.nat_add.comp
-    (Primrec.nat_add.comp
-      (Primrec.nat_add.comp (Primrec.const (11 * tplC4Hdr.length)) (Primrec.const (11 * tplC56.length)))
-      (Primrec.nat_mul.comp (Primrec.const 180) hL))
-    (Primrec.const 250)
-  have h5 := Primrec.nat_add.comp
-    (Primrec.nat_add.comp
-      (Primrec.nat_add.comp
-        (Primrec.nat_mul.comp hL (Primrec.const (11 * tplSegConnC.length + 11 * tplUniqEdgeC.length + 400)))
-        (Primrec.nat_mul.comp (Primrec.nat_mul.comp hL hL) (Primrec.const (11 * tplNoEdgeC.length + 300))))
-      (Primrec.nat_mul.comp (Primrec.const 60) hL))
-    (Primrec.const 400)
-  have h6 : Primrec (fun _ : ℕ => 11 * tplC9to11.length + 5) := Primrec.const _
-  exact Primrec.nat_add.comp
-    (Primrec.nat_add.comp
-      (Primrec.nat_add.comp
-        (Primrec.nat_add.comp
-          (Primrec.nat_add.comp (Primrec.nat_add.comp h1 h2) h3) h4) h5) h6)
-    (Primrec.const 500)
-
-private lemma primrec_rimParamOverhead : Primrec (fun q : ℕ × ℕ => rimParamOverhead q.1 q.2) := by
+private lemma computable_rimParamOverhead {T_km T_sq T_perm : ℕ × ℕ → ℕ}
+    (h1 : Computable T_km) (h2 : Computable T_sq) (h3 : Computable T_perm) :
+    Computable (fun q : ℕ × ℕ => rimParamOverhead T_km T_sq T_perm q.1 q.2) := by
   unfold rimParamOverhead
-  exact Primrec.nat_add.comp
-    (Primrec.nat_add.comp
-      (Primrec.nat_add.comp
-        (Primrec.nat_add.comp
-          (Primrec.nat_add.comp
-            (Primrec.nat_add.comp primrec_rimKBq
-              (Primrec.nat_mul.comp (Primrec.const 15) primrec_rimGridN))
-            (primrec_squareEmitLenBound.comp primrec_rimParam))
-          (primrec_squareEmitCost.comp primrec_rimParam))
-        (primrec_emitPermittedPairCost.comp Primrec.fst))
-      (Primrec.nat_mul.comp (Primrec.const 1150) primrec_rimGridN))
-    (Primrec.const 5000)
+  exact Primrec.nat_add.to_comp.comp
+    (Primrec.nat_add.to_comp.comp
+      (Primrec.nat_add.to_comp.comp
+        (Primrec.nat_add.to_comp.comp primrec_rimKBq.to_comp h1) h2) h3)
+    (Computable.const 5000)
 
 private lemma primrec_vNotInBoundWords (base : ℕ) : Primrec (vNotInBoundWords base) := by
   unfold vNotInBoundWords
@@ -381,17 +240,18 @@ public theorem primrec_permittedPairFormula_encode :
       (primrec_vNotInBoundWords 2))
     (Primrec.const permPart5)
 
-private lemma primrec_map_emitAtom (tpl : List EmitAtom) :
-    Primrec (fun q : (ℕ × ℕ) × ℕ => tpl.map (EmitAtom.eval q.1.1 q.1.2 q.2)) := by
+private lemma primrec_map_emitAtom {α : Type*} [Primcodable α] (tpl : List EmitAtom)
+    {fa fb fc : α → ℕ} (ha : Primrec fa) (hb : Primrec fb) (hc : Primrec fc) :
+    Primrec (fun x => tpl.map (EmitAtom.eval (fa x) (fb x) (fc x))) := by
   induction tpl with
   | nil => exact Primrec.const []
-  | cons x tl ih =>
+  | cons a tl ih =>
     refine Primrec.list_cons.comp ?_ ih
-    cases x with
+    cases a with
     | lit v => exact Primrec.const v
-    | aAdd d => exact Primrec.nat_add.comp (Primrec.fst.comp Primrec.fst) (Primrec.const d)
-    | bAdd d => exact Primrec.nat_add.comp (Primrec.snd.comp Primrec.fst) (Primrec.const d)
-    | cAdd d => exact Primrec.nat_add.comp Primrec.snd (Primrec.const d)
+    | aAdd d => exact Primrec.nat_add.comp ha (Primrec.const d)
+    | bAdd d => exact Primrec.nat_add.comp hb (Primrec.const d)
+    | cAdd d => exact Primrec.nat_add.comp hc (Primrec.const d)
 
 private lemma primrec_ringVert0 : Primrec₂ (fun h k : ℕ => ringVert h 0 k) := by
   unfold ringVert ringCoord gridVertex
@@ -446,19 +306,147 @@ private lemma primrec_grid_edges : Primrec (fun h : ℕ => (grid h h).edges) := 
           (Primrec.fst.comp Primrec.fst))
         Primrec.snd)
 
-set_option maxHeartbeats 1200000 in
+private lemma primrec_comp' {α β γ : Type*} [Primcodable α] [Primcodable β] [Primcodable γ]
+    {f : β → γ} {g : α → β} (hf : Primrec f) (hg : Primrec g) :
+    Primrec (fun a => f (g a)) :=
+  hf.comp hg
+
+private lemma primrec_hadd {α : Type*} [Primcodable α] {f g : α → ℕ}
+    (hf : Primrec f) (hg : Primrec g) : Primrec (fun x => f x + g x) :=
+  Primrec.nat_add.comp hf hg
+
+private lemma primrec_hsub {α : Type*} [Primcodable α] {f g : α → ℕ}
+    (hf : Primrec f) (hg : Primrec g) : Primrec (fun x => f x - g x) :=
+  Primrec.nat_sub.comp hf hg
+
+private lemma primrec_happend {α β : Type*} [Primcodable α] [Primcodable β]
+    {f g : α → List β} (hf : Primrec f) (hg : Primrec g) :
+    Primrec (fun x => f x ++ g x) :=
+  Primrec.list_append.comp hf hg
+
+private lemma primrec_append12 {α β : Type*} [Primcodable α] [Primcodable β]
+    {f0 f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 : α → List β}
+    (h0 : Primrec f0) (h1 : Primrec f1) (h2 : Primrec f2) (h3 : Primrec f3)
+    (h4 : Primrec f4) (h5 : Primrec f5) (h6 : Primrec f6) (h7 : Primrec f7)
+    (h8 : Primrec f8) (h9 : Primrec f9) (h10 : Primrec f10) (h11 : Primrec f11) :
+    Primrec (fun x => f0 x ++ f1 x ++ f2 x ++ f3 x ++ f4 x ++ f5 x ++
+      f6 x ++ f7 x ++ f8 x ++ f9 x ++ f10 x ++ f11 x) :=
+  primrec_happend (primrec_happend (primrec_happend (primrec_happend (primrec_happend
+    (primrec_happend (primrec_happend (primrec_happend (primrec_happend (primrec_happend
+      (primrec_happend h0 h1) h2) h3) h4) h5) h6) h7) h8) h9) h10) h11
+
+private lemma primrec_sq_body (fH fN fL fC : ℕ → ℕ)
+    (hh : Primrec fH) (hN : Primrec fN) (hL : Primrec fL) (hcIdx : Primrec fC) :
+    Primrec (fun p =>
+      sqHdr ++
+      ((List.range (fN p + 3)).flatMap fun i => [11, 1 + i]) ++ [12, 0] ++
+      sqC1Words (fN p) ++ sqC2Words (fN p) ++
+      sqC3Words (fH p) (fN p) ++
+      sqC4Words (fH p) (fN p) (fL p) ++
+      sqC56Words (fN p) ++
+      sqC7Words (fH p) (fN p) (fL p) ++
+      sqC8aWords (fH p) (fN p) (fL p) ++
+      sqC8bWords (fH p) (fN p) (fL p) ++
+      sqC9to11Words (fN p) (fC p)) := by
+  have hh1 : Primrec (fun x : ℕ × ℕ => fH x.1) := hh.comp Primrec.fst
+  have hN1 : Primrec (fun x : ℕ × ℕ => fN x.1) := hN.comp Primrec.fst
+  have hL1 : Primrec (fun x : ℕ × ℕ => fL x.1) := hL.comp Primrec.fst
+  have hpref : Primrec (fun p => (List.range (fN p + 3)).flatMap fun i => [11, 1 + i]) :=
+    Primrec.list_flatMap (Primrec.list_range.comp (primrec_hadd hN (Primrec.const 3)))
+      (Primrec.list_cons.comp (Primrec.const 11)
+        (Primrec.list_cons.comp (primrec_hadd (Primrec.const 1) Primrec.snd) (Primrec.const [])))
+  have h1 : Primrec (fun p => sqC1Words (fN p)) := by
+    refine Primrec.list_cons.comp (Primrec.const 8)
+      (primrec_happend ?_ (Primrec.const [7, 0]))
+    refine Primrec.list_flatMap (Primrec.list_range.comp hN) ?_
+    exact primrec_map_emitAtom tplVConnC
+      (primrec_hsub hN1 Primrec.snd) (Primrec.const 0) (primrec_hadd hN1 (Primrec.const 4))
+  have h2 : Primrec (fun p => sqC2Words (fN p)) := by
+    refine Primrec.list_cons.comp (Primrec.const 8)
+      (primrec_happend ?_ (Primrec.const [7, 0]))
+    refine Primrec.list_flatMap (Primrec.list_range.comp hN) ?_
+    refine Primrec.list_flatMap (Primrec.list_range.comp hN1) ?_
+    have hN2 : Primrec (fun x : (ℕ × ℕ) × ℕ => fN x.1.1) := hN.comp (Primrec.fst.comp Primrec.fst)
+    refine Primrec.ite (Primrec.nat_lt.comp (Primrec.snd.comp Primrec.fst) Primrec.snd) ?_ (Primrec.const [])
+    exact primrec_map_emitAtom tplVDisjC
+      (primrec_hsub hN2 (Primrec.snd.comp Primrec.fst)) (primrec_hsub hN2 Primrec.snd) (Primrec.const 0)
+  have h3 : Primrec (fun p => sqC3Words (fH p) (fN p)) := by
+    refine Primrec.list_cons.comp (Primrec.const 8)
+      (primrec_happend ?_ (Primrec.const [7, 0]))
+    refine Primrec.list_flatMap (primrec_grid_edges.comp hh) ?_
+    have hNe : Primrec (fun x : ℕ × (ℕ × ℕ) => fN x.1) := hN.comp Primrec.fst
+    exact primrec_map_emitAtom tplEdgeBetwC
+      (primrec_hsub hNe (Primrec.fst.comp Primrec.snd))
+      (primrec_hsub hNe (Primrec.snd.comp Primrec.snd)) (Primrec.const 0)
+  have h4 : Primrec (fun p => sqC4Words (fH p) (fN p) (fL p)) := by
+    refine primrec_happend (primrec_happend ?_ ?_) (Primrec.const [0])
+    · exact primrec_map_emitAtom tplC4Hdr (primrec_hadd hN (Primrec.const 1)) (Primrec.const 0) (Primrec.const 0)
+    · refine Primrec.list_flatMap (Primrec.list_range.comp hL) ?_
+      exact Primrec.list_cons.comp (Primrec.const 7)
+        (Primrec.list_cons.comp (Primrec.const 8)
+          (Primrec.list_cons.comp (Primrec.const 7)
+            (Primrec.list_cons.comp (Primrec.const 4)
+              (Primrec.list_cons.comp (Primrec.const 1)
+                (Primrec.list_cons.comp
+                  (primrec_hsub hN1 (primrec_ringVert0.comp hh1 Primrec.snd))
+                  (Primrec.const [7]))))))
+  have h56 : Primrec (fun p => sqC56Words (fN p)) :=
+    primrec_map_emitAtom tplC56 (primrec_hadd hN (Primrec.const 1)) (Primrec.const 0) (Primrec.const 0)
+  have h7 : Primrec (fun p => sqC7Words (fH p) (fN p) (fL p)) := by
+    refine Primrec.list_cons.comp (Primrec.const 8)
+      (primrec_happend ?_ (Primrec.const [7, 0]))
+    refine Primrec.list_flatMap (Primrec.list_range.comp hL) ?_
+    exact primrec_map_emitAtom tplSegConnC
+      (primrec_hadd hN1 (Primrec.const 1))
+      (primrec_hsub hN1 (primrec_ringVert0.comp hh1 Primrec.snd))
+      (primrec_hadd hN1 (Primrec.const 4))
+  have h8a : Primrec (fun p => sqC8aWords (fH p) (fN p) (fL p)) := by
+    refine Primrec.list_cons.comp (Primrec.const 8)
+      (primrec_happend ?_ (Primrec.const [7, 0]))
+    refine Primrec.list_flatMap (Primrec.list_range.comp hL) ?_
+    exact primrec_map_emitAtom tplUniqEdgeC
+      (primrec_hsub hN1 (primrec_ringVert0.comp hh1 Primrec.snd))
+      (primrec_hsub hN1 (primrec_ringVert0.comp hh1
+        (Primrec.nat_mod.comp (primrec_hadd Primrec.snd (Primrec.const 1)) hL1)))
+      (Primrec.const 0)
+  have h8b : Primrec (fun p => sqC8bWords (fH p) (fN p) (fL p)) := by
+    refine Primrec.list_cons.comp (Primrec.const 8)
+      (primrec_happend ?_ (Primrec.const [7, 0]))
+    refine Primrec.list_flatMap (Primrec.list_range.comp hL) ?_
+    refine Primrec.list_flatMap (Primrec.list_range.comp hL1) ?_
+    have hk1 : Primrec (fun x : (ℕ × ℕ) × ℕ => x.1.2) := Primrec.snd.comp Primrec.fst
+    have hk2 : Primrec (fun x : (ℕ × ℕ) × ℕ => x.2) := Primrec.snd
+    have hh2 : Primrec (fun x : (ℕ × ℕ) × ℕ => fH x.1.1) := hh.comp (Primrec.fst.comp Primrec.fst)
+    have hN2 : Primrec (fun x : (ℕ × ℕ) × ℕ => fN x.1.1) := hN.comp (Primrec.fst.comp Primrec.fst)
+    have hL2 : Primrec (fun x : (ℕ × ℕ) × ℕ => fL x.1.1) := hL.comp (Primrec.fst.comp Primrec.fst)
+    have hcond : PrimrecPred (fun x : (ℕ × ℕ) × ℕ =>
+        x.1.2 < x.2 ∧ x.2 ≠ (x.1.2 + 1) % fL x.1.1 ∧ x.1.2 ≠ (x.2 + 1) % fL x.1.1) :=
+      (Primrec.nat_lt.comp hk1 hk2).and
+        (((Primrec.eq.comp hk2 (Primrec.nat_mod.comp (primrec_hadd hk1 (Primrec.const 1)) hL2)).not).and
+          ((Primrec.eq.comp hk1 (Primrec.nat_mod.comp (primrec_hadd hk2 (Primrec.const 1)) hL2)).not))
+    refine Primrec.ite hcond ?_ (Primrec.const [])
+    exact primrec_map_emitAtom tplNoEdgeC
+      (primrec_hsub hN2 (primrec_ringVert0.comp hh2 hk1))
+      (primrec_hsub hN2 (primrec_ringVert0.comp hh2 hk2)) (Primrec.const 0)
+  have h9 : Primrec (fun p => sqC9to11Words (fN p) (fC p)) :=
+    primrec_map_emitAtom tplC9to11 (primrec_hadd hN (Primrec.const 1))
+      (primrec_hsub hN hcIdx) (primrec_hadd hN (Primrec.const 4))
+  exact primrec_append12 (Primrec.const sqHdr) hpref (Primrec.const [12, 0])
+    h1 h2 h3 h4 h56 h7 h8a h8b h9
+
 public theorem primrec_squareGridDynFormula_encode :
     Primrec (fun p : ℕ => (squareGridDynFormula p).encode) := by
   have heq : (fun p : ℕ => (squareGridDynFormula p).encode) = fun p =>
-      let h := hParam p
-      let N := h * h
-      let L := ringLen h 0
-      let cIdx := gridVertex h (gridCenterRow p) (gridCenterRow p)
       sqHdr ++
-      ((List.range (N + 3)).flatMap fun i => [11, 1 + i]) ++ [12, 0] ++
-      sqC1Words N ++ sqC2Words N ++ sqC3Words h N ++ sqC4Words h N L ++
-      sqC56Words N ++ sqC7Words h N L ++ sqC8aWords h N L ++ sqC8bWords h N L ++
-      sqC9to11Words N cIdx := by
+      ((List.range (hParam p * hParam p + 3)).flatMap fun i => [11, 1 + i]) ++ [12, 0] ++
+      sqC1Words (hParam p * hParam p) ++ sqC2Words (hParam p * hParam p) ++
+      sqC3Words (hParam p) (hParam p * hParam p) ++
+      sqC4Words (hParam p) (hParam p * hParam p) (ringLen (hParam p) 0) ++
+      sqC56Words (hParam p * hParam p) ++
+      sqC7Words (hParam p) (hParam p * hParam p) (ringLen (hParam p) 0) ++
+      sqC8aWords (hParam p) (hParam p * hParam p) (ringLen (hParam p) 0) ++
+      sqC8bWords (hParam p) (hParam p * hParam p) (ringLen (hParam p) 0) ++
+      sqC9to11Words (hParam p * hParam p) (gridVertex (hParam p) (gridCenterRow p) (gridCenterRow p)) := by
     funext p; exact squareGridDynFormula_encode_eq p
   rw [heq]
   have hh : Primrec hParam := primrec_hParam
@@ -466,160 +454,27 @@ public theorem primrec_squareGridDynFormula_encode :
   have hL : Primrec (fun p => ringLen (hParam p) 0) := primrec_ringLen0.comp hh
   have hcIdx : Primrec (fun p => gridVertex (hParam p) (gridCenterRow p) (gridCenterRow p)) := by
     unfold gridVertex
-    exact Primrec.nat_add.comp (Primrec.nat_mul.comp primrec_gridCenterRow hh) primrec_gridCenterRow
-  have hpref : Primrec (fun p => (List.range (hParam p * hParam p + 3)).flatMap fun i => [11, 1 + i]) :=
-    Primrec.list_flatMap (Primrec.list_range.comp (Primrec.nat_add.comp hN (Primrec.const 3)))
-      (Primrec.list_cons.comp (Primrec.const 11)
-        (Primrec.list_cons.comp (Primrec.nat_add.comp (Primrec.const 1) Primrec.snd) (Primrec.const [])))
-  have hc1 : Primrec (fun N => sqC1Words N) := by
-    unfold sqC1Words
-    refine Primrec.list_cons.comp (Primrec.const 8)
-      (Primrec.list_append.comp ?_ (Primrec.const [7, 0]))
-    refine Primrec.list_flatMap Primrec.list_range ?_
-    exact (primrec_map_emitAtom tplVConnC).comp
-      (Primrec.pair (Primrec.pair (Primrec.nat_sub.comp Primrec.fst Primrec.snd) (Primrec.const 0))
-        (Primrec.nat_add.comp Primrec.fst (Primrec.const 4)))
-  have hc2 : Primrec (fun N => sqC2Words N) := by
-    unfold sqC2Words
-    refine Primrec.list_cons.comp (Primrec.const 8)
-      (Primrec.list_append.comp ?_ (Primrec.const [7, 0]))
-    refine Primrec.list_flatMap Primrec.list_range ?_
-    refine Primrec.list_flatMap (Primrec.list_range.comp Primrec.fst) ?_
-    refine Primrec.ite (Primrec.nat_lt.comp (Primrec.snd.comp Primrec.fst) Primrec.snd) ?_ (Primrec.const [])
-    exact (primrec_map_emitAtom tplVDisjC).comp
-      (Primrec.pair
-        (Primrec.pair
-          (Primrec.nat_sub.comp (Primrec.fst.comp Primrec.fst) (Primrec.snd.comp Primrec.fst))
-          (Primrec.nat_sub.comp (Primrec.fst.comp Primrec.fst) Primrec.snd))
-        (Primrec.const 0))
-  have hc3 : Primrec (fun q : ℕ × ℕ => sqC3Words q.1 q.2) := by
-    unfold sqC3Words
-    refine Primrec.list_cons.comp (Primrec.const 8)
-      (Primrec.list_append.comp ?_ (Primrec.const [7, 0]))
-    refine Primrec.list_flatMap (primrec_grid_edges.comp Primrec.fst) ?_
-    exact (primrec_map_emitAtom tplEdgeBetwC).comp
-      (Primrec.pair
-        (Primrec.pair
-          (Primrec.nat_sub.comp (Primrec.snd.comp Primrec.fst) (Primrec.fst.comp Primrec.snd))
-          (Primrec.nat_sub.comp (Primrec.snd.comp Primrec.fst) (Primrec.snd.comp Primrec.snd)))
-        (Primrec.const 0))
-  have hc4 : Primrec (fun q : (ℕ × ℕ) × ℕ => sqC4Words q.1.1 q.1.2 q.2) := by
-    unfold sqC4Words
-    refine Primrec.list_append.comp
-      (Primrec.list_append.comp ?_ ?_) (Primrec.const [0])
-    · exact (primrec_map_emitAtom tplC4Hdr).comp
-        (Primrec.pair (Primrec.pair (Primrec.nat_add.comp (Primrec.snd.comp Primrec.fst) (Primrec.const 1)) (Primrec.const 0)) (Primrec.const 0))
-    · refine Primrec.list_flatMap (Primrec.list_range.comp Primrec.snd) ?_
-      exact Primrec.list_cons.comp (Primrec.const 7)
-        (Primrec.list_cons.comp (Primrec.const 8)
-          (Primrec.list_cons.comp (Primrec.const 7)
-            (Primrec.list_cons.comp (Primrec.const 4)
-              (Primrec.list_cons.comp (Primrec.const 1)
-                (Primrec.list_cons.comp
-                  (Primrec.nat_sub.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.fst))
-                    (primrec_ringVert0.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst)) Primrec.snd))
-                  (Primrec.const [7]))))))
-  have hc56 : Primrec sqC56Words := by
-    unfold sqC56Words
-    exact (primrec_map_emitAtom tplC56).comp
-      (Primrec.pair (Primrec.pair (Primrec.nat_add.comp Primrec.id (Primrec.const 1)) (Primrec.const 0)) (Primrec.const 0))
-  have hc7 : Primrec (fun q : (ℕ × ℕ) × ℕ => sqC7Words q.1.1 q.1.2 q.2) := by
-    unfold sqC7Words
-    refine Primrec.list_cons.comp (Primrec.const 8)
-      (Primrec.list_append.comp ?_ (Primrec.const [7, 0]))
-    refine Primrec.list_flatMap (Primrec.list_range.comp Primrec.snd) ?_
-    exact (primrec_map_emitAtom tplSegConnC).comp
-      (Primrec.pair
-        (Primrec.pair
-          (Primrec.nat_add.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.fst)) (Primrec.const 1))
-          (Primrec.nat_sub.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.fst))
-            (primrec_ringVert0.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst)) Primrec.snd)))
-        (Primrec.nat_add.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.fst)) (Primrec.const 4)))
-  have hc8a : Primrec (fun q : (ℕ × ℕ) × ℕ => sqC8aWords q.1.1 q.1.2 q.2) := by
-    unfold sqC8aWords
-    refine Primrec.list_cons.comp (Primrec.const 8)
-      (Primrec.list_append.comp ?_ (Primrec.const [7, 0]))
-    refine Primrec.list_flatMap (Primrec.list_range.comp Primrec.snd) ?_
-    exact (primrec_map_emitAtom tplUniqEdgeC).comp
-      (Primrec.pair
-        (Primrec.pair
-          (Primrec.nat_sub.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.fst))
-            (primrec_ringVert0.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst)) Primrec.snd))
-          (Primrec.nat_sub.comp (Primrec.snd.comp (Primrec.fst.comp Primrec.fst))
-            (primrec_ringVert0.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst))
-              (Primrec.nat_mod.comp (Primrec.nat_add.comp Primrec.snd (Primrec.const 1))
-                (Primrec.snd.comp Primrec.fst)))))
-        (Primrec.const 0))
-  have hc8b : Primrec (fun q : (ℕ × ℕ) × ℕ => sqC8bWords q.1.1 q.1.2 q.2) := by
-    unfold sqC8bWords
-    refine Primrec.list_cons.comp (Primrec.const 8)
-      (Primrec.list_append.comp ?_ (Primrec.const [7, 0]))
-    refine Primrec.list_flatMap (Primrec.list_range.comp Primrec.snd) ?_
-    refine Primrec.list_flatMap (Primrec.list_range.comp (Primrec.snd.comp Primrec.fst)) ?_
-    have hk1 : Primrec (fun x : (((ℕ × ℕ) × ℕ) × ℕ) × ℕ => x.1.2) := Primrec.snd.comp Primrec.fst
-    have hk2 : Primrec (fun x : (((ℕ × ℕ) × ℕ) × ℕ) × ℕ => x.2) := Primrec.snd
-    have hL' : Primrec (fun x : (((ℕ × ℕ) × ℕ) × ℕ) × ℕ => x.1.1.2) := Primrec.snd.comp (Primrec.fst.comp Primrec.fst)
-    have hh' : Primrec (fun x : (((ℕ × ℕ) × ℕ) × ℕ) × ℕ => x.1.1.1.1) := Primrec.fst.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst))
-    have hN' : Primrec (fun x : (((ℕ × ℕ) × ℕ) × ℕ) × ℕ => x.1.1.1.2) := Primrec.snd.comp (Primrec.fst.comp (Primrec.fst.comp Primrec.fst))
-    have hcond : PrimrecPred (fun x : (((ℕ × ℕ) × ℕ) × ℕ) × ℕ =>
-        x.1.2 < x.2 ∧ x.2 ≠ (x.1.2 + 1) % x.1.1.2 ∧ x.1.2 ≠ (x.2 + 1) % x.1.1.2) :=
-      (Primrec.nat_lt.comp hk1 hk2).and
-        (((Primrec.eq.comp hk2 (Primrec.nat_mod.comp (Primrec.nat_add.comp hk1 (Primrec.const 1)) hL')).not).and
-          ((Primrec.eq.comp hk1 (Primrec.nat_mod.comp (Primrec.nat_add.comp hk2 (Primrec.const 1)) hL')).not))
-    refine Primrec.ite hcond ?_ (Primrec.const [])
-    exact (primrec_map_emitAtom tplNoEdgeC).comp
-      (Primrec.pair
-        (Primrec.pair
-          (Primrec.nat_sub.comp hN' (primrec_ringVert0.comp hh' hk1))
-          (Primrec.nat_sub.comp hN' (primrec_ringVert0.comp hh' hk2)))
-        (Primrec.const 0))
-  have hc9 : Primrec (fun q : ℕ × ℕ => sqC9to11Words q.1 q.2) := by
-    unfold sqC9to11Words
-    exact (primrec_map_emitAtom tplC9to11).comp
-      (Primrec.pair
-        (Primrec.pair (Primrec.nat_add.comp Primrec.fst (Primrec.const 1))
-          (Primrec.nat_sub.comp Primrec.fst Primrec.snd))
-        (Primrec.nat_add.comp Primrec.fst (Primrec.const 4)))
-  have htrip : Primrec (fun p => ((hParam p, hParam p * hParam p), ringLen (hParam p) 0)) :=
-    Primrec.pair (Primrec.pair hh hN) hL
-  exact Primrec.list_append.comp
-    (Primrec.list_append.comp
-      (Primrec.list_append.comp
-        (Primrec.list_append.comp
-          (Primrec.list_append.comp
-            (Primrec.list_append.comp
-              (Primrec.list_append.comp
-                (Primrec.list_append.comp
-                  (Primrec.list_append.comp
-                    (Primrec.list_append.comp
-                      (Primrec.list_append.comp (Primrec.const sqHdr) hpref)
-                      (Primrec.const [12, 0]))
-                    (hc1.comp hN))
-                  (hc2.comp hN))
-                (hc3.comp (Primrec.pair hh hN)))
-              (hc4.comp htrip))
-            (hc56.comp hN))
-          (hc7.comp htrip))
-        (hc8a.comp htrip))
-      (hc8b.comp htrip))
-    (hc9.comp (Primrec.pair hN hcIdx))
+    exact primrec_hadd (Primrec.nat_mul.comp primrec_gridCenterRow hh) primrec_gridCenterRow
+  exact primrec_sq_body hParam (fun p => hParam p * hParam p) (fun p => ringLen (hParam p) 0)
+    (fun p => gridVertex (hParam p) (gridCenterRow p) (gridCenterRow p)) hh hN hL hcIdx
 
-/-! ## Part 2: `AlmostLinear` and polynomial-above-threshold proofs -/
+/-! ## Part 2: `AlmostLinear`, `rimThreshold_computable`, and `rimBudget_le_pow` -/
 
 public section
 
 theorem rimBudget_almostLinear
+    {T_km T_sq T_perm : ℕ × ℕ → ℕ}
     {c_dyn : ℕ × ℕ × List ℕ → ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × List ℕ → ℕ}
+    (hT_km : Computable T_km) (hT_sq : Computable T_sq) (hT_perm : Computable T_perm)
     (hc_dyn : Computable c_dyn) (hC_wt : Computable C_wt) (hC_bq : Computable C_bq) :
-    AlmostLinear (rimBudget c_dyn C_wt C_bq) := by
+    AlmostLinear (rimBudget T_km T_sq T_perm c_dyn C_wt C_bq) := by
   have hc0 : Computable (fun q : ℕ × ℕ => c_dyn (rimKDyn q.1 q.2, 1, (squareGridDynFormula (rimParam q.1 q.2)).encode)) :=
     hc_dyn.comp (Primrec.pair primrec_rimKDyn
-      (Primrec.pair (Primrec.const 1) (primrec_squareGridDynFormula_encode.comp primrec_rimParam))).to_comp
+      (Primrec.pair (Primrec.const 1) (primrec_comp' primrec_squareGridDynFormula_encode primrec_rimParam))).to_comp
   have hcwt : Computable (fun q : ℕ × ℕ => C_wt (rimKDyn q.1 q.2)) :=
     hC_wt.comp primrec_rimKDyn.to_comp
   have hcbq : Computable (fun q : ℕ × ℕ => C_bq (rimKBq q.1 q.2, (permittedPairFormula q.1).encode)) :=
     hC_bq.comp (Primrec.pair primrec_rimKBq (primrec_permittedPairFormula_encode.comp Primrec.fst)).to_comp
-  -- Bound `clearingSweepSpace` and `clearingSweepCost` by `dynTotalSpace` + linear
   have hdyn_al : AlmostLinear (fun q : ℕ × ℕ => fun N =>
       dynTotalSpace (c_dyn (rimKDyn q.1 q.2, 1, (squareGridDynFormula (rimParam q.1 q.2)).encode))
         (1 * N + 2) (30 * N + 30)) :=
@@ -688,7 +543,7 @@ theorem rimBudget_almostLinear
       (AlmostLinear.add
         (AlmostLinear.add
           (AlmostLinear.add
-            (AlmostLinear.add (AlmostLinear.of_computable_const primrec_rimParamOverhead.to_comp) hsp_al)
+            (AlmostLinear.add (AlmostLinear.of_computable_const (computable_rimParamOverhead hT_km hT_sq hT_perm)) hsp_al)
             hcost_al)
           (AlmostLinear.const_mul 2 hwt_al))
         (AlmostLinear.const_mul 2 hbq_al))
@@ -696,156 +551,25 @@ theorem rimBudget_almostLinear
   exact AlmostLinear.of_le (fun q N => by unfold rimBudget; dsimp only; wr_omega) hsum_al
 
 theorem rimThreshold_computable
+    {T_km T_sq T_perm : ℕ × ℕ → ℕ}
     {θ_dyn : ℕ × ℕ × List ℕ → ℕ} {θ_wt : ℕ → ℕ} {θ_bq : ℕ × List ℕ → ℕ}
+    (hT_km : Computable T_km) (hT_sq : Computable T_sq) (hT_perm : Computable T_perm)
     (hθ_dyn : Computable θ_dyn) (hθ_wt : Computable θ_wt) (hθ_bq : Computable θ_bq) :
-    Computable (rimThreshold θ_dyn θ_wt θ_bq) := by
+    Computable (rimThreshold T_km T_sq T_perm θ_dyn θ_wt θ_bq) := by
   unfold rimThreshold
   have hmax : Computable₂ (max : ℕ → ℕ → ℕ) := primrec_max.to_comp
   have h1 : Computable (fun q : ℕ × ℕ => θ_dyn (rimKDyn q.1 q.2, 1, (squareGridDynFormula (rimParam q.1 q.2)).encode) - 2) :=
     Primrec.nat_sub.to_comp.comp
       (hθ_dyn.comp (Primrec.pair primrec_rimKDyn
-        (Primrec.pair (Primrec.const 1) (primrec_squareGridDynFormula_encode.comp primrec_rimParam))).to_comp)
+        (Primrec.pair (Primrec.const 1) (primrec_comp' primrec_squareGridDynFormula_encode primrec_rimParam))).to_comp)
       (Computable.const 2)
   have h2 : Computable (fun q : ℕ × ℕ => θ_wt (rimKDyn q.1 q.2)) :=
     hθ_wt.comp primrec_rimKDyn.to_comp
   have h3 : Computable (fun q : ℕ × ℕ => θ_bq (rimKBq q.1 q.2, (permittedPairFormula q.1).encode)) :=
     hθ_bq.comp (Primrec.pair primrec_rimKBq (primrec_permittedPairFormula_encode.comp Primrec.fst)).to_comp
-  exact hmax.comp (Computable.const rimMinBase)
-    (hmax.comp Computable.fst
-      (hmax.comp Computable.snd
-        (hmax.comp primrec_rimParam.to_comp
-          (hmax.comp (Primrec.nat_mul.to_comp.comp (Computable.const 15) primrec_rimGridN.to_comp)
-            (hmax.comp (primrec_squareEmitLenBound.comp primrec_rimParam).to_comp
-              (hmax.comp (primrec_rimPermLen.comp Primrec.fst).to_comp
-                (hmax.comp primrec_rimKBq.to_comp
-                  (hmax.comp h1 (hmax.comp h2 h3)))))))))
-
-theorem rimFitsCost_almostLinear
-    {T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ} {T_wt : ℕ → ℕ → ℕ} {T_bq : ℕ × List ℕ → ℕ → ℕ}
-    (hT_dyn : AlmostLinear T_dyn) (hT_wt : AlmostLinear T_wt) (hT_bq : AlmostLinear T_bq) :
-    AlmostLinear (rimFitsCost T_dyn T_wt T_bq) := by
-  have hc_const : Computable (fun q : ℕ × ℕ =>
-      1150 * rimGridN q.1 q.2 + squareEmitCost (rimParam q.1 q.2) + emitPermittedPairCost q.1) :=
-    (Primrec.nat_add.comp
-      (Primrec.nat_add.comp
-        (Primrec.nat_mul.comp (Primrec.const 1150) primrec_rimGridN)
-        (primrec_squareEmitCost.comp primrec_rimParam))
-      (primrec_emitPermittedPairCost.comp Primrec.fst)).to_comp
-  have hf1 : Computable (fun q : ℕ × ℕ => (rimKDyn q.1 q.2, 1, (squareGridDynFormula (rimParam q.1 q.2)).encode)) :=
-    (Primrec.pair primrec_rimKDyn
-      (Primrec.pair (Primrec.const 1) (primrec_squareGridDynFormula_encode.comp primrec_rimParam))).to_comp
-  have h1 : AlmostLinear (fun q : ℕ × ℕ => fun N =>
-      T_dyn (rimKDyn q.1 q.2, 1, (squareGridDynFormula (rimParam q.1 q.2)).encode) (1 * N + 2)) :=
-    (hT_dyn.comp_param hf1).comp_size_linear (Computable.const 1) (Computable.const 2)
-  have h2 : AlmostLinear (fun q : ℕ × ℕ => fun N => T_wt (rimKDyn q.1 q.2) N) :=
-    hT_wt.comp_param primrec_rimKDyn.to_comp
-  have h3 : AlmostLinear (fun q : ℕ × ℕ => fun N =>
-      T_bq (rimKBq q.1 q.2, (permittedPairFormula q.1).encode) N) :=
-    hT_bq.comp_param (Primrec.pair primrec_rimKBq (primrec_permittedPairFormula_encode.comp Primrec.fst)).to_comp
-  unfold rimFitsCost
-  refine AlmostLinear.of_le (fun q N => ?_)
-    (AlmostLinear.add
-      (AlmostLinear.add
-        (AlmostLinear.add
-          (AlmostLinear.add (AlmostLinear.of_computable_const hc_const) h1) h2) h3)
-      (AlmostLinear.const 1000))
-  dsimp only
-  simp only [Nat.one_mul]
-  split_ifs <;> wr_omega
-
-private lemma squareEmitCost_le_pow_aux {p M t1 t2 t3 t4 t5 t6 c4 c56 c9 : ℕ}
-    (hM : 2002 ≤ M) (hp : p ≤ M)
-    (ht1 : t1 ≤ M) (ht2 : t2 ≤ M) (ht3 : t3 ≤ M) (ht4 : t4 ≤ M) (ht5 : t5 ≤ M) (ht6 : t6 ≤ M)
-    (hc4 : c4 ≤ M) (hc56 : c56 ≤ M) (hc9 : c9 ≤ M) :
-    let h := hParam p
-    let N := h * h
-    let L := ringLen h 0
-    (50 * N + 500) +
-    (N * (11 * t1 + 50) + N * N * (11 * t2 + 50) + 60 * N + 300) +
-    (2 * N * (11 * t3 + 65) + 120 * h + 300) +
-    (11 * c4 + 11 * c56 + 180 * L + 250) +
-    (L * (11 * t4 + 11 * t5 + 400) + L * L * (11 * t6 + 300) + 60 * L + 400) +
-    (11 * c9 + 5) + 500 ≤ M ^ 11 := by
-  intro h N L
-  have hh_le : h ≤ 11 * M ^ 2 := by
-    have hh_eq : h = 8 * p * p + 2 * p + 5 := rfl
-    have hpp : p * p ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul hp hp
-    have h8pp : 8 * p * p = 8 * (p * p) := Nat.mul_assoc ..
-    have hM_le2 : M ≤ M ^ 2 := Nat.le_self_pow (by wr_omega) M
-    wr_omega
-  have hN_le : N ≤ 121 * M ^ 4 := by
-    calc N = h * h := rfl
-      _ ≤ (11 * M ^ 2) * (11 * M ^ 2) := Nat.mul_le_mul hh_le hh_le
-      _ = 121 * M ^ 4 := by ring
-  have hL_le : L ≤ 44 * M ^ 2 := by dsimp only [L, ringLen]; wr_omega
-  have hNN : N * N ≤ 15000 * M ^ 8 := by
-    calc N * N ≤ (121 * M ^ 4) * (121 * M ^ 4) := Nat.mul_le_mul hN_le hN_le
-      _ = 14641 * M ^ 8 := by ring
-      _ ≤ 15000 * M ^ 8 := Nat.mul_le_mul_right _ (by wr_omega)
-  have hLL : L * L ≤ 2000 * M ^ 4 := by
-    calc L * L ≤ (44 * M ^ 2) * (44 * M ^ 2) := Nat.mul_le_mul hL_le hL_le
-      _ = 1936 * M ^ 4 := by ring
-      _ ≤ 2000 * M ^ 4 := Nat.mul_le_mul_right _ (by wr_omega)
-  have hp1 : N * (11 * t1 + 50) ≤ 121 * M ^ 4 * (11 * M + 50) := Nat.mul_le_mul hN_le (by wr_omega)
-  have hp2 : N * N * (11 * t2 + 50) ≤ 15000 * M ^ 8 * (11 * M + 50) := Nat.mul_le_mul hNN (by wr_omega)
-  have hp3 : 2 * N * (11 * t3 + 65) ≤ 242 * M ^ 4 * (11 * M + 65) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
-  have hp4 : L * (11 * t4 + 11 * t5 + 400) ≤ 44 * M ^ 2 * (22 * M + 400) := Nat.mul_le_mul hL_le (by wr_omega)
-  have hp5 : L * L * (11 * t6 + 300) ≤ 2000 * M ^ 4 * (11 * M + 300) := Nat.mul_le_mul hLL (by wr_omega)
-  have hM1 : M ≤ M ^ 9 := Nat.le_self_pow (by wr_omega) M
-  have hM2 : M ^ 2 ≤ M ^ 9 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-  have hM3 : M ^ 3 ≤ M ^ 9 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-  have hM4 : M ^ 4 ≤ M ^ 9 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-  have hM5 : M ^ 5 ≤ M ^ 9 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-  have hM8 : M ^ 8 ≤ M ^ 9 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-  have hM9_pos : 1 ≤ M ^ 9 := Nat.one_le_pow _ _ (by wr_omega)
-  have hq1 : 121 * M ^ 4 * (11 * M + 50) ≤ 2000 * M ^ 9 := by
-    have : 121 * M ^ 4 * (11 * M + 50) = 1331 * M ^ 5 + 6050 * M ^ 4 := by ring
-    have : 6050 * M ^ 4 ≤ 669 * M ^ 5 := by
-      have hM45 : M ^ 5 = M ^ 4 * M := by ring
-      calc 6050 * M ^ 4 ≤ (669 * M) * M ^ 4 := Nat.mul_le_mul_right _ (by wr_omega)
-        _ = 669 * M ^ 5 := by rw [hM45]; ring
-    wr_omega
-  have hq2 : 15000 * M ^ 8 * (11 * M + 50) ≤ 200000 * M ^ 9 := by
-    have : 15000 * M ^ 8 * (11 * M + 50) = 165000 * M ^ 9 + 750000 * M ^ 8 := by ring
-    have : 750000 * M ^ 8 ≤ 35000 * M ^ 9 := by
-      have hM89 : M ^ 9 = M ^ 8 * M := by ring
-      calc 750000 * M ^ 8 ≤ (35000 * M) * M ^ 8 := Nat.mul_le_mul_right _ (by wr_omega)
-        _ = 35000 * M ^ 9 := by rw [hM89]; ring
-    wr_omega
-  have hq3 : 242 * M ^ 4 * (11 * M + 65) ≤ 4000 * M ^ 9 := by
-    have : 242 * M ^ 4 * (11 * M + 65) = 2662 * M ^ 5 + 15730 * M ^ 4 := by ring
-    have : 15730 * M ^ 4 ≤ 1338 * M ^ 5 := by
-      have hM45 : M ^ 5 = M ^ 4 * M := by ring
-      calc 15730 * M ^ 4 ≤ (1338 * M) * M ^ 4 := Nat.mul_le_mul_right _ (by wr_omega)
-        _ = 1338 * M ^ 5 := by rw [hM45]; ring
-    wr_omega
-  have hq4 : 44 * M ^ 2 * (22 * M + 400) ≤ 2000 * M ^ 9 := by
-    have heq : 44 * M ^ 2 * (22 * M + 400) = 968 * M ^ 3 + 17600 * M ^ 2 := by ring
-    have hle : 17600 * M ^ 2 ≤ 1032 * M ^ 3 := by
-      have hM23 : M ^ 3 = M ^ 2 * M := by ring
-      calc 17600 * M ^ 2 ≤ (1032 * M) * M ^ 2 := Nat.mul_le_mul_right _ (by wr_omega)
-        _ = 1032 * M ^ 3 := by rw [hM23]; ring
-    calc 44 * M ^ 2 * (22 * M + 400) = 968 * M ^ 3 + 17600 * M ^ 2 := heq
-      _ ≤ 968 * M ^ 3 + 1032 * M ^ 3 := Nat.add_le_add_left hle _
-      _ = 2000 * M ^ 3 := by ring
-      _ ≤ 2000 * M ^ 9 := Nat.mul_le_mul_left 2000 hM3
-  have hq5 : 2000 * M ^ 4 * (11 * M + 300) ≤ 25000 * M ^ 9 := by
-    have heq : 2000 * M ^ 4 * (11 * M + 300) = 22000 * M ^ 5 + 600000 * M ^ 4 := by ring
-    have hle : 600000 * M ^ 4 ≤ 3000 * M ^ 5 := by
-      have hM45 : M ^ 5 = M ^ 4 * M := by ring
-      calc 600000 * M ^ 4 ≤ (3000 * M) * M ^ 4 := Nat.mul_le_mul_right _ (by wr_omega)
-        _ = 3000 * M ^ 5 := by rw [hM45]; ring
-    calc 2000 * M ^ 4 * (11 * M + 300) = 22000 * M ^ 5 + 600000 * M ^ 4 := heq
-      _ ≤ 22000 * M ^ 5 + 3000 * M ^ 5 := Nat.add_le_add_left hle _
-      _ = 25000 * M ^ 5 := by ring
-      _ ≤ 25000 * M ^ 9 := Nat.mul_le_mul_left 25000 hM5
-  have htot9 : 500000 * M ^ 9 ≤ M ^ 11 := by
-    have h500 : 500000 ≤ M ^ 2 := by
-      have : 2002 ^ 2 ≤ M ^ 2 := Nat.pow_le_pow_left hM 2
-      wr_omega
-    calc 500000 * M ^ 9 ≤ M ^ 2 * M ^ 9 := Nat.mul_le_mul_right _ h500
-      _ = M ^ 11 := by ring
-  wr_omega
+  exact hmax.comp (Computable.const 2000)
+    (hmax.comp (computable_rimParamOverhead hT_km hT_sq hT_perm)
+      (hmax.comp h1 (hmax.comp h2 h3)))
 
 private lemma rimBudget_le_pow_arith {N M P0 E e_dyn e_wt e_bq c0 dac cwt cbq ovh : ℕ}
     (hM_def : M = N + 2) (hM2000 : 2002 ≤ M)
@@ -877,7 +601,6 @@ private lemma rimBudget_le_pow_arith {N M P0 E e_dyn e_wt e_bq c0 dac cwt cbq ov
   have hP0_le_M2P : P0 ≤ M ^ 2 * P0 := le_trans (Nat.le_mul_of_pos_left P0 (by wr_omega)) hMP
   have hM_le_M2P : M ≤ M ^ 2 * P0 := le_trans (Nat.le_mul_of_pos_right M hP0_pos) hMP
   have h1_le_M2P : 1 ≤ M ^ 2 * P0 := by wr_omega
-  -- Piece 2: clearingSweepSpace + clearingSweepCost ≤ 10000 * M ^ 2 * P0
   have hPiece2 :
       (3 * (N + 1) + 1 + (c0 * (N + 2 + 1) + (2 * (3 * N) + 4 * (N + 1) + 2) * (dac + c0 + 1))) +
       (c0 * (N + 1 + 2) + (2 * (3 * N) + 4 * (N + 1) + 2) * (dac + c0 + 260) +
@@ -897,7 +620,6 @@ private lemma rimBudget_le_pow_arith {N M P0 E e_dyn e_wt e_bq c0 dac cwt cbq ov
         _ = 2 * (M * P0) := by ring
     have h_c0_n' : c0 * (N + 1 + 2) = c0 * (N + 2 + 1) := by ring
     wr_linarith only [hM_def, hM2000, hMP, hM_le_M2P, h1_le_M2P, h_mul1, h_mul2, h_c0_n, h_c0_n']
-  -- Piece 3: wtB + bqB + bqOut + linWork ≤ 5000 * M ^ 2 * P0
   have hwtB_le : cwt * (4 * N + 2) ≤ 4 * M ^ e_wt := by
     have h1 : cwt * (4 * N + 2) ≤ cwt * (4 * (N + 1)) := Nat.mul_le_mul_left cwt (by wr_omega)
     have h2 : cwt * (4 * (N + 1)) = 4 * (cwt * (N + 1)) := by ring
@@ -937,6 +659,7 @@ private lemma rimBudget_le_pow_arith {N M P0 E e_dyn e_wt e_bq c0 dac cwt cbq ov
 
 /-- Above `rimThreshold`, the entire `rimBudget` fits below `(N + 2) ^ rimBudgetExp e_dyn e_wt e_bq`. -/
 theorem rimBudget_le_pow
+    {T_km T_sq T_perm : ℕ × ℕ → ℕ}
     {c_dyn θ_dyn : ℕ × ℕ × List ℕ → ℕ} {C_wt θ_wt : ℕ → ℕ} {C_bq θ_bq : ℕ × List ℕ → ℕ}
     {e_dyn e_wt e_bq : ℕ}
     (hDyn : ∀ k nc code N, θ_dyn (k, nc, code) ≤ N →
@@ -944,1046 +667,451 @@ theorem rimBudget_le_pow
       dynAmortizedCost (c_dyn (k, nc, code)) N ≤ (N + 2) ^ e_dyn)
     (hWt : ∀ k N, θ_wt k ≤ N → C_wt k * (N + 1) ≤ (N + 2) ^ e_wt)
     (hBq : ∀ k code N, θ_bq (k, code) ≤ N → C_bq (k, code) * (N + 1) ≤ (N + 2) ^ e_bq)
-    (d b N : ℕ) (hN : rimThreshold θ_dyn θ_wt θ_bq (d, b) ≤ N) :
-    rimBudget c_dyn C_wt C_bq (d, b) N ≤ (N + 2) ^ rimBudgetExp e_dyn e_wt e_bq := by
-  -- Extract all 11 threshold inequalities
+    (d b N : ℕ) (hN : rimThreshold T_km T_sq T_perm θ_dyn θ_wt θ_bq (d, b) ≤ N) :
+    rimBudget T_km T_sq T_perm c_dyn C_wt C_bq (d, b) N ≤
+      (N + 2) ^ rimBudgetExp e_dyn e_wt e_bq := by
   unfold rimThreshold at hN
-  have hBase : rimMinBase ≤ N := le_trans (le_max_left _ _) hN
+  have h2000 : 2000 ≤ N := le_trans (le_max_left _ _) hN
   have h1 := le_trans (le_max_right _ _) hN
-  have hd : d ≤ N := le_trans (le_max_left _ _) h1
+  have hovh : rimParamOverhead T_km T_sq T_perm d b ≤ N := le_trans (le_max_left _ _) h1
   have h2 := le_trans (le_max_right _ _) h1
-  have hb : b ≤ N := le_trans (le_max_left _ _) h2
-  have h3 := le_trans (le_max_right _ _) h2
-  have hp : rimParam d b ≤ N := le_trans (le_max_left _ _) h3
-  have h4 := le_trans (le_max_right _ _) h3
-  have h15ng : 15 * rimGridN d b ≤ N := le_trans (le_max_left _ _) h4
-  have h5 := le_trans (le_max_right _ _) h4
-  have hsqL : squareEmitLenBound (rimParam d b) ≤ N := le_trans (le_max_left _ _) h5
-  have h6 := le_trans (le_max_right _ _) h5
-  have hpermL : rimPermLen d ≤ N := le_trans (le_max_left _ _) h6
-  have h7 := le_trans (le_max_right _ _) h6
-  have hkbq : rimKBq d b ≤ N := le_trans (le_max_left _ _) h7
-  have h8 := le_trans (le_max_right _ _) h7
   have htdyn : θ_dyn (rimKDyn d b, 1, (squareGridDynFormula (rimParam d b)).encode) ≤ N + 2 := by
     have hsub : θ_dyn (rimKDyn d b, 1, (squareGridDynFormula (rimParam d b)).encode) - 2 ≤ N :=
-      le_trans (le_max_left _ _) h8
+      le_trans (le_max_left _ _) h2
     wr_omega
-  have h9 := le_trans (le_max_right _ _) h8
-  have htwt : θ_wt (rimKDyn d b) ≤ N := le_trans (le_max_left _ _) h9
-  have htbq : θ_bq (rimKBq d b, (permittedPairFormula d).encode) ≤ N := le_trans (le_max_right _ _) h9
-  -- Extract base constants
-  have h2000 : 2000 ≤ N := le_trans (le_max_left _ _) hBase
-  have hsqSt : sqStaticLen ≤ N := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hBase
-  have hpermSt : permStaticLen ≤ N :=
-    le_trans (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))) hBase
-  have hsqTm : sqTplMax ≤ N :=
-    le_trans (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))) hBase
+  have h3 := le_trans (le_max_right _ _) h2
+  have htwt : θ_wt (rimKDyn d b) ≤ N := le_trans (le_max_left _ _) h3
+  have htbq : θ_bq (rimKBq d b, (permittedPairFormula d).encode) ≤ N := le_trans (le_max_right _ _) h3
   wr_set M := N + 2
   have hM_def : M = N + 2 := rfl
   have hM2000 : 2002 ≤ M := by wr_omega
-  -- Contract polynomial bounds
   obtain ⟨hc0_b, hdac_b⟩ := hDyn (rimKDyn d b) 1 (squareGridDynFormula (rimParam d b)).encode (N + 2) htdyn
   have hN4_le : N + 2 + 2 ≤ M ^ 2 := by wr_nlinarith only [hM_def, hM2000]
   have hpow2 : (N + 2 + 2) ^ e_dyn ≤ M ^ (2 * e_dyn) := by
     rw [Nat.pow_mul]; exact Nat.pow_le_pow_left hN4_le e_dyn
   wr_set c0 := c_dyn (rimKDyn d b, 1, (squareGridDynFormula (rimParam d b)).encode)
   wr_set dac := dynAmortizedCost c0 (N + 2)
-  have hc0_le : c0 ≤ M ^ (2 * e_dyn) := by
-    have h1 : c0 ≤ c0 * (N + 2 + 1) := Nat.le_mul_of_pos_right c0 (by wr_omega)
-    exact le_trans (le_trans h1 hc0_b) hpow2
+  have hc0_le : c0 ≤ M ^ (2 * e_dyn) :=
+    le_trans (le_trans (Nat.le_mul_of_pos_right c0 (by wr_omega)) hc0_b) hpow2
   have hdac_le : dac ≤ M ^ (2 * e_dyn) := le_trans hdac_b hpow2
   wr_set cwt := C_wt (rimKDyn d b)
   have hcwt_le : cwt * (N + 1) ≤ M ^ e_wt := hWt (rimKDyn d b) N htwt
-  have hcwt1 : cwt ≤ M ^ e_wt := le_trans (Nat.le_mul_of_pos_right cwt (by wr_omega)) hcwt_le
   wr_set cbq := C_bq (rimKBq d b, (permittedPairFormula d).encode)
   have hcbq_le : cbq * (N + 1) ≤ M ^ e_bq := hBq (rimKBq d b) (permittedPairFormula d).encode N htbq
   have hcbq1 : cbq ≤ M ^ e_bq := le_trans (Nat.le_mul_of_pos_right cbq (by wr_omega)) hcbq_le
-  -- Bound `squareEmitCost (rimParam d b) ≤ M ^ 11`
-  have hsqCost_le : squareEmitCost (rimParam d b) ≤ M ^ 11 := by
-    have hT1 : tplVConnC.length ≤ M := le_trans (show tplVConnC.length ≤ sqTplMax from le_max_left _ _) (by wr_omega)
-    have hT2 : tplVDisjC.length ≤ M :=
-      le_trans (show tplVDisjC.length ≤ sqTplMax from le_trans (le_max_left _ _) (le_max_right _ _)) (by wr_omega)
-    have hT3 : tplEdgeBetwC.length ≤ M :=
-      le_trans (show tplEdgeBetwC.length ≤ sqTplMax from
-        le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))) (by wr_omega)
-    have hT4 : tplSegConnC.length ≤ M :=
-      le_trans (show tplSegConnC.length ≤ sqTplMax from
-        le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))) (by wr_omega)
-    have hT5 : tplUniqEdgeC.length ≤ M :=
-      le_trans (show tplUniqEdgeC.length ≤ sqTplMax from
-        le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-          (le_trans (le_max_right _ _) (le_max_right _ _))))) (by wr_omega)
-    have hT6 : tplNoEdgeC.length ≤ M :=
-      le_trans (show tplNoEdgeC.length ≤ sqTplMax from
-        le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-          (le_trans (le_max_right _ _) (le_max_right _ _))))) (by wr_omega)
-    have hC4 : tplC4Hdr.length ≤ M :=
-      le_trans (show tplC4Hdr.length ≤ sqStaticLen from by
-        unfold sqStaticLen
-        exact Nat.le_trans (Nat.le_add_left _ _)
-          (Nat.le_trans (Nat.le_add_right _ _)
-            (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)))) (by wr_omega)
-    have hC56 : tplC56.length ≤ M :=
-      le_trans (show tplC56.length ≤ sqStaticLen from by
-        unfold sqStaticLen
-        exact Nat.le_trans (Nat.le_add_left _ _)
-          (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _))) (by wr_omega)
-    have hC9 : tplC9to11.length ≤ M :=
-      le_trans (show tplC9to11.length ≤ sqStaticLen from by
-        unfold sqStaticLen
-        exact Nat.le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _)) (by wr_omega)
-    exact squareEmitCost_le_pow_aux hM2000 (by wr_omega) hT1 hT2 hT3 hT4 hT5 hT6 hC4 hC56 hC9
-  -- Piece 1: `rimParamOverhead d b ≤ 2 * M ^ 11`
-  have hPiece1 : rimParamOverhead d b ≤ 2 * M ^ 11 := by
-    have hpermC : emitPermittedPairCost d ≤ 10 * M + 250 * M + 300 := by
-      unfold emitPermittedPairCost
-      exact Nat.add_le_add (Nat.add_le_add (Nat.mul_le_mul_left 10 (by wr_omega)) (Nat.mul_le_mul_left 250 (by wr_omega))) le_rfl
-    have hng_M : rimGridN d b ≤ M := by wr_omega
-    have hkbq_M : rimKBq d b ≤ M := by wr_omega
-    have hsqL_M : squareEmitLenBound (rimParam d b) ≤ M := by wr_omega
-    have h1' : 2000 * M ≤ M ^ 11 := by
-      have h2000' : 2000 ≤ M := by wr_omega
-      have hM2 : M * M ≤ M ^ 11 := by rw [← sq]; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-      exact le_trans (Nat.mul_le_mul_right M h2000') hM2
-    have h5000 : 5000 ≤ 3 * M := by wr_omega
-    clear hN hBase h1 h2 h3 h4 h5 h6 h7 h8 h9 hsqSt hpermSt hsqTm hsqL hpermL hd hb hp h15ng hkbq
-      htdyn htwt htbq hc0_b hdac_b hc0_le hdac_le hcwt_le hcwt1 hcbq_le hcbq1 hDyn hWt hBq
-    unfold rimParamOverhead
+  have hPiece1 : rimParamOverhead T_km T_sq T_perm d b ≤ 2 * M ^ 11 := by
+    have hM11 : M ≤ M ^ 11 := Nat.le_self_pow (by decide) M
     wr_omega
-  have hdone := rimBudget_le_pow_arith hM_def hM2000 rfl rfl hc0_le hdac_le hcwt_le hcbq_le hcbq1 hPiece1
+  have hgoal := rimBudget_le_pow_arith hM_def hM2000 rfl rfl hc0_le hdac_le hcwt_le hcbq_le hcbq1 hPiece1
   unfold rimBudget rimBudgetExp clearingSweepSpace clearingSweepCost sweepMaxOps dynTotalSpace witnessBound
   dsimp only
-  exact hdone
+  have hN11 : N + 1 + 1 = N + 2 := by wr_omega
+  rw [hN11]
+  exact hgoal
 
-end
+/-! ## Part 3: Universal 2-argument evaluator & list emitter (via `PartrecEntries`) -/
 
-/-! ## Part 3: Verified Word-RAM threshold tester `findRimFits` -/
+/-- Specification of a 2-argument runtime evaluator for `f : ℕ × ℕ → ℕ`:
+given `[a, b, hp]`, writes `f (a, b)` at `hp` and returns `v ≤ hp + T_f (a, b)`. -/
+@[expose] def ceEval2Spec (w : ℕ) (f T_f : ℕ × ℕ → ℕ) : Spec (ℕ × ℕ × ℕ) where
+  pre := fun (a, b, r) args => ⨆ hp : ℕ,
+    ⌜args = [a, b, hp] ∧ hp + T_f (a, b) + r < 2 ^ w⌝ *
+    Assn.free hp (T_f (a, b) + r) * $ (T_f (a, b) : ℤ)
+  post := fun (a, b, r) args v => ⨆ hp : ℕ,
+    ⌜args = [a, b, hp] ∧ hp + 1 ≤ v ∧ v ≤ hp + T_f (a, b)⌝ *
+    (hp ↦ f (a, b)) * Assn.block (hp + 1) (v - (hp + 1)) * Assn.free v r
 
-@[expose] public section
+/-- Specification of a 2-argument runtime list emitter for `F : ℕ × ℕ → List ℕ`:
+given `[a, b, hp]`, writes `(outPtr, (F (a, b)).length)` at `hp, hp + 1` and `F (a, b)` at
+`outPtr` inside `[hp + 2, v)`, returning `v ≤ hp + T_F (a, b)`. -/
+@[expose] def ceEmitList2Spec (w : ℕ) (F : ℕ × ℕ → List ℕ) (T_F : ℕ × ℕ → ℕ) :
+    Spec (ℕ × ℕ × ℕ) where
+  pre := fun (a, b, r) args => ⨆ hp : ℕ,
+    ⌜args = [a, b, hp] ∧ hp + T_F (a, b) + r < 2 ^ w⌝ *
+    Assn.free hp (T_F (a, b) + r) * $ (T_F (a, b) : ℤ)
+  post := fun (a, b, r) args v => ⨆ (hp : ℕ) (outPtr : ℕ),
+    ⌜args = [a, b, hp] ∧ hp + 2 ≤ outPtr ∧ outPtr + (F (a, b)).length ≤ v ∧
+      v ≤ hp + T_F (a, b)⌝ *
+    (hp ↦ outPtr) * (hp + 1 ↦ (F (a, b)).length) *
+    Assn.block (hp + 2) (outPtr - (hp + 2)) *
+    Assn.list outPtr (F (a, b)) *
+    Assn.block (outPtr + (F (a, b)).length) (v - (outPtr + (F (a, b)).length)) *
+    Assn.free v r
 
-/-- Compute `rimParam d b = 1 + max (3 * (2 * d + 1)) b` in `O(1)` steps. -/
-wram_def rimParamProc (d, b) {
-  t := 3 * (2 * d + 1)
-  if t < b {
-    return 1 + b
-  } else {
-    return 1 + t
-  }
+wram_def ceEval2Body (pairP eval1P : ℕ) (a, b, hp) {
+  ab := pairP(a, b)
+  vEnd := eval1P(ab, hp)
+  return vEnd
 }
 
-def rimParamProcSpec (w : ℕ) : Spec (ℕ × ℕ) where
-  pre := fun (d, b) args =>
-    ⌜args = [d, b] ∧ 3 * (2 * d + 1) + 1 < 2 ^ w ∧ b + 1 < 2 ^ w ∧ 3 < 2 ^ w⌝ *
-    $ (40 : ℤ)
-  post := fun (d, b) args v =>
-    ⌜args = [d, b] ∧ v = rimParam d b⌝
-
-/-- Uncapped repeated multiplication `a * base ^ exp` for `findRimEntry` (when the full product
-fits in a machine word). -/
-wram_def uncappedMulPow (a, base, exp) {
-  i := 0
-  while i < exp {
-    a := a * base
-    i := i + 1
+wram_def ceEmitList2Body (pairP evalLenP evalWordP : ℕ) (a, b, hp) {
+  ab := pairP(a, b)
+  h1 := evalLenP(ab, hp + 2)
+  len := mem[hp + 2]
+  outPtr := h1
+  mem[hp] := outPtr
+  mem[hp + 1] := len
+  cur := outPtr + len
+  for i in 0 .. len {
+    abi := pairP(ab, i)
+    tmp := cur
+    cur := evalWordP(abi, tmp)
+    v := mem[tmp]
+    mem[outPtr + i] := v
+    skip
   }
-  return a
+  return cur
 }
 
-def uncappedMulPowSpec (w : ℕ) : Spec (ℕ × ℕ × ℕ) where
-  pre := fun (a, base, exp) args =>
-    ⌜args = [a, base, exp] ∧ 0 < base ∧ a * base ^ exp < 2 ^ w ∧
-      base < 2 ^ w ∧ exp < 2 ^ w ∧ 1 < 2 ^ w⌝ *
-    $ ((40 * exp + 25 : ℕ) : ℤ)
-  post := fun (a, base, exp) args v =>
-    ⌜args = [a, base, exp] ∧ v = a * base ^ exp⌝
+private lemma str_pfx_inj' (pfx : String) : Function.Injective (pfx ++ ·) := by
+  intro s1 s2 h
+  have h1 := congrArg String.toList h
+  simp only [String.toList_append] at h1
+  exact String.ext_iff.mpr (List.append_cancel_left h1)
 
-/-- Uncapped evaluator for `planarForcingBound n = 2^(15*n) * n^(8*n)` when it fits below `2^w`. -/
-wram_def uncappedForcingBound (powP : ℕ) (n) {
-  p2 := powP(1, 2, 15 * n)
-  res := powP(p2, n, 8 * n)
-  return res
-}
-
-def uncappedForcingBoundSpec (w : ℕ) : Spec ℕ where
-  pre := fun n args =>
-    ⌜args = [n] ∧ 0 < n ∧ 15 * n < 2 ^ w ∧ planarForcingBound n < 2 ^ w⌝ *
-    $ ((1150 * n + 100 : ℕ) : ℤ)
-  post := fun n args v =>
-    ⌜args = [n] ∧ v = planarForcingBound n⌝
-
-/-- Capped-evaluation threshold tester for `FindRim`, testing `rimThreshold θ_dyn θ_wt θ_bq (d, b) ≤ N`
-in polynomial space `fitsSpace2 (rimFitsDegree d_dyn d_wt d_bq) d b N` and `AlmostLinear` time
-`rimFitsCost T_dyn T_wt T_bq (d, b) N`. -/
-wram_def findRimFits
-    (paramP capForcP sqEmitP permEmitP dynFitsP wtFitsP bqFitsP minBase sqSt sqTm permSt : ℕ)
-    (d, b, N, h) {
-  if N < minBase {
-    mem[h] := 0
-    return h + 1
-  }
-  if N < d {
-    mem[h] := 0
-    return h + 1
-  }
-  if N < b {
-    mem[h] := 0
-    return h + 1
-  }
-  p := paramP(d, b)
-  if N < p {
-    mem[h] := 0
-    return h + 1
-  }
-  hg := 8 * p * p + 2 * p + 5
-  tg := 2 * p * (hg + 2)
-  ng := tg * tg
-  if N < 15 * ng {
-    mem[h] := 0
-    return h + 1
-  }
-  Ng := hg * hg
-  Lg := 4 * (hg - 1)
-  sqBound := sqSt + 2 * (Ng + 3) + 7 * Lg +
-    (Ng + Ng * Ng + 2 * Ng + Lg + Lg + Lg * Lg) * sqTm
-  if N < sqBound {
-    mem[h] := 0
-    return h + 1
-  }
-  pLen := permSt + 16 * d + 6
-  if N < pLen {
-    mem[h] := 0
-    return h + 1
-  }
-  kMiss := capForcP(ng, N)
-  if kMiss == 0 {
-    mem[h] := 0
-    return h + 1
-  }
-  kDyn := kMiss + 1
-  kBq := 3 * (kDyn + 1)
-  if N < kBq {
-    mem[h] := 0
-    return h + 1
-  }
-  phi1Addr := h + 1
-  phi2Addr := sqEmitP(phi1Addr, p)
-  phi1Len := phi2Addr - phi1Addr
-  subH0 := permEmitP(phi2Addr, d)
-  phi2Len := subH0 - phi2Addr
-  subH1 := dynFitsP(kDyn, 1, phi1Addr, phi1Len, N + 2, subH0)
-  r1 := mem[subH0]
-  subH2 := wtFitsP(kDyn, N, subH1)
-  r2 := mem[subH1]
-  subH3 := bqFitsP(kBq, phi2Addr, phi2Len, N, subH2)
-  r3 := mem[subH2]
-  mem[h] := r1 * r2 * r3
-  return subH3
-}
-
-end
-
-private lemma fitsSpace_le_rimFitsSpace {d_dyn d_wt d_bq d b N : ℕ}
-    {kDyn kBq phi1Len phi2Len : ℕ}
-    (h2000 : 2000 ≤ N) (hkD : kDyn ≤ N) (hkB : kBq ≤ N)
-    (hp1 : phi1Len ≤ N) (hp2 : phi2Len ≤ N) :
-    1 + phi1Len + phi2Len +
-      dynFitsSpace d_dyn kDyn 1 phi1Len (N + 2) +
-      fitsSpace d_wt kDyn N +
-      fitsSpace2 d_bq kBq phi2Len N ≤
-    fitsSpace2 (rimFitsDegree d_dyn d_wt d_bq) d b N := by
-  wr_set D := max d_dyn (max d_wt d_bq)
-  wr_set M := d + b + N + 2
-  have hM_def : M = d + b + N + 2 := rfl
-  have hM2000 : 2002 ≤ M := by wr_omega
-  have h3N5 : 3 * N + 5 ≤ M ^ 2 := by wr_nlinarith
-  have hdyn_le : dynFitsSpace d_dyn kDyn 1 phi1Len (N + 2) ≤ M ^ (2 * D + 2) := by
-    unfold dynFitsSpace
-    calc (kDyn + 1 + phi1Len + (N + 2) + 2) ^ (d_dyn + 1)
-        ≤ (3 * N + 5) ^ (D + 1) := by
-          have h1 := Nat.pow_le_pow_left (show kDyn + 1 + phi1Len + (N + 2) + 2 ≤ 3 * N + 5 by wr_omega) (d_dyn + 1)
-          exact le_trans h1 (Nat.pow_le_pow_right (by wr_omega) (by dsimp only [D]; wr_omega))
-      _ ≤ (M ^ 2) ^ (D + 1) := Nat.pow_le_pow_left h3N5 (D + 1)
-      _ = M ^ (2 * D + 2) := by rw [← Nat.pow_mul, Nat.mul_add, Nat.mul_one]
-  have hwt_le : fitsSpace d_wt kDyn N ≤ M ^ (2 * D + 2) := by
-    unfold fitsSpace
-    calc (kDyn + N + 2) ^ (d_wt + 1)
-        ≤ (3 * N + 5) ^ (D + 1) := by
-          have h1 := Nat.pow_le_pow_left (show kDyn + N + 2 ≤ 3 * N + 5 by wr_omega) (d_wt + 1)
-          exact le_trans h1 (Nat.pow_le_pow_right (by wr_omega) (by dsimp only [D]; wr_omega))
-      _ ≤ (M ^ 2) ^ (D + 1) := Nat.pow_le_pow_left h3N5 (D + 1)
-      _ = M ^ (2 * D + 2) := by rw [← Nat.pow_mul, Nat.mul_add, Nat.mul_one]
-  have hbq_le : fitsSpace2 d_bq kBq phi2Len N ≤ M ^ (2 * D + 2) := by
-    unfold fitsSpace2
-    calc (kBq + phi2Len + N + 2) ^ (d_bq + 1)
-        ≤ (3 * N + 5) ^ (D + 1) := by
-          have h1 := Nat.pow_le_pow_left (show kBq + phi2Len + N + 2 ≤ 3 * N + 5 by wr_omega) (d_bq + 1)
-          exact le_trans h1 (Nat.pow_le_pow_right (by wr_omega) (by dsimp only [D]; wr_omega))
-      _ ≤ (M ^ 2) ^ (D + 1) := Nat.pow_le_pow_left h3N5 (D + 1)
-      _ = M ^ (2 * D + 2) := by rw [← Nat.pow_mul, Nat.mul_add, Nat.mul_one]
-  have hlin_le : 1 + phi1Len + phi2Len ≤ M ^ (2 * D + 2) := by
-    have : 1 + phi1Len + phi2Len ≤ M ^ 2 := by wr_nlinarith
-    exact le_trans this (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
-  have h4M : 4 * M ^ (2 * D + 2) ≤ M ^ (2 * D + max 12 (Nat.log2 rimMinBase + 2) + 1) := by
-    calc 4 * M ^ (2 * D + 2) ≤ M * M ^ (2 * D + 2) := Nat.mul_le_mul_right _ (by wr_omega)
-      _ = M ^ (2 * D + 3) := by rw [← Nat.pow_succ']
-      _ ≤ M ^ (2 * D + max 12 (Nat.log2 rimMinBase + 2) + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-  change _ ≤ M ^ (2 * D + max 12 (Nat.log2 rimMinBase + 2) + 1)
-  wr_omega
-
-private lemma lt_two_pow_log2_succ (m : ℕ) : m < 2 ^ (Nat.log2 m + 1) := by
-  rw [Nat.log2_eq_log_two]
-  exact Nat.lt_pow_succ_log_self (by decide) m
-
-private lemma rimMinBase_lt_rimFitsSpace (d_dyn d_wt d_bq d b N : ℕ) :
-    rimMinBase < fitsSpace2 (rimFitsDegree d_dyn d_wt d_bq) d b N := by
-  unfold fitsSpace2 rimFitsDegree
-  have h1 : rimMinBase < 2 ^ (Nat.log2 rimMinBase + 1) := lt_two_pow_log2_succ rimMinBase
-  have h2 : 2 ^ (Nat.log2 rimMinBase + 1) ≤ (d + b + N + 2) ^ (2 * max d_dyn (max d_wt d_bq) + max 12 (Nat.log2 rimMinBase + 2) + 1) := by
-    calc 2 ^ (Nat.log2 rimMinBase + 1)
-        ≤ 2 ^ (2 * max d_dyn (max d_wt d_bq) + max 12 (Nat.log2 rimMinBase + 2) + 1) :=
-          Nat.pow_le_pow_right (by decide) (by wr_omega)
-      _ ≤ (d + b + N + 2) ^ (2 * max d_dyn (max d_wt d_bq) + max 12 (Nat.log2 rimMinBase + 2) + 1) :=
-          Nat.pow_le_pow_left (by wr_omega) _
-  wr_omega
-
-public section
-
-theorem rimParamProc_meets {w : ℕ} {P : Program} {f : ℕ}
-    (hp : P.procs[f]? = some rimParamProc) :
-    Meets w P f (rimParamProcSpec w) := by
-  sep_enter ⟨d, b⟩ with h1 h2 h3
-  sep_step; sep_step
-  · have hEq : 1 + b = rimParam d b := by unfold rimParam; wr_omega
-    sep_run
-  · have hEq : 1 + 3 * (2 * d + 1) = rimParam d b := by unfold rimParam; wr_omega
-    sep_run
-
-theorem uncappedMulPow_meets {w : ℕ} {P : Program} {f : ℕ}
-    (hp : P.procs[f]? = some uncappedMulPow) :
-    Meets w P f (uncappedMulPowSpec w) := by
-  sep_enter ⟨a, base, exp⟩ with hb hprod hbF heF hw1
-  have ha_le : a ≤ a * base ^ exp := Nat.le_mul_of_pos_right a (Nat.pow_pos hb)
-  sep_step
-  sep_while (fun st : ℕ × ℕ =>
-      (⟨[st.2, base, exp, st.1],
-        st.1 ≤ exp ∧ st.2 = a * base ^ st.1 ∧ st.2 ≤ a * base ^ exp,
-        35 * (exp - st.1) + 10, []⟩ : SInv))
-      (fun st => exp - st.1) from (0, a) with ⟨i, cur⟩
-  · have hnext_le : cur * base ≤ a * base ^ exp := by
-      rw [hinv_1, Nat.mul_assoc, ← Nat.pow_succ]
-      exact Nat.mul_le_mul_left a (Nat.pow_le_pow_right hb (by wr_omega))
-    have hEq : cur * base = a * base ^ (i + 1) := by rw [hinv_1, Nat.pow_succ, Nat.mul_assoc]
-    sep_run
-  · have hi : i = exp := by wr_omega
-    have hcur : cur = a * base ^ exp := hi ▸ hinv_1
-    sep_run
-
-theorem uncappedForcingBound_meets {w : ℕ} {P : Program} {f powP : ℕ}
-    (hp : P.procs[f]? = some (uncappedForcingBound powP))
-    (hpow : Meets w P powP (uncappedMulPowSpec w)) :
-    Meets w P f (uncappedForcingBoundSpec w) := by
-  sep_enter n with hn hnF hpbF
-  have h1 : 1 * 2 ^ (15 * n) ≤ planarForcingBound n := by
-    rw [Nat.one_mul]; unfold planarForcingBound
-    exact Nat.le_mul_of_pos_right _ (Nat.pow_pos hn)
-  have hw2 : 2 < 2 ^ w := by wr_omega
-  sep_step from (1, 2, 15 * n)
-  rw [Nat.one_mul] at hp2
-  have hprod : p2 * n ^ (8 * n) = planarForcingBound n := by
-    rw [hp2]; rfl
-  sep_step from (p2, n, 8 * n)
-  rw [hprod] at hres
-  sep_run
-
-set_option maxHeartbeats 3200000 in
-private lemma one_add_sub_succ {a b : ℕ} (h : a + 1 ≤ b) : 1 + (b - (a + 1)) = b - a := by wr_omega
-
-private lemma block_merge_five {a l1 l2 s1 s2 s3 : ℕ}
-    (h1 : a + l1 + l2 ≤ s1) (h2 : s1 ≤ s2) (h3 : s2 ≤ s3) :
-    Assn.block a l1 * Assn.block (a + l1) l2 *
-      Assn.block (a + l1 + l2) (s1 - (a + l1 + l2)) *
-      Assn.block s1 (s2 - s1) * Assn.block s2 (s3 - s2) =
-    Assn.block a (s3 - a) := by
-  have b1 := Assn.block_add a l1 l2
-  have b2 := Assn.block_add a (l1 + l2) (s1 - (a + l1 + l2))
-  have b3 := Assn.block_add a (l1 + l2 + (s1 - (a + l1 + l2))) (s2 - s1)
-  have b4 := Assn.block_add a (l1 + l2 + (s1 - (a + l1 + l2)) + (s2 - s1)) (s3 - s2)
-  rw [show s3 - a = l1 + l2 + (s1 - (a + l1 + l2)) + (s2 - s1) + (s3 - s2) by wr_omega,
-    b4, b3, b2, b1,
-    show a + (l1 + l2) = a + l1 + l2 by wr_omega,
-    show a + (l1 + l2 + (s1 - (a + l1 + l2))) = s1 by wr_omega,
-    show a + (l1 + l2 + (s1 - (a + l1 + l2)) + (s2 - s1)) = s2 by wr_omega]
-
-set_option maxHeartbeats 8000000 in
-private theorem findRimFits_meets_aux {w d_dyn d_wt d_bq : ℕ}
-    {θ_dyn : ℕ × ℕ × List ℕ → ℕ} {θ_wt : ℕ → ℕ} {θ_bq : ℕ × List ℕ → ℕ}
-    {T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ} {T_wt : ℕ → ℕ → ℕ} {T_bq : ℕ × List ℕ → ℕ → ℕ}
-    {P : Program} {f paramP capForcP sqEmitP permEmitP dynFitsP wtFitsP bqFitsP : ℕ}
-    (dFits minBase sqSt sqTm permSt : ℕ)
-    (θ_f : ℕ × ℕ → ℕ) (T_f : ℕ × ℕ → ℕ → ℕ)
-    (hdFits : dFits = rimFitsDegree d_dyn d_wt d_bq)
-    (hminB : minBase = rimMinBase) (hsqSt_eq : sqSt = sqStaticLen)
-    (hsqTm_eq : sqTm = sqTplMax) (hpermSt_eq : permSt = permStaticLen)
-    (hθ_eq : θ_f = rimThreshold θ_dyn θ_wt θ_bq)
-    (hTf_eq : T_f = rimFitsCost T_dyn T_wt T_bq)
-    (hp : P.procs[f]? = some (findRimFits paramP capForcP sqEmitP permEmitP dynFitsP wtFitsP bqFitsP
-      minBase sqSt sqTm permSt))
-    (hPar : Meets w P paramP (rimParamProcSpec w))
-    (hForc : Meets w P capForcP ((cappedForcingBoundSpec w).withCost fun x _ => 1150 * x.1 + 110))
-    (hSq : Meets w P sqEmitP (emitSquareGridDynSpec w))
-    (hPerm : Meets w P permEmitP (emitPermittedPairSpec w))
-    (hDyn : Meets w P dynFitsP (dynFitsSpec w θ_dyn d_dyn T_dyn))
-    (hWt : Meets w P wtFitsP (thresholdFitsSpec w θ_wt d_wt T_wt))
-    (hBq : Meets w P bqFitsP (bagQueryFitsSpec w θ_bq d_bq T_bq)) :
-    Meets w P f (thresholdFitsSpec2 w θ_f dFits T_f) := by
-  sep_enter ⟨d, b, N, r⟩ with hFit
-  wr_set big := fitsSpace2 dFits d b N
-  wr_set M := d + b + N + 2
-  have hM_def : M = d + b + N + 2 := rfl
-  have hM_le_big : M ^ 13 ≤ big := by
-    have : big = fitsSpace2 (rimFitsDegree d_dyn d_wt d_bq) d b N := by rw [← hdFits]
-    rw [this]; unfold fitsSpace2 rimFitsDegree
-    exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-  have hM_le : M ≤ big := le_trans (Nat.le_self_pow (by wr_omega) M) hM_le_big
-  have h1_le : 1 ≤ big := by wr_omega
-  have hfree0 : big + r = 1 + (r + (big - 1)) := by wr_omega
-  have hminBase_lt : minBase < 2 ^ w := by
-    have : big = fitsSpace2 (rimFitsDegree d_dyn d_wt d_bq) d b N := by rw [← hdFits]
-    rw [hminB]; exact lt_of_lt_of_le (rimMinBase_lt_rimFitsSpace d_dyn d_wt d_bq d b N) (by wr_omega)
-  have h2000_le_mb : 2000 ≤ minBase := by rw [hminB]; unfold rimMinBase; wr_omega
-  have hsqSt_le_mb : sqSt ≤ minBase := by rw [hminB, hsqSt_eq]; unfold rimMinBase; wr_omega
-  have hpermSt_le_mb : permSt ≤ minBase := by rw [hminB, hpermSt_eq]; unfold rimMinBase; wr_omega
-  have hsqTm_le_mb : sqTm ≤ minBase := by rw [hminB, hsqTm_eq]; unfold rimMinBase; wr_omega
-  have hsqSt_lt : sqSt < 2 ^ w := by wr_omega
-  have hpermSt_lt : permSt < 2 ^ w := by wr_omega
-  have hsqTm_lt : sqTm < 2 ^ w := by wr_omega
-  have hTf_ge_1000 : 1000 ≤ T_f (d, b) N := by rw [hTf_eq]; unfold rimFitsCost; dsimp only; wr_omega
-  have hfail_done : ∀ (hnot : ¬ θ_f (d, b) ≤ N), (if θ_f (d, b) ≤ N then (1 : ℕ) else 0) = 0 :=
-    fun hnot => ite_eq_right hnot
-  -- Check 1: `if N < minBase`
-  sep_step
-  · have hnot : ¬ θ_f (d, b) ≤ N := by rw [hθ_eq]; simp only [rimThreshold, max_le_iff]; wr_omega
-    rw [hfree0]
-    sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-    sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-    sep_step; sep_step; sep_run
-    rw [hfail_done hnot]
-    simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-      Nat.sub_self, Assn.block_zero, mul_one]
-    sep_entail
-  · sep_step
-    have h2000 : 2000 ≤ N := by wr_omega
-    have hsqSt_N : sqSt ≤ N := by wr_omega
-    have hpermSt_N : permSt ≤ N := by wr_omega
-    have hsqTm_N : sqTm ≤ N := by wr_omega
-    -- Check 2: `if N < d`
-    sep_step
-    · have hnot : ¬ θ_f (d, b) ≤ N := by rw [hθ_eq]; simp only [rimThreshold, max_le_iff]; wr_omega
-      rw [hfree0]
-      sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-      sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-      sep_step; sep_step; sep_run
-      rw [hfail_done hnot]
-      simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-        Nat.sub_self, Assn.block_zero, mul_one]
-      sep_entail
-    · sep_step
-      -- Check 3: `if N < b`
+/-- Universal 2-argument runtime evaluator built on `codeEval_boundEntry`. -/
+theorem ceEval2_of_computable {f : ℕ × ℕ → ℕ} (hf : Computable f) :
+    ∃ (T_f : ℕ × ℕ → ℕ) (mod : Module String) (entry : String),
+      Computable T_f ∧
+      mod.NoRand ∧ mod.names.Nodup ∧ entry ∈ mod.names ∧
+      ∀ (w : ℕ) (prog : Program) (idx : String → ℕ), mod.Placed prog idx →
+        Meets w prog (idx entry) (ceEval2Spec w f T_f) := by
+  have hf1 : Computable (fun x : ℕ => f x.unpair) := hf.comp Primrec.unpair.to_comp
+  obtain ⟨T1, hT1_comp, mod1, ent1, hnr1, hnd1, _, hmeets1⟩ := codeEval_boundEntry hf1
+  let sqMax : ℕ × ℕ → ℕ := fun p => (max p.1 p.2 + 1) * (max p.1 p.2 + 1)
+  have hsqMax : Computable sqMax := by
+    have hm : Computable (fun p : ℕ × ℕ => max p.1 p.2 + 1) :=
+      Primrec.nat_add.to_comp.comp primrec_max.to_comp (Computable.const 1)
+    exact Primrec.nat_mul.to_comp.comp hm hm
+  let T_f : ℕ × ℕ → ℕ := fun p => T1 (Nat.pair p.1 p.2) + f p + sqMax p + 100
+  have hTf_comp : Computable T_f :=
+    Primrec.nat_add.to_comp.comp
+      (Primrec.nat_add.to_comp.comp
+        (Primrec.nat_add.to_comp.comp (hT1_comp.comp Primrec₂.natPair.to_comp) hf) hsqMax)
+      (Computable.const 100)
+  let mod1R : Module String := renameModule ("e1_" ++ ·) mod1
+  let mod2 : Module String :=
+    ⟨mod1R.procs ++ [("cePair", fun _ => cePairNumProg),
+      ("ceEval2", fun idx => ceEval2Body (idx "cePair") (idx ("e1_" ++ ent1)))]⟩
+  have hnd1R : mod1R.names.Nodup := renameModule_names_nodup (str_pfx_inj' "e1_") hnd1
+  have hnot : ∀ y ∈ (["cePair", "ceEval2"] : List String), y ∉ mod1R.names := by
+    intro y hy hm
+    rw [renameModule_names] at hm
+    obtain ⟨s, _, hs⟩ := List.mem_map.mp hm
+    have := congrArg String.toList hs
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
+    rcases hy with rfl | rfl <;> simp [String.toList_append] at this
+  refine ⟨T_f, mod2, "ceEval2", hTf_comp, ?_, ?_, ?_, ?_⟩
+  · intro q hq idx
+    simp only [mod2, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq
+    rcases hq with hq | rfl | rfl
+    · exact renameModule_noRand ("e1_" ++ ·) hnr1 q hq idx
+    · wram_no_rand
+    · unfold ceEval2Body; wram_no_rand
+  · have hnames : mod2.names = mod1R.names ++ ["cePair", "ceEval2"] := by
+      simp [mod2, Module.names, List.map_append]
+    rw [hnames, List.nodup_append]
+    exact ⟨hnd1R, by decide, fun x hx y hy hxy => hnot y hy (hxy ▸ hx)⟩
+  · simp [mod2, Module.names]
+  · intro w prog idx hpl
+    have hpl1R : mod1R.Placed prog idx := fun n b hq => hpl n b (List.mem_append_left _ hq)
+    have he1 := hmeets1 w prog (idx ∘ ("e1_" ++ ·)) (placed_of_renameModule hpl1R)
+    have hpair := cePairNum_meets (w := w) (hpl "cePair" (fun _ => cePairNumProg) (by simp [mod2]))
+    have hproc := hpl "ceEval2" (fun i => ceEval2Body (i "cePair") (i ("e1_" ++ ent1))) (by simp [mod2])
+    sep_enter ⟨a, b, r⟩ with hhpW
+    let remExtra := f (a, b) + sqMax (a, b) + 100
+    have hsp_split : Assn.free hp (T_f (a, b) + r) = Assn.free hp (T1 (Nat.pair a b) + (remExtra + r)) := by
+      congr 1; dsimp only [T_f, remExtra]; wr_omega
+    have hdrop : ∀ v : ℕ, Assn.free v (remExtra + r) ≤ Assn.free v r * Assn.gc := fun v => by
+      rw [show remExtra + r = r + remExtra by wr_omega, Assn.free_add']
+      exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
+    have hpair_lt : (max a b + 1) * (max a b + 1) + 4 < 2 ^ w := by
+      dsimp only [T_f, sqMax] at hhpW; wr_omega
+    sep_step from (a, b)
+    sep_apply hsp_split
+    have hfa_lt : f (Nat.pair a b).unpair < 2 ^ w := by
+      rw [Nat.unpair_pair]; dsimp only [T_f] at hhpW; wr_omega
+    sep_step from (Nat.pair a b, remExtra + r)
+    · rw [Nat.unpair_pair]
+      sep_apply (hdrop vEnd)
       sep_step
-      · have hnot : ¬ θ_f (d, b) ≤ N := by rw [hθ_eq]; simp only [rimThreshold, max_le_iff]; wr_omega
-        rw [hfree0]
-        sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-        sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-        sep_step; sep_step; sep_run
-        rw [hfail_done hnot]
-        simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-          Nat.sub_self, Assn.block_zero, mul_one]
-        sep_entail
-      · sep_step
-        -- Call `p := paramP(d, b)`
-        have hM2_le : M ^ 2 ≤ big := le_trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)) hM_le_big
-        have ht1_lt : 3 * (2 * d + 1) + 1 < 2 ^ w := by wr_nlinarith
-        sep_step from (d, b)
-        wr_set p0 := rimParam d b
-        -- Check 4: `if N < p0`
-        sep_step
-        · have hnot : ¬ θ_f (d, b) ≤ N := by rw [hθ_eq]; simp only [rimThreshold, max_le_iff]; wr_omega
-          rw [hfree0]
-          sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-          sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-          sep_step; sep_step; sep_run
-          rw [hfail_done hnot]
-          simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-            Nat.sub_self, Assn.block_zero, mul_one]
-          sep_entail
-        · sep_step
-          -- Compute `hg, tg, ng` and check `if N < 15 * ng`
-          have hp0_pos : 1 ≤ p0 := by unfold p0 rimParam; wr_omega
-          have hp0_M : p0 ≤ M := by wr_omega
-          have hM2000 : 2002 ≤ M := by wr_omega
-          have hhg_le : hParam p0 ≤ 11 * M ^ 2 := by
-            have hh_eq : hParam p0 = 8 * p0 * p0 + 2 * p0 + 5 := rfl
-            have hpp : p0 * p0 ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul hp0_M hp0_M
-            have h8pp : 8 * p0 * p0 = 8 * (p0 * p0) := Nat.mul_assoc ..
-            have hM12 : M ≤ M ^ 2 := Nat.le_self_pow (by wr_omega) M
-            wr_omega
-          have htg_le : 2 * p0 * (hParam p0 + 2) ≤ 26 * M ^ 3 := by
-            have h1 : hParam p0 + 2 ≤ 13 * M ^ 2 := by
-              have : 1 ≤ M ^ 2 := Nat.one_le_pow _ _ (by wr_omega); wr_omega
-            calc 2 * p0 * (hParam p0 + 2) ≤ (2 * M) * (13 * M ^ 2) := Nat.mul_le_mul (by wr_omega) h1
-              _ = 26 * M ^ 3 := by ring
-          have hng_le : rimGridN d b ≤ 700 * M ^ 6 := by
-            unfold rimGridN
-            rw [sq]
-            calc (2 * p0 * (hParam p0 + 2)) * (2 * p0 * (hParam p0 + 2))
-                ≤ (26 * M ^ 3) * (26 * M ^ 3) := Nat.mul_le_mul htg_le htg_le
-              _ = 676 * M ^ 6 := by ring
-              _ ≤ 700 * M ^ 6 := Nat.mul_le_mul_right _ (by wr_omega)
-          have h15ng_lt : 15 * rimGridN d b < 2 ^ w := by
-            have hM7 : 15 * (700 * M ^ 6) ≤ M ^ 8 := by
-              have h1 : 10500 ≤ M ^ 2 := le_trans (show 10500 ≤ 2002 ^ 2 by wr_omega) (Nat.pow_le_pow_left hM2000 2)
-              calc 15 * (700 * M ^ 6) = 10500 * M ^ 6 := by ring
-                _ ≤ M ^ 2 * M ^ 6 := Nat.mul_le_mul_right _ h1
-                _ = M ^ 8 := by ring
-            have hM8 : M ^ 8 ≤ M ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-            have hmul : 15 * rimGridN d b ≤ 15 * (700 * M ^ 6) := Nat.mul_le_mul_left 15 hng_le
-            wr_omega
-          have hhg_lt : hParam p0 < 2 ^ w := by
-            have h1 : 11 * M ^ 2 ≤ M ^ 3 := by
-              calc 11 * M ^ 2 ≤ M * M ^ 2 := Nat.mul_le_mul_right _ (by wr_omega)
-                _ = M ^ 3 := by ring
-            have h2 : M ^ 3 ≤ M ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-            wr_omega
-          have htg_lt : 2 * p0 * (hParam p0 + 2) < 2 ^ w := by
-            have h1 : 26 * M ^ 3 ≤ M ^ 4 := by
-              calc 26 * M ^ 3 ≤ M * M ^ 3 := Nat.mul_le_mul_right _ (by wr_omega)
-                _ = M ^ 4 := by ring
-            have h2 : M ^ 4 ≤ M ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-            wr_omega
-          have h8pp_lt : 8 * p0 * p0 + 2 * p0 + 5 < 2 ^ w := hhg_lt
-          have h8p_lt : 8 * p0 < 2 ^ w := by
-            have : 8 * p0 ≤ 8 * p0 * p0 := Nat.le_mul_of_pos_right _ hp0_pos
-            wr_omega
-          have hhg2_lt : hParam p0 + 2 < 2 ^ w := by
-            have h1 : hParam p0 + 2 ≤ 2 * p0 * (hParam p0 + 2) :=
-              Nat.le_mul_of_pos_left _ (by wr_omega)
-            wr_omega
-          sep_step
-          have hhg_eq : hg = hParam p0 := by unfold hParam; wr_omega
-          rw [hhg_eq]
-          sep_step
-          have htg_eq : tg = 2 * p0 * (hParam p0 + 2) := by rw [htg]
-          have hng_eq : tg * tg = rimGridN d b := by
-            rw [htg_eq]; unfold rimGridN; ring
-          have hng_lt' : tg * tg < 2 ^ w := by wr_omega
-          sep_step
-          rw [hng_eq]
-          -- Check 5: `if N < 15 * ng`
-          sep_step
-          · have hnot : ¬ θ_f (d, b) ≤ N := by rw [hθ_eq]; simp only [rimThreshold, max_le_iff]; wr_omega
-            rw [hfree0]
-            sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-            sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-            sep_step; sep_step; sep_run
-            rw [hfail_done hnot]
-            simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-              Nat.sub_self, Assn.block_zero, mul_one]
-            sep_entail
-          · sep_step
-            -- Compute `Ng, Lg, sqBound` and check `if N < sqBound`
-            have hNg_le : hParam p0 * hParam p0 ≤ 121 * M ^ 4 := by
-              calc hParam p0 * hParam p0 ≤ (11 * M ^ 2) * (11 * M ^ 2) := Nat.mul_le_mul hhg_le hhg_le
-                _ = 121 * M ^ 4 := by ring
-            have hLg_le : 4 * (hParam p0 - 1) ≤ 44 * M ^ 2 := by wr_omega
-            have hsqB_lt : squareEmitLenBound p0 < 2 ^ w := by
-              unfold squareEmitLenBound ringLen
-              dsimp only
-              rw [← hsqSt_eq, ← hsqTm_eq]
-              have hsub_eq : hParam p0 - 2 * 0 - 1 = hParam p0 - 1 := by wr_omega
-              rw [hsub_eq]
-              have hNN : (hParam p0 * hParam p0) * (hParam p0 * hParam p0) ≤ 15000 * M ^ 8 := by
-                calc (hParam p0 * hParam p0) * (hParam p0 * hParam p0)
-                    ≤ (121 * M ^ 4) * (121 * M ^ 4) := Nat.mul_le_mul hNg_le hNg_le
-                  _ = 14641 * M ^ 8 := by ring
-                  _ ≤ 15000 * M ^ 8 := Nat.mul_le_mul_right _ (by wr_omega)
-              have hLL : 4 * (hParam p0 - 1) * (4 * (hParam p0 - 1)) ≤ 2000 * M ^ 4 := by
-                calc 4 * (hParam p0 - 1) * (4 * (hParam p0 - 1))
-                    ≤ (44 * M ^ 2) * (44 * M ^ 2) := Nat.mul_le_mul hLg_le hLg_le
-                  _ = 1936 * M ^ 4 := by ring
-                  _ ≤ 2000 * M ^ 4 := Nat.mul_le_mul_right _ (by wr_omega)
-              have hM4 : M ^ 4 ≤ M ^ 8 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-              have hM2 : M ^ 2 ≤ M ^ 8 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-              have hsum_le : (hParam p0 * hParam p0 + (hParam p0 * hParam p0) * (hParam p0 * hParam p0) +
-                  2 * (hParam p0 * hParam p0) + 4 * (hParam p0 - 1) + 4 * (hParam p0 - 1) +
-                  4 * (hParam p0 - 1) * (4 * (hParam p0 - 1))) ≤ 20000 * M ^ 8 := by
-                wr_linarith only [hNg_le, hLg_le, hNN, hLL, hM4, hM2]
-              have hmul_le : (hParam p0 * hParam p0 + (hParam p0 * hParam p0) * (hParam p0 * hParam p0) +
-                  2 * (hParam p0 * hParam p0) + 4 * (hParam p0 - 1) + 4 * (hParam p0 - 1) +
-                  4 * (hParam p0 - 1) * (4 * (hParam p0 - 1))) * sqTm ≤ 20000 * M ^ 9 := by
-                calc _ ≤ (20000 * M ^ 8) * M := Nat.mul_le_mul hsum_le (by wr_omega)
-                  _ = 20000 * M ^ 9 := by ring
-              have hM9 : 20000 * M ^ 9 + 1000 * M ^ 4 ≤ M ^ 11 := by
-                have h21 : 21000 ≤ M ^ 2 := le_trans (by norm_num : 21000 ≤ 2002 ^ 2) (Nat.pow_le_pow_left hM2000 2)
-                have h21m : 20000 * M ^ 9 + 1000 * M ^ 4 ≤ 21000 * M ^ 9 := by
-                  have h49 : M ^ 4 ≤ M ^ 9 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-                  wr_linarith only [h49]
-                calc _ ≤ 21000 * M ^ 9 := h21m
-                  _ ≤ M ^ 2 * M ^ 9 := Nat.mul_le_mul_right _ h21
-                  _ = M ^ 11 := by ring
-              have hM11 : M ^ 11 ≤ M ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-              have h1M4 : 1 ≤ M ^ 4 := Nat.one_le_pow _ _ (by wr_omega)
-              have hM_M4 : M ≤ M ^ 4 := Nat.le_self_pow (by wr_omega) M
-              have hM2_M4 : M ^ 2 ≤ M ^ 4 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-              have hsqSt_M : sqSt ≤ M := by wr_omega
-              wr_linarith only [hsqSt_M, hNg_le, hLg_le, hmul_le, hM9, hM11, h1M4, hM_M4, hM2_M4, hM_le_big, hFit]
-            have hNg_lt : hParam p0 * hParam p0 < 2 ^ w := by
-              have h1 : 121 * M ^ 4 ≤ M ^ 6 := by
-                have h121 : 121 ≤ M ^ 2 := le_trans (by norm_num : 121 ≤ 2002 ^ 2) (Nat.pow_le_pow_left hM2000 2)
-                calc 121 * M ^ 4 ≤ M ^ 2 * M ^ 4 := Nat.mul_le_mul_right _ h121
-                  _ = M ^ 6 := by ring
-              have h2 : M ^ 6 ≤ M ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-              wr_omega
-            have hLg_lt : 4 * (hParam p0 - 1) < 2 ^ w := by
-              have h1 : 44 * M ^ 2 ≤ M ^ 3 := by
-                calc 44 * M ^ 2 ≤ M * M ^ 2 := Nat.mul_le_mul_right _ (by wr_omega)
-                  _ = M ^ 3 := by ring
-              have h2 : M ^ 3 ≤ M ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-              wr_omega
-            sep_step; sep_step
-            have hsqExpr_eq : sqSt + 2 * (Ng + 3) + 7 * Lg +
-                (Ng + Ng * Ng + 2 * Ng + Lg + Lg + Lg * Lg) * sqTm = squareEmitLenBound p0 := by
-              rw [hNg, hLg, hsqSt_eq, hsqTm_eq]; unfold squareEmitLenBound ringLen; simp
-            have hsqExpr_lt : sqSt + 2 * (Ng + 3) + 7 * Lg +
-                (Ng + Ng * Ng + 2 * Ng + Lg + Lg + Lg * Lg) * sqTm < 2 ^ w := by
-              rw [hsqExpr_eq]; exact hsqB_lt
-            have hsqTm_pos : 1 ≤ sqTm := by
-              rw [hsqTm_eq]; unfold sqTplMax
-              exact le_trans (by decide : 1 ≤ tplVConnC.length) (le_max_left _ _)
-            have hsum_lt_w : Ng + Ng * Ng + 2 * Ng + Lg + Lg + Lg * Lg < 2 ^ w := by
-              have := Nat.le_mul_of_pos_right (Ng + Ng * Ng + 2 * Ng + Lg + Lg + Lg * Lg) hsqTm_pos
-              wr_omega
-            sep_step
-            have hsqB_eq : sqBound = squareEmitLenBound p0 := by
-              rw [hsqBound, hsqExpr_eq]
-            rw [hsqB_eq]
-            -- Check 6: `if N < squareEmitLenBound p0`
-            sep_step
-            · have hnot : ¬ θ_f (d, b) ≤ N := by
-                intro hle; rw [hθ_eq] at hle; unfold rimThreshold at hle; dsimp only at hle
-                simp only [max_le_iff] at hle; dsimp only [p0] at hcond_5; wr_omega
-              rw [hfree0]
-              sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-              sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-              sep_step; sep_step; sep_run
-              rw [hfail_done hnot]
-              simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-                Nat.sub_self, Assn.block_zero, mul_one]
-              sep_entail
-            · sep_step
-              -- Check 7: `pLen := rimPermLen d; if N < pLen`
-              have hpLen_expr_lt : permSt + 16 * d + 6 < 2 ^ w := by
-                have h1 : 17 * M + 6 ≤ M ^ 2 := by
-                  have h18 : 18 * M ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right M (by wr_omega)
-                  wr_omega
-                wr_omega
-              sep_step
-              have hpLen_eq : pLen = rimPermLen d := by rw [hpLen, hpermSt_eq]; rfl
-              rw [hpLen_eq]
-              sep_step
-              · have hnot : ¬ θ_f (d, b) ≤ N := by rw [hθ_eq]; simp only [rimThreshold, max_le_iff]; wr_omega
-                rw [hfree0]
-                sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-                sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-                sep_step; sep_step; sep_run
-                rw [hfail_done hnot]
-                simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-                  Nat.sub_self, Assn.block_zero, mul_one]
-                sep_entail
-              · sep_step
-                -- Call `kMiss := capForcP(ng, N)`
-                have hTf_ge_forc : 1150 * rimGridN d b + 1000 ≤ T_f (d, b) N := by
-                  rw [hTf_eq]; unfold rimFitsCost; dsimp only
-                  have h15 : 15 * rimGridN d b ≤ N := by wr_omega
-                  rw [ite_eq_left h15]; wr_omega
-                have hng_pos : 0 < rimGridN d b := by
-                  unfold rimGridN; positivity
-                sep_step from (rimGridN d b, N)
-                have hkm_pos : 0 < rimKMiss d b := planarForcingBound_pos (rimGridN d b)
-                -- Check 8: `if kMiss == 0`
-                sep_step
-                · have hkm_gt : ¬ rimKMiss d b ≤ N := by
-                    intro hle
-                    have hkm_eq0 : kMiss = planarForcingBound (rimGridN d b) := hkMiss.trans (ite_eq_left hle)
-                    change 0 < planarForcingBound (rimGridN d b) at hkm_pos
-                    wr_omega
-                  have hnot : ¬ θ_f (d, b) ≤ N := by
-                    intro hle; rw [hθ_eq] at hle; unfold rimThreshold at hle; dsimp only at hle
-                    simp only [max_le_iff, rimKBq, widthTestBound, rimKDyn] at hle
-                    wr_omega
-                  rw [hfree0]
-                  sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-                  sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-                  sep_step; sep_step; sep_run
-                  rw [hfail_done hnot]
-                  simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-                    Nat.sub_self, Assn.block_zero, mul_one]
-                  sep_entail
-                · sep_step
-                  have hkm_le : rimKMiss d b ≤ N := by
-                    by_contra hgt
-                    have := hkMiss.trans (ite_eq_right hgt)
-                    wr_omega
-                  have hkm_eq : kMiss = rimKMiss d b := hkMiss.trans (ite_eq_left hkm_le)
-                  rw [hkm_eq]
-                  -- Compute `kDyn := kMiss + 1`, `kBq := 3 * (kDyn + 1)`
-                  have hkbq_lt : 3 * (rimKMiss d b + 1 + 1) < 2 ^ w := by
-                    have h3M : 3 * M ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right M (by wr_omega)
-                    wr_omega
-                  sep_step; sep_step
-                  have hkd_eq : kDyn = rimKDyn d b := by rw [hkDyn]; rfl
-                  have hkb_eq : kBq = rimKBq d b := by rw [hkBq, hkd_eq]; rfl
-                  rw [hkd_eq, hkb_eq]
-                  -- Check 9: `if N < rimKBq d b`
-                  sep_step
-                  · have hnot : ¬ θ_f (d, b) ≤ N := by rw [hθ_eq]; simp only [rimThreshold, max_le_iff]; wr_omega
-                    rw [hfree0]
-                    sep_apply Assn.free_add' hp_1 1 (r + (big - 1))
-                    sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
-                    sep_step; sep_step; sep_run
-                    rw [hfail_done hnot]
-                    simp only [show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton,
-                      Nat.sub_self, Assn.block_zero, mul_one]
-                    sep_entail
-                  · sep_step
-                    -- All numeric preconditions hold! Emit `φ1` & `φ2` and invoke all 3 sub-testers!
-                    wr_set φ1 := (squareGridDynFormula p0).encode
-                    wr_set φ2 := (permittedPairFormula d).encode
-                    have hTf_full : 1150 * rimGridN d b + squareEmitCost p0 + emitPermittedPairCost d +
-                        T_dyn (rimKDyn d b, 1, φ1) (N + 2) +
-                        T_wt (rimKDyn d b) N +
-                        T_bq (rimKBq d b, φ2) N + 1000 = T_f (d, b) N := by
-                      rw [hTf_eq]; unfold rimFitsCost; dsimp only [p0, φ1, φ2]
-                      have h15 : 15 * rimGridN d b ≤ N := by wr_omega
-                      have hguards : rimFitsGuards d b N := by
-                        unfold rimFitsGuards
-                        exact ⟨by rw [← hminB]; wr_omega, by wr_omega, by wr_omega,
-                          by dsimp only [p0] at *; wr_omega, h15,
-                          by dsimp only [p0] at *; wr_omega, by wr_omega, by wr_omega⟩
-                      rw [ite_eq_left h15, ite_eq_left hguards]; ring
-                    have hφ1_le : φ1.length ≤ N := le_trans (squareGridDynFormula_encode_length_le p0) (by wr_omega)
-                    have hφ2_le : φ2.length ≤ N := by rw [rimPermLen_eq d]; wr_omega
-                    have hkd_le : rimKDyn d b ≤ N := by unfold rimKBq widthTestBound at hcond_8; wr_omega
-                    have hkb_le : rimKBq d b ≤ N := by wr_omega
-                    wr_set spDyn := dynFitsSpace d_dyn (rimKDyn d b) 1 φ1.length (N + 2)
-                    wr_set spWt := fitsSpace d_wt (rimKDyn d b) N
-                    wr_set spBq := fitsSpace2 d_bq (rimKBq d b) φ2.length N
-                    have hsp_sum : 1 + φ1.length + φ2.length + spDyn + spWt + spBq ≤ big := by
-                      have : big = fitsSpace2 (rimFitsDegree d_dyn d_wt d_bq) d b N := by rw [← hdFits]
-                      rw [this]; exact fitsSpace_le_rimFitsSpace h2000 hkd_le hkb_le hφ1_le hφ2_le
-                    wr_set tailR := big - (1 + φ1.length + φ2.length + spDyn + spWt + spBq)
-                    have hfree_split : big + r = 1 + (φ1.length + (φ2.length + (spDyn + (spWt + (spBq + (tailR + r)))))) := by
-                      dsimp only [tailR]; wr_omega
-                    rw [hfree_split]
-                    sep_apply Assn.free_add' hp_1 1 (φ1.length + (φ2.length + (spDyn + (spWt + (spBq + (tailR + r))))))
-                    sep_step
-                    -- Emit `φ1`
-                    sep_step from (hp_1 + 1, p0, φ2.length + (spDyn + (spWt + (spBq + (tailR + r)))))
-                    sep_step
-                    have hphi2A_eq : phi2Addr = hp_1 + 1 + φ1.length := by wr_omega
-                    have hphi1L_eq : phi1Len = φ1.length := by wr_omega
-                    rw [hphi2A_eq, hphi1L_eq]
-                    -- Emit `φ2`
-                    have hphi2_fit : hp_1 + 1 + φ1.length + (permittedPairFormula d).encode.length < 2 ^ w := by
-                      change hp_1 + 1 + φ1.length + φ2.length < 2 ^ w; wr_omega
-                    sep_step from (hp_1 + 1 + φ1.length, d, spDyn + (spWt + (spBq + (tailR + r))))
-                    sep_step
-                    have hsubH0_eq : subH0 = hp_1 + 1 + φ1.length + φ2.length := by wr_omega
-                    have hphi2L_eq : phi2Len = φ2.length := by wr_omega
-                    rw [hsubH0_eq, hphi2L_eq]
-                    wr_set s0 := hp_1 + 1 + φ1.length + φ2.length
-                    -- Call `dynFitsP`
-                    sep_step from (rimKDyn d b, 1, φ1, N + 2, spWt + (spBq + (tailR + r)))
-                    sep_step
-                    -- Call `wtFitsP`
-                    sep_step from (rimKDyn d b, N, spBq + (tailR + r))
-                    sep_step
-                    -- Call `bqFitsP`
-                    sep_step from (rimKBq d b, φ2, N, tailR + r)
-                    sep_step
-                    -- Combine `r1 * r2 * r3` and write `mem[hp_1]`
-                    have hbit_eq : r1 * r2 * r3 = if θ_f (d, b) ≤ N then 1 else 0 := by
-                      have hiff : θ_f (d, b) ≤ N ↔
-                          θ_dyn (rimKDyn d b, 1, φ1) ≤ N + 2 ∧
-                          θ_wt (rimKDyn d b) ≤ N ∧
-                          θ_bq (rimKBq d b, φ2) ≤ N := by
-                        rw [hθ_eq]; unfold rimThreshold; dsimp only
-                        simp only [max_le_iff]
-                        constructor
-                        · intro h
-                          have hd_sub : θ_dyn (rimKDyn d b, 1, φ1) - 2 ≤ N := h.2.2.2.2.2.2.2.2.1
-                          exact ⟨by wr_omega, h.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2⟩
-                        · rintro ⟨hd1, hw1, hb1⟩
-                          exact ⟨by rw [← hminB]; exact hcond, hcond_1, hcond_2, hcond_3, hcond_4,
-                            hcond_5, hcond_6, hcond_8, Nat.sub_le_of_le_add hd1, hw1, hb1⟩
-                      rw [hr1, hr2, hr3]
-                      by_cases h1 : θ_dyn (rimKDyn d b, 1, φ1) ≤ N + 2 <;>
-                        by_cases h2 : θ_wt (rimKDyn d b) ≤ N <;>
-                        by_cases h3 : θ_bq (rimKBq d b, φ2) ≤ N
-                      · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_left h3, ite_eq_left (hiff.mpr ⟨h1, h2, h3⟩)]
-                      · rw [ite_eq_left h1, ite_eq_left h2, ite_eq_right h3, ite_eq_right (fun h => h3 (hiff.mp h).2.2)]
-                      · rw [ite_eq_left h1, ite_eq_right h2, ite_eq_left h3, ite_eq_right (fun h => h2 (hiff.mp h).2.1)]
-                      · rw [ite_eq_left h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right (fun h => h2 (hiff.mp h).2.1)]
-                      · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_left h3, ite_eq_right (fun h => h1 (hiff.mp h).1)]
-                      · rw [ite_eq_right h1, ite_eq_left h2, ite_eq_right h3, ite_eq_right (fun h => h1 (hiff.mp h).1)]
-                      · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3, ite_eq_right (fun h => h1 (hiff.mp h).1)]
-                      · rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right (fun h => h1 (hiff.mp h).1)]
-                    have hmul_lt : r1 * r2 * r3 < 2 ^ w := by rw [hbit_eq]; split_ifs <;> wr_omega
-                    have hr12_lt : r1 * r2 < 2 ^ w := by rw [hr1, hr2]; split_ifs <;> wr_omega
-                    sep_step
-                    rw [show ((List.replicate 1 0).set 0 (r1 * r2 * r3)) = [r1 * r2 * r3] by rfl,
-                        Assn.list_singleton, hbit_eq]
-                    -- Merge `[hp_1 + 1, subH3)` into `Assn.block (hp_1 + 1) (subH3 - (hp_1 + 1))`
-                    rw [show tailR + r = r + tailR from Nat.add_comm tailR r]
-                    sep_apply Assn.free_add' subH3 r tailR
-                    sep_apply Assn.list_le_block (a := hp_1 + 1) (rfl : φ1.length = φ1.length)
-                    sep_apply Assn.list_le_block (a := hp_1 + 1 + φ1.length) (rfl : φ2.length = φ2.length)
-                    have hpt1 : (s0 ↦ if θ_dyn (rimKDyn d b, 1, φ1) ≤ N + 2 then 1 else 0) *
-                        Assn.block (s0 + 1) (subH1 - (s0 + 1)) ≤ Assn.block s0 (subH1 - s0) := by
-                      have h1 : (s0 ↦ if θ_dyn (rimKDyn d b, 1, φ1) ≤ N + 2 then 1 else 0) ≤ Assn.block s0 1 := by
-                        rw [← Assn.list_singleton]; exact Assn.list_le_block rfl
-                      calc _ ≤ Assn.block s0 1 * Assn.block (s0 + 1) (subH1 - (s0 + 1)) :=
-                            Assn.mul_le_mul_of_le h1 le_rfl
-                        _ = Assn.block s0 (1 + (subH1 - (s0 + 1))) := (Assn.block_add s0 1 _).symm
-                        _ = Assn.block s0 (subH1 - s0) := by rw [one_add_sub_succ (by assumption)]
-                    have hpt2 : (subH1 ↦ if θ_wt (rimKDyn d b) ≤ N then 1 else 0) *
-                        Assn.block (subH1 + 1) (subH2 - (subH1 + 1)) ≤ Assn.block subH1 (subH2 - subH1) := by
-                      have h1 : (subH1 ↦ if θ_wt (rimKDyn d b) ≤ N then 1 else 0) ≤ Assn.block subH1 1 := by
-                        rw [← Assn.list_singleton]; exact Assn.list_le_block rfl
-                      calc _ ≤ Assn.block subH1 1 * Assn.block (subH1 + 1) (subH2 - (subH1 + 1)) :=
-                            Assn.mul_le_mul_of_le h1 le_rfl
-                        _ = Assn.block subH1 (1 + (subH2 - (subH1 + 1))) := (Assn.block_add subH1 1 _).symm
-                        _ = Assn.block subH1 (subH2 - subH1) := by rw [one_add_sub_succ (by assumption)]
-                    have hpt3 : (subH2 ↦ if θ_bq (rimKBq d b, φ2) ≤ N then 1 else 0) *
-                        Assn.block (subH2 + 1) (subH3 - (subH2 + 1)) ≤ Assn.block subH2 (subH3 - subH2) := by
-                      have h1 : (subH2 ↦ if θ_bq (rimKBq d b, φ2) ≤ N then 1 else 0) ≤ Assn.block subH2 1 := by
-                        rw [← Assn.list_singleton]; exact Assn.list_le_block rfl
-                      calc _ ≤ Assn.block subH2 1 * Assn.block (subH2 + 1) (subH3 - (subH2 + 1)) :=
-                            Assn.mul_le_mul_of_le h1 le_rfl
-                        _ = Assn.block subH2 (1 + (subH3 - (subH2 + 1))) := (Assn.block_add subH2 1 _).symm
-                        _ = Assn.block subH2 (subH3 - subH2) := by rw [one_add_sub_succ (by assumption)]
-                    sep_apply hpt1; sep_apply hpt2; sep_apply hpt3
-                    have hle1 : s0 ≤ subH1 := Nat.le_of_succ_le (by assumption)
-                    have hle2 : subH1 ≤ subH2 := Nat.le_of_succ_le (by assumption)
-                    have hle3 : subH2 ≤ subH3 := Nat.le_of_succ_le (by assumption)
-                    sep_apply block_merge_five hle1 hle2 hle3
-                    sep_run
+      all_goals (dsimp only [T_f, remExtra] at *; push_cast; wr_omega)
+    · dsimp only [T_f, remExtra] at *; wr_omega
 
-/-- Verification of `findRimFits`: meets `thresholdFitsSpec2` for `rimThreshold`,
-`rimFitsDegree`, and `rimFitsCost`. -/
-theorem findRimFits_meets {w d_dyn d_wt d_bq : ℕ}
-    {θ_dyn : ℕ × ℕ × List ℕ → ℕ} {θ_wt : ℕ → ℕ} {θ_bq : ℕ × List ℕ → ℕ}
-    {T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ} {T_wt : ℕ → ℕ → ℕ} {T_bq : ℕ × List ℕ → ℕ → ℕ}
-    {P : Program} {f paramP capForcP sqEmitP permEmitP dynFitsP wtFitsP bqFitsP : ℕ}
-    (hp : P.procs[f]? = some (findRimFits paramP capForcP sqEmitP permEmitP dynFitsP wtFitsP bqFitsP
-      rimMinBase sqStaticLen sqTplMax permStaticLen))
-    (hParam : Meets w P paramP (rimParamProcSpec w))
-    (hForc : Meets w P capForcP ((cappedForcingBoundSpec w).withCost fun x _ => 1150 * x.1 + 110))
-    (hSq : Meets w P sqEmitP (emitSquareGridDynSpec w))
-    (hPerm : Meets w P permEmitP (emitPermittedPairSpec w))
-    (hDyn : Meets w P dynFitsP (dynFitsSpec w θ_dyn d_dyn T_dyn))
-    (hWt : Meets w P wtFitsP (thresholdFitsSpec w θ_wt d_wt T_wt))
-    (hBq : Meets w P bqFitsP (bagQueryFitsSpec w θ_bq d_bq T_bq)) :
-    Meets w P f (thresholdFitsSpec2 w (rimThreshold θ_dyn θ_wt θ_bq)
-      (rimFitsDegree d_dyn d_wt d_bq) (rimFitsCost T_dyn T_wt T_bq)) :=
-  findRimFits_meets_aux (rimFitsDegree d_dyn d_wt d_bq) rimMinBase sqStaticLen sqTplMax permStaticLen
-    (rimThreshold θ_dyn θ_wt θ_bq) (rimFitsCost T_dyn T_wt T_bq) rfl rfl rfl rfl rfl rfl rfl
-    hp hParam hForc hSq hPerm hDyn hWt hBq
-
-end
-
-/-! ## Part 4: Linkable fits + helper module `rimFitsMod` -/
-
-@[expose] public section
-
-/-- Linkable deterministic module providing `rimParamProc`, `uncappedMulPow`,
-`uncappedForcingBound`, `forcingMulPow`, `cappedForcingBound`, and `findRimFits`. -/
-def rimFitsMod (sqEmitName permEmitName dynFitsName wtFitsName bqFitsName : String) :
-    Module String :=
-  ⟨[("rimParamProc", fun _ => rimParamProc),
-    ("uncappedMulPow", fun _ => uncappedMulPow),
-    ("uncappedForcingBound", fun idx => uncappedForcingBound (idx "uncappedMulPow")),
-    ("forcingMulPow", fun _ => forcingMulPow),
-    ("cappedForcingBound", fun idx => cappedForcingBound (idx "forcingMulPow")),
-    ("findRimFits", fun idx =>
-      findRimFits (idx "rimParamProc") (idx "cappedForcingBound")
-        (idx sqEmitName) (idx permEmitName) (idx dynFitsName) (idx wtFitsName) (idx bqFitsName)
-        rimMinBase sqStaticLen sqTplMax permStaticLen)]⟩
-
-end
-
-public section
-
-theorem rimFitsMod_noRand (sqEmitName permEmitName dynFitsName wtFitsName bqFitsName : String) :
-    (rimFitsMod sqEmitName permEmitName dynFitsName wtFitsName bqFitsName).NoRand := by
-  unfold rimFitsMod; wram_no_rand
-
-/-- Polynomial upper bound on `rimFitsCost`: lifts polynomial bounds on the three sub-testers
-to `fitsSpace2 (rimFitsDegree dT_dyn dT_wt dT_bq + 2) d b N` for all `d`, `b`, and `N`. -/
-theorem rimFitsCost_le_fitsSpace2
-    {T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ} {T_wt : ℕ → ℕ → ℕ} {T_bq : ℕ × List ℕ → ℕ → ℕ}
-    {dT_dyn dT_wt dT_bq : ℕ}
-    (hDyn : ∀ k numColors code N, T_dyn (k, numColors, code) N ≤
-      dynFitsSpace dT_dyn k numColors code.length N)
-    (hWt : ∀ k N, T_wt k N ≤ fitsSpace dT_wt k N)
-    (hBq : ∀ k code N, T_bq (k, code) N ≤ fitsSpace2 dT_bq k code.length N)
-    (d b N : ℕ) :
-    rimFitsCost T_dyn T_wt T_bq (d, b) N ≤
-      fitsSpace2 (rimFitsDegree dT_dyn dT_wt dT_bq + 2) d b N := by
-  unfold rimFitsCost
-  dsimp only
-  wr_set X := d + b + N + 2
-  have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
-  wr_set D := rimFitsDegree dT_dyn dT_wt dT_bq
-  have hD12 : 12 ≤ D := by unfold D rimFitsDegree; wr_omega
-  have hF_ge : X ^ 13 ≤ fitsSpace2 D d b N := by
-    unfold fitsSpace2; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-  have hforc : (if 15 * rimGridN d b ≤ N then 1150 * rimGridN d b else 0) + 1000 ≤
-      fitsSpace2 D d b N := by
-    have h1 : (if 15 * rimGridN d b ≤ N then 1150 * rimGridN d b else 0) + 1000 ≤ 1150 * X + 1000 := by
-      split_ifs with h
-      · have : rimGridN d b ≤ X := by dsimp only [X]; wr_omega
+set_option maxHeartbeats 1200000 in
+/-- Universal 2-argument runtime list emitter built on `codeEval_boundEntry`. -/
+theorem ceEmitList2_of_computable {F : ℕ × ℕ → List ℕ} (hF : Computable F) :
+    ∃ (T_F : ℕ × ℕ → ℕ) (mod : Module String) (entry : String),
+      Computable T_F ∧
+      mod.NoRand ∧ mod.names.Nodup ∧ entry ∈ mod.names ∧
+      ∀ (w : ℕ) (prog : Program) (idx : String → ℕ), mod.Placed prog idx →
+        Meets w prog (idx entry) (ceEmitList2Spec w F T_F) := by
+  have hLen1 : Computable (fun x : ℕ => (F x.unpair).length) :=
+    Primrec.list_length.to_comp.comp (hF.comp Primrec.unpair.to_comp)
+  have hWord1 : Computable (fun x : ℕ => (F x.unpair.1.unpair).getD x.unpair.2 0) :=
+    (Primrec.list_getD 0).to_comp.comp
+      (hF.comp (Primrec.unpair.to_comp.comp (Computable.fst.comp Primrec.unpair.to_comp)))
+      (Computable.snd.comp Primrec.unpair.to_comp)
+  obtain ⟨TL, hTL_comp, modL, entL, hnrL, hndL, _, hmeetsL⟩ := codeEval_boundEntry hLen1
+  obtain ⟨TW, hTW_comp, modW, entW, hnrW, hndW, _, hmeetsW⟩ := codeEval_boundEntry hWord1
+  let stepW : ℕ × ℕ → ℕ → ℕ := fun p i => TW (Nat.pair (Nat.pair p.1 p.2) i) + (F p).getD i 0 + 100
+  let sumPrefix : ℕ × ℕ → ℕ → ℕ := fun p n => ((List.range n).map (stepW p)).sum
+  let sumTW : ℕ × ℕ → ℕ := fun p => sumPrefix p (F p).length
+  let sqPair : ℕ × ℕ → ℕ := fun p =>
+    (max p.1 p.2 + 1) * (max p.1 p.2 + 1) +
+    (max (Nat.pair p.1 p.2) (F p).length + 1) * (max (Nat.pair p.1 p.2) (F p).length + 1)
+  let T_F : ℕ × ℕ → ℕ := fun p =>
+    2 + TL (Nat.pair p.1 p.2) + 12 * (F p).length + sumTW p + sqPair p + 300
+  have hLenC : Computable (fun p : ℕ × ℕ => (F p).length) := Primrec.list_length.to_comp.comp hF
+  have hsqPair : Computable sqPair := by
+    have hm1 : Computable (fun p : ℕ × ℕ => max p.1 p.2 + 1) :=
+      Primrec.nat_add.to_comp.comp primrec_max.to_comp (Computable.const 1)
+    have hm2 : Computable (fun p : ℕ × ℕ => max (Nat.pair p.1 p.2) (F p).length + 1) :=
+      Primrec.nat_add.to_comp.comp
+        (primrec_max.to_comp.comp Primrec₂.natPair.to_comp hLenC) (Computable.const 1)
+    exact Primrec.nat_add.to_comp.comp (Primrec.nat_mul.to_comp.comp hm1 hm1)
+      (Primrec.nat_mul.to_comp.comp hm2 hm2)
+  have hsumTW_comp : Computable sumTW := by
+    have hstep : Computable (fun q : (ℕ × ℕ) × ℕ × ℕ => q.2.2 + stepW q.1 q.2.1) :=
+      Primrec.nat_add.to_comp.comp (Computable.snd.comp Computable.snd)
+        (Primrec.nat_add.to_comp.comp
+          (Primrec.nat_add.to_comp.comp
+            (hTW_comp.comp (Primrec₂.natPair.to_comp.comp
+              (Primrec₂.natPair.to_comp.comp
+                (Computable.fst.comp Computable.fst)
+                (Computable.snd.comp Computable.fst))
+              (Computable.fst.comp Computable.snd)))
+            ((Primrec.list_getD 0).to_comp.comp (hF.comp Computable.fst)
+              (Computable.fst.comp Computable.snd)))
+          (Computable.const 100))
+    have hrec : Partrec fun p : ℕ × ℕ =>
+        Nat.rec (motive := fun _ => Part ℕ) (Part.some 0)
+          (fun i ih => ih.bind fun acc => Part.some (acc + stepW p i)) (F p).length :=
+      Partrec.nat_rec hLenC (Computable.const 0)
+        (Computable₂.partrec₂ (f := fun (p : ℕ × ℕ) (q : ℕ × ℕ) => q.2 + stepW p q.1) hstep)
+    refine Partrec.of_eq_tot hrec fun p => ?_
+    have hgo : ∀ n, Part.some (sumPrefix p n) =
+        Nat.rec (motive := fun _ => Part ℕ) (Part.some 0)
+          (fun i ih => ih.bind fun acc => Part.some (acc + stepW p i)) n := by
+      intro n; induction n with
+      | zero => simp [sumPrefix]
+      | succ n ih =>
+        simp only [sumPrefix, List.range_succ, List.map_append, List.sum_append,
+          List.map_singleton, List.sum_singleton]
+        rw [← ih, Part.bind_some]
+    rw [← hgo (F p).length]; exact Part.mem_some _
+  have hTf_comp : Computable T_F :=
+    Primrec.nat_add.to_comp.comp
+      (Primrec.nat_add.to_comp.comp
+        (Primrec.nat_add.to_comp.comp
+          (Primrec.nat_add.to_comp.comp
+            (Primrec.nat_add.to_comp.comp (Computable.const 2)
+              (hTL_comp.comp Primrec₂.natPair.to_comp))
+            (Primrec.nat_mul.to_comp.comp (Computable.const 12) hLenC))
+          hsumTW_comp)
+        hsqPair)
+      (Computable.const 300)
+  let modLR : Module String := renameModule ("el_" ++ ·) modL
+  let modWR : Module String := renameModule ("ew_" ++ ·) modW
+  let modE : Module String :=
+    ⟨modLR.procs ++ modWR.procs ++
+      [("cePair", fun _ => cePairNumProg),
+       ("ceEmitList2", fun idx => ceEmitList2Body (idx "cePair") (idx ("el_" ++ entL)) (idx ("ew_" ++ entW)))]⟩
+  have hndLR : modLR.names.Nodup := renameModule_names_nodup (str_pfx_inj' "el_") hndL
+  have hndWR : modWR.names.Nodup := renameModule_names_nodup (str_pfx_inj' "ew_") hndW
+  have hdisj_LR_WR : ∀ x ∈ modLR.names, ∀ y ∈ modWR.names, x ≠ y := by
+    intro x hx y hy hEq; subst hEq
+    rw [renameModule_names] at hx hy
+    obtain ⟨sx, _, hsx⟩ := List.mem_map.mp hx
+    obtain ⟨sy, _, hsy⟩ := List.mem_map.mp hy
+    have := congrArg String.toList (hsx.trans hsy.symm)
+    simp [String.toList_append] at this
+  have hnot_tail : ∀ y ∈ (["cePair", "ceEmitList2"] : List String),
+      y ∉ modLR.names ∧ y ∉ modWR.names := by
+    intro y hy
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
+    constructor <;> (
+      intro hm; rw [renameModule_names] at hm
+      obtain ⟨s, _, hs⟩ := List.mem_map.mp hm
+      have := congrArg String.toList hs
+      rcases hy with rfl | rfl <;> simp [String.toList_append] at this)
+  refine ⟨T_F, modE, "ceEmitList2", hTf_comp, ?_, ?_, ?_, ?_⟩
+  · intro q hq idx
+    simp only [modE, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hq
+    rcases hq with (hq | hq) | rfl | rfl
+    · exact renameModule_noRand ("el_" ++ ·) hnrL q hq idx
+    · exact renameModule_noRand ("ew_" ++ ·) hnrW q hq idx
+    · wram_no_rand
+    · unfold ceEmitList2Body; wram_no_rand
+  · have hnames : modE.names = (modLR.names ++ modWR.names) ++ ["cePair", "ceEmitList2"] := by
+      simp [modE, Module.names, List.map_append]
+    rw [hnames, List.nodup_append, List.nodup_append]
+    refine ⟨⟨hndLR, hndWR, hdisj_LR_WR⟩, by decide, fun x hx y hy hxy => ?_⟩
+    subst hxy
+    rcases List.mem_append.mp hx with hx | hx
+    · exact (hnot_tail x hy).1 hx
+    · exact (hnot_tail x hy).2 hx
+  · simp [modE, Module.names]
+  · intro w prog idx hpl
+    have hplLR : modLR.Placed prog idx := fun n b hq => hpl n b (List.mem_append_left _ (List.mem_append_left _ hq))
+    have hplWR : modWR.Placed prog idx := fun n b hq => hpl n b (List.mem_append_left _ (List.mem_append_right _ hq))
+    have hL := hmeetsL w prog (idx ∘ ("el_" ++ ·)) (placed_of_renameModule hplLR)
+    have hW := hmeetsW w prog (idx ∘ ("ew_" ++ ·)) (placed_of_renameModule hplWR)
+    have hpair := cePairNum_meets (w := w) (hpl "cePair" (fun _ => cePairNumProg) (by simp [modE]))
+    have hproc := hpl "ceEmitList2" (fun i => ceEmitList2Body (i "cePair") (i ("el_" ++ entL)) (i ("ew_" ++ entW))) (by simp [modE])
+    sep_enter ⟨a, b, r⟩ with hhpW
+    wr_set L := F (a, b)
+    have hLlen : L.length = (F (a, b)).length := rfl
+    have hpair1_lt : (max a b + 1) * (max a b + 1) + 4 < 2 ^ w := by
+      dsimp only [T_F, sqPair] at hhpW; wr_omega
+    sep_step from (a, b) -- ab := pairP(a, b)
+    have hlen_lt : (F (Nat.pair a b).unpair).length < 2 ^ w := by
+      rw [Nat.unpair_pair]; dsimp only [T_F] at hhpW; wr_omega
+    let extraSp := 11 * L.length + sqPair (a, b) + 180
+    have hrem1_def : T_F (a, b) + r = 2 + (TL (Nat.pair a b) + (L.length + sumTW (a, b) + 120 + (extraSp + r))) := by
+      dsimp only [T_F, L, extraSp]; wr_omega
+    have hsplit0 : Assn.free hp (T_F (a, b) + r) =
+        (hp ↦ 0) * (hp + 1 ↦ 0) *
+          Assn.free (hp + 2) (TL (Nat.pair a b) + (L.length + sumTW (a, b) + 120 + (extraSp + r))) := by
+      rw [hrem1_def, show 2 + (TL (Nat.pair a b) + (L.length + sumTW (a, b) + 120 + (extraSp + r))) =
+        (TL (Nat.pair a b) + (L.length + sumTW (a, b) + 120 + (extraSp + r))) + 1 + 1 by wr_omega,
+        Assn.free_succ, Assn.free_succ]
+      ac_rfl
+    sep_apply hsplit0
+    sep_step from (Nat.pair a b, L.length + sumTW (a, b) + 120 + (extraSp + r)) -- h1 := evalLenP(ab, hp + 2)
+    · rw [Nat.unpair_pair] at *
+      sep_step -- len := mem[hp + 2]
+      subst len
+      sep_step -- outPtr := h1
+      sep_step -- mem[hp] := outPtr
+      sep_step -- mem[hp + 1] := len
+      sep_step -- cur := outPtr + len
+      subst cur
+      have hblk_pre : (hp + 2 ↦ L.length) * Assn.block (hp + 2 + 1) (h1 - (hp + 2 + 1)) ≤
+          Assn.block (hp + 2) (h1 - (hp + 2)) := by
+        have h1pt : (hp + 2 ↦ L.length) ≤ Assn.block (hp + 2) 1 := by
+          simpa [Assn.list_cons, Assn.list_nil, mul_one] using
+            Assn.list_le_block (a := hp + 2) (l := [L.length]) rfl
+        calc _ ≤ Assn.block (hp + 2) 1 * Assn.block (hp + 2 + 1) (h1 - (hp + 2 + 1)) :=
+              Assn.mul_le_mul_of_le h1pt le_rfl
+          _ = Assn.block (hp + 2) (h1 - (hp + 2)) := by rw [← Assn.block_add]; congr 1; wr_omega
+      sep_apply hblk_pre
+      have hfree_split : Assn.free h1 (L.length + sumTW (a, b) + 120 + (extraSp + r)) ≤
+          Assn.list h1 (L.take 0 ++ List.replicate (L.length - 0) 0) *
+          Assn.block (h1 + L.length) (h1 + L.length - (h1 + L.length)) *
+          Assn.free (h1 + L.length) (sumTW (a, b) - sumPrefix (a, b) 0 + 120 + r) * Assn.gc := by
+        have h1eq : L.take 0 ++ List.replicate (L.length - 0) 0 = List.replicate L.length 0 := by simp
+        have hsp0 : sumPrefix (a, b) 0 = 0 := by simp [sumPrefix]
+        rw [h1eq, hsp0, Nat.sub_zero, Nat.sub_self, Assn.block_zero, mul_one,
+          show L.length + sumTW (a, b) + 120 + (extraSp + r) =
+            L.length + ((sumTW (a, b) + 120 + r) + extraSp) by wr_omega,
+          Assn.free_add', Assn.free_add', Assn.free, mul_assoc]
+        exact Assn.mul_le_mul_of_le le_rfl
+          (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc)
+      sep_apply hfree_split
+      have hsum_mono : ∀ i ≤ L.length, sumPrefix (a, b) i ≤ sumTW (a, b) := by
+        intro i hi
+        have hsplit := List.take_append_drop i (List.range L.length)
+        have htk : (List.range L.length).take i = List.range i := by
+          rw [List.take_range, Nat.min_eq_left hi]
+        have h1s : sumTW (a, b) = sumPrefix (a, b) i + (((List.range L.length).drop i).map (stepW (a, b))).sum := by
+          dsimp only [sumTW, sumPrefix]
+          rw [← htk, ← List.sum_append, ← List.map_append, hsplit]
         wr_omega
-      · wr_omega
-    have h2 : 1150 * X + 1000 ≤ 1650 * X := by wr_omega
-    have h3 : 1650 ≤ X ^ 11 := (by decide : 1650 ≤ 2 ^ 11).trans (Nat.pow_le_pow_left hX2 11)
-    have h4 : 1650 * X ≤ X ^ 13 := by
-      calc 1650 * X ≤ X ^ 11 * X := Nat.mul_le_mul_right X h3
-        _ = X ^ 12 := (pow_succ X 11).symm
-        _ ≤ X ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-    wr_omega
-  have hrest : (if rimFitsGuards d b N then
-      squareEmitCost (rimParam d b) + emitPermittedPairCost d +
-        T_dyn (rimKDyn d b, 1, (squareGridDynFormula (rimParam d b)).encode) (N + 2) +
-        T_wt (rimKDyn d b) N +
-        T_bq (rimKBq d b, (permittedPairFormula d).encode) N
-      else 0) ≤ 3 * fitsSpace2 D d b N := by
-    split_ifs with hg
-    · obtain ⟨hmb, hdN, _hbN, hpN, _h15, hsqN, hpermN, hkbqN⟩ := hg
-      have h2000 : 2000 ≤ N := le_trans (le_max_left _ _) hmb
-      have hsqSt : sqStaticLen ≤ N := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hmb
-      have hpermSt : permStaticLen ≤ N :=
-        le_trans (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))) hmb
-      have hsqTm : sqTplMax ≤ N :=
-        le_trans (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))) hmb
-      have hX2002 : 2002 ≤ X := by dsimp only [X]; wr_omega
-      have hsqCost : squareEmitCost (rimParam d b) ≤ fitsSpace2 D d b N := by
-        have hT1 : tplVConnC.length ≤ X :=
-          le_trans (show tplVConnC.length ≤ sqTplMax from le_max_left _ _) (by dsimp only [X]; wr_omega)
-        have hT2 : tplVDisjC.length ≤ X :=
-          le_trans (show tplVDisjC.length ≤ sqTplMax from le_trans (le_max_left _ _) (le_max_right _ _))
-            (by dsimp only [X]; wr_omega)
-        have hT3 : tplEdgeBetwC.length ≤ X :=
-          le_trans (show tplEdgeBetwC.length ≤ sqTplMax from
-            le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))
-            (by dsimp only [X]; wr_omega)
-        have hT4 : tplSegConnC.length ≤ X :=
-          le_trans (show tplSegConnC.length ≤ sqTplMax from
-            le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
-            (by dsimp only [X]; wr_omega)
-        have hT5 : tplUniqEdgeC.length ≤ X :=
-          le_trans (show tplUniqEdgeC.length ≤ sqTplMax from
-            le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-              (le_trans (le_max_right _ _) (le_max_right _ _)))))
-            (by dsimp only [X]; wr_omega)
-        have hT6 : tplNoEdgeC.length ≤ X :=
-          le_trans (show tplNoEdgeC.length ≤ sqTplMax from
-            le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
-              (le_trans (le_max_right _ _) (le_max_right _ _)))))
-            (by dsimp only [X]; wr_omega)
-        have hC4 : tplC4Hdr.length ≤ X :=
-          le_trans (show tplC4Hdr.length ≤ sqStaticLen from by
-            unfold sqStaticLen
-            exact Nat.le_trans (Nat.le_add_left _ _)
-              (Nat.le_trans (Nat.le_add_right _ _)
-                (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _))))
-            (by dsimp only [X]; wr_omega)
-        have hC56 : tplC56.length ≤ X :=
-          le_trans (show tplC56.length ≤ sqStaticLen from by
-            unfold sqStaticLen
-            exact Nat.le_trans (Nat.le_add_left _ _) (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)))
-            (by dsimp only [X]; wr_omega)
-        have hC9 : tplC9to11.length ≤ X :=
-          le_trans (show tplC9to11.length ≤ sqStaticLen from by
-            unfold sqStaticLen; exact Nat.le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _))
-            (by dsimp only [X]; wr_omega)
-        have h11 : squareEmitCost (rimParam d b) ≤ X ^ 11 :=
-          squareEmitCost_le_pow_aux hX2002 (by dsimp only [X]; wr_omega)
-            hT1 hT2 hT3 hT4 hT5 hT6 hC4 hC56 hC9
-        exact le_trans h11 (le_trans (Nat.pow_le_pow_right (by wr_omega) (by decide : 11 ≤ 13)) hF_ge)
-      have hpermCost : emitPermittedPairCost d ≤ fitsSpace2 D d b N := by
-        unfold emitPermittedPairCost
-        have h1 : 10 * permStaticLen + 250 * d + 300 ≤ 500 * X := by dsimp only [X]; wr_omega
-        have h2 : 500 ≤ X ^ 9 := (by decide : 500 ≤ 2 ^ 9).trans (Nat.pow_le_pow_left hX2 9)
-        have h3 : 500 * X ≤ X ^ 13 := by
-          calc 500 * X ≤ X ^ 9 * X := Nat.mul_le_mul_right X h2
-            _ = X ^ 10 := (pow_succ X 9).symm
-            _ ≤ X ^ 13 := Nat.pow_le_pow_right (by wr_omega) (by decide : 10 ≤ 13)
+      have hsum_succ : ∀ i, sumPrefix (a, b) (i + 1) =
+          sumPrefix (a, b) i + TW (Nat.pair (Nat.pair a b) i) + L.getD i 0 + 100 := by
+        intro i
+        simp only [sumPrefix, stepW, L, List.range_succ, List.map_append, List.sum_append,
+          List.map_singleton, List.sum_singleton]
         wr_omega
-      have hkdN : rimKDyn d b ≤ N := by unfold rimKBq widthTestBound at hkbqN; wr_omega
-      have hp1 : (squareGridDynFormula (rimParam d b)).encode.length ≤ N :=
-        le_trans (squareGridDynFormula_encode_length_le _) hsqN
-      have hp2 : (permittedPairFormula d).encode.length ≤ N := by
-        rw [rimPermLen_eq d]; exact hpermN
-      have hsub := fitsSpace_le_rimFitsSpace (d_dyn := dT_dyn) (d_wt := dT_wt) (d_bq := dT_bq)
-        (d := d) (b := b) h2000 hkdN hkbqN hp1 hp2
-      have hD1 := hDyn (rimKDyn d b) 1 (squareGridDynFormula (rimParam d b)).encode (N + 2)
-      have hW1 := hWt (rimKDyn d b) N
-      have hB1 := hBq (rimKBq d b) (permittedPairFormula d).encode N
-      dsimp only [D] at hsqCost hpermCost ⊢
-      wr_omega
-    · exact Nat.zero_le _
-  have h4 : 4 * fitsSpace2 D d b N ≤ fitsSpace2 (D + 2) d b N := by
-    unfold fitsSpace2
-    have h4le : 4 ≤ X ^ 2 := (by decide : 4 ≤ 2 ^ 2).trans (Nat.pow_le_pow_left hX2 2)
-    have hexp : 2 + (D + 1) = D + 2 + 1 := by ring
-    calc 4 * X ^ (D + 1)
-        ≤ X ^ 2 * X ^ (D + 1) := Nat.mul_le_mul_right _ h4le
-      _ = X ^ (2 + (D + 1)) := (Nat.pow_add X 2 (D + 1)).symm
-      _ = X ^ (D + 2 + 1) := by rw [hexp]
-  wr_omega
-
-theorem rimFitsMod_meets {w d_dyn d_wt d_bq : ℕ}
-    {θ_dyn : ℕ × ℕ × List ℕ → ℕ} {θ_wt : ℕ → ℕ} {θ_bq : ℕ × List ℕ → ℕ}
-    {T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ} {T_wt : ℕ → ℕ → ℕ} {T_bq : ℕ × List ℕ → ℕ → ℕ}
-    {sqEmitName permEmitName dynFitsName wtFitsName bqFitsName : String}
-    {P : Program} {idx : String → ℕ}
-    (hp : (rimFitsMod sqEmitName permEmitName dynFitsName wtFitsName bqFitsName).Placed P idx)
-    (hSq : Meets w P (idx sqEmitName) (emitSquareGridDynSpec w))
-    (hPerm : Meets w P (idx permEmitName) (emitPermittedPairSpec w))
-    (hDyn : Meets w P (idx dynFitsName) (dynFitsSpec w θ_dyn d_dyn T_dyn))
-    (hWt : Meets w P (idx wtFitsName) (thresholdFitsSpec w θ_wt d_wt T_wt))
-    (hBq : Meets w P (idx bqFitsName) (bagQueryFitsSpec w θ_bq d_bq T_bq)) :
-    Meets w P (idx "rimParamProc") (rimParamProcSpec w) ∧
-    Meets w P (idx "uncappedForcingBound") (uncappedForcingBoundSpec w) ∧
-    Meets w P (idx "findRimFits") (thresholdFitsSpec2 w (rimThreshold θ_dyn θ_wt θ_bq)
-      (rimFitsDegree d_dyn d_wt d_bq) (rimFitsCost T_dyn T_wt T_bq)) := by
-  have hPar := rimParamProc_meets (w := w)
-    (hp "rimParamProc" (fun _ => rimParamProc) (by simp [rimFitsMod]))
-  have hUMul := uncappedMulPow_meets (w := w)
-    (hp "uncappedMulPow" (fun _ => uncappedMulPow) (by simp [rimFitsMod]))
-  have hUForc := uncappedForcingBound_meets
-    (hp "uncappedForcingBound" (fun idx => uncappedForcingBound (idx "uncappedMulPow")) (by simp [rimFitsMod]))
-    hUMul
-  have hCForc := cappedForcingBound_meets (w := w)
-    (hp "cappedForcingBound" (fun idx => cappedForcingBound (idx "forcingMulPow")) (by simp [rimFitsMod]))
-    (hp "forcingMulPow" (fun _ => forcingMulPow) (by simp [rimFitsMod]))
-  have hFits := findRimFits_meets
-    (hp "findRimFits" (fun idx =>
-      findRimFits (idx "rimParamProc") (idx "cappedForcingBound")
-        (idx sqEmitName) (idx permEmitName) (idx dynFitsName) (idx wtFitsName) (idx bqFitsName)
-        rimMinBase sqStaticLen sqTplMax permStaticLen) (by simp [rimFitsMod]))
-    hPar hCForc hSq hPerm hDyn hWt hBq
-  exact ⟨hPar, hUForc, hFits⟩
+      sep_for (fun i (st : ℕ × ℕ × ℕ × ℕ) =>
+        let curV := st.1
+        ⟨[a, b, hp, Nat.pair a b, h1, L.length, h1, curV, i, st.2.1, st.2.2.1, st.2.2.2],
+         i ≤ L.length ∧ h1 + L.length ≤ curV ∧ curV ≤ h1 + L.length + sumPrefix (a, b) i,
+         (sumTW (a, b) - sumPrefix (a, b) i) + 20,
+         [hp ↦ h1, hp + 1 ↦ L.length, Assn.block (hp + 2) (h1 - (hp + 2)),
+          Assn.list h1 (L.take i ++ List.replicate (L.length - i) 0),
+          Assn.block (h1 + L.length) (curV - (h1 + L.length)),
+          Assn.free curV (sumTW (a, b) - sumPrefix (a, b) i + 120 + r)]⟩)
+        with ⟨curV, abiV, tmpV, valV⟩
+      · have hcur_lo : h1 + L.length ≤ curV := by assumption
+        have hcur_hi : curV ≤ h1 + L.length + sumPrefix (a, b) i := by assumption
+        have hi_lt : i < L.length := by rw [hLlen]; exact hhi
+        have hsp_le : sumPrefix (a, b) (i + 1) ≤ sumTW (a, b) := hsum_mono (i + 1) (by wr_omega)
+        have hsp_step := hsum_succ i
+        have hpair2_lt : (max (Nat.pair a b) i + 1) * (max (Nat.pair a b) i + 1) + 4 < 2 ^ w := by
+          have hm : max (Nat.pair a b) i + 1 ≤ max (Nat.pair a b) (F (a, b)).length + 1 := by
+            have : i ≤ (F (a, b)).length := le_of_lt hi_lt
+            wr_omega
+          have hsq : (max (Nat.pair a b) i + 1) * (max (Nat.pair a b) i + 1) ≤
+              (max (Nat.pair a b) (F (a, b)).length + 1) * (max (Nat.pair a b) (F (a, b)).length + 1) :=
+            Nat.mul_le_mul hm hm
+          dsimp only [T_F, sqPair] at hhpW; wr_omega
+        sep_step from (Nat.pair a b, i) -- abi := pairP(ab, i)
+        let padW := L.getD i 0 + 100
+        have hrem_eq : sumTW (a, b) - sumPrefix (a, b) i + 120 + r =
+            TW (Nat.pair (Nat.pair a b) i) + (sumTW (a, b) - sumPrefix (a, b) (i + 1) + padW + 120 + r) := by
+          dsimp only [padW]; wr_omega
+        sep_step -- tmp := cur
+        sep_apply (congrArg (Assn.free curV) hrem_eq)
+        have hword_lt : (F (Nat.pair (Nat.pair a b) i).unpair.1.unpair).getD (Nat.pair (Nat.pair a b) i).unpair.2 0 < 2 ^ w := by
+          simp only [Nat.unpair_pair]
+          have : L.getD i 0 ≤ sumTW (a, b) := by dsimp only [L] at *; wr_omega
+          dsimp only [T_F, L] at hhpW this; wr_omega
+        sep_step from (Nat.pair (Nat.pair a b) i, sumTW (a, b) - sumPrefix (a, b) (i + 1) + padW + 120 + r)
+        · simp only [Nat.unpair_pair] at *
+          sep_step -- v := mem[tmp]
+          have hbuf_i : i < (L.take i ++ List.replicate (L.length - i) 0).length := by
+            simp only [List.length_append, List.length_take, List.length_replicate]; wr_omega
+          sep_step -- mem[outPtr + i] := v
+          have hblk_grow : Assn.block (h1 + L.length) (curV - (h1 + L.length)) *
+              (curV ↦ L.getD i 0) * Assn.block (curV + 1) (cur - (curV + 1)) ≤
+              Assn.block (h1 + L.length) (cur - (h1 + L.length)) := by
+            have h1pt : (curV ↦ L.getD i 0) ≤ Assn.block curV 1 := by
+              simpa [Assn.list_cons, Assn.list_nil, mul_one] using
+                Assn.list_le_block (a := curV) (l := [L.getD i 0]) rfl
+            calc _ ≤ Assn.block (h1 + L.length) (curV - (h1 + L.length)) * Assn.block curV 1 *
+                  Assn.block (curV + 1) (cur - (curV + 1)) :=
+                Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl h1pt) le_rfl
+              _ = Assn.block (h1 + L.length) (curV - (h1 + L.length)) *
+                  Assn.block (h1 + L.length + (curV - (h1 + L.length))) 1 *
+                  Assn.block (h1 + L.length + (curV - (h1 + L.length) + 1)) (cur - (curV + 1)) := by
+                congr 1
+                · congr 1; congr 1; wr_omega
+                · congr 1; wr_omega
+              _ = Assn.block (h1 + L.length) (cur - (h1 + L.length)) := by
+                rw [← Assn.block_add, ← Assn.block_add]
+                congr 1; wr_omega
+          have hfree_drop : Assn.free cur (sumTW (a, b) - sumPrefix (a, b) (i + 1) + padW + 120 + r) ≤
+              Assn.free cur (sumTW (a, b) - sumPrefix (a, b) (i + 1) + 120 + r) * Assn.gc := by
+            rw [show sumTW (a, b) - sumPrefix (a, b) (i + 1) + padW + 120 + r =
+              (sumTW (a, b) - sumPrefix (a, b) (i + 1) + 120 + r) + padW by wr_omega, Assn.free_add']
+            exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
+          have hout_upd : (L.take i ++ List.replicate (L.length - i) 0).set i (L.getD i 0) =
+              L.take (i + 1) ++ List.replicate (L.length - (i + 1)) 0 := by
+            have htk_len : (L.take i).length = i := by rw [List.length_take]; wr_omega
+            have hrep : List.replicate (L.length - i) 0 = 0 :: List.replicate (L.length - (i + 1)) 0 := by
+              rw [show L.length - i = (L.length - (i + 1)) + 1 by wr_omega, List.replicate_succ]
+            rw [hrep, List.set_append, htk_len, ite_eq_right_iff.mpr (fun h => absurd h (lt_irrefl i)),
+              Nat.sub_self, List.set_cons_zero,
+              List.take_add_one, List.getElem?_eq_getElem hi_lt, Option.toList_some,
+              List.getD_eq_getElem _ _ hi_lt, List.append_assoc, List.singleton_append]
+          sep_apply hblk_grow
+          sep_apply hfree_drop
+          sep_apply (congrArg (Assn.list h1) hout_upd)
+          sep_step -- skip
+      · have hcur_lo : h1 + L.length ≤ curV := by assumption
+        have hcur_hi : curV ≤ h1 + L.length + sumPrefix (a, b) L.length := by assumption
+        have hdone_list : L.take L.length ++ List.replicate (L.length - L.length) 0 = L := by simp
+        sep_apply (congrArg (Assn.list h1) hdone_list)
+        have hfree_fin : Assn.free curV (sumTW (a, b) - sumPrefix (a, b) L.length + 120 + r) ≤
+            Assn.free curV r * Assn.gc := by
+          rw [show sumTW (a, b) - sumPrefix (a, b) L.length + 120 + r = r + 120 by dsimp only [sumTW, L]; wr_omega,
+            Assn.free_add']
+          exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
+        sep_apply hfree_fin
+        sep_step -- return cur
+        all_goals (dsimp only [T_F, sumTW, L] at *; wr_omega)
 
 end
 

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoPrepareNext
 public import MinorDecomp.Lean.TangleUnbrAlgoStarRoom
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Data for copying a torso and allocating its initial star

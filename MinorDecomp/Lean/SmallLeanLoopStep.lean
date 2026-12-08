@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanLoopRef
 public import MinorDecomp.Lean.SmallLeanFind
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One round of the loop of Lemma 15.13

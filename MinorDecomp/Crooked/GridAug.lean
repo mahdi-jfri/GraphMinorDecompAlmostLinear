@@ -5,6 +5,7 @@ public import MinorDecomp.Crooked.GridSep
 public import MinorDecomp.Nest.CropAlgo
 public import MinorDecomp.Society.Improper
 import Mathlib.Data.List.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Augmented grid graph, rotated crooked matchings, and completeness of Lemma 12.1

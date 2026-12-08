@@ -5,6 +5,7 @@ public import MinorDecomp.Planar.BookGrid
 public import MinorDecomp.Planar.OriMap
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Embedding a cut-and-paste disk map into a cylindrical surface mesh

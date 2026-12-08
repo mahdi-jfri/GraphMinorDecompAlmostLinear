@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanEnumTest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The test of a candidate pair (Korhonen, Lemma 15.17)

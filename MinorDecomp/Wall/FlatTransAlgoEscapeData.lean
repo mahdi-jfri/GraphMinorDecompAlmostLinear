@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoEscapeWalk
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Forest-extension data from an escape search

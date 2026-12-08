@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Crooked.CyclicOrder
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cyclic orders for Lemma 10.8

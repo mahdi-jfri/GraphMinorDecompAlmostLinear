@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.MeshOrderMesh
 public import MinorDecomp.Drivers.SmallDecompMinorSearch
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The program of the mesh order `M` of Lemma 10.9

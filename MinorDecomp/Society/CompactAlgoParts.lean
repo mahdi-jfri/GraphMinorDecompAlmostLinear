@@ -6,6 +6,7 @@ public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM helper procedures for Lemma 8.4 (Replacing components by bounded graphs)

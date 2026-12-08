@@ -5,6 +5,7 @@ public import MinorDecomp.Flpsz.Section9Folio
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Minor-row to rooted-topological-minor bridge (the apex-or-folio step of Lemma 14.1)

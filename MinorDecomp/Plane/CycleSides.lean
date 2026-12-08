@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Plane.EdgeOps
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Two sides of a cycle in a sphere map
@@ -154,6 +155,57 @@ private theorem not_pendant_of_not_isBridge {M : Map} (hM : M.IsClosed) {x : Fin
     rw [hM.t0_t0]; exact hrel.symm
   exact haux (M.t0 x) (M.sameEdge_t0 x) h2' hrel'
 
+private theorem exists_rep_of_quot_card_eq {α β : Type*} [Finite α] [Finite β]
+    {r : α → α → Prop} {s : β → β → Prop} (φ : α → β)
+    (hcard : Nat.card (Quot r) = Nat.card (Quot s))
+    (hiff : ∀ a b, Quot.mk r a = Quot.mk r b ↔ Quot.mk s (φ a) = Quot.mk s (φ b))
+    (w : β) : ∃ a : α, Quot.mk s w = Quot.mk s (φ a) := by
+  let f : Quot r → Quot s := Quot.lift (fun a => Quot.mk s (φ a)) (fun a b h => (hiff a b).mp (Quot.sound h))
+  have hf_inj : Function.Injective f := fun q₁ q₂ h => by
+    induction q₁ using Quot.ind with
+    | _ a => induction q₂ using Quot.ind with | _ b => exact (hiff a b).mpr h
+  obtain ⟨q, hq⟩ := surjective_of_injective_of_nat_card_eq hf_inj hcard (Quot.mk s w)
+  obtain ⟨a, rfl⟩ := Quot.exists_rep q
+  exact ⟨a, hq.symm⟩
+
+private theorem lift_cycle_two_sides {M M' : Map} {C : List (Fin M.F)} {C' : List (Fin M'.F)}
+    (φ : Fin M'.F → Fin M.F)
+    (hC'_len : C'.length = C.length)
+    (hC'_get : ∀ (i : ℕ) (hi : i < C'.length), φ (C'[i]'hi) = C[i]'(hC'_len ▸ hi))
+    (hφ_t2 : ∀ z : Fin M'.F, φ (M'.t2 z) = M.t2 (φ z))
+    (hside_iff : ∀ a b : Fin M'.F, M'.SameFaceSide C' a b ↔ M.SameFaceSide C (φ a) (φ b))
+    (hex_side : ∀ z : Fin M.F, ∃ z' : Fin M'.F, M.SameFaceSide C z (φ z'))
+    (hcard' : Nat.card (Quot (M'.faceStepOff (M'.OnCycle C'))) = 2)
+    (hsep' : ∀ c ∈ C', ¬ M'.SameFaceSide C' c (M'.t2 c))
+    (hcov' : ∀ c ∈ C', ∀ z : Fin M'.F, M'.SameFaceSide C' z c ∨ M'.SameFaceSide C' z (M'.t2 c)) :
+    Nat.card (Quot (M.faceStepOff (M.OnCycle C))) = 2 ∧
+    (∀ c ∈ C, ¬ M.SameFaceSide C c (M.t2 c)) ∧
+    (∀ c ∈ C, ∀ z : Fin M.F, M.SameFaceSide C z c ∨ M.SameFaceSide C z (M.t2 c)) := by
+  refine ⟨?_, ?_, ?_⟩
+  · rw [← hcard']
+    let cls : Fin M'.F → Quot (M.faceStepOff (M.OnCycle C)) := fun z => Quot.mk _ (φ z)
+    have hsurj : Function.Surjective cls := fun q => by
+      obtain ⟨w, rfl⟩ := Quot.exists_rep q
+      obtain ⟨r, hr⟩ := hex_side w
+      exact ⟨r, Quot.eqvGen_sound hr.symm⟩
+    exact (card_quot_eq_of_cls cls hsurj
+      (fun u v huv => Quot.eqvGen_sound ((hside_iff u v).mp (Relation.EqvGen.rel _ _ huv)))
+      (fun u v huv => (hside_iff u v).mpr (Quot.eqvGen_exact huv))).symm
+  · intro c hc hside
+    rcases List.mem_iff_getElem.mp hc with ⟨i, hi, rfl⟩
+    have hi' : i < C'.length := hC'_len.symm ▸ hi
+    apply hsep' (C'[i]'hi') (List.getElem_mem hi')
+    rw [hside_iff, hφ_t2, hC'_get i hi']; exact hside
+  · intro c hc z
+    rcases List.mem_iff_getElem.mp hc with ⟨i, hi, rfl⟩
+    have hi' : i < C'.length := hC'_len.symm ▸ hi
+    obtain ⟨z', hz'⟩ := hex_side z
+    rcases hcov' (C'[i]'hi') (List.getElem_mem hi') z' with h1 | h2
+    · rw [hside_iff, hC'_get i hi'] at h1
+      exact Or.inl (Relation.EqvGen.trans _ (φ z') _ hz' h1)
+    · rw [hside_iff, hφ_t2, hC'_get i hi'] at h2
+      exact Or.inr (Relation.EqvGen.trans _ (φ z') _ hz' h2)
+
 /-- If `x` is not a bridge and `2 ≤ E`, then `M.deleteEdge x` is connected. -/
 private theorem deleteEdge_connected_of_not_isBridge {M : Map} (hM : M.IsClosed) {x : Fin M.F}
     (hE2 : 2 ≤ Nat.card (Quot M.eStep)) (hnb : ¬ M.IsBridge x) :
@@ -167,26 +219,8 @@ private theorem deleteEdge_connected_of_not_isBridge {M : Map} (hM : M.IsClosed)
   -- Since neither end is pendant and `2 ≤ E`, both `v(x)` and `v(t0 x)` meet `EdgeCompl x`!
   have hv_card := card_vStep_deleteEdge_of_not_pendant hM x hE2 hnp0 hnp1
   -- Get a flag in `EdgeCompl x` at each vertex:
-  have hex_rep : ∀ w : Fin M.F, ∃ r : Fin M'.F, M.SameVertex w (e r).1 := by
-    -- By surjectivity of `cls : Fin M'.F → Quot M.vStep`:
-    let cls : Fin M'.F → Quot M.vStep := fun z => Quot.mk M.vStep (e z).1
-    have hinv : ∀ a b, M'.vStep a b → cls a = cls b := fun a b hab =>
-      (deleteEdge_sameVertex_iff hM x a b).mp (Quot.sound hab)
-    have hconn : ∀ a b, cls a = cls b → Relation.EqvGen M'.vStep a b := fun a b hab =>
-      sameVertex_iff_eqvGen.mp ((deleteEdge_sameVertex_iff hM x a b).mpr hab)
-    let f : Quot M'.vStep → Quot M.vStep := Quot.lift cls hinv
-    have hf_inj : Function.Injective f := by
-      intro q₁ q₂ h
-      induction q₁ using Quot.ind with
-      | _ a =>
-        induction q₂ using Quot.ind with
-        | _ b => exact Quot.eqvGen_sound (hconn a b h)
-    have hf_surj : Function.Surjective f :=
-      surjective_of_injective_of_nat_card_eq hf_inj hv_card
-    intro w
-    obtain ⟨q, hq⟩ := hf_surj (Quot.mk M.vStep w)
-    obtain ⟨r, rfl⟩ := Quot.exists_rep q
-    exact ⟨r, hq.symm⟩
+  have hex_rep : ∀ w : Fin M.F, ∃ r : Fin M'.F, M.SameVertex w (e r).1 :=
+    exists_rep_of_quot_card_eq (fun z => (e z).1) hv_card (deleteEdge_sameVertex_iff hM x)
   obtain ⟨r₀, hr₀⟩ := hex_rep x
   obtain ⟨r₁, hr₁⟩ := hex_rep (M.t0 x)
   have hv_to_step : ∀ a b : Fin M'.F, M.SameVertex (e a).1 (e b).1 → Relation.EqvGen M'.step a b := by
@@ -373,23 +407,8 @@ theorem isBridge_iff_sameFace_t2 {M : Map} (hM : M.IsClosed) (hχ : M.eulerChar 
     have hnp0 : M.t1 x ≠ M.t2 x := fun h => hnf (h ▸ M.sameFace_t1 x)
     have hnp1 : M.t1 (M.t0 x) ≠ M.t0 (M.t2 x) := fun h =>
       hnf ((M.sameFace_t0 x).trans ((h ▸ M.sameFace_t1 (M.t0 x)).trans (M.sameFace_t0 (M.t2 x)).symm))
-    have hex_rep : ∀ w : Fin M.F, ∃ r : Fin M'.F, M.SameVertex w (e r).1 := by
-      let cls : Fin M'.F → Quot M.vStep := fun z => Quot.mk M.vStep (e z).1
-      have hinv : ∀ a b, M'.vStep a b → cls a = cls b := fun a b hab =>
-        (deleteEdge_sameVertex_iff hM x a b).mp (Quot.sound hab)
-      have hconn : ∀ a b, cls a = cls b → Relation.EqvGen M'.vStep a b := fun a b hab =>
-        sameVertex_iff_eqvGen.mp ((deleteEdge_sameVertex_iff hM x a b).mpr hab)
-      let f : Quot M'.vStep → Quot M.vStep := Quot.lift cls hinv
-      have hf_inj : Function.Injective f := by
-        intro q₁ q₂ h
-        induction q₁ using Quot.ind with
-        | _ a => induction q₂ using Quot.ind with | _ b => exact Quot.eqvGen_sound (hconn a b h)
-      have hf_surj : Function.Surjective f :=
-        surjective_of_injective_of_nat_card_eq hf_inj hV'
-      intro w
-      obtain ⟨q, hq⟩ := hf_surj (Quot.mk M.vStep w)
-      obtain ⟨r, rfl⟩ := Quot.exists_rep q
-      exact ⟨r, hq.symm⟩
+    have hex_rep : ∀ w : Fin M.F, ∃ r : Fin M'.F, M.SameVertex w (e r).1 :=
+      exists_rep_of_quot_card_eq (fun z => (e z).1) hV' (deleteEdge_sameVertex_iff hM x)
     obtain ⟨r₀, hr₀⟩ := hex_rep x
     obtain ⟨r₁, hr₁⟩ := hex_rep (M.t0 x)
     -- Lift the `M'.step`-path from `r₀` to `r₁` to a `stepAvoidEdge x`-path!
@@ -682,21 +701,9 @@ private theorem cycle_two_sides_aux :
           · intro h
             -- Map `Fin M.F → Fin M'.F` sending every flag of `e_x` to some flag `r₀` in `f(x) ∩ R`!
             -- Since `2 ≤ E`, `M'.F > 0`; pick `r₀` in `f(x) ∩ R` using `card_fStep_contractEdge`!
-            have hex_f : ∃ r₀ : Fin M'.F, M.SameFace x (e r₀).1 := by
-              have hF' : Nat.card (Quot M'.fStep) = Nat.card (Quot M.fStep) :=
-                (contractEdge_of_nonLoop hM x hE2 hnl).2.2.2.1
-              let cls : Fin M'.F → Quot M.fStep := fun z => Quot.mk M.fStep (e z).1
-              have hinv : ∀ u v, M'.fStep u v → cls u = cls v := fun u v huv =>
-                (contractEdge_sameFace_iff hM x u v).mp (Quot.sound huv)
-              have hconn : ∀ u v, cls u = cls v → Relation.EqvGen M'.fStep u v := fun u v hab =>
-                sameFace_iff_eqvGen.mp ((contractEdge_sameFace_iff hM x u v).mpr hab)
-              let f : Quot M'.fStep → Quot M.fStep := Quot.lift cls hinv
-              have hf_inj : Function.Injective f := fun q₁ q₂ hq => by
-                induction q₁ using Quot.ind with
-                | _ u => induction q₂ using Quot.ind with | _ v => exact Quot.eqvGen_sound (hconn u v hq)
-              obtain ⟨q, hq⟩ := (surjective_of_injective_of_nat_card_eq hf_inj hF') (Quot.mk M.fStep x)
-              obtain ⟨r₀, rfl⟩ := Quot.exists_rep q
-              exact ⟨r₀, hq.symm⟩
+            have hex_f : ∃ r₀ : Fin M'.F, M.SameFace x (e r₀).1 :=
+              exists_rep_of_quot_card_eq (fun z => (e z).1)
+                (contractEdge_of_nonLoop hM x hE2 hnl).2.2.2.1 (contractEdge_sameFace_iff hM x) x
             obtain ⟨r₀, hr₀⟩ := hex_f
             classical
             let g : Fin M.F → Fin M'.F := fun w =>
@@ -731,58 +738,14 @@ private theorem cycle_two_sides_aux :
                     rw [hon_iff] at hon; simp only [e, Equiv.apply_symm_apply] at hon; exact hnot hon
                   exact Relation.EqvGen.rel _ _ (Or.inr ⟨hEq.symm, hnot'⟩)) h
         -- Lift the 3 conclusions from `(M', C')` back to `(M, C)`!
-        have hex_side : ∀ z : Fin M.F, ∃ z' : Fin M'.F, M.SameFaceSide C z (e z').1 := by
-          intro z
+        have hex_side : ∀ z : Fin M.F, ∃ z' : Fin M'.F, M.SameFaceSide C z (e z').1 := fun z => by
           by_cases hz : M.SameEdge x z
-          · have hF' : Nat.card (Quot M'.fStep) = Nat.card (Quot M.fStep) :=
-              (contractEdge_of_nonLoop hM x hE2 hnl).2.2.2.1
-            let cls : Fin M'.F → Quot M.fStep := fun w => Quot.mk M.fStep (e w).1
-            have hinv : ∀ u v, M'.fStep u v → cls u = cls v := fun u v huv =>
-              (contractEdge_sameFace_iff hM x u v).mp (Quot.sound huv)
-            have hconn : ∀ u v, cls u = cls v → Relation.EqvGen M'.fStep u v := fun u v hab =>
-              sameFace_iff_eqvGen.mp ((contractEdge_sameFace_iff hM x u v).mpr hab)
-            let f : Quot M'.fStep → Quot M.fStep := Quot.lift cls hinv
-            have hf_inj : Function.Injective f := fun q₁ q₂ hq => by
-              induction q₁ using Quot.ind with
-              | _ u => induction q₂ using Quot.ind with | _ v => exact Quot.eqvGen_sound (hconn u v hq)
-            obtain ⟨q, hq⟩ := (surjective_of_injective_of_nat_card_eq hf_inj hF') (Quot.mk M.fStep z)
-            obtain ⟨r₀, rfl⟩ := Quot.exists_rep q
-            exact ⟨r₀, (sameFace_iff_eqvGen.mp hq.symm).mono fun _ _ hr => Or.inl hr⟩
+          · obtain ⟨r₀, hr₀⟩ := exists_rep_of_quot_card_eq (fun w => (e w).1)
+              (contractEdge_of_nonLoop hM x hE2 hnl).2.2.2.1 (contractEdge_sameFace_iff hM x) z
+            exact ⟨r₀, (sameFace_iff_eqvGen.mp hr₀).mono fun _ _ hr => Or.inl hr⟩
           · exact ⟨e.symm ⟨z, hz⟩, by simp only [e, Equiv.apply_symm_apply]; exact Relation.EqvGen.refl _⟩
-        have hcard : Nat.card (Quot (M.faceStepOff (M.OnCycle C))) = 2 := by
-          rw [← hcard']
-          let cls : Fin M'.F → Quot (M.faceStepOff (M.OnCycle C)) := fun z => Quot.mk _ (e z).1
-          have hsurj : Function.Surjective cls := by
-            intro q; obtain ⟨w, rfl⟩ := Quot.exists_rep q
-            obtain ⟨r, hr⟩ := hex_side w
-            exact ⟨r, Quot.eqvGen_sound hr.symm⟩
-          have hinv : ∀ u v, M'.faceStepOff (M'.OnCycle C') u v → cls u = cls v := fun u v huv =>
-            Quot.eqvGen_sound ((hside_iff u v).mp (Relation.EqvGen.rel _ _ huv))
-          have hconn : ∀ u v, cls u = cls v → M'.SameFaceSide C' u v := fun u v huv =>
-            (hside_iff u v).mpr (Quot.eqvGen_exact huv)
-          exact (card_quot_eq_of_cls cls hsurj hinv hconn).symm
-        have hsep : ∀ c ∈ C, ¬ M.SameFaceSide C c (M.t2 c) := by
-          intro c hc hside
-          rcases List.mem_iff_getElem.mp hc with ⟨i, hi, rfl⟩
-          have hi' : i < C'.length := hC'_len.symm ▸ hi
-          apply hsep' (C'[i]'hi') (List.getElem_mem hi')
-          rw [hside_iff, show (e (M'.t2 (C'[i]'hi'))).1 = M.t2 ((e (C'[i]'hi')).1) from contractEdgeEquiv_t2 M x _,
-            show (e (C'[i]'hi')).1 = C[i] from hC'_get i hi']
-          exact hside
-        have hcov : ∀ c ∈ C, ∀ z : Fin M.F, M.SameFaceSide C z c ∨ M.SameFaceSide C z (M.t2 c) := by
-          intro c hc z
-          rcases List.mem_iff_getElem.mp hc with ⟨i, hi, rfl⟩
-          have hi' : i < C'.length := hC'_len.symm ▸ hi
-          obtain ⟨z', hz'⟩ := hex_side z
-          rcases hcov' (C'[i]'hi') (List.getElem_mem hi') z' with h1 | h2
-          · left
-            rw [hside_iff, show (e (C'[i]'hi')).1 = C[i] from hC'_get i hi'] at h1
-            exact Relation.EqvGen.trans _ (e z').1 _ hz' h1
-          · right
-            rw [hside_iff, show (e (M'.t2 (C'[i]'hi'))).1 = M.t2 ((e (C'[i]'hi')).1) from contractEdgeEquiv_t2 M x _,
-              show (e (C'[i]'hi')).1 = C[i] from hC'_get i hi'] at h2
-            exact Relation.EqvGen.trans _ (e z').1 _ hz' h2
-        exact ⟨hcard, hsep, hcov⟩
+        exact lift_cycle_two_sides (fun z => (e z).1) hC'_len hC'_get (contractEdgeEquiv_t2 M x)
+          hside_iff hex_side hcard' hsep' hcov'
       · -- Subcase B: `¬ M.SameFace x (M.t2 x)` → DELETE `x`!
         obtain ⟨hM'_closed, _, hF'_iff, _, hχ', _⟩ := deleteEdge_of_not_sameFace hM x hE2 hsf
         have hE' := card_eStep_deleteEdge hM x hE2
@@ -957,40 +920,8 @@ private theorem cycle_two_sides_aux :
                 (Relation.EqvGen.trans _ (M.t2 x) _ hx_t2_side
                   ((sameFace_iff_eqvGen.mp hr2).mono fun _ _ hr => Or.inl hr))
           · exact ⟨e.symm ⟨z, hz⟩, by simp only [e, Equiv.apply_symm_apply]; exact Relation.EqvGen.refl _⟩
-        have hcard : Nat.card (Quot (M.faceStepOff (M.OnCycle C))) = 2 := by
-          rw [← hcard']
-          let cls : Fin M'.F → Quot (M.faceStepOff (M.OnCycle C)) := fun z => Quot.mk _ (e z).1
-          have hsurj : Function.Surjective cls := by
-            intro q; obtain ⟨w, rfl⟩ := Quot.exists_rep q
-            obtain ⟨r, hr⟩ := hex_side w
-            exact ⟨r, Quot.eqvGen_sound hr.symm⟩
-          have hinv : ∀ u v, M'.faceStepOff (M'.OnCycle C') u v → cls u = cls v := fun u v huv =>
-            Quot.eqvGen_sound ((hside_iff u v).mp (Relation.EqvGen.rel _ _ huv))
-          have hconn : ∀ u v, cls u = cls v → M'.SameFaceSide C' u v := fun u v huv =>
-            (hside_iff u v).mpr (Quot.eqvGen_exact huv)
-          exact (card_quot_eq_of_cls cls hsurj hinv hconn).symm
-        have hsep : ∀ c ∈ C, ¬ M.SameFaceSide C c (M.t2 c) := by
-          intro c hc hside
-          rcases List.mem_iff_getElem.mp hc with ⟨i, hi, rfl⟩
-          have hi' : i < C'.length := hC'_len.symm ▸ hi
-          apply hsep' (C'[i]'hi') (List.getElem_mem hi')
-          rw [hside_iff, show (e (M'.t2 (C'[i]'hi'))).1 = M.t2 ((e (C'[i]'hi')).1) from deleteEdgeEquiv_t2 M x _,
-            show (e (C'[i]'hi')).1 = C[i] from hC'_get i hi']
-          exact hside
-        have hcov : ∀ c ∈ C, ∀ z : Fin M.F, M.SameFaceSide C z c ∨ M.SameFaceSide C z (M.t2 c) := by
-          intro c hc z
-          rcases List.mem_iff_getElem.mp hc with ⟨i, hi, rfl⟩
-          have hi' : i < C'.length := hC'_len.symm ▸ hi
-          obtain ⟨z', hz'⟩ := hex_side z
-          rcases hcov' (C'[i]'hi') (List.getElem_mem hi') z' with h1 | h2
-          · left
-            rw [hside_iff, show (e (C'[i]'hi')).1 = C[i] from hC'_get i hi'] at h1
-            exact Relation.EqvGen.trans _ (e z').1 _ hz' h1
-          · right
-            rw [hside_iff, show (e (M'.t2 (C'[i]'hi'))).1 = M.t2 ((e (C'[i]'hi')).1) from deleteEdgeEquiv_t2 M x _,
-              show (e (C'[i]'hi')).1 = C[i] from hC'_get i hi'] at h2
-            exact Relation.EqvGen.trans _ (e z').1 _ hz' h2
-        exact ⟨hcard, hsep, hcov⟩
+        exact lift_cycle_two_sides (fun z => (e z).1) hC'_len hC'_get (deleteEdgeEquiv_t2 M x)
+          hside_iff hex_side hcard' hsep' hcov'
 
 public section
 

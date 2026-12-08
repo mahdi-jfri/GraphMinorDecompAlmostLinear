@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineGraftSpec
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # What the graft gives, and the nodes it keeps

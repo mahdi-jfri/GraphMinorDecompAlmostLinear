@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesFacts
 public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesPrep
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) of the Planar Picture Program (`lpRunCycles`, call 20)

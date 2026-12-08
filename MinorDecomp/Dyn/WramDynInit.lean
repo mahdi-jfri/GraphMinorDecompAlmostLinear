@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramDynInitPre
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Verification of `dynInit` (`dynInit_meets`)
@@ -46,17 +47,18 @@ private theorem dynInit_free_split_bundled {M k numColors n S r hp : ℕ}
   dsimp only [initRestFree]
   exact reassoc_free_split _ _ _ _ _ _ _ _ _
 
-private def compTables {numColors : ℕ} (k pAccOut hpComp1 : ℕ) (φ : MSO2Formula numColors) : Assn :=
+private def compTables {numColors : ℕ} (k hp pAccOut hpComp1 : ℕ) (φ : MSO2Formula numColors) : Assn :=
   let A := witnessDTA (dynEllAut k) numColors φ
   Assn.list pAccOut (acceptTableList A) *
   Assn.list (pAccOut + A.numStates) (encodeWitDelta A) *
-  Assn.free hpComp1 0
+  Assn.free hpComp1 ((hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) + 0)
 
-private theorem compTables_eq {numColors : ℕ} (k pAccOut hpComp1 : ℕ) (φ : MSO2Formula numColors) :
+private theorem compTables_eq {numColors : ℕ} (k hp pAccOut hpComp1 : ℕ) (φ : MSO2Formula numColors) :
     let A := witnessDTA (dynEllAut k) numColors φ
     Assn.list pAccOut (acceptTableList A) *
     Assn.list (pAccOut + A.numStates) (encodeWitDelta A) *
-    Assn.free hpComp1 0 = compTables k pAccOut hpComp1 φ := rfl
+    Assn.free hpComp1 ((hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) + 0) =
+      compTables k hp pAccOut hpComp1 φ := rfl
 
 private def initFinFrame {numColors : ℕ} (M k n S r phiAddr hp pAccOut hpComp1 : ℕ)
     (φ : MSO2Formula numColors) (h : DynHdr) : Assn :=
@@ -65,8 +67,8 @@ private def initFinFrame {numColors : ℕ} (M k n S r phiAddr hp pAccOut hpComp1
     Assn.list pAccOut (acceptTableList (witnessDTA (dynEllAut k) numColors φ)) *
     Assn.list h.pScr (List.replicate (dynScrZeroWords h) 0) *
     Assn.block (b + 36) (pAccOut - (b + 36)) *
-    Assn.free hpComp1 0 *
-    Assn.free (b + dynInitSpace M k numColors φ n) r *
+    Assn.free (h.pScr + h.scrSize + r) (b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) *
+    Assn.free (h.pScr + h.scrSize) r *
     Assn.free (b + dynInitSpace M k numColors φ n + r) (S - dynInitSpace M k numColors φ n)
 
 private def initFinInBundle (d : DynInitRebuildsIn) : Assn :=
@@ -128,20 +130,63 @@ private theorem initFinInBundle_of_split {M k numColors n pWitAcc hpComp1 : ℕ}
   dsimp only [initFinInBundle, dFin]
   exact reassoc_fin_split _ _ _ _ _ _
 
+private lemma free_merge_gap {hpComp1 gap wArr r : ℕ} :
+    Assn.free hpComp1 (gap + 0) *
+      (Assn.free (hpComp1 + gap) wArr * Assn.free (hpComp1 + gap + wArr) r) =
+    Assn.free hpComp1 wArr * Assn.free (hpComp1 + wArr) r *
+      Assn.free (hpComp1 + wArr + r) gap := by
+  rw [Nat.add_zero, ← mul_assoc, ← Assn.free_add', Nat.add_assoc hpComp1 gap wArr,
+    ← Assn.free_add', show gap + wArr + r = wArr + (r + gap) by omega,
+    Assn.free_add', Assn.free_add', ← mul_assoc, Nat.add_assoc]
+
 private theorem initRestFree_to_finBundle {M k numColors n S r hp pWitAcc hpComp1 : ℕ}
     (φ : MSO2Formula numColors) (hM : 1 ≤ M) (h : DynHdr)
     (hh_eq : h = mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pWitAcc hpComp1)
-    (hhpComp_len : hpComp1 = hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ) :
+    (hhpComp_len : hpComp1 ≤ hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ) :
     let b := hp + 1
     let dFin : DynInitRebuildsIn := ⟨numColors, M, k, n, φ, h⟩
-    initRestFree M k n S r hp φ ≤
+    Assn.free hpComp1 ((b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) + 0) *
+      initRestFree M k n S r hp φ ≤
       initFinInBundle dFin *
       Assn.list h.pScr (List.replicate (dynScrZeroWords h) 0) *
-      Assn.free (b + dynInitSpace M k numColors φ n) r *
+      Assn.free (h.pScr + h.scrSize) r *
+      Assn.free (h.pScr + h.scrSize + r) (b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) *
       Assn.free (b + dynInitSpace M k numColors φ n + r) (S - dynInitSpace M k numColors φ n) := by
-  dsimp only [initRestFree]
-  rw [← hhpComp_len]
-  exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (initFinInBundle_of_split φ hM h hh_eq) le_rfl) le_rfl
+  intro b dFin
+  dsimp only [initRestFree, b]
+  have hend : h.pScr + h.scrSize = hpComp1 + dynInitArraysWords M k numColors φ n := by
+    rw [hh_eq]; exact mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
+      (n := n) (pWitAcc := pWitAcc) (hpComp1 := hpComp1)
+  have hsp : hp + 1 + dynInitSpace M k numColors φ n =
+      hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ + dynInitArraysWords M k numColors φ n := by
+    unfold dynInitSpace; dsimp only; rw [← Nat.add_assoc, ← Nat.add_assoc]
+  have hg1 : hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ =
+      hpComp1 + (hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) :=
+    (Nat.add_sub_of_le hhpComp_len).symm
+  have hmerge : Assn.free hpComp1 ((hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) + 0) *
+      (Assn.free (hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ) (dynInitArraysWords M k numColors φ n) *
+        Assn.free (hp + 1 + dynInitSpace M k numColors φ n) r) =
+      Assn.free hpComp1 (dynInitArraysWords M k numColors φ n) * Assn.free (h.pScr + h.scrSize) r *
+      Assn.free (h.pScr + h.scrSize + r) (hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) := by
+    rw [hsp, hend]
+    conv_lhs =>
+      arg 2; arg 1; arg 1; rw [hg1]
+    conv_lhs =>
+      arg 2; arg 2; arg 1; arg 1; rw [hg1]
+    exact free_merge_gap
+  have hmul :
+      Assn.free hpComp1 ((hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) + 0) *
+        (Assn.free (hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ) (dynInitArraysWords M k numColors φ n) *
+          Assn.free (hp + 1 + dynInitSpace M k numColors φ n) r *
+          Assn.free (hp + 1 + dynInitSpace M k numColors φ n + r) (S - dynInitSpace M k numColors φ n)) =
+      (Assn.free hpComp1 ((hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) + 0) *
+        (Assn.free (hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ) (dynInitArraysWords M k numColors φ n) *
+          Assn.free (hp + 1 + dynInitSpace M k numColors φ n) r)) *
+        Assn.free (hp + 1 + dynInitSpace M k numColors φ n + r) (S - dynInitSpace M k numColors φ n) :=
+    (mul_assoc _ _ _).symm
+  rw [hmul, hmerge]
+  exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+    (initFinInBundle_of_split φ hM h hh_eq) le_rfl) le_rfl) le_rfl
 
 private lemma mk_hwhdrPre {ws M k numColors n b pAccOut hpComp1 : ℕ}
     (φ : MSO2Formula numColors)
@@ -152,7 +197,7 @@ private lemma mk_hwhdrPre {ws M k numColors n b pAccOut hpComp1 : ℕ}
       leanRefinePotConst M k (leanSmallClosureC k) * 20 + dynBagCap k * dynBagCap k + 256 < 2 ^ ws)
     (hhpComp_tab : hpComp1 = pAccOut + dtaTableWords (treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1) 1
       (witnessDTA (dynEllAut k) numColors φ).numStates)
-    (hhpComp_eq : hpComp1 = b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
+    (hhpComp_eq : hpComp1 ≤ b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
     (hv_ops : b + dynInitSpace M k numColors φ n + dynOpsWsBound M k numColors φ n < 2 ^ ws) :
     let dHdr : DynHdrPtrsIn := ⟨M, k, numColors, (witnessDTA (dynEllAut k) numColors φ).numStates,
       n, pAccOut, hpComp1⟩
@@ -164,7 +209,7 @@ private lemma mk_hwhdrPre {ws M k numColors n b pAccOut hpComp1 : ℕ}
   dsimp only
   have h1 : pAccOut ≤ hpComp1 := by rw [hhpComp_tab]; wr_omega
   have h2 : hpComp1 ≤ b + dynInitSpace M k numColors φ n := by
-    rw [hhpComp_eq]; unfold dynInitSpace; dsimp only; wr_omega
+    unfold dynInitSpace; dsimp only; wr_omega
   wr_omega
 
 private def dynInitFinCost (Kpow Ktree Kstats Kcl Kwit : ℕ) (d : DynInitRebuildsIn) : ℕ :=
@@ -216,9 +261,14 @@ private theorem se_gap1 {w : ℕ} {p : Program} {names : List String} {l : List 
     rw [h1, ← h2]
     exact Assn.mul_le_mul_of_le hle le_rfl) h
 
-private theorem reassoc_to_tail (fHp fIn fZero fFreeR fFreeRem fPhi fGap1 fAcc fDel fComp0 fHdr : Assn) :
-    fHp * ((fIn * fZero * fFreeR * fFreeRem) * (fPhi * (fGap1 * ((fAcc * fDel * fComp0) * fHdr)))) =
-    fHdr * (fIn * ((fPhi * fHp * fAcc * fZero * fGap1 * fComp0 * fFreeR * fFreeRem) * fDel)) := by
+private theorem reassoc_pre_tail (fHp fRest fPhi fGap1 fAcc fDel fComp0 fHdr : Assn) :
+    fHp * (fRest * (fPhi * (fGap1 * ((fAcc * fDel * fComp0) * fHdr)))) =
+    fHp * ((fComp0 * fRest) * (fPhi * (fGap1 * ((fAcc * fDel) * fHdr)))) := by
+  ac_rfl
+
+private theorem reassoc_to_tail (fHp fIn fZero fFreeR fFreeGap fFreeRem fPhi fGap1 fAcc fDel fHdr : Assn) :
+    fHp * ((fIn * fZero * fFreeR * fFreeGap * fFreeRem) * (fPhi * (fGap1 * ((fAcc * fDel) * fHdr)))) =
+    fHdr * (fIn * ((fPhi * fHp * fAcc * fZero * fGap1 * fFreeGap * fFreeR * fFreeRem) * fDel)) := by
   ac_rfl
 
 private theorem dynInit_tail_se {ws : ℕ} {prog : Program} {finalizeP : ℕ}
@@ -292,12 +342,12 @@ private theorem dynInit_tail_se {ws : ℕ} {prog : Program} {finalizeP : ℕ}
     have hm_lt : max n 1 < leanShrinkThreshLin M k n := emptyHeapAT_m_lt_shrinkT hM k n
     have hht_lt : (emptyHeapAT n).tree.height (emptyHeapAT n).tree.root < leanHeightLimitLin M k n :=
       emptyHeapAT_height_lt_limit hM k n
-    have hge_b : b ≤ h.pScr + h.scrSize := by rw [hK.hh_end]; wr_omega
-    have hv_eq : vEnd = b + dynInitSpace M k numColors φ n := by rw [hK.hvEnd, hK.hh_end]
+    have hge_b : b ≤ h.pScr + h.scrSize := hK.hh_ge
+    have hv_le_sp : vEnd ≤ b + dynInitSpace M k numColors φ n := by rw [hK.hvEnd]; exact hK.hh_end
     have hv_le : vEnd ≤ b + S := by
       have hsp : dynInitSpace M k numColors φ n ≤ S := hK.hsp_le_S
       wr_omega
-    have hb_le_v : b ≤ vEnd := by wr_omega
+    have hb_le_v : b ≤ vEnd := by rw [hK.hvEnd]; exact hK.hh_ge
     let aOut : DynTDArrays :=
       { par := initParListFull h.cap n, left := initLeftList h.cap n, right := initRightList h.cap n,
         bagLen := initBLList h.cap n, bag := initBagFlat h.cap (dynBagCap k) n,
@@ -307,7 +357,7 @@ private theorem dynInit_tail_se {ws : ℕ} {prog : Program} {finalizeP : ℕ}
     have hpost_all :
         [n, maxOps, k, numColors, phiAddr, φ.encode.length, hp] =
           [n, maxOps, k, numColors, phiAddr, φ.encode.length, hp] ∧
-        vEnd = b + dynInitSpace M k numColors φ n ∧
+        vEnd ≤ b + dynInitSpace M k numColors φ n ∧
         b ≤ vEnd ∧ vEnd ≤ b + S ∧
         b + dynWsNeed M k numColors φ n < 2 ^ ws ∧
         h.PackedAt b (vEnd - b) ∧
@@ -316,7 +366,7 @@ private theorem dynInit_tail_se {ws : ℕ} {prog : Program} {finalizeP : ℕ}
         (emptyHeapAT n).tree.height (emptyHeapAT n).tree.root < leanHeightLimitLin M k n ∧
         h.scrSize = dynInitScrSize M k n ∧
         h.pScr + h.scrSize = vEnd :=
-      ⟨rfl, hv_eq, hb_le_v, hv_le, hK.hb_wsNeed, hK.hpk, hcore, hm_lt, hht_lt, hK.hscr_eq, hK.hvEnd.symm⟩
+      ⟨rfl, hv_le_sp, hb_le_v, hv_le, hK.hb_wsNeed, hK.hpk, hcore, hm_lt, hht_lt, hK.hscr_eq, hK.hvEnd.symm⟩
     have hmid : Assn.list b h.toList * initFinalizedBundle h k n φ hL sL cL clSt witSt *
         Assn.list pAccOut (acceptTableList A) *
         Assn.list h.pScr (List.replicate (dynScrZeroWords h) 0) *
@@ -330,10 +380,12 @@ private theorem dynInit_tail_se {ws : ℕ} {prog : Program} {finalizeP : ℕ}
       refine le_trans (Assn.mul_le_mul_of_le le_rfl hK.hgap2) ?_
       rw [← hK.hh_pWitAcc, hK.hvEnd]
       exact le_of_eq (dynInit_final_join h hK.hh_def hge_b)
-    have hgc_tail : Assn.free hpComp1 0 *
+    have hgc_tail : Assn.free (h.pScr + h.scrSize + r)
+          (b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) *
         Assn.free (b + dynInitSpace M k numColors φ n + r) (S - dynInitSpace M k numColors φ n) *
         $ ((10 : ℤ) - 5 - ↑(1 + 1)) ≤ Assn.gc := by
-      have h1 : Assn.free hpComp1 0 ≤ Assn.gc := Assn.noDebt_list _ _
+      have h1 : Assn.free (h.pScr + h.scrSize + r)
+          (b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) ≤ Assn.gc := Assn.noDebt_list _ _
       have h2 : Assn.free (b + dynInitSpace M k numColors φ n + r)
           (S - dynInitSpace M k numColors φ n) ≤ Assn.gc := Assn.noDebt_list _ _
       have h3 : $ ((10 : ℤ) - 5 - ↑(1 + 1)) ≤ Assn.gc := Assn.credits_le_gc (by norm_num)
@@ -351,20 +403,21 @@ private theorem dynInit_tail_se {ws : ℕ} {prog : Program} {finalizeP : ℕ}
           (Assn.list (pAccOut + A.numStates) (encodeWitDelta A) *
             Assn.block (h.pScr + dynScrZeroWords h) (h.scrSize - dynScrZeroWords h)))) =
         Assn.list phiAddr φ.encode * (hp ↦ b) *
-          Assn.free (b + dynInitSpace M k numColors φ n) r *
+          Assn.free (h.pScr + h.scrSize) r *
           (Assn.list b h.toList * initFinalizedBundle h k n φ hL sL cL clSt witSt *
             Assn.list pAccOut (acceptTableList A) *
             Assn.list h.pScr (List.replicate (dynScrZeroWords h) 0) *
             Assn.block (h.pScr + dynScrZeroWords h) (h.scrSize - dynScrZeroWords h) *
             Assn.block (b + 36) (pAccOut - (b + 36)) *
             Assn.list (pAccOut + A.numStates) (encodeWitDelta A)) *
-          (Assn.free hpComp1 0 *
+          (Assn.free (h.pScr + h.scrSize + r)
+              (b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) *
             Assn.free (b + dynInitSpace M k numColors φ n + r) (S - dynInitSpace M k numColors φ n) *
             $ ((10 : ℤ) - 5 - ↑(1 + 1))) := by
       dsimp only [initFinFrame]
       exact reassoc_post_join _ _ _ _ _ _ _ _ _ _ _ _ _
-    have hfree_eq : Assn.free (b + dynInitSpace M k numColors φ n) r = Assn.free vEnd r := by
-      rw [hK.hvEnd, hK.hh_end]
+    have hfree_eq : Assn.free (h.pScr + h.scrSize) r = Assn.free vEnd r := by
+      rw [hK.hvEnd]
     have hstep1 :
         $ ((10 : ℤ) - 5 - ↑(1 + 1)) * initFinFrame M k n S r phiAddr hp pAccOut hpComp1 φ h *
           (Assn.list b h.toList * (initFinalizedBundle h k n φ hL sL cL clSt witSt *
@@ -440,9 +493,12 @@ theorem dynInit_meets {ws : ℕ} {prog : Program}
   have hcompPre : CompWitPre ws phiAddr (b + 36) (b + 40) ⟨numColors, dynEllAut k, φ, 0⟩ :=
     ⟨hW.hcomp_ws, by wr_omega, hW.hphi_len⟩
   sep_step from (⟨numColors, dynEllAut k, φ, 0⟩ : Σ nc : ℕ, ℕ × MSO2Formula nc × ℕ)
-    with _ hpAcc_lo hhpComp_tab hhpComp_eq
+    with _ hpAcc_lo hhpComp_len
   clear hcomp' hcompPre hell_eq
-  refine se_bundle_comp (compTables_eq k pAccOut hpComp1 φ) ?_
+  have hhpComp_eq : hpComp1 = pAccOut + dtaTableWords (treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1) 1
+    (witnessDTA (dynEllAut k) numColors φ).numStates := hhpComp1
+  rw [← hhpComp_eq] at hhpComp_len ⊢
+  refine se_bundle_comp (compTables_eq k hp pAccOut hpComp1 φ) ?_
   -- Read 4-word compiler output header
   have hb36_ws : b + 36 + 4 ≤ 2 ^ ws := by wr_omega
   sep_step; sep_step; sep_step; sep_step
@@ -455,8 +511,6 @@ theorem dynInit_meets {ws : ℕ} {prog : Program}
     n, pAccOut, hpComp1⟩
   have hQ_dHdr : (witnessDTA (dynEllAut k) numColors φ).numStates = dHdr.Q :=
     dHdr_Q_eq M k n pAccOut hpComp1 φ
-  have hhpComp_len : hpComp1 = b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ :=
-    hhpComp_eq.trans hhpComp_tab
   have hwhdrPre : DynInitWriteHdrPre ws b dHdr :=
     mk_hwhdrPre φ hM hW.hb40 hW.hhdr_sc hhpComp_eq hhpComp_len hW.hv_ops
   sep_step from dHdr -- writeHdrP
@@ -482,15 +536,19 @@ theorem dynInit_meets {ws : ℕ} {prog : Program}
     dynInit_emptyArr_ws (M := M) (k := k) (φ := φ) rfl hhpComp_len hW.hv_ops
   have hreb_scr : dynShrinkScrWords M k n ≤ h.scrSize - dynScrZeroWords h :=
     dynInit_reb_scr
-  have hh_end : h.pScr + h.scrSize = b + dynInitSpace M k numColors φ n := by
-    have h1 := mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
+  have hh_end_eq : h.pScr + h.scrSize = hpComp1 + dynInitArraysWords M k numColors φ n := by
+    rw [hh_def]; exact mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
       (n := n) (pWitAcc := pAccOut) (hpComp1 := hpComp1)
-    dsimp only at h1
-    rw [show h.pScr + h.scrSize = hpComp1 + dynInitArraysWords M k numColors φ n from h1,
-      hhpComp_len]
-    unfold dynInitSpace; dsimp only; wr_omega
+  have hh_ge : b ≤ h.pScr + h.scrSize := by
+    rw [hh_end_eq, hhpComp_eq]
+    exact le_trans (Nat.le_add_right b 40) (le_trans hpAcc_lo
+      (le_trans (Nat.le_add_right pAccOut _) (Nat.le_add_right _ _)))
+  have hh_end : h.pScr + h.scrSize ≤ b + dynInitSpace M k numColors φ n := by
+    rw [hh_end_eq]
+    exact le_trans (Nat.add_le_add_right hhpComp_len _) (le_of_eq (by
+      unfold dynInitSpace; dsimp only [b]; rw [show 36 + 4 = 40 from rfl]; simp only [Nat.add_assoc]))
   have hhi_acc : pAccOut + (witnessDTA (dynEllAut k) numColors φ).numStates ≤ hpComp1 := by
-    rw [hhpComp_eq]; unfold dtaTableWords; wr_omega
+    rw [hhpComp_eq]; exact Nat.add_le_add_left (Nat.le_add_right _ _) _
   have hpk : h.PackedAt b (vEnd - b) := by
     rw [hvEnd]; exact mkInitDynHdr_packedAt hM hpAcc_lo hhi_acc
   have hh_def' : h = mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates
@@ -498,20 +556,37 @@ theorem dynInit_meets {ws : ℕ} {prog : Program}
   clear_value h
   have hgap2 := dynInit_gap2_le (M := M) (k := k) (n := n) (pAccOut := pAccOut)
     (hpComp1 := hpComp1) h hh_def' hhpComp_eq
-  have hreb_ws : h.pScr + h.scrSize + dynOpsWsBound M k numColors φ n < 2 ^ ws := by
-    rw [hh_end]; exact hW.hv_ops
+  have hreb_ws : h.pScr + h.scrSize + dynOpsWsBound M k numColors φ n < 2 ^ ws :=
+    lt_of_le_of_lt (Nat.add_le_add_right hh_end _) hW.hv_ops
   wr_set dFin : DynInitRebuildsIn := ⟨numColors, M, k, n, φ, h⟩
   have hfinPre : DynInitFinPre ws dFin :=
     ⟨hM, hpm, hmLive, hreb_scr, hctx_ws, harr_ws, hreb_ws⟩
   have hK : DynInitPhaseKeep ws M k n hp S r pAccOut hpComp1 vEnd φ h :=
-    ⟨hh_def', hh_cap, hh_B, hh_pWitAcc, hscr_eq, hh_end, hpk, hgap2, hW.hb_wsNeed, hW.hsp_le_S, hvEnd⟩
+    ⟨hh_def', hh_cap, hh_B, hh_pWitAcc, hscr_eq, hh_ge, hh_end, hpk, hgap2, hW.hb_wsNeed, hW.hsp_le_S, hvEnd⟩
   -- Phase 4: dynInitFinalize (contexts + empty arrays + both rebuilds)
   refine se_of_le ?_ (SE.credits_le (dynInit_tail_se (B_M := B_M) hM hfinC hfinPre hK) ?_)
   · simp only [List.prod_cons, List.prod_nil, mul_one]
     have hsp := initRestFree_to_finBundle (M := M) (k := k) (n := n) (S := S) (r := r) (hp := hp)
       (pWitAcc := pAccOut) (hpComp1 := hpComp1) φ hM h hh_def' hhpComp_len
-    refine le_trans (Assn.mul_le_mul_of_le le_rfl (Assn.mul_le_mul_of_le hsp le_rfl)) (le_of_eq ?_)
     dsimp only [compTables, initFinFrame]
+    have hpre :
+        (hp ↦ hp + 1) * (initRestFree M k n S r hp φ *
+          (Assn.list phiAddr φ.encode * (Assn.block (hp + 1 + 36) (pAccOut - (hp + 1 + 36)) *
+            ((Assn.list pAccOut (acceptTableList (witnessDTA (dynEllAut k) numColors φ)) *
+              Assn.list (pAccOut + (witnessDTA (dynEllAut k) numColors φ).numStates)
+                (encodeWitDelta (witnessDTA (dynEllAut k) numColors φ)) *
+              Assn.free hpComp1 ((hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) + 0)) *
+              Assn.list (hp + 1) h.toList)))) =
+        (hp ↦ hp + 1) *
+          ((Assn.free hpComp1 ((hp + 1 + 40 + compileWitHeapNeed (dynEllAut k) numColors φ - hpComp1) + 0) *
+            initRestFree M k n S r hp φ) *
+          (Assn.list phiAddr φ.encode * (Assn.block (hp + 1 + 36) (pAccOut - (hp + 1 + 36)) *
+            ((Assn.list pAccOut (acceptTableList (witnessDTA (dynEllAut k) numColors φ)) *
+              Assn.list (pAccOut + (witnessDTA (dynEllAut k) numColors φ).numStates)
+                (encodeWitDelta (witnessDTA (dynEllAut k) numColors φ))) *
+              Assn.list (hp + 1) h.toList)))) := reassoc_pre_tail _ _ _ _ _ _ _ _
+    refine le_trans (le_of_eq hpre) ?_
+    refine le_trans (Assn.mul_le_mul_of_le le_rfl (Assn.mul_le_mul_of_le hsp le_rfl)) (le_of_eq ?_)
     exact reassoc_to_tail _ _ _ _ _ _ _ _ _ _ _
   · unfold dynInitCost dynInitFinCost
     dsimp only [dHdr, dFin]

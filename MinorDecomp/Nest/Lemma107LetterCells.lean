@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterPiece
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cells of the child sphere

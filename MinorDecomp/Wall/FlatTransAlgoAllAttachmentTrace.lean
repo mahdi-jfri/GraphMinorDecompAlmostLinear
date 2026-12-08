@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoAllAttachments
 public import MinorDecomp.Wall.FlatTransAlgoAttachmentTrace
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Meaning of a complete component-boundary pass

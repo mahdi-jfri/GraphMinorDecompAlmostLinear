@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Statement.Graph
 public import Mathlib.Combinatorics.SimpleGraph.Metric
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lean tree decompositions, separators, centroids and treewidth bounds

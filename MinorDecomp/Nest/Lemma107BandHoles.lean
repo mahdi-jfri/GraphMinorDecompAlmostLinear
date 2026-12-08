@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandHost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rendition `B` of an assignment

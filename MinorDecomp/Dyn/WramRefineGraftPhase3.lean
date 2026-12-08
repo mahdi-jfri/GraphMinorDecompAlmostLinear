@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineGraftTree2f
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3 of the graft as one procedure (`refGraftPhase3`)
@@ -196,6 +197,41 @@ trees. -/
 def refGraftPhase3Cost (d : RefGraftPhase3In) : ℕ :=
   (d.mX + d.ms) * (d.B + 1) + d.numComps * (d.B * d.B + 1) + d.nLog + 1
 
+/-- Opaque bundle of the 28 input arrays of `refGraftPhase3`, so callers frame Phase 3 as 1 atom. -/
+irreducible_def refGraftPhase3PreHeap (d : RefGraftPhase3In)
+    (pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL pLocBag pQueue pDepS
+     pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount pUnitWeight pUnitRoot
+     pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots : ℕ) : Assn :=
+  Assn.list pXPar d.xPar * Assn.list pXLeft d.xLeft * Assn.list pXRight d.xRight *
+  Assn.list pXBL d.xBL * Assn.list pXBag d.xBag * Assn.list pLocPar d.locPar0 *
+  Assn.list pLocLeft d.locLeft0 * Assn.list pLocRight d.locRight0 *
+  Assn.list pLocBL d.locBL0 * Assn.list pLocBag d.locBag0 * Assn.list pQueue d.queue0 *
+  Assn.list pDepS d.depS0 * Assn.list pMapV d.mapV0 * Assn.list pIfaceLen d.ifaceLen *
+  Assn.list pIface d.ifaceFlat * Assn.list pTargetLeaf d.targetLeaf0 *
+  Assn.list pLeafHead d.leafHead0 * Assn.list pLeafNext d.leafNext0 *
+  Assn.list pLeafCount d.leafCount0 * Assn.list pUnitWeight d.unitWeight *
+  Assn.list pUnitRoot d.unitRoot * Assn.list pLogTbl d.logTbl0 * Assn.list pOut3 d.out3 *
+  Assn.list pBCount d.bCount0 * Assn.list pBOff d.bOff0 * Assn.list pBCur d.bCur0 *
+  Assn.list pBItems d.bItems0 * Assn.list pBRoots d.bRoots0
+
+/-- Opaque bundle of the 28 output arrays of `refGraftPhase3`, so callers frame Phase 3 as 1 atom. -/
+irreducible_def refGraftPhase3PostHeap (d : RefGraftPhase3In)
+    (pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL pLocBag pQueue pDepS
+     pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount pUnitWeight pUnitRoot
+     pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots : ℕ) : Assn :=
+  Assn.list pXPar d.xPar * Assn.list pXLeft d.xLeft * Assn.list pXRight d.xRight *
+  Assn.list pXBL d.xBL * Assn.list pXBag d.xBag * Assn.list pLocPar d.stF.locPar *
+  Assn.list pLocLeft d.stF.locLeft * Assn.list pLocRight d.stF.locRight *
+  Assn.list pLocBL d.stF.locBL * Assn.list pLocBag d.stF.locBag *
+  Assn.list pQueue d.bfs.2.1 * Assn.list pDepS d.bfs.2.2.1 * Assn.list pMapV d.mapV2 *
+  Assn.list pIfaceLen d.ifaceLen * Assn.list pIface d.ifaceFlat *
+  Assn.list pTargetLeaf d.tl * Assn.list pLeafHead d.grp.1 * Assn.list pLeafNext d.grp.2.1 *
+  Assn.list pLeafCount d.grp.2.2 * Assn.list pUnitWeight d.unitWeight *
+  Assn.list pUnitRoot d.unitRoot * Assn.list pLogTbl (refGraftLogTblList d.nLog) *
+  Assn.block pOut3 3 *
+  Assn.list pBCount d.stF.bCount * Assn.list pBOff d.stF.bOff * Assn.list pBCur d.stF.bCur *
+  Assn.list pBItems d.stF.bItems * Assn.list pBRoots d.stF.bRoots
+
 /-- **Specification of `refGraftPhase3`.** The arguments are eleven scalars and twenty-eight
 addresses. The post gives the local arrays, the work arrays of the search, the target leaves,
 the lists of the leaves, the table of `log₂` and the work arrays of the weighted trees by the
@@ -213,17 +249,9 @@ def refGraftPhase3Spec (ws : ℕ) : Spec RefGraftPhase3In where
           pLeafCount, pUnitWeight, pUnitRoot, pLogTbl, pOut3, pBCount, pBOff, pBCur, pBItems,
           pBRoots] ∧
         RefGraftPhase3Valid ws d⌝ *
-      Assn.list pXPar d.xPar * Assn.list pXLeft d.xLeft * Assn.list pXRight d.xRight *
-      Assn.list pXBL d.xBL * Assn.list pXBag d.xBag * Assn.list pLocPar d.locPar0 *
-      Assn.list pLocLeft d.locLeft0 * Assn.list pLocRight d.locRight0 *
-      Assn.list pLocBL d.locBL0 * Assn.list pLocBag d.locBag0 * Assn.list pQueue d.queue0 *
-      Assn.list pDepS d.depS0 * Assn.list pMapV d.mapV0 * Assn.list pIfaceLen d.ifaceLen *
-      Assn.list pIface d.ifaceFlat * Assn.list pTargetLeaf d.targetLeaf0 *
-      Assn.list pLeafHead d.leafHead0 * Assn.list pLeafNext d.leafNext0 *
-      Assn.list pLeafCount d.leafCount0 * Assn.list pUnitWeight d.unitWeight *
-      Assn.list pUnitRoot d.unitRoot * Assn.list pLogTbl d.logTbl0 * Assn.list pOut3 d.out3 *
-      Assn.list pBCount d.bCount0 * Assn.list pBOff d.bOff0 * Assn.list pBCur d.bCur0 *
-      Assn.list pBItems d.bItems0 * Assn.list pBRoots d.bRoots0
+      refGraftPhase3PreHeap d pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL
+        pLocBag pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount
+        pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots
   post := fun d args o =>
     ⨆ (pXPar : ℕ) (pXLeft : ℕ) (pXRight : ℕ) (pXBL : ℕ) (pXBag : ℕ) (pLocPar : ℕ)
       (pLocLeft : ℕ) (pLocRight : ℕ) (pLocBL : ℕ) (pLocBag : ℕ) (pQueue : ℕ) (pDepS : ℕ)
@@ -236,18 +264,9 @@ def refGraftPhase3Spec (ws : ℕ) : Spec RefGraftPhase3In where
           pLeafCount, pUnitWeight, pUnitRoot, pLogTbl, pOut3, pBCount, pBOff, pBCur, pBItems,
           pBRoots] ∧
         o = d.stF.nextFree⌝ *
-      Assn.list pXPar d.xPar * Assn.list pXLeft d.xLeft * Assn.list pXRight d.xRight *
-      Assn.list pXBL d.xBL * Assn.list pXBag d.xBag * Assn.list pLocPar d.stF.locPar *
-      Assn.list pLocLeft d.stF.locLeft * Assn.list pLocRight d.stF.locRight *
-      Assn.list pLocBL d.stF.locBL * Assn.list pLocBag d.stF.locBag *
-      Assn.list pQueue d.bfs.2.1 * Assn.list pDepS d.bfs.2.2.1 * Assn.list pMapV d.mapV2 *
-      Assn.list pIfaceLen d.ifaceLen * Assn.list pIface d.ifaceFlat *
-      Assn.list pTargetLeaf d.tl * Assn.list pLeafHead d.grp.1 * Assn.list pLeafNext d.grp.2.1 *
-      Assn.list pLeafCount d.grp.2.2 * Assn.list pUnitWeight d.unitWeight *
-      Assn.list pUnitRoot d.unitRoot * Assn.list pLogTbl (refGraftLogTblList d.nLog) *
-      Assn.block pOut3 3 *
-      Assn.list pBCount d.stF.bCount * Assn.list pBOff d.stF.bOff * Assn.list pBCur d.stF.bCur *
-      Assn.list pBItems d.stF.bItems * Assn.list pBRoots d.stF.bRoots
+      refGraftPhase3PostHeap d pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL
+        pLocBag pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount
+        pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots
 
 /-- The sum of the costs of the subroutines of Phase 3 is within the constant times
 `refGraftPhase3Cost`. Here `S` is the sum of the counts of the leaves, at most the number of
@@ -272,6 +291,81 @@ lemma refGraftPhase3_cost_le {mX ms nC nLog B S Kf Kl : ℕ} (hS : S ≤ nC) :
   have h2 : Kf * (mX + 1) ≤ Kf * c := Nat.mul_le_mul_left _ (by wr_omega)
   have hR : (3000 + Kf + Kl) * c = 3000 * c + Kf * c + Kl * c := by ring
   wr_omega
+
+private lemma p3_hide_Q {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Q' : Outcome → Regs → Assn, (Q' = Q ∧ True) → SE w p names l c Hs s Q') :
+    SE w p names l c Hs s Q :=
+  h Q ⟨rfl, trivial⟩
+
+private irreducible_def p3XRO (d : RefGraftPhase3In)
+    (pXPar pXLeft pXRight pXBL pXBag : ℕ) : Assn :=
+  Assn.list pXPar d.xPar * Assn.list pXLeft d.xLeft * Assn.list pXRight d.xRight *
+  Assn.list pXBL d.xBL * Assn.list pXBag d.xBag
+
+private irreducible_def p3Pre11_15 (d : RefGraftPhase3In)
+    (pQueue pDepS pMapV pIfaceLen pIface : ℕ) : Assn :=
+  Assn.list pQueue d.queue0 * Assn.list pDepS d.depS0 * Assn.list pMapV d.mapV0 *
+  Assn.list pIfaceLen d.ifaceLen * Assn.list pIface d.ifaceFlat
+
+private irreducible_def p3Pre16_19 (d : RefGraftPhase3In)
+    (pTargetLeaf pLeafHead pLeafNext pLeafCount : ℕ) : Assn :=
+  Assn.list pTargetLeaf d.targetLeaf0 * Assn.list pLeafHead d.leafHead0 *
+  Assn.list pLeafNext d.leafNext0 * Assn.list pLeafCount d.leafCount0
+
+private irreducible_def p3Pre20_28 (d : RefGraftPhase3In)
+    (pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots : ℕ) : Assn :=
+  Assn.list pUnitWeight d.unitWeight * Assn.list pUnitRoot d.unitRoot *
+  Assn.list pLogTbl d.logTbl0 * Assn.list pOut3 d.out3 *
+  Assn.list pBCount d.bCount0 * Assn.list pBOff d.bOff0 * Assn.list pBCur d.bCur0 *
+  Assn.list pBItems d.bItems0 * Assn.list pBRoots d.bRoots0
+
+private irreducible_def p3Post11_16 (d : RefGraftPhase3In)
+    (pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf : ℕ) : Assn :=
+  Assn.list pQueue d.bfs.2.1 * Assn.list pDepS d.bfs.2.2.1 * Assn.list pMapV d.mapV2 *
+  Assn.list pIfaceLen d.ifaceLen * Assn.list pIface d.ifaceFlat * Assn.list pTargetLeaf d.tl
+
+private lemma p3_pre_unpack (d : RefGraftPhase3In)
+    (pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL pLocBag pQueue pDepS
+     pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount pUnitWeight pUnitRoot
+     pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots : ℕ) :
+    refGraftPhase3PreHeap d pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL
+      pLocBag pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount
+      pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots =
+    Assn.list pXPar d.xPar * Assn.list pXLeft d.xLeft * Assn.list pXRight d.xRight *
+    Assn.list pXBL d.xBL * Assn.list pXBag d.xBag * Assn.list pLocPar d.locPar0 *
+    Assn.list pLocLeft d.locLeft0 * Assn.list pLocRight d.locRight0 *
+    Assn.list pLocBL d.locBL0 * Assn.list pLocBag d.locBag0 *
+    p3Pre11_15 d pQueue pDepS pMapV pIfaceLen pIface *
+    p3Pre16_19 d pTargetLeaf pLeafHead pLeafNext pLeafCount *
+    p3Pre20_28 d pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots := by
+  rw [refGraftPhase3PreHeap_def, p3Pre11_15_def, p3Pre16_19_def, p3Pre20_28_def]
+  simp only [← mul_assoc]
+
+private lemma p3_post_pack (d : RefGraftPhase3In)
+    (pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL pLocBag pQueue pDepS
+     pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount pUnitWeight pUnitRoot
+     pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots : ℕ) :
+    p3XRO d pXPar pXLeft pXRight pXBL pXBag *
+    RefGraftLocTreeBagAssn pLocPar pLocLeft pLocRight pLocBL pLocBag d.stF.locPar d.stF.locLeft
+      d.stF.locRight d.stF.locBL d.stF.locBag *
+    p3Post11_16 d pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf *
+    Assn.list pLeafHead d.grp.1 * Assn.list pLeafCount d.grp.2.2 *
+    RefGraftLeafROAssn pLeafNext pUnitWeight pUnitRoot pLogTbl d.grp.2.1 d.unitWeight d.unitRoot
+      (refGraftLogTblList d.nLog) *
+    Assn.block pOut3 3 *
+    RefGraftBucketScrAssn pBCount pBOff pBCur pBItems pBRoots d.stF.bCount d.stF.bOff d.stF.bCur
+      d.stF.bItems d.stF.bRoots =
+    refGraftPhase3PostHeap d pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL
+      pLocBag pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount
+      pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots := by
+  rw [refGraftPhase3PostHeap_def, p3XRO_def, RefGraftLocTreeBagAssn_def, p3Post11_16_def,
+    RefGraftLeafROAssn_def, RefGraftBucketScrAssn_def]
+  have hswap : ∀ P h c n u1 u2 l : Assn,
+      P * h * c * (n * u1 * u2 * l) = P * h * n * c * u1 * u2 * l := fun _ _ _ _ _ _ _ => by ac_rfl
+  rw [hswap _ (Assn.list pLeafHead d.grp.1) (Assn.list pLeafCount d.grp.2.2)
+    (Assn.list pLeafNext d.grp.2.1)]
+  simp only [← mul_assoc]
 
 set_option maxHeartbeats 2000000 in
 /-- **Phase 3 meets its spec**, for callees with the costs of their `_meets` theorems. -/
@@ -306,6 +400,10 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
     hlbag, hblOk, hbfsV, htl0, hleafV, hclrV, hlh, hln, hlc, htgt, hlog2, hlogL, htrV, hsum,
     hws⟩
   sep_words
+  apply p3_hide_Q; intro Qpost hQpost
+  sep_apply p3_pre_unpack d pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL
+    pLocBag pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount
+    pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots
   -- Step 1: the copy of `D_X`.
   have hwM : d.mX + d.capX + d.localCap + 32 < 2 ^ ws := by wr_omega
   sep_step from ((⟨d.mX, d.capX, d.localCap, d.xPar, d.xLeft, d.xRight, d.xBL, d.locPar0,
@@ -328,7 +426,10 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
   rw [show refGraftCopyDXBagsModel d.BX d.B d.xBL d.xBag d.mX d.locBag0 = d.locBag1 from rfl]
   have hb1 : d.locBag1.length = d.localCap * d.B :=
     (refGraftCopyDXBagsModel_spec hxbL hlbag hBX d.mX hml hmc hblOk).1
+  -- Fold `pXPar..pXBag` into `p3XRO` for the rest of Phase 3.
+  sep_apply (p3XRO_def d pXPar pXLeft pXRight pXBL pXBag).symm
   -- Step 2: the search of `Ds`.
+  sep_apply p3Pre11_15_def d pQueue pDepS pMapV pIfaceLen pIface
   have hwS : d.localCap * d.B + d.localCap + 2 * d.ms + d.B + 64 < 2 ^ ws := by wr_omega
   change RefGraftBfsSValid ⟨d.ms, d.rootX, d.B, d.localCap, d.dxMeta.2.1, d.locRight1,
     d.dxMeta.2.2.2, d.locBag1, d.queue0, d.depS0, d.mapV0⟩ at hbfsV
@@ -337,6 +438,7 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
   rw [show refGraftBfsSModel d.ms d.B d.localCap d.dxMeta.2.1 d.locRight1 d.dxMeta.2.2.2
     d.locBag1 d.ms (1, d.queue0.set 0 d.rootX, d.depS0.set d.rootX 0, d.mapV0) = d.bfs from rfl]
   -- Step 3: the target leaves.
+  sep_apply p3Pre16_19_def d pTargetLeaf pLeafHead pLeafNext pLeafCount
   have hwL : d.localCap * d.B + d.numComps * d.B + d.localCap + d.numComps + d.B + 64 < 2 ^ ws :=
     by wr_omega
   sep_apply (show Assn.list pLocRight d.locRight1 * Assn.list pLocBL d.dxMeta.2.2.2 *
@@ -378,7 +480,11 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
     RefGraftGroupLeafIn))
   rw [show refGraftGroupByLeafModel d.tl d.numComps (d.leafHead0, d.leafNext0,
     List.replicate d.mX 0) = d.grp from rfl]
+  -- Fold finished arrays `11..16` into `p3Post11_16`.
+  sep_apply (p3Post11_16_def d pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf).symm
   -- Step 6: the table of `log₂` and the weighted trees.
+  sep_apply p3Pre20_28_def d pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems
+    pBRoots
   have hwT : d.nLog + 16 < 2 ^ ws := by wr_omega
   sep_step from ((d.nLog, d.logTbl0))
   sep_apply (show Assn.list pLeafNext d.grp.2.1 * Assn.list pUnitWeight d.unitWeight *
@@ -402,8 +508,11 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
   rw [show refGraftBuildWeightedTreesModelU d.B d.localCap d.grp.1 d.grp.2.2 d.grp.2.1
     d.unitWeight d.unitRoot d.mX d.st0 = d.stF from rfl] at hnf_1 ⊢
   subst hnf_1
-  rw [RefGraftLeafROAssn_def, RefGraftBucketScrAssn_def, RefGraftLocTreeBagAssn_def]
   sep_apply (Assn.list_le_block (a := pOut3) h_3)
+  sep_apply p3_post_pack d pXPar pXLeft pXRight pXBL pXBag pLocPar pLocLeft pLocRight pLocBL
+    pLocBag pQueue pDepS pMapV pIfaceLen pIface pTargetLeaf pLeafHead pLeafNext pLeafCount
+    pUnitWeight pUnitRoot pLogTbl pOut3 pBCount pBOff pBCur pBItems pBRoots
+  rw [hQpost.1]; clear hQpost
   sep_step -- return nf
   -- The cost: `refGraftPhase3_cost_le`.
   have hcost := refGraftPhase3_cost_le (mX := d.mX) (ms := d.ms) (nLog := d.nLog) (B := d.B)

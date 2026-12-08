@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Maps.BaseOps
 import Mathlib.Algebra.BigOperators.Fin
 public import MinorDecomp.Maps.ContractEdge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Labeled leaf insertion and contraction of internally disjoint paths

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunCutPick
 import MinorDecomp.Nest.L107ChildPeelMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cut phase of the rectangle of a strip: `bandStripRectCut`

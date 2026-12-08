@@ -8,6 +8,7 @@ import MinorDecomp.Society.OrderedBags
 import MinorDecomp.TreeDecomp.FibreExpansion
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Part 2 of Lemma 9.2: Connectivity of `H ∪ C` and exclusion of `W`-rooted `p`-grids

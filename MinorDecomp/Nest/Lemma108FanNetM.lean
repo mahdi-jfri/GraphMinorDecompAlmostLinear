@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.Lemma108Child
 public import MinorDecomp.Nest.Lemma108Cut
 public import MinorDecomp.Nest.Lemma108SideM
 public import MinorDecomp.Nest.Lemma108MinSideM
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The words of the fan network, as mathematics (a step of `splitEntry`)

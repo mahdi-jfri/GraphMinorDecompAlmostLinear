@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 public import MinorDecomp.Nest.BandAlgoGlueStrip
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 1a: Pack 8-Piece Paste Tracking Buffer (`lhRunPackSphTrack`)

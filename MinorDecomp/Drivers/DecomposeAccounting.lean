@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.DecomposeContracts
 public import MinorDecomp.Planar.Statement
 import MinorDecomp.Planar.Main
 import Mathlib.Analysis.SpecialFunctions.Log.Base
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar targets and the cost by recursion level

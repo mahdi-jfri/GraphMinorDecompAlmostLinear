@@ -1,7 +1,8 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoMainTest
-public import MinorDecomp.Lean.TangleUnbrAlgoCostBound
+public import MinorDecomp.Lean.TangleUnbrAlgoCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cost of Korhonen's Lemma 11.2

@@ -4,6 +4,7 @@ public import MinorDecomp.Society.LiftAlgoBridge
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.7 — Modular Phase 1–4 Word-RAM drivers (`LiftAlgoDrivers`)
@@ -158,6 +159,33 @@ def lift_phase1aSpec (w : ℕ) : Spec (LiftInputData × List ℕ) where
       Assn.list inHEPtr inHE * Assn.list extPtr extArr *
       Assn.list out3 [cHPtr, extPtr, inHEPtr]
 
+private theorem phase1a_free4 (hp n1 n2 m k : ℕ) :
+    Assn.free hp (n1 + n2 + m + k) =
+      Assn.list hp (List.replicate n1 0) * Assn.list (hp + n1) (List.replicate n2 0) *
+      Assn.list (hp + n1 + n2) (List.replicate m 0) *
+      Assn.list (hp + n1 + n2 + m) (List.replicate k 0) := by
+  rw [show n1 + n2 + m + k = n1 + (n2 + (m + k)) by wr_omega,
+    lift_free_split hp n1 (n2 + (m + k)), lift_free_split (hp + n1) n2 (m + k),
+    lift_free_split (hp + n1 + n2) m k,
+    lift_free_eq_list, lift_free_eq_list, lift_free_eq_list, lift_free_eq_list,
+    mul_assoc, mul_assoc]
+
+private theorem phase1a_split_cH (p : ℕ) (pref a b c rest : List ℕ) :
+    Assn.list p (pref ++ (a ++ (b ++ (c ++ rest)))) =
+      Assn.list p pref * Assn.list (p + pref.length) a *
+      Assn.list (p + pref.length + a.length) b *
+      Assn.list (p + pref.length + a.length + b.length) c *
+      Assn.list (p + pref.length + a.length + b.length + c.length) rest := by
+  rw [Assn.list_append, Assn.list_append, Assn.list_append, Assn.list_append]
+  simp only [mul_assoc, Nat.add_assoc]
+
+private theorem phase1a_merge2 (hp n : ℕ) (l1 l2 : List ℕ) (h1 : l1.length = n) (h2 : l2.length = n) :
+    Assn.list hp l1 * Assn.list (hp + n) l2 ≤ Assn.block hp (n + n) := by
+  calc Assn.list hp l1 * Assn.list (hp + n) l2
+      ≤ Assn.block hp n * Assn.block (hp + n) n :=
+        Assn.mul_le_mul_of_le (lift_list_le_block_eq h1) (lift_list_le_block_eq h2)
+    _ = Assn.block hp (n + n) := lift_block_merge rfl
+
 set_option maxHeartbeats 1200000 in
 theorem lift_phase1a_meets {w : ℕ} {prog : Program}
     {f skipCellsP fillOneP markListP markExtOwnerP markExtPortsP : ℕ}
@@ -171,6 +199,8 @@ theorem lift_phase1a_meets {w : ℕ} {prog : Program}
       160 * x.1.R_J.cells.length + 30 * x.1.k +
       90 * x.1.cH.encode.length + 100 * (encLists x.1.portsList).length + 450) := by
   sep_enter ⟨D, out3_0⟩ with hD hout3l hfitJ hfitP hfitOVJ hfitOEJ hfitRJ hfithp hfitOut hw1
+  generalize hQ : (fun (o : Outcome) (_ : Regs) =>
+    (lift_phase1aSpec w).post (D, out3_0) [pJ, pPorts, pOVJ, pOEJ, pRJ, hp, out3] o.value) = Q_post
   have hArr := hD.2.2.2.2.2.2.2.2.2.2
   have hcyl := hD.2.2.2.2.2.2.2.2.1
   have hcH_lt : D.R_J.center < D.R_J.cells.length := hcyl.1
@@ -270,21 +300,14 @@ theorem lift_phase1a_meets {w : ℕ} {prog : Program}
     sep_step from (D.R_J.cells, D.R_J.center, [D.R_J.center])
     focus
       subst hcHPtr
-      -- Split `cells ++ [center]` around `cH.ports`, `cH.verts`, `cH.edges`:
+      -- Split `cells ++ [center]` around `cH.ports`, `cH.verts`, `cH.edges` in one step:
       sep_apply (congrArg (Assn.list (pRJ + 2 + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + 1)) hcH_split)
-      sep_apply Assn.list_append (pRJ + 2 + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + 1)
+      sep_apply phase1a_split_cH (pRJ + 2 + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + 1)
         ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode)
-        (encList D.cH.ports ++ (encList D.cH.verts ++ (encList D.cH.edges ++
-          ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center])))))
+        (encList D.cH.ports) (encList D.cH.verts) (encList D.cH.edges)
+        ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center]))
       wr_set pC := pRJ + 2 + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + 1 +
           ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode).length
-      sep_apply Assn.list_append pC (encList D.cH.ports)
-        (encList D.cH.verts ++ (encList D.cH.edges ++
-          ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center]))))
-      sep_apply Assn.list_append (pC + (encList D.cH.ports).length) (encList D.cH.verts)
-        (encList D.cH.edges ++ ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center])))
-      sep_apply Assn.list_append (pC + (encList D.cH.ports).length + (encList D.cH.verts).length)
-        (encList D.cH.edges) ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center]))
       have hlen_p : (encList D.cH.ports).length = D.cH.ports.length + 1 := by simp [encList]
       have hlen_v : (encList D.cH.verts).length = D.cH.verts.length + 1 := by simp [encList]
       have hlen_e : (encList D.cH.edges).length = D.cH.edges.length + 1 := by simp [encList]
@@ -304,13 +327,8 @@ theorem lift_phase1a_meets {w : ℕ} {prog : Program}
       sep_step; subst hinHE
       sep_step; subst hextArr
       sep_step; subst hhpEnd
-      -- Split `Assn.free hp (nJ + nJ + mJ + k)` into 4 zeroed lists!
-      sep_apply lift_free_split hp D.J.n (D.J.n + D.J.m + D.k)
-      sep_apply lift_free_split (hp + D.J.n) D.J.n (D.J.m + D.k)
-      sep_apply lift_free_split (hp + D.J.n + D.J.n) D.J.m D.k
-      rw [lift_free_eq_list hp D.J.n, lift_free_eq_list (hp + D.J.n) D.J.n,
-        lift_free_eq_list (hp + D.J.n + D.J.n) D.J.m,
-        lift_free_eq_list (hp + D.J.n + D.J.n + D.J.m) D.k]
+      -- Split `Assn.free hp (nJ + nJ + mJ + k)` into 4 zeroed lists in one step!
+      sep_apply phase1a_free4 hp D.J.n D.J.n D.J.m D.k
       -- Call `fillOne(extArr, k)`:
       sep_step from (List.replicate D.k 0)
       focus
@@ -357,17 +375,10 @@ theorem lift_phase1a_meets {w : ℕ} {prog : Program}
                     markListFun D.cH.ports 1 (List.replicate D.J.n 0),
                     markExtByOwnerFun D.cH.verts D.ownerVJ (markExtByOwnerFun D.cH.edges D.ownerEJ (List.replicate D.k 1)))
                   focus -- Reassemble `R_J.encode`!
-                    sep_apply (Assn.list_append (pC + (encList D.cH.ports).length + (encList D.cH.verts).length)
-                      (encList D.cH.edges) ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center]))).symm
-                    sep_apply (Assn.list_append (pC + (encList D.cH.ports).length) (encList D.cH.verts)
-                      (encList D.cH.edges ++ ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center])))).symm
-                    sep_apply (Assn.list_append pC (encList D.cH.ports)
-                      (encList D.cH.verts ++ (encList D.cH.edges ++
-                        ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center]))))).symm
-                    sep_apply (Assn.list_append (pRJ + 2 + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + 1)
+                    sep_apply (phase1a_split_cH (pRJ + 2 + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + 1)
                       ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode)
-                      (encList D.cH.ports ++ (encList D.cH.verts ++ (encList D.cH.edges ++
-                        ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center])))))).symm
+                      (encList D.cH.ports) (encList D.cH.verts) (encList D.cH.edges)
+                      ([D.cH.face] ++ ((D.R_J.cells.drop (D.R_J.center + 1)).flatMap Cell.encode ++ [D.R_J.center]))).symm
                     sep_apply (congrArg (Assn.list (pRJ + 2 + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + D.R_J.map.F + 1)) hcH_split.symm)
                     rw [← hpCells_addr]
                     sep_apply (Assn.list_append pRJ
@@ -378,18 +389,17 @@ theorem lift_phase1a_meets {w : ℕ} {prog : Program}
                     -- Rewrite `ext3` using `phase1_extArr_spec` and merge `inC, inHV` into `Assn.block hp (nJ + nJ)`:
                     have hext_eq := (phase1_extArr_spec D hD).1
                     sep_apply (congrArg (Assn.list (hp + D.J.n + D.J.n + D.J.m)) hext_eq)
-                    sep_apply lift_list_le_block_eq (a := hp)
-                      (l := markListFun D.cH.ports 1 (List.replicate D.J.n 0)) (n := D.J.n)
+                    sep_apply phase1a_merge2 hp D.J.n
+                      (markListFun D.cH.ports 1 (List.replicate D.J.n 0))
+                      (markListFun D.cH.verts 1 (List.replicate D.J.n 0))
                       (by rw [markListFun_length, List.length_replicate])
-                    sep_apply lift_list_le_block_eq (a := hp + D.J.n)
-                      (l := markListFun D.cH.verts 1 (List.replicate D.J.n 0)) (n := D.J.n)
                       (by rw [markListFun_length, List.length_replicate])
-                    sep_apply lift_block_merge (a := hp) (b := hp + D.J.n) (n := D.J.n) (m := D.J.n) rfl
                     have hout3_set : ((out3_0.set 0 pC).set 1 (hp + D.J.n + D.J.n + D.J.m)).set 2 (hp + D.J.n + D.J.n) =
                         [pC, hp + D.J.n + D.J.n + D.J.m, hp + D.J.n + D.J.n] := by
                       rcases List.length_eq_three.mp hout3l with ⟨a, b, c, rfl⟩; rfl
                     have hpC_eq : pC = pRJ + (3 + 4 * D.R_J.map.F + ((D.R_J.cells.take D.R_J.center).flatMap Cell.encode).length) := by
                       dsimp only [pC]; wr_omega
+                    subst hQ
                     sep_run
                     rw [hout3_set, hpC_eq]
                   all_goals
@@ -1181,6 +1191,124 @@ def lift_phase3Spec (w : ℕ) : Spec (LiftInputData × Finset ℕ × Rendition �
       Assn.block (stkVPtr + D_algo.length) (F - D_algo.length) *
       Assn.list out3 [stkFPtr, stkVPtr, C_D.length]
 
+private theorem se_seq_join {w : ℕ} {p : Program} {names : List String}
+    {l : List ℕ} {c : ℤ} {Hs : List Assn} {s t : Stmt} {Q : Outcome → Regs → Assn}
+    {α : Type*} (l' : α → List ℕ) (φ : α → Prop) (c' : ℤ) (Hs' : α → List Assn)
+    (h₁ : SE w p names l (c - 1) Hs s
+      (fun o ρ => ⨆ x : α, ⌜o = .normal ∧ ρ = argRegs (l' x) ∧ φ x⌝ * $ c' * (Hs' x).prod))
+    (h₂ : ∀ x : α, φ x → SE w p names (l' x) c' (Hs' x) t Q) :
+    SE w p names l c Hs (.seq s t) Q := by
+  refine (Tri.seq_normal
+    (R := fun ρ => ⨆ x : α, ⌜ρ = argRegs (l' x) ∧ φ x⌝ * $ c' * (Hs' x).prod)
+    (h₁.mono_post fun o ρ => ?_) ?_).mono_pre fun ρ => ?_
+  · simp only [Assn.mul_iSup]
+    exact Assn.iSup_le_iff'.mpr fun x =>
+      Assn.le_iSup_of x (le_of_eq (by rw [Assn.pure_and]; ac_rfl))
+  · refine Tri.exists_pre fun x => ?_
+    refine (Tri.pure_pre fun hφ => h₂ x hφ).mono_pre fun ρ => ?_
+    rw [Assn.pure_and]
+    exact le_of_eq (by ac_rfl)
+  · rw [Assn.pre_pay _ _ c 1]
+
+private theorem phase3_free_split (hp F nCap : ℕ) :
+    Assn.free hp (4 * F + 5 * nCap + 5) =
+      Assn.list hp (List.replicate F 0) *
+      Assn.list (hp + F) (List.replicate F 0) *
+      Assn.list (hp + (F + F)) (List.replicate nCap 0) *
+      Assn.list (hp + (F + F + nCap)) (List.replicate nCap 0) *
+      Assn.list (hp + (F + F + nCap + nCap)) (List.replicate 2 0) *
+      Assn.list (hp + (F + F + nCap + nCap + 2)) (List.replicate nCap 0) *
+      Assn.list (hp + (F + F + nCap + nCap + 2 + nCap)) (List.replicate nCap 0) *
+      Assn.list (hp + F + F + nCap + nCap + 2 + nCap + nCap) (List.replicate 3 0) *
+      Assn.list (hp + (F + F + nCap + nCap + 2 + nCap + nCap + 3)) (List.replicate nCap 0) *
+      Assn.list (hp + (F + F + nCap + nCap + 2 + nCap + nCap + 3 + nCap)) (List.replicate F 0) *
+      Assn.list (hp + (F + F + nCap + nCap + 2 + nCap + nCap + 3 + nCap + F)) (List.replicate F 0) := by
+  rw [show 4 * F + 5 * nCap + 5 =
+      F + F + nCap + nCap + 2 + nCap + nCap + 3 + nCap + F + F by wr_omega,
+    lift_free_split, lift_free_split, lift_free_split, lift_free_split, lift_free_split,
+    lift_free_split, lift_free_split, lift_free_split, lift_free_split, lift_free_split]
+  simp only [lift_free_eq_list, show hp + (F + F + nCap + nCap + 2 + nCap + nCap) =
+    hp + F + F + nCap + nCap + 2 + nCap + nCap by wr_omega]
+
+private theorem phase3_merge_qor (hp F nCap : ℕ) (qOut onW repFlag : List ℕ)
+    (h1 : qOut.length = F) (h2 : onW.length = nCap) (h3 : repFlag.length = nCap) :
+    Assn.list (hp + F) qOut * Assn.list (hp + (F + F)) onW *
+      Assn.list (hp + (F + F + nCap)) repFlag ≤
+      Assn.block (hp + F) (F + nCap + nCap) := by
+  calc Assn.list (hp + F) qOut * Assn.list (hp + (F + F)) onW *
+        Assn.list (hp + (F + F + nCap)) repFlag
+      ≤ Assn.block (hp + F) F * Assn.block (hp + (F + F)) nCap *
+        Assn.block (hp + (F + F + nCap)) nCap :=
+        Assn.mul_le_mul_of_le
+          (Assn.mul_le_mul_of_le (lift_list_le_block_eq h1) (lift_list_le_block_eq h2))
+          (lift_list_le_block_eq h3)
+    _ = Assn.block (hp + F) (F + nCap) * Assn.block (hp + (F + F + nCap)) nCap := by
+        rw [lift_block_merge (by wr_omega)]
+    _ = Assn.block (hp + F) (F + nCap + nCap) := lift_block_merge (by wr_omega)
+
+private theorem phase3_merge_vq (hp F nCap : ℕ) (visV qV : List ℕ)
+    (h1 : visV.length = nCap) (h2 : qV.length = nCap) :
+    Assn.list (hp + (F + F + nCap + nCap + 2)) visV *
+      Assn.list (hp + (F + F + nCap + nCap + 2 + nCap)) qV ≤
+      Assn.block (hp + (F + F + nCap + nCap + 2)) (nCap + nCap) := by
+  calc Assn.list (hp + (F + F + nCap + nCap + 2)) visV *
+        Assn.list (hp + (F + F + nCap + nCap + 2 + nCap)) qV
+      ≤ Assn.block (hp + (F + F + nCap + nCap + 2)) nCap *
+        Assn.block (hp + (F + F + nCap + nCap + 2 + nCap)) nCap :=
+        Assn.mul_le_mul_of_le (lift_list_le_block_eq h1) (lift_list_le_block_eq h2)
+    _ = Assn.block (hp + (F + F + nCap + nCap + 2)) (nCap + nCap) :=
+        lift_block_merge (by wr_omega)
+
+private theorem phase3_merge_mid_all (hp F nCap : ℕ) (sOut bOut : List ℕ)
+    (h1 : sOut.length = 2) (h2 : bOut.length = 3) :
+    Assn.block (hp + F) (F + nCap + nCap) *
+      Assn.list (hp + F + F + nCap + nCap) sOut *
+      Assn.block (hp + (F + F + nCap + nCap + 2)) (nCap + nCap) *
+      Assn.list (hp + F + F + nCap + nCap + 2 + nCap + nCap) bOut ≤
+      Assn.block (hp + F) (F + nCap + nCap + 2 + nCap + nCap + 3) := by
+  calc Assn.block (hp + F) (F + nCap + nCap) *
+        Assn.list (hp + F + F + nCap + nCap) sOut *
+        Assn.block (hp + (F + F + nCap + nCap + 2)) (nCap + nCap) *
+        Assn.list (hp + F + F + nCap + nCap + 2 + nCap + nCap) bOut
+      ≤ Assn.block (hp + F) (F + nCap + nCap) *
+        Assn.block (hp + F + F + nCap + nCap) 2 *
+        Assn.block (hp + (F + F + nCap + nCap + 2)) (nCap + nCap) *
+        Assn.block (hp + F + F + nCap + nCap + 2 + nCap + nCap) 3 :=
+        Assn.mul_le_mul_of_le
+          (Assn.mul_le_mul_of_le
+            (Assn.mul_le_mul_of_le le_rfl (lift_list_le_block_eq h1)) le_rfl)
+          (lift_list_le_block_eq h2)
+    _ = Assn.block (hp + F) (F + nCap + nCap + 2) *
+        Assn.block (hp + (F + F + nCap + nCap + 2)) (nCap + nCap) *
+        Assn.block (hp + F + F + nCap + nCap + 2 + nCap + nCap) 3 := by
+        rw [lift_block_merge (by wr_omega)]
+    _ = Assn.block (hp + F) (F + nCap + nCap + 2 + (nCap + nCap)) *
+        Assn.block (hp + F + F + nCap + nCap + 2 + nCap + nCap) 3 := by
+        rw [lift_block_merge (by wr_omega)]
+    _ = Assn.block (hp + F) (F + nCap + nCap + 2 + nCap + nCap + 3) := by
+        rw [lift_block_merge (by wr_omega)]; congr 1; wr_omega
+
+private theorem phase3_merge_final (hp F nCap : ℕ) (vis posV' : List ℕ)
+    (h1 : vis.length = F) (h2 : posV'.length = nCap) :
+    Assn.list hp vis *
+      Assn.block (hp + F) (F + nCap + nCap + 2 + nCap + nCap + 3) *
+      Assn.list (hp + (F + F + nCap + nCap + 2 + nCap + nCap + 3)) posV' ≤
+      Assn.block hp (2 * F + 5 * nCap + 5) := by
+  calc Assn.list hp vis *
+        Assn.block (hp + F) (F + nCap + nCap + 2 + nCap + nCap + 3) *
+        Assn.list (hp + (F + F + nCap + nCap + 2 + nCap + nCap + 3)) posV'
+      ≤ Assn.block hp F *
+        Assn.block (hp + F) (F + nCap + nCap + 2 + nCap + nCap + 3) *
+        Assn.block (hp + (F + F + nCap + nCap + 2 + nCap + nCap + 3)) nCap :=
+        Assn.mul_le_mul_of_le
+          (Assn.mul_le_mul_of_le (lift_list_le_block_eq h1) le_rfl)
+          (lift_list_le_block_eq h2)
+    _ = Assn.block hp (F + (F + nCap + nCap + 2 + nCap + nCap + 3)) *
+        Assn.block (hp + (F + F + nCap + nCap + 2 + nCap + nCap + 3)) nCap := by
+        rw [lift_block_merge rfl]
+    _ = Assn.block hp (2 * F + 5 * nCap + 5) := by
+        rw [lift_block_merge (by wr_omega)]; congr 1; wr_omega
+
 set_option maxHeartbeats 1600000 in
 theorem lift_phase3_meets {w : ℕ} {prog : Program}
     {f findLabP bfsMap3P markOnWRepP findStartΩP bfs3StartP rotToReachP stackEraseP : ℕ}
@@ -1200,6 +1328,9 @@ theorem lift_phase3_meets {w : ℕ} {prog : Program}
   sep_enter ⟨D, B_cap, R_cap, isCompE, t1Comp, out3_0⟩
     with hD hBG hR hDCS hDM hout3l hCEl ht1Cl hCEiff hCE_t0 hCE_t2 ht1c_lt ht1c_eq hσ_cl hσ_inj hσ_cov ht2_t0
          hfitRc hfitΩ hfitCE hfitT1C hfithp hfitOut hFfit hNfit hw1
+  generalize hQ : (fun (o : Outcome) (_ : Regs) =>
+    (lift_phase3Spec w).post (D, B_cap, R_cap, isCompE, t1Comp, out3_0)
+      [pRcap, pΩ, D.J.n, D.nCap, pCE, pT1C, hp, out3] o.value) = Q_post
   wr_set F := R_cap.map.F
   have hRlen := rendition_encode_length_eq R_cap
   have hDMp := diskMap_encode_props hR hDM
@@ -1235,29 +1366,8 @@ theorem lift_phase3_meets {w : ℕ} {prog : Program}
   sep_step; subst hstkF
   sep_step; subst hstkV
   sep_step; subst hhpEnd
-  -- Split `Assn.free hp (4 * F + 5 * nCap + 5)` into 11 zeroed arrays:
-  have hheap : 4 * F + 5 * D.nCap + 5 =
-      F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F + F := by wr_omega
-  rw [hheap]
-  sep_apply lift_free_split hp (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F) F
-  sep_apply lift_free_split hp (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap) F
-  sep_apply lift_free_split hp (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3) D.nCap
-  sep_apply lift_free_split hp (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap) 3
-  sep_apply lift_free_split hp (F + F + D.nCap + D.nCap + 2 + D.nCap) D.nCap
-  sep_apply lift_free_split hp (F + F + D.nCap + D.nCap + 2) D.nCap
-  sep_apply lift_free_split hp (F + F + D.nCap + D.nCap) 2
-  sep_apply lift_free_split hp (F + F + D.nCap) D.nCap
-  sep_apply lift_free_split hp (F + F) D.nCap
-  sep_apply lift_free_split hp F F
-  rw [lift_free_eq_list hp F, lift_free_eq_list (hp + F) F,
-    lift_free_eq_list (hp + (F + F)) D.nCap, lift_free_eq_list (hp + (F + F + D.nCap)) D.nCap,
-    lift_free_eq_list (hp + (F + F + D.nCap + D.nCap)) 2,
-    lift_free_eq_list (hp + (F + F + D.nCap + D.nCap + 2)) D.nCap,
-    lift_free_eq_list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap)) D.nCap,
-    lift_free_eq_list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap)) 3,
-    lift_free_eq_list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3)) D.nCap,
-    lift_free_eq_list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap)) F,
-    lift_free_eq_list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F)) F]
+  -- Split `Assn.free hp (4 * F + 5 * nCap + 5)` into 11 zeroed arrays in one step:
+  sep_apply phase3_free_split hp F D.nCap
   -- Call 1: `findLabFlag(pLab, F, nJ + 1)`
   have hnJ1_fit : D.J.n + 1 < 2 ^ w := by unfold LiftInputData.nCap at *; wr_omega
   sep_step from (F, rendLab R_cap, D.J.n + 1)
@@ -1286,7 +1396,6 @@ theorem lift_phase3_meets {w : ℕ} {prog : Program}
           subst hfound
           sep_step; sep_step -- v0 := 0; zIn := 0
           have hstartΩ := phase3_start_onOmega_valid D hD hR hDM f_in onW honW_iff
-          -- Shared continuation helper once we have `(v0, z_in)` with `D.IsBfsStart R_cap f_in v0 z_in`!
           have hCE_t0_fin : ∀ z : Fin F, isCompE.getD (R_cap.map.t0 z).1 0 ≠ 0 ↔ isCompE.getD z.1 0 ≠ 0 := fun z => by
             rw [← rendT0_getD R_cap z]; exact hCE_t0 z.1 z.2
           have hCE_t2_fin' : ∀ z : Fin F, isCompE.getD (R_cap.map.t2 z).1 0 ≠ 0 ↔ isCompE.getD z.1 0 ≠ 0 := fun z => by
@@ -1294,30 +1403,108 @@ theorem lift_phase3_meets {w : ℕ} {prog : Program}
           have ht1c_ce_fin : ∀ z : Fin F, isCompE.getD z.1 0 ≠ 0 →
               isCompE.getD (t1Comp.getD (R_cap.map.t2 z).1 0) 0 ≠ 0 := fun z hkz => by
             rw [← rendT2_getD R_cap z]; exact (hσ_cl z.1 z.2 hkz).2.1
-          sep_step with hfound_nz
-          · -- Branch 1: `found ≠ 0` (`startOut` holds `[v0, zIn]`)
-            rw [ite_eq_left hfound_nz]
-            obtain ⟨hz_lt, hv0_lt, hStart⟩ := hstartΩ.1 hfound_nz
-            wr_set v0_1 := (findOnWOmegaPrefix D.Ω onW D.Ω.length).2
-            wr_set zIn_1 := (findOuterFlagPrefix (rendT0 R_cap) (rendT1 R_cap) (rendLab R_cap) R_cap.outer (v0_1 + 1) F).2
-            sep_step -- seq_assoc
-            sep_step; simp only [List.getElem_cons_zero] at hv0; subst hv0
-            sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hzIn; subst hzIn
+          -- Join both branches of `if found` so `rotToReachP` + `stackEraseP` + final assembly run ONCE!
+          refine se_seq_join
+            (α := ℕ × ℕ × ℕ × List ℕ × List ℕ)
+            (l' := fun x =>
+              [pRcap, pΩ, D.J.n, D.nCap, pCE, pT1C, hp, out3, F, pRcap + 1, pRcap + 1 + F,
+               pRcap + 1 + F + F, pRcap + 1 + F + F + F, R_cap.outer, D.Ω.length,
+               hp, hp + F, hp + F + F, hp + F + F + D.nCap, hp + F + F + D.nCap + D.nCap,
+               hp + F + F + D.nCap + D.nCap + 2, hp + F + F + D.nCap + D.nCap + 2 + D.nCap,
+               hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap,
+               hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3,
+               hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap,
+               hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F,
+               hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F + F,
+               fInNat, x.1, (findOnWOmegaPrefix D.Ω onW D.Ω.length).1, x.2.1, x.2.2.1, 0, 0])
+            (φ := fun x =>
+              ∃ hz_lt : x.2.2.1 < F, x.2.1 < D.nCap ∧
+                D.IsBfsStart R_cap f_in x.2.1 ⟨x.2.2.1, hz_lt⟩ ∧
+                x.2.2.2.1.length = 2 ∧ x.2.2.2.2.length = 3)
+            (c' := (255 * F + 150 : ℤ))
+            (Hs' := fun x =>
+              [pRcap ↦ F, Assn.list (pRcap + 1) (rendT0 R_cap),
+               Assn.list (pRcap + 1 + F) (rendT1 R_cap),
+               Assn.list (pRcap + 1 + F + F) (rendT2 R_cap),
+               Assn.list (pRcap + 1 + F + F + F) (rendLab R_cap),
+               pRcap + 1 + 4 * F ↦ R_cap.outer,
+               pΩ ↦ D.Ω.length, Assn.list (pΩ + 1) D.Ω,
+               Assn.list pCE isCompE, Assn.list pT1C t1Comp,
+               Assn.list out3 out3_0,
+               Assn.list hp vis,
+               Assn.block (hp + F) (F + D.nCap + D.nCap),
+               Assn.list (hp + F + F + D.nCap + D.nCap) x.2.2.2.1,
+               Assn.block (hp + (F + F + D.nCap + D.nCap + 2)) (D.nCap + D.nCap),
+               Assn.list (hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap) x.2.2.2.2,
+               Assn.list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3)) (List.replicate D.nCap 0),
+               Assn.list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap)) (List.replicate F 0),
+               Assn.list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F)) (List.replicate F 0)])
+            ?_ ?_
+          · sep_step with hfound_nz
+            · -- Branch 1: `found ≠ 0` (`startOut` holds `[v0, zIn]`)
+              rw [ite_eq_left hfound_nz]
+              obtain ⟨hz_lt, hv0_lt, hStart⟩ := hstartΩ.1 hfound_nz
+              wr_set v0_1 := (findOnWOmegaPrefix D.Ω onW D.Ω.length).2
+              wr_set zIn_1 := (findOuterFlagPrefix (rendT0 R_cap) (rendT1 R_cap) (rendLab R_cap) R_cap.outer (v0_1 + 1) F).2
+              sep_apply phase3_merge_qor hp F D.nCap qOut onW repFlag hqLen honW_l hrep_l
+              sep_apply phase3_merge_vq hp F D.nCap (List.replicate D.nCap 0) (List.replicate D.nCap 0)
+                List.length_replicate List.length_replicate
+              sep_step; simp only [List.getElem_cons_zero] at hv0; subst hv0
+              sep_step
+              exact ⟨hz_lt, hv0_lt, hStart, rfl, List.length_replicate⟩
+            · -- Branch 2: `found = 0` (run BFS 3 via `bfs3StartP`)
+              rw [ite_eq_right (show ¬ (findOnWOmegaPrefix D.Ω onW D.Ω.length).1 ≠ 0 by wr_omega)]
+              have hΩ_all0 := hstartΩ.2 (by wr_omega)
+              have ht0_inv : ∀ z < F, (rendT0 R_cap).getD z 0 < F ∧
+                  (rendT0 R_cap).getD ((rendT0 R_cap).getD z 0) 0 = z ∧
+                  (rendT2 R_cap).getD z 0 < F ∧ 0 < (rendLab R_cap).getD z 0 ∧ (rendLab R_cap).getD z 0 - 1 < D.nCap := by
+                intro z hz
+                refine ⟨(ht012 z hz).1, ?_, (ht012 z hz).2.2, (hlabB z hz).1, (hlabB z hz).2⟩
+                rw [rendT0_getD R_cap ⟨z, hz⟩, rendT0_getD R_cap (R_cap.map.t0 ⟨z, hz⟩), hM.t0_t0]
+              sep_step from (F, D.nCap, rendT0 R_cap, rendT2 R_cap, rendLab R_cap, isCompE, t1Comp, D.Ω, onW, repFlag,
+                List.replicate D.nCap 0, List.replicate D.nCap 0, List.replicate 3 0)
+                with houtLen' hΩvis hInvBfs
+              focus
+                have hΩ_not_onW : ∀ w0 ∈ D.Ω, onW.getD w0 0 = 0 := by
+                  intro w0 hw0; obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hw0
+                  have := (hΩ_all0 i hi).2; rwa [List.getD_eq_getElem _ _ hi] at this
+                obtain ⟨_, hz_lt, hv0_lt, hStart⟩ :=
+                  phase3_start_bfs3_valid D hD hBG hR hDCS hDM f_in hfIn_lab isCompE onW visV' qV' out' tail
+                    hCEiff honW_iff hΩ_not_onW hΩvis hInvBfs
+                wr_set v0_2 := out'.getD 0 0
+                wr_set zIn_2 := out'.getD 1 0
+                have hout0_g : out'[0]'(by wr_omega) = v0_2 := (List.getD_eq_getElem out' 0 (by wr_omega)).symm
+                have hout1_g : out'[1]'(by wr_omega) = zIn_2 := (List.getD_eq_getElem out' 0 (by wr_omega)).symm
+                sep_apply phase3_merge_qor hp F D.nCap qOut onW repFlag hqLen honW_l hrep_l
+                sep_apply phase3_merge_vq hp F D.nCap visV' qV' hInvBfs.1 hInvBfs.2.1
+                sep_step -- v0 := mem[bfsOut]
+                rw [hout0_g]
+                sep_step
+                rw [hout1_g]
+                exact ⟨hz_lt, hv0_lt, hStart, List.length_replicate, houtLen'⟩
+              all_goals
+                simp only [rendT0_length, rendT2_length, rendLab_length, hCEl, honW_l, hrep_l,
+                  encList, List.length_cons, List.length_replicate] at *
+                first
+                | rfl
+                | wr_omega
+          · -- Shared continuation executed ONCE for both branches!
+            rintro ⟨tmpVal, v0, zIn, sOut, bOut⟩ ⟨hz_lt, hv0_lt, hStart, hsOutL, hbOutL⟩
+            sep_apply phase3_merge_mid_all hp F D.nCap sOut bOut hsOutL hbOutL
             -- Call `rotToReachIn`
-            sep_step from (F, rendT2 R_cap, t1Comp, vis, zIn_1)
+            sep_step from (F, rendT2 R_cap, t1Comp, vis, zIn)
             focus
               subst ha
               obtain ⟨ha_lt, C_D, D_algo, hfst, hsnd, hlenC, hlenD, hposC, hleC, hACV⟩ :=
                 phase3_rot_and_erase_valid D hD hBG hR hDCS hDM f_in hfIn_lab isCompE t1Comp vis
-                  hCEiff hCE_t0_fin hCE_t2_fin' ht1c_eq ht1c_ce_fin hinR_iff v0_1 ⟨zIn_1, hz_lt⟩ hStart
+                  hCEiff hCE_t0_fin hCE_t2_fin' ht1c_eq ht1c_ce_fin hinR_iff v0 ⟨zIn, hz_lt⟩ hStart
               -- Call `stackLoopErase`
-              sep_step from (F, D.nCap, rendT0 R_cap, rendLab R_cap, t1Comp, v0_1,
-                rotToReachInList (rendT2 R_cap) t1Comp vis F zIn_1,
+              sep_step from (F, D.nCap, rendT0 R_cap, rendLab R_cap, t1Comp, v0,
+                rotToReachInList (rendT2 R_cap) t1Comp vis F zIn,
                 List.replicate D.nCap 0, List.replicate F 0, List.replicate F 0)
                 with hsfLen hsvLen hposLen htakeF htakeV hlenD_1
               focus
                 rw [hlenC] at hlenD_1; subst hlenD_1
-                -- Reassemble `encList D.Ω`, split `stkF`/`stkV` at `C_D.length`, merge all scratch blocks!
                 sep_apply (Assn.list_cons pΩ D.Ω.length D.Ω).symm
                 sep_apply (congrArg (Assn.list pΩ) hΩ_cons.symm)
                 have hsf_split : stkF' = C_D.map Fin.val ++ stkF'.drop C_D.length := by
@@ -1330,24 +1517,7 @@ theorem lift_phase3_meets {w : ℕ} {prog : Program}
                 sep_apply (congrArg (Assn.list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F))) hsv_split)
                 sep_apply Assn.list_append (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F))
                   D_algo (stkV'.drop D_algo.length)
-                -- Convert 9 scratch arrays into `Assn.block hp (2 * F + 5 * nCap + 5)`!
-                sep_apply lift_list_le_block_eq (a := hp) (l := vis) (n := F) hvisLen
-                sep_apply lift_list_le_block_eq (a := hp + F) (l := qOut) (n := F) hqLen
-                sep_apply lift_list_le_block_eq (a := hp + (F + F)) (l := onW) (n := D.nCap) honW_l
-                sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap)) (l := repFlag) (n := D.nCap) hrep_l
-                sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap)) (l := [v0_1, zIn_1]) (n := 2) rfl
-                sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap + 2)) (l := List.replicate D.nCap 0) (n := D.nCap) List.length_replicate
-                sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap)) (l := List.replicate D.nCap 0) (n := D.nCap) List.length_replicate
-                sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap)) (l := List.replicate 3 0) (n := 3) List.length_replicate
-                sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3)) (l := posV') (n := D.nCap) hposLen
-                sep_apply lift_block_merge (a := hp) (b := hp + F) (n := F) (m := F) rfl
-                sep_apply lift_block_merge (a := hp) (b := hp + (F + F)) (n := F + F) (m := D.nCap) rfl
-                sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap)) (n := F + F + D.nCap) (m := D.nCap) rfl
-                sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap)) (n := F + F + D.nCap + D.nCap) (m := 2) rfl
-                sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap + 2)) (n := F + F + D.nCap + D.nCap + 2) (m := D.nCap) rfl
-                sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap)) (n := F + F + D.nCap + D.nCap + 2 + D.nCap) (m := D.nCap) rfl
-                sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap)) (n := F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap) (m := 3) rfl
-                sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3)) (n := F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3) (m := D.nCap) rfl
+                sep_apply phase3_merge_final hp F D.nCap vis posV' hvisLen hposLen
                 sep_apply lift_list_le_block_eq
                   (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap) + (C_D.map Fin.val).length)
                   (l := stkF'.drop C_D.length) (n := F - C_D.length) (by simp [hsfLen])
@@ -1357,6 +1527,7 @@ theorem lift_phase3_meets {w : ℕ} {prog : Program}
                 have hsf_addr : hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap) + (C_D.map Fin.val).length =
                     hp + 2 * F + 5 * D.nCap + 5 + C_D.length := by simp; wr_omega
                 rw [hsf_addr]
+                subst hQ
                 sep_run
                 have hout3_set :
                     ((out3_0.set 0 (hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap)).set 1
@@ -1371,136 +1542,24 @@ theorem lift_phase3_meets {w : ℕ} {prog : Program}
                 try simp only [rendT0_length, rendLab_length]
                 first
                 | rfl
-                | wr_omega
                 | exact fun x hx => ⟨(ht012 x hx).1, ht1c_lt x hx, (hlabB x hx).1, (hlabB x hx).2⟩
             all_goals
               try simp only [rendT2_length]
               first
               | rfl
-              | wr_omega
               | exact fun x hx => ⟨(ht012 x hx).2.2, ht1c_lt x hx⟩
-          · -- Branch 2: `found = 0` (run BFS 3 via `bfs3StartP`)
-            rw [ite_eq_right (show ¬ (findOnWOmegaPrefix D.Ω onW D.Ω.length).1 ≠ 0 by wr_omega)]
-            have hΩ_all0 := hstartΩ.2 (by wr_omega)
-            have ht0_inv : ∀ z < F, (rendT0 R_cap).getD z 0 < F ∧
-                (rendT0 R_cap).getD ((rendT0 R_cap).getD z 0) 0 = z ∧
-                (rendT2 R_cap).getD z 0 < F ∧ 0 < (rendLab R_cap).getD z 0 ∧ (rendLab R_cap).getD z 0 - 1 < D.nCap := by
-              intro z hz
-              refine ⟨(ht012 z hz).1, ?_, (ht012 z hz).2.2, (hlabB z hz).1, (hlabB z hz).2⟩
-              rw [rendT0_getD R_cap ⟨z, hz⟩, rendT0_getD R_cap (R_cap.map.t0 ⟨z, hz⟩), hM.t0_t0]
-            sep_step -- seq_assoc
-            sep_step from (F, D.nCap, rendT0 R_cap, rendT2 R_cap, rendLab R_cap, isCompE, t1Comp, D.Ω, onW, repFlag,
-              List.replicate D.nCap 0, List.replicate D.nCap 0, List.replicate 3 0)
-              with houtLen' hΩvis hInvBfs
-            focus
-              have hΩ_not_onW : ∀ w0 ∈ D.Ω, onW.getD w0 0 = 0 := by
-                intro w0 hw0; obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hw0
-                have := (hΩ_all0 i hi).2; rwa [List.getD_eq_getElem _ _ hi] at this
-              obtain ⟨_, hz_lt, hv0_lt, hStart⟩ :=
-                phase3_start_bfs3_valid D hD hBG hR hDCS hDM f_in hfIn_lab isCompE onW visV' qV' out' tail
-                  hCEiff honW_iff hΩ_not_onW hΩvis hInvBfs
-              wr_set v0_2 := out'.getD 0 0
-              wr_set zIn_2 := out'.getD 1 0
-              have hout0_g : out'[0]'(by wr_omega) = v0_2 := (List.getD_eq_getElem out' 0 (by wr_omega)).symm
-              have hout1_g : out'[1]'(by wr_omega) = zIn_2 := (List.getD_eq_getElem out' 0 (by wr_omega)).symm
-              sep_step -- seq_assoc
-              sep_step -- v0 := mem[bfsOut]
-              sep_step -- zIn := mem[bfsOut + 1]
-              rw [hout0_g, hout1_g]
-              -- Call `rotToReachIn`
-              sep_step from (F, rendT2 R_cap, t1Comp, vis, zIn_2)
-              focus
-                subst ha
-                obtain ⟨ha_lt, C_D, D_algo, hfst, hsnd, hlenC, hlenD, hposC, hleC, hACV⟩ :=
-                  phase3_rot_and_erase_valid D hD hBG hR hDCS hDM f_in hfIn_lab isCompE t1Comp vis
-                    hCEiff hCE_t0_fin hCE_t2_fin' ht1c_eq ht1c_ce_fin hinR_iff v0_2 ⟨zIn_2, hz_lt⟩ hStart
-                -- Call `stackLoopErase`
-                sep_step from (F, D.nCap, rendT0 R_cap, rendLab R_cap, t1Comp, v0_2,
-                  rotToReachInList (rendT2 R_cap) t1Comp vis F zIn_2,
-                  List.replicate D.nCap 0, List.replicate F 0, List.replicate F 0)
-                  with hsfLen hsvLen hposLen htakeF htakeV hlenD_1
-                focus
-                  rw [hlenC] at hlenD_1; subst hlenD_1
-                  sep_apply (Assn.list_cons pΩ D.Ω.length D.Ω).symm
-                  sep_apply (congrArg (Assn.list pΩ) hΩ_cons.symm)
-                  have hsf_split : stkF' = C_D.map Fin.val ++ stkF'.drop C_D.length := by
-                    rw [← hfst, ← htakeF, hlenC, List.take_append_drop]
-                  have hsv_split : stkV' = D_algo ++ stkV'.drop D_algo.length := by
-                    rw [hlenD, ← hsnd, ← htakeV, hlenC, List.take_append_drop]
-                  sep_apply (congrArg (Assn.list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap))) hsf_split)
-                  sep_apply Assn.list_append (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap))
-                    (C_D.map Fin.val) (stkF'.drop C_D.length)
-                  sep_apply (congrArg (Assn.list (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F))) hsv_split)
-                  sep_apply Assn.list_append (hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F))
-                    D_algo (stkV'.drop D_algo.length)
-                  sep_apply lift_list_le_block_eq (a := hp) (l := vis) (n := F) hvisLen
-                  sep_apply lift_list_le_block_eq (a := hp + F) (l := qOut) (n := F) hqLen
-                  sep_apply lift_list_le_block_eq (a := hp + (F + F)) (l := onW) (n := D.nCap) honW_l
-                  sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap)) (l := repFlag) (n := D.nCap) hrep_l
-                  sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap)) (l := List.replicate 2 0) (n := 2) List.length_replicate
-                  sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap + 2)) (l := visV') (n := D.nCap) hInvBfs.1
-                  sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap)) (l := qV') (n := D.nCap) hInvBfs.2.1
-                  sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap)) (l := out') (n := 3) houtLen'
-                  sep_apply lift_list_le_block_eq (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3)) (l := posV') (n := D.nCap) hposLen
-                  sep_apply lift_block_merge (a := hp) (b := hp + F) (n := F) (m := F) rfl
-                  sep_apply lift_block_merge (a := hp) (b := hp + (F + F)) (n := F + F) (m := D.nCap) rfl
-                  sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap)) (n := F + F + D.nCap) (m := D.nCap) rfl
-                  sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap)) (n := F + F + D.nCap + D.nCap) (m := 2) rfl
-                  sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap + 2)) (n := F + F + D.nCap + D.nCap + 2) (m := D.nCap) rfl
-                  sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap)) (n := F + F + D.nCap + D.nCap + 2 + D.nCap) (m := D.nCap) rfl
-                  sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap)) (n := F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap) (m := 3) rfl
-                  sep_apply lift_block_merge (a := hp) (b := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3)) (n := F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3) (m := D.nCap) rfl
-                  sep_apply lift_list_le_block_eq
-                    (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap) + (C_D.map Fin.val).length)
-                    (l := stkF'.drop C_D.length) (n := F - C_D.length) (by simp [hsfLen])
-                  sep_apply lift_list_le_block_eq
-                    (a := hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F) + D_algo.length)
-                    (l := stkV'.drop D_algo.length) (n := F - D_algo.length) (by simp [hsvLen])
-                  have hsf_addr : hp + (F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap) + (C_D.map Fin.val).length =
-                      hp + 2 * F + 5 * D.nCap + 5 + C_D.length := by simp; wr_omega
-                  rw [hsf_addr]
-                  sep_run
-                  have hout3_set :
-                      ((out3_0.set 0 (hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap)).set 1
-                        (hp + F + F + D.nCap + D.nCap + 2 + D.nCap + D.nCap + 3 + D.nCap + F)).set 2 C_D.length =
-                      [hp + 2 * F + 5 * D.nCap + 5, hp + 2 * F + 5 * D.nCap + 5 + F, C_D.length] := by
-                    rcases List.length_eq_three.mp hout3l with ⟨a1, b1, c1, rfl⟩
-                    simp only [List.set_cons_zero, List.set_cons_succ, List.cons.injEq, and_true]
-                    exact ⟨by wr_omega, by wr_omega⟩
-                  rw [hout3_set]
-                  sep_exists pRcap, pΩ, pCE, pT1C, hp, out3, f_in, C_D, D_algo
-                all_goals
-                  try simp only [rendT0_length, rendLab_length]
-                  first
-                  | rfl
-                  | wr_omega
-                  | exact fun x hx => ⟨(ht012 x hx).1, ht1c_lt x hx, (hlabB x hx).1, (hlabB x hx).2⟩
-              all_goals
-                try simp only [rendT2_length]
-                first
-                | rfl
-                | wr_omega
-                | exact fun x hx => ⟨(ht012 x hx).2.2, ht1c_lt x hx⟩
-            all_goals
-              try simp only [rendT0_length, rendT2_length, rendLab_length, hCEl, honW_l, hrep_l,
-                encList, List.length_cons, List.length_replicate] at *
-              first
-              | rfl
-              | wr_omega
         all_goals
-          try simp only [rendT0_length, rendT1_length, rendLab_length, honW_l, encList, List.length_cons] at *
+          simp only [rendT0_length, rendT1_length, rendLab_length, honW_l, encList, List.length_cons] at *
           first
           | rfl
           | wr_omega
           | exact fun x hx => ⟨(ht012 x hx).1, (ht012 x hx).2.1⟩
-      all_goals
-        try simp only [rendLab_length]
-        rfl
-    all_goals
-      try simp only [rendT0_length, rendT1_length, rendT2_length]
+      simp only [rendLab_length]
       rfl
-  all_goals
-    try simp only [rendLab_length]
-    rfl
+    all_goals
+      simp only [rendT0_length, rendT1_length, rendT2_length]
+      rfl
+  simp only [rendLab_length]
+  rfl
 
 end MinorDecomp

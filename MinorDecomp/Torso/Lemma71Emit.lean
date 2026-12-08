@@ -4,6 +4,7 @@ public import MinorDecomp.Torso.Lemma71Procs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Vortex emission Word-RAM procedures for Lemma 7.1 (`Lemma71Emit`)

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereNeedsPre
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereMainValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Handle Pure Obligations (`BandAlgoLetterHandleRunSphereNeeds`)

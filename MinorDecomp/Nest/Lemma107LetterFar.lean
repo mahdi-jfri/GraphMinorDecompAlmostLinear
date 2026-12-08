@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterOfChords
 import all MinorDecomp.Nest.PlanarCyclesMixed
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Two chords of one face with disjoint cuts

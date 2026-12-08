@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoOneStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A linear connchip test for `s=k=1`

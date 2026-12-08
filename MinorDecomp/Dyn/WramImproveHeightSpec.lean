@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramDynInitPre
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Specification, Word-Size, and Potential Lemmas for `dynImproveHeight` (`[Dyn2023, §6, Lemma 6.1]`)

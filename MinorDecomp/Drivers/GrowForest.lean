@@ -5,6 +5,8 @@ public import MinorDecomp.Drivers.GrowRootSetup
 public import MinorDecomp.Drivers.GrowOutputWrite
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level Grow forest runner (Section 2 & Lemma 5.2)
@@ -298,52 +300,52 @@ private theorem growForest_rootSetup_meets {w : ℕ} {p : Program} {idx : String
     (hw : 1 < 2 ^ w) (hmods : ∀ m ∈ growForestModules splitEntry, m.Placed p idx) :
     Meets w p (idx "growForest.rootSetup") ((growRootSetupSpec w).withCost fun J _ =>
       growNodeSetupCost J [] [] + 25 * J.n + 130) := by
-  have hf := hmods growForestModule (by simp [growForestModules])
-  have hg := hmods (growProcedureModule splitEntry) (by simp [growForestModules, growProcedureModules])
-  have ha := hmods arrayMod (by simp [growForestModules, growProcedureModules])
-  have hi := hmods incMod (by simp [growForestModules, growProcedureModules])
-  have had := hmods adjMod (by simp [growForestModules, growProcedureModules])
-  have hco := hmods compOffMod (by simp [growForestModules, growProcedureModules])
+  have hf := hmods growForestModule (by first | mem_step | simp [growForestModules])
+  have hg := hmods (growProcedureModule splitEntry) (by first | mem_step | simp [growForestModules, growProcedureModules])
+  have ha := hmods arrayMod (by first | mem_step | simp [growForestModules, growProcedureModules])
+  have hi := hmods incMod (by first | mem_step | simp [growForestModules, growProcedureModules])
+  have had := hmods adjMod (by first | mem_step | simp [growForestModules, growProcedureModules])
+  have hco := hmods compOffMod (by first | mem_step | simp [growForestModules, growProcedureModules])
   have hinc : Meets w p (idx "incBuild") ((incBuildSpec w).withCost fun t _ => incBuildCost t.1.n t.1.m) :=
     incBuild_meets hw
-      (hi "incBuild" (fun i => incBuild (i "incCount") (i "prefixSums") (i "incFill")) (by simp [incMod]))
-      (incCount_meets hw (hi "incCount" (fun _ => incCount) (by simp [incMod])))
-      (prefixSums_meets (ha "prefixSums" (fun _ => prefixSums) (by simp [arrayMod])))
-      (incFill_meets hw (hi "incFill" (fun _ => incFill) (by simp [incMod])))
+      (hi "incBuild" (fun i => incBuild (i "incCount") (i "prefixSums") (i "incFill")) (by first | mem_step | simp [incMod]))
+      (incCount_meets hw (hi "incCount" (fun _ => incCount) (by first | mem_step | simp [incMod])))
+      (prefixSums_meets (ha "prefixSums" (fun _ => prefixSums) (by first | mem_step | simp [arrayMod])))
+      (incFill_meets hw (hi "incFill" (fun _ => incFill) (by first | mem_step | simp [incMod])))
   have hadj : Meets w p (idx "adjBuild") ((adjBuildSpec w).withCost fun t _ => adjBuildCost t.1 t.2.1.length) :=
     adjBuild_meets
-      (had "adjBuild" (fun i => adjBuild (i "adjCount") (i "prefixSums") (i "adjFill")) (by simp [adjMod]))
-      (adjCount_meets hw (had "adjCount" (fun _ => adjCount) (by simp [adjMod])))
-      (prefixSums_meets (ha "prefixSums" (fun _ => prefixSums) (by simp [arrayMod])))
-      (adjFill_meets hw (had "adjFill" (fun _ => adjFill) (by simp [adjMod])))
+      (had "adjBuild" (fun i => adjBuild (i "adjCount") (i "prefixSums") (i "adjFill")) (by first | mem_step | simp [adjMod]))
+      (adjCount_meets hw (had "adjCount" (fun _ => adjCount) (by first | mem_step | simp [adjMod])))
+      (prefixSums_meets (ha "prefixSums" (fun _ => prefixSums) (by first | mem_step | simp [arrayMod])))
+      (adjFill_meets hw (had "adjFill" (fun _ => adjFill) (by first | mem_step | simp [adjMod])))
   have hcompOff : Meets w p (idx "compOff") ((compOffSpec w).withCost fun t _ => compOffCost t.1.n t.1.m) := by
-    have hs := compOffScan_meets hw (hco "compOffScan" (fun _ => compOffScan) (by simp [compOffMod]))
+    have hs := compOffScan_meets hw (hco "compOffScan" (fun _ => compOffScan) (by first | mem_step | simp [compOffMod]))
     have hb := compOffBfs_meets hw
-      (hco "compOffBfs" (fun i => compOffBfs (i "compOffScan")) (by simp [compOffMod])) hs
+      (hco "compOffBfs" (fun i => compOffBfs (i "compOffScan")) (by first | mem_step | simp [compOffMod])) hs
     have hl := compOffLoop_meets hw
-      (hco "compOffLoop" (fun i => compOffLoop (i "compOffBfs")) (by simp [compOffMod])) hb
+      (hco "compOffLoop" (fun i => compOffLoop (i "compOffBfs")) (by first | mem_step | simp [compOffMod])) hb
     exact compOff_meets hw
-      (hco "compOff" (fun i => compOff (i "compOffLoop")) (by simp [compOffMod])) hl
+      (hco "compOff" (fun i => compOff (i "compOffLoop")) (by first | mem_step | simp [compOffMod])) hl
   have hv := emitVertPairs_meets (w := w)
-    (hg "grow.vertexPairs" (fun _ => emitVertPairs) (by simp [growProcedureModule]))
+    (hg "grow.vertexPairs" (fun _ => emitVertPairs) (by first | mem_step | simp [growProcedureModule]))
   have he := emitEdgePairs_meets (w := w)
-    (hg "grow.edgePairs" (fun _ => emitEdgePairs) (by simp [growProcedureModule]))
+    (hg "grow.edgePairs" (fun _ => emitEdgePairs) (by first | mem_step | simp [growProcedureModule]))
   have hbucket := compactBucket_meets
     (hg "grow.bucket" (fun i => compactBucket (i "grow.vertexPairs") (i "grow.edgePairs") (i "adjBuild"))
-      (by simp [growProcedureModule])) hv he hadj
+      (by first | mem_step | simp [growProcedureModule])) hv he hadj
   have hb := growBuckets_meets
     (hg "grow.buckets" (fun i => growBuckets (i "compOff") (i "grow.bucket"))
-      (by simp [growProcedureModule])) hcompOff hbucket
+      (by first | mem_step | simp [growProcedureModule])) hcompOff hbucket
   have hm := markGrowCentre_meets (w := w)
-    (hg "grow.mark" (fun i => markGrowCentre (i "grow.markList")) (by simp [growProcedureModule]))
-    (hg "grow.markList" (fun _ => ordMarkList) (by simp [growProcedureModule]))
+    (hg "grow.mark" (fun i => markGrowCentre (i "grow.markList")) (by first | mem_step | simp [growProcedureModule]))
+    (hg "grow.markList" (fun _ => ordMarkList) (by first | mem_step | simp [growProcedureModule]))
   have hsetup := growNodeSetup_meets
     (hg "grow.setup" (fun i => growNodeSetup (i "grow.mark") (i "incBuild") (i "grow.buckets"))
-      (by simp [growProcedureModule])) hm hinc hb
+      (by first | mem_step | simp [growProcedureModule])) hm hinc hb
   exact growRootSetup_meets
     (hf "growForest.rootSetup" (fun i => growRootSetup (i "growForest.range") (i "grow.setup"))
-      (by simp [growForestModule]))
-    (hf "growForest.range" (fun _ => ordInitRange) (by simp [growForestModule]))
+      (by first | mem_step | simp [growForestModule]))
+    (hf "growForest.range" (fun _ => ordInitRange) (by first | mem_step | simp [growForestModule]))
     hsetup
 
 private theorem growForest_writeOutput_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -351,17 +353,17 @@ private theorem growForest_writeOutput_meets {w : ℕ} {p : Program} {idx : Stri
     (hmods : ∀ m ∈ growForestModules splitEntry, m.Placed p idx) :
     Meets w p (idx "growForest.writeOutput") ((writeGrowOutputSpec w).withCost fun xs _ =>
       17 * ((growBagStream xs).length + (growDrawingStream xs).length) + 200 * xs.length + 220) := by
-  have hf := hmods growForestModule (by simp [growForestModules])
-  have ha := hmods arrayMod (by simp [growForestModules, growProcedureModules])
+  have hf := hmods growForestModule (by first | mem_step | simp [growForestModules])
+  have ha := hmods arrayMod (by first | mem_step | simp [growForestModules, growProcedureModules])
   have hcopyNode := copyGrowSavedNode_meets (w := w)
-    (hf "growForest.copySavedNode" (fun i => copyGrowSavedNode (i "copy")) (by simp [growForestModule]))
-    (ha "copy" (fun _ => WordRAM.Std.copy) (by simp [arrayMod]))
+    (hf "growForest.copySavedNode" (fun i => copyGrowSavedNode (i "copy")) (by first | mem_step | simp [growForestModule]))
+    (ha "copy" (fun _ => WordRAM.Std.copy) (by first | mem_step | simp [arrayMod]))
   have hcopyOut := copyGrowOutput_meets
     (hf "growForest.copyOutput" (fun i => copyGrowOutput (i "growForest.copySavedNode"))
-      (by simp [growForestModule])) hcopyNode
+      (by first | mem_step | simp [growForestModule])) hcopyNode
   exact writeGrowOutput_meets
     (hf "growForest.writeOutput" (fun i => writeGrowOutput (i "growForest.copyOutput"))
-      (by simp [growForestModule])) hcopyOut
+      (by first | mem_step | simp [growForestModule])) hcopyOut
 
 /-! ## Main verification of `runGrowForest` -/
 
@@ -376,15 +378,15 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
     Meets w p (idx "growForest") (runGrowForestSpec w R β L T splitSpaceCoeff splitTimeCoeff) := by
   have hprocMods : ∀ m ∈ growProcedureModules splitEntry, m.Placed p idx := fun m hm =>
     hmods m (List.mem_cons_of_mem _ hm)
-  have hf := hmods growForestModule (by simp [growForestModules])
-  have hg := hmods (growProcedureModule splitEntry) (by simp [growForestModules, growProcedureModules])
+  have hf := hmods growForestModule (by first | mem_step | simp [growForestModules])
+  have hg := hmods (growProcedureModule splitEntry) (by first | mem_step | simp [growForestModules, growProcedureModules])
   have hrun : p.procs[idx "growForest"]? =
       some (runGrowForest (idx "growForest.rootSetup") (idx "grow.openFrame")
         (idx "grow.traverseAt") (idx "growForest.writeOutput")) :=
     hf "growForest" (fun i => runGrowForest (i "growForest.rootSetup") (i "grow.openFrame")
-      (i "grow.traverseAt") (i "growForest.writeOutput")) (by simp [growForestModule])
+      (i "grow.traverseAt") (i "growForest.writeOutput")) (by first | mem_step | simp [growForestModule])
   have hopen := openGrowFrame_meets (w := w)
-    (hg "grow.openFrame" (fun _ => openGrowFrame) (by simp [growProcedureModule]))
+    (hg "grow.openFrame" (fun _ => openGrowFrame) (by first | mem_step | simp [growProcedureModule]))
   have hwrite := growForest_writeOutput_meets (w := w) hmods
   -- Enter `runGrowForestSpec`.
   sep_enter ⟨H, G, r⟩ with hH hnonplan hG hnoMinor hw hRFit hWFit haFit hgFit hSpaceFit hsplitSpace hsplitTime
@@ -538,7 +540,7 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
     have hgrowProc : p.procs[idx "grow"]? =
         some (grow (idx "grow.splitSetup") (idx "grow.emit") (idx "grow.scan")) :=
       hg "grow" (fun i => grow (i "grow.splitSetup") (i "grow.emit") (i "grow.scan"))
-        (by simp [growProcedureModule])
+        (by first | mem_step | simp [growProcedureModule])
     have hchild_meets := growScanChild_meets (w := w) (p := p) (f := idx "grow")
       (H := H) (G := G) (R := R) (β := β) (L := L)
       (splitSpaceCoeff := splitSpaceCoeff) (splitTimeCoeff := splitTimeCoeff)
@@ -551,13 +553,13 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
       hgrowProc hgrowBelow (by dsimp only [basePtr] at *; wr_omega) (by wr_omega)
       hchild_valid hspace_sum
     have htrav_mod := growTraversalModule_meets (capacity := cap)
-      (hmods growTraversalModule (by simp [growForestModules, growProcedureModules]))
-      (hmods growChildModule (by simp [growForestModules, growProcedureModules]))
-      (hmods growDrawingModule (by simp [growForestModules, growProcedureModules]))
+      (hmods growTraversalModule (by first | mem_step | simp [growForestModules, growProcedureModules]))
+      (hmods growChildModule (by first | mem_step | simp [growForestModules, growProcedureModules]))
+      (hmods growDrawingModule (by first | mem_step | simp [growForestModules, growProcedureModules]))
       hchild_meets
     have htravAt := traverseGrowAt_meets
       (hg "grow.traverseAt" (fun i => traverseGrowAt (i "growTraversal"))
-        (by simp [growProcedureModule])) htrav_mod
+        (by first | mem_step | simp [growProcedureModule])) htrav_mod
     -- Pack `cfg`, initial `growStateAssn`, and `growScanCursor` at `0`.
     sep_apply (list_three_eq_forest cfgPtr a H.encode.length (R H.encode)).symm
     have hinv0 : growStateInv basePtr endPtr [] basePtr avail0 :=

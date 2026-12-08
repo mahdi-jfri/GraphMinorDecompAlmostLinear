@@ -14,6 +14,7 @@ import all MinorDecomp.Nest.BandAlgoPasteMath
 import MinorDecomp.Surface.PasteScan
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cycle-Paste Helpers and Skeleton Construction for Crosscap Lemma 10.7

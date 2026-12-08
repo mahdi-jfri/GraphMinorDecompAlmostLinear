@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineGraftModTop
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Bridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The graft meets its spec (`refGraftComponents_meets`)
@@ -15,8 +16,8 @@ and the content `ord0` of the order. This file turns it into `refGraftComponents
 * the pre of the spec, with its scratch and its order as blocks, is the raw pre of some pair
   `(R, ord0)` with `R.d = d` (`refGraftComponents_pre_le`, from `refGraftMod_pre_ex`);
 * the raw post gives the post of the spec, with the header `RefGraftRun.hdr'`, the arrays
-  `RefGraftRun.arr'` and the decomposition of `RefGraftRun.out_spec`; the buffers of the scratch
-  are blocks again (`refGraftComponents_post_le`);
+  `RefGraftRun.arr'` and the decomposition of `RefGraftRun.out_spec`; the scratch is already a
+  single block (`refGraftComponents_post_le`);
 * the costs of the five stages add up to a constant times `refGraftCost d`
   (`RefGraftRun.top_cost_le`, from the arithmetic of `refGraftMod_cost_arith`).
 
@@ -50,7 +51,6 @@ lemma refGraftMod_cost_arith {B P s r mX nTot nBlk numV nEdges numComps ms kNew 
       Kg * (kNew * (B * B + 1) + nBlk + nTot + 1) +
       Ka * (kNew * (B * B + 1) + nEdges * (B + 1) + 1) + 45 * numV + 2000 ≤
     (2 * K1 + 7 * K2 + 8 * K3 + 9 * Kf + 5 * Kg + 4 * Ka + 2045) * (s * P + 1) := by
-  -- `P` is at least each of the factors that the costs multiply the counts by
   have hBB : B ≤ B * B := Nat.le_mul_self B
   have hP1 : B * B + 1 ≤ P := hP ▸ Nat.le_mul_of_pos_left _ (Nat.succ_pos B)
   have hP2 : B + 1 ≤ P := hP ▸ Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
@@ -59,7 +59,6 @@ lemma refGraftMod_cost_arith {B P s r mX nTot nBlk numV nEdges numComps ms kNew 
     rw [hP, Nat.mul_comm (B * B)]
     exact Nat.mul_le_mul_left _ (by wr_omega)
   have hsP : 1 ≤ s * P := Nat.mul_le_mul (by wr_omega : 1 ≤ s) (by wr_omega : 1 ≤ P)
-  -- each count is at most `s P`
   have hsB : s * B + s = s * (B + 1) := by ring
   have hs1 : s * (B + 1) ≤ s * P := Nat.mul_le_mul_left _ hP2
   have hrB : r * B ≤ s * B := Nat.mul_le_mul_right _ (by wr_omega)
@@ -72,29 +71,28 @@ lemma refGraftMod_cost_arith {B P s r mX nTot nBlk numV nEdges numComps ms kNew 
   have aC : numComps ≤ s * (B + 1) := by wr_omega
   have a5 : nEdges * (B + 1) ≤ s * P := calc
     nEdges * (B + 1) ≤ nTot * (B * B) * (B + 1) := Nat.mul_le_mul_right _ hE
-    _ = nTot * (B * B * (B + 1)) := by ring
+    _ = nTot * (B * B * (B + 1)) := Nat.mul_assoc _ _ _
     _ ≤ s * P := Nat.mul_le_mul (by wr_omega) hP4
   have a6 : (mX + 3 * (r * B) + r + nBlk) * (B + 1) ≤ 3 * (s * P) := calc
     (mX + 3 * (r * B) + r + nBlk) * (B + 1) ≤ (3 * (s * (B + 1))) * (B + 1) :=
       Nat.mul_le_mul_right _ (by wr_omega)
-    _ = 3 * (s * ((B + 1) * (B + 1))) := by ring
+    _ = 3 * (s * ((B + 1) * (B + 1))) := by rw [Nat.mul_assoc, Nat.mul_assoc]
     _ ≤ 3 * (s * P) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hP3)
   have a7 : (mX + ms) * (B + 1) ≤ 2 * (s * P) := calc
     (mX + ms) * (B + 1) ≤ (2 * s) * (B + 1) := Nat.mul_le_mul_right _ (by wr_omega)
-    _ = 2 * (s * (B + 1)) := by ring
+    _ = 2 * (s * (B + 1)) := Nat.mul_assoc _ _ _
     _ ≤ 2 * (s * P) := Nat.mul_le_mul_left _ hs1
   have a8 : numComps * (B * B + 1) ≤ s * P := calc
     numComps * (B * B + 1) ≤ (s * (B + 1)) * (B * B + 1) := Nat.mul_le_mul_right _ aC
     _ = s * P := by rw [hP, Nat.mul_assoc]
   have a9 : 4 * (s + 1) * (B * B + 1) ≤ 8 * (s * P) := calc
     4 * (s + 1) * (B * B + 1) ≤ (8 * s) * (B * B + 1) := Nat.mul_le_mul_right _ (by wr_omega)
-    _ = 8 * (s * (B * B + 1)) := by ring
+    _ = 8 * (s * (B * B + 1)) := Nat.mul_assoc _ _ _
     _ ≤ 8 * (s * P) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hP1)
   have a10 : kNew * (B * B + 1) ≤ 3 * (s * P) := calc
     kNew * (B * B + 1) ≤ (3 * (s * (B + 1))) * (B * B + 1) := Nat.mul_le_mul_right _ (by wr_omega)
-    _ = 3 * (s * ((B + 1) * (B * B + 1))) := by ring
+    _ = 3 * (s * ((B + 1) * (B * B + 1))) := by rw [Nat.mul_assoc, Nat.mul_assoc]
     _ = 3 * (s * P) := by rw [hP]
-  -- the cost of each stage
   have t1 : nTot * (B * B + 1) + nBlk * (B + 1) + 1 ≤ 2 * (s * P + 1) := by wr_omega
   have t2 : numComps + nEdges * (B + 1) + nBlk * (B * B + 1) + nTot * P +
       (mX + 3 * (r * B) + r + nBlk) * (B + 1) + 1 ≤ 7 * (s * P + 1) := by wr_omega
@@ -150,8 +148,38 @@ section Irr
 
 attribute [local irreducible] refExpandCap
 
+private lemma pre_pull_pure {P : Prop} {a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15
+    a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 : Assn} :
+    ⌜P⌝ * a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * a9 * a10 * a11 * a12 * a13 * a14 *
+      a15 * a16 * a17 * a18 * a19 * a20 * a21 * a22 * a23 * a24 * a25 * a26 * a27 * a28 * a29 =
+    ⌜P⌝ * (a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * a9 * a10 * a11 * a12 * a13 * a14 *
+      a15 * a16 * a17 * a18 * a19 * a20 * a21 * a22 * a23 * a24 * a25 * a26 * a27 * a28 * a29) := by
+  simp only [mul_assoc]
 
-set_option maxHeartbeats 1000000 in
+private lemma pre_reassoc {cfg pref exp blk dxHdr xPar xLeft xRight xBL xBag subBase actHdr
+    pPar pLeft pRight pBagLen pBag pEdges pDep pHeight pTop pFree
+    inX inF inBlk prof mapV comp ord scr1 scr2 : Assn} :
+    cfg * pref * exp * blk * dxHdr * xPar * xLeft * xRight * xBL * xBag * subBase * actHdr *
+      pPar * pLeft * pRight * pBagLen * pBag * pEdges * pDep * pHeight * pTop * pFree *
+      inX * inF * inBlk * prof * mapV * comp * ord * scr1 * scr2 =
+    cfg * dxHdr * actHdr * xLeft *
+      (pref * exp * subBase * prof * comp * scr2) *
+      (blk * xPar * xRight * xBL * xBag *
+        pPar * pLeft * pRight * pBagLen * pBag * pEdges * pDep * pHeight * pTop * pFree *
+        inX * inF * inBlk * mapV * ord * scr1) := by
+  have h1 : ∀ A : Assn, A * pPar * pLeft * pRight * pBagLen * pBag * pEdges * pDep * pHeight * pTop * pFree =
+      A * (pPar * pLeft * pRight * pBagLen * pBag * pEdges * pDep * pHeight * pTop * pFree) := fun _ => by
+    simp only [mul_assoc]
+  have h2 : ∀ A : Assn, A * xRight * xBL * xBag = A * (xRight * xBL * xBag) := fun _ => by
+    simp only [mul_assoc]
+  have h3 : ∀ A : Assn, A * inX * inF * inBlk = A * (inX * inF * inBlk) := fun _ => by
+    simp only [mul_assoc]
+  rw [h1, h1, h2, h2, h3, h3]
+  generalize pPar * pLeft * pRight * pBagLen * pBag * pEdges * pDep * pHeight * pTop * pFree = Td
+  generalize xRight * xBL * xBag = Xr
+  generalize inX * inF * inBlk = In
+  ac_rfl
+
 /-- **The pre of the graft is the raw pre of a run.** The order and the scratch are blocks in
 the pre of `refGraftComponentsSpec`; their contents and the facts of the pre make a run `R` with
 `R.d = d` (`refGraftMod_pre_ex`). -/
@@ -167,100 +195,52 @@ theorem refGraftComponents_pre_le {ws : ℕ} (d : RefGraftIn) (args : List ℕ) 
     iSup_le fun pActiveHdr =>
     iSup_le fun pOrderOut =>
     iSup_le fun pScr => ?_
+  rw [pre_pull_pure, Assn.pure_mul_le]
+  rintro ⟨hargs, hp, hws⟩
   have e : refGraftScrWords d = 53 * d.bufLen + 11 * d.bufLen := by
     unfold refGraftScrWords RefGraftIn.bufLen; ring
-  calc _ = ⌜args = [pCfgG, pPref, d.W.length, pExp, d.EV.length, pBlk, d.BV.length, pDXHdr,
-          pActiveHdr, pOrderOut, pScr] ∧ RefGraftPre d ∧ pScr + refGraftWordNeed d < 2 ^ ws⌝ *
-      (Assn.list pCfgG [d.pInX, d.pInF, d.pInBlk, d.pProfFlat, d.pMapV, d.pCompBuf] *
-        Assn.list pPref (d.W.map d.nid) *
-        Assn.list pExp d.expL *
-        Assn.list pBlk d.blkL *
-        Assn.list pDXHdr (refXHdrList d.rootX d.mX d.ms (dynEllAut d.k) d.hpX) *
-        Assn.list (d.hpX) d.xPar *
-        Assn.list (d.hpX + refExpandCap d.ms (dynEllAut d.k)) d.xLeft *
-        Assn.list (d.hpX + refExpandCap d.ms (dynEllAut d.k) + refExpandCap d.ms
-          (dynEllAut d.k)) d.xRight *
-        Assn.list (d.hpX + refExpandCap d.ms (dynEllAut d.k) + refExpandCap d.ms
-          (dynEllAut d.k) + refExpandCap d.ms (dynEllAut d.k)) d.xBL *
-        Assn.list (d.hpX + refExpandCap d.ms (dynEllAut d.k) + refExpandCap d.ms
-          (dynEllAut d.k) + refExpandCap d.ms (dynEllAut d.k) + refExpandCap d.ms
-            (dynEllAut d.k)) d.xBag *
-        Assn.list (d.hpX + refExpandCap d.ms (dynEllAut d.k) + refExpandCap d.ms
-          (dynEllAut d.k) + refExpandCap d.ms (dynEllAut d.k) + refExpandCap d.ms
-            (dynEllAut d.k) + refExpandCap d.ms (dynEllAut d.k) * dynEllAut d.k) d.subBase *
-        Assn.list pActiveHdr d.h.toList *
-        Assn.list d.h.pPar d.a.par *
-        Assn.list d.h.pLeft d.a.left *
-        Assn.list d.h.pRight d.a.right *
-        Assn.list d.h.pBagLen d.a.bagLen *
-        Assn.list d.h.pBag d.a.bag *
-        Assn.list d.h.pEdges d.a.edges *
-        Assn.list d.h.pDep d.a.dep *
-        Assn.list d.h.pHeight d.a.height *
-        Assn.list d.h.pTop d.a.top *
-        Assn.list d.h.pFree d.a.freeStack *
-        Assn.list d.pInX d.inX *
-        Assn.list d.pInF d.inF *
-        Assn.list d.pInBlk (List.replicate d.h.cap 0) *
-        Assn.list d.pProfFlat d.profF *
-        Assn.list d.pMapV (List.replicate d.n 0) *
-        Assn.block d.pCompBuf d.h.cap *
-        Assn.block pOrderOut d.h.cap * Assn.block pScr (53 * d.bufLen) *
-        Assn.block (pScr + 53 * d.bufLen) (11 * d.bufLen)) := by
-        rw [e, Assn.block_add]; ac_rfl
-    _ ≤ _ := by
-      rw [Assn.pure_mul_le]
-      rintro ⟨hargs, hp, hws⟩
-      refine refGraftMod_pre_ex hp (by wr_omega) fun ⟨R, ord0⟩ hx hl => ?_
-      dsimp only at hx hl
-      subst hx
-      dsimp only [refGraftComponentsRawSpec]
-      refine Assn.le_iSup_of pCfgG (Assn.le_iSup_of pPref (Assn.le_iSup_of pExp
-        (Assn.le_iSup_of pBlk (Assn.le_iSup_of pDXHdr (Assn.le_iSup_of pActiveHdr
-          (Assn.le_iSup_of pOrderOut (Assn.le_iSup_of pScr
-            (Assn.le_pure_mul ⟨hargs, hws, hl⟩ ?_))))))))
-      rw [refGraftScrBufs_53, R.hdrL_eq, R.xHdrL_eq]
+  rw [e, Assn.block_add, ← mul_assoc]
+  refine refGraftMod_pre_ex hp (by wr_omega) fun ⟨R, ord0⟩ hx hl => ?_
+  dsimp only at hx hl
+  subst hx
+  dsimp only [refGraftComponentsRawSpec]
+  refine Assn.le_iSup_of pCfgG (Assn.le_iSup_of pPref (Assn.le_iSup_of pExp
+    (Assn.le_iSup_of pBlk (Assn.le_iSup_of pDXHdr (Assn.le_iSup_of pActiveHdr
+      (Assn.le_iSup_of pOrderOut (Assn.le_iSup_of pScr
+        (Assn.le_pure_mul ⟨hargs, hws, hl⟩ ?_))))))))
+  rw [refGraftStaticAssn_def, refGraftWorkAssn_def, R.hdrL_eq, R.xHdrL_eq]
+  exact le_of_eq pre_reassoc
 
 /-! ## The post -/
 
-/-- A list of length `k` and a list after it make a block. -/
-lemma refGraftMod_list_join {p k N : ℕ} {a b : List ℕ} (ha : a.length = k)
-    (h : k + b.length = N) : Assn.list p a * Assn.list (p + k) b ≤ Assn.block p N := by
-  subst ha
-  rw [← Assn.list_append]
-  exact Assn.list_le_block (by rw [List.length_append]; exact h)
+private lemma post_reassoc {P : Prop} {cfg pref exp blk dxHdr x0 x1 x2 x3 x4 subBase actHdr
+    a0 a1 a2 a3 a4 a5 a6 a7 a8 free inX inF inBlk prof mapV comp ord scr1 scr2 : Assn}
+    (hP : P) :
+    cfg * dxHdr * actHdr *
+      (pref * exp * subBase * prof * comp * scr2) *
+      (x0 * x1 * x2 * x3 * x4) *
+      blk *
+      (a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8) *
+      free * inX * inF * inBlk * mapV * ord * scr1 ≤
+    ⌜P⌝ * cfg * pref * exp * blk * dxHdr * x0 * x1 * x2 * x3 * x4 * subBase * actHdr *
+      a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * free * inX * inF * inBlk *
+      prof * mapV * comp * ord * (scr1 * scr2) := by
+  have hpull : ⌜P⌝ * cfg * pref * exp * blk * dxHdr * x0 * x1 * x2 * x3 * x4 * subBase * actHdr *
+      a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * free * inX * inF * inBlk *
+      prof * mapV * comp * ord * (scr1 * scr2) =
+    ⌜P⌝ * (cfg * pref * exp * blk * dxHdr * (x0 * x1 * x2 * x3 * x4) * subBase * actHdr *
+      (a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8) * free * inX * inF * inBlk *
+      prof * mapV * comp * ord * (scr1 * scr2)) := by
+    simp only [mul_assoc]
+  rw [hpull]
+  refine Assn.le_pure_mul hP (le_of_eq ?_)
+  generalize x0 * x1 * x2 * x3 * x4 = X
+  generalize a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 = A
+  ac_rfl
 
-/-- The rest of a buffer after its first `k` words. -/
-lemma RefGraftRun.drop_len {ws : ℕ} (R : RefGraftRun ws) (i : ℕ) {k : ℕ} (hk : k ≤ R.d.bufLen)
-    (hi : i < 53 := by wr_omega) : k + ((R.s i).drop k).length = R.d.bufLen := by
-  rw [List.length_drop, R.sL i hi]
-  wr_omega
-
-/-- The queue of Phase 1 fills buffer `0`. -/
-lemma RefGraftRun.expOrd_len {ws : ℕ} (R : RefGraftRun ws) :
-    R.p1.expOrd.length = R.d.bufLen := by
-  rw [R.p1_eq.1, RefGraftPhase1In.expOrd_length]
-  exact R.sL 0
-
-/-- The vertices of Phase 1 fill buffer `1`. -/
-lemma RefGraftRun.vOf_len {ws : ℕ} (R : RefGraftRun ws) : R.p1.vOf.length = R.d.bufLen := by
-  rw [R.p1_eq.2.2.2.1, R.ids_facts.2.2.1]
-  exact R.sL 1
-
-/-- The first ends of the edges of Phase 1 fill buffer `2`. -/
-lemma RefGraftRun.edgeU_len {ws : ℕ} (R : RefGraftRun ws) : R.p1.edgeU.length = R.d.bufLen := by
-  rw [R.p1_eq.2.2.2.2.2.1, R.edges_facts.2.1]
-  exact R.sL 2
-
-/-- The second ends of the edges of Phase 1 fill buffer `3`. -/
-lemma RefGraftRun.edgeV_len {ws : ℕ} (R : RefGraftRun ws) : R.p1.edgeV.length = R.d.bufLen := by
-  rw [R.p1_eq.2.2.2.2.2.2.1, R.edges_facts.2.2.1]
-  exact R.sL 3
-
-set_option maxHeartbeats 1000000 in
 /-- **The raw post of a run gives the post of the graft**, with the header `RefGraftRun.hdr'`,
 the arrays `RefGraftRun.arr'`, the decomposition of `RefGraftRun.out_spec` and the order
-`RefGraftRun.ordOut`. The buffers of the scratch are blocks again. -/
+`RefGraftRun.ordOut`. The scratch is already one block. -/
 theorem refGraftComponents_post_le {ws : ℕ} (x : RefGraftRun ws × List ℕ) (args : List ℕ)
     (r : ℕ) :
     (refGraftComponentsRawSpec ws).post x args r ≤
@@ -293,323 +273,12 @@ theorem refGraftComponents_post_le {ws : ℕ} (x : RefGraftRun ws × List ℕ) (
     refine ⟨hargs, ?_, R.ordOut_len hord, hD', R.hp.inF_len, R.inF_zero, R.p1.hinBlk_len,
       R.inBlk_zero, rfl, rfl, rfl, rfl, rfl, rfl⟩
     have := R.kNew_le_nFree; have := R.hp.rep.free_sum; wr_omega
-  obtain ⟨-, -, -, -, hcL, hcBL, -⟩ := R.buf2
-  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
-  have h3L : 3 ≤ R.d.bufLen := by wr_omega
-  have hBL : dynBagCap R.d.k ≤ R.d.bufLen := by
-    have := R.bufLen_eq; have := Nat.le_mul_self (dynBagCap R.d.k); wr_omega
-  have hG : (Assn.list (pScr) R.p1.expOrd *
-        Assn.list (pScr + R.d.bufLen) R.p1.vOf *
-        Assn.list (pScr + 2 * R.d.bufLen) R.p1.edgeU *
-        Assn.list (pScr + 3 * R.d.bufLen) R.p1.edgeV *
-        Assn.block (pScr + 4 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 5 * R.d.bufLen) R.d.bufLen *
-        (Assn.block (pScr + 6 * R.d.bufLen) (dynBagCap R.d.k) *
-        Assn.list (pScr + 6 * R.d.bufLen + dynBagCap R.d.k) ((R.s 6).drop (dynBagCap R.d.k))) *
-        Assn.block (pScr + 7 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 8 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 9 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 10 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 11 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 12 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 13 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 14 * R.d.bufLen) R.d.bufLen *
-        (Assn.list (pScr + 15 * R.d.bufLen) [R.d.nTot, R.p1.numV, R.p1.nEdges] *
-        Assn.list (pScr + 15 * R.d.bufLen + 3) ((R.s 15).drop 3)) *
-        Assn.block (pScr + 16 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 17 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 18 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 19 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 20 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 21 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 22 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 23 * R.d.bufLen) R.d.bufLen *
-        (Assn.list (pScr + 24 * R.d.bufLen) R.out3b.locPar *
-        Assn.list (pScr + 24 * R.d.bufLen + R.d.localCap) ((R.s 24).drop R.d.localCap)) *
-        (Assn.list (pScr + 25 * R.d.bufLen) R.out3b.locLeft *
-        Assn.list (pScr + 25 * R.d.bufLen + R.d.localCap) ((R.s 25).drop R.d.localCap)) *
-        (Assn.list (pScr + 26 * R.d.bufLen) R.out3b.locRight *
-        Assn.list (pScr + 26 * R.d.bufLen + R.d.localCap) ((R.s 26).drop R.d.localCap)) *
-        (Assn.list (pScr + 27 * R.d.bufLen) R.out3b.locBL *
-        Assn.list (pScr + 27 * R.d.bufLen + R.d.localCap) ((R.s 27).drop R.d.localCap)) *
-        (Assn.list (pScr + 28 * R.d.bufLen) R.out3b.locBag *
-        Assn.list (pScr + 28 * R.d.bufLen + R.d.localCap * dynBagCap R.d.k)
-          ((R.s 28).drop (R.d.localCap * dynBagCap R.d.k))) *
-        Assn.block (pScr + 29 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 30 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 31 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 32 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 33 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 34 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 35 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 36 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 37 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 38 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 39 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 40 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 41 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 42 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 43 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 44 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 45 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 46 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 47 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 48 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 49 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 50 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 51 * R.d.bufLen) R.d.bufLen *
-        Assn.list (pScr + 52 * R.d.bufLen) (R.s 52)) ≤
-      (Assn.block (pScr) R.d.bufLen *
-        Assn.block (pScr + R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 2 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 3 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 4 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 5 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 6 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 7 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 8 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 9 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 10 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 11 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 12 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 13 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 14 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 15 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 16 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 17 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 18 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 19 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 20 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 21 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 22 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 23 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 24 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 25 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 26 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 27 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 28 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 29 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 30 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 31 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 32 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 33 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 34 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 35 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 36 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 37 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 38 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 39 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 40 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 41 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 42 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 43 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 44 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 45 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 46 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 47 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 48 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 49 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 50 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 51 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 52 * R.d.bufLen) R.d.bufLen) :=
-    Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-        (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-            (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-              (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                  (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                    (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                        (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                            (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                              (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                                (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                                  (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                                    (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                                      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                                        (Assn.list_le_block R.expOrd_len)
-      (Assn.list_le_block R.vOf_len))
-      (Assn.list_le_block R.edgeU_len))
-      (Assn.list_le_block R.edgeV_len))
-      (le_rfl))
-      (le_rfl))
-      (refGraftMod_block_join (R.drop_len 6 hBL)))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (refGraftMod_list_join rfl (R.drop_len 15 h3L)))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (refGraftMod_list_join R.out3b.hpar_len (R.drop_len 24 hcL)))
-      (refGraftMod_list_join R.out3b.hleft_len (R.drop_len 25 hcL)))
-      (refGraftMod_list_join R.out3b.hright_len (R.drop_len 26 hcL)))
-      (refGraftMod_list_join R.out3b.hbl_len (R.drop_len 27 hcL)))
-      (refGraftMod_list_join R.out3b.hbag_len (R.drop_len 28 hcBL)))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (le_rfl))
-      (Assn.list_le_block (R.sL 52))
   have e : 53 * R.d.bufLen + 11 * R.d.bufLen = refGraftScrWords R.d := by
     unfold refGraftScrWords RefGraftIn.bufLen; ring
-  have hle :
-      Assn.list pCfgG [R.d.pInX, R.d.pInF, R.d.pInBlk, R.d.pProfFlat, R.d.pMapV, R.d.pCompBuf] *
-      Assn.list pPref (R.d.W.map R.d.nid) *
-      Assn.list pExp R.d.expL *
-      Assn.list pBlk R.d.blkL *
-      Assn.list pDXHdr R.xHdrL *
-      Assn.list (R.d.hpX) R.d.xPar *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k)) R.d.xRight *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-          (dynEllAut R.d.k)) R.d.xBag *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-          (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) * dynEllAut R.d.k) R.d.subBase *
-      Assn.list pActiveHdr R.hdr'.toList *
-      RefGraftAuxActiveAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pDep R.d.h.pHeight R.d.h.pTop (R.g3 ord0) R.dep1 (R.height1 ord0)
-        (R.top1 ord0) *
-      Assn.list R.d.h.pFree R.free2 *
-      Assn.list R.d.pInX R.d.inX *
-      Assn.list R.d.pInF R.d.inF *
-      Assn.list R.d.pInBlk R.p1.inBlk *
-      Assn.list R.d.pProfFlat R.d.profF *
-      Assn.list R.d.pMapV (List.replicate R.d.n 0) *
-      Assn.block R.d.pCompBuf R.d.h.cap *
-      Assn.list pOrderOut (R.ordOut ord0) *
-      (Assn.block (pScr) R.d.bufLen *
-        Assn.block (pScr + R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 2 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 3 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 4 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 5 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 6 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 7 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 8 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 9 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 10 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 11 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 12 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 13 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 14 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 15 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 16 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 17 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 18 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 19 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 20 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 21 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 22 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 23 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 24 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 25 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 26 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 27 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 28 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 29 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 30 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 31 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 32 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 33 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 34 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 35 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 36 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 37 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 38 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 39 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 40 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 41 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 42 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 43 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 44 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 45 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 46 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 47 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 48 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 49 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 50 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 51 * R.d.bufLen) R.d.bufLen *
-        Assn.block (pScr + 52 * R.d.bufLen) R.d.bufLen) *
-      Assn.block (pScr + 53 * R.d.bufLen) (11 * R.d.bufLen) ≤
-      Assn.list pCfgG [R.d.pInX, R.d.pInF, R.d.pInBlk, R.d.pProfFlat, R.d.pMapV, R.d.pCompBuf] *
-      Assn.list pPref (R.d.W.map R.d.nid) *
-      Assn.list pExp R.d.expL *
-      Assn.list pBlk R.d.blkL *
-      Assn.list pDXHdr (refXHdrList R.d.rootX R.d.mX R.d.ms (dynEllAut R.d.k) R.d.hpX) *
-      Assn.list (R.d.hpX) R.d.xPar *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k)) R.d.xRight *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-          (dynEllAut R.d.k)) R.d.xBag *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-          (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) * dynEllAut R.d.k) R.d.subBase *
-      Assn.list pActiveHdr R.hdr'.toList *
-      Assn.list R.d.h.pPar (R.g3 ord0).parList *
-      Assn.list R.d.h.pLeft (R.g3 ord0).leftList *
-      Assn.list R.d.h.pRight (R.g3 ord0).rightList *
-      Assn.list R.d.h.pBagLen (R.g3 ord0).blList *
-      Assn.list R.d.h.pBag (R.g3 ord0).bagFlat *
-      Assn.list R.d.h.pEdges (R.g3 ord0).edgesFlat *
-      Assn.list R.d.h.pDep R.dep1 *
-      Assn.list R.d.h.pHeight (R.height1 ord0) *
-      Assn.list R.d.h.pTop (R.top1 ord0) *
-      Assn.list R.d.h.pFree R.free2 *
-      Assn.list R.d.pInX R.d.inX *
-      Assn.list R.d.pInF R.d.inF *
-      Assn.list R.d.pInBlk R.p1.inBlk *
-      Assn.list R.d.pProfFlat R.d.profF *
-      Assn.list R.d.pMapV (List.replicate R.d.n 0) *
-      Assn.block R.d.pCompBuf R.d.h.cap *
-      Assn.list pOrderOut (R.ordOut ord0) *
+  have hscr : Assn.block pScr (53 * R.d.bufLen) *
+      Assn.block (pScr + 53 * R.d.bufLen) (11 * R.d.bufLen) =
       Assn.block pScr (refGraftScrWords R.d) := by
-    rw [refGraftScrBlocks_53, mul_assoc _ (Assn.block pScr (53 * R.d.bufLen)), ← Assn.block_add, e,
-      RefGraftAuxActiveAssn_def, ← R.xHdrL_eq]
-    exact le_of_eq (by ac_rfl)
-  have key := Assn.le_pure_mul hψ (le_trans (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hG)
-    le_rfl) hle)
+    rw [← Assn.block_add, e]
   refine Assn.le_iSup_of pCfgG (Assn.le_iSup_of pPref (Assn.le_iSup_of pExp (Assn.le_iSup_of pBlk
     (Assn.le_iSup_of pDXHdr (Assn.le_iSup_of pActiveHdr (Assn.le_iSup_of pOrderOut
       (Assn.le_iSup_of pScr (Assn.le_iSup_of R.hdr' (Assn.le_iSup_of (R.arr' ord0)
@@ -618,8 +287,9 @@ theorem refGraftComponents_post_le {ws : ℕ} (x : RefGraftRun ws × List ℕ) (
             (Assn.le_iSup_of R.d.xPar (Assn.le_iSup_of R.d.xLeft (Assn.le_iSup_of R.d.xRight
               (Assn.le_iSup_of R.d.xBL (Assn.le_iSup_of R.d.xBag (Assn.le_iSup_of R.d.subBase
                 (?_))))))))))))))))))))))
-  dsimp only [RefGraftRun.arr', DynTDArrays.ofRefGraft] at key ⊢
-  simpa only [mul_assoc] using key
+  dsimp only [RefGraftRun.arr', DynTDArrays.ofRefGraft]
+  rw [refGraftStaticAssn_def, refGraftXAssn_def, RefGraftAuxActiveAssn_def, ← R.xHdrL_eq, ← hscr]
+  exact post_reassoc hψ
 
 /-! ## The graft -/
 

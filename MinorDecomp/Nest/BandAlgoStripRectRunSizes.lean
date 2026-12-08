@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunFacts
 public import MinorDecomp.Nest.BandAlgoGlueStrip
 public import MinorDecomp.Nest.BandAlgoGlueCrop
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sizes of the tables of the rectangle of a strip

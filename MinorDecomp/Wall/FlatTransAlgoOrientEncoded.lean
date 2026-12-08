@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoPathHeader
 public import MinorDecomp.Wall.FlatTransAlgoOrient
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Orienting a path in the shared encoding

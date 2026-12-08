@@ -13,6 +13,9 @@ public import WordRAM.Sep.Spec
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Component Gluing and Folio Exchange (the apex-or-folio step of Lemma 14.1, completion step)
@@ -2496,26 +2499,26 @@ public def folioApexGlueMod : Module String :=
 public theorem folioApexGlueMod_noRand : folioApexGlueMod.NoRand := by
   unfold folioApexGlueMod; wram_no_rand
 
-public theorem folioApexGlueMod_names_nodup : folioApexGlueMod.names.Nodup :=
-  nodup_of_check (by decide)
+public theorem folioApexGlueMod_names_nodup : folioApexGlueMod.names.Nodup := by
+  fast_names_nodup
 
 /-- Every program linking `folioApexGlueMod` meets `folioApexGlueAnswerSpec` at
 `"folioApexGlueAnswer"`. -/
 public theorem folioApexGlueMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
     (h : folioApexGlueMod.Placed prog idx) :
     Meets w prog (idx "folioApexGlueAnswer") (folioApexGlueAnswerSpec w) := by
-  have hCopy := folioApexCopyWords_meets (w := w) (h "folioApexCopyWords" (fun _ => folioApexCopyWords) (by simp [folioApexGlueMod]))
-  have hEmitU := folioApexEmitGlueU_meets (w := w) (h "folioApexEmitGlueU" (fun i => folioApexEmitGlueU (i "folioApexCopyWords")) (by simp [folioApexGlueMod])) hCopy
-  have hSumK := folioApexSumCompK_meets (w := w) (h "folioApexSumCompK" (fun _ => folioApexSumCompK) (by simp [folioApexGlueMod]))
-  have hCompBags := folioApexEmitCompBags_meets (w := w) (h "folioApexEmitCompBags" (fun i => folioApexEmitCompBags (i "folioApexCopyWords")) (by simp [folioApexGlueMod])) hCopy
+  have hCopy := folioApexCopyWords_meets (w := w) (h "folioApexCopyWords" (fun _ => folioApexCopyWords) (by first | mem_step | simp [folioApexGlueMod]))
+  have hEmitU := folioApexEmitGlueU_meets (w := w) (h "folioApexEmitGlueU" (fun i => folioApexEmitGlueU (i "folioApexCopyWords")) (by first | mem_step | simp [folioApexGlueMod])) hCopy
+  have hSumK := folioApexSumCompK_meets (w := w) (h "folioApexSumCompK" (fun _ => folioApexSumCompK) (by first | mem_step | simp [folioApexGlueMod]))
+  have hCompBags := folioApexEmitCompBags_meets (w := w) (h "folioApexEmitCompBags" (fun i => folioApexEmitCompBags (i "folioApexCopyWords")) (by first | mem_step | simp [folioApexGlueMod])) hCopy
   have hAllBags := folioApexEmitAllBags_meets (w := w) (h "folioApexEmitAllBags" (fun i =>
-    folioApexEmitAllBags (i "folioApexCopyWords") (i "folioApexSumCompK") (i "folioApexEmitCompBags")) (by simp [folioApexGlueMod])) hCopy hSumK hCompBags
-  have hSumE := folioApexSumCompE_meets (w := w) (h "folioApexSumCompE" (fun _ => folioApexSumCompE) (by simp [folioApexGlueMod]))
-  have hShiftE := folioApexEmitShiftedEdges_meets (w := w) (h "folioApexEmitShiftedEdges" (fun _ => folioApexEmitShiftedEdges) (by simp [folioApexGlueMod]))
+    folioApexEmitAllBags (i "folioApexCopyWords") (i "folioApexSumCompK") (i "folioApexEmitCompBags")) (by first | mem_step | simp [folioApexGlueMod])) hCopy hSumK hCompBags
+  have hSumE := folioApexSumCompE_meets (w := w) (h "folioApexSumCompE" (fun _ => folioApexSumCompE) (by first | mem_step | simp [folioApexGlueMod]))
+  have hShiftE := folioApexEmitShiftedEdges_meets (w := w) (h "folioApexEmitShiftedEdges" (fun _ => folioApexEmitShiftedEdges) (by first | mem_step | simp [folioApexGlueMod]))
   have hAllEdges := folioApexEmitAllEdges_meets (w := w) (h "folioApexEmitAllEdges" (fun i =>
-    folioApexEmitAllEdges (i "folioApexSumCompE") (i "folioApexEmitShiftedEdges")) (by simp [folioApexGlueMod])) hSumE hShiftE
+    folioApexEmitAllEdges (i "folioApexSumCompE") (i "folioApexEmitShiftedEdges")) (by first | mem_step | simp [folioApexGlueMod])) hSumE hShiftE
   exact folioApexGlueAnswer_meets (w := w) (h "folioApexGlueAnswer" (fun i =>
-    folioApexGlueAnswer (i "folioApexEmitGlueU") (i "folioApexEmitAllBags") (i "folioApexEmitAllEdges")) (by simp [folioApexGlueMod]))
+    folioApexGlueAnswer (i "folioApexEmitGlueU") (i "folioApexEmitAllBags") (i "folioApexEmitAllEdges")) (by first | mem_step | simp [folioApexGlueMod]))
     hEmitU hAllBags hAllEdges
 
 end FolioApexGlue

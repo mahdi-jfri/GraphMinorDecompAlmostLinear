@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Grid.ApexGridBfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1b Word-RAM procedures for `[KPS, Lemma 5.7]`

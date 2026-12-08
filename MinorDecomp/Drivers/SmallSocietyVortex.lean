@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Statement.Society
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Vortex transactions on the original edge numbers

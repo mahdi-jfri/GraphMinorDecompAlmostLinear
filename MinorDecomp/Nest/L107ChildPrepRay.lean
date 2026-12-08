@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildPrepHelpers
 public import MinorDecomp.Wall.Lemma131PeelHelpers
 public import MinorDecomp.Nest.ScanAlgo
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # W2 Radial Path Path-End, Zeroing, and Slice-Copy Helpers (`L107ChildPrepRay`)

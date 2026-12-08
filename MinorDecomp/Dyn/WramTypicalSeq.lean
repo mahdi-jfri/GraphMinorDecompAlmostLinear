@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.TypicalSeq
 public import WordRAM.Std.Array
 public import WordRAM.Sep.Layouts
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM typical-sequence and odometer primitives (`[BK96, §3]`)

@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Dyn.WramImproveHeight
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Word-RAM Module for `dynImproveHeight` (`[Dyn2023, §6, Lemma 6.1]`)
@@ -67,24 +69,24 @@ theorem improveHeightMod_meetsO (Ksh Kref : ℕ) :
         ((dynImproveHeightSpec ws C C' K).withCost fun d _ => K * d.credits) := by
   refine ⟨max (4 * Kref + 2100) (Ksh + 300), ?_⟩
   intro ws prog idx C C' him hhi hshr href K hK
-  have hpFind := him "dynImproveFindSeqLen" (fun _ => dynFindSeqLen) (by simp [improveHeightMod])
-  have hpFill := him "dynImproveFillSeqs" (fun _ => dynImproveFillSeqs) (by simp [improveHeightMod])
-  have hpRev := him "dynImproveReverse" (fun _ => dynImproveReverse) (by simp [improveHeightMod])
+  have hpFind := him "dynImproveFindSeqLen" (fun _ => dynFindSeqLen) (by first | mem_step | simp [improveHeightMod])
+  have hpFill := him "dynImproveFillSeqs" (fun _ => dynImproveFillSeqs) (by first | mem_step | simp [improveHeightMod])
+  have hpRev := him "dynImproveReverse" (fun _ => dynImproveReverse) (by first | mem_step | simp [improveHeightMod])
   have hpStep := him "dynImproveUnbalStep"
-    (fun i => hiGetUnbalStep (i "hiLongestPath") (i "hiFilterPush")) (by simp [improveHeightMod])
+    (fun i => hiGetUnbalStep (i "hiLongestPath") (i "hiFilterPush")) (by first | mem_step | simp [improveHeightMod])
   have hpLoop := him "dynImproveUnbalLoop"
-    (fun i => hiGetUnbalLoop (i "dynImproveUnbalStep")) (by simp [improveHeightMod])
+    (fun i => hiGetUnbalLoop (i "dynImproveUnbalStep")) (by first | mem_step | simp [improveHeightMod])
   have hpPref := him "dynImproveUnbalPrefix"
     (fun i => dynImproveUnbalPrefix (i "dynImproveFindSeqLen") (i "dynImproveFillSeqs")
-      (i "dynImproveUnbalLoop") (i "dynImproveReverse")) (by simp [improveHeightMod])
+      (i "dynImproveUnbalLoop") (i "dynImproveReverse")) (by first | mem_step | simp [improveHeightMod])
   have hpURef := him "dynImproveUnbalRefine"
     (fun i => dynImproveUnbalRefine (i "dynImproveUnbalPrefix") (i "refRefine"))
-    (by simp [improveHeightMod])
+    (by first | mem_step | simp [improveHeightMod])
   have hpMain := him "dynImproveHeight"
     (fun i => dynImproveHeight (i "dynShrink") (i "dynImproveUnbalRefine"))
-    (by simp [improveHeightMod])
-  have hpLP := hhi "hiLongestPath" (fun _ => hiLongestPath) (by simp [heightImproveMod])
-  have hpFP := hhi "hiFilterPush" (fun _ => hiFilterPush) (by simp [heightImproveMod])
+    (by first | mem_step | simp [improveHeightMod])
+  have hpLP := hhi "hiLongestPath" (fun _ => hiLongestPath) (by first | mem_step | simp [heightImproveMod])
+  have hpFP := hhi "hiFilterPush" (fun _ => hiFilterPush) (by first | mem_step | simp [heightImproveMod])
   have hFindM := dynFindSeqLen_meets (ws := ws) hpFind
   have hFillM := dynImproveFillSeqs_meets (ws := ws) hpFill
   have hRevM := dynImproveReverse_meets (ws := ws) hpRev

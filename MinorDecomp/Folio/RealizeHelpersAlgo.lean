@@ -8,6 +8,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Operation 1: Bounded Realizing Graph (Section 14)

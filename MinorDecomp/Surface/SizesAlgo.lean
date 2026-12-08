@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Nest.Lemma102Contract
 public import MinorDecomp.Surface.Lemma101Sizes
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sizes of Lemma 10.1 on the machine
@@ -633,15 +635,15 @@ theorem surfSizesMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ} {mN
     Meets w prog (idx "surf.sizeFrom") (surfSizeSpec w m T_m) ∧
     Meets w prog (idx "surf.sigma") (surfSigmaSpec w m T_m) := by
   have hpow := surfPow_meets (w := w)
-    (hpl "surf.pow" (fun idx => surfPow (idx "surf.pow")) (by simp [surfSizesMod]))
+    (hpl "surf.pow" (fun idx => surfPow (idx "surf.pow")) (by first | mem_step | simp [surfSizesMod]))
   have hstep := surfStep_meets hm_ge
     (hpl "surf.step" (fun idx => surfStep (idx "surf.pow") (idx mName))
-      (by simp [surfSizesMod])) hpow hm
+      (by first | mem_step | simp [surfSizesMod])) hpow hm
   have hsize := surfSizeFrom_meets
     (hpl "surf.sizeFrom" (fun idx => surfSizeFrom (idx "surf.sizeFrom") (idx "surf.step"))
-      (by simp [surfSizesMod])) hstep
+      (by first | mem_step | simp [surfSizesMod])) hstep
   exact ⟨hstep, hsize, surfSigma_meets
-    (hpl "surf.sigma" (fun idx => surfSigma (idx "surf.sizeFrom")) (by simp [surfSizesMod]))
+    (hpl "surf.sigma" (fun idx => surfSigma (idx "surf.sizeFrom")) (by first | mem_step | simp [surfSizesMod]))
     hsize⟩
 
 end

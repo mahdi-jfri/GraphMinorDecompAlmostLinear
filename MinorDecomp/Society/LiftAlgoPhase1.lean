@@ -5,6 +5,7 @@ public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.7 — Phase 1 Word-RAM procedures (vortex location, exterior classification, capped society)

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunTabs
 public import MinorDecomp.Nest.BandAlgoGluePiece2
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertStrip
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Table Layouts for Stages (d) and (e) of `bandLetterHandleRun`

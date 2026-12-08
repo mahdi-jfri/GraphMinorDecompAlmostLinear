@@ -9,6 +9,7 @@ public import MinorDecomp.Folio.RowsOrCliqueDefs
 public import MinorDecomp.Society.CompactAlgo
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Math and `AlmostLinear` Budget for Value-Mode Recursion of Lemma 14.1
@@ -108,7 +109,7 @@ theorem bucketPieceGraph_no_port_adj {G : Graph} (hG : G.IsValid) {R : Finset �
   · rw [List.getElem_append_left hj] at hmem
     exact hNV_disj (List.getElem_mem hj) hmem
 
-private lemma embR_helpers_val {G : Graph} {M : List ℕ} {R : Finset ℕ}
+lemma embR_helpers_val {G : Graph} {M : List ℕ} {R : Finset ℕ}
     (hM_len : M.length = G.n) (hM_set : Wram.markSet M = (R : Set ℕ)) :
     let C_R := Wram.inducedGraph G M
     let uList := Wram.inducedOrigV G M
@@ -146,6 +147,87 @@ private lemma embR_helpers_val {G : Graph} {M : List ℕ} {R : Finset ℕ}
       have hi' : i < uList.length := hi
       rw [List.getD_eq_getElem _ _ hi']; exact List.getElem_mem hi')
     rw [heq _ hm]; exact Wram.subNewId_subOrigV_getD hi
+
+private lemma hasModel_map_iff_of_eq {G : Graph} {S T : Finset ℕ} {R₁ : Row S} {R₂ : Row T}
+    {f : ℕ → ℕ} {hf : Set.InjOn f S}
+    (hn : R₁.n = R₂.n) (hg : HEq R₁.graph R₂.graph)
+    (hS : S.image f = T) (hlbl : ∀ u : Fin R₁.n, (R₁.label u).image f = R₂.label ⟨u.1, hn ▸ u.2⟩) :
+    (R₁.map f hf).HasModel G ↔ R₂.HasModel G := by
+  rcases R₁ with ⟨n₁, g₁, l₁, hs₁, hd₁⟩
+  rcases R₂ with ⟨n₂, g₂, l₂, hs₂, hd₂⟩
+  dsimp only at hn; subst hn
+  dsimp only at hg; subst hg
+  constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
+    branch := M0.branch, branch_subset := M0.branch_subset,
+    branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
+    branch_inter_names := fun u => by
+      have h := M0.branch_inter_names u
+      first | exact (congrArg (M0.branch u ∩ ·) hS.symm).trans (h.trans (hlbl u))
+            | exact (congrArg (M0.branch u ∩ ·) hS).trans (h.trans (hlbl u).symm),
+    has_join := M0.has_join }⟩
+
+private lemma compactGraph_piece_terminalFolio_eq {m : ℕ → ℕ} {G : Graph} {R : Finset ℕ}
+    {L : List ℕ} {N : ℕ → List ℕ} {numC : ℕ} {H_rep : ℕ → Graph} {c : Fin numC}
+    {ports : Finset ℕ} {P_G P_J : Piece ports}
+    (hG : G.IsValid) (hComp : Wram.IsCompOff G (R : Set ℕ) numC L N)
+    (hRep : ∀ i < numC, ∃ hnd : (List.range (N i).length).Nodup,
+      IsBoundedReplacement m (bucketPieceGraph G L N numC i) (List.range (N i).length) hnd (H_rep i))
+    (hPG_g : P_G.graph = compPieceGraph G (N c.1) (pieceVerts L G.n numC c.1))
+    (hPJ_g : P_J.graph = H_rep c.1)
+    (hPV_eq : P_J.portVert = P_G.portVert)
+    (hrep_pv_range : ports.image P_J.portVert = Finset.range (N c.1).length) :
+    P_G.terminalFolio = P_J.terminalFolio := by
+  simp only [Piece.terminalFolio, terminalFolioVia_eq_iff]
+  intro Rq hRq
+  obtain ⟨_, hbr⟩ := hRep c.1 c.2
+  have htf_c := hbr.terminalFolio_range
+  rw [← terminalFolioVia_id (H_rep c.1), terminalFolioVia_eq_iff] at htf_c
+  have htf_c' : terminalFolio (H_rep c.1) (Finset.range (N c.1).length) =
+      terminalFolio (bucketPieceGraph G L N numC c.1) (Finset.range (N c.1).length) := by
+    rw [terminalFolio_eq_iff]
+    intro R0 hR0
+    let R0' : Row (Finset.range (List.range (N c.1).length).length) :=
+      { n := R0.n, graph := R0.graph, label := R0.label
+        label_subset := fun u x hx => by simpa [List.length_range] using R0.label_subset u hx
+        label_disjoint := R0.label_disjoint }
+    have h1 := hasModel_map_iff_of_eq (G := bucketPieceGraph G L N numC c.1) (R₁ := R0') (R₂ := R0)
+      (f := fun i => (List.range (N c.1).length).getD i 0) (hf := injOn_getD_of_nodup List.nodup_range) rfl HEq.rfl
+      (by ext x; simp only [Finset.mem_image, Finset.mem_range, List.length_range]
+          exact ⟨fun ⟨i, hi, h⟩ => h ▸ by rwa [List.getD_eq_getElem _ _ (by simp [hi]), List.getElem_range],
+            fun hx => ⟨x, hx, by rw [List.getD_eq_getElem _ _ (by simp [hx]), List.getElem_range]⟩⟩)
+      (fun u => by ext x; simp only [Finset.mem_image, R0']
+                   exact ⟨fun ⟨i, hi, h⟩ => h ▸ by
+                       have hi' := Finset.mem_range.mp (R0.label_subset u hi)
+                       rwa [List.getD_eq_getElem _ _ (by simp [hi']), List.getElem_range],
+                     fun hx => ⟨x, hx, by
+                       have hx' := Finset.mem_range.mp (R0.label_subset u hx)
+                       rw [List.getD_eq_getElem _ _ (by simp [hx']), List.getElem_range]⟩⟩)
+    have h2 := hasModel_map_iff_of_eq (G := H_rep c.1) (R₁ := R0') (R₂ := R0)
+      (f := id) (hf := Set.injOn_id _) rfl HEq.rfl (by simp [List.length_range]) (fun u => by simp [R0'])
+    rw [← h2, ← h1]; exact (htf_c R0' hR0).symm
+  rw [bucketPieceGraph_eq_compPieceGraph hG hComp c.2, terminalFolio_eq_iff] at htf_c'
+  let R' : Row (Finset.range (N c.1).length) :=
+    { n := Rq.n, graph := Rq.graph
+      label := fun u => (Rq.label u).image P_J.portVert
+      label_subset := fun u i hi => by
+        rw [← hrep_pv_range]; obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hi
+        exact Finset.mem_image.mpr ⟨q, Rq.label_subset u hq, rfl⟩
+      label_disjoint := fun u v huv => by
+        rw [Finset.disjoint_left]; intro i hiu hiv
+        obtain ⟨q₁, hq₁, rfl⟩ := Finset.mem_image.mp hiu
+        obtain ⟨q₂, hq₂, hEq⟩ := Finset.mem_image.mp hiv
+        have := P_J.portVert_inj (Rq.label_subset v hq₂) (Rq.label_subset u hq₁) hEq
+        subst this; exact Finset.disjoint_left.mp (Rq.label_disjoint u v huv) hq₁ hq₂ }
+  have hR'_tp : R'.IsTerminalPartition := ⟨hRq.1, by
+    have : R'.detail = Rq.detail := by unfold Row.detail; congr 1; ext u; simp [R']
+    rw [this, hRq.2]⟩
+  have h1 : (Rq.map P_J.portVert P_J.portVert_inj).HasModel P_J.graph ↔ R'.HasModel (H_rep c.1) := by
+    rw [hPJ_g]; exact hasModel_map_iff_of_eq rfl HEq.rfl hrep_pv_range (fun _ => rfl)
+  have h2 : (Rq.map P_G.portVert P_G.portVert_inj).HasModel P_G.graph ↔
+      R'.HasModel (compPieceGraph G (N c.1) (pieceVerts L G.n numC c.1)) := by
+    rw [hPG_g]
+    exact hasModel_map_iff_of_eq rfl HEq.rfl (by rw [← hPV_eq]; exact hrep_pv_range) (fun _ => by simp only [R', ← hPV_eq])
+  rw [h1, h2]; exact (htf_c' R' hR'_tp).symm
 
 /-- Under `IsBoundedReplacement` on every component piece, `J = compactGraph C_R numC N embR H_rep`
 is valid, preserves named adjacencies on `X_J = X.map embR`, and has the exact same terminal folio
@@ -254,108 +336,8 @@ theorem terminalFolio_and_adj_compactGraph_val {m : ℕ → ℕ} {G : Graph} (hG
       ⟨A_asm⟩, ⟨A_J⟩, hPG_g, hPJ_g, hPV_eq, hrep_pv_range,
       hφ_lt, hφ_R, hφ_inj, hφ_surj, hφ_adj⟩ :=
       compactGraph_assemblies_geom hG hM_len hM_set hComp hH_simp hH_ge
-    have hterm_piece : ∀ c : Fin numC, (P_G_reidx c).terminalFolio = (P_J c).terminalFolio := fun c => by
-      simp only [Piece.terminalFolio, terminalFolioVia_eq_iff]
-      intro Rq hRq
-      obtain ⟨_, hbr⟩ := hRep c.1 c.2
-      have htf_c := hbr.terminalFolio_range
-      rw [← terminalFolioVia_id (H_rep c.1)] at htf_c
-      rw [terminalFolioVia_eq_iff] at htf_c
-      have htf_c' : terminalFolio (H_rep c.1) (Finset.range (N c.1).length) =
-          terminalFolio (bucketPieceGraph G L N numC c.1) (Finset.range (N c.1).length) := by
-        rw [terminalFolio_eq_iff]
-        intro R0 hR0
-        let R0' : Row (Finset.range (List.range (N c.1).length).length) :=
-          { n := R0.n, graph := R0.graph, label := R0.label
-            label_subset := fun u x hx => by simpa [List.length_range] using R0.label_subset u hx
-            label_disjoint := R0.label_disjoint }
-        have hR0'_tp : R0'.IsTerminalPartition := hR0
-        have hspec := htf_c R0' hR0'_tp
-        have h1 : (R0'.map (fun i => (List.range (N c.1).length).getD i 0)
-            (injOn_getD_of_nodup List.nodup_range)).HasModel (bucketPieceGraph G L N numC c.1) ↔
-            R0.HasModel (bucketPieceGraph G L N numC c.1) := by
-          have hsub_eq : (Finset.range (List.range (N c.1).length).length).image
-              (fun i => (List.range (N c.1).length).getD i 0) = Finset.range (N c.1).length := by
-            ext x; simp only [Finset.mem_image, Finset.mem_range, List.length_range]
-            constructor
-            · rintro ⟨i, hi, rfl⟩
-              rwa [List.getD_eq_getElem _ _ (by simp [hi]), List.getElem_range]
-            · intro hx
-              exact ⟨x, hx, by rw [List.getD_eq_getElem _ _ (by simp [hx]), List.getElem_range]⟩
-          have hlbl_eq : ∀ u, (R0'.label u).image (fun i => (List.range (N c.1).length).getD i 0) = R0.label u := fun u => by
-            ext x; simp only [Finset.mem_image, R0']
-            constructor
-            · rintro ⟨i, hi, rfl⟩
-              have hi' := Finset.mem_range.mp (R0.label_subset u hi)
-              rwa [List.getD_eq_getElem _ _ (by simp [hi']), List.getElem_range]
-            · intro hx
-              have hx' := Finset.mem_range.mp (R0.label_subset u hx)
-              exact ⟨x, hx, by rw [List.getD_eq_getElem _ _ (by simp [hx']), List.getElem_range]⟩
-          constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
-            branch := M0.branch, branch_subset := M0.branch_subset,
-            branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
-            branch_inter_names := fun u => by
-              have h := M0.branch_inter_names u
-              first | exact (congrArg (M0.branch u ∩ ·) hsub_eq.symm).trans (h.trans (hlbl_eq u))
-                    | exact (congrArg (M0.branch u ∩ ·) hsub_eq).trans (h.trans (hlbl_eq u).symm),
-            has_join := M0.has_join }⟩
-        have h2 : (R0'.map id (Set.injOn_id _)).HasModel (H_rep c.1) ↔ R0.HasModel (H_rep c.1) := by
-          have hsub_eq : (Finset.range (List.range (N c.1).length).length).image id = Finset.range (N c.1).length := by
-            simp [List.length_range]
-          have hlbl_eq : ∀ u, (R0'.label u).image id = R0.label u := fun u => by simp [R0']
-          constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
-            branch := M0.branch, branch_subset := M0.branch_subset,
-            branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
-            branch_inter_names := fun u => by
-              have h := M0.branch_inter_names u
-              first | exact (congrArg (M0.branch u ∩ ·) hsub_eq.symm).trans (h.trans (hlbl_eq u))
-                    | exact (congrArg (M0.branch u ∩ ·) hsub_eq).trans (h.trans (hlbl_eq u).symm),
-            has_join := M0.has_join }⟩
-        rw [← h2, ← h1]; exact hspec.symm
-      rw [bucketPieceGraph_eq_compPieceGraph hG hComp c.2, terminalFolio_eq_iff] at htf_c'
-      let R' : Row (Finset.range (N c.1).length) :=
-        { n := Rq.n, graph := Rq.graph
-          label := fun u => (Rq.label u).image (P_J c).portVert
-          label_subset := fun u i hi => by
-            rw [← hrep_pv_range c]
-            obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hi
-            exact Finset.mem_image.mpr ⟨q, Rq.label_subset u hq, rfl⟩
-          label_disjoint := fun u v huv => by
-            rw [Finset.disjoint_left]; intro i hiu hiv
-            obtain ⟨q₁, hq₁, rfl⟩ := Finset.mem_image.mp hiu
-            obtain ⟨q₂, hq₂, hEq⟩ := Finset.mem_image.mp hiv
-            have := (P_J c).portVert_inj (Rq.label_subset v hq₂) (Rq.label_subset u hq₁) hEq
-            subst this; exact Finset.disjoint_left.mp (Rq.label_disjoint u v huv) hq₁ hq₂ }
-      have hR'_tp : R'.IsTerminalPartition := ⟨hRq.1, by
-        have : R'.detail = Rq.detail := by unfold Row.detail; congr 1; ext u; simp [R']
-        rw [this, hRq.2]⟩
-      have h1 : (Rq.map (P_J c).portVert (P_J c).portVert_inj).HasModel (P_J c).graph ↔ R'.HasModel (H_rep c.1) := by
-        rw [hPJ_g c]
-        constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
-          branch := M0.branch, branch_subset := M0.branch_subset,
-          branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
-          branch_inter_names := fun u => by
-            have := M0.branch_inter_names u
-            first | exact (congrArg (M0.branch u ∩ ·) (hrep_pv_range c).symm).trans this
-                  | exact (congrArg (M0.branch u ∩ ·) (hrep_pv_range c)).trans this,
-          has_join := M0.has_join }⟩
-      have h2 : (Rq.map (P_G_reidx c).portVert (P_G_reidx c).portVert_inj).HasModel (P_G_reidx c).graph ↔
-          R'.HasModel (compPieceGraph G (N c.1) (pieceVerts L G.n numC c.1)) := by
-        rw [hPG_g c]
-        have hpv : (P_G_reidx c).portVert = (P_J c).portVert := (hPV_eq c).symm
-        have himg_g : (ports_reidx c).image (P_G_reidx c).portVert = Finset.range (N c.1).length := by
-          rw [hpv]; exact hrep_pv_range c
-        have hlbl_g : ∀ u, (Rq.label u).image (P_G_reidx c).portVert = R'.label u := fun u => by
-          simp only [R', hpv]
-        constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
-          branch := M0.branch, branch_subset := M0.branch_subset,
-          branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
-          branch_inter_names := fun u => by
-            have h := M0.branch_inter_names u
-            first | exact (congrArg (M0.branch u ∩ ·) himg_g.symm).trans (h.trans (hlbl_g u))
-                  | exact (congrArg (M0.branch u ∩ ·) himg_g).trans (h.trans (hlbl_g u).symm),
-          has_join := M0.has_join }⟩
-      rw [h1, h2]; exact (htf_c' R' hR'_tp).symm
+    have hterm_piece : ∀ c : Fin numC, (P_G_reidx c).terminalFolio = (P_J c).terminalFolio := fun c =>
+      compactGraph_piece_terminalFolio_eq hG hComp hRep (hPG_g c) (hPJ_g c) (hPV_eq c) (hrep_pv_range c)
     have hX_CR : X_J.toFinset ⊆ (Context.ofGraph C_R hCR_valid).verts := fun q hq => by
       obtain ⟨v, hv, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hq)
       exact Finset.mem_range.mpr (hemb_lt v (hXR (List.mem_toFinset.mpr hv)))
@@ -543,7 +525,7 @@ theorem terminalFolio_and_adj_compactGraph_val {m : ℕ → ℕ} {G : Graph} (hG
     exact (htf_asm_J Rq' hRq'_tp).symm
   exact ⟨hJ_valid, hXJ_nd, hXJ_lt, hadj_iff, htf_eq⟩
 
-private lemma isLinkedBag_of_iso_val {G G_asm : Graph} {R X R_asm X_asm : Finset ℕ} {k : ℕ}
+lemma isLinkedBag_of_iso_val {G G_asm : Graph} {R X R_asm X_asm : Finset ℕ} {k : ℕ}
     {φ : ℕ → ℕ}
     (hφ_lt : ∀ v < G.n, φ v < G_asm.n)
     (hφ_inj : Set.InjOn φ (Finset.range G.n : Set ℕ))
@@ -720,107 +702,8 @@ theorem genericFolio0_of_clique_compact_val {m : ℕ → ℕ} {G : Graph} (hG : 
       (X.map embR).toFinset.card := by
     rw [hX_card]
     exact isLinkedBag_of_iso_val hφ_lt hφ_inj hφ_surj hφ_adj hR_img hX_img hG hlinked
-  have hterm : ∀ c : Fin numC, (P_G_reidx c).terminalFolio = (P_J c).terminalFolio := fun c => by
-    simp only [Piece.terminalFolio, terminalFolioVia_eq_iff]
-    intro Rq hRq
-    obtain ⟨_, hbr⟩ := hRep c.1 c.2
-    have htf_c := hbr.terminalFolio_range
-    rw [← terminalFolioVia_id (H_rep c.1)] at htf_c
-    rw [terminalFolioVia_eq_iff] at htf_c
-    have htf_c' : terminalFolio (H_rep c.1) (Finset.range (N c.1).length) =
-        terminalFolio (bucketPieceGraph G L N numC c.1) (Finset.range (N c.1).length) := by
-      rw [terminalFolio_eq_iff]
-      intro R0 hR0
-      let R0' : Row (Finset.range (List.range (N c.1).length).length) :=
-        { n := R0.n, graph := R0.graph, label := R0.label
-          label_subset := fun u x hx => by simpa [List.length_range] using R0.label_subset u hx
-          label_disjoint := R0.label_disjoint }
-      have hspec := htf_c R0' hR0
-      have h1 : (R0'.map (fun i => (List.range (N c.1).length).getD i 0)
-          (injOn_getD_of_nodup List.nodup_range)).HasModel (bucketPieceGraph G L N numC c.1) ↔
-          R0.HasModel (bucketPieceGraph G L N numC c.1) := by
-        have hsub_eq : (Finset.range (List.range (N c.1).length).length).image
-            (fun i => (List.range (N c.1).length).getD i 0) = Finset.range (N c.1).length := by
-          ext x; simp only [Finset.mem_image, Finset.mem_range, List.length_range]
-          constructor
-          · rintro ⟨i, hi, rfl⟩
-            rwa [List.getD_eq_getElem _ _ (by simp [hi]), List.getElem_range]
-          · intro hx
-            exact ⟨x, hx, by rw [List.getD_eq_getElem _ _ (by simp [hx]), List.getElem_range]⟩
-        have hlbl_eq : ∀ u, (R0'.label u).image (fun i => (List.range (N c.1).length).getD i 0) = R0.label u := fun u => by
-          ext x; simp only [Finset.mem_image, R0']
-          constructor
-          · rintro ⟨i, hi, rfl⟩
-            have hi' := Finset.mem_range.mp (R0.label_subset u hi)
-            rwa [List.getD_eq_getElem _ _ (by simp [hi']), List.getElem_range]
-          · intro hx
-            have hx' := Finset.mem_range.mp (R0.label_subset u hx)
-            exact ⟨x, hx, by rw [List.getD_eq_getElem _ _ (by simp [hx']), List.getElem_range]⟩
-        constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
-          branch := M0.branch, branch_subset := M0.branch_subset,
-          branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
-          branch_inter_names := fun u => by
-            have h := M0.branch_inter_names u
-            first | exact (congrArg (M0.branch u ∩ ·) hsub_eq.symm).trans (h.trans (hlbl_eq u))
-                  | exact (congrArg (M0.branch u ∩ ·) hsub_eq).trans (h.trans (hlbl_eq u).symm),
-          has_join := M0.has_join }⟩
-      have h2 : (R0'.map id (Set.injOn_id _)).HasModel (H_rep c.1) ↔ R0.HasModel (H_rep c.1) := by
-        have hsub_eq : (Finset.range (List.range (N c.1).length).length).image id = Finset.range (N c.1).length := by
-          simp [List.length_range]
-        have hlbl_eq : ∀ u, (R0'.label u).image id = R0.label u := fun u => by simp [R0']
-        constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
-          branch := M0.branch, branch_subset := M0.branch_subset,
-          branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
-          branch_inter_names := fun u => by
-            have h := M0.branch_inter_names u
-            first | exact (congrArg (M0.branch u ∩ ·) hsub_eq.symm).trans (h.trans (hlbl_eq u))
-                  | exact (congrArg (M0.branch u ∩ ·) hsub_eq).trans (h.trans (hlbl_eq u).symm),
-          has_join := M0.has_join }⟩
-      rw [← h2, ← h1]; exact hspec.symm
-    rw [bucketPieceGraph_eq_compPieceGraph hG hComp c.2, terminalFolio_eq_iff] at htf_c'
-    let R' : Row (Finset.range (N c.1).length) :=
-      { n := Rq.n, graph := Rq.graph
-        label := fun u => (Rq.label u).image (P_J c).portVert
-        label_subset := fun u i hi => by
-          rw [← hrep_pv_range c]
-          obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hi
-          exact Finset.mem_image.mpr ⟨q, Rq.label_subset u hq, rfl⟩
-        label_disjoint := fun u v huv => by
-          rw [Finset.disjoint_left]; intro i hiu hiv
-          obtain ⟨q₁, hq₁, rfl⟩ := Finset.mem_image.mp hiu
-          obtain ⟨q₂, hq₂, hEq⟩ := Finset.mem_image.mp hiv
-          have := (P_J c).portVert_inj (Rq.label_subset v hq₂) (Rq.label_subset u hq₁) hEq
-          subst this; exact Finset.disjoint_left.mp (Rq.label_disjoint u v huv) hq₁ hq₂ }
-    have hR'_tp : R'.IsTerminalPartition := ⟨hRq.1, by
-      have : R'.detail = Rq.detail := by unfold Row.detail; congr 1; ext u; simp [R']
-      rw [this, hRq.2]⟩
-    have h1 : (Rq.map (P_J c).portVert (P_J c).portVert_inj).HasModel (P_J c).graph ↔ R'.HasModel (H_rep c.1) := by
-      rw [hPJ_g c]
-      constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
-        branch := M0.branch, branch_subset := M0.branch_subset,
-        branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
-        branch_inter_names := fun u => by
-          have := M0.branch_inter_names u
-          first | exact (congrArg (M0.branch u ∩ ·) (hrep_pv_range c).symm).trans this
-                | exact (congrArg (M0.branch u ∩ ·) (hrep_pv_range c)).trans this,
-        has_join := M0.has_join }⟩
-    have h2 : (Rq.map (P_G_reidx c).portVert (P_G_reidx c).portVert_inj).HasModel (P_G_reidx c).graph ↔
-        R'.HasModel (compPieceGraph G (N c.1) (pieceVerts L G.n numC c.1)) := by
-      rw [hPG_g c]
-      have hpv : (P_G_reidx c).portVert = (P_J c).portVert := (hPV_eq c).symm
-      have himg_g : (ports_reidx c).image (P_G_reidx c).portVert = Finset.range (N c.1).length := by
-        rw [hpv]; exact hrep_pv_range c
-      have hlbl_g : ∀ u, (Rq.label u).image (P_G_reidx c).portVert = R'.label u := fun u => by
-        simp only [R', hpv]
-      constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
-        branch := M0.branch, branch_subset := M0.branch_subset,
-        branch_connected := M0.branch_connected, branch_disjoint := M0.branch_disjoint,
-        branch_inter_names := fun u => by
-          have h := M0.branch_inter_names u
-          first | exact (congrArg (M0.branch u ∩ ·) himg_g.symm).trans (h.trans (hlbl_g u))
-                | exact (congrArg (M0.branch u ∩ ·) himg_g).trans (h.trans (hlbl_g u).symm),
-        has_join := M0.has_join }⟩
-    rw [h1, h2]; exact (htf_c' R' hR'_tp).symm
+  have hterm : ∀ c : Fin numC, (P_G_reidx c).terminalFolio = (P_J c).terminalFolio := fun c =>
+    compactGraph_piece_terminalFolio_eq hG hComp hRep (hPG_g c) (hPJ_g c) (hPV_eq c) (hrep_pv_range c)
   obtain ⟨KMod, hKMod⟩ := hK
   have hwl := groupedClique_isWellLinked (d := 0) A_asm A_J hG_asm hJ_valid hterm
     (by wr_omega) hlinked_asm (fun c => by rw [hPJ_g c]; exact hH_le c.1 c.2) hlth

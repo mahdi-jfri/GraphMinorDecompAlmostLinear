@@ -2,6 +2,8 @@ module
 
 public import WordRAM.Std.Array
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Extending column labels across the outer cycle
@@ -106,7 +108,7 @@ theorem flatFillRingLabelsMod_meets {w : ℕ} {p : Program} {idx : String → �
     Meets w p (idx "flat_fill_ring_labels")
       ((flatFillRingLabelsSpec w).withCost fun x _ => 60 * x.1.length + 50) :=
   flatFillRingLabels_meets (hp.get (n := "flat_fill_ring_labels")
-    (b := fun _ => flatFillRingLabels) (by simp [flatFillRingLabelsMod]))
+    (b := fun _ => flatFillRingLabels) (by first | mem_step | simp [flatFillRingLabelsMod]))
 
 /-- The cycle-labeling module is deterministic and has distinct names. -/
 theorem flatFillRingLabelsMod_deterministic :

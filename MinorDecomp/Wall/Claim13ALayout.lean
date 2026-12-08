@@ -8,6 +8,7 @@ public import WordRAM.Std.Adjacency
 import GraphMinor.GM13.Section9Subwalls
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wall Encoding, Concrete Spaced Candidate Subwalls, and Off-Wall Escape Paths for Claim 13.A

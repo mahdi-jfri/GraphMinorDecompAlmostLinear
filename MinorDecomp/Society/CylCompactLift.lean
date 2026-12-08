@@ -7,6 +7,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Augmented component replacement with `LiftInputData` arrays for Lemma 8.1 (`Cylinder`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Fan
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cut of a fan

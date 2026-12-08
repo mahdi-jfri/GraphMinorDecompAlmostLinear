@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueChordsRingEdges
 public import MinorDecomp.Nest.BandAlgoGlueChordsPaths
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue Procedures for Chord Pieces: Piece Descriptor & Runner

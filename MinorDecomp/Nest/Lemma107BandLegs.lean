@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107BandChildRays
 public import MinorDecomp.Nest.Lemma107PlanarExt
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The legs of the gap radial paths and the supported part of a child

@@ -5,6 +5,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wall-extraction stages 3 & 4 (`SplitWallExtractStages`)

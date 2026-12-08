@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineDriverDfsBridge
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The blockage search stage of `refRefine`

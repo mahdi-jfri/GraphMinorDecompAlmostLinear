@@ -9,6 +9,7 @@ import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Host Skeleton Lists Driver (`BandAlgoLetterHandleRunHostSkelLists`)

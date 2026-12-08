@@ -8,6 +8,8 @@ public import MinorDecomp.Dyn.WramRefine
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Torso Graph Extraction & Subset-Tree Expansion (`WramRefineTorso`)
@@ -1600,32 +1602,32 @@ theorem refineTorsoMod_meetsO (Kded : ℕ) :
             d.xToV.length + d.base.capRaw + 1)) := by
   refine ⟨870 + Kded + 60, fun {ws prog idx} hpl hKded => ?_⟩
   have hrow := refCollectMappedRow_meets (ws := ws)
-    (hpl "refCollectMappedRow" (fun _ => refCollectMappedRow) (by simp [refineTorsoMod]))
+    (hpl "refCollectMappedRow" (fun _ => refCollectMappedRow) (by first | mem_step | simp [refineTorsoMod]))
   have hadj := refCollectMappedAdj_meets
-    (hpl "refCollectMappedAdj" (fun idx => refCollectMappedAdj (idx "refCollectMappedRow")) (by simp [refineTorsoMod]))
+    (hpl "refCollectMappedAdj" (fun idx => refCollectMappedAdj (idx "refCollectMappedRow")) (by first | mem_step | simp [refineTorsoMod]))
     hrow
   have hadj' : Meets ws prog (idx "refCollectMappedAdj")
       ((refCollectMappedAdjSpec ws).withCost fun d _ => 300 * (d.lx * d.lx + 1)) :=
     hadj.withCost_mono fun d _ => by wr_nlinarith
   have happ := refCollectTorsoApp_meets
-    (hpl "refCollectTorsoApp" (fun idx => refCollectTorsoApp (idx "refCollectMappedAdj")) (by simp [refineTorsoMod]))
+    (hpl "refCollectTorsoApp" (fun idx => refCollectTorsoApp (idx "refCollectMappedAdj")) (by first | mem_step | simp [refineTorsoMod]))
     hadj'
   have happ' : Meets ws prog (idx "refCollectTorsoApp")
       ((refCollectTorsoAppSpec ws).withCost fun d _ =>
         360 * (clMaxVerts d.base.c d.base.ell * clMaxVerts d.base.c d.base.ell + 1)) :=
     happ.withCost_mono fun d _ => by wr_nlinarith
   have hbag := refCollectTorsoBag_meets
-    (hpl "refCollectTorsoBag" (fun idx => refCollectTorsoBag (idx "refCollectMappedAdj")) (by simp [refineTorsoMod]))
+    (hpl "refCollectTorsoBag" (fun idx => refCollectTorsoBag (idx "refCollectMappedAdj")) (by first | mem_step | simp [refineTorsoMod]))
     hadj'
   have hbag' : Meets ws prog (idx "refCollectTorsoBag")
       ((refCollectTorsoBagSpec ws).withCost fun d _ =>
         360 * ((d.base.ell + 1) * (d.base.ell + 1) + 1)) :=
     hbag.withCost_mono fun d _ => by wr_nlinarith
   have hone := refCollectTorsoOne_meets
-    (hpl "refCollectTorsoOne" (fun idx => refCollectTorsoOne (idx "refCollectTorsoApp") (idx "refCollectTorsoBag")) (by simp [refineTorsoMod]))
+    (hpl "refCollectTorsoOne" (fun idx => refCollectTorsoOne (idx "refCollectTorsoApp") (idx "refCollectTorsoBag")) (by first | mem_step | simp [refineTorsoMod]))
     happ' hbag'
   have hcol := refCollectTorsoRaw_meets
-    (hpl "refCollectTorsoRaw" (fun idx => refCollectTorsoRaw (idx "refCollectTorsoOne")) (by simp [refineTorsoMod]))
+    (hpl "refCollectTorsoRaw" (fun idx => refCollectTorsoRaw (idx "refCollectTorsoOne")) (by first | mem_step | simp [refineTorsoMod]))
     hone
   have hcol' : Meets ws prog (idx "refCollectTorsoRaw")
       ((refCollectTorsoRawSpec ws).withCost fun d _ =>
@@ -1637,7 +1639,7 @@ theorem refineTorsoMod_meetsO (Kded : ℕ) :
       wr_nlinarith
   have hext := refExtractTorso_meets
     (hpl "refExtractTorso" (fun idx => refExtractTorso (idx "refCollectTorsoRaw") (idx "refDedupGraph"))
-      (by simp [refineTorsoMod])) hcol' hKded
+      (by first | mem_step | simp [refineTorsoMod])) hcol' hKded
   refine hext.withCost_mono fun d _ => ?_
   wr_set A := d.base.order.length * (clMaxVerts d.base.c d.base.ell * clMaxVerts d.base.c d.base.ell + 1)
   wr_set B := d.xToV.length + d.base.capRaw

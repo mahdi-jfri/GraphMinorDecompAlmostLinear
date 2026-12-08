@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.Lemma107LetterHandleEnc
 public import MinorDecomp.Nest.Lemma107LetterHandleRail
 public import MinorDecomp.Nest.LetterHandleHostSrcCells
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The given objects of a handle band, from the program (Lemma 10.7)

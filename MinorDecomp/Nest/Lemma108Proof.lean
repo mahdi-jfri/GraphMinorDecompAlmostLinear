@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108CrossW
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.8 from Lemma 10.7

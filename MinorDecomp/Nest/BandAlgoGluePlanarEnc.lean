@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueOuter
 public import MinorDecomp.Wall.L131CylEmitMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: incremental `encParts` emitters

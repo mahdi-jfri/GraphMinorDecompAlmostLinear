@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterCrop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The restriction of a handle (`ABA^RB^R`, Lemma 10.7)

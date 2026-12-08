@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131RunPhase3B
 public import MinorDecomp.Wall.Lemma131Phase4A
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-4A Glue Coordinators (Peel 2, Working Post-Peel, and Working Vertices) for Lemma

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107PlanarHelpers
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Band Skeleton Specification (`AA^R`, Lemma 10.7)

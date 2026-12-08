@@ -7,6 +7,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Proper crooked transactions from improper crooked transactions (Lemma 11.5 / Lemma 12.1)

@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineGraftComp2c
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2b-1 Pure Semantic Bridge: Component-Node Collection (`WramRefineGraftBridge2b`)

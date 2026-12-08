@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueHandle
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Skeleton Edge-Pair Primitives (`BandAlgoLetterHandleRunHostEdgePairs`)

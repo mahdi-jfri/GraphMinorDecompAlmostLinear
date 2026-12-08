@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.RocTableOps
 public import MinorDecomp.Folio.RocEarlyScan
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Table & named-adjacency Word-RAM helpers for the rows-or-clique step of Lemma 14.1

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunCrop3B1
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 3B2: Outer Label Table and Scalar Metadata (`BandAlgoPlanarRunCrop3B2`)

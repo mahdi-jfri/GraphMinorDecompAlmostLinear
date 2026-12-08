@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TDToSBDBuckets
 import MinorDecomp.Lean.TDToSBDPrepC
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tables of the builder of Main Lemma 4.2

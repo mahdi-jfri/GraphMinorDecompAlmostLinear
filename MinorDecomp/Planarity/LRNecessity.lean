@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Planarity.LRDef
 public import MinorDecomp.Plane.CycleSides
 import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Necessity of the Left-Right Criterion

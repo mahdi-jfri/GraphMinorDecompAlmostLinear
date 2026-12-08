@@ -10,6 +10,7 @@ import MinorDecomp.Nest.BandAlgoGlueMap
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Near-Side Peel (`BandAlgoLetterHandleRunHostPeelNear`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioEmit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1 and Phase 2-prep drivers for `[KPS, Lemma 8.1]`

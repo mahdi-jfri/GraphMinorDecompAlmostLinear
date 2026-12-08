@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildCylBounds
 public import MinorDecomp.Nest.L107ChildRefineAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere Slice Loader and Map Refinement Helper (`L107ChildCylPrep`)

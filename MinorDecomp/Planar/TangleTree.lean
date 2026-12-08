@@ -11,6 +11,7 @@ import GraphMinor.RST94.Section4a
 import GraphMinor.RST94.Section4e
 import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 4 of Leaf and Seymour (2015): Tree-width, tangles, and tree left-containment (`4.3`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandCtr
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child radial paths of an assignment

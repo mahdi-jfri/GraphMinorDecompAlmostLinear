@@ -6,6 +6,7 @@ public import MinorDecomp.Folio.RootedMinorCliqueAlgo
 public import MinorDecomp.Folio.LiftAlgo
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Math and `AlmostLinear` Budget for Model-Mode Recursion of Lemma 14.1
@@ -38,167 +39,6 @@ theorem isWellLinkedClique_base0 {G : Graph} {d : ℕ} {M : MinorModel}
     groupCliqueModel_isModel (by wr_omega) (by wr_omega) hM
   simpa only [List.toFinset_nil] using isWellLinkedClique_empty hMod
 
-private lemma embR_helpers_full {G : Graph} {M : List ℕ} {R : Finset ℕ}
-    (hM_len : M.length = G.n) (hM_set : Wram.markSet M = (R : Set ℕ)) :
-    let C_R := Wram.inducedGraph G M
-    let uList := Wram.inducedOrigV G M
-    let embR := fun v => (embRListStep uList G.n C_R.n).getD v 0
-    (∀ v ∈ R, embR v < C_R.n) ∧
-    (∀ v ∈ R, uList.getD (embR v) 0 = v) ∧
-    (∀ i < C_R.n, uList.getD i 0 ∈ R) ∧
-    (∀ i < C_R.n, embR (uList.getD i 0) = i) := by
-  intro C_R uList embR
-  have hmemR : ∀ v, v ∈ uList ↔ v ∈ R := fun v => by
-    rw [show uList = Wram.inducedOrigV G M from rfl, Wram.inducedOrigV, Wram.mem_subOrigV_iff]
-    have h := Set.ext_iff.mp hM_set v
-    simp only [Wram.markSet, Set.mem_ofPred_eq, Finset.mem_coe, hM_len, Wram.markPred,
-      decide_eq_true_eq] at h ⊢
-    exact h
-  have hu_lt : ∀ v ∈ uList, v < G.n := fun v hv => (Wram.mem_subOrigV_iff.mp hv).1
-  have hu_nd : uList.Nodup := Wram.subOrigV_nodup G.n _
-  have hu_len : uList.length = C_R.n := rfl
-  have hget : ∀ i < C_R.n, embR (uList.getD i 0) = i := fun i hi =>
-    embRListStep_getD_of_nodup hu_nd
-      (fun j hj => hu_lt _ (by rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj))
-      (r := C_R.n) le_rfl (hu_len.symm ▸ hi)
-  have hemb_lt : ∀ v ∈ R, embR v < C_R.n := fun v hv => by
-    obtain ⟨i, hi, hv_eq⟩ := List.getElem_of_mem ((hmemR v).mpr hv)
-    have hi' : i < C_R.n := hu_len ▸ hi
-    have hgetD : uList.getD i 0 = v := by rwa [List.getD_eq_getElem _ _ hi]
-    rw [← hgetD, hget i hi']; exact hi'
-  have hu_emb : ∀ v ∈ R, uList.getD (embR v) 0 = v := fun v hv => by
-    obtain ⟨i, hi, hv_eq⟩ := List.getElem_of_mem ((hmemR v).mpr hv)
-    have hi' : i < C_R.n := hu_len ▸ hi
-    have hgetD : uList.getD i 0 = v := by rwa [List.getD_eq_getElem _ _ hi]
-    rw [← hgetD, hget i hi', hgetD]
-  have horig_mem : ∀ i < C_R.n, uList.getD i 0 ∈ R := fun i hi => by
-    have hi' : i < uList.length := hu_len.symm ▸ hi
-    rw [List.getD_eq_getElem _ _ hi']
-    exact (hmemR _).mp (List.getElem_mem hi')
-  exact ⟨hemb_lt, hu_emb, horig_mem, hget⟩
-
-private lemma isLinkedBag_of_iso_full {G G_asm : Graph} {R X R_asm X_asm : Finset ℕ} {k : ℕ}
-    {φ : ℕ → ℕ}
-    (hφ_lt : ∀ v < G.n, φ v < G_asm.n)
-    (hφ_inj : Set.InjOn φ (Finset.range G.n : Set ℕ))
-    (hφ_surj : ∀ w < G_asm.n, ∃ v < G.n, φ v = w)
-    (hφ_adj : ∀ u < G.n, ∀ v < G.n, G.adj.Adj u v ↔ G_asm.adj.Adj (φ u) (φ v))
-    (hR_img : R_asm = R.image φ) (hX_img : X_asm = X.image φ)
-    (hG_valid : G.IsValid)
-    (hlinked : IsLinkedBag G X R k) :
-    IsLinkedBag G_asm X_asm R_asm k := by
-  have hR_sub : R ⊆ Finset.range G.n := hlinked.2.1
-  have hmem_R_iff : ∀ v < G.n, φ v ∈ R_asm ↔ v ∈ R := fun v hv => by
-    rw [hR_img, Finset.mem_image]
-    constructor
-    · rintro ⟨u, hu, hEq⟩
-      have := hφ_inj (hR_sub hu) (Finset.mem_range.mpr hv) hEq
-      rwa [← this]
-    · exact fun hvR => ⟨v, hvR, rfl⟩
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · rw [hX_img, hR_img]; exact Finset.image_subset_image hlinked.1
-  · intro w hw
-    rw [hR_img] at hw
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hw
-    exact Finset.mem_range.mpr (hφ_lt v (Finset.mem_range.mp (hR_sub hv)))
-  · intro w hw_lt hw_notR
-    obtain ⟨v₀, hv₀_lt, rfl⟩ := hφ_surj w hw_lt
-    have hv₀_notR : v₀ ∉ R := fun h => hw_notR ((hmem_R_iff v₀ hv₀_lt).mpr h)
-    have hsub : omittedCompNbrs G_asm R_asm (φ v₀) ⊆ (omittedCompNbrs G R v₀).image φ := by
-      intro x hx
-      rw [mem_omittedCompNbrs_iff ⟨hw_lt, hw_notR⟩] at hx
-      obtain ⟨hxR, w', hw', ⟨wk⟩, hadj⟩ := hx
-      rw [hR_img] at hxR
-      obtain ⟨u, huR, rfl⟩ := Finset.mem_image.mp hxR
-      have hu_lt : u < G.n := Finset.mem_range.mp (hR_sub huR)
-      have hpull : ∀ {a b : {z : ℕ // z < G_asm.n ∧ z ∉ R_asm}}
-          (p : (G_asm.adj.induce {z : ℕ | z < G_asm.n ∧ z ∉ R_asm}).Walk a b)
-          (va : ℕ) (hva_lt : va < G.n) (hva_eq : φ va = a.1),
-          ∃ (vb : ℕ) (hvb : vb < G.n ∧ vb ∉ R), φ vb = b.1 ∧
-            (G.adj.induce {z : ℕ | z < G.n ∧ z ∉ R}).Reachable
-              ⟨va, ⟨hva_lt, fun h => a.2.2 (hva_eq ▸ (hmem_R_iff va hva_lt).mpr h)⟩⟩
-              ⟨vb, hvb⟩ := by
-        intro a b p
-        induction p with
-        | @nil a =>
-          intro va hva_lt hva_eq
-          have hva_notR : va ∉ R := fun h => a.2.2 (hva_eq ▸ (hmem_R_iff va hva_lt).mpr h)
-          exact ⟨va, ⟨hva_lt, hva_notR⟩, hva_eq, SimpleGraph.Reachable.refl _⟩
-        | @cons a c b hac _ ih =>
-          intro va hva_lt hva_eq
-          obtain ⟨vc, hvc_lt, hvc_eq⟩ := hφ_surj c.1 c.2.1
-          have hva_notR : va ∉ R := fun h => a.2.2 (hva_eq ▸ (hmem_R_iff va hva_lt).mpr h)
-          have hvc_notR : vc ∉ R := fun h => c.2.2 (hvc_eq ▸ (hmem_R_iff vc hvc_lt).mpr h)
-          have hstep : (G.adj.induce {z : ℕ | z < G.n ∧ z ∉ R}).Adj
-              ⟨va, ⟨hva_lt, hva_notR⟩⟩ ⟨vc, ⟨hvc_lt, hvc_notR⟩⟩ := by
-            change G.adj.Adj va vc
-            rw [hφ_adj va hva_lt vc hvc_lt, hva_eq, hvc_eq]; exact hac
-          obtain ⟨vb, hvb, hvb_eq, hreach⟩ := ih vc hvc_lt hvc_eq
-          exact ⟨vb, hvb, hvb_eq, hstep.reachable.trans hreach⟩
-      obtain ⟨v', hv', hv'_eq, hreach⟩ := hpull wk v₀ hv₀_lt rfl
-      have hadjG : G.adj.Adj v' u := by
-        rw [hφ_adj v' hv'.1 u hu_lt, hv'_eq]; exact hadj
-      exact Finset.mem_image.mpr ⟨u, (mem_omittedCompNbrs_iff ⟨hv₀_lt, hv₀_notR⟩).mpr
-        ⟨huR, v', hv', hreach, hadjG⟩, rfl⟩
-    exact lt_of_le_of_lt (le_trans (Finset.card_le_card hsub) Finset.card_image_le)
-      (hlinked.2.2.1 v₀ hv₀_lt hv₀_notR)
-  · intro S_asm hS_sub hS_le
-    classical
-    let S : Finset ℕ := R.filter fun v => φ v ∈ S_asm
-    have hS_img : S.image φ = S_asm := by
-      ext w; simp only [S, Finset.mem_image, Finset.mem_filter]
-      constructor
-      · rintro ⟨v, ⟨_, hv⟩, rfl⟩; exact hv
-      · intro hw
-        have hwR : w ∈ R.image φ := hR_img ▸ hS_sub hw
-        obtain ⟨v, hvR, rfl⟩ := Finset.mem_image.mp hwR
-        exact ⟨v, ⟨hvR, hw⟩, rfl⟩
-    have hS_card_eq : S.card = S_asm.card := by
-      rw [← hS_img]
-      exact (Finset.card_image_of_injOn (hφ_inj.mono (Finset.coe_subset.mpr
-        (Finset.Subset.trans (Finset.filter_subset _ _) hR_sub)))).symm
-    obtain ⟨P, hPdisj⟩ := hlinked.2.2.2 S (Finset.filter_subset _ _) (hS_card_eq.symm ▸ hS_le)
-    have hwalk_map : ∀ {u v : ℕ} (wk : G.adj.Walk u v), u < G.n →
-        ∃ wk' : G_asm.adj.Walk (φ u) (φ v), wk'.support = wk.support.map φ := by
-      intro u v wk
-      induction wk with
-      | nil => intro _; exact ⟨.nil, rfl⟩
-      | @cons a b c hab _ ih =>
-        intro ha
-        have hb : b < G.n := (hG_valid.adj_lt hab).2
-        obtain ⟨wk', hsupp⟩ := ih hb
-        exact ⟨.cons ((hφ_adj a ha b hb).mp hab) wk', by simp [hsupp]⟩
-    have hpath_ex : ∀ i : Fin S_asm.card, ∃ q : G_asm.XYPath S_asm X_asm,
-        ∀ w ∈ q.walk.support, ∃ v ∈ (P ⟨i.1, hS_card_eq.symm ▸ i.2⟩).walk.support, v < G.n ∧ φ v = w := by
-      intro i
-      let pi := P ⟨i.1, hS_card_eq.symm ▸ i.2⟩
-      have hstart_lt : pi.start < G.n := Finset.mem_range.mp (hR_sub ((Finset.filter_subset _ _) pi.start_mem))
-      have hall_lt : ∀ {a b : ℕ} (wk : G.adj.Walk a b), a < G.n → ∀ z ∈ wk.support, z < G.n := by
-        intro a b wk
-        induction wk with
-        | nil => intro ha z hz; simp at hz; exact hz ▸ ha
-        | @cons x y _ hxy _ ih =>
-          intro _ z hz
-          rcases List.mem_cons.mp hz with rfl | hz'
-          · exact (hG_valid.adj_lt hxy).1
-          · exact ih (hG_valid.adj_lt hxy).2 z hz'
-      obtain ⟨wk', hsupp'⟩ := hwalk_map pi.walk hstart_lt
-      have hs_mem : φ pi.start ∈ S_asm := (Finset.mem_filter.mp pi.start_mem).2
-      have hf_mem : φ pi.finish ∈ X_asm := hX_img ▸ Finset.mem_image.mpr ⟨pi.finish, pi.finish_mem, rfl⟩
-      refine ⟨⟨φ pi.start, φ pi.finish, hs_mem, hf_mem, wk'.toPath.1, wk'.toPath.2⟩, fun w hw => ?_⟩
-      have hw' : w ∈ wk'.support := wk'.support_toPath_subset_support hw
-      rw [hsupp', List.mem_map] at hw'
-      obtain ⟨v, hv, rfl⟩ := hw'
-      exact ⟨v, hv, hall_lt pi.walk hstart_lt v hv, rfl⟩
-    choose Q hQ using hpath_ex
-    refine ⟨Q, fun i j hij w hwi hwj => ?_⟩
-    obtain ⟨v₁, hv₁, hv₁_lt, hv₁_eq⟩ := hQ i w hwi
-    obtain ⟨v₂, hv₂, hv₂_lt, hv₂_eq⟩ := hQ j w hwj
-    have hv_eq : v₁ = v₂ := hφ_inj (Finset.mem_range.mpr hv₁_lt) (Finset.mem_range.mpr hv₂_lt) (hv₁_eq.trans hv₂_eq.symm)
-    subst hv_eq
-    exact hPdisj ⟨i.1, hS_card_eq.symm ▸ i.2⟩ ⟨j.1, hS_card_eq.symm ▸ j.2⟩
-      (fun h => hij (Fin.ext (by simpa using congrArg Fin.val h))) v₁ hv₁ hv₂
-
 /-- Model-mode clique-grouping bridge (`a ≥ 1`): in `J = compactGraph C_R numC N embR H_rep` built
 from detail-`d` folio-equivalent replacements of order `≤ e`, any `K_h`-model `M` with `e < h` and
 `(3 * a + d) * a ≤ h` groups to a well-linked `K_{3a+d}`-model for `X_J = X.map embR`. -/
@@ -228,7 +68,7 @@ theorem groupedClique_isWellLinked_compact_full {G : Graph} (hG : G.IsValid)
     IsWellLinkedClique J (X.map embR).toFinset (3 * X.length + d)
       (groupCliqueModel h X.length (3 * X.length + d) M) := by
   intro C_R embR J
-  obtain ⟨hemb_lt, hu_emb, horig_mem, hemb_orig⟩ := embR_helpers_full hM_len hM_set
+  obtain ⟨hemb_lt, hu_emb, horig_mem, hemb_orig⟩ := embR_helpers_val hM_len hM_set
   obtain ⟨hCR_valid, G_asm, hG_asm, ports_reidx, P_G_reidx, P_J, φ,
     ⟨A_asm⟩, ⟨A_J⟩, hPG_g, hPJ_g, hPV_eq, hrep_pv_range,
     hφ_lt, hφ_R, hφ_inj, hφ_surj, hφ_adj⟩ :=
@@ -257,7 +97,7 @@ theorem groupedClique_isWellLinked_compact_full {G : Graph} (hG : G.IsValid)
   have hlinked_asm : IsLinkedBag G_asm (X.map embR).toFinset (Context.ofGraph C_R hCR_valid).verts
       (X.map embR).toFinset.card := by
     rw [hX_card]
-    exact isLinkedBag_of_iso_full hφ_lt hφ_inj hφ_surj hφ_adj hR_img hX_img hG hlinked
+    exact isLinkedBag_of_iso_val hφ_lt hφ_inj hφ_surj hφ_adj hR_img hX_img hG hlinked
   have hterm : ∀ c : Fin numC, (P_G_reidx c).terminalFolio = (P_J c).terminalFolio := fun c => by
     simp only [Piece.terminalFolio, terminalFolioVia_eq_iff]
     intro Rq hRq
@@ -340,7 +180,7 @@ theorem folioTable_lift_of_compact_full {G : Graph} (hG : G.IsValid)
       (∀ e ∈ entries_G, e.2.IsValid gl.G (X_J.map fun v => gl.uList.getD v 0) e.1) →
       IsFolioTable G X hX_nd d entries_G := by
   intro gl embR X_J hXJ_nd hTblJ hrows hvalG
-  obtain ⟨hemb_lt, hu_emb, _, _⟩ := embR_helpers_full hM_len hM_set
+  obtain ⟨hemb_lt, hu_emb, _, _⟩ := embR_helpers_val hM_len hM_set
   have hXJ_lt : ∀ v ∈ X_J, v < gl.uList.length := fun v hv => by
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hv
     exact hemb_lt x (hXR (List.mem_toFinset.mpr hx))
@@ -575,37 +415,32 @@ private lemma genericToTableCost_le_poly (a d gn outLen : ℕ) :
   dsimp only
   gcongr
 
+private lemma cliqueToTable_arith (a g h gn jSize mEnc cgf gfg gttC gtt : ℕ)
+    (hgn : gn ≤ jSize)
+    (hgtt : gtt ≤ 20 * gn + 60 * a + 260 * (cgf * (jSize + 1)) + gttC + 400) :
+    (20 * gn + 120 * mEnc + 220 * h + 200 + (60 * (g * g) + 40 * h + 80 * g + 80) + 80 +
+      cgf * (jSize + 1) + 160) + (gfg + 80 + gtt + 280) + 80 ≤
+    (60 * (g * g) + 260 * h + 80 * g + 60 * a + 261 * cgf + gfg + gttC + 2000) *
+      (jSize + 1) + 120 * mEnc := by
+  have hB : (60 * (g * g) + 260 * h + 80 * g + 60 * a + gfg + gttC + 1500) ≤
+      (60 * (g * g) + 260 * h + 80 * g + 60 * a + gfg + gttC + 1500) * (jSize + 1) :=
+    Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
+  have hdist : (60 * (g * g) + 260 * h + 80 * g + 60 * a + 261 * cgf + gfg + gttC + 2000) *
+      (jSize + 1) =
+      (60 * (g * g) + 260 * h + 80 * g + 60 * a + gfg + gttC + 1500) * (jSize + 1) +
+      261 * (cgf * (jSize + 1)) + 500 * (jSize + 1) := by ring
+  rw [hdist]
+  wr_linarith only [hgn, hgtt, hB]
+
 theorem cliqueToTableCost_le_const (C_gf : ℕ × ℕ → ℕ) (a d h g gn jSize mEncLen : ℕ)
     (hgn : gn ≤ jSize) :
     cliqueToTableCost C_gf a d h g gn jSize mEncLen ≤
       rmCliqueCostConst C_gf a d h g * (jSize + 1) + 120 * mEncLen := by
   have hgtt := genericToTableCost_le_poly a d gn (C_gf (a, d) * (jSize + 1))
   dsimp only at hgtt
-  wr_set K := a + d
-  wr_set perSrc :=
-    (20 * (K * K) + 80 * (K * K) + 100) * 2 +
-    (20 * a + 50 * (K + a + 2) + 60 * K + 100) * 2 +
-    20 * K + K ^ K * (isRowIsoPermCost a K + gfOdomNextCost K + 50) +
-    3 * rmSkipEncListsCost K + 500
-  wr_set rowCap := 2 + 2 * K * K + 1 + 2 * K + a
-  wr_set gttC := gfNumRowsBound a d * (gfNumRowsBound a d * perSrc + 3 * rmSkipEncListsCost K + 115 * (K * K) + 40 * rowCap + 600)
-  have hgtt' : genericToTableCost a d gn (C_gf (a, d) * (jSize + 1)) ≤
-      20 * gn + 60 * a + 260 * (C_gf (a, d) * (jSize + 1)) + gttC + 400 := hgtt
   unfold cliqueToTableCost cliqueRunGfCost groupCliqueCost groupCliqueBranchesCost groupCliqueEdgesCost
     cliquePackTblCost cliqueGenTblCost rmCliqueCostConst
-  change (20 * gn + 120 * mEncLen + 220 * h + 200 + (60 * (g * g) + 40 * h + 80 * g + 80) + 80 +
-      C_gf (a, d) * (jSize + 1) + 160) +
-      (gfGenRowTableCost a d + 80 + genericToTableCost a d gn (C_gf (a, d) * (jSize + 1)) + 280) + 80 ≤
-    (60 * (g * g) + 260 * h + 80 * g + 60 * a + 261 * C_gf (a, d) + gfGenRowTableCost a d + gttC + 2000) *
-      (jSize + 1) + 120 * mEncLen
-  wr_set B := 60 * (g * g) + 260 * h + 80 * g + 60 * a + gfGenRowTableCost a d + gttC + 1500
-  have hB : B ≤ B * (jSize + 1) := Nat.le_mul_of_pos_right B (Nat.succ_pos _)
-  have hB_def : B = 60 * (g * g) + 260 * h + 80 * g + 60 * a + gfGenRowTableCost a d + gttC + 1500 := rfl
-  have hdist : (60 * (g * g) + 260 * h + 80 * g + 60 * a + 261 * C_gf (a, d) + gfGenRowTableCost a d + gttC + 2000) *
-      (jSize + 1) = B * (jSize + 1) + 261 * (C_gf (a, d) * (jSize + 1)) + 500 * (jSize + 1) := by
-    dsimp only [B]; ring
-  rw [hdist]
-  wr_linarith only [hgtt', hB, hB_def, hgn]
+  exact cliqueToTable_arith a g h gn jSize mEncLen (C_gf (a, d)) (gfGenRowTableCost a d) _ _ hgn hgtt
 
 /-- Linear factor bounding `1 + liftEntriesOutNeed G.n entries_J ≤ rmLiftOutConst a d * (G.size + 1)`. -/
 def rmLiftOutConst (a d : ℕ) : ℕ :=
@@ -686,6 +521,35 @@ def rmLiftWorkConst (f : ℕ × ℕ → ℕ) (a d : ℕ) : ℕ :=
   6 * (maxRepN * maxRepN) + 20 * maxRepN + 10 * a +
   tableLookupScratch a maxRepN + tc + 100
 
+private lemma liftWork_arith (a K mr jN gN numC S jScale tc trC eC tls trCap eCap : ℕ)
+    (hS : 1 ≤ S) (hgn : gN ≤ S) (hnumC : numC ≤ gN)
+    (hjN : jN ≤ jScale * S) (htr : trCap ≤ trC * S) (he : eCap ≤ eC * S) :
+    jN + gN + numC + numC + 1 +
+      (2 * gN + 1 + 2 * eCap + 1 + 2 * trCap + 1 + 2 * (K * K) + 1) +
+      (K * K + (numC + 1 + trCap) + (numC + 1 + K * K)) +
+      ((K + 1 + gN) + (K + 1 + eCap) + gN +
+        (mr + 2 * trCap + 2 * (K * K) + mr + mr + a +
+          (2 + 2 * mr * mr + 1 + 2 * mr + a) +
+          (mr * mr + mr + mr * mr)) +
+        (tc * S + tls) +
+        (5 * gN + 1 + 2 * eCap + 2 * eCap)) ≤
+    ((jScale + 20) + 12 * eC + 10 * trC + 8 * (K * K) + 6 * K +
+      6 * (mr * mr) + 20 * mr + 10 * a + tls + tc + 100) * S := by
+  have hC0 : (8 * (K * K) + 6 * K + 6 * (mr * mr) + 20 * mr + 10 * a + tls + 100) ≤
+      (8 * (K * K) + 6 * K + 6 * (mr * mr) + 20 * mr + 10 * a + tls + 100) * S :=
+    Nat.le_mul_of_pos_right _ hS
+  have hrm : ((jScale + 20) + 12 * eC + 10 * trC + 8 * (K * K) + 6 * K +
+      6 * (mr * mr) + 20 * mr + 10 * a + tls + tc + 100) * S =
+      jScale * S + 20 * S + 12 * (eC * S) + 10 * (trC * S) + tc * S +
+      (8 * (K * K) + 6 * K + 6 * (mr * mr) + 20 * mr + 10 * a + tls + 100) * S := by ring
+  have h2m : 2 * mr * mr = 2 * (mr * mr) := by ring
+  rw [hrm, h2m]
+  have h1 : 0 ≤ K * K := Nat.zero_le _
+  have h2 : 0 ≤ mr * mr := Nat.zero_le _
+  have h3 : 0 ≤ eC * S := Nat.zero_le _
+  have h4 : 0 ≤ trC * S := Nat.zero_le _
+  wr_linarith only [hS, hgn, hnumC, hjN, htr, he, hC0, h1, h2, h3, h4]
+
 theorem liftOneWitnessWorkSize_le_const (f : ℕ × ℕ → ℕ) (a d gN gM numC jN jM : ℕ)
     (hnumC : numC ≤ gN) (hjN : jN ≤ rmFullJScale f a d * (gN + gM + 1))
     (hjM : jM ≤ rmFullJScale f a d * (gN + gM + 1)) :
@@ -699,52 +563,20 @@ theorem liftOneWitnessWorkSize_le_const (f : ℕ × ℕ → ℕ) (a d gN gM numC
     liftOneWitnessWorkSize jN gN numC K (K * K) trCap jnCap eCap a maxRepN tblCap ≤
       rmLiftWorkConst f a d * (gN + gM + 1) := by
   intro eB K maxRepN tblCap trCap jnCap eCap
-  wr_set S := gN + gM + 1
-  wr_set jScale := rmFullJScale f a d
-  wr_set tc := rmModTblCapConst a d
-  wr_set trC := 1 + K + jScale
-  wr_set eC := trC + tc
-  have hS_pos : 1 ≤ S := by dsimp only [S]; wr_omega
-  have htr_le : trCap ≤ trC * S := by
-    have h1 : 1 + K ≤ (1 + K) * S := Nat.le_mul_of_pos_right _ hS_pos
-    have h2 : trC * S = (1 + K) * S + jScale * S := by dsimp only [trC]; ring
-    dsimp only [trCap] at *; wr_omega
-  have htbl_eq : tblCap = tc * S := rfl
-  have he_le : eCap ≤ eC * S := by
-    have h2 : eC * S = trC * S + tc * S := by dsimp only [eC]; ring
-    dsimp only [eCap]; rw [htbl_eq]; wr_omega
+  have htr_le : trCap ≤ (1 + K + rmFullJScale f a d) * (gN + gM + 1) := by
+    have h1 : 1 + K ≤ (1 + K) * (gN + gM + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
+    rw [Nat.add_mul]
+    exact Nat.add_le_add h1 hjM
+  have he_le : eCap ≤ (1 + K + rmFullJScale f a d + rmModTblCapConst a d) * (gN + gM + 1) := by
+    rw [Nat.add_mul]
+    exact Nat.add_le_add_right htr_le _
   unfold liftOneWitnessWorkSize liftWorkP1Size liftWorkA liftWorkB liftWorkC liftWorkP2Size
     pieceP1BufSize pieceP2BufSize extractLocalRowOutCap extractLocalRowScratch trimBranchTreeScratch
-  dsimp only [jnCap]
-  wr_set C0 := 8 * (K * K) + 6 * K + 6 * (maxRepN * maxRepN) + 20 * maxRepN + 10 * a +
-    tableLookupScratch a maxRepN + 100
-  have hC0_le : C0 ≤ C0 * S := Nat.le_mul_of_pos_right C0 hS_pos
-  have hrm_eq : rmLiftWorkConst f a d * S =
-      (jScale + 20) * S + 12 * (eC * S) + 10 * (trC * S) + tc * S + C0 * S := by
-    unfold rmLiftWorkConst
-    dsimp only [eB, K, maxRepN, jScale, tc, trC, eC, C0]
-    ring
-  have hgn_le : gN ≤ S := by dsimp only [S]; wr_omega
-  rw [hrm_eq, htbl_eq]
-  have h1 : jN + gN + numC + numC + 1 ≤ (jScale + 4) * S := by
-    have : (jScale + 4) * S = jScale * S + 4 * S := by ring
-    wr_omega
-  have h2 : 2 * gN + 1 + 2 * eCap + 1 + 2 * trCap + 1 + 2 * (K * K) + 1 ≤
-      2 * S + 2 * (eC * S) + 2 * (trC * S) + 2 * (K * K) + 4 := by wr_omega
-  have h3 : K * K + (numC + 1 + trCap) + (numC + 1 + K * K) ≤
-      2 * S + trC * S + 2 * (K * K) + 2 := by wr_omega
-  have h4 : (K + 1 + gN) + (K + 1 + eCap) + gN ≤ 2 * S + eC * S + 2 * K + 2 := by wr_omega
-  have h2m : 2 * maxRepN * maxRepN = 2 * (maxRepN * maxRepN) := by ring
-  have h5 : maxRepN + 2 * trCap + 2 * (K * K) + maxRepN + maxRepN + a +
-      (2 + 2 * maxRepN * maxRepN + 1 + 2 * maxRepN + a) +
-      (maxRepN * maxRepN + maxRepN + maxRepN * maxRepN) ≤
-      2 * (trC * S) + 2 * (K * K) + 4 * (maxRepN * maxRepN) + 6 * maxRepN + 2 * a + 3 := by wr_omega
-  have h6 : 5 * gN + 1 + 2 * eCap + 2 * eCap ≤ 5 * S + 4 * (eC * S) + 1 := by wr_omega
-  have h7 : (jScale + 20) * S = (jScale + 4) * S + 16 * S := by ring
-  have h8 : 11 * S + 10 ≤ 16 * S + 5 := by wr_linarith only [hS_pos]
-  have h9 : 6 * (K * K) + 2 * K + 4 * (maxRepN * maxRepN) + 6 * maxRepN + 2 * a +
-      tableLookupScratch a maxRepN + 15 ≤ C0 := by dsimp only [C0]; wr_omega
-  wr_linarith only [h1, h2, h3, h4, h5, h6, h7, h8, h9, hC0_le, hS_pos]
+    rmLiftWorkConst
+  exact liftWork_arith a K maxRepN jN gN numC (gN + gM + 1) (rmFullJScale f a d)
+    (rmModTblCapConst a d) (1 + K + rmFullJScale f a d) (1 + K + rmFullJScale f a d + rmModTblCapConst a d)
+    (tableLookupScratch a maxRepN) trCap eCap
+    (Nat.succ_pos _) (by wr_omega) hnumC hjN htr_le he_le
 
 /-- Per-piece lookup+apply linear constant for `liftOnePieceCostBound gl 0 0 i + 60`. -/
 def rmLiftPieceConst (a d eB : ℕ) : ℕ :=
@@ -771,6 +603,33 @@ private lemma foldl_max_le_bound {α : Type*} (f : α → ℕ) (xs : List α) (i
     simp only [List.foldl_cons]
     exact ih (max init (f x)) (max_le hinit (hall x List.mem_cons_self))
       (fun y hy => hall y (List.mem_cons_of_mem x hy))
+
+private lemma tableLookup_per_arith (a s mr M fc sz fN fM fW fSq powS powA skF skM idxE mulM1 mulM2 : ℕ)
+    (hs : s ≤ a) (hN : fN ≤ M) (hM : fM ≤ M * M) (hW : fW ≤ fc * (sz + 1)) (hSq : fSq ≤ M * M)
+    (hpow : powS ≤ powA) (hsk : skF ≤ skM) (hmul : mulM1 ≤ mulM2) :
+    (20 * fSq + 80 * fM + 100) * 2 +
+    (20 * s + 50 * (fN + s + 2) + 60 * fN + 100) * 2 +
+    20 * mr + powS + 3 * skF + 2 * idxE + 50 * fW + 120 * mr + mulM1 + 1500 ≤
+    ((20 * (M * M) + 80 * (M * M) + 100) * 2 +
+     (20 * a + 50 * (M + a + 2) + 60 * M + 100) * 2 +
+     20 * mr + powA + 3 * skM + 2 * idxE + 50 * fc + 120 * mr + mulM2 + 1500) * (sz + 1) := by
+  have hbase : (20 * (M * M) + 80 * (M * M) + 100) * 2 +
+      (20 * a + 50 * (M + a + 2) + 60 * M + 100) * 2 +
+      20 * mr + powA + 3 * skM + 2 * idxE + 120 * mr + mulM2 + 1500 ≤
+      ((20 * (M * M) + 80 * (M * M) + 100) * 2 +
+       (20 * a + 50 * (M + a + 2) + 60 * M + 100) * 2 +
+       20 * mr + powA + 3 * skM + 2 * idxE + 120 * mr + mulM2 + 1500) * (sz + 1) :=
+    Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
+  have hdist :
+      ((20 * (M * M) + 80 * (M * M) + 100) * 2 +
+       (20 * a + 50 * (M + a + 2) + 60 * M + 100) * 2 +
+       20 * mr + powA + 3 * skM + 2 * idxE + 50 * fc + 120 * mr + mulM2 + 1500) * (sz + 1) =
+      ((20 * (M * M) + 80 * (M * M) + 100) * 2 +
+       (20 * a + 50 * (M + a + 2) + 60 * M + 100) * 2 +
+       20 * mr + powA + 3 * skM + 2 * idxE + 120 * mr + mulM2 + 1500) * (sz + 1) +
+      50 * (fc * (sz + 1)) := by ring
+  rw [hdist]
+  wr_linarith only [hs, hN, hM, hW, hSq, hpow, hsk, hmul, hbase]
 
 private lemma tableLookupCost_le_piece (a d eB sz : ℕ) (P : Graph) {s : ℕ}
     {entries : List (ConcreteRow × RowWitness)}
@@ -804,8 +663,8 @@ private lemma tableLookupCost_le_piece (a d eB sz : ℕ) (P : Graph) {s : ℕ}
       (Nat.mul_le_mul (le_max_left _ _) (le_max_left _ _)) fun e he => ?_
     obtain ⟨hR, hdet, _⟩ := hft.1 e he
     rw [List.length_range] at hR
-    have hm := concreteRow_m_le hR hdet
-    exact le_trans hm (Nat.mul_le_mul (le_trans (by wr_omega) (le_max_right _ _)) (le_trans (by wr_omega) (le_max_right _ _)))
+    exact le_trans (concreteRow_m_le hR hdet)
+      (Nat.mul_le_mul (le_trans (by wr_omega) (le_max_right _ _)) (le_trans (by wr_omega) (le_max_right _ _)))
   have hmaxW : entries.foldl (fun acc e => max acc e.2.encode.length) 0 ≤ fc * (sz + 1) := by
     refine foldl_max_le_bound _ entries _ (fc * (sz + 1)) (Nat.zero_le _) fun e he => ?_
     have h1 : e.2.encode.length ≤ (encodeFolioTable entries).length := by
@@ -818,53 +677,18 @@ private lemma tableLookupCost_le_piece (a d eB sz : ℕ) (P : Graph) {s : ℕ}
     have h2 : (encodeFolioTable entries).length ≤ folioTableEncBound a d sz := by
       rw [← hP]; exact encodeFolioTable_length_le_bound (by rw [List.length_range]; exact hs) hft
     exact le_trans (le_trans h1 h2) (folioTableEncBound_le_const a d sz)
-  have hiso_mono : isRowIsoPermCost s maxRepN ≤ isRowIsoPermCost a maxRepN := by
-    unfold isRowIsoPermCost; wr_omega
-  have hskip_mono : rmSkipEncListsCost (entries.foldl (fun acc e => max acc e.1.graph.n) maxRepN) ≤
-      rmSkipEncListsCost M := by unfold rmSkipEncListsCost; wr_omega
-  have hsq_mono : entries.foldl (fun acc e => max acc e.1.graph.n) maxRepN *
-      entries.foldl (fun acc e => max acc e.1.graph.n) maxRepN ≤ M * M :=
-    Nat.mul_le_mul hmaxN hmaxN
   have hper_le : tableLookupMaxPer s (maxLocalRow maxRepN) entries ≤ luPer * (sz + 1) := by
-    unfold tableLookupMaxPer
-    dsimp only
-    rw [hrn_eq, hrm_eq]
-    have hpow_le : maxRepN ^ maxRepN * (isRowIsoPermCost s maxRepN + gfOdomNextCost maxRepN + 50) ≤
-        maxRepN ^ maxRepN * (isRowIsoPermCost a maxRepN + gfOdomNextCost maxRepN + 50) :=
-      Nat.mul_le_mul_left _ (by wr_omega)
-    have hmul_m : maxRepN * maxRepN * (80 * entries.foldl (fun acc e => max acc e.1.graph.m) (maxRepN * maxRepN) + 90) ≤
-        maxRepN * maxRepN * (80 * (M * M) + 90) :=
-      Nat.mul_le_mul_left _ (by wr_omega)
-    wr_set baseLu := (20 * (M * M) + 80 * (M * M) + 100) * 2 +
-      (20 * a + 50 * (M + a + 2) + 60 * M + 100) * 2 +
-      20 * maxRepN + maxRepN ^ maxRepN * (isRowIsoPermCost a maxRepN + gfOdomNextCost maxRepN + 50) +
-      3 * rmSkipEncListsCost M +
-      2 * indexEncListsCost maxRepN + 120 * maxRepN + (maxRepN * maxRepN) * (80 * (M * M) + 90) + 1500
-    have hlu0 : luPer = baseLu + 50 * fc := by dsimp only [luPer, baseLu]; wr_omega
-    have hbase_le : baseLu ≤ baseLu * (sz + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    have hdist : luPer * (sz + 1) = baseLu * (sz + 1) + 50 * (fc * (sz + 1)) := by
-      rw [hlu0]; ring
-    rw [hdist]
-    have hstep1 :
-        (20 * (entries.foldl (fun acc e => max acc e.1.graph.n) maxRepN *
-              entries.foldl (fun acc e => max acc e.1.graph.n) maxRepN) +
-          80 * entries.foldl (fun acc e => max acc e.1.graph.m) (maxRepN * maxRepN) + 100) * 2 +
-        (20 * s + 50 * (entries.foldl (fun acc e => max acc e.1.graph.n) maxRepN + s + 2) +
-          60 * entries.foldl (fun acc e => max acc e.1.graph.n) maxRepN + 100) * 2 +
-        20 * maxRepN + maxRepN ^ maxRepN * (isRowIsoPermCost s maxRepN + gfOdomNextCost maxRepN + 50) +
-        3 * rmSkipEncListsCost (entries.foldl (fun acc e => max acc e.1.graph.n) maxRepN) +
-        2 * indexEncListsCost maxRepN +
-        50 * entries.foldl (fun acc e => max acc e.2.encode.length) 0 +
-        120 * maxRepN +
-        maxRepN * maxRepN * (80 * entries.foldl (fun acc e => max acc e.1.graph.m) (maxRepN * maxRepN) + 90) +
-        1500 ≤ baseLu + 50 * (fc * (sz + 1)) := by
-      dsimp only [baseLu]
-      wr_linarith only [hs, hmaxN, hmaxM, hmaxW, hsq_mono, hskip_mono, hpow_le, hmul_m]
-    wr_linarith only [hstep1, hbase_le]
+    unfold tableLookupMaxPer; dsimp only; rw [hrn_eq, hrm_eq]
+    have hiso : isRowIsoPermCost s maxRepN ≤ isRowIsoPermCost a maxRepN := by
+      unfold isRowIsoPermCost; wr_omega
+    exact tableLookup_per_arith a s maxRepN M fc sz _ _ _ _ _ _ _ _ _ _ _
+      hs hmaxN hmaxM hmaxW (Nat.mul_le_mul hmaxN hmaxN)
+      (Nat.mul_le_mul_left _ (by wr_omega))
+      (by unfold rmSkipEncListsCost; wr_omega)
+      (Nat.mul_le_mul_left _ (by wr_omega))
   unfold tableLookupCost
-  have hm := Nat.mul_le_mul hlen hper_le
-  have hassoc : gfNumRowsBound a d * (luPer * (sz + 1)) = gfNumRowsBound a d * luPer * (sz + 1) := by ring
-  wr_linarith only [hm, hassoc]
+  rw [Nat.mul_assoc]
+  exact Nat.add_le_add_right (Nat.mul_le_mul hlen hper_le) 200
 
 /-- Total linear cost factor for `liftFolioTableCost gl entries_J eCap` over all entries of
 `entries_J`. -/
@@ -882,6 +706,102 @@ def rmLiftCostConst (f : ℕ × ℕ → ℕ) (a d : ℕ) : ℕ :=
     600 * (K * K) + (295 + 50 * (maxRepN * maxRepN)) * (K * K) +
     700 * K + 1000 * eC + 1000 * trC + 1000 * jScale + 5000
   gfNumRowsBound a d * perEnt + 200
+
+private lemma encLists_length_le_of_disjoint {k bound : ℕ} (ls : List (List ℕ))
+    (hlen : ls.length = k)
+    (hnd : ∀ u < k, (ls.getD u []).Nodup)
+    (hsub : ∀ u < k, ∀ x ∈ ls.getD u [], x < bound)
+    (hdisj : ∀ u < k, ∀ v < k, u ≠ v → Disjoint (ls.getD u []).toFinset (ls.getD v []).toFinset) :
+    (encLists ls).length ≤ 1 + k + bound := by
+  have hfm : ∀ ms : List (List ℕ), (ms.flatMap encList).length = ms.length + (ms.map List.length).sum := by
+    intro ms; induction ms with | nil => simp | cons l t ih => simp [encList, ih]; wr_omega
+  have hsum_eq : ∀ j ≤ k,
+      ((List.range j).map fun u => (ls.getD u []).length).sum =
+      ((Finset.range j).biUnion fun u => (ls.getD u []).toFinset).card := by
+    intro j hj; induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
+        ih (Nat.le_of_succ_le hj), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
+        List.toFinset_card_of_nodup (hnd j hj), Nat.add_comm]
+      rw [Finset.disjoint_biUnion_right]
+      intro u hu
+      have hu' := Finset.mem_range.mp hu
+      exact hdisj j hj u (Nat.lt_trans hu' hj) (Nat.ne_of_gt hu')
+  have hbi_sub : ((Finset.range k).biUnion fun u => (ls.getD u []).toFinset) ⊆ Finset.range bound := by
+    intro x hx
+    obtain ⟨u, hu, hxu⟩ := Finset.mem_biUnion.mp hx
+    exact Finset.mem_range.mpr (hsub u (Finset.mem_range.mp hu) x (List.mem_toFinset.mp hxu))
+  have hcard : ((Finset.range k).biUnion fun u => (ls.getD u []).toFinset).card ≤ bound := by
+    simpa [Finset.card_range] using Finset.card_le_card hbi_sub
+  have hmap : ls.map List.length = (List.range k).map fun u => (ls.getD u []).length := by
+    apply List.ext_getElem (by simp [hlen])
+    intro u hu _
+    have hu' : u < ls.length := by simpa using hu
+    simp only [List.getElem_map, List.getElem_range]
+    rw [List.getD_eq_getElem _ _ hu']
+  unfold encLists
+  rw [List.length_cons, hfm, hlen, hmap, hsum_eq k le_rfl]
+  wr_omega
+
+private lemma liftPiece_arith (a mr ni si skMr tblLen fc brtrC nr luPer luC feC sz : ℕ)
+    (hni : ni ≤ mr) (hsi : si ≤ a) (hni2 : ni * ni ≤ mr * mr) (hni3 : ni * ni * ni ≤ mr * mr * mr)
+    (hnia : ni * si ≤ mr * a) (htbl : tblLen ≤ fc * (sz + 1)) (hlu : luC ≤ nr * luPer * (sz + 1) + 200) :
+    45 * ni + 40 + 60 + (55 * 0 + 45 + (65 * 0 + 45) + 80) + 60 +
+      (120 * (ni * ni * ni) + 120 * (ni * ni) + 120 * ni * si + 250 * ni + 120 * si + 80 * 0 + 120 * 0 + 600 + 100) +
+      100 + (luC + 120) + (2 * skMr + brtrC * tblLen + 260) + (0 * feC + 50 + 80) + 250 + 60 ≤
+    (120 * (mr * mr * mr) + 120 * (mr * mr) + 120 * mr * a + 300 * mr + 120 * a + 2 * skMr +
+      brtrC * fc + nr * luPer + 2500) * (sz + 1) := by
+  have h120a : 120 * ni * si ≤ 120 * mr * a := by
+    rw [Nat.mul_assoc, Nat.mul_assoc]; exact Nat.mul_le_mul_left 120 hnia
+  have hbrtr : brtrC * tblLen ≤ brtrC * (fc * (sz + 1)) := Nat.mul_le_mul_left _ htbl
+  have hCfix : 120 * (mr * mr * mr) + 120 * (mr * mr) + 120 * mr * a + 300 * mr + 120 * a +
+      2 * skMr + 2500 ≤
+      (120 * (mr * mr * mr) + 120 * (mr * mr) + 120 * mr * a + 300 * mr + 120 * a +
+      2 * skMr + 2500) * (sz + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
+  have hdist :
+      (120 * (mr * mr * mr) + 120 * (mr * mr) + 120 * mr * a + 300 * mr + 120 * a + 2 * skMr +
+        brtrC * fc + nr * luPer + 2500) * (sz + 1) =
+      (120 * (mr * mr * mr) + 120 * (mr * mr) + 120 * mr * a + 300 * mr + 120 * a + 2 * skMr + 2500) * (sz + 1) +
+      brtrC * (fc * (sz + 1)) + nr * luPer * (sz + 1) := by ring
+  rw [hdist]
+  have h0 : 0 * feC = 0 := Nat.zero_mul _
+  rw [h0]
+  wr_linarith only [hni, hsi, hni2, hni3, h120a, hbrtr, hlu, hCfix]
+
+private lemma liftEntry_arith (K S jScale trC eC en em encLen brLen trLen gN numC jN eCap
+    skEn skK mrb pieceSum pieceC jnC1 jnC2 : ℕ)
+    (hS : 1 ≤ S) (hGn : gN ≤ S) (hnumC : numC ≤ gN) (hJn : jN ≤ jScale * S)
+    (hbr : brLen ≤ trC * S) (htr : trLen ≤ trC * S) (heCap : eCap ≤ eC * S)
+    (hen : en ≤ K) (hem : em ≤ K * K) (henc : encLen ≤ mrb)
+    (hsk : skEn ≤ skK) (hpiece : pieceSum ≤ pieceC * S) (hjn : jnC1 ≤ jnC2) :
+    3 * skEn + (17 * encLen + 10) +
+      ((14 * jN + 14 * gN + 14 * numC + 80 +
+        ((max (50 + 45) 60 + 130) * brLen + 80) +
+        ((60 + 50 + 140) * trLen + 80) +
+        (em * (60 + 50 + 65) + 120) + 100 +
+        (15 * (numC + 1 + trLen) + (94 * trLen + 30 * numC + 120) + 40) +
+        (15 * (numC + 1 + em) + (94 * em + 30 * numC + 120) + 40) + 100 + 120) +
+       (pieceSum + 135 * trLen + jnC1 + 60 +
+        ((15 * (en + 1 + gN) + (94 * gN + 30 * en + 120) + 40) +
+         (15 * (en + 1 + eCap) + (94 * eCap + 30 * en + 120) + 40) +
+         14 * gN +
+         ((70 * en + 35 * gN + 60) + (480 * en + 400 * gN + 500 * eCap + 80) + 20 * em + 80) + 100) +
+        300) + 80) + 220 + 50 ≤
+    (3 * skK + 17 * mrb + pieceC + 600 * (K * K) + jnC2 + 700 * K +
+      1000 * eC + 1000 * trC + 1000 * jScale + 5000) * S := by
+  have hCfix : 3 * skK + 17 * mrb + 600 * (K * K) + jnC2 + 700 * K + 3000 ≤
+      (3 * skK + 17 * mrb + 600 * (K * K) + jnC2 + 700 * K + 3000) * S :=
+    Nat.le_mul_of_pos_right _ hS
+  have hdist :
+      (3 * skK + 17 * mrb + pieceC + 600 * (K * K) + jnC2 + 700 * K +
+        1000 * eC + 1000 * trC + 1000 * jScale + 5000) * S =
+      (3 * skK + 17 * mrb + 600 * (K * K) + jnC2 + 700 * K + 3000) * S + pieceC * S +
+      1000 * (eC * S) + 1000 * (trC * S) + 1000 * (jScale * S) + 2000 * S := by ring
+  rw [hdist]
+  have hmax : max (50 + 45) 60 = 95 := by decide
+  rw [hmax]
+  wr_linarith only [hS, hGn, hnumC, hJn, hbr, htr, heCap, hen, hem, henc, hsk, hpiece, hjn, hCfix]
 
 theorem liftFolioTableCost_le_const
     {G : Graph} (hG : G.IsValid)
@@ -914,7 +834,7 @@ theorem liftFolioTableCost_le_const
   wr_set tc := rmModTblCapConst a d
   wr_set trC := 1 + K + jScale
   wr_set eC := trC + tc
-  have hS_pos : 1 ≤ S := by dsimp only [S]; wr_omega
+  have hS_pos : 1 ≤ S := Nat.succ_pos _
   have hnumC_le : numC ≤ G.n := hComp.2.1
   have hGn_le : G.n ≤ S := by dsimp only [S]; unfold Graph.size; wr_omega
   have hCR_n : (Wram.inducedGraph G M_1).n ≤ G.n := by
@@ -927,108 +847,70 @@ theorem liftFolioTableCost_le_const
     have h1 := privOff_le_add_mul (H_rep := H_rep) (N := N) (base := (Wram.inducedGraph G M_1).n)
       (M := eB) (c := numC) hH_le
     have h2 : numC * eB ≤ G.n * eB := Nat.mul_le_mul_right eB hnumC_le
-    have h3 : gl.CG.J.n = privOff H_rep N (Wram.inducedGraph G M_1).n numC := rfl
     have h4 : G.n + G.n * eB ≤ (1 + eB) * S := by
-      have : (1 + eB) * S = S + eB * S := by ring
-      have := Nat.mul_le_mul_left eB hGn_le
-      have : G.n * eB = eB * G.n := Nat.mul_comm _ _
-      wr_omega
+      rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm eB S]
+      exact Nat.add_le_add hGn_le (Nat.mul_le_mul_right eB hGn_le)
     have h5 : 1 + eB ≤ jScale := by dsimp only [jScale, rmFullJScale, eB]; wr_omega
-    exact le_trans (by wr_omega) (le_trans h4 (Nat.mul_le_mul_right S h5))
+    exact le_trans (by change privOff H_rep N _ numC ≤ _; wr_omega)
+      (le_trans h4 (Nat.mul_le_mul_right S h5))
   have hJm_le : gl.CG.J.m ≤ jScale * S := by
     have h1 := compactEdgesPrefix_length_le (C_R := Wram.inducedGraph G M_1) (N := N)
       (embR := fun v => (embRListStep (Wram.inducedOrigV G M_1) G.n (Wram.inducedGraph G M_1).n).getD v 0)
       (H_rep := H_rep) (M := eB) (c := numC) (fun c hc => ⟨hH_simp c hc, hH_le c hc⟩)
     have h2 : numC * (eB * eB) ≤ G.n * (eB * eB) := Nat.mul_le_mul_right _ hnumC_le
-    have h3 : gl.CG.J.m = (compactEdgesPrefix (Wram.inducedGraph G M_1) N
-        (fun v => (embRListStep (Wram.inducedOrigV G M_1) G.n (Wram.inducedGraph G M_1).n).getD v 0)
-        H_rep numC).length := rfl
     have hGm_le : G.m ≤ S := by dsimp only [S]; unfold Graph.size; wr_omega
     have h4 : G.m + G.n * (eB * eB) ≤ (1 + eB * eB) * S := by
-      have : (1 + eB * eB) * S = S + (eB * eB) * S := by ring
-      have := Nat.mul_le_mul_left (eB * eB) hGn_le
-      have : G.n * (eB * eB) = (eB * eB) * G.n := Nat.mul_comm _ _
-      wr_omega
+      rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm (eB * eB) S]
+      exact Nat.add_le_add hGm_le (Nat.mul_le_mul_right (eB * eB) hGn_le)
     have h5 : 1 + eB * eB ≤ jScale := by dsimp only [jScale, rmFullJScale, eB]; wr_omega
-    exact le_trans (by wr_omega) (le_trans h4 (Nat.mul_le_mul_right S h5))
+    exact le_trans (by change (compactEdgesPrefix _ _ _ _ _).length ≤ _; wr_omega)
+      (le_trans h4 (Nat.mul_le_mul_right S h5))
   have htr_le : 1 + K + gl.CG.J.m ≤ trC * S := by
-    have h1 : 1 + K ≤ (1 + K) * S := Nat.le_mul_of_pos_right _ hS_pos
-    have h2 : trC * S = (1 + K) * S + jScale * S := by dsimp only [trC]; ring
-    wr_omega
+    dsimp only [trC]; rw [Nat.add_mul]
+    exact Nat.add_le_add (Nat.le_mul_of_pos_right _ hS_pos) hJm_le
   have heCap_le : eCap ≤ eC * S := by
-    have h2 : eC * S = trC * S + tc * S := by dsimp only [eC]; ring
-    dsimp only [eCap, tc, S] at *; wr_omega
-  -- Bound the sum of `liftOnePieceCostBound gl 0 0 i + 60` across all `numC` pieces
+    dsimp only [eCap, eC, tc, S]; rw [Nat.add_mul]
+    exact Nat.add_le_add_right htr_le _
   have hpiece_i : ∀ i < numC,
       liftOnePieceCostBound gl 0 0 i + 60 ≤
         rmLiftPieceConst a d eB * ((bucketPieceGraph G L N numC i).size + 1) := by
     intro i hi
-    wr_set Pi := bucketPieceGraph G L N numC i
     have hsi : (N i).length ≤ a := Nat.le_of_lt (hNlt_a i hi)
     have hni : (H_rep i).n ≤ maxRepN := le_trans (hH_le i hi) (le_max_right a eB)
     have hports_len : (gl.portsFn i).length = (N i).length := by
       simp [gl, mkGlueLayoutOfCompModel, GlueLayout.portsFn, hi, concreteGlueOfCompact]
     have hrepN_get : gl.repN.getD i 0 = (H_rep i).n := by
-      have := gl.repN_eq ⟨i, hi⟩
-      simpa [gl, mkGlueLayoutOfCompModel, concreteGlueOfCompact] using this
-    have htbl_len : (gl.tblFn i).length ≤ folioTableEncConst a d * (Pi.size + 1) := by
+      simpa [gl, mkGlueLayoutOfCompModel, concreteGlueOfCompact] using gl.repN_eq ⟨i, hi⟩
+    have htbl_len : (gl.tblFn i).length ≤
+        folioTableEncConst a d * ((bucketPieceGraph G L N numC i).size + 1) := by
       have h1 : gl.tblFn i = encodeFolioTable (entries i) := by
         simp [gl, mkGlueLayoutOfCompModel, GlueLayout.tblFn, hi]
       rw [h1]
       exact le_trans (encodeFolioTable_length_le_bound (by rw [List.length_range]; exact hsi) (hH_tbl i hi))
-        (folioTableEncBound_le_const a d Pi.size)
-    have hlu := tableLookupCost_le_piece a d eB Pi.size Pi hsi rfl (hH_tbl i hi)
+        (folioTableEncBound_le_const a d _)
+    have hlu := tableLookupCost_le_piece a d eB (bucketPieceGraph G L N numC i).size
+      (bucketPieceGraph G L N numC i) hsi rfl (hH_tbl i hi)
     have hlu_eq : liftOnePieceP2LookupCost gl (maxLocalRow gl.maxRepN) i =
         tableLookupCost (N i).length (maxLocalRow maxRepN) (entries i) + 120 := by
       unfold liftOnePieceP2LookupCost
       have hic : i < gl.c := hi
       have hplen : (gl.CG.ports ⟨i, hic⟩).length = (N i).length := by
         simp [gl, mkGlueLayoutOfCompModel, concreteGlueOfCompact]
-      simp only [hic, ↓reduceDIte, hplen]
-      rfl
+      simp only [hic, ↓reduceDIte, hplen]; rfl
     unfold liftOnePieceCostBound liftOnePieceP1Cost liftOnePieceP1PrepCost liftOnePieceP1FillBrCost
       fillBrOfLocCost liftOnePieceP1ExtPairsCost extractLocalEdgePairsCost extractLocalJoinPairsCost
       liftOnePieceP1RunExtCost extractLocalRowDecompCost liftOnePieceP2BrTrCost
-      liftOnePieceP2JoinsCost applyLocalJoinsCost
+      liftOnePieceP2JoinsCost applyLocalJoinsCost rmLiftPieceConst
     rw [hports_len, hrepN_get, hlu_eq]
     have hmaxRep_eq : gl.maxRepN = maxRepN := rfl
     rw [hmaxRep_eq]
-    have hni2 : (H_rep i).n * (H_rep i).n ≤ maxRepN * maxRepN := Nat.mul_le_mul hni hni
-    have hni3 : (H_rep i).n * (H_rep i).n * (H_rep i).n ≤ maxRepN * maxRepN * maxRepN :=
-      Nat.mul_le_mul hni2 hni
-    have hnia : (H_rep i).n * (N i).length ≤ maxRepN * a := Nat.mul_le_mul hni hsi
-    have hbrtr : (pushVertPairCost + pushPairCost + 240) * (gl.tblFn i).length ≤
-        (pushVertPairCost + pushPairCost + 240) * (folioTableEncConst a d * (Pi.size + 1)) :=
-      Nat.mul_le_mul_left _ htbl_len
-    wr_set Cfix := 120 * (maxRepN * maxRepN * maxRepN) + 120 * (maxRepN * maxRepN) +
-      120 * maxRepN * a + 300 * maxRepN + 120 * a + 2 * rmSkipEncListsCost maxRepN + 2500
-    have hCfix_le : Cfix ≤ Cfix * (Pi.size + 1) := Nat.le_mul_of_pos_right Cfix (Nat.succ_pos _)
-    wr_set luPer :=
-      (20 * (max maxRepN (a + d) * max maxRepN (a + d)) + 80 * (max maxRepN (a + d) * max maxRepN (a + d)) + 100) * 2 +
-      (20 * a + 50 * (max maxRepN (a + d) + a + 2) + 60 * max maxRepN (a + d) + 100) * 2 +
-      20 * maxRepN + maxRepN ^ maxRepN * (isRowIsoPermCost a maxRepN + gfOdomNextCost maxRepN + 50) +
-      3 * rmSkipEncListsCost (max maxRepN (a + d)) +
-      2 * indexEncListsCost maxRepN + 50 * folioTableEncConst a d + 120 * maxRepN +
-      maxRepN * maxRepN * (80 * (max maxRepN (a + d) * max maxRepN (a + d)) + 90) + 1500
-    have hlu' : tableLookupCost (N i).length (maxLocalRow maxRepN) (entries i) ≤
-        gfNumRowsBound a d * luPer * (Pi.size + 1) + 200 := hlu
-    have hdist : rmLiftPieceConst a d eB * (Pi.size + 1) =
-        Cfix * (Pi.size + 1) +
-        (pushVertPairCost + pushPairCost + 240) * (folioTableEncConst a d * (Pi.size + 1)) +
-        gfNumRowsBound a d * luPer * (Pi.size + 1) := by
-      unfold rmLiftPieceConst; dsimp only [Cfix, luPer, maxRepN]; ring
-    have h120_a : 120 * (H_rep i).n * (N i).length ≤ 120 * maxRepN * a := by
-      rw [Nat.mul_assoc, Nat.mul_assoc]; exact Nat.mul_le_mul_left 120 hnia
-    rw [hdist]
-    have hCfix_body : 45 * (H_rep i).n + 40 + 60 + (55 * 0 + 45 + (65 * 0 + 45) + 80) + 60 +
-        (120 * ((H_rep i).n * (H_rep i).n * (H_rep i).n) + 120 * ((H_rep i).n * (H_rep i).n) +
-          120 * (H_rep i).n * (N i).length + 250 * (H_rep i).n + 120 * (N i).length + 80 * 0 + 120 * 0 + 600 + 100) +
-        100 + 120 + 200 + 2 * rmSkipEncListsCost maxRepN + 260 + (0 * (findEdgeIdxCost (maxRepN * maxRepN) + 70) + 50 + 80) +
-        250 + 60 ≤ Cfix := by
-      have h0 : 0 * (findEdgeIdxCost (maxRepN * maxRepN) + 70) = 0 := Nat.zero_mul _
-      rw [h0]; dsimp only [Cfix]
-      wr_linarith only [hni, hsi, hni2, hni3, h120_a]
-    wr_linarith only [hCfix_body, hCfix_le, hbrtr, hlu']
+    dsimp only
+    exact liftPiece_arith a maxRepN (H_rep i).n (N i).length (rmSkipEncListsCost maxRepN)
+      (gl.tblFn i).length (folioTableEncConst a d) (pushVertPairCost + pushPairCost + 240)
+      (gfNumRowsBound a d) _ (tableLookupCost (N i).length (maxLocalRow maxRepN) (entries i))
+      (findEdgeIdxCost (maxRepN * maxRepN) + 70) (bucketPieceGraph G L N numC i).size
+      hni hsi (Nat.mul_le_mul hni hni) (Nat.mul_le_mul (Nat.mul_le_mul hni hni) hni)
+      (Nat.mul_le_mul hni hsi) htbl_len hlu
   have hsum_pieces : ((List.range gl.c).map fun i => liftOnePieceCostBound gl 0 0 i + 60).sum ≤
       (a + 3) * rmLiftPieceConst a d eB * S := by
     have haux : ∀ l : List ℕ, (∀ i ∈ l, i < numC) →
@@ -1039,17 +921,12 @@ theorem liftFolioTableCost_le_const
       | cons x xs ih =>
         intro hall
         rw [List.map_cons, List.sum_cons, List.map_cons, List.sum_cons, Nat.mul_add]
-        have hx := hpiece_i x (hall x List.mem_cons_self)
-        have hxs := ih (fun y hy => hall y (List.mem_cons_of_mem x hy))
-        wr_linarith only [hx, hxs]
+        exact Nat.add_le_add (hpiece_i x (hall x List.mem_cons_self))
+          (ih (fun y hy => hall y (List.mem_cons_of_mem x hy)))
     have h1 := haux (List.range numC) (fun i hi => List.mem_range.mp hi)
-    have h2 : rmLiftPieceConst a d eB * ((List.range numC).map fun i => (bucketPieceGraph G L N numC i).size + 1).sum ≤
-        rmLiftPieceConst a d eB * ((a + 3) * S) :=
-      Nat.mul_le_mul_left (rmLiftPieceConst a d eB) (pieceSizes_sum_le_compact hG hComp hNlt_a).2
-    have h3 : rmLiftPieceConst a d eB * ((a + 3) * S) = (a + 3) * rmLiftPieceConst a d eB * S := by ring
-    change ((List.range numC).map _).sum ≤ _
-    wr_linarith only [h1, h2, h3]
-  -- Bound each entry's `liftOneTableEntryCost gl e.1 e.2 eCap + 50`
+    have h2 := Nat.mul_le_mul_left (rmLiftPieceConst a d eB) (pieceSizes_sum_le_compact hG hComp hNlt_a).2
+    rw [← Nat.mul_assoc, Nat.mul_comm (rmLiftPieceConst a d eB) (a + 3)] at h2
+    exact le_trans h1 h2
   wr_set perEnt :=
     3 * rmSkipEncListsCost K + 17 * maxRowBufLen a d +
     (a + 3) * rmLiftPieceConst a d eB +
@@ -1062,89 +939,26 @@ theorem liftFolioTableCost_le_const
     have hn := concreteRow_n_le hR hdet
     have hm := concreteRow_m_le hR hdet
     have hencR := concreteRow_encode_length_le hR hdet
-    have hWenc := rowWitness_encode_length_le hR hdet hW
     have hbr_le : (encLists e.2.branches).length ≤ 1 + K + gl.CG.J.n := by
-      have hfm : ∀ ls : List (List ℕ), (ls.flatMap encList).length = ls.length + (ls.map List.length).sum := by
-        intro ls; induction ls with | nil => simp | cons l t ih => simp [encList, ih]; wr_omega
-      have hWbr : (encLists e.2.branches).length ≤ e.2.encode.length := by
-        simp [RowWitness.encode]
-      -- tighter: from `hW`, branches sum ≤ J.n
-      have hsum_br : (e.2.branches.map List.length).sum ≤ gl.CG.J.n := by
-        have hdisj : ∀ k ≤ e.1.graph.n,
-            ((List.range k).map fun u => (e.2.branches.getD u []).length).sum =
-            ((Finset.range k).biUnion fun u => (e.2.branches.getD u []).toFinset).card := by
-          intro k hk; induction k with
-          | zero => simp
-          | succ k ih =>
-            rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
-              ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
-              List.toFinset_card_of_nodup (hW.2.2.2.1 k (by wr_omega)).1]
-            · wr_omega
-            · rw [Finset.disjoint_biUnion_right]
-              intro u hu; exact hW.2.2.2.2.1 k (by wr_omega) u (by have := Finset.mem_range.mp hu; wr_omega)
-                (by have := Finset.mem_range.mp hu; wr_omega)
-        have hsub : ((Finset.range e.1.graph.n).biUnion fun u => (e.2.branches.getD u []).toFinset) ⊆
-            Finset.range gl.CG.J.n := by
-          intro v hv
-          obtain ⟨u, hu, hvu⟩ := Finset.mem_biUnion.mp hv
-          exact Finset.mem_range.mpr ((hW.2.2.2.1 u (Finset.mem_range.mp hu)).2.1 v hvu)
-        have hcard := Finset.card_le_card hsub; rw [Finset.card_range] at hcard
-        have hmap : e.2.branches.map List.length =
-            (List.range e.1.graph.n).map fun u => (e.2.branches.getD u []).length := by
-          apply List.ext_getElem (by simp [hW.1])
-          intro u hu _
-          have hu' : u < e.2.branches.length := by simpa using hu
-          simp only [List.getElem_map, List.getElem_range]
-          rw [List.getD_eq_getElem _ _ hu']
-        rw [hmap, hdisj e.1.graph.n le_rfl]; exact hcard
-      unfold encLists; rw [List.length_cons, hfm, hW.1]; wr_omega
+      have h1 := encLists_length_le_of_disjoint e.2.branches hW.1
+        (fun u hu => (hW.2.2.2.1 u hu).1)
+        (fun u hu v hv => (hW.2.2.2.1 u hu).2.1 v (List.mem_toFinset.mpr hv))
+        (fun u hu v hv huv => hW.2.2.2.2.1 u hu v hv huv)
+      wr_omega
     have htr_e_le : (encLists e.2.branchTrees).length ≤ 1 + K + gl.CG.J.m := by
-      have hfm : ∀ ls : List (List ℕ), (ls.flatMap encList).length = ls.length + (ls.map List.length).sum := by
-        intro ls; induction ls with | nil => simp | cons l t ih => simp [encList, ih]; wr_omega
-      have hsum_tr : (e.2.branchTrees.map List.length).sum ≤ gl.CG.J.m := by
-        have htr_disj : ∀ u < e.1.graph.n, ∀ v < e.1.graph.n, u ≠ v →
-            Disjoint (e.2.branchTrees.getD u []).toFinset (e.2.branchTrees.getD v []).toFinset := by
-          intro u hu v hv huv; rw [Finset.disjoint_left]; intro eid he1 he2
+      have h1 := encLists_length_le_of_disjoint e.2.branchTrees hW.2.1
+        (fun u hu => (hW.2.2.2.1 u hu).2.2.2.1)
+        (fun u hu eid heid => ((hW.2.2.2.1 u hu).2.2.2.2.1 eid heid).1)
+        (fun u hu v hv huv => by
+          rw [Finset.disjoint_left]; intro eid he1 he2
           exact Finset.disjoint_left.mp (hW.2.2.2.2.1 u hu v hv huv)
             ((hW.2.2.2.1 u hu).2.2.2.2.1 eid (List.mem_toFinset.mp he1)).2.1
-            ((hW.2.2.2.1 v hv).2.2.2.2.1 eid (List.mem_toFinset.mp he2)).2.1
-        have hdisj : ∀ k ≤ e.1.graph.n,
-            ((List.range k).map fun u => (e.2.branchTrees.getD u []).length).sum =
-            ((Finset.range k).biUnion fun u => (e.2.branchTrees.getD u []).toFinset).card := by
-          intro k hk; induction k with
-          | zero => simp
-          | succ k ih =>
-            rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
-              ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
-              List.toFinset_card_of_nodup (hW.2.2.2.1 k (by wr_omega)).2.2.2.1]
-            · wr_omega
-            · rw [Finset.disjoint_biUnion_right]
-              intro u hu; exact htr_disj k (by wr_omega) u (by have := Finset.mem_range.mp hu; wr_omega)
-                (by have := Finset.mem_range.mp hu; wr_omega)
-        have hsub : ((Finset.range e.1.graph.n).biUnion fun u => (e.2.branchTrees.getD u []).toFinset) ⊆
-            Finset.range gl.CG.J.m := by
-          intro eid heid
-          obtain ⟨u, hu, heu⟩ := Finset.mem_biUnion.mp heid
-          exact Finset.mem_range.mpr ((hW.2.2.2.1 u (Finset.mem_range.mp hu)).2.2.2.2.1 eid (List.mem_toFinset.mp heu)).1
-        have hcard := Finset.card_le_card hsub; rw [Finset.card_range] at hcard
-        have hmap : e.2.branchTrees.map List.length =
-            (List.range e.1.graph.n).map fun u => (e.2.branchTrees.getD u []).length := by
-          apply List.ext_getElem (by simp [hW.2.1])
-          intro u hu _
-          have hu' : u < e.2.branchTrees.length := by simpa using hu
-          simp only [List.getElem_map, List.getElem_range]
-          rw [List.getD_eq_getElem _ _ hu']
-        rw [hmap, hdisj e.1.graph.n le_rfl]; exact hcard
-      unfold encLists; rw [List.length_cons, hfm, hW.2.1]; wr_omega
-    have hbr_le_S : (encLists e.2.branches).length ≤ trC * S := by
-      have h1 : 1 + K ≤ (1 + K) * S := Nat.le_mul_of_pos_right _ hS_pos
-      have h2 : trC * S = (1 + K) * S + jScale * S := by dsimp only [trC]; ring
+            ((hW.2.2.2.1 v hv).2.2.2.2.1 eid (List.mem_toFinset.mp he2)).2.1)
       wr_omega
+    have hbr_le_S : (encLists e.2.branches).length ≤ trC * S := by
+      dsimp only [trC]; rw [Nat.add_mul]
+      exact le_trans hbr_le (Nat.add_le_add (Nat.le_mul_of_pos_right _ hS_pos) hJn_le)
     have htr_le_S : (encLists e.2.branchTrees).length ≤ trC * S := le_trans htr_e_le htr_le
-    have hskip_le : rmSkipEncListsCost e.1.graph.n ≤ rmSkipEncListsCost K := by
-      unfold rmSkipEncListsCost; wr_omega
-    have hjn_mul : (295 + 50 * (maxRepN * maxRepN)) * e.1.graph.m ≤
-        (295 + 50 * (maxRepN * maxRepN)) * (K * K) := Nat.mul_le_mul_left _ hm
     unfold liftOneTableEntryCost liftOneWitnessCost liftOneWitnessP1WrapCost liftWitnessPhase1Cost
       liftPhase1ScanCost liftPhase1InitCost scanAllBranchVertsCost scanAllBranchTreesCost
       scanJoinEdgesCost buildCSRFromBlockCost WordRAM.Std.adjBuildCost
@@ -1167,23 +981,15 @@ theorem liftFolioTableCost_le_const
          ((70 * e.1.graph.n + 35 * G.n + 60) + (480 * e.1.graph.n + 400 * G.n + 500 * eCap + 80) +
           20 * e.1.graph.m + 80) + 100) + 300) + 80) + 220 + 50 ≤ perEnt * S
     rw [hW.2.2.1]
-    wr_set Cfix := 3 * rmSkipEncListsCost K + 17 * maxRowBufLen a d +
-      600 * (K * K) + (295 + 50 * (maxRepN * maxRepN)) * (K * K) + 700 * K + 3000
-    have hCfix_def : Cfix = 3 * rmSkipEncListsCost K + 17 * maxRowBufLen a d +
-        600 * (K * K) + (295 + 50 * (maxRepN * maxRepN)) * (K * K) + 700 * K + 3000 := rfl
-    have hCfix_le : Cfix ≤ Cfix * S := Nat.le_mul_of_pos_right Cfix hS_pos
-    have hper_eq : perEnt * S = Cfix * S + (a + 3) * rmLiftPieceConst a d eB * S +
-        1000 * (eC * S) + 1000 * (trC * S) + 1000 * (jScale * S) + 2000 * S := by
-      dsimp only [perEnt, Cfix]; ring
-    rw [hper_eq]
-    have hmax_c : max (50 + 45) 60 = 95 := by decide
-    rw [hmax_c]
-    change ((List.range numC).map fun i => liftOnePieceCostBound gl 0 0 i + 60).sum ≤
-      (a + 3) * rmLiftPieceConst a d eB * S at hsum_pieces
-    have hK_def : K = a + d := rfl
-    rw [← hK_def] at hn hm
-    wr_linarith only [hCfix_def, hCfix_le, hsum_pieces, hJn_le, hGn_le, hnumC_le,
-      hbr_le_S, htr_le_S, heCap_le, hn, hm, hencR, hskip_le, hjn_mul, hS_pos]
+    exact liftEntry_arith K S jScale trC eC e.1.graph.n e.1.graph.m e.1.encode.length
+      (encLists e.2.branches).length (encLists e.2.branchTrees).length G.n numC gl.CG.J.n eCap
+      (rmSkipEncListsCost e.1.graph.n) (rmSkipEncListsCost K) (maxRowBufLen a d)
+      (((List.range numC).map fun i => liftOnePieceCostBound gl 0 0 i + 60).sum)
+      ((a + 3) * rmLiftPieceConst a d eB)
+      ((295 + 50 * (maxRepN * maxRepN)) * e.1.graph.m)
+      ((295 + 50 * (maxRepN * maxRepN)) * (K * K))
+      hS_pos hGn_le hnumC_le hJn_le hbr_le_S htr_le_S heCap_le hn hm hencR
+      (by unfold rmSkipEncListsCost; wr_omega) hsum_pieces (Nat.mul_le_mul_left _ hm)
   have hlen : entries_J.length ≤ gfNumRowsBound a d := by
     have h1 := isFolioTable_length_le hTblJ
     rw [hXlen] at h1
@@ -1195,17 +1001,12 @@ theorem liftFolioTableCost_le_const
     | nil => intro _; simp
     | cons e t ih =>
       intro hall
-      simp only [List.map_cons, List.sum_cons, List.length_cons]
-      have h1 := hall e List.mem_cons_self
-      have h2 := ih (fun x hx => hall x (List.mem_cons_of_mem e hx))
-      have h3 : (t.length + 1) * (perEnt * S) = t.length * (perEnt * S) + perEnt * S := by ring
-      wr_omega
-  have h1 := hsum entries_J hent_le
-  have h2 := Nat.mul_le_mul_right (perEnt * S) hlen
+      simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.add_mul, Nat.one_mul, Nat.add_comm _ (perEnt * S)]
+      exact Nat.add_le_add (hall e List.mem_cons_self) (ih (fun x hx => hall x (List.mem_cons_of_mem e hx)))
   unfold liftFolioTableCost rmLiftCostConst
-  have h3 : (gfNumRowsBound a d * perEnt + 200) * S = gfNumRowsBound a d * (perEnt * S) + 200 * S := by ring
-  dsimp only [perEnt, eB, K, maxRepN, jScale, tc, trC, eC] at h1 h2 h3 ⊢
-  wr_omega
+  rw [Nat.add_mul, Nat.mul_assoc]
+  exact Nat.add_le_add (le_trans (hsum entries_J hent_le) (Nat.mul_le_mul_right _ hlen))
+    (le_trans (by decide : 120 ≤ 200) (Nat.le_mul_of_pos_right 200 hS_pos))
 
 /-- Closed-form computable upper bound on `rmModRealSpaceBase a d eB`. -/
 def rmModRealSpaceBound (a d eB : ℕ) : ℕ :=

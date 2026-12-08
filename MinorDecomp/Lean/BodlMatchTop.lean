@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.BodlMatchMark
 public import MinorDecomp.Lean.BodlMatchGreedy
 public import MinorDecomp.Lean.SparsifierWram
 public import MinorDecomp.Lean.BodlLiftLoad
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.8 as a program

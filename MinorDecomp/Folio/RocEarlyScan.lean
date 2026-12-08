@@ -4,6 +4,7 @@ public import MinorDecomp.Folio.RocBagApex
 public import MinorDecomp.Folio.RowsOrCliqueDefs
 public import MinorDecomp.Folio.RowsOrCliqueApex
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Early-clique prefix graph, `K_h`-row scanner, and `K_h`-model extractor (`RocEarlyScan`)

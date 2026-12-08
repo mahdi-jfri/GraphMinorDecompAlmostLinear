@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoGluePiece2
 public import MinorDecomp.Nest.BandAlgoGlueMap
 public import MinorDecomp.Nest.BandAlgoLetterCrossCertOut
 public import MinorDecomp.Nest.BandAlgoGluePlanarRef
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Table Layouts for Stages (d)–(f) of the Crosscap Letter Program (`BandAlgoLetterCrossRunTabs2`)

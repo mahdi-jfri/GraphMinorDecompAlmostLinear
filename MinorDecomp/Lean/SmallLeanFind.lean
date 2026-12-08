@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanLayer
 public import MinorDecomp.Lean.SmallLeanMin
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 15.22: a minimal non-`k`-lean-witness

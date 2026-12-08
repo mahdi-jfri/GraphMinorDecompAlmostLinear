@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoTest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The linkedness tests of Korhonen's Lemma 11.2

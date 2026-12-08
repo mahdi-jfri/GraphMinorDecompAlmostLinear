@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SmallSocietyChecker
 import WordRAM.Sep.Tactic
 import Mathlib.Data.List.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Layout of a transaction's path list

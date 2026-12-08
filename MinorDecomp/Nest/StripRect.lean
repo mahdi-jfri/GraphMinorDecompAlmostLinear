@@ -8,6 +8,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cutting a Drawn Isolated Strip to a Retained Rectangle

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGluePiece
 public import MinorDecomp.Nest.BandAlgoLetterHandleDet
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: handle chord primitives

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoGraphIsoOn
 public import MinorDecomp.Wram.Induced
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bounding the vertices of a native linkage

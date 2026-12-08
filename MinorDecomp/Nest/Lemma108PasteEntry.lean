@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108PasteProg
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The entry `pasteEntry` of the program of Lemma 10.8

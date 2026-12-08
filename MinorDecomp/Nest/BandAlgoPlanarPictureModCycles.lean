@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunCycles
 public import MinorDecomp.Nest.BandAlgoPlanarPictureModGlue
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Sub-Module for the Planar Picture Program (`lpRunCyclesMod`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.SplitPrefix
 public import MinorDecomp.Drivers.SplitCentroidAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level balanced split procedure for Lemma 5.1 (`SplitMain`)

@@ -11,6 +11,7 @@ import all MinorDecomp.Nest.BandAlgoRectCutMath
 import all MinorDecomp.Nest.BandAlgoLetterCrossDet
 import all MinorDecomp.Nest.BandAlgoStripRectCert
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 2b Rectangle Lift Lemmas (`BandAlgoLetterCrossCertRectPre`)

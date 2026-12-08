@@ -3,7 +3,9 @@ module
 public import MinorDecomp.Lean.TubrAlgoStageMath
 public import MinorDecomp.Lean.TubrAlgoMod
 
+import MinorDecomp.Wram.FastNames
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage Wrapper and Module Contract for Korhonen's Main Lemma 4.7
@@ -29,7 +31,7 @@ Wraps `tubrMain` (`MinorDecomp.Lean.TubrAlgoMain`) into the stage calling conven
 
 namespace MinorDecomp
 
-open WordRAM WordRAM.Sep WordRAM.Std Finset HGraph SBDState
+open WordRAM WordRAM.Sep WordRAM.Std Finset HGraph SBDState MinorDecomp.Wram.FastNames
 
 /-! ## The stage wrapper procedure `tubrStage` -/
 
@@ -39,49 +41,16 @@ tank of size `15 * (R / 64)` at `sc + 48 * (R / 64)`, calls `tubrMain` with `r =
 `0`. -/
 wram_def tubrStage (tubrMainP : ℕ) (descP, k, s, capN, sc, R) {
   slot := R >>> 6
-  u := tubrMainP(descP, k, 2, sc + 48 * slot,
-    sc, sc + 1 * slot, sc + 2 * slot, sc + 3 * slot, sc + 4 * slot, sc + 5 * slot, sc + 6 * slot,
-    sc + 8 * slot, sc + 9 * slot, sc + 10 * slot, sc + 11 * slot, sc + 12 * slot, sc + 13 * slot,
-    sc + 14 * slot, sc + 15 * slot, sc + 16 * slot, sc + 7 * slot, sc + 17 * slot, sc + 18 * slot,
-    sc + 19 * slot, sc + 20 * slot, sc + 21 * slot, sc + 22 * slot, sc + 23 * slot,
-    sc + 24 * slot, sc + 25 * slot, sc + 26 * slot, sc + 27 * slot, sc + 28 * slot, sc + 29 * slot,
-    sc + 30 * slot, sc + 31 * slot, sc + 32 * slot, sc + 33 * slot,
-    sc + 34 * slot, sc + 35 * slot, sc + 36 * slot, sc + 37 * slot, sc + 38 * slot, sc + 39 * slot,
-    sc + 40 * slot,
-    sc + 41 * slot, sc + 42 * slot, sc + 43 * slot, sc + 44 * slot, sc + 45 * slot, sc + 46 * slot,
-    sc + 47 * slot)
+  u := tubrMainP(descP, k, 2, sc + 48 * slot, sc, slot)
   return 0
 }
 
 /-! ## Verification of `tubrStage` against `ml47Spec` -/
 
-local instance {qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
-    iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
-    keysP pVertsP pOffP pEdgesP mPosP
-    ordP tmpP cntP usedP vListP accBufP offP edgesP npP eligP
-    nodeOutP gBdOutP tcP moP ohP o2P om2P
-    cBufP resP h0ToSP qArrP cBufSP vOutSP bdOutSP capV_S mE k
-    q l2a edgeIds lvBuf nodeMap qBuf
-    iBuf xBuf vOut bdOut cb mb qb out
-    keys pVerts pOff pEdges ord tmp cnt vList accBuf off edges elig
-    nodeOut gBdOut touched mapOut cBuf h0ToS qArr cBufS vOutS bdOutS
-    a0 a1 z m0 m1 n0 n1 r0 r1 r2 b0 b1 c0 c1 d0 d1} :
-    Affine (tubrMainScrAssn qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
-      iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
-      keysP pVertsP pOffP pEdgesP mPosP
-      ordP tmpP cntP usedP vListP accBufP offP edgesP npP eligP
-      nodeOutP gBdOutP tcP moP ohP o2P om2P
-      cBufP resP h0ToSP qArrP cBufSP vOutSP bdOutSP capV_S mE k
-      q l2a edgeIds lvBuf nodeMap qBuf
-      iBuf xBuf vOut bdOut cb mb qb out
-      keys pVerts pOff pEdges ord tmp cnt vList accBuf off edges elig
-      nodeOut gBdOut touched mapOut cBuf h0ToS qArr cBufS vOutS bdOutS
-      a0 a1 z m0 m1 n0 n1 r0 r1 r2 b0 b1 c0 c1 d0 d1) :=
-  ⟨Assn.le_gc_iff.mp (tubrMainScrAssn_le_gc _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)⟩
+local instance {sc slot capV mE k} : Affine (tubrMainScr sc slot capV mE k) :=
+  ⟨tubrMainScr_noDebt sc slot capV mE k⟩
 
-set_option maxHeartbeats 1600000 in
+set_option maxHeartbeats 400000 in
 /-- Verification of `tubrStage` against `ml47Spec w 64` in time `ml47Bound 64 x`. -/
 theorem tubrStage_meets {w : ℕ} {p : Program} {f tubrMainP : ℕ}
     (hp : p.procs[f]? = some (tubrStage tubrMainP))
@@ -99,61 +68,11 @@ theorem tubrStage_meets {w : ℕ} {p : Program} {f tubrMainP : ℕ}
   have hsl64 : sc + 64 * sl < 2 ^ w := by
     have : 64 * sl ≤ x.R := by dsimp [sl, tubrStageSlot]; wr_omega
     wr_omega
-  have hU_sl : (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) ≤ sl :=
-    stageU_le_slot x hk hR
-  have hcapN : x.S.capN ≤ sl := by
-    have : x.S.capSum + 1 ≤ sl := by dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; wr_omega
-    have : x.S.capN ≤ x.S.capSum := by unfold SBDState.capSum; wr_omega
-    wr_omega
-  have hcapV : x.S.hg.capV ≤ sl := by
-    have : x.S.capSum + 1 ≤ sl := by dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; wr_omega
-    have : x.S.hg.capV ≤ x.S.capSum := by unfold SBDState.capSum; wr_omega
-    wr_omega
-  have h12mE : 12 * x.G.edges.card ≤ sl := by
-    have hmE := x.G.edges_card_le_size
-    have h1 : 12 * x.G.edges.card ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) := by
-      have hsq : 4 ≤ (x.k + 1) ^ 2 := by wr_nlinarith only [hk]
-      have h12 : 12 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := by
-        calc 12 ≤ 2 ^ 4 := by decide
-          _ ≤ (x.k + 1) ^ 4 := Nat.pow_le_pow_left (by wr_omega) 4
-          _ ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-      exact Nat.mul_le_mul h12 (by wr_omega)
-    wr_omega
-  have h3mE : 3 * x.G.edges.card ≤ sl := by wr_omega
-  have hiBufL : (tubrStageMainIn x sc).iBuf.length ≤ sl := by
-    have h1 : (tubrStageMainIn x sc).iBuf.length ≤
-        max 2 x.k * (tubrStageMainIn x sc).iBuf.length :=
-      Nat.le_mul_of_pos_left _ (by wr_omega)
-    have h2 : max 2 x.k * (tubrStageMainIn x sc).iBuf.length ≤ (tubrStageMainIn x sc).vOut.length :=
-      hOk.hvO_lc
-    have h3 : (tubrStageMainIn x sc).vOut.length = sl := List.length_replicate
-    wr_omega
-  have hch2 : chipH x.k + 1 + 1 ≤ sl := by
-    have h1 := chipH_add_two_le_pow hk
-    have hsq : 4 ≤ (x.k + 1) ^ 2 := by wr_nlinarith only [hk]
-    have h2 : (x.k + 1) ^ (2 * (x.k + 1)) ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) :=
-      Nat.pow_le_pow_right (by wr_omega) (by wr_nlinarith only [hk])
-    have h3 : (x.k + 1) ^ (60 * (x.k + 1) ^ 2) ≤
-        (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) :=
-      Nat.le_mul_of_pos_right _ (by wr_omega)
-    wr_omega
-  have hsl4 : 4 ≤ sl := by
-    have h1 : 4 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := by
-      have hsq : 4 ≤ (x.k + 1) ^ 2 := by wr_nlinarith only [hk]
-      calc 4 = 2 ^ 2 := by decide
-        _ ≤ (x.k + 1) ^ 2 := Nat.pow_le_pow_left (by wr_omega) 2
-        _ ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-    have h2 : 4 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) :=
-      h1.trans (Nat.le_mul_of_pos_right _ (by wr_omega))
-    wr_omega
-  -- Split `Assn.tank sc x.R` before stepping into the call
+  have h100w : 100 < 2 ^ w := by have := hOk.wTank; wr_omega
   sep_apply (tank_split_tubrMain x sc hk hR)
-  -- Clear heavy preconditions not needed by `sep_step`
-  clear h3 hPre hAd hUni hCap hBM hR hscR hU_sl
-  -- Step 1: `slot := R >>> 6`
+  clear h3 hPre hAd hUni hCap hBM hR hscR
   sep_step
   rw [hshr] at hslot; subst hslot
-  -- Step 2: `u := tubrMainP(...)`
   sep_step from (tubrStageMainIn x sc)
   · have hDone : TubrDone x.G x.k S' := by assumption
     have hAd1 : x.L.AddrsOk S' w := by assumption
@@ -161,10 +80,6 @@ theorem tubrStage_meets {w : ℕ} {p : Program} {f tubrMainP : ℕ}
     have ⟨hPost, hRes⟩ := tubrStage_post_ok hk hDone hAd1 hPool
     sep_run
     dsimp only [tubrStageMainIn]; wr_omega
-  all_goals
-    simp only [tubrStageMainIn, List.length_replicate]
-    dsimp only [sl] at *
-    wr_omega
 
 /-! ## Self-contained module `tubrStageMod` and `MainLemma47` contract -/
 
@@ -194,12 +109,12 @@ theorem tubrStageMod_noRand : tubrStageMod.NoRand := by
   · exact tubrStageOnly_noRand q hqm idx
 
 /-- All procedure names in `tubrStageMod` are distinct. -/
-theorem tubrStageMod_names_nodup : tubrStageMod.names.Nodup :=
-  nodup_of_check (by decide)
+theorem tubrStageMod_names_nodup : tubrStageMod.names.Nodup := by
+  fast_names_nodup
 
 /-- `"tubrStage"` is an entry of `tubrStageMod`. -/
 theorem tubrStage_mem_names : "tubrStage" ∈ tubrStageMod.names := by
-  decide
+  fast_names_mem
 
 private lemma placed_of_linkProcs {ι : Type} {ms : List (Module ι)} {m : Module ι}
     {p : Program} {idx : ι → ℕ}

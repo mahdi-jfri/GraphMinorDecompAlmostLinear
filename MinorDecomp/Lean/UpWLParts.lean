@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.SBDSplitFamily
 import MinorDecomp.Lean.TDToSBDTree
 import MinorDecomp.Lean.SBDTreeMath
 import MinorDecomp.Lean.SmallAdhesionStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2.2 of Main Lemma 4.4: splitting `p` into its parts

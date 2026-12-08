@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108MinExt
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One round of the fan cut, the program (a step of `splitEntry`)

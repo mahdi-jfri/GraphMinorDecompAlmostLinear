@@ -7,6 +7,7 @@ public import MinorDecomp.Nest.InnerCropRing
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Band Restricting, Strip Extraction, and Rectangle Cutting (`AA^R`, Lemma 10.7)

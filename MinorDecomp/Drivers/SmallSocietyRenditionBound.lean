@@ -1,9 +1,10 @@
 module
 
-public import MinorDecomp.Drivers.SmallSocietySearchBounds
+public import MinorDecomp.Drivers.SmallSocietySearchTime
 import MinorDecomp.Drivers.SmallSocietyMapShrink
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Dedup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Encoding size bound for cylindrical renditions

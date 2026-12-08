@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereChordsCopy
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereChordsDescB
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Chord Pieces Stage (`BandAlgoLetterCrossRunSphereChords`)

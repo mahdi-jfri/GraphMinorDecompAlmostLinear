@@ -5,6 +5,8 @@ public import MinorDecomp.Wram.Components
 public import MinorDecomp.Wram.ComponentsOff
 public import MinorDecomp.Wram.Induced
 public import MinorDecomp.Wram.SimpleShadow
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combined word-RAM graph module
@@ -44,22 +46,22 @@ theorem wramGraphMod_noRand : wramGraphMod.NoRand := by
 
 theorem wramGraphMod_placed_inc {p : Program} {idx : String → ℕ}
     (h : wramGraphMod.Placed p idx) : incMod.Placed p idx :=
-  fun n b hq => h n b (by simp [wramGraphMod, hq])
+  fun n b hq => h n b (by first | mem_step | simp [wramGraphMod, hq])
 
 theorem wramGraphMod_placed_comp {p : Program} {idx : String → ℕ}
     (h : wramGraphMod.Placed p idx) : compMod.Placed p idx :=
-  fun n b hq => h n b (by simp [wramGraphMod, hq])
+  fun n b hq => h n b (by first | mem_step | simp [wramGraphMod, hq])
 
 theorem wramGraphMod_placed_compOff {p : Program} {idx : String → ℕ}
     (h : wramGraphMod.Placed p idx) : compOffMod.Placed p idx :=
-  fun n b hq => h n b (by simp [wramGraphMod, hq])
+  fun n b hq => h n b (by first | mem_step | simp [wramGraphMod, hq])
 
 theorem wramGraphMod_placed_induced {p : Program} {idx : String → ℕ}
     (h : wramGraphMod.Placed p idx) : inducedMod.Placed p idx :=
-  fun n b hq => h n b (by simp [wramGraphMod, hq])
+  fun n b hq => h n b (by first | mem_step | simp [wramGraphMod, hq])
 
 theorem wramGraphMod_placed_simpleShadow {p : Program} {idx : String → ℕ}
     (h : wramGraphMod.Placed p idx) : simpleShadowMod.Placed p idx :=
-  fun n b hq => h n b (by simp [wramGraphMod, hq])
+  fun n b hq => h n b (by first | mem_step | simp [wramGraphMod, hq])
 
 end MinorDecomp.Wram

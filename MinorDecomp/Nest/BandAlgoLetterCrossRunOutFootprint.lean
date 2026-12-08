@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunMainAux
 import MinorDecomp.Nest.BandAlgoLetterCrossCert
 import MinorDecomp.Nest.BandAlgoGluePlanarSphere
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d)–(e) Footprint Upgrades and Stage (f) Budget Bounds (`BandAlgoLetterCrossRunOutFootprint`)

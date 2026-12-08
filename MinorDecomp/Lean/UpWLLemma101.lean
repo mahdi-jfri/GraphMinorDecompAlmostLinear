@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UpWLLoop
 public import MinorDecomp.Lean.UpWLRefine
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Lemma 10.1 as a program

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioMatched
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2c of `[KPS, Lemma 8.1]`: unmatched-branch assembly, clique assembly, and `gfBuildMod`

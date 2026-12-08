@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramPrefixEngine
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Strengthening Math and Mark Clearing (`WramStrengthenMath`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.UpWLSplitInv
 public import MinorDecomp.Lean.SBDContractValid
 import MinorDecomp.Lean.SBDTreeMath
 import MinorDecomp.Lean.SmallAdhesionStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 1 of Main Lemma 4.4: a small parent

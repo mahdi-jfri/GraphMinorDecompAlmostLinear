@@ -5,6 +5,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Used-Piece Lifting Loop (`LiftAlgoUsedLoop`, Lemma 14.2)

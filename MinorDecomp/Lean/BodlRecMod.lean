@@ -8,6 +8,8 @@ public import MinorDecomp.Lean.BodlRecSplit
 public import MinorDecomp.Lean.BodlMatchMod
 public import MinorDecomp.Lean.BodlShrinkMod
 public import MinorDecomp.Lean.BodlUnc
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1 as a program
@@ -180,27 +182,27 @@ theorem ml41_meets_of_imp {w : ℕ} {RT : ℕ → ℕ} {p : Program} {idx : Stri
   -- Lemma 3.7
   have hincP := wramGraphMod_placed_inc hg
   have hshP := wramGraphMod_placed_simpleShadow hg
-  have hc := hincP.get (n := "incCount") (b := fun _ => incCount) (by simp [incMod])
-  have hpre := arrayMod_get ha (n := "prefixSums") (s := prefixSums) (by simp [arrayMod])
-  have hfill := hincP.get (n := "incFill") (b := fun _ => incFill) (by simp [incMod])
+  have hc := hincP.get (n := "incCount") (b := fun _ => incCount) (by first | mem_step | simp [incMod])
+  have hpre := arrayMod_get ha (n := "prefixSums") (s := prefixSums) (by first | mem_step | simp [arrayMod])
+  have hfill := hincP.get (n := "incFill") (b := fun _ => incFill) (by first | mem_step | simp [incMod])
   have hincB := hincP.get (n := "incBuild")
     (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-    (by simp [incMod])
+    (by first | mem_step | simp [incMod])
   have hinc := incBuild_meets hw hincB (incCount_meets hw hc) (prefixSums_meets hpre)
     (incFill_meets hw hfill)
-  have hscS := hshP.get (n := "shadowScan") (b := fun _ => shadowScan) (by simp [simpleShadowMod])
+  have hscS := hshP.get (n := "shadowScan") (b := fun _ => shadowScan) (by first | mem_step | simp [simpleShadowMod])
   have hshB := hshP.get (n := "simpleShadow")
-    (b := fun idx => simpleShadow (idx "shadowScan")) (by simp [simpleShadowMod])
-  have hinit := hsp.get (n := "niInit") (b := fun _ => niInit) (by simp [niSparsifierMod])
+    (b := fun idx => simpleShadow (idx "shadowScan")) (by first | mem_step | simp [simpleShadowMod])
+  have hinit := hsp.get (n := "niInit") (b := fun _ => niInit) (by first | mem_step | simp [niSparsifierMod])
   have hmove := hsp.get (n := "niMoveBucket") (b := fun _ => niMoveBucket)
-    (by simp [niSparsifierMod])
+    (by first | mem_step | simp [niSparsifierMod])
   have hscan := hsp.get (n := "niScan") (b := fun idx => niScan (idx "niMoveBucket"))
-    (by simp [niSparsifierMod])
+    (by first | mem_step | simp [niSparsifierMod])
   have hmain := hsp.get (n := "niMain") (b := fun idx => niMain (idx "niInit") (idx "niScan"))
-    (by simp [niSparsifierMod])
+    (by first | mem_step | simp [niSparsifierMod])
   have htop := hsp.get (n := "niSparsifier")
     (b := fun idx => niSparsifier (idx "incBuild") (idx "simpleShadow") (idx "niMain"))
-    (by simp [niSparsifierMod])
+    (by first | mem_step | simp [niSparsifierMod])
   have hspar := niSparsifier_meets hw htop hinc
     (simpleShadow_meets hw hshB (shadowScan_meets hw hscS))
     (niMain_meets hw hmain (niInit_meets hw hinit)
@@ -208,56 +210,56 @@ theorem ml41_meets_of_imp {w : ℕ} {RT : ℕ → ℕ} {p : Program} {idx : Stri
   -- Lemma 5.8, and `G★` for `G * I'`
   have hmos := mosMod_meets hw hsp hg ha hmo
   have hcol := gsCol_meets (w := w) (hmo.get (n := "gsCol") (b := fun _ => gsCol)
-    (by simp [mosMod]))
+    (by first | mem_step | simp [mosMod]))
   have hrow := gsRow_meets (hmo.get (n := "gsRow") (b := fun idx => gsRow (idx "gsCol"))
-    (by simp [mosMod])) hcol
+    (by first | mem_step | simp [mosMod])) hcol
   have htris := gsTris_meets (hmo.get (n := "gsTris") (b := fun idx => gsTris (idx "gsRow"))
-    (by simp [mosMod])) hrow
+    (by first | mem_step | simp [mosMod])) hrow
   have hold := gsOldE_meets (w := w) (hmo.get (n := "gsOldE") (b := fun _ => gsOldE)
-    (by simp [mosMod]))
+    (by first | mem_step | simp [mosMod]))
   have hgsb := gsBuild_meets (hmo.get (n := "gsBuild")
-    (b := fun idx => gsBuild (idx "gsTris") (idx "gsOldE")) (by simp [mosMod])) htris hold
+    (b := fun idx => gsBuild (idx "gsTris") (idx "gsOldE")) (by first | mem_step | simp [mosMod])) htris hold
   -- Lemmas 5.4, 5.5, 5.7 and 5.11
   obtain ⟨hsm, hbg⟩ := lfMod_meets hw ha hincP hcen hlf
   have hshr := shMod_meets hw ha hincP hcen hlf hsh
   have huct := ucMod_meets (w := w) ha huc
-  have hcp := copy_meets (w := w) (arrayMod_get ha (n := "copy") (by simp [arrayMod]))
+  have hcp := copy_meets (w := w) (arrayMod_get ha (n := "copy") (by first | mem_step | simp [arrayMod]))
   -- the procedures of the driver
   have hcpi := cmPiP_meets (w := w) (hp.get (n := "cmPiP") (b := fun _ => cmPiP)
-    (by simp [bodlRecMod]))
+    (by first | mem_step | simp [bodlRecMod]))
   have hced := cmEdges_meets (w := w) (hp.get (n := "cmEdges") (b := fun _ => cmEdges)
-    (by simp [bodlRecMod]))
+    (by first | mem_step | simp [bodlRecMod]))
   have hcmb := cmBuild_meets (hp.get (n := "cmBuild")
-    (b := fun idx => cmBuild (idx "cmPiP") (idx "cmEdges")) (by simp [bodlRecMod])) hcpi hced
+    (b := fun idx => cmBuild (idx "cmPiP") (idx "cmEdges")) (by first | mem_step | simp [bodlRecMod])) hcpi hced
   have hmark := elMark_meets (w := w) (hp.get (n := "elMark") (b := fun _ => elMark)
-    (by simp [bodlRecMod]))
+    (by first | mem_step | simp [bodlRecMod]))
   have hphi := elPhiP_meets (w := w) (hp.get (n := "elPhiP") (b := fun _ => elPhiP)
-    (by simp [bodlRecMod]))
+    (by first | mem_step | simp [bodlRecMod]))
   have helb := elBuild_meets (hp.get (n := "elBuild")
     (b := fun idx => elBuild (idx "elMark") (idx "elPhiP") (idx "gsBuild"))
-    (by simp [bodlRecMod])) hmark hphi hgsb
+    (by first | mem_step | simp [bodlRecMod])) hmark hphi hgsb
   have hips := ipSplit_meets (w := w) (hp.get (n := "ipSplit") (b := fun _ => ipSplit)
-    (by simp [bodlRecMod]))
+    (by first | mem_step | simp [bodlRecMod]))
   have hlfa := lfAny_meets (hp.get (n := "lfAny")
-    (b := fun idx => lfAny (idx "smLift") (idx "bgLift")) (by simp [bodlRecMod])) hsm hbg
+    (b := fun idx => lfAny (idx "smLift") (idx "bgLift")) (by first | mem_step | simp [bodlRecMod])) hsm hbg
   have htl := bodlTail_meets (hp.get (n := "bodlTail")
-    (b := fun idx => bodlTail (idx "imp") (idx "shrink") (idx "copy")) (by simp [bodlRecMod]))
+    (b := fun idx => bodlTail (idx "imp") (idx "shrink") (idx "copy")) (by first | mem_step | simp [bodlRecMod]))
     himp hshr hcp
   have hbmt := bmt_meets (hp.get (n := "bmt") (b := fun idx => bmt (idx "ucTD") (idx "bodlTail"))
-    (by simp [bodlRecMod])) huct htl
+    (by first | mem_step | simp [bodlRecMod])) huct htl
   have hbjt := bjt_meets (hp.get (n := "bjt") (b := fun idx => bjt (idx "lfAny") (idx "bodlTail"))
-    (by simp [bodlRecMod])) hlfa htl
+    (by first | mem_step | simp [bodlRecMod])) hlfa htl
   have hrec := bodlRec_meets (hp.get (n := "bodlRec")
-    (b := fun idx => bodlRec (idx "mos") (idx "brM") (idx "brI")) (by simp [bodlRecMod])) hmos
+    (b := fun idx => bodlRec (idx "mos") (idx "brM") (idx "brI")) (by first | mem_step | simp [bodlRecMod])) hmos
     (fun N ih => brM_meets (hp.get (n := "brM")
       (b := fun idx => brM (idx "cmBuild") (idx "niSparsifier") (idx "bodlRec") (idx "bmt"))
-      (by simp [bodlRecMod])) hcmb hspar ih hbmt)
+      (by first | mem_step | simp [bodlRecMod])) hcmb hspar ih hbmt)
     (fun N ih => brI_meets (hp.get (n := "brI") (b := fun idx => brI (idx "ipSplit") (idx "brJ"))
-      (by simp [bodlRecMod])) hips
+      (by first | mem_step | simp [bodlRecMod])) hips
       (brJ_meets (hp.get (n := "brJ")
         (b := fun idx => brJ (idx "elBuild") (idx "niSparsifier") (idx "bodlRec") (idx "bjt"))
-        (by simp [bodlRecMod])) helb hspar ih hbjt))
+        (by first | mem_step | simp [bodlRecMod])) helb hspar ih hbjt))
   exact ml41_meets (hp.get (n := "ml41") (b := fun idx => ml41 (idx "niSparsifier") (idx "bodlRec"))
-    (by simp [bodlRecMod])) hspar hrec
+    (by first | mem_step | simp [bodlRecMod])) hspar hrec
 
 end MinorDecomp

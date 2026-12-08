@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildCylBridge
 public import MinorDecomp.Nest.L107ChildCylEmitTail
 public import MinorDecomp.Nest.L107ChildPrepRay
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Parts-Only Bounds, Sphere Slice Loader, and Map Refinement Helper (`L107ChildCylPrep`)

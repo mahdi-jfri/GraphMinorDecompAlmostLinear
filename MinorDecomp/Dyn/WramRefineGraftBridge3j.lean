@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineGraftBridge3i
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Graft — Phase 3b Semantic Bridge (Part 1): Tree Realization & Isomorphism

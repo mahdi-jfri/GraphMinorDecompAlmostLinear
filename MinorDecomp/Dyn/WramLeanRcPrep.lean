@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.WramShallowDriver
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 2 Preparation Subroutines & Layout Helpers for `tdLeanToShallow` (`WramLeanRcPrep`)

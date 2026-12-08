@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlRecHelp
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1: the programs and their specs

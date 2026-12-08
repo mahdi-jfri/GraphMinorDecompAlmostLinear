@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalChipMath
 public import MinorDecomp.Lean.HGraphOpsBase
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The next number of a hyperedge above a threshold (for Korhonen's Lemma 7.3)

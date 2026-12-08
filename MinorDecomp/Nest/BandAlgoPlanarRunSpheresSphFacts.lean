@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts on a Peeled Opening Sphere (`BandAlgoPlanarRunSpheresSphFacts`)

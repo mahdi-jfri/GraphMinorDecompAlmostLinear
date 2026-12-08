@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107BandWords
 public import WordRAM.Std.Array
 public import WordRAM.Std.ListFacts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The masks of the inner region (a step of `splitEntry`)

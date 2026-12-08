@@ -7,6 +7,9 @@ public import MinorDecomp.Wall.Lemma131PeelHelpers
 public import MinorDecomp.Nest.BandAlgoRectMain
 import MinorDecomp.Wall.L131CylMasks
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Module Assembly for the Cylinder-Words Program of Lemma 13.1 (`L131CylModule`)
@@ -101,7 +104,7 @@ theorem l131CylMod_names : l131CylMod.names = l131CylNames := by
 
 theorem l131CylMod_names_nodup : l131CylMod.names.Nodup := by
   rw [l131CylMod_names]
-  exact nodup_of_check (by decide)
+  fast_names_nodup
 
 theorem l131CylOwnMod_noRand : l131CylOwnMod.NoRand :=
   Module.noRand_of_check fun _ => rfl
@@ -116,8 +119,8 @@ theorem l131CylMod_noRand : l131CylMod.NoRand := by
 
 theorem l131CylMod_placed {p : Program} {idx : String → ℕ} (hpl : l131CylMod.Placed p idx) :
     l131CylOwnMod.Placed p idx ∧ bandRectMod.Placed p idx :=
-  ⟨fun n b hq => hpl n b (by simp [l131CylMod, linkProcs, hq]),
-   fun n b hq => hpl n b (by simp [l131CylMod, linkProcs, hq])⟩
+  ⟨fun n b hq => hpl n b (by first | mem_step | simp [l131CylMod, linkProcs, hq]),
+   fun n b hq => hpl n b (by first | mem_step | simp [l131CylMod, linkProcs, hq])⟩
 
 /-! ## 2. Correctness of Placed Sub-Modules and Top-Level Entry -/
 

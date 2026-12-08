@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.PathOps
 public import MinorDecomp.Crooked.Bijection
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[KTW, Lemma 4.4]` and non-center society-path separation

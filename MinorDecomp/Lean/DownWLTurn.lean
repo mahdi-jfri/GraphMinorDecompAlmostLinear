@@ -7,6 +7,7 @@ import MinorDecomp.Lean.DownWLSplitMath
 import MinorDecomp.Lean.SBDSplitFamily
 import MinorDecomp.Lean.SmallAdhesionCost
 import MinorDecomp.Lean.SBDReplaceMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The budget of one turn of the loop of Lemma 9.9

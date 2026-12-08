@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Side
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The fan network of a side

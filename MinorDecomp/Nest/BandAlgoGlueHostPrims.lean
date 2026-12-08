@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueHost
 public import MinorDecomp.Nest.BandAlgoLetterHandleDet
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: shared host list and flag primitives

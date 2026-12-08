@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.SmallSocietyMapCheck
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Decoding the flag arrays of a rendition

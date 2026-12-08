@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallLeanRfDist
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One refinement step, as a program (Lemma 15.13)

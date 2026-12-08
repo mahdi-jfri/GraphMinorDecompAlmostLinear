@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanEnumAccept
 public import MinorDecomp.Lean.UnbrLeanEnumScan
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two children of a branch (for Korhonen, Lemma 15.17)

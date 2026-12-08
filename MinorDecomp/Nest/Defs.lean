@@ -4,6 +4,7 @@ public import MinorDecomp.Statement.Society
 public import MinorDecomp.Maps.Faces
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Grounded cycles, subgraphs, and cell ownership in disk renditions

@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.LocalChipRounds
 public import MinorDecomp.Lean.LocalSearchPrimalMath
 public import MinorDecomp.Lean.HGraphOpsComplHelpers
 import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Finding a multiplicity violator (for Korhonen's Lemma 7.3)

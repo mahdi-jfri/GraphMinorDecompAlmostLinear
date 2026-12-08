@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanCutNum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing the small graph of Korhonen's Lemma 15.18

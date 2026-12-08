@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanMergeEquiv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Lemma 15.8, with the merged decomposition described

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131SphereDriver
 public import MinorDecomp.Wall.Lemma131RingsAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Working-Cylinder Phase Drivers for Lemma 13.1

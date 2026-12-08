@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Mso.ProgramAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Modules of `BagQuery`

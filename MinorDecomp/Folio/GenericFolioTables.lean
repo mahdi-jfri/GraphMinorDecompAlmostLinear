@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.GenericFolioRowRN
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime canonical row-table generator (`gfGenRowTable`) and `gfTablesMod`

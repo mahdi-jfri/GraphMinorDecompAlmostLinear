@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereNeedsPre
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereTopLemmas
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d): From the Stage Spec to the Run's Spec

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterHandleLabels
 public import MinorDecomp.Nest.Lemma107LetterCrossNodup
 public import MinorDecomp.Nest.Lemma107LetterFar
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The labels of the cycle skeleton of a handle band are distinct

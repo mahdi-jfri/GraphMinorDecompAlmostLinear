@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107PlanarCore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading a face backwards

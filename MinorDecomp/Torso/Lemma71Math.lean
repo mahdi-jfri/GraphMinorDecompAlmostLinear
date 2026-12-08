@@ -4,6 +4,7 @@ public import MinorDecomp.Rendition.Surface
 public import MinorDecomp.Torso.Torso
 public import MinorDecomp.Torso.MapCompressAlgo
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure correctness and linear encoding-size bounds for the Lemma 7.1 Word-RAM algorithm

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Folio.RowsOrCliqueDefs
 import MinorDecomp.Folio.Preserver
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bridge from `[KPS, Lemma 6.13]` (`kps_lemma_6_13`) to `KPSLemma613Statement`

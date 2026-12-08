@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBKCheckYZ
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Unified Candidate Tester (`bkCheckCand`) for `bkAutomatonDet`

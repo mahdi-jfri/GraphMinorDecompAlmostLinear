@@ -12,6 +12,7 @@ import all MinorDecomp.Nest.BandAlgoLetterCrossDet
 import all MinorDecomp.Nest.BandAlgoCropMath
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 4a Certification for Crosscap Lemma 10.7 (`BandAlgoLetterCrossCertCycles`)

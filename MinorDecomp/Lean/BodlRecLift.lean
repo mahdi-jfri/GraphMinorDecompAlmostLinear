@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlRecCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1: the spec of the driver, and the choice between Lemmas 5.4 and 5.5

@@ -7,6 +7,7 @@ public import MinorDecomp.Nest.PlanarSplitHelpers
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Traced Planar Band Nested Face Cycles for Mixed-Edge Outer Paths (`AA^R`, Lemma 10.7)

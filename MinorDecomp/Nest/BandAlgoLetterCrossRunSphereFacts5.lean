@@ -10,6 +10,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import MinorDecomp.Nest.BandAlgoGlueChords
 import MinorDecomp.Nest.BandAlgoGlueRefine
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) FVar Builders for Chords and Levels (`BandAlgoLetterCrossRunSphereFacts5`)

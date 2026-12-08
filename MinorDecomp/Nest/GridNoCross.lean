@@ -4,6 +4,7 @@ public import Mathlib.Data.Finset.Card
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.List.GetD
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Discrete no-crossing lemma for rectangular grids

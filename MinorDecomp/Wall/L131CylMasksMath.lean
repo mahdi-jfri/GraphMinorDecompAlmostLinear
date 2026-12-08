@@ -7,6 +7,7 @@ public import MinorDecomp.Wall.Lemma131PeelHelpers
 public import MinorDecomp.Nest.ScanAlgo
 import MinorDecomp.Wall.Lemma131UnpackCells
 import MinorDecomp.Nest.BandAlgoRectRefineMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical Lemmas for the Cycle-Mask Program of Lemma 13.1 (`L131CylMasks`)

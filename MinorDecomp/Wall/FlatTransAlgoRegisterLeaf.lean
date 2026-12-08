@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoLeafMarks
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Registering a new leaf from the recorded path
@@ -70,9 +72,9 @@ theorem flatRegisterLeafMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   apply flatRegisterPathLeaf_meets
   · exact hp.get (n := "flat_register_path_leaf")
       (b := fun idx => flatRegisterPathLeaf (idx "flat_register_leaf_mark"))
-      (by simp [flatRegisterLeafMod])
+      (by first | mem_step | simp [flatRegisterLeafMod])
   · exact flatMarkLeafColumn_meets (hp.get (n := "flat_register_leaf_mark")
-      (b := fun _ => flatMarkLeafColumn) (by simp [flatRegisterLeafMod]))
+      (b := fun _ => flatMarkLeafColumn) (by first | mem_step | simp [flatRegisterLeafMod]))
 
 /-- Endpoint registration is deterministic and its module has distinct names. -/
 theorem flatRegisterLeafMod_deterministic :

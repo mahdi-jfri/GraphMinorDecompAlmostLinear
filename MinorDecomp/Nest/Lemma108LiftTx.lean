@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Derive
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lifting child linkages, transactions and crosses to the parent

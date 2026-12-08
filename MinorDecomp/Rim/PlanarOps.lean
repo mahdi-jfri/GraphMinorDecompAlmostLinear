@@ -9,6 +9,7 @@ public import MinorDecomp.Plane.EdgeOps
 public import MinorDecomp.Plane.NonAlternating
 import MinorDecomp.TreeDecomp.Basic
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere-map operations, minor-closedness of planarity, and outerplanar tree decompositions

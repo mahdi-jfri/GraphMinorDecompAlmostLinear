@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108Proof
 public import MinorDecomp.Nest.Lemma108Scan
 public import MinorDecomp.Nest.Lemma108SepMask
 public import MinorDecomp.Nest.Lemma108MinSide
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cases of a side from the scans (the mathematics for `splitEntry`)

@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.TwoHoleDiskBuild
 public import MinorDecomp.Nest.PlanarGapRadials
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Planar Band Split Helpers (Lemma 10.7 & Lemma 10.8)

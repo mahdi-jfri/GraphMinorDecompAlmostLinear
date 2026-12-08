@@ -7,6 +7,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Exterior two-hub embedding and boundary cycle-face discovery for Lemma 8.1 (`Cylinder`)

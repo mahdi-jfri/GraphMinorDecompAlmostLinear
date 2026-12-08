@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineGraftBridge4aSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Graft — Phase 4b Helper Lemmas (`WramRefineGraftBridge4b`)

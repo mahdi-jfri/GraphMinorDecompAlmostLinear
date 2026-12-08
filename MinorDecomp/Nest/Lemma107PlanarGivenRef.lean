@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.PlanarBandMixed
 import all MinorDecomp.Nest.PlanarBandMixed
 import all MinorDecomp.Nest.Lemma107PlanarHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Explicit Refined Planar Band (`Lemma107PlanarGivenRef`)

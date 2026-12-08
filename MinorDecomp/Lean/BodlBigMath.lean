@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Bodlaender
 public import MinorDecomp.Lean.UnbrLeanMergeEquiv
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.5 for the decomposition the program writes

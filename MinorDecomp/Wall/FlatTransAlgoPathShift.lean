@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoAttachPath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Advancing the recorded path by one edge

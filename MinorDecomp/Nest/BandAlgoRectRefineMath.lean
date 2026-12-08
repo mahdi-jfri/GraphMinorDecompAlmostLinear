@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.TracedMap
 public import MinorDecomp.Wall.Lemma131MapTables
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Deterministic Non-Vortex Cell Refinement and Explicit `TracedMap`

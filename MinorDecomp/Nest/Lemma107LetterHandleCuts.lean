@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleChords
 public import MinorDecomp.Nest.Lemma107LetterCrossLabels
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The labels of the eight cuts of a handle band

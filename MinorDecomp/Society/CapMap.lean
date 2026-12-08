@@ -8,6 +8,7 @@ import MinorDecomp.Maps.KeepSurface
 import MinorDecomp.Maps.BaseOps
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.IntervalCases
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cap connectivity and sphere-map operations for Lemma 8.7

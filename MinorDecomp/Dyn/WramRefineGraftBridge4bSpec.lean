@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftBridge4b
 public import MinorDecomp.Dyn.WramRefineGraftSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Graft — Phase 4b Specification Theorem (`refGraft_phase4b_spec`)

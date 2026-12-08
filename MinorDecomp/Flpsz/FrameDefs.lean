@@ -4,6 +4,7 @@ public import MinorDecomp.Flpsz.Workspace
 public import MinorDecomp.Flpsz.Section9Folio
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 11.1 of `[FLPSZ]`: Frame Definitions and Observations 11.1–11.3

@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.ForcingBound
 public import MinorDecomp.Drivers.WidthFits
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Fitting the planar branch into words

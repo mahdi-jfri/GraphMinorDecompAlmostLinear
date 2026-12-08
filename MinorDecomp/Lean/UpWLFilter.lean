@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UpWLPartMath
 import WordRAM.Std.ListFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The part of a set in one torso

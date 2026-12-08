@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoPairQueue
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Enqueuing a torso's edges in Korhonen's Lemma 11.4

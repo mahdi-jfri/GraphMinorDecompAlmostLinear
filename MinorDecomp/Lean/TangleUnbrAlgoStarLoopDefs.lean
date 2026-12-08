@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TangleUnbrAlgoStarInvariant
 public import MinorDecomp.Lean.TangleUnbrAlgoStarBoundary
 import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Resources for the initial star's arena loop

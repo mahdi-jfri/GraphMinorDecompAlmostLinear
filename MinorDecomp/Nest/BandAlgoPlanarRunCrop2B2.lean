@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCrop2A
 import MinorDecomp.Wall.L131CylEmitMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 2B2: Radial Path Bounds Wrapper (`BandAlgoPlanarRunCrop2B2`)

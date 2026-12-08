@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesLevel
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Loop over the Levels of Stage (d) (`lpRunCyclesLoop`)

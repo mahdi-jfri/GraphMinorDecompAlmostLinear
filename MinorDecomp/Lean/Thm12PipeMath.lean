@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.Thm12Torsos
 public import MinorDecomp.Lean.Thm12Stages
 public import MinorDecomp.Lean.BodlSmallOut
 public import MinorDecomp.Lean.Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the facts that join the stages

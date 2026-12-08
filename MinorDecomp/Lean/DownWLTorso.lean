@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Torsos in the arena (for Section 9)

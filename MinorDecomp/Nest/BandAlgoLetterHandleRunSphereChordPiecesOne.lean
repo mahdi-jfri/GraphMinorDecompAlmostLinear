@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPeel
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: One Chord Piece (`lhRunChordOne`)

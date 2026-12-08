@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The last step of Lemma 10.7

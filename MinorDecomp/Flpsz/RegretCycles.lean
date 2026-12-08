@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Flpsz.RegretDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[FLPSZ]` Regret Cycles, Claim 11.1 (Laminarity), and Claim 11.2 (Non-Hitting Crossings)

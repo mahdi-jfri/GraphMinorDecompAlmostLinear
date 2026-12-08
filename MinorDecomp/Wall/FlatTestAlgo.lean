@@ -8,6 +8,9 @@ import WordRAM.Std.Array
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time word-RAM wall flatness test (Section 13)
@@ -1234,14 +1237,14 @@ private theorem flatTestMod_names (diskEntryName : String) :
 
 private theorem flatTest_base_nodup :
     (["ft_markCompHit", "ft_markCompVerts", "ft_scanIdx", "ft_emitCompassSoc",
-      "ft_buildSoc", "ft_core", "ft_main"] ++ wramGraphMod.names ++ arrayMod.names).Nodup :=
-  nodup_of_check (by decide)
+      "ft_buildSoc", "ft_core", "ft_main"] ++ wramGraphMod.names ++ arrayMod.names).Nodup := by
+  fast_names_nodup
 
 private theorem flatTest_base_not_ftdisk :
     ∀ y ∈ ["ft_markCompHit", "ft_markCompVerts", "ft_scanIdx", "ft_emitCompassSoc",
       "ft_buildSoc", "ft_core", "ft_main"] ++ wramGraphMod.names ++ arrayMod.names,
       y.toList.take 7 ≠ "ftdisk_".toList := by
-  decide
+  fast_names_no_prefix
 
 /-- **Linear-time word-RAM wall flatness test (Section 13).**
 Assuming `DiskContract`, there exist a fixed linear constant `C_disk` and one deterministic
@@ -1298,48 +1301,48 @@ theorem flatTest_algo (hDisk : DiskContract) :
   have hDiskEntry : Meets w p (idx ("ftdisk_" ++ entryDisk)) (diskSpec w C_disk) :=
     (hDiskMeets w p (idx ∘ fun s => "ftdisk_" ++ s) hpDisk).1
   have hCopy := copy_meets (w := w)
-    (arrayMod_get hpArr (n := "copy") (s := copy) (by simp [arrayMod]))
+    (arrayMod_get hpArr (n := "copy") (s := copy) (by first | mem_step | simp [arrayMod]))
   have hPre := prefixSums_meets (w := w)
-    (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
+    (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by first | mem_step | simp [arrayMod]))
   have hMH := markCompHit_meets (w := w)
-    (hpFT.get (n := "ft_markCompHit") (b := fun _ => markCompHit) (by simp [mFT, flatTestMod]))
+    (hpFT.get (n := "ft_markCompHit") (b := fun _ => markCompHit) (by first | mem_step | simp [mFT, flatTestMod]))
   have hMV := markCompVerts_meets (w := w)
-    (hpFT.get (n := "ft_markCompVerts") (b := fun _ => markCompVerts) (by simp [mFT, flatTestMod]))
+    (hpFT.get (n := "ft_markCompVerts") (b := fun _ => markCompVerts) (by first | mem_step | simp [mFT, flatTestMod]))
   have hScan := scanIdx_meets (w := w)
-    (hpFT.get (n := "ft_scanIdx") (b := fun _ => scanIdx) (by simp [mFT, flatTestMod]))
+    (hpFT.get (n := "ft_scanIdx") (b := fun _ => scanIdx) (by first | mem_step | simp [mFT, flatTestMod]))
   have hEmit := emitCompassSoc_meets
     (hpFT.get (n := "ft_emitCompassSoc")
       (b := fun idx => emitCompassSoc (idx "copy") (idx "ft_scanIdx"))
-      (by simp [mFT, flatTestMod])) hCopy hScan
+      (by first | mem_step | simp [mFT, flatTestMod])) hCopy hScan
   have hpInc := wramGraphMod_placed_inc hpWram
   have hpCO := wramGraphMod_placed_compOff hpWram
   have hpInd := wramGraphMod_placed_induced hpWram
   have hCore : Meets w p (idx "ft_core") (flatTestCoreSpec w C_disk) := by
     by_cases hw : 1 < 2 ^ w
     · have hCO := compOff_meets hw
-        (hpCO.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop")) (by simp [compOffMod]))
+        (hpCO.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop")) (by first | mem_step | simp [compOffMod]))
         (compOffLoop_meets hw
-          (hpCO.get (n := "compOffLoop") (b := fun idx => compOffLoop (idx "compOffBfs")) (by simp [compOffMod]))
+          (hpCO.get (n := "compOffLoop") (b := fun idx => compOffLoop (idx "compOffBfs")) (by first | mem_step | simp [compOffMod]))
           (compOffBfs_meets hw
-            (hpCO.get (n := "compOffBfs") (b := fun idx => compOffBfs (idx "compOffScan")) (by simp [compOffMod]))
+            (hpCO.get (n := "compOffBfs") (b := fun idx => compOffBfs (idx "compOffScan")) (by first | mem_step | simp [compOffMod]))
             (compOffScan_meets hw
-              (hpCO.get (n := "compOffScan") (b := fun _ => compOffScan) (by simp [compOffMod])))))
+              (hpCO.get (n := "compOffScan") (b := fun _ => compOffScan) (by first | mem_step | simp [compOffMod])))))
       have hInd := inducedSubgraph_meets hw
-        (hpInd.get (n := "inducedSubgraph") (b := fun _ => inducedSubgraph) (by simp [inducedMod]))
+        (hpInd.get (n := "inducedSubgraph") (b := fun _ => inducedSubgraph) (by first | mem_step | simp [inducedMod]))
       have hBS := flatTestBuildSoc_meets
         (hpFT.get (n := "ft_buildSoc")
           (b := fun idx => flatTestBuildSoc (idx "compOff") (idx "ft_markCompHit")
             (idx "ft_markCompVerts") (idx "inducedSubgraph") (idx "ft_emitCompassSoc"))
-          (by simp [mFT, flatTestMod]))
+          (by first | mem_step | simp [mFT, flatTestMod]))
         hCO hMH hMV hInd hEmit
       exact flatTestCore_meets
         (hpFT.get (n := "ft_core")
           (b := fun idx => flatTestCore (idx "ft_buildSoc") (idx ("ftdisk_" ++ entryDisk)))
-          (by simp [mFT, flatTestMod]))
+          (by first | mem_step | simp [mFT, flatTestMod]))
         hBS hDiskEntry
     · have hproc := hpFT.get (n := "ft_core")
         (b := fun idx => flatTestCore (idx "ft_buildSoc") (idx ("ftdisk_" ++ entryDisk)))
-        (by simp [mFT, flatTestMod])
+        (by first | mem_step | simp [mFT, flatTestMod])
       sep_enter ⟨G, h, r, W, M_per, M_in, rem⟩ with _ _ _ _ _ _ _ _ hfit
       have : 900 ≤ flatTestCoreBudget C_disk G := by
         simp only [flatTestCoreBudget, Nat.add_mul]; wr_omega
@@ -1349,18 +1352,18 @@ theorem flatTest_algo (hDisk : DiskContract) :
     · have hInc := incBuild_meets hw
         (hpInc.get (n := "incBuild")
           (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-          (by simp [incMod]))
-        (incCount_meets hw (hpInc.get (n := "incCount") (b := fun _ => incCount) (by simp [incMod])))
+          (by first | mem_step | simp [incMod]))
+        (incCount_meets hw (hpInc.get (n := "incCount") (b := fun _ => incCount) (by first | mem_step | simp [incMod])))
         hPre
-        (incFill_meets hw (hpInc.get (n := "incFill") (b := fun _ => incFill) (by simp [incMod])))
+        (incFill_meets hw (hpInc.get (n := "incFill") (b := fun _ => incFill) (by first | mem_step | simp [incMod])))
       exact flatTestMain_meets
         (hpFT.get (n := "ft_main")
           (b := fun idx => flatTestMain (idx "incBuild") (idx "ft_core"))
-          (by simp [mFT, flatTestMod]))
+          (by first | mem_step | simp [mFT, flatTestMod]))
         hInc hCore
     · have hproc := hpFT.get (n := "ft_main")
         (b := fun idx => flatTestMain (idx "incBuild") (idx "ft_core"))
-        (by simp [mFT, flatTestMod])
+        (by first | mem_step | simp [mFT, flatTestMod])
       sep_enter ⟨G, h, r, W, M_per, M_in, rem⟩ with _ _ _ _ _ _ _ _ hfit
       have : 1400 ≤ flatTestBudget C_disk G := by
         simp only [flatTestBudget, Nat.add_mul]; wr_omega

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Prep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rectangle of Lemma 10.8

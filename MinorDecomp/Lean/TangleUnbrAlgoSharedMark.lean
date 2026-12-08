@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stores with a shared `gMark` array

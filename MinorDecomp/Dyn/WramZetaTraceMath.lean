@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramZetaNode
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Soundness of Top-Down `zetaDP` Traceback (`WramZetaTraceMath`)

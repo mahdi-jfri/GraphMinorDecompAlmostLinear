@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.TreeDecomp.BagOwnership
 public import WordRAM.Std.Bfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 11.2 algorithm — Part 1: tree rooting, highest bags, and clique location

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesLeafSpecs
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPathsWFacts
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelPrepRays
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1f: Table Splits, Pointer Fit Helpers, and Block Collapses for `lhRunSphChordPathsW`

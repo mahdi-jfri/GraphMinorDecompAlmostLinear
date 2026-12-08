@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBK
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM State Checks for the Bodlaender–Kloks Treewidth Automaton (`[Dyn2023, Lemma A.3]`)

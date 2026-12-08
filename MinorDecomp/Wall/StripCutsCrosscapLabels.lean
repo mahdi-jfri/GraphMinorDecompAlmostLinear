@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.CrosscapFlatTransDisj
 public import MinorDecomp.Wall.FlatTransAlgoColumnLabels
 public import MinorDecomp.Wall.FlatTransAlgoOrient
 public import MinorDecomp.Wall.FlatTransAlgoAlignRing
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Inner-Column Labels and Cycle-Alignment Bridge for Crosscap Transactions

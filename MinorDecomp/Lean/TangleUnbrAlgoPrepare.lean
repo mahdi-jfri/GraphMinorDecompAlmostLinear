@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoInitLocal
 public import MinorDecomp.Lean.TangleUnbrAlgoCollect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preparing a torso for the local chipping loop

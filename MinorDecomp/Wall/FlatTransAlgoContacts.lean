@@ -1,6 +1,7 @@
 module
 
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading path contacts with a cycle

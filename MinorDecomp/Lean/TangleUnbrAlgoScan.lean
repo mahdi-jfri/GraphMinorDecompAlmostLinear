@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoScanDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Correctness of the candidate scan in Lemma 11.4

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunBase
 import MinorDecomp.Nest.BandAlgoGlueCells
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Copying One List of a CSR Table (`lpRunSpheresFetch`)

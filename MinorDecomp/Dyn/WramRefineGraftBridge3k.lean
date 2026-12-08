@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineGraftBridge3j
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Graft — Phase 3b Semantic Bridge (Part 2): Local TD Contract & `RefGraftLocalTDOut`

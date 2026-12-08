@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueMap
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereArcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Three Lookup Tables of Stage (d) (`lpRunCyclesPrep`)

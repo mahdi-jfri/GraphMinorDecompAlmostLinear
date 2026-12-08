@@ -5,6 +5,7 @@ public import MinorDecomp.Folio.GenericFolioTables
 public import MinorDecomp.Folio.RowsOrCliqueDefs
 public import MinorDecomp.Folio.Exchange
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematics of the first table operation of Lemma 14.1 (Section 14)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.ClosureAutomaton
 public import MinorDecomp.Dyn.WramBK
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flat Representation and Mathematical Characterizations for the Closure Automaton `R_{c,ℓ}`

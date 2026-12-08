@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoExtrema
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Scanning a component's boundary attachments

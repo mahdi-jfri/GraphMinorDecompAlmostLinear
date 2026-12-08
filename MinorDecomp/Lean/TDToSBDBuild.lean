@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TDToSBDMain
 public import MinorDecomp.Lean.TDToSBDAtt
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.2: the builder of a superbranch decomposition from a tree decomposition

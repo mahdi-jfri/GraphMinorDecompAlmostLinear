@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanWit
 public import MinorDecomp.Lean.UnbrLeanEnumMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Which pairs of nodes the search of Lemma 15.22 tests

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Grid.ApexGridSpec
 public import MinorDecomp.Wram.Incidence
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1 Word-RAM procedures for `[KPS, Lemma 5.7]`

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoTestCost
 public import MinorDecomp.Lean.TangleUnbrAlgoOneMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The connchip test for all parameters in Korhonen's Lemma 11.2

@@ -6,6 +6,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Clique-torso construction, `LiftInputData` arrays, and loop padding for Lemma 8.1 (`Cylinder`)

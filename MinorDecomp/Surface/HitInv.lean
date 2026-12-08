@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Surface.Stage
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A hit keeps the invariant

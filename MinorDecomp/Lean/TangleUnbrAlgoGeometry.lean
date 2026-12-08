@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoConnected
 public import MinorDecomp.Lean.TangleUnbrAlgoTest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The geometric checks in Korhonen's Lemma 11.2

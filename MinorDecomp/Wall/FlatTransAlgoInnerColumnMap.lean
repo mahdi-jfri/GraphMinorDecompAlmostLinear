@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoInnerGraph
 public import MinorDecomp.Wall.FlatTransAlgoGraphIsoOn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Column sets under native vertex renumbering

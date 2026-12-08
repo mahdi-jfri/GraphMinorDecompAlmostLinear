@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.CombineAlgoPhase1
 import MinorDecomp.Lean.Bodlaender
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2 for Main Lemma 4.8: attachment queries via Lemma 3.16

@@ -1,6 +1,9 @@
 module
 
 public import MinorDecomp.Lean.Thm12Link
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2 from Main Lemmas 4.4, 4.5, 4.7 and 4.8
@@ -95,14 +98,14 @@ def thm12BaseNames : List String :=
   linkNames thm12BaseMods ++ (thMod 0 0 0 0 "" "" "" "").names
 
 set_option maxRecDepth 20000 in
-private theorem thm12BaseNames_nodup : thm12BaseNames.Nodup :=
-  nodup_of_check (by decide)
+private theorem thm12BaseNames_nodup : thm12BaseNames.Nodup := by
+  fast_names_nodup
 
 set_option maxRecDepth 20000 in
 /-- Every name of `thm12BaseNames` starts with a letter, not with `4`, `5`, `7` or `8`. -/
 private theorem thm12BaseNames_head :
     (thm12BaseNames.all fun s => s.toList.head?.all Char.isAlpha) = true := by
-  decide
+  fast_names_head_alpha
 
 private theorem linkNames_nil : linkNames ([] : List (Module String)) = [] := rfl
 
@@ -258,31 +261,31 @@ theorem thm12Mod_meets {c44 c45 c47 c48 : ℕ} {m44 m45 m47 m48 : Module String}
   have q45 := H45 w p _ p45
   have q47 := H47 w p _ p47
   have q48 := H48 w p _ p48
-  have hsp := thm12Mod_placed h (m := niSparsifierMod) (by simp [thm12BaseMods])
-  have hg := thm12Mod_placed h (m := Wram.wramGraphMod) (by simp [thm12BaseMods])
-  have harr := thm12Mod_placed h (m := arrayMod) (by simp [thm12BaseMods])
-  have hstk := thm12Mod_placed h (m := stackMod) (by simp [thm12BaseMods])
-  have hadj := thm12Mod_placed h (m := adjMod) (by simp [thm12BaseMods])
-  have hcen := thm12Mod_placed h (m := centroidMod) (by simp [thm12BaseMods])
-  have hfl := thm12Mod_placed h (m := Flow.flowMod) (by simp [thm12BaseMods])
-  have hhg := thm12Mod_placed h (m := hgOpsMod) (by simp [thm12BaseMods])
-  have hseed := thm12Mod_placed h (m := connChipSeedMod) (by simp [thm12BaseMods])
-  have hdec := thm12Mod_placed h (m := connChipDecompMod) (by simp [thm12BaseMods])
-  have hlf := thm12Mod_placed h (m := lfMod) (by simp [thm12BaseMods])
-  have hmo := thm12Mod_placed h (m := mosMod) (by simp [thm12BaseMods])
-  have hsh := thm12Mod_placed h (m := shMod) (by simp [thm12BaseMods])
-  have huc := thm12Mod_placed h (m := ucMod) (by simp [thm12BaseMods])
-  have hbr := thm12Mod_placed h (m := bodlRecMod) (by simp [thm12BaseMods])
-  have hws := thm12Mod_placed h (m := wsFindMod) (by simp [thm12BaseMods])
-  have hal := thm12Mod_placed h (m := alCutMod) (by simp [thm12BaseMods])
-  have hlp := thm12Mod_placed h (m := lpMod) (by simp [thm12BaseMods])
-  have hwc := thm12Mod_placed h (m := Flow.wcMod) (by simp [thm12BaseMods])
-  have hsl := thm12Mod_placed h (m := slMod) (by simp [thm12BaseMods])
-  have hrf := thm12Mod_placed h (m := rfMod) (by simp [thm12BaseMods])
-  have hsll := thm12Mod_placed h (m := slLeanMod) (by simp [thm12BaseMods])
-  have h49m := thm12Mod_placed h (m := ml49Mod) (by simp [thm12BaseMods])
-  have htds := thm12Mod_placed h (m := tdsMod) (by simp [thm12BaseMods])
-  have hdw := thm12Mod_placed h (m := dwMod) (by simp [thm12BaseMods])
+  have hsp := thm12Mod_placed h (m := niSparsifierMod) (by first | mem_step | simp [thm12BaseMods])
+  have hg := thm12Mod_placed h (m := Wram.wramGraphMod) (by first | mem_step | simp [thm12BaseMods])
+  have harr := thm12Mod_placed h (m := arrayMod) (by first | mem_step | simp [thm12BaseMods])
+  have hstk := thm12Mod_placed h (m := stackMod) (by first | mem_step | simp [thm12BaseMods])
+  have hadj := thm12Mod_placed h (m := adjMod) (by first | mem_step | simp [thm12BaseMods])
+  have hcen := thm12Mod_placed h (m := centroidMod) (by first | mem_step | simp [thm12BaseMods])
+  have hfl := thm12Mod_placed h (m := Flow.flowMod) (by first | mem_step | simp [thm12BaseMods])
+  have hhg := thm12Mod_placed h (m := hgOpsMod) (by first | mem_step | simp [thm12BaseMods])
+  have hseed := thm12Mod_placed h (m := connChipSeedMod) (by first | mem_step | simp [thm12BaseMods])
+  have hdec := thm12Mod_placed h (m := connChipDecompMod) (by first | mem_step | simp [thm12BaseMods])
+  have hlf := thm12Mod_placed h (m := lfMod) (by first | mem_step | simp [thm12BaseMods])
+  have hmo := thm12Mod_placed h (m := mosMod) (by first | mem_step | simp [thm12BaseMods])
+  have hsh := thm12Mod_placed h (m := shMod) (by first | mem_step | simp [thm12BaseMods])
+  have huc := thm12Mod_placed h (m := ucMod) (by first | mem_step | simp [thm12BaseMods])
+  have hbr := thm12Mod_placed h (m := bodlRecMod) (by first | mem_step | simp [thm12BaseMods])
+  have hws := thm12Mod_placed h (m := wsFindMod) (by first | mem_step | simp [thm12BaseMods])
+  have hal := thm12Mod_placed h (m := alCutMod) (by first | mem_step | simp [thm12BaseMods])
+  have hlp := thm12Mod_placed h (m := lpMod) (by first | mem_step | simp [thm12BaseMods])
+  have hwc := thm12Mod_placed h (m := Flow.wcMod) (by first | mem_step | simp [thm12BaseMods])
+  have hsl := thm12Mod_placed h (m := slMod) (by first | mem_step | simp [thm12BaseMods])
+  have hrf := thm12Mod_placed h (m := rfMod) (by first | mem_step | simp [thm12BaseMods])
+  have hsll := thm12Mod_placed h (m := slLeanMod) (by first | mem_step | simp [thm12BaseMods])
+  have h49m := thm12Mod_placed h (m := ml49Mod) (by first | mem_step | simp [thm12BaseMods])
+  have htds := thm12Mod_placed h (m := tdsMod) (by first | mem_step | simp [thm12BaseMods])
+  have hdw := thm12Mod_placed h (m := dwMod) (by first | mem_step | simp [thm12BaseMods])
   have hth := thm12Mod_placed h
     (m := thMod c44 c45 c47 c48 ("4:" ++ e44) ("5:" ++ e45) ("7:" ++ e47) ("8:" ++ e48))
     (by simp)

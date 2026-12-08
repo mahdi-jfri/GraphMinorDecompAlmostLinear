@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalSearchSplitMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stepping to the next 3-way split (for Korhonen, Lemma 7.1)

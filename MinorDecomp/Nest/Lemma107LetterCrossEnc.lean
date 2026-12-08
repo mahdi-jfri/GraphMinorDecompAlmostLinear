@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.Lemma107LetterCrossCells
 public import MinorDecomp.Nest.Lemma107LetterCrossNodup
 public import MinorDecomp.Nest.LetterCrossInputSrc
 public import MinorDecomp.Nest.Lemma107BandLegs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The closed insides of a crosscap band lie inside the cycles
@@ -52,6 +53,118 @@ theorem letterEnc_room {s p n c : ℕ} (hn : 10 ≤ n) (hc_room : c + wallBandSt
   rw [Nat.add_mul] at hmul
   wr_omega
 
+/-- Shared helper: a cycle inside `C_r` and disjoint from `C_r` misses the outer graph of `C_r`. -/
+theorem letterEnc_D_not_outer {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical) (arcChoice : Fin R.cells.length → Bool)
+    {s : ℕ} {C : Fin s → Cycle} (hN : T.IsNest hR C) (r : Fin s) {D : Cycle}
+    (hD_out : Disjoint {v | v ∈ D.verts} {v | v ∈ (C r).verts} ∧
+      ∀ v ∈ D.verts, v ∈ (T.ringInner hR arcChoice hN r).verts)
+    {v : ℕ} (hv : v ∈ D.verts) : v ∉ (T.ringOuter hR arcChoice hN r).verts := by
+  intro hvO
+  have hΓ := T.fullTrace_isCycle hR (hN.grounded r) (hN.avoids_center r)
+  have hp := T.inner_outer_partition hR hCyl arcChoice hΓ (hN.separates r)
+  have ht : v ∈ T.trackNodes (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) := by
+    rw [← hp.2.2.1]
+    exact ⟨hD_out.2 v hv, hvO⟩
+  exact Set.disjoint_left.mp hD_out.1 hv (T.trackNodes_fullTrace_subset hR _ _ ht)
+
+/-- Shared helper: an edge of a cycle inside `C_r` and disjoint from `C_r` is in the inner graph of `C_r`. -/
+theorem letterEnc_D_edge_inner {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical) (arcChoice : Fin R.cells.length → Bool)
+    {s : ℕ} {C : Fin s → Cycle} (hN : T.IsNest hR C) (r : Fin s) {D : Cycle}
+    (hD_cyc : D.IsCycleIn S.graph)
+    (hD_out : Disjoint {v | v ∈ D.verts} {v | v ∈ (C r).verts} ∧
+      ∀ v ∈ D.verts, v ∈ (T.ringInner hR arcChoice hN r).verts)
+    {e : ℕ} (he : e ∈ D.edges) : e ∈ (T.ringInner hR arcChoice hN r).edges := by
+  have hΓ := T.fullTrace_isCycle hR (hN.grounded r) (hN.avoids_center r)
+  obtain ⟨_, hO_sub, _, _, _, hIO_E, _, _, _⟩ :=
+    T.inner_outer_partition hR hCyl arcChoice hΓ (hN.separates r)
+  obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp he
+  obtain ⟨he_lt, hJD⟩ := hD_cyc.2.2.2.2.2 ⟨idx, hidx⟩
+  have hun : D.edges[idx] ∈ (T.ringInner hR arcChoice hN r).edges ∪
+      (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r))).edges := by
+    rw [TracedMap.ringInner, hIO_E]; exact he_lt
+  refine hun.resolve_right fun heO => ?_
+  have h1O := (hO_sub.2 _ heO).2.1
+  have hidxV : idx < D.verts.length := hD_cyc.2.1 ▸ hidx
+  rw [List.getD_eq_getElem _ _ hidxV, List.getD_eq_getElem _ _ (Nat.mod_lt _ hD_cyc.1)] at hJD
+  rcases hJD with ⟨h1, _⟩ | ⟨h1, _⟩
+  · exact letterEnc_D_not_outer hCyl arcChoice hN r hD_out (List.getElem_mem hidxV) (h1 ▸ h1O)
+  · exact letterEnc_D_not_outer hCyl arcChoice hN r hD_out (List.getElem_mem _) (h1 ▸ h1O)
+
+/-- Shared helper: a label of quadrilateral `i` is on its outer edge or inside `C_g`. -/
+theorem letterEnc_quad_in_or_out {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool} {s : ℕ}
+    {C : Fin s → Cycle} {hN : T.IsNest hR C} {gR : Fin s}
+    (rc : RingCropData T hR arcChoice hN gR) {k : ℕ} [NeZero k] (L : LetterRingLabels k)
+    (hopen : ∀ j : Fin k, ∀ u, u = L.a j ∨ u ∈ L.inI j → u ∈ (T.innerSubgraph arcChoice rc.Γ_g).verts)
+    (hcorner : ∀ j : Fin k, L.a j ∈ rc.Ω_g ∧ L.b j ∈ rc.Ω_g)
+    (hinR : ∀ j : Fin k, ∀ u ∈ L.inR j, u ∈ rc.Ω_g)
+    (i : Fin k) {u : ℕ} (hu : u ∈ L.quad i) :
+    u ∈ L.inO i ∨ u ∈ (T.innerSubgraph arcChoice rc.Γ_g).verts := by
+  rcases LetterRingLabels.mem_quad.mp hu with h | h | h | h | h | h | h | h
+  · exact Or.inr (hopen i _ (Or.inl h))
+  · exact Or.inr (hopen i _ (Or.inr h))
+  · exact Or.inr (hopen _ _ (Or.inl h))
+  · exact Or.inr (letterRc_Ω_inner rc (hinR _ _ h))
+  · exact Or.inr (h ▸ letterRc_Ω_inner rc (hcorner _).2)
+  · exact Or.inl h
+  · exact Or.inr (h ▸ letterRc_Ω_inner rc (hcorner _).2)
+  · exact Or.inr (letterRc_Ω_inner rc (hinR _ _ h))
+
+/-- Shared helper: closed inside of level `i` lies in the inner graph of `C_r`. -/
+theorem letterEnc_ring_of_level {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical) (arcChoice : Fin R.cells.length → Bool)
+    {s n : ℕ} {C : Fin s → Cycle} (hN : T.IsNest hR C) {gR r : Fin s}
+    {M : NodeMap} {fo ft : Fin M.F} {cells : List Cell} {refs : ∀ t : Fin cells.length, CellRefinement M cells[t]}
+    (sph : BandSphere S.graph n) (hM : sph.M = M) (hfo : HEq sph.fOpen fo) (hft : HEq sph.fOut ft)
+    (hcells : sph.cells = cells) (hrefs : HEq sph.refs refs)
+    (i : Fin (3 * n + 2)) (hr : gR.1 + 1 + i.1 < r.1)
+    (hD_cyc : (sph.D i).IsCycleIn S.graph)
+    (hD_out : Disjoint {v | v ∈ (sph.D i).verts} {v | v ∈ (C r).verts} ∧
+      ∀ v ∈ (sph.D i).verts, v ∈ (T.ringInner hR arcChoice hN r).verts)
+    (hlevel : ∀ {Γ : List (Fin M.F)} {Dl : List ℕ},
+      (∀ c ∈ Γ, (∃ v ∈ Dl, M.lab c = some v) ∧ ∃ v ∈ Dl, M.lab (M.t0 c) = some v) →
+      ¬ M.SameFaceSide Γ fo ft → gR < r →
+      (∀ v ∈ Dl, v ∉ (T.ringOuter hR arcChoice hN r).verts) →
+      (∀ z, M.SameFaceSide Γ z fo → ∀ v, M.lab z = some v → v ∈ (T.ringInner hR arcChoice hN r).verts) ∧
+      ∀ t : Fin cells.length, M.SameFaceSide Γ (refs t).faceA fo →
+        (∀ v ∈ cells[t].verts, v ∈ (T.ringInner hR arcChoice hN r).verts) ∧
+        ∀ e ∈ cells[t].edges, e ∈ (T.ringInner hR arcChoice hN r).edges) :
+    (∀ v ∈ sph.insideV i, v ∈ (T.ringInner hR arcChoice hN r).verts) ∧
+    ∀ e ∈ sph.insideE i, e ∈ (T.ringInner hR arcChoice hN r).edges := by
+  obtain ⟨Γ, hΓ, hsep, hV, hE⟩ := letterSph_inside M fo ft cells refs sph hM hfo hft hcells hrefs i
+  have hgr : gR < r := Fin.lt_def.mpr (by wr_omega)
+  have hDO : ∀ v ∈ (sph.D i).verts, v ∉ (T.ringOuter hR arcChoice hN r).verts := fun v hv =>
+    letterEnc_D_not_outer hCyl arcChoice hN r hD_out hv
+  obtain ⟨hL, hC⟩ := hlevel hΓ hsep hgr hDO
+  refine ⟨fun v hv => ?_, fun e he => ?_⟩
+  · rcases hV v hv with ⟨z, hz, hl⟩ | ⟨t, ht, hvt⟩ | hvD
+    · exact hL z hz v hl
+    · exact (hC t ht).1 v hvt
+    · exact hD_out.2 v hvD
+  · rcases hE e he with ⟨t, ht, het⟩ | heD
+    · exact (hC t ht).2 e het
+    · exact letterEnc_D_edge_inner hCyl arcChoice hN r hD_cyc hD_out heD
+
+/-- Shared helper: society vertices miss the top closed inside of `sph`. -/
+theorem letterEnc_sites_of_ring {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical) (arcChoice : Fin R.cells.length → Bool)
+    {s p n c : ℕ} (hn : 10 ≤ n) {C : Fin s → Cycle} (hN : T.IsNest hR C)
+    (hc_room : c + wallBandStepD p * n < s) (sph : BandSphere S.graph n)
+    (hring : ∀ (r : Fin s), c + Wall.lemma106L p + 1 + 1 + (BandSphere.top n).1 < r.1 →
+      ∀ v ∈ sph.insideV (BandSphere.top n), v ∈ (T.ringInner hR arcChoice hN r).verts) :
+    ∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n) := by
+  intro v hv hin
+  have hroom := letterEnc_room hn hc_room
+  let r : Fin s := ⟨c + Wall.lemma106L p + 1 + 3 * n + 3, by wr_omega⟩
+  let r' : Fin s := ⟨c + Wall.lemma106L p + 1 + 3 * n + 4, hroom⟩
+  have h1 := hring r (by simp only [BandSphere.top, r]; wr_omega) v hin
+  have hΓ := T.fullTrace_isCycle hR (hN.grounded r') (hN.avoids_center r')
+  have hsite := (T.inner_outer_partition hR hCyl arcChoice hΓ (hN.separates r')).2.2.2.2.2.2.1 v hv
+  exact (TracedMap.ringInner_not_outer T hR hCyl arcChoice hN
+    (show r < r' from Fin.lt_def.mpr (by simp only [r, r']; wr_omega))).1 v h1 hsite
+
 namespace LetterCrossSetup
 
 variable {S : Society} {R : Rendition} {T : TracedMap S R} {hR : R.IsRendition S}
@@ -94,42 +207,13 @@ theorem rectCell_edge_in {c : Cell} (hc : c ∈ liftRectCells su.ext.rc su.prep.
 
 /-! ## The level cycles and the later cycles -/
 
-/-- A level cycle misses the outer graph of every later cycle. It is inside the cycle and misses
-the cycle itself (`hD_out`), while the inner and the outer graph of the cycle meet only on the
-cycle (`inner_outer_partition`, `trackNodes_fullTrace_subset`). -/
 theorem D_not_outer (i : Fin (3 * n + 3)) (r : Fin s) (h : su.gR.1 + 1 + i.1 < r.1) {v : ℕ}
-    (hv : v ∈ (su.cyc.D i).verts) : v ∉ (T.ringOuter hR arcChoice hN r).verts := by
-  intro hvO
-  obtain ⟨hdisj, hin⟩ := su.cyc.hD_out i r h
-  have hΓ := T.fullTrace_isCycle hR (hN.grounded r) (hN.avoids_center r)
-  have hp := T.inner_outer_partition hR su.hCyl arcChoice hΓ (hN.separates r)
-  have ht : v ∈ T.trackNodes (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) := by
-    rw [← hp.2.2.1]
-    exact ⟨hin v hv, hvO⟩
-  exact Set.disjoint_left.mp hdisj hv (T.trackNodes_fullTrace_subset hR _ _ ht)
+    (hv : v ∈ (su.cyc.D i).verts) : v ∉ (T.ringOuter hR arcChoice hN r).verts :=
+  letterEnc_D_not_outer su.hCyl arcChoice hN r (su.cyc.hD_out i r h) hv
 
-/-- An edge of a level cycle is in the inner graph of every later cycle. The edge is in the inner
-or the outer graph of the cycle (`inner_outer_partition`), and in the outer graph its ends would be
-there too, which `D_not_outer` rules out. -/
 theorem D_edge_inner (i : Fin (3 * n + 3)) (r : Fin s) (h : su.gR.1 + 1 + i.1 < r.1) {e : ℕ}
-    (he : e ∈ (su.cyc.D i).edges) : e ∈ (T.ringInner hR arcChoice hN r).edges := by
-  have hΓ := T.fullTrace_isCycle hR (hN.grounded r) (hN.avoids_center r)
-  obtain ⟨_, hO_sub, _, _, _, hIO_E, _, _, _⟩ :=
-    T.inner_outer_partition hR su.hCyl arcChoice hΓ (hN.separates r)
-  obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp he
-  have hcyc := su.cyc.hD_cyc i
-  obtain ⟨he_lt, hJD⟩ := hcyc.2.2.2.2.2 ⟨idx, hidx⟩
-  have hun : (su.cyc.D i).edges[idx] ∈ (T.ringInner hR arcChoice hN r).edges ∪
-      (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r))).edges := by
-    rw [TracedMap.ringInner, hIO_E]
-    exact he_lt
-  refine hun.resolve_right fun heO => ?_
-  have h1O := (hO_sub.2 _ heO).2.1
-  have hidxV : idx < (su.cyc.D i).verts.length := hcyc.2.1 ▸ hidx
-  rw [List.getD_eq_getElem _ _ hidxV, List.getD_eq_getElem _ _ (Nat.mod_lt _ hcyc.1)] at hJD
-  rcases hJD with ⟨h1, _⟩ | ⟨h1, _⟩
-  · exact su.D_not_outer i r h (List.getElem_mem hidxV) (h1 ▸ h1O)
-  · exact su.D_not_outer i r h (List.getElem_mem _) (h1 ▸ h1O)
+    (he : e ∈ (su.cyc.D i).edges) : e ∈ (T.ringInner hR arcChoice hN r).edges :=
+  letterEnc_D_edge_inner su.hCyl arcChoice hN r (su.cyc.hD_cyc i) (su.cyc.hD_out i r h) he
 
 namespace Chords
 
@@ -150,22 +234,10 @@ theorem open_in (j : Fin 4) {u : ℕ} (hu : u = ch.labels.a j ∨ u ∈ ch.label
     · exact letterRc_Ω_inner su.ext.rc (su.mem_Ωc.mp (by rw [su.Ωc_eq]; simp [hu]))
     · exact (su.side_in (Or.inl hu)).inner
 
-/-- A label of the quadrilateral of piece `i` is a node of its outer edge, or it is inside `C_g`:
-the corners and the nodes of the seams are on `Ω_g` (`corner_Ω`, `inR_Ω`), and the nodes of the
-opening are inside `C_g` (`open_in`). -/
 theorem quad_in_or_out (i : Fin 4) {u : ℕ} (hu : u ∈ ch.labels.quad i) :
-    u ∈ ch.labels.inO i ∨ u ∈ (T.innerSubgraph arcChoice su.ext.rc.Γ_g).verts := by
-  rcases LetterRingLabels.mem_quad.mp hu with h | h | h | h | h | h | h | h
-  · exact Or.inr (ch.open_in i (Or.inl h))
-  · exact Or.inr (ch.open_in i (Or.inr h))
-  · exact Or.inr (ch.open_in _ (Or.inl h))
-  · exact Or.inr (letterRc_Ω_inner su.ext.rc (ch.inR_Ω _ h))
-  · rw [h]
-    exact Or.inr (letterRc_Ω_inner su.ext.rc (ch.corner_Ω _).2)
-  · exact Or.inl h
-  · rw [h]
-    exact Or.inr (letterRc_Ω_inner su.ext.rc (ch.corner_Ω _).2)
-  · exact Or.inr (letterRc_Ω_inner su.ext.rc (ch.inR_Ω _ h))
+    u ∈ ch.labels.inO i ∨ u ∈ (T.innerSubgraph arcChoice su.ext.rc.Γ_g).verts :=
+  letterEnc_quad_in_or_out su.ext.rc ch.labels (fun j _ hu => ch.open_in j hu)
+    ch.corner_Ω (fun j _ h => ch.inR_Ω j h) i hu
 
 /-- A node of the cut of piece `i` outside a later cycle is a node of the outer edge of the
 piece, since the other labels of the quadrilateral are inside `C_g` (`quad_in_or_out`). -/
@@ -243,55 +315,24 @@ theorem enc_level {Γ : List (Fin X.toChordRing.toRing.fin.A.F)} {Dl : List ℕ}
       exact ⟨fun v hv => su.enc_inner hr.le (su.rectCell_in hc hv).1.inner,
         fun e he => su.enc_inner_edge hr.le (su.rectCell_edge_in hc he)⟩
 
-/-- **The closed inside of a level is inside a later cycle.** Take a traced sphere `sph` tied to the
-child sphere of `X`, with the level cycles of the restricted graph. Let `C_r` be a cycle with
-`g + 1 + i < r`. Then the closed inside of level `i` is in the inner graph of `C_r`.
-
-The trace of level `i` has its flags labeled on `D i` and separates the opening from the outside
-(`letterSph_inside`). The cycle `D i` is inside `C_r` and misses its outer graph (`hD_out`,
-`D_not_outer`, `D_edge_inner`), so `enc_level` applies to the labels and cells on the opening
-side. -/
 theorem enc_ring (sph : BandSphere S.graph n) (hM : sph.M = X.toChordRing.toRing.fin.A)
     (hfo : HEq sph.fOpen X.toChordRing.toRing.fo) (hft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hcells : sph.cells = X.toChordRing.cells) (hrefs : HEq sph.refs X.toChordRing.cellRefs)
     (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (i : Fin (3 * n + 2)) (r : Fin s) (hr : su.gR.1 + 1 + i.1 < r.1) :
     (∀ v ∈ sph.insideV i, v ∈ (T.ringInner hR arcChoice hN r).verts) ∧
-    ∀ e ∈ sph.insideE i, e ∈ (T.ringInner hR arcChoice hN r).edges := by
-  obtain ⟨Γ, hΓ, hsep, hV, hE⟩ := letterSph_inside _ _ _ _ _ sph hM hfo hft hcells hrefs i
-  have hgr : su.gR < r := Fin.lt_def.mpr (by wr_omega)
-  have hDi : ∀ v ∈ (sph.D i).verts, v ∈ (su.cyc.D ⟨i.1, by wr_omega⟩).verts := fun v hv => hD i ▸ hv
-  have hDO : ∀ v ∈ (sph.D i).verts, v ∉ (T.ringOuter hR arcChoice hN r).verts := fun v hv =>
-    su.D_not_outer ⟨i.1, by wr_omega⟩ r hr (hDi v hv)
-  obtain ⟨hL, hC⟩ := X.enc_level hΓ hsep r hgr hDO
-  refine ⟨fun v hv => ?_, fun e he => ?_⟩
-  · rcases hV v hv with ⟨z, hz, hl⟩ | ⟨t, ht, hvt⟩ | hvD
-    · exact hL z hz v hl
-    · exact (hC t ht).1 v hvt
-    · exact (su.cyc.hD_out ⟨i.1, by wr_omega⟩ r hr).2 v (hDi v hvD)
-  · rcases hE e he with ⟨t, ht, het⟩ | heD
-    · exact (hC t ht).2 e het
-    · exact su.D_edge_inner ⟨i.1, by wr_omega⟩ r hr (hD i ▸ heD)
+    ∀ e ∈ sph.insideE i, e ∈ (T.ringInner hR arcChoice hN r).edges :=
+  letterEnc_ring_of_level su.hCyl arcChoice hN sph hM hfo hft hcells hrefs i hr
+    (hD i ▸ su.cyc.hD_cyc ⟨i.1, by wr_omega⟩) (hD i ▸ su.cyc.hD_out ⟨i.1, by wr_omega⟩ r hr)
+    (fun hΓ hsep hgr hDO => X.enc_level hΓ hsep r hgr hDO)
 
-/-- **The society vertices miss the top closed inside.** The top closed inside is in the inner graph
-of the cycle `C (g + 3n + 3)` (`enc_ring`), and a society vertex is in the outer graph of the next
-cycle (`inner_outer_partition`), which misses it (`ringInner_not_outer`). -/
 theorem enc_sites (sph : BandSphere S.graph n) (hM : sph.M = X.toChordRing.toRing.fin.A)
     (hfo : HEq sph.fOpen X.toChordRing.toRing.fo) (hft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hcells : sph.cells = X.toChordRing.cells) (hrefs : HEq sph.refs X.toChordRing.cellRefs)
     (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) :
-    ∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n) := by
-  intro v hv hin
-  have hroom := letterEnc_room hn hc_room
-  let r : Fin s := ⟨c + Wall.lemma106L p + 1 + 3 * n + 3, by wr_omega⟩
-  let r' : Fin s := ⟨c + Wall.lemma106L p + 1 + 3 * n + 4, hroom⟩
-  have h1 := (X.enc_ring sph hM hfo hft hcells hrefs hD (BandSphere.top n) r
-    (by simp only [gR, BandSphere.top, r]; wr_omega)).1 v hin
-  have hΓ := T.fullTrace_isCycle hR (hN.grounded r') (hN.avoids_center r')
-  have hsite := (T.inner_outer_partition hR su.hCyl arcChoice hΓ (hN.separates r')).2.2.2.2.2.2.1
-    v hv
-  exact (TracedMap.ringInner_not_outer T hR su.hCyl arcChoice hN
-    (show r < r' from Fin.lt_def.mpr (by simp only [r, r']; wr_omega))).1 v h1 hsite
+    ∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n) :=
+  letterEnc_sites_of_ring su.hCyl arcChoice hn hN hc_room sph fun r hr =>
+    (X.enc_ring sph hM hfo hft hcells hrefs hD (BandSphere.top n) r hr).1
 
 end PieceRing
 

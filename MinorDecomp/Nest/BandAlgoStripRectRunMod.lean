@@ -9,6 +9,8 @@ public import MinorDecomp.Nest.BandAlgoRectMain
 public import MinorDecomp.Nest.BandAlgoGlueRefineFilter
 public import MinorDecomp.Nest.BandAlgoGlueStripDecode
 public import MinorDecomp.Nest.BandAlgoRefineMapRun
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of `bandStripRect`
@@ -77,59 +79,59 @@ public theorem bandStripRectMod_meets {w : ℕ} {p : Program} {idx : String → 
       ((bandStripRectSpec w).withCost fun x _ => bandStripRectCost x) := by
   have hw1 : 1 < 2 ^ w := by wr_omega
   -- The procedures of `bandRectMod`.
-  have hPer := pcPeriod_meets (w := w) (hRect.get (n := "br.pcPeriod") (by simp [bandRectMod]; rfl))
-  have hKey := pcKey_meets (w := w) (hRect.get (n := "br.pcKey") (by simp [bandRectMod]; rfl))
-  have hStp := pcStep_meets (w := w) (hRect.get (n := "br.pcStep") (by simp [bandRectMod]; rfl))
-  have hChn := pcChain_meets (w := w) (hRect.get (n := "br.pcChain") (by simp [bandRectMod]; rfl))
-  have hScn := pcScan_meets (w := w) (hRect.get (n := "br.pcScan") (by simp [bandRectMod]; rfl))
+  have hPer := pcPeriod_meets (w := w) (get_proc hRect "br.pcPeriod")
+  have hKey := pcKey_meets (w := w) (get_proc hRect "br.pcKey")
+  have hStp := pcStep_meets (w := w) (get_proc hRect "br.pcStep")
+  have hChn := pcChain_meets (w := w) (get_proc hRect "br.pcChain")
+  have hScn := pcScan_meets (w := w) (get_proc hRect "br.pcScan")
     hKey hStp hChn
   have hCor := pcCorners_meets (w := w)
-    (hRect.get (n := "br.pcCorners") (by simp [bandRectMod]; rfl)) hPer hScn
+    (get_proc hRect "br.pcCorners") hPer hScn
   have hAdd := pcAddEdge_meets (w := w)
-    (hRect.get (n := "br.pcAddEdge") (by simp [bandRectMod]; rfl))
+    (get_proc hRect "br.pcAddEdge")
   have hRim := pcRimFold_meets (w := w)
-    (hRect.get (n := "br.pcRimFold") (by simp [bandRectMod]; rfl)) hAdd
+    (get_proc hRect "br.pcRimFold") hAdd
   have hTr := bandRectMod_trace_meets (w := w) hRect
   have hCut := bandRectMod_cut_meets hw2 hRect
   -- The small procedures of this module.
   have hTx := bandRectTxLen_meets (w := w)
-    (hpl.get (n := "bsr.txLen") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.txLen")
   have hCL := bandRectCellsLen_meets (w := w)
-    (hpl.get (n := "bsr.cellsLen") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.cellsLen")
   have hCN := bandRectCountNz_meets (w := w)
-    (hpl.get (n := "bsr.countNz") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.countNz")
   have hMS := cropMapIdxSlice_meets hw1
-    (hpl.get (n := "bsr.mapIdxSlice") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.mapIdxSlice")
   have hFI := cropFindIdx_meets hw1
-    (hpl.get (n := "bsr.findIdx") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.findIdx")
   have hUM := lcUnpackMap_meets (w := w)
-    (hpl.get (n := "bsr.unpackMap") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.unpackMap")
   have hDi := pcDict_meets (w := w)
-    (hpl.get (n := "bsr.dict") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.dict")
   have hCp := bandCopy_meets (w := w)
-    (hpl.get (n := "bsr.copy") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.copy")
   have hRL := lcRelabelLabN_meets (w := w)
-    (hpl.get (n := "bsr.relabelLabN") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.relabelLabN")
   -- The phases.
-  have hU := bandStripRectUnit_meets (hpl.get (n := "bsr.unit") (by simp [bandStripRectMod]; rfl))
+  have hU := bandStripRectUnit_meets (get_proc hpl "bsr.unit")
     hCL
   have hD := bandStripRectDecode_meets
-    (hpl.get (n := "bsr.decode") (by simp [bandStripRectMod]; rfl)) hDec hMS
+    (get_proc hpl "bsr.decode") hDec hMS
   have hM := bandStripRectMap_meets
-    (hpl.get (n := "bsr.map") (by simp [bandStripRectMod]; rfl)) hUM hDi hCor hRim hRC hRM
+    (get_proc hpl "bsr.map") hUM hDi hCor hRim hRC hRM
   have hR := bandStripRectRails_meets
-    (hpl.get (n := "bsr.rails") (by simp [bandStripRectMod]; rfl)) hTx hCp hTr
+    (get_proc hpl "bsr.rails") hTx hCp hTr
   have hA := bandStripRectCutA_meets
-    (hpl.get (n := "bsr.cutA") (by simp [bandStripRectMod]; rfl)) hCut
+    (get_proc hpl "bsr.cutA") hCut
   have hPk := bandStripRectCutPick_meets
-    (hpl.get (n := "bsr.cutPick") (by simp [bandStripRectMod]; rfl)) hFI
+    (get_proc hpl "bsr.cutPick") hFI
   have hK := bandStripRectCut_meets
-    (hpl.get (n := "bsr.cut") (by simp [bandStripRectMod]; rfl)) hA hMS hRL hPk
+    (get_proc hpl "bsr.cut") hA hMS hRL hPk
   have hF := bandStripRectFilter_meets
-    (hpl.get (n := "bsr.filter") (by simp [bandStripRectMod]; rfl)) hFl
+    (get_proc hpl "bsr.filter") hFl
   have hE := bandStripRectDesc_meets (w := w)
-    (hpl.get (n := "bsr.desc") (by simp [bandStripRectMod]; rfl))
+    (get_proc hpl "bsr.desc")
   exact bandStripRect_meets
-    (hpl.get (n := "bandStripRect") (by simp [bandStripRectMod]; rfl)) hTx hU hCN hD hM hR hK hF hE
+    (get_proc hpl "bandStripRect") hTx hU hCN hD hM hR hK hF hE
 
 end MinorDecomp

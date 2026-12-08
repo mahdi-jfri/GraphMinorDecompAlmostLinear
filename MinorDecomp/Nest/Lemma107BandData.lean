@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107Full
 public import MinorDecomp.Nest.ChildMapLemmas
 public import MinorDecomp.Nest.CycleSplit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of the last step of Lemma 10.7

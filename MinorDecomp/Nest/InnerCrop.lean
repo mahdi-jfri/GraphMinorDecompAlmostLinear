@@ -7,6 +7,7 @@ public import MinorDecomp.Nest.Lemma106Hyp
 import MinorDecomp.Maps.Surfaces
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Restricting a traced cylinder at a nest cycle (`InnerCrop`)

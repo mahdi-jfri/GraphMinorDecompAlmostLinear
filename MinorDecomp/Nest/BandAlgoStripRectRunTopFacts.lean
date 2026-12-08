@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunDesc
 public import MinorDecomp.Nest.BandAlgoStripRectRunCut
 public import MinorDecomp.Nest.BandAlgoStripRectRunDecode
 import Mathlib.Algebra.Order.BigOperators.Group.List
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the top level of `bandStripRect`

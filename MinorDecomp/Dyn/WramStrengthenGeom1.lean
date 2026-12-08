@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramStrengthenBridge
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Geometry Prep Stage 1 for `dynStrengthen` (`WramStrengthenGeom1`, `[Dyn2023, §7.1]`)

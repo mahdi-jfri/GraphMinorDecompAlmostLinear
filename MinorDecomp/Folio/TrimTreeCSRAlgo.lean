@@ -7,6 +7,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Branch Spanning-Tree Trimming (`trimBranchTreeProg`)
@@ -199,6 +200,49 @@ def countLocalDegSpec (w : ℕ) : Spec (Graph × List ℕ × List ℕ) where
     Assn.list vIdxPtr (vIdxPrefix G.n B B.length) *
     Assn.list deg (localDegList G B E E.length)
 
+private theorem se_of_seq_ex {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs : List Assn} {s t : Stmt} {α : Type} {l' : α → List ℕ} {P : α → Prop}
+    {c' : α → ℤ} {Hs' : α → List Assn} {Q : Outcome → Regs → Assn}
+    (h₁ : SE w p names l (c - 1) Hs s
+      (fun o ρ => ⨆ x : α, ⌜o = .normal ∧ P x ∧ ρ = argRegs (l' x)⌝ * $ (c' x) * (Hs' x).prod))
+    (h₂ : ∀ x, P x → SE w p names (l' x) (c' x) (Hs' x) t Q) :
+    SE w p names l c Hs (.seq s t) Q := by
+  refine (Tri.seq_normal (R := fun ρ => ⨆ x : α, ⌜P x⌝ * (⌜ρ = argRegs (l' x)⌝ * $ (c' x) * (Hs' x).prod))
+    (h₁.mono_post fun o ρ => ?_)
+    (Tri.exists_pre fun x => Tri.pure_pre fun hP => h₂ x hP)).mono_pre fun ρ => ?_
+  · refine Assn.iSup_le_iff'.mpr fun x => ?_
+    rw [Assn.pure_and, Assn.pure_and, mul_assoc, mul_assoc, mul_assoc]
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.le_iSup_of x (le_of_eq (by ac_rfl)))
+  · rw [Assn.pre_pay _ _ c 1]
+
+private lemma le_iSup_of_credits {α : Type} (x : α) {P : Prop} {c₁ c₂ : ℤ} {H H' : Assn}
+    {f : α → Assn} (hf : f x = ⌜P⌝ * $ c₂ * H') (hP : P) (hc : c₂ ≤ c₁) (hH : H = H') :
+    $ c₁ * H ≤ (⨆ a, f a) * Assn.gc := by
+  have hcr : $ c₁ ≤ $ c₂ * Assn.gc := by
+    have hsplit : c₁ = c₂ + (c₁ - c₂) := by omega
+    rw [hsplit, Assn.credits_add]
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+  have h1 : $ c₁ * H ≤ ($ c₂ * Assn.gc) * H := Assn.mul_le_mul_of_le hcr le_rfl
+  rw [eq_true hP, Assn.pure_true, one_mul, ← hH] at hf
+  calc $ c₁ * H ≤ ($ c₂ * Assn.gc) * H := h1
+    _ = ($ c₂ * H) * Assn.gc := by ac_rfl
+    _ = (f x) * Assn.gc := by rw [hf]
+    _ ≤ (⨆ a, f a) * Assn.gc := Assn.mul_le_mul_of_le (Assn.le_iSup_of x le_rfl) le_rfl
+
+private def csrRO (gPtr ePtr vIdxPtr : ℕ) (G : Graph) (E vIdxFull : List ℕ) : Assn :=
+  Assn.list gPtr G.encode * Assn.list ePtr E * Assn.list vIdxPtr vIdxFull
+
+private lemma csrRO_eq (gPtr ePtr vIdxPtr : ℕ) (G : Graph) (E vIdxFull : List ℕ) :
+    csrRO gPtr ePtr vIdxPtr G E vIdxFull =
+    Assn.list gPtr G.encode * Assn.list ePtr E * Assn.list vIdxPtr vIdxFull := rfl
+
+private def csrRW (cur toArr eidArr : ℕ) (curL toL eidL : List ℕ) : Assn :=
+  Assn.list cur curL * Assn.list toArr toL * Assn.list eidArr eidL
+
+private lemma csrRW_eq (cur toArr eidArr : ℕ) (curL toL eidL : List ℕ) :
+    csrRW cur toArr eidArr curL toL eidL =
+    Assn.list cur curL * Assn.list toArr toL * Assn.list eidArr eidL := rfl
+
 def countLocalDegCost (bLen eLen : ℕ) : ℕ := 16 * bLen + 115 * eLen + 50
 
 set_option maxHeartbeats 800000 in
@@ -216,6 +260,7 @@ theorem countLocalDeg_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
   sep_step from (deg0, 0) -- fillP(deg, bLen, 0)
   sep_apply (show Assn.list deg (List.replicate deg0.length 0) = Assn.list deg (localDegList G B E 0) by
     rw [hdeg0, localDegList_zero])
+  sep_apply (csrRO_eq gPtr ePtr vIdxPtr G E vIdxFull).symm
   sep_step -- j := 0
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -224,8 +269,7 @@ theorem countLocalDeg_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
       ⟨[gPtr, B.length, E.length, ePtr, vIdxPtr, deg, 0, j, eid_, u_, v_, iu_, iv_, du_, dv_],
        j ≤ E.length,
        115 * (E.length - j) + 20,
-       [Assn.list gPtr G.encode, Assn.list ePtr E, Assn.list vIdxPtr vIdxFull,
-        Assn.list deg (localDegList G B E j)]⟩)
+       [csrRO gPtr ePtr vIdxPtr G E vIdxFull, Assn.list deg (localDegList G B E j)]⟩)
     (fun st => E.length - st.1)
     from (0, 0, 0, 0, 0, 0, 0, 0)
     with ⟨j, eid_, u_, v_, iu_, iv_, du_, dv_⟩
@@ -238,6 +282,7 @@ theorem countLocalDeg_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
     have hu_lt : (G.edges.getD ej (0, 0)).1 < G.n := by rw [List.getD_eq_getElem _ _ hej_lt]; exact hedge_lt.1
     have hv_lt : (G.edges.getD ej (0, 0)).2 < G.n := by rw [List.getD_eq_getElem _ _ hej_lt]; exact hedge_lt.2
     have hdl_len : (localDegList G B E j).length = B.length := localDegList_length G B E j
+    sep_apply (csrRO_eq gPtr ePtr vIdxPtr G E vIdxFull)
     sep_step -- eid
     sep_step -- u
     have hu_eq : u = (G.edges.getD ej (0, 0)).1 := by rw [hu]; convert hge1 using 2; wr_omega
@@ -251,53 +296,52 @@ theorem countLocalDeg_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
       rw [hiu]; symm; exact List.getD_eq_getElem _ _ (by wr_omega)
     have hiv_eq : iv = vIdxFull.getD (G.edges.getD ej (0, 0)).2 G.n := by
       rw [hiv]; symm; exact List.getD_eq_getElem _ _ (by wr_omega)
-    have hiu_eq' : iu = (vIdxPrefix G.n B B.length).getD (G.edges.getD (E[j]'hj_lt) (0, 0)).1 G.n := hiu_eq
-    have hiv_eq' : iv = (vIdxPrefix G.n B B.length).getD (G.edges.getD (E[j]'hj_lt) (0, 0)).2 G.n := hiv_eq
-    sep_step -- if iu < bLen
-    · sep_step -- if iv < bLen
-      · sep_step -- if iu == iv
-        · sep_step -- skip
-          have hnext : localDegList G B E (j + 1) = localDegList G B E j :=
-            localDegList_succ_noop hj_lt (by rintro ⟨h1, h2, h3⟩; wr_omega)
-          sep_apply (congrArg (Assn.list deg) hnext.symm)
-          sep_step -- j := j + 1
-        · have hne : iu ≠ iv := by wr_omega
-          have hdu_val : (localDegList G B E j)[iu]'(by wr_omega) = localDeg G B E j iu := by
-            simp [localDegList]
-          have hdv_val : ((localDegList G B E j).set iu ((localDegList G B E j)[iu]'(by wr_omega) + 1))[iv]'(by simp [hdl_len]; wr_omega) =
-              localDeg G B E j iv := by
-            rw [List.getElem_set_ne (by wr_omega)]; simp [localDegList]
-          have hdu_lt : localDeg G B E j iu < 2 * E.length + 1 := by
-            have hle : localDeg G B E j iu ≤ ((List.range B.length).map (localDeg G B E j)).sum :=
-              List.le_sum_of_mem (List.mem_map.mpr ⟨iu, List.mem_range.mpr (by wr_omega), rfl⟩)
-            have := sum_localDeg_le G B E j; wr_omega
-          have hdv_lt : localDeg G B E j iv < 2 * E.length + 1 := by
-            have hle : localDeg G B E j iv ≤ ((List.range B.length).map (localDeg G B E j)).sum :=
-              List.le_sum_of_mem (List.mem_map.mpr ⟨iv, List.mem_range.mpr (by wr_omega), rfl⟩)
-            have := sum_localDeg_le G B E j; wr_omega
-          sep_step; sep_step -- du := mem[deg + iu]
-          sep_step; sep_step -- mem[deg + iu] := du + 1
-          sep_step; sep_step -- dv := mem[deg + iv]
-          sep_step -- mem[deg + iv] := dv + 1
-          have hnext : ((localDegList G B E j).set iu ((localDegList G B E j)[iu]'(by wr_omega) + 1)).set iv
-              (((localDegList G B E j).set iu ((localDegList G B E j)[iu]'(by wr_omega) + 1))[iv]'(by simp [hdl_len]; wr_omega) + 1) =
-              localDegList G B E (j + 1) := by
-            rw [hdv_val, hdu_val]
+    sep_apply (csrRO_eq gPtr ePtr vIdxPtr G E vIdxFull).symm
+    refine se_of_seq_ex
+      (α := ℕ × ℕ)
+      (l' := fun x => [gPtr, B.length, E.length, ePtr, vIdxPtr, deg, 0, j, ej,
+        (G.edges.getD ej (0, 0)).1, (G.edges.getD ej (0, 0)).2, iu, iv, x.1, x.2])
+      (P := fun _ => True)
+      (c' := fun _ => 115 * (E.length - (j + 1)) + 30)
+      (Hs' := fun _ => [csrRO gPtr ePtr vIdxPtr G E vIdxFull, Assn.list deg (localDegList G B E (j + 1))])
+      ?_ ?_
+    · have hskip_eq : ∀ (h : ¬ (iu < B.length ∧ iv < B.length ∧ iu ≠ iv)),
+          Assn.list deg (localDegList G B E j) = Assn.list deg (localDegList G B E (j + 1)) := fun h =>
+        congrArg (Assn.list deg) (localDegList_succ_noop hj_lt (by
+          dsimp only [vIdxFull, ej] at hiu_eq hiv_eq
+          rintro ⟨a, b, c⟩; exact h ⟨by omega, by omega, by omega⟩)).symm
+      sep_step -- if iu < bLen
+      · sep_step -- if iv < bLen
+        · sep_step -- if iu == iv
+          · sep_apply (hskip_eq (by omega))
+            sep_step -- skip
+          · have hne : iu ≠ iv := by wr_omega
+            have hdu_val : (localDegList G B E j)[iu]'(by wr_omega) = localDeg G B E j iu := by
+              simp [localDegList]
+            have hdv_val : ((localDegList G B E j).set iu ((localDegList G B E j)[iu]'(by wr_omega) + 1))[iv]'(by simp [hdl_len]; wr_omega) =
+                localDeg G B E j iv := by
+              rw [List.getElem_set_ne (by wr_omega)]; simp [localDegList]
+            have hdu_lt : localDeg G B E j iu < 2 * E.length + 1 := by
+              have hle : localDeg G B E j iu ≤ ((List.range B.length).map (localDeg G B E j)).sum :=
+                List.le_sum_of_mem (List.mem_map.mpr ⟨iu, List.mem_range.mpr (by wr_omega), rfl⟩)
+              have := sum_localDeg_le G B E j; wr_omega
+            have hdv_lt : localDeg G B E j iv < 2 * E.length + 1 := by
+              have hle : localDeg G B E j iv ≤ ((List.range B.length).map (localDeg G B E j)).sum :=
+                List.le_sum_of_mem (List.mem_map.mpr ⟨iv, List.mem_range.mpr (by wr_omega), rfl⟩)
+              have := sum_localDeg_le G B E j; wr_omega
+            sep_step; sep_step -- du := mem[deg + iu]; mem[deg + iu] := du + 1
+            sep_step; sep_step -- dv := mem[deg + iv]; mem[deg + iv] := dv + 1
+            rw [hdv, hdu, hdv_val, hdu_val]
             exact localDegList_succ_inc hj_lt hiu_eq hiv_eq (by wr_omega) (by wr_omega) hne
-          sep_apply (congrArg (Assn.list deg) hnext)
-          sep_step -- j := j + 1
-      · sep_step -- skip
-        have hnext : localDegList G B E (j + 1) = localDegList G B E j :=
-          localDegList_succ_noop hj_lt (by rintro ⟨h1, h2, h3⟩; wr_omega)
-        sep_apply (congrArg (Assn.list deg) hnext.symm)
-        sep_step -- j := j + 1
-    · sep_step -- skip
-      have hnext : localDegList G B E (j + 1) = localDegList G B E j :=
-        localDegList_succ_noop hj_lt (by rintro ⟨h1, h2, h3⟩; wr_omega)
-      sep_apply (congrArg (Assn.list deg) hnext.symm)
+        · sep_apply (hskip_eq (by omega))
+          sep_step -- skip
+      · sep_apply (hskip_eq (by omega))
+        sep_step -- skip
+    · intro ⟨du', dv'⟩ _
       sep_step -- j := j + 1
   · have hjeq : j = E.length := by wr_omega
     subst hjeq
+    sep_apply (csrRO_eq gPtr ePtr vIdxPtr G E vIdxFull)
     sep_step -- return 0
   · unfold countLocalDegCost; push_cast; wr_omega
 
@@ -467,6 +511,190 @@ def scatterLocalCSRSpec (w : ℕ) : Spec (Graph × List ℕ × List ℕ × List 
 
 def scatterLocalCSRCost (eLen : ℕ) : ℕ := 155 * eLen + 40
 
+private def ScatterInv (G : Graph) (B E : List ℕ) (j : ℕ) (curL toL eidL : List ℕ) : Prop :=
+  curL.length = B.length ∧ toL.length = 2 * E.length ∧ eidL.length = 2 * E.length ∧
+  (∀ x < B.length, curL.getD x 0 = localOff G B E x + localDeg G B E j x) ∧
+  (∀ x (hx : x < B.length), ∀ p, localOff G B E x ≤ p → p < curL.getD x 0 →
+    let nb := toL.getD p 0
+    let eid := eidL.getD p 0
+    ∃ hnb : nb < B.length, nb ≠ x ∧ eid ∈ E ∧ eid < G.m ∧
+      Joins (G.edges.getD eid (0, 0)) (B[x]'hx) (B[nb]'hnb)) ∧
+  (∀ eid ∈ E.take j, ∀ x (hx : x < B.length), ∀ y (hy : y < B.length), x ≠ y →
+    Joins (G.edges.getD eid (0, 0)) (B[x]'hx) (B[y]'hy) →
+    ∃ p, localOff G B E x ≤ p ∧ p < curL.getD x 0 ∧
+      p < toL.length ∧ toL.getD p 0 = y)
+
+private lemma scatter_skip_inv {G : Graph} {B E curL toL eidL : List ℕ} {j iu iv : ℕ}
+    (hj_lt : j < E.length)
+    (hiu : iu = (vIdxPrefix G.n B B.length).getD (G.edges.getD (E[j]'hj_lt) (0, 0)).1 G.n)
+    (hiv : iv = (vIdxPrefix G.n B B.length).getD (G.edges.getD (E[j]'hj_lt) (0, 0)).2 G.n)
+    (hv_of_B : ∀ {v x} (hx : x < B.length), v = B[x]'hx → (vIdxPrefix G.n B B.length).getD v G.n = x)
+    (hskip : ¬ (iu < B.length ∧ iv < B.length ∧ iu ≠ iv))
+    (hinv : ScatterInv G B E j curL toL eidL) :
+    ScatterInv G B E (j + 1) curL toL eidL := by
+  obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hinv
+  have hcur : ∀ x < B.length, curL.getD x 0 = localOff G B E x + localDeg G B E (j + 1) x := by
+    intro x hx
+    rw [h4 x hx, localDeg_succ G B E hj_lt x, ← hiu, ← hiv,
+      ite_eq_right_iff.mpr (fun ⟨a, b, c, _⟩ => (hskip ⟨a, b, c⟩).elim), Nat.add_zero]
+  refine ⟨h1, h2, h3, hcur, h5, fun eid heid x hx y hy hxy hjoin => ?_⟩
+  rw [List.take_succ_eq_append_getElem hj_lt, List.mem_append, List.mem_singleton] at heid
+  rcases heid with heid_old | rfl
+  · exact h6 eid heid_old x hx y hy hxy hjoin
+  · exfalso
+    rcases hjoin with ⟨ha, hb⟩ | ⟨ha, hb⟩
+    · have := hv_of_B hx ha; have := hv_of_B hy hb; exact hskip ⟨by omega, by omega, by omega⟩
+    · have := hv_of_B hy ha; have := hv_of_B hx hb; exact hskip ⟨by omega, by omega, by omega⟩
+
+private lemma scatter_active_inv {G : Graph} {B E curL toL eidL : List ℕ} {j iu iv pu pv : ℕ}
+    (hB_nd : B.Nodup)
+    (hj_lt : j < E.length)
+    (hej_lt : E[j]'hj_lt < G.m)
+    (hiu_lt : iu < B.length) (hiv_lt : iv < B.length) (hne : iu ≠ iv)
+    (hiu : iu = (vIdxPrefix G.n B B.length).getD (G.edges.getD (E[j]'hj_lt) (0, 0)).1 G.n)
+    (hiv : iv = (vIdxPrefix G.n B B.length).getD (G.edges.getD (E[j]'hj_lt) (0, 0)).2 G.n)
+    (hBi_u : B[iu]'hiu_lt = (G.edges.getD (E[j]'hj_lt) (0, 0)).1)
+    (hBi_v : B[iv]'hiv_lt = (G.edges.getD (E[j]'hj_lt) (0, 0)).2)
+    (hinv : ScatterInv G B E j curL toL eidL)
+    (hpu_eq : pu = curL[iu]'(hinv.1.symm ▸ hiu_lt))
+    (hpv_eq : pv = curL[iv]'(hinv.1.symm ▸ hiv_lt)) :
+    ScatterInv G B E (j + 1)
+      ((curL.set iu (pu + 1)).set iv (pv + 1))
+      ((toL.set pu iv).set pv iu)
+      ((eidL.set pu (E[j]'hj_lt)).set pv (E[j]'hj_lt)) := by
+  obtain ⟨hinv_1, hinv_2, hinv_3, hinv_4, hinv_5, hinv_6⟩ := hinv
+  have hdeg_le : ∀ x < B.length, localDeg G B E (j + 1) x ≤ localDeg G B E E.length x :=
+    fun x _ => localDeg_mono G B E hj_lt x
+  have hcur1_len : (curL.set iu (pu + 1)).length = B.length := by rw [List.length_set, hinv_1]
+  have hcur2_len : ((curL.set iu (pu + 1)).set iv (pv + 1)).length = B.length := by rw [List.length_set, hcur1_len]
+  have hto1_len : (toL.set pu iv).length = 2 * E.length := by rw [List.length_set, hinv_2]
+  have hto2_len : ((toL.set pu iv).set pv iu).length = 2 * E.length := by rw [List.length_set, hto1_len]
+  have heid2_len : ((eidL.set pu (E[j]'hj_lt)).set pv (E[j]'hj_lt)).length = 2 * E.length := by
+    rw [List.length_set, List.length_set, hinv_3]
+  have hpu_val : pu = localOff G B E iu + localDeg G B E j iu := by
+    rw [hpu_eq]; have := hinv_4 iu hiu_lt; rwa [List.getD_eq_getElem _ _ (hinv_1.symm ▸ hiu_lt)] at this
+  have hpv_val : pv = localOff G B E iv + localDeg G B E j iv := by
+    rw [hpv_eq]; have := hinv_4 iv hiv_lt; rwa [List.getD_eq_getElem _ _ (hinv_1.symm ▸ hiv_lt)] at this
+  have hdeg_u_succ : localDeg G B E (j + 1) iu = localDeg G B E j iu + 1 := by
+    rw [localDeg_succ G B E hj_lt iu, ← hiu, ← hiv,
+      ite_eq_left_iff.mpr (fun h => absurd ⟨hiu_lt, hiv_lt, hne, Or.inl rfl⟩ h)]
+  have hdeg_v_succ : localDeg G B E (j + 1) iv = localDeg G B E j iv + 1 := by
+    rw [localDeg_succ G B E hj_lt iv, ← hiu, ← hiv,
+      ite_eq_left_iff.mpr (fun h => absurd ⟨hiu_lt, hiv_lt, hne, Or.inr rfl⟩ h)]
+  have hpu_lt_next : pu < localOff G B E (iu + 1) := by
+    rw [hpu_val, localOff_succ]; have := hdeg_le iu hiu_lt; rw [hdeg_u_succ] at this
+    exact Nat.add_lt_add_left (Nat.lt_of_succ_le this) _
+  have hpv_lt_next : pv < localOff G B E (iv + 1) := by
+    rw [hpv_val, localOff_succ]; have := hdeg_le iv hiv_lt; rw [hdeg_v_succ] at this
+    exact Nat.add_lt_add_left (Nat.lt_of_succ_le this) _
+  have hpu_lt_2e : pu < 2 * E.length :=
+    lt_of_lt_of_le hpu_lt_next (localOff_le_two_mul G B E hiu_lt)
+  have hpv_lt_2e : pv < 2 * E.length :=
+    lt_of_lt_of_le hpv_lt_next (localOff_le_two_mul G B E hiv_lt)
+  have hpu_ge : localOff G B E iu ≤ pu := hpu_val ▸ Nat.le_add_right _ _
+  have hpv_ge : localOff G B E iv ≤ pv := hpv_val ▸ Nat.le_add_right _ _
+  have hpu_ne_pv : pu ≠ pv := by
+    rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
+    · exact Nat.ne_of_lt (lt_of_lt_of_le hpu_lt_next (le_trans (localOff_mono G B E hlt) hpv_ge))
+    · exact (Nat.ne_of_lt (lt_of_lt_of_le hpv_lt_next (le_trans (localOff_mono G B E hgt) hpu_ge))).symm
+  have hcur_step : ∀ x < B.length,
+      ((curL.set iu (pu + 1)).set iv (pv + 1)).getD x 0 = localOff G B E x + localDeg G B E (j + 1) x := by
+    intro x hx
+    rw [List.getD_eq_getElem _ _ (hcur2_len.symm ▸ hx)]
+    by_cases hxv : x = iv
+    · subst hxv; rw [List.getElem_set_self (hcur2_len.symm ▸ hx), hpv_val, hdeg_v_succ, Nat.add_assoc]
+    · rw [List.getElem_set_ne (Ne.symm hxv)]
+      by_cases hxu : x = iu
+      · subst hxu; rw [List.getElem_set_self (hcur1_len.symm ▸ hx), hpu_val, hdeg_u_succ, Nat.add_assoc]
+      · rw [List.getElem_set_ne (Ne.symm hxu), localDeg_succ G B E hj_lt x, ← hiu, ← hiv,
+          ite_eq_right_iff.mpr (fun ⟨_, _, _, h⟩ => (h.elim (fun h1 => hxu h1.symm) (fun h2 => hxv h2.symm)).elim)]
+        simp only [Nat.add_zero]
+        have := hinv_4 x hx; rwa [List.getD_eq_getElem _ _ (hinv_1.symm ▸ hx)] at this
+  have hcx_le : ∀ z < B.length,
+      ((curL.set iu (pu + 1)).set iv (pv + 1)).getD z 0 ≤ localOff G B E (z + 1) := fun z hz => by
+    rw [hcur_step z hz, localOff_succ]; exact Nat.add_le_add_left (hdeg_le z hz) _
+  have hej_mem : E[j]'hj_lt ∈ E := List.getElem_mem hj_lt
+  have hslot_uniq : ∀ x (hx : x < B.length) z (hz : z < B.length) p,
+      localOff G B E x ≤ p → p < localOff G B E (x + 1) →
+      localOff G B E z ≤ p → p < localOff G B E (z + 1) → x = z := fun x _ z _ p hx1 hx2 hz1 hz2 => by
+    by_contra hne_xz
+    rcases Nat.lt_or_gt_of_ne hne_xz with hlt | hgt
+    · exact Nat.not_lt_of_ge (le_trans (localOff_mono G B E hlt) hz1) hx2
+    · exact Nat.not_lt_of_ge (le_trans (localOff_mono G B E hgt) hx1) hz2
+  refine ⟨hcur2_len, hto2_len, heid2_len, hcur_step, ?_, ?_⟩
+  · intro x hx p hp1 hp2
+    have hp_lt_next : p < localOff G B E (x + 1) := lt_of_lt_of_le hp2 (hcx_le x hx)
+    have hp2_lt : p < 2 * E.length := lt_of_lt_of_le hp_lt_next (localOff_le_two_mul G B E hx)
+    simp only [List.getD_eq_getElem _ _ (hto2_len.symm ▸ hp2_lt),
+      List.getD_eq_getElem _ _ (heid2_len.symm ▸ hp2_lt)]
+    by_cases hpv' : p = pv
+    · subst hpv'
+      have hxv : x = iv := hslot_uniq x hx iv hiv_lt p hp1 hp_lt_next hpv_ge hpv_lt_next
+      subst hxv; simp only [List.getElem_set_self]
+      exact ⟨hiu_lt, hne, hej_mem, hej_lt, Or.inr ⟨hBi_u.symm, hBi_v.symm⟩⟩
+    · simp only [List.getElem_set_ne (Ne.symm hpv')]
+      by_cases hpu' : p = pu
+      · subst hpu'
+        have hxu : x = iu := hslot_uniq x hx iu hiu_lt p hp1 hp_lt_next hpu_ge hpu_lt_next
+        subst hxu; simp only [List.getElem_set_self]
+        exact ⟨hiv_lt, hne.symm, hej_mem, hej_lt, Or.inl ⟨hBi_u.symm, hBi_v.symm⟩⟩
+      · simp only [List.getElem_set_ne (Ne.symm hpu')]
+        have hp2_old : p < curL.getD x 0 := by
+          rw [hcur_step x hx] at hp2; rw [hinv_4 x hx]
+          by_cases hxv : x = iv
+          · subst hxv; rw [hdeg_v_succ, ← Nat.add_assoc, ← hpv_val] at hp2
+            rw [← hpv_val]; exact Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hp2) hpv'
+          · by_cases hxu : x = iu
+            · subst hxu; rw [hdeg_u_succ, ← Nat.add_assoc, ← hpu_val] at hp2
+              rw [← hpu_val]; exact Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hp2) hpu'
+            · rw [localDeg_succ G B E hj_lt x, ← hiu, ← hiv,
+                ite_eq_right_iff.mpr (fun ⟨_, _, _, h⟩ => (h.elim (fun h1 => hxu h1.symm) (fun h2 => hxv h2.symm)).elim),
+                Nat.add_zero] at hp2
+              exact hp2
+        have hold := hinv_5 x hx p hp1 hp2_old
+        rwa [List.getD_eq_getElem _ _ (hinv_2.symm ▸ hp2_lt),
+          List.getD_eq_getElem _ _ (hinv_3.symm ▸ hp2_lt)] at hold
+  · intro eid heid x hx y hy hxy hjoin
+    rw [List.take_succ_eq_append_getElem hj_lt, List.mem_append, List.mem_singleton] at heid
+    rcases heid with heid_old | rfl
+    · obtain ⟨p, hp1, hp2, hp_len, htp⟩ := hinv_6 eid heid_old x hx y hy hxy hjoin
+      have hp_lt_next : p < localOff G B E (x + 1) := by
+        have hle := Nat.add_le_add_left (le_trans (localDeg_mono G B E (Nat.le_succ j) x) (hdeg_le x hx)) (localOff G B E x)
+        rw [← hinv_4 x hx, ← localOff_succ] at hle
+        exact lt_of_lt_of_le hp2 hle
+      have hp_ne_pu : p ≠ pu := fun hpeq => by
+        have hxu := hslot_uniq x hx iu hiu_lt p hp1 hp_lt_next (hpeq ▸ hpu_ge) (hpeq ▸ hpu_lt_next)
+        subst hxu; rw [hpeq, hinv_4 x hx, ← hpu_val] at hp2; exact Nat.lt_irrefl pu hp2
+      have hp_ne_pv : p ≠ pv := fun hpeq => by
+        have hxv := hslot_uniq x hx iv hiv_lt p hp1 hp_lt_next (hpeq ▸ hpv_ge) (hpeq ▸ hpv_lt_next)
+        subst hxv; rw [hpeq, hinv_4 x hx, ← hpv_val] at hp2; exact Nat.lt_irrefl pv hp2
+      have hp_lt_to2 : p < ((toL.set pu iv).set pv iu).length := by rw [hto2_len, ← hinv_2]; exact hp_len
+      refine ⟨p, hp1, ?_, hp_lt_to2, ?_⟩
+      · rw [hcur_step x hx]; rw [hinv_4 x hx] at hp2
+        exact lt_of_lt_of_le hp2 (Nat.add_le_add_left (localDeg_mono G B E (Nat.le_succ j) x) _)
+      · rw [List.getD_eq_getElem _ _ hp_lt_to2,
+          List.getElem_set_ne hp_ne_pv.symm, List.getElem_set_ne hp_ne_pu.symm]
+        rwa [List.getD_eq_getElem _ _ hp_len] at htp
+    · rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · have hxu : x = iu := congrArg Fin.val
+          ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨x, hx⟩) (a₂ := ⟨iu, hiu_lt⟩) (h1.symm.trans hBi_u.symm))
+        have hyv : y = iv := congrArg Fin.val
+          ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨y, hy⟩) (a₂ := ⟨iv, hiv_lt⟩) (h2.symm.trans hBi_v.symm))
+        subst hxu hyv
+        refine ⟨pu, hpu_ge, ?_, hto2_len.symm ▸ hpu_lt_2e, ?_⟩
+        · rw [hcur_step x hx, hdeg_u_succ, ← Nat.add_assoc, ← hpu_val]; exact Nat.lt_succ_self pu
+        · rw [List.getD_eq_getElem _ _ (hto2_len.symm ▸ hpu_lt_2e),
+            List.getElem_set_ne hpu_ne_pv.symm, List.getElem_set_self (hto1_len.symm ▸ hpu_lt_2e)]
+      · have hxv : x = iv := congrArg Fin.val
+          ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨x, hx⟩) (a₂ := ⟨iv, hiv_lt⟩) (h2.symm.trans hBi_v.symm))
+        have hyu : y = iu := congrArg Fin.val
+          ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨y, hy⟩) (a₂ := ⟨iu, hiu_lt⟩) (h1.symm.trans hBi_u.symm))
+        subst hxv hyu
+        refine ⟨pv, hpv_ge, ?_, hto2_len.symm ▸ hpv_lt_2e, ?_⟩
+        · rw [hcur_step x hx, hdeg_v_succ, ← Nat.add_assoc, ← hpv_val]; exact Nat.lt_succ_self pv
+        · rw [List.getD_eq_getElem _ _ (hto2_len.symm ▸ hpv_lt_2e),
+            List.getElem_set_self (hto2_len.symm ▸ hpv_lt_2e)]
+
 set_option maxHeartbeats 1200000 in
 theorem scatterLocalCSR_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some scatterLocalCSRProg) :
@@ -488,6 +716,8 @@ theorem scatterLocalCSR_meets {w : ℕ} {prog : Program} {f : ℕ}
   refine se_unpack_block (pre := [Assn.list gPtr G.encode, Assn.list ePtr E,
     Assn.list vIdxPtr vIdxFull, Assn.list cur cur0, Assn.list toArr to0])
     (post := []) fun eid0 heid0 => ?_
+  sep_apply (csrRO_eq gPtr ePtr vIdxPtr G E vIdxFull).symm
+  sep_apply (csrRW_eq cur toArr eidArr cur0 to0 eid0).symm
   sep_step -- j := 0
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × List ℕ × List ℕ × List ℕ) =>
@@ -495,36 +725,21 @@ theorem scatterLocalCSR_meets {w : ℕ} {prog : Program} {f : ℕ}
       let iu_ := st.2.2.2.2.1; let iv_ := st.2.2.2.2.2.1; let pu_ := st.2.2.2.2.2.2.1; let pv_ := st.2.2.2.2.2.2.2.1
       let curL := st.2.2.2.2.2.2.2.2.1; let toL := st.2.2.2.2.2.2.2.2.2.1; let eidL := st.2.2.2.2.2.2.2.2.2.2
       ⟨[gPtr, B.length, E.length, ePtr, vIdxPtr, cur, toArr, eidArr, j, eid_, u_, v_, iu_, iv_, pu_, pv_],
-       j ≤ E.length ∧ curL.length = B.length ∧ toL.length = 2 * E.length ∧ eidL.length = 2 * E.length ∧
-         (∀ x < B.length, curL.getD x 0 = localOff G B E x + localDeg G B E j x) ∧
-         (∀ x (hx : x < B.length), ∀ p, localOff G B E x ≤ p → p < curL.getD x 0 →
-           let nb := toL.getD p 0
-           let eid := eidL.getD p 0
-           ∃ hnb : nb < B.length, nb ≠ x ∧ eid ∈ E ∧ eid < G.m ∧
-             Joins (G.edges.getD eid (0, 0)) (B[x]'hx) (B[nb]'hnb)) ∧
-         (∀ eid ∈ E.take j, ∀ x (hx : x < B.length), ∀ y (hy : y < B.length), x ≠ y →
-           Joins (G.edges.getD eid (0, 0)) (B[x]'hx) (B[y]'hy) →
-           ∃ p, localOff G B E x ≤ p ∧ p < curL.getD x 0 ∧
-             p < toL.length ∧ toL.getD p 0 = y),
+       j ≤ E.length ∧ ScatterInv G B E j curL toL eidL,
        155 * (E.length - j) + 20,
-       [Assn.list gPtr G.encode, Assn.list ePtr E, Assn.list vIdxPtr vIdxFull,
-        Assn.list cur curL, Assn.list toArr toL, Assn.list eidArr eidL]⟩)
+       [csrRO gPtr ePtr vIdxPtr G E vIdxFull, csrRW cur toArr eidArr curL toL eidL]⟩)
     (fun st => E.length - st.1)
     from (0, 0, 0, 0, 0, 0, 0, 0, cur0, to0, eid0)
     with ⟨j, eid_, u_, v_, iu_, iv_, pu_, pv_, curL, toL, eidL⟩
   · have hj_lt : j < E.length := by wr_omega
+    have hinv_s : ScatterInv G B E j curL toL eidL := hinv_1
     wr_set ej := E[j]'hj_lt
-    have hej_mem : ej ∈ E := List.getElem_mem hj_lt
-    have hej_lt : ej < G.m := hE_lt ej hej_mem
+    have hej_lt : ej < G.m := hE_lt ej (List.getElem_mem hj_lt)
     have hedge_lt := hG (G.edges[ej]'hej_lt) (List.getElem_mem hej_lt)
     have hge1 := graph_enc_edge1_getD G hej_lt
     have hge2 := graph_enc_edge2_getD G hej_lt
     have hu_lt : (G.edges.getD ej (0, 0)).1 < G.n := by rw [List.getD_eq_getElem _ _ hej_lt]; exact hedge_lt.1
     have hv_lt : (G.edges.getD ej (0, 0)).2 < G.n := by rw [List.getD_eq_getElem _ _ hej_lt]; exact hedge_lt.2
-    have hdeg_le : ∀ x < B.length, localDeg G B E (j + 1) x ≤ localDeg G B E E.length x :=
-      fun x _ => localDeg_mono G B E (by wr_omega) x
-    have htake_j : ∀ eid, eid ∈ E.take (j + 1) ↔ eid ∈ E.take j ∨ eid = ej := fun eid => by
-      rw [List.take_succ_eq_append_getElem hj_lt, List.mem_append, List.mem_singleton]
     have hv_of_B : ∀ {v x} (hx : x < B.length), v = B[x]'hx → vIdxFull.getD v G.n = x := fun hx hv => by
       subst hv
       rw [List.getD_eq_getElem _ _ (by rw [hvFull_len]; exact hB_lt _ (List.getElem_mem hx))]
@@ -537,11 +752,11 @@ theorem scatterLocalCSR_meets {w : ℕ} {prog : Program} {f : ℕ}
       have hgd : vIdxFull.getD v G.n = vIdxFull[v]'hv_len := List.getD_eq_getElem _ _ hv_len
       have hlt' : vIdxFull[v]'hv_len < B.length := by wr_omega
       have hEq : B[vIdxFull.getD v G.n]'hlt = B[vIdxFull[v]'hv_len]'hlt' := by congr 1
-      rw [hEq]
-      dsimp only [vIdxFull] at hlt' ⊢
+      rw [hEq]; dsimp only [vIdxFull] at hlt' ⊢
       rcases hget with ⟨hlt2, hq⟩ | ⟨heq', _⟩
       · rw [List.getElem?_eq_getElem hlt2, Option.some.injEq] at hq; exact hq
       · wr_omega
+    sep_apply (csrRO_eq gPtr ePtr vIdxPtr G E vIdxFull)
     sep_step -- eid
     sep_step -- u
     have hu_eq : u = (G.edges.getD ej (0, 0)).1 := by rw [hu]; convert hge1 using 2; wr_omega
@@ -555,232 +770,88 @@ theorem scatterLocalCSR_meets {w : ℕ} {prog : Program} {f : ℕ}
       rw [hiu]; symm; exact List.getD_eq_getElem _ _ (by wr_omega)
     have hiv_eq : iv = vIdxFull.getD (G.edges.getD ej (0, 0)).2 G.n := by
       rw [hiv]; symm; exact List.getD_eq_getElem _ _ (by wr_omega)
-    sep_step -- if iu < bLen
-    · sep_step -- if iv < bLen
-      · sep_step -- if iu == iv
+    sep_apply (csrRO_eq gPtr ePtr vIdxPtr G E vIdxFull).symm
+    refine se_of_seq_ex
+      (α := ℕ × ℕ × List ℕ × List ℕ × List ℕ)
+      (l' := fun x => [gPtr, B.length, E.length, ePtr, vIdxPtr, cur, toArr, eidArr,
+        j, ej, (G.edges.getD ej (0, 0)).1, (G.edges.getD ej (0, 0)).2, iu, iv, x.1, x.2.1])
+      (P := fun x => ScatterInv G B E (j + 1) x.2.2.1 x.2.2.2.1 x.2.2.2.2)
+      (c' := fun _ => 155 * (E.length - (j + 1)) + 30)
+      (Hs' := fun x => [csrRO gPtr ePtr vIdxPtr G E vIdxFull,
+        csrRW cur toArr eidArr x.2.2.1 x.2.2.2.1 x.2.2.2.2])
+      ?_ ?_
+    · sep_step -- if iu < bLen
+      · sep_step -- if iv < bLen
+        · sep_step -- if iu == iv
+          · sep_step -- skip
+            exact scatter_skip_inv hj_lt hiu_eq hiv_eq hv_of_B (by omega) hinv_s
+          · have hinv_1 := hinv_s.1
+            have hinv_2 := hinv_s.2.1
+            have hinv_3 := hinv_s.2.2.1
+            have hinv_4 := hinv_s.2.2.2.1
+            have hne : iu ≠ iv := by wr_omega
+            have hiu_lt : iu < B.length := by wr_omega
+            have hiv_lt : iv < B.length := by wr_omega
+            have hBi_u : B[iu]'hiu_lt = (G.edges.getD ej (0, 0)).1 := by
+              have h1 := hB_of_vIdx hu_lt (by wr_omega); convert h1 using 2
+            have hBi_v : B[iv]'hiv_lt = (G.edges.getD ej (0, 0)).2 := by
+              have h1 := hB_of_vIdx hv_lt (by wr_omega); convert h1 using 2
+            have hdeg_le : ∀ x < B.length, localDeg G B E (j + 1) x ≤ localDeg G B E E.length x :=
+              fun x _ => localDeg_mono G B E (by wr_omega) x
+            wr_set pu := curL[iu]'(by wr_omega)
+            have hpu_val : pu = localOff G B E iu + localDeg G B E j iu := by
+              have := hinv_4 iu hiu_lt; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
+            have hpv_val : curL[iv]'(by wr_omega) = localOff G B E iv + localDeg G B E j iv := by
+              have := hinv_4 iv hiv_lt; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
+            have hpu_lt_2e : pu < 2 * E.length := by
+              have h1 : localOff G B E iu + localDeg G B E j iu < localOff G B E (iu + 1) := by
+                rw [localOff_succ]; have := hdeg_le iu hiu_lt
+                rw [localDeg_succ G B E hj_lt iu, ← hiu_eq, ← hiv_eq,
+                  ite_eq_left_iff.mpr (fun h => absurd ⟨hiu_lt, hiv_lt, hne, Or.inl rfl⟩ h)] at this; wr_omega
+              exact lt_of_lt_of_le (by rw [hpu_val]; exact h1) (localOff_le_two_mul G B E (by wr_omega))
+            have hpv_lt_2e : curL[iv]'(by wr_omega) < 2 * E.length := by
+              have h1 : localOff G B E iv + localDeg G B E j iv < localOff G B E (iv + 1) := by
+                rw [localOff_succ]; have := hdeg_le iv hiv_lt
+                rw [localDeg_succ G B E hj_lt iv, ← hiu_eq, ← hiv_eq,
+                  ite_eq_left_iff.mpr (fun h => absurd ⟨hiu_lt, hiv_lt, hne, Or.inr rfl⟩ h)] at this; wr_omega
+              exact lt_of_lt_of_le (by rw [hpv_val]; exact h1) (localOff_le_two_mul G B E (by wr_omega))
+            sep_apply (csrRW_eq cur toArr eidArr curL toL eidL)
+            sep_step -- pu := mem[cur + iu]
+            sep_step -- mem[toArr + pu] := iv
+            sep_step -- mem[eidArr + pu] := eid
+            sep_step -- mem[cur + iu] := pu + 1
+            have hpv_get : (curL.set iu (pu + 1))[iv]'(by simp [hinv_1]; wr_omega) = curL[iv]'(by wr_omega) :=
+              List.getElem_set_ne (by wr_omega) _
+            have hpv_lt_toL : (curL.set iu (pu + 1))[iv]'(by simp [hinv_1]; wr_omega) < toL.length := by
+              rw [hpv_get]; wr_omega
+            have hpv_lt_eidL : (curL.set iu (pu + 1))[iv]'(by simp [hinv_1]; wr_omega) < eidL.length := by
+              rw [hpv_get]; wr_omega
+            sep_step -- pv := mem[cur + iv]
+            have hpv_eq : pv = curL[iv]'(by wr_omega) := by rw [hpv, hpv_get]
+            have hpv_lt_to' : pv < (toL.set pu iv).length := by simp [hpv_eq]; wr_omega
+            have hpv_lt_eid' : pv < (eidL.set pu (E[j]'hj_lt)).length := by simp [hpv_eq]; wr_omega
+            sep_step -- mem[toArr + pv] := iu
+            sep_step -- mem[eidArr + pv] := eid
+            sep_step -- mem[cur + iv] := pv + 1
+            have hact := scatter_active_inv hB_nd hj_lt hej_lt hiu_lt hiv_lt hne hiu_eq hiv_eq
+              hBi_u hBi_v hinv_s rfl hpv_eq
+            exact le_iSup_of_credits (curL[iu]'(by wr_omega), pv,
+                (curL.set iu (curL[iu]'(by wr_omega) + 1)).set iv (pv + 1),
+                (toL.set (curL[iu]'(by wr_omega)) iv).set pv iu,
+                (eidL.set (curL[iu]'(by wr_omega)) (E[j]'hj_lt)).set pv (E[j]'hj_lt))
+              rfl ⟨rfl, hact, rfl⟩ (by wr_omega)
+              (by simp only [List.prod_cons, List.prod_nil, mul_one, List.cons_append, List.nil_append, csrRW]; ac_rfl)
         · sep_step -- skip
-          sep_step -- j := j + 1
-          · intro x hx
-            rw [hinv_4 x hx, localDeg_succ G B E hj_lt x, ← hiu_eq, ← hiv_eq,
-              ite_eq_right_iff.mpr (fun ⟨_, _, hne, _⟩ => by wr_omega), Nat.add_zero]
-          · intro eid heid x hx y hy hxy hjoin
-            rcases (htake_j eid).mp heid with heid_old | rfl
-            · exact hinv_6 eid heid_old x hx y hy hxy hjoin
-            · exfalso
-              rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
-              · have := hv_of_B hx h1; have := hv_of_B hy h2; wr_omega
-              · have := hv_of_B hy h1; have := hv_of_B hx h2; wr_omega
-        · have hne : iu ≠ iv := by wr_omega
-          have hBi_u : B[iu]'(by wr_omega) = (G.edges.getD ej (0, 0)).1 := by
-            have h1 := hB_of_vIdx hu_lt (by wr_omega); convert h1 using 2
-          have hBi_v : B[iv]'(by wr_omega) = (G.edges.getD ej (0, 0)).2 := by
-            have h1 := hB_of_vIdx hv_lt (by wr_omega); convert h1 using 2
-          wr_set pu := curL[iu]'(by wr_omega)
-          have hpu_val : pu = localOff G B E iu + localDeg G B E j iu := by
-            have := hinv_4 iu (by wr_omega); rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
-          have hpv_val : curL[iv]'(by wr_omega) = localOff G B E iv + localDeg G B E j iv := by
-            have := hinv_4 iv (by wr_omega); rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
-          have hpu_lt_next : localOff G B E iu + localDeg G B E j iu < localOff G B E (iu + 1) := by
-            rw [localOff_succ]; have := hdeg_le iu (by wr_omega)
-            rw [localDeg_succ G B E hj_lt iu, ← hiu_eq, ← hiv_eq,
-              ite_eq_left_iff.mpr (fun h => absurd ⟨by wr_omega, by wr_omega, hne, Or.inl rfl⟩ h)] at this
-            wr_omega
-          have hpv_lt_next : localOff G B E iv + localDeg G B E j iv < localOff G B E (iv + 1) := by
-            rw [localOff_succ]; have := hdeg_le iv (by wr_omega)
-            rw [localDeg_succ G B E hj_lt iv, ← hiu_eq, ← hiv_eq,
-              ite_eq_left_iff.mpr (fun h => absurd ⟨by wr_omega, by wr_omega, hne, Or.inr rfl⟩ h)] at this
-            wr_omega
-          have hpu_lt_2e : pu < 2 * E.length :=
-            lt_of_lt_of_le (by rw [hpu_val]; exact hpu_lt_next) (localOff_le_two_mul G B E (by wr_omega))
-          have hpv_lt_2e : curL[iv]'(by wr_omega) < 2 * E.length :=
-            lt_of_lt_of_le (by rw [hpv_val]; exact hpv_lt_next) (localOff_le_two_mul G B E (by wr_omega))
-          have hpu_ne_pv : pu ≠ curL[iv]'(by wr_omega) := by
-            rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-            · have := localOff_mono G B E (show iu + 1 ≤ iv by wr_omega); wr_omega
-            · have := localOff_mono G B E (show iv + 1 ≤ iu by wr_omega); wr_omega
-          sep_step; sep_step -- pu := mem[cur + iu]
-          sep_step; sep_step -- mem[toArr + pu] := iv
-          sep_step; sep_step -- mem[eidArr + pu] := eid
-          sep_step; sep_step -- mem[cur + iu] := pu + 1
-          have hpv_get : (curL.set iu (pu + 1))[iv]'(by simp [hinv_1]; wr_omega) = curL[iv]'(by wr_omega) :=
-            List.getElem_set_ne (by wr_omega) _
-          have hpv_lt_toL : (curL.set iu (pu + 1))[iv]'(by simp [hinv_1]; wr_omega) < toL.length := by
-            rw [hpv_get]; wr_omega
-          have hpv_lt_eidL : (curL.set iu (pu + 1))[iv]'(by simp [hinv_1]; wr_omega) < eidL.length := by
-            rw [hpv_get]; wr_omega
-          sep_step; sep_step -- pv := mem[cur + iv]
-          have hpv_eq : pv = curL[iv]'(by wr_omega) := by rw [hpv, hpv_get]
-          have hpv_lt_to' : pv < (toL.set pu iv).length := by simp [hpv_eq]; wr_omega
-          have hpv_lt_eid' : pv < (eidL.set pu (E[j]'hj_lt)).length := by simp [hpv_eq]; wr_omega
-          sep_step; sep_step -- mem[toArr + pv] := iu
-          sep_step; sep_step -- mem[eidArr + pv] := eid
-          sep_step -- mem[cur + iv] := pv + 1
-          sep_step -- j := j + 1
-          · intro x hx
-            rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega), localDeg_succ G B E hj_lt x, ← hiu_eq, ← hiv_eq]
-            by_cases hxv : x = iv
-            · subst hxv; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega), hpv_eq, hpv_val,
-                ite_eq_left_iff.mpr (fun h => absurd ⟨by wr_omega, by wr_omega, hne, Or.inr rfl⟩ h)]; wr_omega
-            · rw [List.getElem_set_ne (by wr_omega)]
-              by_cases hxu : x = iu
-              · subst hxu; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega)]
-                dsimp only [pu] at hpu_val
-                rw [hpu_val, ite_eq_left_iff.mpr (fun h => absurd ⟨by wr_omega, by wr_omega, hne, Or.inl rfl⟩ h)]; wr_omega
-              · rw [List.getElem_set_ne (by wr_omega), ite_eq_right_iff.mpr (fun ⟨_, _, _, h⟩ => by wr_omega)]
-                have := hinv_4 x hx; rw [List.getD_eq_getElem _ _ (by wr_omega)] at this; wr_omega
-          · intro x hx p hp1 hp2
-            have hp2_lt : p < 2 * E.length := by
-              rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega)] at hp2
-              have hcx : ((curL.set iu (curL[iu]'(by wr_omega) + 1)).set iv (pv + 1))[x]'(by simp [hinv_1]; wr_omega) ≤ localOff G B E (x + 1) := by
-                rw [localOff_succ]; by_cases hxv : x = iv
-                · subst hxv; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega), hpv_eq, hpv_val]
-                  have := hdeg_le x (by wr_omega); rw [localDeg_succ G B E hj_lt x, ← hiu_eq, ← hiv_eq,
-                    ite_eq_left_iff.mpr (fun h => absurd ⟨by wr_omega, by wr_omega, hne, Or.inr rfl⟩ h)] at this; wr_omega
-                · rw [List.getElem_set_ne (by wr_omega)]
-                  by_cases hxu : x = iu
-                  · subst hxu; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega)]
-                    dsimp only [pu] at hpu_val
-                    have := hdeg_le x (by wr_omega); rw [localDeg_succ G B E hj_lt x, ← hiu_eq, ← hiv_eq,
-                      ite_eq_left_iff.mpr (fun h => absurd ⟨by wr_omega, by wr_omega, hne, Or.inl rfl⟩ h)] at this; wr_omega
-                  · rw [List.getElem_set_ne (by wr_omega)]
-                    have := hinv_4 x hx; rw [List.getD_eq_getElem _ _ (by wr_omega)] at this
-                    have := hdeg_le x hx; rw [localDeg_succ G B E hj_lt x] at this; wr_omega
-              exact lt_of_lt_of_le (lt_of_lt_of_le hp2 hcx) (localOff_le_two_mul G B E (by wr_omega))
-            simp only [List.getD_eq_getElem _ _ (by simp [hinv_2]; wr_omega : p < ((toL.set (curL[iu]'(by wr_omega)) iv).set pv iu).length),
-              List.getD_eq_getElem _ _ (by simp [hinv_3]; wr_omega : p < ((eidL.set (curL[iu]'(by wr_omega)) (E[j]'hj_lt)).set pv (E[j]'hj_lt)).length)]
-            by_cases hpv' : p = pv
-            · subst hpv'
-              have hxv : x = iv := by
-                by_contra hne_x
-                rcases Nat.lt_or_gt_of_ne hne_x with hlt | hgt
-                · have hm1 := localOff_mono G B E (show x + 1 ≤ iv by wr_omega)
-                  rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega)] at hp2
-                  have hcx : ((curL.set iu (curL[iu]'(by wr_omega) + 1)).set iv (p + 1))[x]'(by simp [hinv_1]; wr_omega) ≤ localOff G B E (x + 1) := by
-                    rw [localOff_succ, List.getElem_set_ne (by wr_omega)]
-                    by_cases hxu : x = iu
-                    · subst hxu; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega)]
-                      dsimp only [pu] at hpu_val
-                      have := hdeg_le x (by wr_omega); rw [localDeg_succ G B E hj_lt x, ← hiu_eq, ← hiv_eq,
-                        ite_eq_left_iff.mpr (fun h => absurd ⟨by wr_omega, by wr_omega, hne, Or.inl rfl⟩ h)] at this; wr_omega
-                    · rw [List.getElem_set_ne (by wr_omega)]
-                      have := hinv_4 x hx; rw [List.getD_eq_getElem _ _ (by wr_omega)] at this
-                      have := hdeg_le x hx; rw [localDeg_succ G B E hj_lt x] at this; wr_omega
-                  wr_omega
-                · have hm2 := localOff_mono G B E (show iv + 1 ≤ x by wr_omega); wr_omega
-              subst hxv
-              simp only [List.getElem_set_self]
-              exact ⟨by wr_omega, hne, hej_mem, hej_lt, Or.inr ⟨hBi_u.symm, hBi_v.symm⟩⟩
-            · simp only [List.getElem_set_ne (show pv ≠ p by wr_omega)]
-              by_cases hpu' : p = curL[iu]'(by wr_omega)
-              · have hxu : x = iu := by
-                  by_contra hne_x
-                  rcases Nat.lt_or_gt_of_ne hne_x with hlt | hgt
-                  · have hm1 := localOff_mono G B E (show x + 1 ≤ iu by wr_omega)
-                    rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega)] at hp2
-                    have hcx : ((curL.set iu (curL[iu]'(by wr_omega) + 1)).set iv (pv + 1))[x]'(by simp [hinv_1]; wr_omega) ≤ localOff G B E (x + 1) := by
-                      rw [localOff_succ]; by_cases hxv : x = iv
-                      · subst hxv; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega), hpv_eq, hpv_val]
-                        have := hdeg_le x (by wr_omega); rw [localDeg_succ G B E hj_lt x, ← hiu_eq, ← hiv_eq,
-                          ite_eq_left_iff.mpr (fun h => absurd ⟨by wr_omega, by wr_omega, hne, Or.inr rfl⟩ h)] at this; wr_omega
-                      · rw [List.getElem_set_ne (by wr_omega), List.getElem_set_ne (by wr_omega)]
-                        have := hinv_4 x hx; rw [List.getD_eq_getElem _ _ (by wr_omega)] at this
-                        have := hdeg_le x hx; rw [localDeg_succ G B E hj_lt x] at this; wr_omega
-                    wr_omega
-                  · have hm2 := localOff_mono G B E (show iu + 1 ≤ x by wr_omega); wr_omega
-                subst hxu
-                simp only [hpu', List.getElem_set_self]
-                exact ⟨by wr_omega, hne.symm, hej_mem, hej_lt, Or.inl ⟨hBi_u.symm, hBi_v.symm⟩⟩
-              · simp only [List.getElem_set_ne (show curL[iu]'(by wr_omega) ≠ p by wr_omega)]
-                have hp2_old : p < curL.getD x 0 := by
-                  rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega)] at hp2
-                  rw [List.getD_eq_getElem _ _ (by wr_omega)]
-                  by_cases hxv : x = iv
-                  · subst hxv; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega)] at hp2; wr_omega
-                  · rw [List.getElem_set_ne (by wr_omega)] at hp2
-                    by_cases hxu : x = iu
-                    · subst hxu; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega)] at hp2; wr_omega
-                    · rwa [List.getElem_set_ne (by wr_omega)] at hp2
-                have hold := hinv_5 x hx p hp1 hp2_old
-                rwa [List.getD_eq_getElem _ _ (by wr_omega : p < toL.length),
-                  List.getD_eq_getElem _ _ (by wr_omega : p < eidL.length)] at hold
-          · intro eid heid x hx y hy hxy hjoin
-            rcases (htake_j eid).mp heid with heid_old | rfl
-            · obtain ⟨p, hp1, hp2, hp_len, htp⟩ := hinv_6 eid heid_old x hx y hy hxy hjoin
-              have hp_ne_pu : p ≠ curL[iu]'(by wr_omega) := by
-                by_cases hxu : x = iu
-                · subst hxu; rw [List.getD_eq_getElem _ _ (by wr_omega)] at hp2; wr_omega
-                · rcases Nat.lt_or_gt_of_ne hxu with hlt | hgt
-                  · have := localOff_mono G B E (show x + 1 ≤ iu by wr_omega)
-                    have hle' : curL.getD x 0 ≤ localOff G B E (x + 1) := by
-                      rw [hinv_4 x hx, localOff_succ]; have := hdeg_le x hx; rw [localDeg_succ G B E hj_lt x] at this; wr_omega
-                    wr_omega
-                  · have := localOff_mono G B E (show iu + 1 ≤ x by wr_omega); wr_omega
-              have hp_ne_pv : p ≠ pv := by
-                by_cases hxv : x = iv
-                · subst hxv; rw [List.getD_eq_getElem _ _ (by wr_omega)] at hp2; wr_omega
-                · rcases Nat.lt_or_gt_of_ne hxv with hlt | hgt
-                  · have := localOff_mono G B E (show x + 1 ≤ iv by wr_omega)
-                    have hle' : curL.getD x 0 ≤ localOff G B E (x + 1) := by
-                      rw [hinv_4 x hx, localOff_succ]; have := hdeg_le x hx; rw [localDeg_succ G B E hj_lt x] at this; wr_omega
-                    wr_omega
-                  · have := localOff_mono G B E (show iv + 1 ≤ x by wr_omega); wr_omega
-              refine ⟨p, hp1, ?_, by simp [hinv_2]; wr_omega, ?_⟩
-              · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega)]
-                rw [List.getD_eq_getElem _ _ (by wr_omega)] at hp2
-                by_cases hxv : x = iv
-                · subst hxv; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega)]; wr_omega
-                · rw [List.getElem_set_ne (by wr_omega)]
-                  by_cases hxu : x = iu
-                  · subst hxu; rw [List.getElem_set_self (by simp [hinv_1]; wr_omega)]; wr_omega
-                  · rwa [List.getElem_set_ne (by wr_omega)]
-              · rw [List.getD_eq_getElem _ _ (by simp [hinv_2]; wr_omega),
-                  List.getElem_set_ne (by wr_omega), List.getElem_set_ne (by wr_omega)]
-                rwa [List.getD_eq_getElem _ _ hp_len] at htp
-            · rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
-              · have hxu : x = iu := congrArg Fin.val
-                  ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨x, hx⟩) (a₂ := ⟨iu, by wr_omega⟩) (h1.symm.trans hBi_u.symm))
-                have hyv : y = iv := congrArg Fin.val
-                  ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨y, hy⟩) (a₂ := ⟨iv, by wr_omega⟩) (h2.symm.trans hBi_v.symm))
-                subst hxu hyv
-                refine ⟨curL[x]'(by wr_omega), by wr_omega, ?_, by simp [hinv_2]; wr_omega, ?_⟩
-                · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega),
-                    List.getElem_set_ne (by wr_omega), List.getElem_set_self (by simp [hinv_1]; wr_omega)]; wr_omega
-                · rw [List.getD_eq_getElem _ _ (by simp [hinv_2]; wr_omega),
-                    List.getElem_set_ne (by wr_omega), List.getElem_set_self (by simp [hinv_2]; wr_omega)]
-              · have hxv : x = iv := congrArg Fin.val
-                  ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨x, hx⟩) (a₂ := ⟨iv, by wr_omega⟩) (h2.symm.trans hBi_v.symm))
-                have hyu : y = iu := congrArg Fin.val
-                  ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨y, hy⟩) (a₂ := ⟨iu, by wr_omega⟩) (h1.symm.trans hBi_u.symm))
-                subst hxv hyu
-                refine ⟨pv, by wr_omega, ?_, by simp [hinv_2]; wr_omega, ?_⟩
-                · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega), List.getElem_set_self (by simp [hinv_1]; wr_omega)]; wr_omega
-                · rw [List.getD_eq_getElem _ _ (by simp [hinv_2]; wr_omega), List.getElem_set_self (by simp [hinv_2]; wr_omega)]
+          exact scatter_skip_inv hj_lt hiu_eq hiv_eq hv_of_B (by omega) hinv_s
       · sep_step -- skip
-        sep_step -- j := j + 1
-        · intro x hx
-          rw [hinv_4 x hx, localDeg_succ G B E hj_lt x, ← hiu_eq, ← hiv_eq,
-            ite_eq_right_iff.mpr (fun ⟨_, h2, _, _⟩ => by wr_omega), Nat.add_zero]
-        · intro eid heid x hx y hy hxy hjoin
-          rcases (htake_j eid).mp heid with heid_old | rfl
-          · exact hinv_6 eid heid_old x hx y hy hxy hjoin
-          · exfalso
-            rcases hjoin with ⟨_, h2⟩ | ⟨_, h2⟩
-            · have := hv_of_B hy h2; wr_omega
-            · have := hv_of_B hx h2; wr_omega
-    · sep_step -- skip
+        exact scatter_skip_inv hj_lt hiu_eq hiv_eq hv_of_B (by omega) hinv_s
+    · intro ⟨pu', pv', curL', toL', eidL'⟩ hinv_next
       sep_step -- j := j + 1
-      · intro x hx
-        rw [hinv_4 x hx, localDeg_succ G B E hj_lt x, ← hiu_eq, ← hiv_eq,
-          ite_eq_right_iff.mpr (fun ⟨h1, _, _, _⟩ => by wr_omega), Nat.add_zero]
-      · intro eid heid x hx y hy hxy hjoin
-        rcases (htake_j eid).mp heid with heid_old | rfl
-        · exact hinv_6 eid heid_old x hx y hy hxy hjoin
-        · exfalso
-          rcases hjoin with ⟨h1, _⟩ | ⟨h1, _⟩
-          · have := hv_of_B hx h1; wr_omega
-          · have := hv_of_B hy h1; wr_omega
   · have hjeq : j = E.length := by wr_omega
     subst hjeq
+    obtain ⟨hinv_1, hinv_2, hinv_3, hinv_4, hinv_5, hinv_6⟩ := hinv_1
+    sep_apply (csrRO_eq gPtr ePtr vIdxPtr G E vIdxFull)
+    sep_apply (csrRW_eq cur toArr eidArr curL toL eidL)
     sep_apply (Assn.list_le_block hinv_1)
     sep_step -- return 0
     · refine ⟨hinv_2, hinv_3, fun x hx p hp1 hp2 => ?_⟩
@@ -791,7 +862,8 @@ theorem scatterLocalCSR_meets {w : ℕ} {prog : Program} {f : ℕ}
       obtain ⟨p, hp1, hp2, hplen, htp⟩ := hinv_6 eid (by rwa [List.take_length]) x hx y hy hxy hjoin
       exact ⟨p, hp1, by wr_omega, hplen, by rwa [List.getD_eq_getElem _ _ hplen] at htp⟩
   · unfold scatterLocalCSRCost; push_cast; wr_omega
-  · intro x hx p hp1 hp2; rw [hcur0_get x hx] at hp2; wr_omega
-  · intro eid heid; simp at heid
+  · refine ⟨hcur0_len, hto0, heid0, hcur0_get, ?_, ?_⟩
+    · intro x hx p hp1 hp2; rw [hcur0_get x hx] at hp2; wr_omega
+    · intro eid heid; simp at heid
 
 end MinorDecomp

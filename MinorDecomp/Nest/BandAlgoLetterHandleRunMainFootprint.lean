@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunMainFootprintBase
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Heap Footprint Bounds for Handle Stages 2a, (b), and (c) (`BandAlgoLetterHandleRunMainFootprint`)

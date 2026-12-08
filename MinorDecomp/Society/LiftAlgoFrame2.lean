@@ -4,6 +4,7 @@ public import MinorDecomp.Society.LiftAlgoFrame
 public import MinorDecomp.Society.LiftAlgoCycle
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2 (`t1Comp`) & Phase 3 (BFS 3, rotation, stack loop-erasure) Word-RAM procedures (Lemma 8.7)

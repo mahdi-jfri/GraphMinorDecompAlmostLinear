@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.GrowOutputLoop
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing the tagged Grow answer

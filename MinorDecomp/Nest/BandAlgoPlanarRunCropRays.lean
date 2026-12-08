@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunBase
 public import MinorDecomp.Nest.BandAlgoGlueMap
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Radial path path-Contact Helper (`BandAlgoPlanarRunCropRays`)

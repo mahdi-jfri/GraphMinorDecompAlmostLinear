@@ -6,6 +6,7 @@ public import GraphMinor.RST94.Trees
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Grills and Pregrills: Leaf and Seymour (2015), Section 2
@@ -2466,18 +2467,19 @@ public theorem ls15_2_1_interval {G : Graph} {m n g h : ℕ} (gr : G.IntervalGri
 
 /-! ## Section 2.5: Ordered Pregrill Lemma (`ls15_2_5`) -/
 
-/-- **Leaf and Seymour (2015), `2.5` (Ordered Pregrill Lemma):**
-If `G` has an ordered pregrill with `m` pairwise disjoint simple paths and `n` pairwise disjoint
-connected sets such that each `T j` misses at most `d` paths, and `m ≥ m₀ + n * d` with
-`m₀ = (2g + 1)(2h - 5) + 2` and `n ≥ h(2g + h - 2)` (`g ≥ 1`, `h ≥ 3`), then `G` contains either
-`grid g g` or `completeBipartite h h` as a minor. -/
-public theorem ls15_2_5 {G : Graph} {m n d g h : ℕ} (hpre : G.IsOrderedPregrill m n d)
-    (hg : 1 ≤ g) (hh : 3 ≤ h)
-    (hm : (2 * g + 1) * (2 * h - 5) + 2 + n * d ≤ m)
-    (hn : h * (2 * g + h - 2) ≤ n) :
-    (grid g g).HasMinor G ∨ (completeBipartite h h).HasMinor G := by
+private lemma intervalGrill_of_orderedPregrill {G : Graph} {m n d m₀ : ℕ}
+    (P : Fin m → List ℕ) (T : Fin n → Finset ℕ)
+    (hP : ∀ i, G.IsSimplePath (P i))
+    (hP_disj : ∀ i₁ i₂, i₁ ≠ i₂ → ∀ v ∈ P i₁, v ∉ P i₂)
+    (hT : ∀ j, (∀ v ∈ T j, v < G.n) ∧ G.IsConnectedSet (T j : Set ℕ))
+    (hT_disj : ∀ j₁ j₂, j₁ ≠ j₂ → Disjoint (T j₁) (T j₂))
+    (hord : ∀ (i : Fin m) {j₁ j₂ : Fin n}, j₁ < j₂ →
+      ∀ (k₁ : ℕ) (hk₁ : k₁ < (P i).length) (k₂ : ℕ) (hk₂ : k₂ < (P i).length),
+        (P i)[k₁]'hk₁ ∈ T j₁ → (P i)[k₂]'hk₂ ∈ T j₂ → k₁ < k₂)
+    (hmiss : ∀ j : Fin n, (Finset.univ.filter fun i : Fin m => ∀ v ∈ P i, v ∉ T j).card ≤ d)
+    (hm : m₀ + n * d ≤ m) :
+    ∃ (f : Fin m₀ → Fin m) (gr : G.IntervalGrill m₀ n), ∀ i, gr.P i = P (f i) := by
   classical
-  rcases hpre with ⟨P, T, hP, hP_disj, hT, hT_disj, hord, hmiss⟩
   let bad : Finset (Fin m) :=
     Finset.univ.biUnion fun j : Fin n => Finset.univ.filter fun i : Fin m => ∀ v ∈ P i, v ∉ T j
   have hbad_card : bad.card ≤ n * d := by
@@ -2486,13 +2488,12 @@ public theorem ls15_2_5 {G : Graph} {m n d g h : ℕ} (hpre : G.IsOrderedPregril
       _ ≤ ∑ _j : Fin n, d := Finset.sum_le_sum fun j _ => hmiss j
       _ = n * d := by simp
   let good : Finset (Fin m) := Finset.univ \ bad
-  have hgood_card : (2 * g + 1) * (2 * h - 5) + 2 ≤ good.card := by
+  have hgood_card : m₀ ≤ good.card := by
     have h1 : good.card = m - bad.card := by
       rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
     omega
   obtain ⟨F, hFsub, hFcard⟩ := Finset.exists_subset_card_eq hgood_card
-  let m₀ := (2 * g + 1) * (2 * h - 5) + 2
-  let e : Fin m₀ ≃ F := (Fintype.equivFinOfCardEq (by simp [hFcard, m₀])).symm
+  let e : Fin m₀ ≃ F := (Fintype.equivFinOfCardEq (by simp [hFcard])).symm
   let P' : Fin m₀ → List ℕ := fun i => P (e i).1
   have hhit : ∀ (i : Fin m₀) (j : Fin n),
       (Finset.filter (fun k : Fin (P' i).length => (P' i)[k.1]'k.2 ∈ T j) Finset.univ).Nonempty := by
@@ -2507,13 +2508,11 @@ public theorem ls15_2_5 {G : Graph} {m n d g h : ℕ} (hpre : G.IsOrderedPregril
     exact ⟨⟨k, hk⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hvT⟩⟩
   let hitSet : ∀ (i : Fin m₀), Fin n → Finset (Fin (P' i).length) := fun i j =>
     Finset.univ.filter fun k => (P' i)[k.1]'k.2 ∈ T j
-  let firstIdx : Fin m₀ → Fin n → ℕ := fun i j => ((hitSet i j).min' (hhit i j)).1
-  let lastIdx : Fin m₀ → Fin n → ℕ := fun i j => ((hitSet i j).max' (hhit i j)).1
-  let gr : G.IntervalGrill m₀ n :=
+  exact ⟨fun i => (e i).1,
     { P := P'
       T := T
-      first := firstIdx
-      last := lastIdx
+      first := fun i j => ((hitSet i j).min' (hhit i j)).1
+      last := fun i j => ((hitSet i j).max' (hhit i j)).1
       hP := fun i => hP (e i).1
       hP_disj := fun i₁ i₂ hne => hP_disj (e i₁).1 (e i₂).1 (fun h => hne (e.injective (Subtype.ext h)))
       hT_lt := fun j => (hT j).1
@@ -2529,7 +2528,21 @@ public theorem ls15_2_5 {G : Graph} {m n d g h : ℕ} (hpre : G.IsOrderedPregril
           (Finset.mem_filter.mp (Finset.min'_mem (hitSet i _) (hhit i _))).2
       hmem_range := fun i j k hk hmem =>
         ⟨Finset.min'_le (hitSet i j) ⟨k, hk⟩ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmem⟩),
-         Finset.le_max' (hitSet i j) ⟨k, hk⟩ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmem⟩)⟩ }
+         Finset.le_max' (hitSet i j) ⟨k, hk⟩ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmem⟩)⟩ },
+    fun _ => rfl⟩
+
+/-- **Leaf and Seymour (2015), `2.5` (Ordered Pregrill Lemma):**
+If `G` has an ordered pregrill with `m` pairwise disjoint simple paths and `n` pairwise disjoint
+connected sets such that each `T j` misses at most `d` paths, and `m ≥ m₀ + n * d` with
+`m₀ = (2g + 1)(2h - 5) + 2` and `n ≥ h(2g + h - 2)` (`g ≥ 1`, `h ≥ 3`), then `G` contains either
+`grid g g` or `completeBipartite h h` as a minor. -/
+public theorem ls15_2_5 {G : Graph} {m n d g h : ℕ} (hpre : G.IsOrderedPregrill m n d)
+    (hg : 1 ≤ g) (hh : 3 ≤ h)
+    (hm : (2 * g + 1) * (2 * h - 5) + 2 + n * d ≤ m)
+    (hn : h * (2 * g + h - 2) ≤ n) :
+    (grid g g).HasMinor G ∨ (completeBipartite h h).HasMinor G := by
+  rcases hpre with ⟨P, T, hP, hP_disj, hT, hT_disj, hord, hmiss⟩
+  obtain ⟨_, gr, _⟩ := intervalGrill_of_orderedPregrill P T hP hP_disj hT hT_disj hord hmiss hm
   exact ls15_2_1_interval gr hg hh le_rfl hn
 
 /-! ## Anchored grid minor extraction (`HasAnchoredGrid`, `ls15_2_5_anchored`) -/
@@ -2629,59 +2642,9 @@ public theorem ls15_2_5_anchored {G : Graph} {A : Finset ℕ} {m n d g h : ℕ}
     (hm : (2 * g + 1) * (2 * h - 5) + 2 + n * d ≤ m)
     (hn : h * (2 * g + h - 2) ≤ n) :
     G.HasAnchoredGrid A g := by
-  classical
-  let bad : Finset (Fin m) :=
-    Finset.univ.biUnion fun j : Fin n => Finset.univ.filter fun i : Fin m => ∀ v ∈ P i, v ∉ T j
-  have hbad_card : bad.card ≤ n * d := by
-    calc bad.card ≤ ∑ j : Fin n, (Finset.univ.filter fun i : Fin m => ∀ v ∈ P i, v ∉ T j).card :=
-          Finset.card_biUnion_le
-      _ ≤ ∑ _j : Fin n, d := Finset.sum_le_sum fun j _ => hmiss j
-      _ = n * d := by simp
-  let good : Finset (Fin m) := Finset.univ \ bad
-  have hgood_card : (2 * g + 1) * (2 * h - 5) + 2 ≤ good.card := by
-    have h1 : good.card = m - bad.card := by
-      rw [Finset.card_sdiff, Finset.inter_univ, Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨F, hFsub, hFcard⟩ := Finset.exists_subset_card_eq hgood_card
-  let m₀ := (2 * g + 1) * (2 * h - 5) + 2
-  let e : Fin m₀ ≃ F := (Fintype.equivFinOfCardEq (by simp [hFcard, m₀])).symm
-  let P' : Fin m₀ → List ℕ := fun i => P (e i).1
-  have hhit : ∀ (i : Fin m₀) (j : Fin n),
-      (Finset.filter (fun k : Fin (P' i).length => (P' i)[k.1]'k.2 ∈ T j) Finset.univ).Nonempty := by
-    intro i j
-    have hi_notbad : (e i).1 ∉ bad := (Finset.mem_sdiff.mp (hFsub (e i).2)).2
-    have hi_hit : ¬ (∀ v ∈ P (e i).1, v ∉ T j) := fun h =>
-      hi_notbad (Finset.mem_biUnion.mpr ⟨j, Finset.mem_univ _,
-        Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩⟩)
-    push Not at hi_hit
-    obtain ⟨v, hvP, hvT⟩ := hi_hit
-    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hvP
-    exact ⟨⟨k, hk⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hvT⟩⟩
-  let hitSet : ∀ (i : Fin m₀), Fin n → Finset (Fin (P' i).length) := fun i j =>
-    Finset.univ.filter fun k => (P' i)[k.1]'k.2 ∈ T j
-  let gr : G.IntervalGrill m₀ n :=
-    { P := P'
-      T := T
-      first := fun i j => ((hitSet i j).min' (hhit i j)).1
-      last := fun i j => ((hitSet i j).max' (hhit i j)).1
-      hP := fun i => (hP (e i).1).1
-      hP_disj := fun i₁ i₂ hne => hP_disj (e i₁).1 (e i₂).1 (fun h => hne (e.injective (Subtype.ext h)))
-      hT_lt := fun j => (hT j).1
-      hT_conn := fun j => (hT j).2
-      hT_disj := hT_disj
-      hfl := fun i j => Finset.min'_le (hitSet i j) _ (Finset.max'_mem (hitSet i j) (hhit i j))
-      hlast_lt := fun i j => ((hitSet i j).max' (hhit i j)).2
-      hfirst_mem := fun i j => (Finset.mem_filter.mp (Finset.min'_mem (hitSet i j) (hhit i j))).2
-      hlast_mem := fun i j => (Finset.mem_filter.mp (Finset.max'_mem (hitSet i j) (hhit i j))).2
-      horder := fun i _ _ hlt =>
-        hord (e i).1 hlt _ _ _ _
-          (Finset.mem_filter.mp (Finset.max'_mem (hitSet i _) (hhit i _))).2
-          (Finset.mem_filter.mp (Finset.min'_mem (hitSet i _) (hhit i _))).2
-      hmem_range := fun i j k hk hmem =>
-        ⟨Finset.min'_le (hitSet i j) ⟨k, hk⟩ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmem⟩),
-         Finset.le_max' (hitSet i j) ⟨k, hk⟩ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmem⟩)⟩ }
+  obtain ⟨f, gr, hgrP⟩ := intervalGrill_of_orderedPregrill P T (fun i => (hP i).1) hP_disj hT hT_disj hord hmiss hm
   obtain ⟨M, p, hp_inj, hM, hhit_grid⟩ := ls15_2_1_interval_anchored gr hg hh le_rfl hn
-  exact ⟨M, fun t => P' (p t), hM, fun t => hP (e (p t)).1,
+  exact ⟨M, fun t => gr.P (p t), hM, fun t => by dsimp only; rw [hgrP (p t)]; exact hP (f (p t)),
     fun t₁ t₂ hne => gr.hP_disj (p t₁) (p t₂) (fun h => hne (hp_inj h)), hhit_grid⟩
 
 end MinorDecomp

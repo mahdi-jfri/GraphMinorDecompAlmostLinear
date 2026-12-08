@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioFind
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2 of `[KPS, Lemma 8.1]`: branch spanning forest, clique assembly, and row encoding

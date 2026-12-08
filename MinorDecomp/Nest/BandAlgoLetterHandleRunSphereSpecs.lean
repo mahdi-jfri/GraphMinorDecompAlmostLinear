@@ -7,10 +7,11 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereSkel
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereUnpack
-public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereCellsInit
+public import MinorDecomp.Nest.BandAlgoLetterRunSphereCells
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelSpecs
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordOk
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) (`lhRunSphere`): Sub-Procedures and Their Specifications
@@ -224,125 +225,7 @@ noncomputable def lhRunSphPackSrcsSpec (w : ℕ) : Spec LhRunSphPackSrcsInput wh
       Assn.list (pSrcsBuf + 22) ((lhRunSphSrcPtrsR x.pRc1 x.pRf.recB).words (rc 1).rectCells.length) *
       Assn.list (pSrcsBuf + 33) [capN, capP, capV, capE]
 
-/-! ## 2. `lhRunSphCellsFinish` and `lhRunSphereCells`: 8-Piece Sphere Cell Collector -/
-
-/-- Input index for `lhRunSphCellsFinish`. -/
-structure LhRunSphCellsFinInput where
-  O : List (Cell × ℕ × ℕ × List ℕ)
-  capN : ℕ
-  capP : ℕ
-  capV : ℕ
-  capE : ℕ
-  mG : ℕ
-  pSrcs : List ℕ
-
-/-- Cost of `lhRunSphCellsFinish`. -/
-def lhRunSphCellsFinCost (O : List (Cell × ℕ × ℕ × List ℕ)) : ℕ :=
-  lcEdgeCellTabCost ((O.map Prod.fst).map Cell.edges).flatten.length O.length + 300
-
-/-- Post-loop finalization of `lhRunSphereCells`: writes the 3 CSR offset sentinels, builds
-`lcEdgeCellTabDet` at `qEdgeCell`, stores `[nCells, nPorts, nVerts, nEdges]` at `pOut[0..3]`,
-and returns `qEdgeCell + mG`. -/
-wram_def lhRunSphCellsFinish (edgeCellP : ℕ) (hp, qEdgeCell, mG, pOut) {
-  nCells := mem[hp + 8]; nPorts := mem[hp + 9]; nVerts := mem[hp + 10]; nEdges := mem[hp + 11]
-  qPO := mem[hp + 18]; qVO := mem[hp + 20]; qEF := mem[hp + 21]; qEO := mem[hp + 22]
-  mem[qPO + nCells] := nPorts
-  mem[qVO + nCells] := nVerts
-  mem[qEO + nCells] := nEdges
-  d1 := edgeCellP(qEF, qEO, nCells, qEdgeCell, mG)
-  mem[pOut + 0] := nCells; mem[pOut + 1] := nPorts
-  mem[pOut + 2] := nVerts; mem[pOut + 3] := nEdges
-  return qEdgeCell + mG
-}
-
-/-- Specification of `lhRunSphCellsFinish`. -/
-def lhRunSphCellsFinishSpec (w : ℕ) : Spec LhRunSphCellsFinInput where
-  pre := fun x args =>
-    let cs := x.O.map Prod.fst
-    ⨆ (hp : ℕ) (pOut : ℕ),
-      let q := lhRunSphCellsQPtrs hp x.capN x.capP x.capV x.capE
-      let qEC := q.qEO + x.capN + 1
-      ⌜args = [hp, qEC, x.mG, pOut] ∧
-        x.pSrcs.length = 8 ∧
-        x.O.length ≤ x.capN ∧
-        (cs.map Cell.ports).flatten.length ≤ x.capP ∧
-        (cs.map Cell.verts).flatten.length ≤ x.capV ∧
-        (cs.map Cell.edges).flatten.length ≤ x.capE ∧
-        (∀ r ∈ x.O, r.2.2.2.length = 10) ∧
-        hp + lhRunSphCellsSpace x.capN x.capP x.capV x.capE x.mG < 2 ^ w ∧
-        pOut + 4 < 2 ^ w ∧ 1 < 2 ^ w⌝ *
-      Assn.list hp x.pSrcs *
-      Assn.list (hp + 8) (lhRunSphCurWords x.O) *
-      Assn.list (hp + 12) q.words *
-      lhRunSphOutAssn x.O x.capN x.capP x.capV x.capE q *
-      Assn.free qEC x.mG *
-      Assn.free pOut 4
-  post := fun x args ret =>
-    ⨆ (hp : ℕ) (pOut : ℕ),
-      let q := lhRunSphCellsQPtrs hp x.capN x.capP x.capV x.capE
-      let qEC := q.qEO + x.capN + 1
-      ⌜args = [hp, qEC, x.mG, pOut] ∧
-        ret = hp + lhRunSphCellsSpace x.capN x.capP x.capV x.capE x.mG ∧
-        lhRunSphCellsKeepAssn x.O x.mG hp x.capN x.capP x.capV x.capE *
-          lhRunSphCellsPadAssn x.O hp x.capN x.capP x.capV x.capE ≤ Assn.block hp (ret - hp)⌝ *
-      lhRunSphCellsKeepAssn x.O x.mG hp x.capN x.capP x.capV x.capE *
-      lhRunSphCellsPadAssn x.O hp x.capN x.capP x.capV x.capE *
-      Assn.list pOut (lhRunSphCurWords x.O)
-
-/-- Collect all kept cells across the 8 pieces and build `lcEdgeCellTabDet`, writing
-`[nCells, nPorts, nVerts, nEdges]` to `pOut[0..3]` and returning `hp + space`. -/
-wram_def lhRunSphereCells (initP cellsOneP finishP : ℕ)
-    (pSrcA, pSrcR0, pSrcR1, pSides, pLifted, capN, capP, capV, capE, mG, hp, pOut) {
-  qEdgeCell := initP(pSrcA, pSrcR0, pSrcR1, capN, capP, capV, capE, hp)
-  for i in 0 .. 8 {
-    s := mem[hp + i]
-    pSide := mem[pSides + i]
-    pMp := mem[pLifted + i]
-    d0 := cellsOneP(s, pSide, pMp, hp + 8, hp + 12)
-  }
-  ret := finishP(hp, qEdgeCell, mG, pOut)
-  return ret
-}
-
-/-- Specification of `lhRunSphereCells`. -/
-def lhRunSphereCellsSpec (w : ℕ) : Spec LhRunSphCellsInput where
-  pre := fun x args =>
-    ⨆ (pSrcA : ℕ) (pSrcR0 : ℕ) (pSrcR1 : ℕ) (pSides : ℕ) (pLifted : ℕ) (hp : ℕ) (pOut : ℕ),
-      let capN := lhRunSphCapN x; let capP := lhRunSphCapP x
-      let capV := lhRunSphCapV x; let capE := lhRunSphCapE x
-      let space := lhRunSphCellsSpace capN capP capV capE x.mG
-      ⌜args = [pSrcA, pSrcR0, pSrcR1, pSides, pLifted, capN, capP, capV, capE, x.mG, hp, pOut] ∧
-        LhRunSphCellsValid w x pSrcA pSrcR0 pSrcR1 pSides pLifted hp pOut⌝ *
-      Assn.list pSrcA (x.ptA.words x.srcA.cells.length) *
-      Assn.list pSrcR0 (x.ptR0.words x.srcR0.cells.length) *
-      Assn.list pSrcR1 (x.ptR1.words x.srcR1.cells.length) *
-      lhRunSphSrcAssn x.srcA x.ptA * lhRunSphSrcAssn x.srcR0 x.ptR0 *
-      lhRunSphSrcAssn x.srcR1 x.ptR1 *
-      Assn.list pSides x.sidePtrs * lhRunListArrAssn x.sidePtrs x.sides *
-      Assn.list pLifted x.mpPtrs * lhRunListArrAssn x.mpPtrs x.mps *
-      Assn.free hp (space + x.rem) * Assn.free pOut 4
-  post := fun x args ret =>
-    ⨆ (pSrcA : ℕ) (pSrcR0 : ℕ) (pSrcR1 : ℕ) (pSides : ℕ) (pLifted : ℕ) (hp : ℕ) (pOut : ℕ),
-      let capN := lhRunSphCapN x; let capP := lhRunSphCapP x
-      let capV := lhRunSphCapV x; let capE := lhRunSphCapE x
-      let space := lhRunSphCellsSpace capN capP capV capE x.mG
-      let O := lhRunSphCellsRecs x
-      ⌜args = [pSrcA, pSrcR0, pSrcR1, pSides, pLifted, capN, capP, capV, capE, x.mG, hp, pOut] ∧
-        ret = hp + space ∧
-        lhRunSphCellsKeepAssn O x.mG hp capN capP capV capE *
-          lhRunSphCellsPadAssn O hp capN capP capV capE ≤ Assn.block hp (ret - hp)⌝ *
-      Assn.list pSrcA (x.ptA.words x.srcA.cells.length) *
-      Assn.list pSrcR0 (x.ptR0.words x.srcR0.cells.length) *
-      Assn.list pSrcR1 (x.ptR1.words x.srcR1.cells.length) *
-      lhRunSphSrcAssn x.srcA x.ptA * lhRunSphSrcAssn x.srcR0 x.ptR0 *
-      lhRunSphSrcAssn x.srcR1 x.ptR1 *
-      Assn.list pSides x.sidePtrs * lhRunListArrAssn x.sidePtrs x.sides *
-      Assn.list pLifted x.mpPtrs * lhRunListArrAssn x.mpPtrs x.mps *
-      lhRunSphCellsKeepAssn O x.mG hp capN capP capV capE *
-      lhRunSphCellsPadAssn O hp capN capP capV capE *
-      Assn.free ret x.rem * Assn.list pOut (lhRunSphCurWords O)
-
-/-! ## 3. `lhRunSphPackLvlIn`: Pack the 33-Word Parameter Block for `lhRunSphereLevels` -/
+/-! ## 2. `lhRunSphPackLvlIn`: Pack the 33-Word Parameter Block for `lhRunSphereLevels` -/
 
 /-- Constant cost of `lhRunSphPackLvlIn`. -/
 def lhRunSphPackLvlInCost : ℕ := 700

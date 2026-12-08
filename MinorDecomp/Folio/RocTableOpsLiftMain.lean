@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocTableOpsLiftPhase2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Entry 2 (`liftBagStep`) top-level Word-RAM driver, verification, and module

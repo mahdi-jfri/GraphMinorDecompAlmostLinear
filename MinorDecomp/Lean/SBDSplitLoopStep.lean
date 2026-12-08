@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One step of the move loop of a single split (Korhonen, Lemma 8.2)

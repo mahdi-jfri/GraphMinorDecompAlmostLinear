@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Crooked.FinalMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM `touches4`, `prevMod2u`, and `finalizeThin` for Lemma 12.1

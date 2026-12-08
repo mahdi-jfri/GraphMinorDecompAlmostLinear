@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlShrinkRow
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.11: writing a bag without repeats

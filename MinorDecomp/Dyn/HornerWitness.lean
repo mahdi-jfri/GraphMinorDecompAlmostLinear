@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramWitnessAut
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Computable Horner-Ordered Witness Automaton (`[KPS, Claim B.2]`)

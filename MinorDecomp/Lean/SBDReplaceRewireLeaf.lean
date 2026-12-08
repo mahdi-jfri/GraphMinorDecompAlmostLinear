@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDReplaceRewire
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rewiring one leaf (Korhonen, Lemma 8.5)

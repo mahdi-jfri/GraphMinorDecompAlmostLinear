@@ -8,6 +8,7 @@ public import MinorDecomp.Dyn.DynMSO2OpsBridge
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contract Bridge for `dynInit` (`dynInit_contract`)
@@ -42,13 +43,8 @@ section InitBounds
 
 private theorem dynMSO2Mid_pow_le_dynMSO2C_init (g : ℕ → ℕ) (Ktot : ℕ) (q : ℕ × ℕ × List ℕ)
     {e : ℕ} (he : e ≤ 64) :
-    dynMSO2Mid g Ktot q ^ e ≤ dynMSO2C g Ktot q := by
-  have hb := sixtyFour_le_dynMSO2Base g Ktot q
-  have hle : e ≤ dynMSO2Mid g Ktot q := le_trans he (le_trans hb (dynMSO2Base_le_mid g Ktot q))
-  calc dynMSO2Mid g Ktot q ^ e
-      ≤ tower2 (q.2.2.length + 13 + 2) (dynMSO2Base g Ktot q) :=
-        pow_le_tower2_add_two (by wr_omega) hle
-    _ ≤ dynMSO2C g Ktot q := tower2_mono_left (by unfold dynMSO2Height; wr_omega)
+    dynMSO2Mid g Ktot q ^ e ≤ dynMSO2C g Ktot q :=
+  dynMSO2Mid_pow_le_of_le g Ktot q he
 
 /-- `dynWsNeed M k numColors φ n + B_M k ≤ dynMSO2C g Ktot (k, numColors, φ.encode) * (n + 1)`
 whenever `dynMSO2KBound M k ≤ g k` and `B_M k ≤ g k`. Discharges the `hS` hypothesis of
@@ -710,7 +706,7 @@ theorem dynInit_contract {w k numColors Cpot c₀ K : ℕ} {prog : Program} {f :
     refine iSup_le fun phiAddr => iSup_le fun hp => iSup_le fun h => iSup_le fun a => ?_
     have hpull :
         ⌜args = [n, maxOps, k, numColors, phiAddr, φ.encode.length, hp] ∧
-            o.value = hp + 1 + dynInitSpace (Mfun k) k numColors φ n ∧
+            o.value ≤ hp + 1 + dynInitSpace (Mfun k) k numColors φ n ∧
             hp + 1 ≤ o.value ∧ o.value ≤ hp + 1 + dynTotalSpace c₀ n maxOps ∧
             hp + 1 + dynWsNeed (Mfun k) k numColors φ n < 2 ^ w ∧
             h.PackedAt (hp + 1) (o.value - (hp + 1)) ∧
@@ -727,7 +723,7 @@ theorem dynInit_contract {w k numColors Cpot c₀ K : ℕ} {prog : Program} {f :
           Assn.free o.value r *
           $ ((Cpot * tdPotential (leanDynWidth k) (emptyHeapAT n).toRootedTD : ℕ) : ℤ) =
         ⌜args = [n, maxOps, k, numColors, phiAddr, φ.encode.length, hp] ∧
-            o.value = hp + 1 + dynInitSpace (Mfun k) k numColors φ n ∧
+            o.value ≤ hp + 1 + dynInitSpace (Mfun k) k numColors φ n ∧
             hp + 1 ≤ o.value ∧ o.value ≤ hp + 1 + dynTotalSpace c₀ n maxOps ∧
             hp + 1 + dynWsNeed (Mfun k) k numColors φ n < 2 ^ w ∧
             h.PackedAt (hp + 1) (o.value - (hp + 1)) ∧
@@ -748,7 +744,7 @@ theorem dynInit_contract {w k numColors Cpot c₀ K : ℕ} {prog : Program} {f :
     rintro ⟨hargs, hval, hb_le, hv_le, hws_b, hpk, hv, hm, hh, hscr, hend_eq⟩
     have hend : h.pScr + h.scrSize ≤ (hp + 1) + dynInitSpace (Mfun k) k numColors φ
         (ColoredGraph.empty numColors n).n := by
-      rw [hend_eq, hval]; exact le_rfl
+      rw [hend_eq]; exact hval
     refine le_trans ?_ (le_iSup_of_le phiAddr (le_iSup_of_le hp (le_iSup_of_le (hp + 1) le_rfl)))
     have hrep := dynRep_intro (w := w) (M := Mfun k) (k := k) (Cpot := Cpot) (φ := φ)
       (wsNeed := dynWsNeed (Mfun k) k numColors φ) (hp := hp + 1) (cap := o.value - (hp + 1))

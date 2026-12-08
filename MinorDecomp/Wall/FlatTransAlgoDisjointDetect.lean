@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.FlatTransAlgoComponentComplete
 public import MinorDecomp.Wall.FlatTransAlgoAllAttachmentTrace
 public import MinorDecomp.Wall.FlatTransAlgoPairTest
 public import MinorDecomp.Wall.Claim13AEscapeAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Detecting disjoint extension paths

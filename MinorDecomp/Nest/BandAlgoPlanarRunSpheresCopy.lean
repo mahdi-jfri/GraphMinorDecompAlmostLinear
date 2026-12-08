@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresEnc
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Copies of a Peeled Sphere (`lpRunSpheresCopy`)

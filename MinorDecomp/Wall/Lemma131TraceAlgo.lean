@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Lemma131RefineAlgo
 public import MinorDecomp.Wall.Lemma131DiskTraced
 import MinorDecomp.Nest.Claim10A
 import MinorDecomp.Wall.Lemma131UnpackCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Grounded-Cycle Tracing for Lemma 13.1

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108SplitBound
 public import MinorDecomp.Nest.Lemma108Contract
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase A of `splitEntry`, second half: the rectangle

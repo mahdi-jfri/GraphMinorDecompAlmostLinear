@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131PrepDriver
 public import MinorDecomp.Wall.Lemma131SphereDriver
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-3 Trace & Reusable Peel Composed Drivers for Lemma 13.1

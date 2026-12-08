@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostSpec
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostMainFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) of the Handle Run in the Form the Run Calls (`BandAlgoLetterHandleRunHostTop`)

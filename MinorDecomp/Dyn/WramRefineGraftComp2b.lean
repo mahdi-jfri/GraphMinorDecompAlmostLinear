@@ -6,6 +6,8 @@ public import MinorDecomp.Dyn.WramRefine
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Phase 2b-2 of Refinement Grafting: Bottom-Up Component Tree Construction (`WramRefineGraftComp2b`)
@@ -558,6 +560,12 @@ def refGraftProcessChildSpec (ws : ℕ) : Spec RefGraftProcessChildIn where
       Assn.list pXBagLen d.xBagLen * Assn.list pXBag r.2.2.2.2
 
 set_option maxHeartbeats 1200000 in
+private lemma c2b_se_hide_Q {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Qpost : Outcome → Regs → Assn, Qpost = Q → SE ws p names l c Hs s Qpost) :
+    SE ws p names l c Hs s Q :=
+  h Q rfl
+
 theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP : ℕ}
     (hp : prog.procs[f]? = some (refGraftProcessChild attachP mergeP))
     (hatt : Meets ws prog attachP ((refAttachChildSpec ws).withCost fun _ _ => 40))
@@ -579,6 +587,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
     have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpXF_end : 0 < d.maxNodes * d.ctx.B → pXBag + d.maxNodes * d.ctx.B ≤ 2 ^ ws := fun h => by
     have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  refine c2b_se_hide_Q fun Qpost hQpost => ?_
   sep_step -- cap := mem[pCtx + 0]
   have hcap1 : cap = d.ctx.cap := hcap; subst hcap1
   sep_step -- resLen := xLen
@@ -665,6 +674,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
         rw [ite_eq_left_iff.mpr fun h => absurd hch_lt h, hf_get,
           ite_eq_left_iff.mpr fun h => absurd hcond_1 h]
         dsimp only; rw [hchXL_get]
+      subst hQpost
       rw [hmod]
       sep_step -- return resLen
       · rw [hrowE_len]
@@ -714,6 +724,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
               ite_eq_right_iff.mpr fun h => by wr_omega, hb_get,
               ite_eq_left_iff.mpr fun h => absurd hcond_2 h, hc_get,
               ite_eq_left_iff.mpr fun h => absurd hcond_3 h]
+          subst hQpost
           rw [hmod]
           sep_step -- return resLen
         · sep_step -- skip
@@ -725,6 +736,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
               ite_eq_right_iff.mpr fun h => by wr_omega, hb_get,
               ite_eq_left_iff.mpr fun h => absurd hcond_2 h, hc_get,
               ite_eq_right_iff.mpr fun h => absurd h hcond_3]
+          subst hQpost
           rw [hmod]
           sep_step -- return resLen
       · sep_step -- skip
@@ -735,6 +747,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
           rw [ite_eq_left_iff.mpr fun h => absurd hch_lt h, hf_get,
             ite_eq_right_iff.mpr fun h => by wr_omega, hb_get,
             ite_eq_right_iff.mpr fun h => by wr_omega]
+        subst hQpost
         rw [hmod]
         sep_step -- return resLen
   · sep_step -- skip
@@ -743,6 +756,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
         (d.xLen, d.locPar, d.locLeft, d.locRight, d.xBag) := by
       unfold refGraftProcessChildModel
       rw [ite_eq_right_iff.mpr fun h => by wr_omega]
+    subst hQpost
     rw [hmod]
     sep_step -- return resLen
 
@@ -1463,6 +1477,7 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
     have h1 : d.ctx.B ≤ d.ctx.cap * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
     have h2 : d.ctx.B ≤ d.ctx.localCap * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
     wr_omega
+  refine c2b_se_hide_Q fun Qpost hQpost => ?_
   sep_step -- mX := mem[pCtx + 1]
   have hmX1 : mX = d.ctx.mX := hmX; subst hmX1
   sep_step -- B := mem[pCtx + 4]
@@ -1531,9 +1546,20 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
   have hchL1 : chL = chLVal := hchL.trans hchL_get; subst hchL1
   have hL_ok := hchs chLVal (List.mem_cons_self ..)
   have hcard_L := hcard_L_box trivial
+  have hL_c1 : chLVal < d.ctx.cap → 1 < d.inF.getD chLVal 0 →
+      let chU := d.inF.getD chLVal 0 - 2
+      let chE := chU - d.ctx.mX
+      d.ctx.mX ≤ chU ∧ chU < d.ctx.localCap ∧ chE < d.maxNodes ∧ chE ≠ d.e ∧
+      d.xBagLen.getD chE 0 ≤ d.ctx.B ∧
+      (((flatRow xBag0 d.ctx.B d.e).take r0.1).toFinset ∪
+        ((flatRow xBag0 d.ctx.B chE).take (d.xBagLen.getD chE 0)).toFinset).card ≤ d.ctx.B :=
+    fun h1 h2 => let ⟨a, b, c, e, f⟩ := hL_ok.1 h1 h2; ⟨a, b, c, e, f, hcard_L h1 h2⟩
+  have hL_c2 : chLVal < d.ctx.cap → ¬ (1 < d.inF.getD chLVal 0) → 0 < d.inBlk.getD chLVal 0 →
+      d.ctx.numV + (d.inBlk.getD chLVal 0 - 1) < d.compId.length ∧
+      d.ctx.S_base + (d.inBlk.getD chLVal 0 - 1) < d.ctx.localCap := hL_ok.2
   sep_step from (RefGraftProcessChildIn.mk d.ctx d.maxNodes chLVal d.cid uVal d.e r0.1
     d.inF d.inBlk d.compId d.locPar d.locLeft d.locRight d.xBagLen xBag0)
-  clear hcard_L hL_ok
+  clear hL_c1 hL_c2 hcard_L hL_ok
   rw [← hr1_def]
   -- Call 3: procChildP on chR
   sep_step -- pRight := mem[pCtx + 7]
@@ -1542,9 +1568,20 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
   have hchR1 : chR = chRVal := hchR.trans hchR_get; subst hchR1
   have hR_ok := hchs chRVal (List.mem_cons_of_mem _ (List.mem_cons_self ..))
   have hcard_R := hcard_R_box trivial
+  have hR_c1 : chRVal < d.ctx.cap → 1 < d.inF.getD chRVal 0 →
+      let chU := d.inF.getD chRVal 0 - 2
+      let chE := chU - d.ctx.mX
+      d.ctx.mX ≤ chU ∧ chU < d.ctx.localCap ∧ chE < d.maxNodes ∧ chE ≠ d.e ∧
+      d.xBagLen.getD chE 0 ≤ d.ctx.B ∧
+      (((flatRow r1.2.2.2.2 d.ctx.B d.e).take r1.1).toFinset ∪
+        ((flatRow r1.2.2.2.2 d.ctx.B chE).take (d.xBagLen.getD chE 0)).toFinset).card ≤ d.ctx.B :=
+    fun h1 h2 => let ⟨a, b, c, e, f⟩ := hR_ok.1 h1 h2; ⟨a, b, c, e, f, hcard_R h1 h2⟩
+  have hR_c2 : chRVal < d.ctx.cap → ¬ (1 < d.inF.getD chRVal 0) → 0 < d.inBlk.getD chRVal 0 →
+      d.ctx.numV + (d.inBlk.getD chRVal 0 - 1) < d.compId.length ∧
+      d.ctx.S_base + (d.inBlk.getD chRVal 0 - 1) < d.ctx.localCap := hR_ok.2
   sep_step from (RefGraftProcessChildIn.mk d.ctx d.maxNodes chRVal d.cid uVal d.e r1.1
     d.inF d.inBlk d.compId r1.2.1 r1.2.2.1 r1.2.2.2.1 d.xBagLen r1.2.2.2.2)
-  clear hcard_R hR_ok
+  clear hR_c1 hR_c2 hcard_R hR_ok
   rw [← hr2_def] at hxLen_2 ⊢
   subst hxLen_2
   sep_step -- mem[pXBagLen + e] := xLen
@@ -1553,25 +1590,8 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
       d.ifaceLen d.ifaceFlat d.locPar d.locLeft d.locRight d.xBagLen d.xBag =
       (r2.1, r2.2.1, r2.2.2.1, r2.2.2.2.1, d.xBagLen.set d.e r2.1, r2.2.2.2.2) := by
     unfold refGraftBuildNodeXBagModel; dsimp only; rw [← hr0_def, ← hxBag0_def, ← hr1_def, ← hr2_def]
-  have hm_1 : r2.1 = (refGraftBuildNodeXBagModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
-      d.e d.cid d.cnNode d.leftL d.rightL d.bagLen d.bagFlat d.inF d.inBlk d.compId
-      d.ifaceLen d.ifaceFlat d.locPar d.locLeft d.locRight d.xBagLen d.xBag).1 := by rw [hmod]
-  have hm_2 : r2.2.1 = (refGraftBuildNodeXBagModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
-      d.e d.cid d.cnNode d.leftL d.rightL d.bagLen d.bagFlat d.inF d.inBlk d.compId
-      d.ifaceLen d.ifaceFlat d.locPar d.locLeft d.locRight d.xBagLen d.xBag).2.1 := by rw [hmod]
-  have hm_3 : r2.2.2.1 = (refGraftBuildNodeXBagModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
-      d.e d.cid d.cnNode d.leftL d.rightL d.bagLen d.bagFlat d.inF d.inBlk d.compId
-      d.ifaceLen d.ifaceFlat d.locPar d.locLeft d.locRight d.xBagLen d.xBag).2.2.1 := by rw [hmod]
-  have hm_4 : r2.2.2.2.1 = (refGraftBuildNodeXBagModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
-      d.e d.cid d.cnNode d.leftL d.rightL d.bagLen d.bagFlat d.inF d.inBlk d.compId
-      d.ifaceLen d.ifaceFlat d.locPar d.locLeft d.locRight d.xBagLen d.xBag).2.2.2.1 := by rw [hmod]
-  have hm_5 : d.xBagLen.set d.e r2.1 = (refGraftBuildNodeXBagModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
-      d.e d.cid d.cnNode d.leftL d.rightL d.bagLen d.bagFlat d.inF d.inBlk d.compId
-      d.ifaceLen d.ifaceFlat d.locPar d.locLeft d.locRight d.xBagLen d.xBag).2.2.2.2.1 := by rw [hmod]
-  have hm_6 : r2.2.2.2.2 = (refGraftBuildNodeXBagModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
-      d.e d.cid d.cnNode d.leftL d.rightL d.bagLen d.bagFlat d.inF d.inBlk d.compId
-      d.ifaceLen d.ifaceFlat d.locPar d.locLeft d.locRight d.xBagLen d.xBag).2.2.2.2.2 := by rw [hmod]
-  rw [hm_5, hm_2, hm_3, hm_4, hm_6, hm_1]
+  subst hQpost
+  rw [hmod]
   sep_step -- return xLen
   · rw [hxRow_len]
     have h1 : bLenVal * (45 * iLenVal + 110 * d.ctx.B + 230) ≤ d.ctx.B * (45 * d.ctx.B + 110 * d.ctx.B + 230) :=
@@ -1722,6 +1742,7 @@ theorem refGraftBuildNodeBag_meets {ws : ℕ} {prog : Program} {f mergeP filterP
     have h1 : d.ctx.B ≤ d.ctx.cap * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
     have h2 : d.ctx.B ≤ d.ctx.localCap * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
     wr_omega
+  refine c2b_se_hide_Q fun Qpost hQpost => ?_
   sep_step -- mX := mem[pCtx + 1]
   have hmX1 : mX = d.ctx.mX := hmX; subst hmX1
   sep_step -- B := mem[pCtx + 4]
@@ -1781,11 +1802,8 @@ theorem refGraftBuildNodeBag_meets {ws : ℕ} {prog : Program} {f mergeP filterP
       d.cnNode d.bagLen d.bagFlat d.inX d.mapV d.compId d.locBL d.locBag d.xBag =
       (d.locBL.set uVal m2.1, flatSetRow d.locBag d.ctx.B uVal m2.2) := by
     unfold refGraftBuildNodeBagModel; dsimp only; rw [← hm1_def, ← hm2_def]
-  have hm_1 : d.locBL.set uVal m2.1 = (refGraftBuildNodeBagModel d.ctx.mX d.ctx.B d.e d.cid d.xLen
-      d.cnNode d.bagLen d.bagFlat d.inX d.mapV d.compId d.locBL d.locBag d.xBag).1 := by rw [hmod]
-  have hm_2 : flatSetRow d.locBag d.ctx.B (d.ctx.mX + d.e) m2.2 = (refGraftBuildNodeBagModel d.ctx.mX d.ctx.B d.e d.cid d.xLen
-      d.cnNode d.bagLen d.bagFlat d.inX d.mapV d.compId d.locBL d.locBag d.xBag).2 := by rw [hmod]
-  rw [hm_1, hm_2]
+  subst hQpost
+  rw [hmod]
   sep_step -- return 0
   · rw [huRow_len, hm1_rlen]
     have h2 : d.xLen * (110 * d.ctx.B + 190) ≤ d.ctx.B * (110 * d.ctx.B + 190) :=

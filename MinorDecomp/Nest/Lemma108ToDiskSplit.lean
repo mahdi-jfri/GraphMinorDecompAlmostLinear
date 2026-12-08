@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108LiftFan
 public import MinorDecomp.Nest.Lemma108Statement
 public import MinorDecomp.Nest.DiskSplitHyp
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `DiskSplitHyp` from Lemma 10.8

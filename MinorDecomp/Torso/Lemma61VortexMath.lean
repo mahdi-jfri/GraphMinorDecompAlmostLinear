@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Torso.Lemma61Chords
 public import MinorDecomp.Society.OrderedBagsMath
 public import MinorDecomp.Drivers.SurfaceContract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure mathematical foundations for the Word-RAM algorithm of Lemma 6.1

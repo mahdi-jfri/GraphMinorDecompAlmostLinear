@@ -6,9 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 public import MinorDecomp.Nest.BandAlgoLetterCrossCertCrop
-import all MinorDecomp.Nest.BandAlgoLetterCrossCertAux
+import all MinorDecomp.Nest.BandAlgoLetterKindLemmas
 import all MinorDecomp.Nest.BandAlgoLetterCrossCertCrop
-import all MinorDecomp.Nest.BandAlgoLetterCrossCertAnnulus
+import all MinorDecomp.Nest.BandAlgoLetterHandleCertAnnulus
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Pure Facts for Crosscap Lemma 10.7 (`BandAlgoLetterCrossRunCropFacts`)
@@ -20,7 +21,7 @@ so downstream `lcRunCrop` proofs never unfold `letterCrossCropDet`.
 
 namespace MinorDecomp
 
-open MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+open MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram MinorDecomp.LetterKind
 
 public section
 

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Folio.FolioApexFormulaSat
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linked-Bag and FLPSZ Snapshot Semantics (`FolioApexFormulaSnap`)
@@ -2372,6 +2373,17 @@ Under the workspace & `FlpszInstance` bridge hypotheses, for every valid pattern
 `pat ∈ allValidSnapPatterns I.snapBound (a + mA) η` and `1 ≤ ℓ < q`,
 `snapRealizableForm ... ℓ pat` holds in `C` if and only if
 `I.IsRealizable W_ws ℓ η (patToSnap I ap hap_mem pat hv)`. -/
+private theorem sat_snapQuant {k nv ne vB vsB esB : ℕ} (φ : MSO2Formula k) (C : ColoredGraph k) (env : MSO2Formula.Env) :
+    (exVRange vB nv (exVSRange vsB ne (exESRange esB ne φ))).Sat C env ↔
+    ∃ (fV : Fin nv → ℕ), (∀ i, fV i < C.n) ∧
+      ∃ (fVS : Fin ne → Finset ℕ), (∀ i, fVS i ⊆ Finset.range C.n) ∧
+        ∃ (fES : Fin ne → Finset (Sym2 ℕ)), (∀ i, fES i ⊆ C.edges) ∧
+          φ.Sat C { env with
+            vEnv := fun v => if h : vB ≤ v ∧ v < vB + nv then fV ⟨v - vB, by wr_omega⟩ else env.vEnv v
+            vsEnv := fun v => if h : vsB ≤ v ∧ v < vsB + ne then fVS ⟨v - vsB, by wr_omega⟩ else env.vsEnv v
+            esEnv := fun v => if h : esB ≤ v ∧ v < esB + ne then fES ⟨v - esB, by wr_omega⟩ else env.esEnv v } := by
+  simp only [sat_exVRange, sat_exVSRange', sat_exESRange]
+
 public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a + 1)} {env : MSO2Formula.Env}
     {G_clean : Graph} {W : Wall G_clean (3 * (8 * (q + 2)) + 16) (3 * (8 * (q + 2)) + 16)}
     {PG : PublicGridData W} {I : FlpszInstance} {W_ws : Workspace I.D.plane (2 * q)}
@@ -2662,7 +2674,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
   -- Now prove the main equivalence by unfolding `snapRealizableForm`!
   unfold snapRealizableForm
   dsimp only
-  simp only [sat_exVRange, sat_exVSRange', sat_exESRange]
+  rw [sat_snapQuant]
   -- Helper: evaluate variables in the extended environment `(fV, fVS, fES)`
   let mkEnv (fV : Fin nVerts → ℕ) (fVS : Fin nEdges → Finset ℕ) (fES : Fin nEdges → Finset (Sym2 ℕ)) : MSO2Formula.Env :=
     { env with
@@ -2951,7 +2963,8 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         (walkOf k).copy h1 h2
     have hvarphi_sup : ∀ u v hlt hadj, (varphiFn u v hlt hadj).support = (walkOf (hedge_idx u v hlt hadj).choose).support :=
       fun _ _ _ _ => SimpleGraph.Walk.support_copy _ _ _
-    let M_phys : RootedTopoMinor pat.toH' (I.starRooted W_ws ℓ) :=
+    obtain ⟨M_phys, hM_phi, hM_sup⟩ : ∃ M_phys : RootedTopoMinor pat.toH' (I.starRooted W_ws ℓ),
+        M_phys.phi = phiFn ∧ ∀ u v hlt hadj, (M_phys.varphi u v hlt hadj).support = (walkOf (hedge_idx u v hlt hadj).choose).support := ⟨
       { phi := phiFn
         phi_maps := fun u hu => by
           have hlt : u < nVerts := Finset.mem_range.mp hu
@@ -3024,7 +3037,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
             hmkVS_P fV fVS fES a, hmkVS_P fV fVS fES b,
             hmkV fV fVS fES ⟨(edges[a.1]'a.2).1, by wr_omega⟩, hmkV fV fVS fES ⟨(edges[a.1]'a.2).2, by wr_omega⟩,
             hmkV fV fVS fES ⟨(edges[b.1]'b.2).1, by wr_omega⟩, hmkV fV fVS fES ⟨(edges[b.1]'b.2).2, by wr_omega⟩]
-          exact ⟨hy1, hy2, ha1', ha2', hb1', hb2'⟩ }
+          exact ⟨hy1, hy2, ha1', ha2', hb1', hb2'⟩ }, rfl, hvarphi_sup⟩
     -- 6. Build `P : I.PartialSolution W_ws ℓ η` and verify `I.camera W_ws ℓ η P = patToSnap ...`!
     have hC_eq : pat.toH'.graph.verts \ H.graph.verts = (Finset.range pat.s).image (pat.tCard + ·) := by
       ext x
@@ -3095,15 +3108,15 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       rw [hC_eq] at hx; obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hx
       have hc' : c < pat.s := Finset.mem_range.mp hc
       obtain ⟨k, hk, hmem⟩ := hnew_cell c hc'
-      change (if h : pat.tCard + c < nVerts then fV ⟨pat.tCard + c, h⟩ else 0) ∈ W_ws.verts
+      rw [hM_phi]; change (if h : pat.tCard + c < nVerts then fV ⟨pat.tCard + c, h⟩ else 0) ∈ W_ws.verts
       rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
       exact W_ws.cell_sub_verts _ _ hmem
     have hT_in_prev : ∀ u ∈ Finset.range pat.tCard, M_phys.phi u ∈ I.diskExtVerts W_ws (ℓ - 1) := by
       intro u hu; rw [Finset.mem_range] at hu
-      change (if h : u < nVerts then fV ⟨u, h⟩ else 0) ∈ I.diskExtVerts W_ws (ℓ - 1)
+      rw [hM_phi]; change (if h : u < nVerts then fV ⟨u, h⟩ else 0) ∈ I.diskExtVerts W_ws (ℓ - 1)
       rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
       exact (hold_spec u hu).1
-    let P : I.PartialSolution W_ws ℓ η :=
+    obtain ⟨P, hP_H, hP_H', hP_phi, hP_out⟩ : ∃ P : I.PartialSolution W_ws ℓ η, P.H = H ∧ P.H' = pat.toH' ∧ P.M_phys.phi = phiFn ∧ P.out = outFn := ⟨
       { H := H
         H' := pat.toH'
         H_size := hH_size
@@ -3118,16 +3131,15 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           have hu : u < nVerts := Finset.mem_range.mp (pat.toH'.graph.adj_verts u v hadj).1
           have hv : v < nVerts := Finset.mem_range.mp (pat.toH'.graph.adj_verts u v hadj).2
           have hx' : x ∈ (walkOf k).support := by
-            change x ∈ (varphiFn u v hlt hadj).support at hx
-            rw [hvarphi_sup u v hlt hadj] at hx; exact hx
+            rw [hM_sup u v hlt hadj] at hx; exact hx
           have hx1' : x ≠ fV ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ := by
             have hEq : fV ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ = M_phys.phi u := by
-              change _ = if h : u < nVerts then fV ⟨u, h⟩ else 0
+              rw [hM_phi]; change _ = if h : u < nVerts then fV ⟨u, h⟩ else 0
               rw [dite_eq_left_of_eq_true (eq_true hu)]; congr 1; exact Fin.ext (congrArg Prod.fst hk)
             exact hEq.symm ▸ hx1
           have hx2' : x ≠ fV ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ := by
             have hEq : fV ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ = M_phys.phi v := by
-              change _ = if h : v < nVerts then fV ⟨v, h⟩ else 0
+              rw [hM_phi]; change _ = if h : v < nVerts then fV ⟨v, h⟩ else 0
               rw [dite_eq_left_of_eq_true (eq_true hv)]; congr 1; exact Fin.ext (congrArg Prod.snd hk)
             exact hEq.symm ▸ hx2
           exact (hwalkOf k).2.2.2 x hx' hx1' hx2' hxD
@@ -3135,7 +3147,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           rw [hC_eq] at hx; obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hx
           have hc' : c < pat.s := Finset.mem_range.mp hc
           obtain ⟨k, hk, hmem⟩ := hnew_cell c hc'
-          change ∃ i j, _ ∧ _ ∧ (if h : pat.tCard + c < nVerts then fV ⟨pat.tCard + c, h⟩ else 0) ∈ W_ws.cell i j
+          rw [hM_phi]; change ∃ i j, _ ∧ _ ∧ (if h : pat.tCard + c < nVerts then fV ⟨pat.tCard + c, h⟩ else 0) ∈ W_ws.cell i j
           rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
           exact ⟨⟨(lrCells[k]'hk).1, (hlr_cell k hk).1⟩, ⟨(lrCells[k]'hk).2.1, (hlr_cell k hk).2.1⟩,
             (hlr_cell k hk).2.2.2.1, (hlr_cell k hk).2.2.2.2, hmem⟩
@@ -3143,10 +3155,10 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           have hv1_lt : v₁ < nVerts := Finset.mem_range.mp hv₁
           have hv2_lt : v₂ < nVerts := Finset.mem_range.mp hv₂
           have hm₁' : fV ⟨v₁, hv1_lt⟩ ∈ W_ws.cell i j := by
-            change (if h : v₁ < nVerts then fV ⟨v₁, h⟩ else 0) ∈ W_ws.cell i j at hm₁
+            rw [hM_phi] at hm₁; change (if h : v₁ < nVerts then fV ⟨v₁, h⟩ else 0) ∈ W_ws.cell i j at hm₁
             rwa [dite_eq_left_of_eq_true (eq_true hv1_lt)] at hm₁
           have hm₂' : fV ⟨v₂, hv2_lt⟩ ∈ W_ws.cell i j := by
-            change (if h : v₂ < nVerts then fV ⟨v₂, h⟩ else 0) ∈ W_ws.cell i j at hm₂
+            rw [hM_phi] at hm₂; change (if h : v₂ < nVerts then fV ⟨v₂, h⟩ else 0) ∈ W_ws.cell i j at hm₂
             rwa [dite_eq_left_of_eq_true (eq_true hv2_lt)] at hm₂
           have hv1_ge : pat.tCard ≤ v₁ := by
             by_contra hlt; exact hprev_disj_frame i j hfr _ (hold_spec v₁ (by wr_omega)).1 hm₁'
@@ -3181,13 +3193,13 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           have huT : u < pat.tCard := Finset.mem_range.mp (hH_inter ▸ (Finset.mem_sdiff.mp hu).1)
           simp only [outFn, huT, ↓reduceIte, Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and] at hx
           obtain ⟨_, j, hj, rfl⟩ := hx
-          change ap j ∈ I.A ∧ I.G.graph.adj.Adj (ap j) (if h : u < nVerts then fV ⟨u, h⟩ else 0)
+          rw [hM_phi]; change ap j ∈ I.A ∧ I.G.graph.adj.Adj (ap j) (if h : u < nVerts then fV ⟨u, h⟩ else 0)
           rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
-          exact ⟨hap_mem j, (hold_spec u huT).2 j.1 hj j.2⟩ }
+          exact ⟨hap_mem j, (hold_spec u huT).2 j.1 hj j.2⟩ }, rfl, rfl, hM_phi, rfl⟩
     refine ⟨P, ?_⟩
     -- Prove `I.camera W_ws ℓ η P = patToSnap I ap hap_mem pat hv_copy`!
     have htL_eq : P.tList = List.range pat.tCard := by
-      have hT : P.T_set = Finset.range pat.tCard := hH_inter
+      have hT : P.T_set = Finset.range pat.tCard := by unfold FlpszInstance.PartialSolution.T_set; rw [hP_H, hP_H']; exact hH_inter
       unfold FlpszInstance.PartialSolution.tList
       rw [hT]
       exact List.Perm.eq_of_pairwise (fun _ _ _ _ h1 h2 => le_antisymm h1 h2)
@@ -3197,7 +3209,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           rw [Finset.mem_sort, Finset.mem_range, List.mem_range])
     have hcL_eq : P.cList = (List.range pat.s).map (pat.tCard + ·) := by
       have hC_len : P.cList.length = pat.s := by
-        rw [P.cList_length]; change (pat.toH'.graph.verts \ H.graph.verts).card = pat.s
+        rw [P.cList_length]; unfold FlpszInstance.PartialSolution.C_set; rw [hP_H, hP_H']
         rw [hC_eq, Finset.card_image_of_injective _ (fun _ _ h => by wr_omega), Finset.card_range]
       -- Both lists have length `pat.s`, contain the same elements `tCard + c`, and are strictly sorted by `P.cKey`!
       have hkey_mono : ∀ c₁ c₂ (hc₁ : c₁ < pat.s) (hc₂ : c₂ < pat.s), c₁ < c₂ →
@@ -3207,15 +3219,15 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         obtain ⟨k₂, hk₂, hm₂⟩ := hnew_cell c₂ hc₂
         have hklt : k₁ < k₂ := hnew_ord c₁ c₂ hc₁ hc₂ hlt k₁ k₂ hk₁ hk₂ hm₁ hm₂
         have hmem1 : pat.tCard + c₁ ∈ P.C_set := by
-          change pat.tCard + c₁ ∈ pat.toH'.graph.verts \ H.graph.verts
+          unfold FlpszInstance.PartialSolution.C_set; rw [hP_H, hP_H']
           rw [hC_eq]; exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr hc₁)
         have hmem2 : pat.tCard + c₂ ∈ P.C_set := by
-          change pat.tCard + c₂ ∈ pat.toH'.graph.verts \ H.graph.verts
+          unfold FlpszInstance.PartialSolution.C_set; rw [hP_H, hP_H']
           rw [hC_eq]; exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr hc₂)
         have hopt1 := P.cellOfOpt_eq_of_mem_cell hmem1 (p := (⟨(lrCells[k₁]'hk₁).1, (hlr_cell k₁ hk₁).1⟩, ⟨(lrCells[k₁]'hk₁).2.1, (hlr_cell k₁ hk₁).2.1⟩))
-          (by change (if h : pat.tCard + c₁ < nVerts then fV ⟨pat.tCard + c₁, h⟩ else 0) ∈ _; rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]; exact hm₁)
+          (by rw [hP_phi]; change (if h : pat.tCard + c₁ < nVerts then fV ⟨pat.tCard + c₁, h⟩ else 0) ∈ _; rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]; exact hm₁)
         have hopt2 := P.cellOfOpt_eq_of_mem_cell hmem2 (p := (⟨(lrCells[k₂]'hk₂).1, (hlr_cell k₂ hk₂).1⟩, ⟨(lrCells[k₂]'hk₂).2.1, (hlr_cell k₂ hk₂).2.1⟩))
-          (by change (if h : pat.tCard + c₂ < nVerts then fV ⟨pat.tCard + c₂, h⟩ else 0) ∈ _; rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]; exact hm₂)
+          (by rw [hP_phi]; change (if h : pat.tCard + c₂ < nVerts then fV ⟨pat.tCard + c₂, h⟩ else 0) ∈ _; rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]; exact hm₂)
         unfold FlpszInstance.PartialSolution.cKey
         rw [hopt1, hopt2]
         exact (Workspace.frameLt_iff_frameKey_lt (hlr_cell k₁ hk₁).2.2.2.1 (hlr_cell k₂ hk₂).2.2.2.1).mp
@@ -3238,22 +3250,22 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           · refine ((List.nodup_range.map (fun _ _ h => by wr_omega)).map_on fun u hu v hv h => ?_)
             have huC : u ∈ P.C_set := by
               obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hu; rw [List.mem_range] at hc
-              change pat.tCard + c ∈ pat.toH'.graph.verts \ H.graph.verts
+              unfold FlpszInstance.PartialSolution.C_set; rw [hP_H, hP_H']
               rw [hC_eq]; exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr hc)
             have hvC : v ∈ P.C_set := by
               obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hv; rw [List.mem_range] at hc
-              change pat.tCard + c ∈ pat.toH'.graph.verts \ H.graph.verts
+              unfold FlpszInstance.PartialSolution.C_set; rw [hP_H, hP_H']
               rw [hC_eq]; exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr hc)
             exact P.cKey_inj_on_C huC hvC h
           · simp only [List.mem_map, P.mem_cList, List.mem_range]
             constructor
             · rintro ⟨x, hx, rfl⟩
-              rw [show P.C_set = pat.toH'.graph.verts \ H.graph.verts from rfl, hC_eq] at hx
+              rw [show P.C_set = pat.toH'.graph.verts \ H.graph.verts by unfold FlpszInstance.PartialSolution.C_set; rw [hP_H, hP_H'], hC_eq] at hx
               obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hx
               exact ⟨pat.tCard + c, ⟨c, Finset.mem_range.mp hc, rfl⟩, rfl⟩
             · rintro ⟨_, ⟨c, hc, rfl⟩, rfl⟩
               refine ⟨pat.tCard + c, ?_, rfl⟩
-              change pat.tCard + c ∈ pat.toH'.graph.verts \ H.graph.verts
+              unfold FlpszInstance.PartialSolution.C_set; rw [hP_H, hP_H']
               rw [hC_eq]; exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr hc)
       apply List.ext_getElem (by simp [hC_len])
       intro i h1 h2
@@ -3266,12 +3278,11 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       have hm1 : P.cList[i]'h1 ∈ P.C_set := P.mem_cList.mp (List.getElem_mem h1)
       have hm2 : ((List.range pat.s).map (pat.tCard + ·))[i]'h2 ∈ P.C_set := by
         simp only [List.getElem_map, List.getElem_range]
-        change pat.tCard + i ∈ pat.toH'.graph.verts \ H.graph.verts
+        unfold FlpszInstance.PartialSolution.C_set; rw [hP_H, hP_H']
         rw [hC_eq]; exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by simpa using h2))
       exact P.cKey_inj_on_C hm1 hm2 hkEq
     -- Match all fields of `I.camera W_ws ℓ η P` and `patToSnap I ap hap_mem pat hv_copy`!
-    have hP_roots : P.H'.roots = ∅ := rfl
-    have hP_out : P.out = outFn := rfl
+    have hP_roots : P.H'.roots = ∅ := by rw [hP_H']; rfl
     have hT_eq : (I.camera W_ws ℓ η P).T = (patToSnap I ap hap_mem pat hv).T := by
       ext i; simp only [FlpszInstance.camera, patToSnap, htL_eq, List.length_range]
     have hT'_eq : (I.camera W_ws ℓ η P).T' = (patToSnap I ap hap_mem pat hv).T' := by
@@ -3284,7 +3295,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         List.mem_toFinset, List.mem_map, List.mem_attach, Subtype.exists, htL_eq, List.length_range, List.getElem_range]
       constructor
       · rintro ⟨⟨i, j⟩, ⟨hlt, hi, hj, hadj⟩, rfl⟩
-        change pat.toH'.graph.adj.Adj i.1 j.1 at hadj
+        rw [hP_H'] at hadj
         rw [hall_adj] at hadj
         have hi' : i.1 < pat.tCard := hi
         have hj' : j.1 < pat.tCard := hj
@@ -3307,7 +3318,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       · rintro ⟨p, hp, rfl⟩
         have hlt := hed_lt p hp
         refine ⟨(⟨p.1, by wr_omega⟩, ⟨p.2, by wr_omega⟩), ⟨by dsimp; exact hlt.1, by dsimp; wr_omega, by dsimp; exact hlt.2, ?_⟩, rfl⟩
-        change pat.toH'.graph.adj.Adj p.1 p.2
+        rw [hP_H']
         rw [hall_adj]; exact Or.inl (List.mem_append_left _ (List.mem_append_left _ hp))
     have hout_eq : (I.camera W_ws ℓ η P).out = (patToSnap I ap hap_mem pat hv).out := by
       funext i
@@ -3334,7 +3345,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         have ht_u : P.tList[u]'hu_t = u := by simp [htL_eq]
         have hadj : P.H'.graph.adj.Adj (P.cList[c]'hcL) (P.tList[u]'hu_t) := by
           rw [hu_eq, ht_u]
-          change pat.toH'.graph.adj.Adj (pat.tCard + c) u
+          rw [hP_H']
           rw [hall_adj]; right
           change (u, pat.tCard + c) ∈ pat.allEdges
           simp only [FolioApexSnapPattern.allEdges, List.mem_append, List.mem_filterMap, List.mem_range]
@@ -3349,7 +3360,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         have hc'_eq : P.cList[c']'hc'L = pat.tCard + c' := by simp [hcL_eq]
         have hadj : P.H'.graph.adj.Adj (P.cList[c]'hcL) (P.cList[c']'hc'L) := by
           rw [hu_eq, hc'_eq]
-          change pat.toH'.graph.adj.Adj (pat.tCard + c) (pat.tCard + c')
+          rw [hP_H']
           rw [hall_adj]
           rcases lt_or_gt_of_ne (Ne.symm hok.2.1) with hlt | hgt
           · left; change (pat.tCard + c, pat.tCard + c') ∈ pat.allEdges
@@ -3807,6 +3818,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       obtain ⟨hlt1, ha1, hin1⟩ := hord_prop ⟨k₁, hk₁⟩ x hx1 hne11 hne12
       obtain ⟨hlt2, ha2, hin2⟩ := hord_prop ⟨k₂, hk₂⟩ x hx2 hne21 hne22
       exact P.M_phys.intern_disjoint _ _ hlt1 ha1 _ _ hlt2 ha2 hord_ne x hin1 hin2
+
 
 /-- **Exact characterization of the redundancy-stamp disjunction of `blockStampBody`:**
 for `1 ≤ μ`, `2 ≤ lam`, and a valid workspace `W_ws`, the `stampDisj` subformula of `blockStampBody`

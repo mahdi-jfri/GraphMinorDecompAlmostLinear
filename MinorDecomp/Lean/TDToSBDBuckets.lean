@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDPrepC
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The children of each kept node, as linked lists

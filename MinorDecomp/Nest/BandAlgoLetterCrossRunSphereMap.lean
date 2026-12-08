@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereCells
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Sphere Map Pipeline Wrapper (`BandAlgoLetterCrossRunSphereMap`)

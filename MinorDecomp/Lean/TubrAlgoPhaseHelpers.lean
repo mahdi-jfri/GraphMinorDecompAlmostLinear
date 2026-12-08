@@ -7,6 +7,7 @@ public import MinorDecomp.Lean.LocalChip
 public import MinorDecomp.Lean.SmallAdhesionBfs
 public import MinorDecomp.Lean.SBDStore
 public import MinorDecomp.Lean.HGraphStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Word-RAM helpers for the Main Lemma 4.7 phase sweeps

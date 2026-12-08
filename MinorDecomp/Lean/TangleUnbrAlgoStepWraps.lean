@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoStepDefs
 import MinorDecomp.Lean.TangleUnbrAlgoSeedCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified wrappers for front-checking and seed-searching in Lemma 11.4

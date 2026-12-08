@@ -3,6 +3,7 @@ module
 public import WordRAM.Sep.Tactic
 public import WordRAM.Std.Array
 public import WordRAM.Cost.Dominated
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Insertion sort and LSD radix sort for Section 13 (Korhonen, Lemmas 13.10 and 13.7)

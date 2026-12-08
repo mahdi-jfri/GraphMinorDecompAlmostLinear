@@ -7,6 +7,7 @@ import all MinorDecomp.Nest.Lemma107PlanarCrop
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The restriction of a crosscap family (`AA`, Lemma 10.7)

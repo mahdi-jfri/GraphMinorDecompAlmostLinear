@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Superbranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Minimal non-lean-witnesses (Korhonen, Section 15.4, Lemma 15.22)

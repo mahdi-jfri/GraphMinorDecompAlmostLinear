@@ -10,6 +10,7 @@ import MinorDecomp.Nest.Orientation
 import all MinorDecomp.Nest.BandAlgoLetterBuildMath
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts about the letter programs that hold for both kinds (`BandAlgoLetterKindLemmas`)

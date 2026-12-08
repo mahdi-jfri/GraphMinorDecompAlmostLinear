@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TubrAlgoSBDMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Trivial compact SBD construction and vertex lifting (Korhonen, Section 13)

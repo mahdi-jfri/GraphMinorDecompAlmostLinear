@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRootTraceCtx
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Root-tracing context initialization tail (`RocRootTraceTail`)

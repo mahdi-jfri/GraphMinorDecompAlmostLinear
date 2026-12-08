@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlMatchCount
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.8: the greedy matching as a program

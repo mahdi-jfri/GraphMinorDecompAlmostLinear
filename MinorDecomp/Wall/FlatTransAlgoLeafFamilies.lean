@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoColumnFamilies
 public import MinorDecomp.Wall.FlatTransAlgoPairTest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Leaf marks certify terminal availability

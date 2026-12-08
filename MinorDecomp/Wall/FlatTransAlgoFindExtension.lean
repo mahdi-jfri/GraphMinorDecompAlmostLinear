@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoFindGraft
 public import MinorDecomp.Wall.FlatTransAlgoDisjointPathSearch
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Choosing a forest extension
@@ -171,13 +173,13 @@ theorem flatFindExtensionMod_meets {w : ℕ} {p : Program} {idx : String → ℕ
   · exact hp.get (n := "flat_find_extension")
       (b := fun idx => flatFindExtension (idx "flat_pair_fill")
         (idx "flat_find_forest_graft") (idx "flat_find_disjoint_path"))
-      (by simp [flatFindExtensionMod])
+      (by first | mem_step | simp [flatFindExtensionMod])
   · exact flatFillBlock_meets (hpairs.get (n := "flat_pair_fill")
-      (b := fun _ => fill) (by simp [flatPairEscapeMod]))
+      (b := fun _ => fill) (by first | mem_step | simp [flatPairEscapeMod]))
   · apply flatFindForestGraft_meets
     · exact hp.get (n := "flat_find_forest_graft")
         (b := fun idx => flatFindForestGraft (idx "flat_prepare_search_marks") (idx "flat_escape_bfs"))
-        (by simp [flatFindExtensionMod])
+        (by first | mem_step | simp [flatFindExtensionMod])
     · exact flatSearchMarksMod_meets hm
     · exact flatEscapeMod_meets he
   · exact flatDisjointPathMod_meets hw hd

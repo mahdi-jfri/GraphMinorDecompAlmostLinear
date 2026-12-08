@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mapping a local chip back to the torso arena

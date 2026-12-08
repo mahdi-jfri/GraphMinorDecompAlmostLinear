@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylTablesRefine
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Map and Cell Unpacking Procedures for the Lemma 13.1 Cylinder Tables

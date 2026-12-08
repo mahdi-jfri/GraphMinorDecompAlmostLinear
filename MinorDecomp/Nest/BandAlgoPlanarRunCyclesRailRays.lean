@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesRay
 public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesRail
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Two Radial Paths and the Path of One Path Number (`lpRunCyclesRailRays`)

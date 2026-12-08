@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesTopBlock
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: The Chord Pieces of a Handle Band (`lhRunBuildChordPieces`)

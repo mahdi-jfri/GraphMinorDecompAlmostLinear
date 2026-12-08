@@ -7,6 +7,7 @@ public import MinorDecomp.Drivers.DecomposeBagCount
 public import MinorDecomp.TreeDecomp.FibreExpansion
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Finset.Prod
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Correctness and linear output size of saved Grow trees

@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107PlanarGivenCycles
 public import MinorDecomp.Nest.Lemma107PlanarTop
 public import MinorDecomp.Nest.BandAlgoPasteSkelMath
 import all MinorDecomp.Nest.Lemma107PlanarTop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Explicit Planar Band Step with Deterministic Skeleton (`Lemma107PlanarGivenStep`)

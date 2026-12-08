@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.FlatTransAlgoFillBlock
 public import MinorDecomp.Wall.FlatTransAlgoDegree
 public import MinorDecomp.Wall.FlatTransAlgoLeafHistory
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Initializing the forest search arrays

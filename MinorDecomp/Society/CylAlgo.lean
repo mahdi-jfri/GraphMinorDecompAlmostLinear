@@ -7,7 +7,11 @@ import MinorDecomp.Society.LiftAlgoDrivers
 import MinorDecomp.Society.LiftAlgoPhase4
 import MinorDecomp.TreeDecomp.CountSort
 import MinorDecomp.Wram.Module
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastNames
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.1 (`Cylinder`) — Complete linkable deterministic module and `CylinderContract`
@@ -35,32 +39,15 @@ private theorem linkedBagHelperMod_placed_meets {w C' : ℕ} {C : ℕ → ℕ}
     (hcopy : Meets w p (idx "copy") ((copySpec w).withCost fun x _ => 17 * x.1.length + 10))
     (hlean : Meets w p (idx leanName) (leanSpec w C C')) :
     Meets w p (idx "lb_main") (linkedBagSpec w (linkedBagTimeConst C C')) := by
-  have h_clqIn := emitCliqueInner_meets (w := w)
-    (hpHelp.get (n := "lb_emitCliqueInner") (b := fun _ => emitCliqueInner) (by simp [linkedBagHelperMod]))
-  have h_clq := emitCliqueEdges_meets (w := w)
-    (hpHelp.get (n := "lb_emitCliqueEdges") (b := fun idx => emitCliqueEdges (idx "lb_emitCliqueInner"))
-      (by simp [linkedBagHelperMod])) h_clqIn
-  have h_joinIn := emitJoinInner_meets (w := w)
-    (hpHelp.get (n := "lb_emitJoinInner") (b := fun _ => emitJoinInner) (by simp [linkedBagHelperMod]))
-  have h_join := emitJoinEdges_meets (w := w)
-    (hpHelp.get (n := "lb_emitJoinEdges") (b := fun idx => emitJoinEdges (idx "lb_emitJoinInner"))
-      (by simp [linkedBagHelperMod])) h_joinIn
-  have h_emit := emitAugGraph_meets (w := w)
-    (hpHelp.get (n := "lb_emitAugGraph")
-      (b := fun idx => emitAugGraph (idx "copy") (idx "lb_emitCliqueEdges") (idx "lb_emitJoinEdges"))
-      (by simp [linkedBagHelperMod])) hcopy h_clq h_join
-  have h_scan := scanOneBag_meets (w := w)
-    (hpHelp.get (n := "lb_scanOneBag") (b := fun _ => scanOneBag) (by simp [linkedBagHelperMod]))
-  have h_find := findCliqueBag_meets (w := w)
-    (hpHelp.get (n := "lb_findCliqueBag") (b := fun idx => findCliqueBag (idx "lb_scanOneBag"))
-      (by simp [linkedBagHelperMod])) h_scan
-  have h_ext := extractBagMarks_meets (w := w)
-    (hpHelp.get (n := "lb_extractBagMarks") (b := fun _ => extractBagMarks) (by simp [linkedBagHelperMod]))
-  exact linkedBagMain_meets
-    (hpHelp.get (n := "lb_main")
-      (b := fun idx => linkedBagMain (idx "lb_emitAugGraph") (idx leanName)
-        (idx "lb_findCliqueBag") (idx "lb_extractBagMarks"))
-      (by simp [linkedBagHelperMod])) h_emit hlean h_find h_ext
+  have h_clqIn := emitCliqueInner_meets (w := w) (get_proc hpHelp "lb_emitCliqueInner")
+  have h_clq := emitCliqueEdges_meets (w := w) (get_proc hpHelp "lb_emitCliqueEdges") h_clqIn
+  have h_joinIn := emitJoinInner_meets (w := w) (get_proc hpHelp "lb_emitJoinInner")
+  have h_join := emitJoinEdges_meets (w := w) (get_proc hpHelp "lb_emitJoinEdges") h_joinIn
+  have h_emit := emitAugGraph_meets (w := w) (get_proc hpHelp "lb_emitAugGraph") hcopy h_clq h_join
+  have h_scan := scanOneBag_meets (w := w) (get_proc hpHelp "lb_scanOneBag")
+  have h_find := findCliqueBag_meets (w := w) (get_proc hpHelp "lb_findCliqueBag") h_scan
+  have h_ext := extractBagMarks_meets (w := w) (get_proc hpHelp "lb_extractBagMarks")
+  exact linkedBagMain_meets (get_proc hpHelp "lb_main") h_emit hlean h_find h_ext
 
 private theorem lift_markList_meets_30' {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some lift_markList) :
@@ -158,148 +145,62 @@ private theorem liftHelperMod_placed_meets {w C_disk : ℕ}
     (hcopy : Meets w p (idx "copy") ((copySpec w).withCost fun x _ => 17 * x.1.length + 10))
     (hdisk : Meets w p (idx diskName) (diskSpec w C_disk)) :
     Meets w p (idx "lift_main") (liftSpec w (fun s N => liftTimeConst C_disk s * (N + 1))) := by
-  have h_skipCell := lift_skipCell_meets (w := w)
-    (hpHelp.get (n := "lift_skipCell") (b := fun _ => lift_skipCell) (by simp [cylLiftMod]))
-  have h_skipCells := lift_skipCells_meets (w := w)
-    (hpHelp.get (n := "lift_skipCells") (b := fun idx => lift_skipCells (idx "lift_skipCell"))
-      (by simp [cylLiftMod])) h_skipCell
-  have h_markList := lift_markList_meets (w := w)
-    (hpHelp.get (n := "lift_markList") (b := fun _ => lift_markList) (by simp [cylLiftMod]))
-  have h_markList30 := lift_markList_meets_30' (w := w)
-    (hpHelp.get (n := "lift_markList") (b := fun _ => lift_markList) (by simp [cylLiftMod]))
-  have h_markExtO := lift_markExtByOwner_meets (w := w)
-    (hpHelp.get (n := "lift_markExtByOwner") (b := fun _ => lift_markExtByOwner) (by simp [cylLiftMod]))
-  have h_scanOne := lift_scanOnePorts_meets (w := w)
-    (hpHelp.get (n := "lift_scanOnePorts") (b := fun _ => lift_scanOnePorts) (by simp [cylLiftMod]))
-  have h_markExtP := lift_markExtByPorts_meets (w := w)
-    (hpHelp.get (n := "lift_markExtByPorts") (b := fun idx => lift_markExtByPorts (idx "lift_scanOnePorts"))
-      (by simp [cylLiftMod])) h_scanOne
-  have h_emitKeepJ := lift_emitKeepJ_meets (w := w)
-    (hpHelp.get (n := "lift_emitKeepJ") (b := fun _ => lift_emitKeepJ) (by simp [cylLiftMod]))
-  have h_emitExtG := lift_emitExtG_meets (w := w)
-    (hpHelp.get (n := "lift_emitExtG") (b := fun _ => lift_emitExtG) (by simp [cylLiftMod]))
-  have h_emitRim := lift_emitListRim_meets (w := w)
-    (hpHelp.get (n := "lift_emitListRim") (b := fun _ => lift_emitListRim) (by simp [cylLiftMod]))
-  have h_emitRings := lift_emitCapRings_meets (w := w)
-    (hpHelp.get (n := "lift_emitCapRings") (b := fun _ => lift_emitCapRings) (by simp [cylLiftMod]))
-  have h_bfsPush := lift_bfsPush_meets (w := w)
-    (hpHelp.get (n := "lift_bfsPush") (b := fun _ => lift_bfsPush) (by simp [cylLiftMod]))
-  have h_bfsMap3 := lift_bfsMap3_meets (w := w)
-    (hpHelp.get (n := "lift_bfsMap3") (b := fun idx => lift_bfsMap3 (idx "lift_bfsPush"))
-      (by simp [cylLiftMod])) h_bfsPush
-  have h_markRemPriv := lift_markRemPriv_meets (w := w)
-    (hpHelp.get (n := "lift_markRemPriv") (b := fun _ => lift_markRemPriv) (by simp [cylLiftMod]))
-  have h_markRemPorts := lift_markRemPorts_meets (w := w)
-    (hpHelp.get (n := "lift_markRemPorts") (b := fun idx => lift_markRemPorts (idx "lift_markList"))
-      (by simp [cylLiftMod])) h_markList30
-  have h_markOneCell := lift_markOneCellRem_meets (w := w)
-    (hpHelp.get (n := "lift_markOneCellRem") (b := fun idx => lift_markOneCellRem (idx "lift_markList"))
-      (by simp [cylLiftMod])) h_markList30
-  have h_markCellsRem := lift_markCellsRem_meets (w := w)
-    (hpHelp.get (n := "lift_markCellsRem") (b := fun idx => lift_markCellsRem (idx "lift_markOneCellRem"))
-      (by simp [cylLiftMod])) h_markOneCell
-  have h_markOuter := lift_markOuterRim_meets (w := w)
-    (hpHelp.get (n := "lift_markOuterRim") (b := fun _ => lift_markOuterRim) (by simp [cylLiftMod]))
-  have h_markNotSurv := lift_markNotSurv_meets (w := w)
-    (hpHelp.get (n := "lift_markNotSurv") (b := fun _ => lift_markNotSurv) (by simp [cylLiftMod]))
-  have h_markFV := lift_markFlagVerts_meets (w := w)
-    (hpHelp.get (n := "lift_markFlagVerts") (b := fun _ => lift_markFlagVerts) (by simp [cylLiftMod]))
-  have h_buildCE := lift_buildCompE_meets (w := w)
-    (hpHelp.get (n := "lift_buildCompE") (b := fun _ => lift_buildCompE) (by simp [cylLiftMod]))
-  have h_compT1 := lift_computeT1Comp_meets (w := w)
-    (hpHelp.get (n := "lift_computeT1Comp") (b := fun _ => lift_computeT1Comp) (by simp [cylLiftMod]))
-  have h_findLab := lift_findLabFlag_meets (w := w)
-    (hpHelp.get (n := "lift_findLabFlag") (b := fun _ => lift_findLabFlag) (by simp [cylLiftMod]))
-  have h_markOnW := lift_markOnWAndRep_meets (w := w)
-    (hpHelp.get (n := "lift_markOnWAndRep") (b := fun _ => lift_markOnWAndRep) (by simp [cylLiftMod]))
-  have h_findStartΩ := lift_findStartOnOmega_meets (w := w)
-    (hpHelp.get (n := "lift_findStartOnOmega") (b := fun _ => lift_findStartOnOmega) (by simp [cylLiftMod]))
-  have h_bfs3Scan := lift_bfs3ScanVert_meets (w := w)
-    (hpHelp.get (n := "lift_bfs3ScanVert") (b := fun _ => lift_bfs3ScanVert) (by simp [cylLiftMod]))
-  have h_bfs3Start := lift_bfs3Start_meets (w := w)
-    (hpHelp.get (n := "lift_bfs3Start") (b := fun idx => lift_bfs3Start (idx "lift_bfs3ScanVert"))
-      (by simp [cylLiftMod])) h_bfs3Scan
-  have h_rotToReach := lift_rotToReachIn_meets (w := w)
-    (hpHelp.get (n := "lift_rotToReachIn") (b := fun _ => lift_rotToReachIn) (by simp [cylLiftMod]))
-  have h_stackErase := lift_stackLoopErase_meets (w := w)
-    (hpHelp.get (n := "lift_stackLoopErase") (b := fun _ => lift_stackLoopErase) (by simp [cylLiftMod]))
-  have h_buildCd := lift_buildCdT1AndOnCD_meets (w := w)
-    (hpHelp.get (n := "lift_buildCdT1AndOnCD") (b := fun _ => lift_buildCdT1AndOnCD) (by simp [cylLiftMod]))
-  have h_buildKept := lift_buildKeptFlags_meets (w := w)
-    (hpHelp.get (n := "lift_buildKeptFlags") (b := fun _ => lift_buildKeptFlags) (by simp [cylLiftMod]))
-  have h_emitMap := lift_emitOutMap_meets (w := w)
-    (hpHelp.get (n := "lift_emitOutMap") (b := fun _ => lift_emitOutMap) (by simp [cylLiftMod]))
-  have h_emitOneOrd := lift_emitOneOrdCell_meets (w := w)
-    (hpHelp.get (n := "lift_emitOneOrdCell") (b := fun _ => lift_emitOneOrdCell) (by simp [cylLiftMod]))
-  have h_emitOrd := lift_emitOrdCells_meets (w := w)
-    (hpHelp.get (n := "lift_emitOrdCells") (b := fun idx => lift_emitOrdCells (idx "lift_emitOneOrdCell"))
-      (by simp [cylLiftMod])) h_emitOneOrd
-  have h_emitVortex := lift_emitVortexCell_meets (w := w)
-    (hpHelp.get (n := "lift_emitVortexCell") (b := fun _ => lift_emitVortexCell) (by simp [cylLiftMod]))
-  have h_fillOne := lift_fillOne_meets (w := w)
-    (hpHelp.get (n := "lift_fillOne") (b := fun _ => lift_fillOne) (by simp [cylLiftMod]))
-  have h_p1a := lift_phase1a_meets (w := w)
-    (hpHelp.get (n := "lift_phase1a")
-      (b := fun idx => lift_phase1a (idx "lift_skipCells") (idx "lift_fillOne")
-        (idx "lift_markList") (idx "lift_markExtByOwner") (idx "lift_markExtByPorts"))
-      (by simp [cylLiftMod])) h_skipCells h_fillOne h_markList h_markExtO h_markExtP
-  have h_p1b := lift_phase1b_meets (w := w)
-    (hpHelp.get (n := "lift_phase1b")
-      (b := fun idx => lift_phase1b (idx "lift_emitKeepJ") (idx "lift_emitExtG")
-        (idx "lift_emitListRim") (idx "lift_emitCapRings") (idx "copy"))
-      (by simp [cylLiftMod])) h_emitKeepJ h_emitExtG h_emitRim h_emitRings hcopy
-  have h_p2a := lift_phase2a_meets (w := w)
-    (hpHelp.get (n := "lift_phase2a")
-      (b := fun idx => lift_phase2a (idx "lift_markRemPriv") (idx "lift_markRemPorts")
-        (idx "copy") (idx "lift_markList") (idx "lift_markCellsRem"))
-      (by simp [cylLiftMod])) h_markRemPriv h_markRemPorts hcopy h_markList h_markCellsRem
-  have h_p2b := lift_phase2b_meets (w := w)
-    (hpHelp.get (n := "lift_phase2b")
-      (b := fun idx => lift_phase2b (idx "lift_markOuterRim") (idx "lift_markNotSurv")
-        (idx "lift_bfsMap3") (idx "lift_markFlagVerts") (idx "lift_buildCompE") (idx "lift_computeT1Comp"))
-      (by simp [cylLiftMod])) h_markOuter h_markNotSurv h_bfsMap3 h_markFV h_buildCE h_compT1
-  have h_p3 := lift_phase3_meets (w := w)
-    (hpHelp.get (n := "lift_phase3")
-      (b := fun idx => lift_phase3 (idx "lift_findLabFlag") (idx "lift_bfsMap3")
-        (idx "lift_markOnWAndRep") (idx "lift_findStartOnOmega") (idx "lift_bfs3Start")
-        (idx "lift_rotToReachIn") (idx "lift_stackLoopErase"))
-      (by simp [cylLiftMod]))
+  have h_skipCell := lift_skipCell_meets (w := w) (get_proc hpHelp "lift_skipCell")
+  have h_skipCells := lift_skipCells_meets (w := w) (get_proc hpHelp "lift_skipCells") h_skipCell
+  have h_markList := lift_markList_meets (w := w) (get_proc hpHelp "lift_markList")
+  have h_markList30 := lift_markList_meets_30' (w := w) (get_proc hpHelp "lift_markList")
+  have h_markExtO := lift_markExtByOwner_meets (w := w) (get_proc hpHelp "lift_markExtByOwner")
+  have h_scanOne := lift_scanOnePorts_meets (w := w) (get_proc hpHelp "lift_scanOnePorts")
+  have h_markExtP := lift_markExtByPorts_meets (w := w) (get_proc hpHelp "lift_markExtByPorts") h_scanOne
+  have h_emitKeepJ := lift_emitKeepJ_meets (w := w) (get_proc hpHelp "lift_emitKeepJ")
+  have h_emitExtG := lift_emitExtG_meets (w := w) (get_proc hpHelp "lift_emitExtG")
+  have h_emitRim := lift_emitListRim_meets (w := w) (get_proc hpHelp "lift_emitListRim")
+  have h_emitRings := lift_emitCapRings_meets (w := w) (get_proc hpHelp "lift_emitCapRings")
+  have h_bfsPush := lift_bfsPush_meets (w := w) (get_proc hpHelp "lift_bfsPush")
+  have h_bfsMap3 := lift_bfsMap3_meets (w := w) (get_proc hpHelp "lift_bfsMap3") h_bfsPush
+  have h_markRemPriv := lift_markRemPriv_meets (w := w) (get_proc hpHelp "lift_markRemPriv")
+  have h_markRemPorts := lift_markRemPorts_meets (w := w) (get_proc hpHelp "lift_markRemPorts") h_markList30
+  have h_markOneCell := lift_markOneCellRem_meets (w := w) (get_proc hpHelp "lift_markOneCellRem") h_markList30
+  have h_markCellsRem := lift_markCellsRem_meets (w := w) (get_proc hpHelp "lift_markCellsRem") h_markOneCell
+  have h_markOuter := lift_markOuterRim_meets (w := w) (get_proc hpHelp "lift_markOuterRim")
+  have h_markNotSurv := lift_markNotSurv_meets (w := w) (get_proc hpHelp "lift_markNotSurv")
+  have h_markFV := lift_markFlagVerts_meets (w := w) (get_proc hpHelp "lift_markFlagVerts")
+  have h_buildCE := lift_buildCompE_meets (w := w) (get_proc hpHelp "lift_buildCompE")
+  have h_compT1 := lift_computeT1Comp_meets (w := w) (get_proc hpHelp "lift_computeT1Comp")
+  have h_findLab := lift_findLabFlag_meets (w := w) (get_proc hpHelp "lift_findLabFlag")
+  have h_markOnW := lift_markOnWAndRep_meets (w := w) (get_proc hpHelp "lift_markOnWAndRep")
+  have h_findStartΩ := lift_findStartOnOmega_meets (w := w) (get_proc hpHelp "lift_findStartOnOmega")
+  have h_bfs3Scan := lift_bfs3ScanVert_meets (w := w) (get_proc hpHelp "lift_bfs3ScanVert")
+  have h_bfs3Start := lift_bfs3Start_meets (w := w) (get_proc hpHelp "lift_bfs3Start") h_bfs3Scan
+  have h_rotToReach := lift_rotToReachIn_meets (w := w) (get_proc hpHelp "lift_rotToReachIn")
+  have h_stackErase := lift_stackLoopErase_meets (w := w) (get_proc hpHelp "lift_stackLoopErase")
+  have h_buildCd := lift_buildCdT1AndOnCD_meets (w := w) (get_proc hpHelp "lift_buildCdT1AndOnCD")
+  have h_buildKept := lift_buildKeptFlags_meets (w := w) (get_proc hpHelp "lift_buildKeptFlags")
+  have h_emitMap := lift_emitOutMap_meets (w := w) (get_proc hpHelp "lift_emitOutMap")
+  have h_emitOneOrd := lift_emitOneOrdCell_meets (w := w) (get_proc hpHelp "lift_emitOneOrdCell")
+  have h_emitOrd := lift_emitOrdCells_meets (w := w) (get_proc hpHelp "lift_emitOrdCells") h_emitOneOrd
+  have h_emitVortex := lift_emitVortexCell_meets (w := w) (get_proc hpHelp "lift_emitVortexCell")
+  have h_fillOne := lift_fillOne_meets (w := w) (get_proc hpHelp "lift_fillOne")
+  have h_p1a := lift_phase1a_meets (w := w) (get_proc hpHelp "lift_phase1a")
+    h_skipCells h_fillOne h_markList h_markExtO h_markExtP
+  have h_p1b := lift_phase1b_meets (w := w) (get_proc hpHelp "lift_phase1b")
+    h_emitKeepJ h_emitExtG h_emitRim h_emitRings hcopy
+  have h_p2a := lift_phase2a_meets (w := w) (get_proc hpHelp "lift_phase2a")
+    h_markRemPriv h_markRemPorts hcopy h_markList h_markCellsRem
+  have h_p2b := lift_phase2b_meets (w := w) (get_proc hpHelp "lift_phase2b")
+    h_markOuter h_markNotSurv h_bfsMap3 h_markFV h_buildCE h_compT1
+  have h_p3 := lift_phase3_meets (w := w) (get_proc hpHelp "lift_phase3")
     h_findLab h_bfsMap3 h_markOnW h_findStartΩ h_bfs3Start h_rotToReach h_stackErase
-  have h_p4a := lift_phase4a_meets (w := w)
-    (hpHelp.get (n := "lift_phase4a")
-      (b := fun idx => lift_phase4a (idx "lift_buildCdT1AndOnCD") (idx "lift_bfsMap3")
-        (idx "lift_buildKeptFlags"))
-      (by simp [cylLiftMod])) h_buildCd h_bfsMap3 h_buildKept
-  have h_p4b1 := lift_phase4b1_meets (w := w)
-    (hpHelp.get (n := "lift_phase4b1")
-      (b := fun idx => lift_phase4b1 (idx "lift_emitOutMap")) (by simp [cylLiftMod])) h_emitMap
-  have h_p4b2 := lift_phase4b2_meets (w := w)
-    (hpHelp.get (n := "lift_phase4b2")
-      (b := fun idx => lift_phase4b2 (idx "lift_emitOrdCells") (idx "lift_emitVortexCell"))
-      (by simp [cylLiftMod])) h_emitOrd h_emitVortex
-  have h_p4 := lift_phase4_meets (w := w)
-    (hpHelp.get (n := "lift_phase4")
-      (b := fun idx => lift_phase4 (idx "lift_phase4a") (idx "lift_phase4b1") (idx "lift_phase4b2"))
-      (by simp [cylLiftMod])) h_p4a h_p4b1 h_p4b2
-  have h_run1 := lift_run_phase1_disk_meets (w := w)
-    (hpHelp.get (n := "lift_run_phase1_disk")
-      (b := fun idx => lift_run_phase1_disk (idx "lift_phase1a") (idx "lift_phase1b") (idx diskName))
-      (by simp [cylLiftMod])) h_p1a h_p1b hdisk
-  have h_run23 := lift_run_phase23_meets (w := w)
-    (hpHelp.get (n := "lift_run_phase23")
-      (b := fun idx => lift_run_phase23 (idx "lift_phase2a") (idx "lift_phase2b") (idx "lift_phase3"))
-      (by simp [cylLiftMod])) h_p2a h_p2b h_p3
-  have h_p4w := lift_run_phase4_wrap_meets (w := w)
-    (hpHelp.get (n := "lift_run_phase4_wrap")
-      (b := fun idx => lift_run_phase4_wrap (idx "lift_phase4")) (by simp [cylLiftMod])) h_p4
-  have h_post := lift_run_post_disk_meets (w := w)
-    (hpHelp.get (n := "lift_run_post_disk")
-      (b := fun idx => lift_run_post_disk (idx "lift_run_phase23") (idx "lift_run_phase4_wrap"))
-      (by simp [cylLiftMod])) h_run23 h_p4w
-  exact lift_main_meets
-    (hpHelp.get (n := "lift_main")
-      (b := fun idx => lift_main (idx "lift_run_phase1_disk") (idx "lift_run_post_disk"))
-      (by simp [cylLiftMod])) h_run1 h_post
+  have h_p4a := lift_phase4a_meets (w := w) (get_proc hpHelp "lift_phase4a")
+    h_buildCd h_bfsMap3 h_buildKept
+  have h_p4b1 := lift_phase4b1_meets (w := w) (get_proc hpHelp "lift_phase4b1") h_emitMap
+  have h_p4b2 := lift_phase4b2_meets (w := w) (get_proc hpHelp "lift_phase4b2") h_emitOrd h_emitVortex
+  have h_p4 := lift_phase4_meets (w := w) (get_proc hpHelp "lift_phase4") h_p4a h_p4b1 h_p4b2
+  have h_run1 := lift_run_phase1_disk_meets (w := w) (get_proc hpHelp "lift_run_phase1_disk") h_p1a h_p1b hdisk
+  have h_run23 := lift_run_phase23_meets (w := w) (get_proc hpHelp "lift_run_phase23") h_p2a h_p2b h_p3
+  have h_p4w := lift_run_phase4_wrap_meets (w := w) (get_proc hpHelp "lift_run_phase4_wrap") h_p4
+  have h_post := lift_run_post_disk_meets (w := w) (get_proc hpHelp "lift_run_post_disk") h_run23 h_p4w
+  exact lift_main_meets (get_proc hpHelp "lift_main") h_run1 h_post
 
 private theorem compactHelpers_placed_meets {w : ℕ} {m_rm : ℕ → ℕ} {T_rm : ℕ × ℕ → ℕ → ℕ}
     {p : Program} {idx : String → ℕ} {rmName boundName : String}
@@ -316,58 +217,28 @@ private theorem compactHelpers_placed_meets {w : ℕ} {m_rm : ℕ → ℕ} {T_rm
     (∀ k, Meets w p (idx "cmp_oneComp") (compactOneCompSpec w k m_rm T_rm)) ∧
     Meets w p (idx "cmp_emitSmallClique") ((emitSmallCliqueSpec w).withCost fun x _ =>
       75 * (x.2.1 x.2.2.2.1).length * (x.2.1 x.2.2.2.1).length + 65 * (x.2.1 x.2.2.2.1).length + 35) := by
-  have hemb := buildEmbR_meets (w := w)
-    (hpCmp.get (n := "cmp_buildEmbR") (b := fun _ => buildEmbR) (by simp [compactHelperMod]))
-  have hvp := emitVertPairs_meets (w := w)
-    (hpCmp.get (n := "cmp_emitVertPairs") (b := fun _ => emitVertPairs) (by simp [compactHelperMod]))
-  have hep := emitEdgePairs_meets (w := w)
-    (hpCmp.get (n := "cmp_emitEdgePairs") (b := fun _ => emitEdgePairs) (by simp [compactHelperMod]))
-  have hwlid := writeLocalIds_meets (w := w)
-    (hpCmp.get (n := "cmp_writeLocalIds") (b := fun _ => writeLocalIds) (by simp [compactHelperMod]))
-  have hepc := emitPieceGraph_meets (w := w)
-    (hpCmp.get (n := "cmp_emitPieceGraph") (b := fun _ => emitPieceGraph) (by simp [compactHelperMod]))
-  have hdup := isDupProt_meets (w := w)
-    (hpCmp.get (n := "cmp_isDupProt") (b := fun _ => isDupProt) (by simp [compactHelperMod]))
-  have hbx := buildProtectedX_meets (w := w)
-    (hpCmp.get (n := "cmp_buildProtectedX") (b := fun idx => buildProtectedX (idx "cmp_isDupProt"))
-      (by simp [compactHelperMod])) hdup
-  have hmark := markPortReach_meets (w := w)
-    (hpCmp.get (n := "cmp_markPortReach") (b := fun _ => markPortReach) (by simp [compactHelperMod]))
-  have hrow := emitSmallCliqueRow_meets (w := w)
-    (hpCmp.get (n := "cmp_emitSmallCliqueRow") (b := fun _ => emitSmallCliqueRow)
-      (by simp [compactHelperMod]))
-  have hclq := emitSmallClique_meets (w := w)
-    (hpCmp.get (n := "cmp_emitSmallClique") (b := fun idx => emitSmallClique (idx "cmp_emitSmallCliqueRow"))
-      (by simp [compactHelperMod])) hrow
-  have herep := emitReplacement_meets (w := w)
-    (hpCmp.get (n := "cmp_emitReplacement") (b := fun _ => emitReplacement) (by simp [compactHelperMod]))
-  have hbuildPcX := buildPieceAndX_meets (w := w)
-    (hpCmp.get (n := "cmp_buildPcX")
-      (b := fun idx => buildPieceAndX (idx "cmp_writeLocalIds") (idx "cmp_emitPieceGraph")
-        (idx "cmp_buildProtectedX"))
-      (by simp [compactHelperMod])) hwlid hepc hbx
-  have hbkt := compactBucket_meets (w := w)
-    (hpCmp.get (n := "cmp_bucket")
-      (b := fun idx => compactBucket (idx "cmp_emitVertPairs") (idx "cmp_emitEdgePairs") (idx "adjBuild"))
-      (by simp [compactHelperMod])) hvp hep hadj
+  have hemb := buildEmbR_meets (w := w) (get_proc hpCmp "cmp_buildEmbR")
+  have hvp := emitVertPairs_meets (w := w) (get_proc hpCmp "cmp_emitVertPairs")
+  have hep := emitEdgePairs_meets (w := w) (get_proc hpCmp "cmp_emitEdgePairs")
+  have hwlid := writeLocalIds_meets (w := w) (get_proc hpCmp "cmp_writeLocalIds")
+  have hepc := emitPieceGraph_meets (w := w) (get_proc hpCmp "cmp_emitPieceGraph")
+  have hdup := isDupProt_meets (w := w) (get_proc hpCmp "cmp_isDupProt")
+  have hbx := buildProtectedX_meets (w := w) (get_proc hpCmp "cmp_buildProtectedX") hdup
+  have hmark := markPortReach_meets (w := w) (get_proc hpCmp "cmp_markPortReach")
+  have hrow := emitSmallCliqueRow_meets (w := w) (get_proc hpCmp "cmp_emitSmallCliqueRow")
+  have hclq := emitSmallClique_meets (w := w) (get_proc hpCmp "cmp_emitSmallClique") hrow
+  have herep := emitReplacement_meets (w := w) (get_proc hpCmp "cmp_emitReplacement")
+  have hbuildPcX := buildPieceAndX_meets (w := w) (get_proc hpCmp "cmp_buildPcX") hwlid hepc hbx
+  have hbkt := compactBucket_meets (w := w) (get_proc hpCmp "cmp_bucket") hvp hep hadj
   have hinitOut : ∀ M, Meets w p (idx "cmp_initOut") (compactInitOutSpec w M) := fun M =>
-    compactInitOut_meets (w := w) (M := M)
-      (hpCmp.get (n := "cmp_initOut") (b := fun idx => compactInitOut (idx "copy"))
-        (by simp [compactHelperMod])) hcopy
+    compactInitOut_meets (w := w) (M := M) (get_proc hpCmp "cmp_initOut") hcopy
   have hone : ∀ k, Meets w p (idx "cmp_oneComp") (compactOneCompSpec w k m_rm T_rm) := fun k => by
     have htrim := trimAndEmit_meets (w := w) (M := compactOrderBound m_rm k)
-      (hpCmp.get (n := "cmp_trimAndEmit")
-        (b := fun idx => trimAndEmit (idx "incBuild") (idx "components") (idx "cmp_markPortReach")
-          (idx "inducedSubgraph") (idx "cmp_emitReplacement"))
-        (by simp [compactHelperMod])) hinc hcomp hmark hind herep
+      (get_proc hpCmp "cmp_trimAndEmit") hinc hcomp hmark hind herep
     have hlarge := compactLargeComp_meets (w := w) (k := k) (m := m_rm) (T_rm := T_rm)
-      (hpCmp.get (n := "cmp_largeComp")
-        (b := fun idx => compactLargeComp (idx "cmp_buildPcX") (idx rmName) (idx "cmp_trimAndEmit"))
-        (by simp [compactHelperMod])) hbuildPcX hrm htrim
+      (get_proc hpCmp "cmp_largeComp") hbuildPcX hrm htrim
     exact compactOneComp_meets (w := w) (k := k) (m := m_rm) (T_rm := T_rm)
-      (hpCmp.get (n := "cmp_oneComp")
-        (b := fun idx => compactOneComp (idx "cmp_largeComp") (idx "cmp_emitSmallClique"))
-        (by simp [compactHelperMod])) hlarge hclq
+      (get_proc hpCmp "cmp_oneComp") hlarge hclq
   exact ⟨hemb, hbkt, hinitOut, hone, hclq⟩
 
 /-! ## `NoRand` helpers for standard and disk/planarity submodules -/
@@ -385,17 +256,21 @@ private theorem cyl_countSortMod_noRand : countSortMod.NoRand := by unfold count
 
 /-! ## Static base module `Nodup` and prefix-disjointness -/
 
+private def cylBaseModList (leanName diskName rmName boundName rimName leanFitsName rmFitsName rimFitsName : String) :
+    List (Module String) :=
+  [cylDiskAuxMod, cylBasicMod, cylCompTorsoMod, cylExtMod,
+   cylMainMod diskName rimName leanFitsName rmFitsName boundName rimFitsName,
+   diskMapMod, diskRecsMod,
+   linkedBagHelperMod leanName,
+   cylLiftMod diskName,
+   compactHelperMod "lb_main" rmName boundName,
+   planarityEntryMod, arrayMod, bucketMod,
+   dfsOrientMod, lowptMod, solverMod, embedMod,
+   Wram.wramGraphMod, adjMod, countSortMod]
+
 private def cylBaseMod (leanName diskName rmName boundName rimName leanFitsName rmFitsName rimFitsName : String) :
-    Module String := ⟨
-  cylDiskAuxMod.procs ++ cylBasicMod.procs ++ cylCompTorsoMod.procs ++ cylExtMod.procs ++
-  (cylMainMod diskName rimName leanFitsName rmFitsName boundName rimFitsName).procs ++
-  diskMapMod.procs ++ diskRecsMod.procs ++
-  (linkedBagHelperMod leanName).procs ++
-  (cylLiftMod diskName).procs ++
-  (compactHelperMod "lb_main" rmName boundName).procs ++
-  planarityEntryMod.procs ++ arrayMod.procs ++ bucketMod.procs ++
-  dfsOrientMod.procs ++ lowptMod.procs ++ solverMod.procs ++ embedMod.procs ++
-  Wram.wramGraphMod.procs ++ adjMod.procs ++ countSortMod.procs⟩
+    Module String :=
+  Wram.concatMods (cylBaseModList leanName diskName rmName boundName rimName leanFitsName rmFitsName rimFitsName)
 
 private lemma cylMainMod_names (a b c d e f : String) :
     (cylMainMod a b c d e f).names =
@@ -436,73 +311,54 @@ private lemma compactHelperMod_names (a b c : String) :
        "cmp_runPhases", "cmp_boundSq", "cmp_main"] := rfl
 
 private def cylBaseNamesConst : List String :=
-  cylDiskAuxMod.names ++ cylBasicMod.names ++ cylCompTorsoMod.names ++ cylExtMod.names ++
-  (cylMainMod "" "" "" "" "" "").names ++
-  diskMapMod.names ++ diskRecsMod.names ++
-  (linkedBagHelperMod "").names ++ (cylLiftMod "").names ++ (compactHelperMod "" "" "").names ++
-  planarityEntryMod.names ++ arrayMod.names ++ bucketMod.names ++
-  dfsOrientMod.names ++ lowptMod.names ++ solverMod.names ++ embedMod.names ++
-  Wram.wramGraphMod.names ++ adjMod.names ++ countSortMod.names
+  (cylBaseModList "" "" "" "" "" "" "" "").flatMap Module.names
 
 private lemma cylBaseMod_names_eq (a b c d e f g h : String) :
     (cylBaseMod a b c d e f g h).names = cylBaseNamesConst := by
-  unfold cylBaseMod cylBaseNamesConst
-  simp only [Module.names, List.map_append]
-  simp only [show (cylMainMod b e f g d h).procs.map Prod.fst = (cylMainMod "" "" "" "" "" "").procs.map Prod.fst from
-      (cylMainMod_names b e f g d h).trans (cylMainMod_names "" "" "" "" "" "").symm,
-    show (linkedBagHelperMod a).procs.map Prod.fst = (linkedBagHelperMod "").procs.map Prod.fst from
-      (linkedBagHelperMod_names a).trans (linkedBagHelperMod_names "").symm,
-    show (cylLiftMod b).procs.map Prod.fst = (cylLiftMod "").procs.map Prod.fst from
-      (cylLiftMod_names b).trans (cylLiftMod_names "").symm,
-    show (compactHelperMod "lb_main" c d).procs.map Prod.fst = (compactHelperMod "" "" "").procs.map Prod.fst from
-      (compactHelperMod_names "lb_main" c d).trans (compactHelperMod_names "" "" "").symm]
+  rw [cylBaseMod, Wram.concatMods_names]
+  simp only [cylBaseNamesConst, cylBaseModList, List.flatMap_cons, List.flatMap_nil]
+  rw [cylMainMod_names, ← cylMainMod_names "" "" "" "" "" "",
+      linkedBagHelperMod_names, ← linkedBagHelperMod_names "",
+      cylLiftMod_names, ← cylLiftMod_names "",
+      compactHelperMod_names, ← compactHelperMod_names "lb_main" "" ""]
 
 private theorem cylBaseMod_nodup (a b c d e f g h : String) :
     (cylBaseMod a b c d e f g h).names.Nodup := by
   rw [cylBaseMod_names_eq]
-  exact nodup_of_check (by decide +kernel)
+  fast_names_nodup
 
-private theorem cylBaseMod_no_ext_prefix (a b c d e f g h : String) :
-    ∀ s ∈ (cylBaseMod a b c d e f g h).names,
-      s.toList.take 3 ≠ ['l', 'n', '_'] ∧
-      s.toList.take 4 ≠ ['d', 'k', 'm', '_'] ∧
-      s.toList.take 3 ≠ ['r', 'm', '_'] ∧
-      s.toList.take 4 ≠ ['r', 'i', 'm', '_'] := by
-  rw [cylBaseMod_names_eq]
-  have hall : cylBaseNamesConst.all (fun s =>
-      decide (s.toList.take 3 ≠ ['l', 'n', '_'] ∧
-        s.toList.take 4 ≠ ['d', 'k', 'm', '_'] ∧
-        s.toList.take 3 ≠ ['r', 'm', '_'] ∧
-        s.toList.take 4 ≠ ['r', 'i', 'm', '_'])) = true := by decide +kernel
-  intro s hs
-  exact of_decide_eq_true (List.all_eq_true.mp hall s hs)
+private theorem cylBaseNamesConst_no_ext_prefix :
+    ∀ s ∈ cylBaseNamesConst,
+      (∀ t, s ≠ "ln_" ++ t) ∧ (∀ t, s ≠ "dkm_" ++ t) ∧
+      (∀ t, s ≠ "rm_" ++ t) ∧ (∀ t, s ≠ "rim_" ++ t) := by
+  fast_names_avoids
 
 private theorem cylBaseMod_noRand (a b c d e f g h : String) :
     (cylBaseMod a b c d e f g h).NoRand := by
-  intro q hq idx
-  simp only [cylBaseMod, List.mem_append] at hq
-  rcases hq with (((((((((((((((((((hq | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq) |
-      hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq)
-  · exact cylDiskAuxMod_noRand q hq idx
-  · exact cylBasicMod_noRand q hq idx
-  · exact cylCompTorsoMod_noRand q hq idx
-  · exact cylExtMod_noRand q hq idx
-  · exact cylMainMod_noRand _ _ _ _ _ _ q hq idx
-  · exact cyl_diskMapMod_noRand q hq idx
-  · exact cyl_diskRecsMod_noRand q hq idx
-  · exact linkedBagHelperMod_noRand _ q hq idx
-  · exact cylLiftMod_noRand _ q hq idx
-  · exact compactHelperMod_noRand _ _ _ q hq idx
-  · exact cyl_planarityEntryMod_noRand q hq idx
-  · exact cyl_arrayMod_noRand q hq idx
-  · exact cyl_bucketMod_noRand q hq idx
-  · exact cyl_dfsOrientMod_noRand q hq idx
-  · exact cyl_lowptMod_noRand q hq idx
-  · exact cyl_solverMod_noRand q hq idx
-  · exact cyl_embedMod_noRand q hq idx
-  · exact Wram.wramGraphMod_noRand q hq idx
-  · exact adjMod_noRand q hq idx
-  · exact cyl_countSortMod_noRand q hq idx
+  refine Wram.concatMods_noRand fun m hm => ?_
+  simp only [cylBaseModList, List.mem_cons, List.not_mem_nil, or_false] at hm
+  rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact cylDiskAuxMod_noRand
+  · exact cylBasicMod_noRand
+  · exact cylCompTorsoMod_noRand
+  · exact cylExtMod_noRand
+  · exact cylMainMod_noRand _ _ _ _ _ _
+  · exact cyl_diskMapMod_noRand
+  · exact cyl_diskRecsMod_noRand
+  · exact linkedBagHelperMod_noRand _
+  · exact cylLiftMod_noRand _
+  · exact compactHelperMod_noRand _ _ _
+  · exact cyl_planarityEntryMod_noRand
+  · exact cyl_arrayMod_noRand
+  · exact cyl_bucketMod_noRand
+  · exact cyl_dfsOrientMod_noRand
+  · exact cyl_lowptMod_noRand
+  · exact cyl_solverMod_noRand
+  · exact cyl_embedMod_noRand
+  · exact Wram.wramGraphMod_noRand
+  · exact adjMod_noRand
+  · exact cyl_countSortMod_noRand
 
 /-! ## Main contract theorem: `cylinderContract_of_contracts` -/
 
@@ -536,70 +392,73 @@ theorem cylinderContract_of_contracts
     cylBaseMod ("ln_" ++ entryLean) ("dkm_" ++ entryDisk) ("rm_" ++ entryRm)
       ("rm_" ++ entryBound) ("rim_" ++ entryRim) ("ln_" ++ fitsLean)
       ("rm_" ++ fitsRm) ("rim_" ++ fitsRim)
-  let mAll : Module String :=
-    ⟨mBase.procs ++ mLean'.procs ++ mDisk'.procs ++ mRm'.procs ++ mRim'.procs⟩
+  let mAll : Module String := Wram.concatMods [mBase, mLean', mDisk', mRm', mRim']
   have hNoRand : mAll.NoRand := by
-    intro q hq idx
-    simp only [mAll, List.mem_append] at hq
-    rcases hq with (((hq | hq) | hq) | hq) | hq
-    · exact cylBaseMod_noRand _ _ _ _ _ _ _ _ q hq idx
-    · exact renameModule_noRand _ hLeanNoRand q hq idx
-    · exact renameModule_noRand _ hDiskNoRand q hq idx
-    · exact renameModule_noRand _ hRmNoRand q hq idx
-    · exact renameModule_noRand _ hRimNoRand q hq idx
+    refine Wram.concatMods_noRand fun m hm => ?_
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl | rfl | rfl | rfl
+    · exact cylBaseMod_noRand _ _ _ _ _ _ _ _
+    · exact renameModule_noRand _ hLeanNoRand
+    · exact renameModule_noRand _ hDiskNoRand
+    · exact renameModule_noRand _ hRmNoRand
+    · exact renameModule_noRand _ hRimNoRand
   have hNodup : mAll.names.Nodup := by
-    have hBaseNd : mBase.names.Nodup := cylBaseMod_nodup _ _ _ _ _ _ _ _
-    have hBaseNo := cylBaseMod_no_ext_prefix ("ln_" ++ entryLean) ("dkm_" ++ entryDisk)
-      ("rm_" ++ entryRm) ("rm_" ++ entryBound) ("rim_" ++ entryRim)
-      ("ln_" ++ fitsLean) ("rm_" ++ fitsRm) ("rim_" ++ fitsRim)
-    have hLnNd : mLean'.names.Nodup :=
-      renameModule_names_nodup (fun _ _ h => by simpa using h) hLeanNodup
-    have hDkNd : mDisk'.names.Nodup :=
-      renameModule_names_nodup (fun _ _ h => by simpa using h) hDiskNodup
-    have hRmNd : mRm'.names.Nodup :=
-      renameModule_names_nodup (fun _ _ h => by simpa using h) hRmNodup
-    have hRimNd : mRim'.names.Nodup :=
-      renameModule_names_nodup (fun _ _ h => by simpa using h) hRimNodup
     have hnames : mAll.names =
-        mBase.names ++ (mLean'.names ++ (mDisk'.names ++ (mRm'.names ++ mRim'.names))) := by
-      simp [mAll, Module.names, List.map_append, List.append_assoc]
-    rw [hnames, List.nodup_append, List.nodup_append, List.nodup_append, List.nodup_append]
-    refine ⟨hBaseNd, ⟨hLnNd, ⟨hDkNd, ⟨hRmNd, hRimNd, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-    · intro a ha b hb hEq
-      dsimp only [mRm', mRim'] at ha hb
-      rw [renameModule_names, List.mem_map] at ha hb
-      obtain ⟨sa, _, rfl⟩ := ha; obtain ⟨sb, _, rfl⟩ := hb
-      have := congrArg (fun x => x.toList.take 3) hEq; simp [String.toList_append] at this
-    · intro a ha b hb hEq
-      dsimp only [mDisk', mRm', mRim'] at ha hb
-      rw [renameModule_names, List.mem_map] at ha
-      obtain ⟨sa, _, rfl⟩ := ha
-      simp only [List.mem_append, renameModule_names, List.mem_map] at hb
-      rcases hb with ⟨sb, _, rfl⟩ | ⟨sb, _, rfl⟩
-      · have := congrArg (fun x => x.toList.take 3) hEq; simp [String.toList_append] at this
-      · have := congrArg (fun x => x.toList.take 3) hEq; simp [String.toList_append] at this
-    · intro a ha b hb hEq
-      dsimp only [mLean', mDisk', mRm', mRim'] at ha hb
-      rw [renameModule_names, List.mem_map] at ha
-      obtain ⟨sa, _, rfl⟩ := ha
-      simp only [List.mem_append, renameModule_names, List.mem_map] at hb
-      rcases hb with ⟨sb, _, rfl⟩ | ⟨sb, _, rfl⟩ | ⟨sb, _, rfl⟩
-      · have := congrArg (fun x => x.toList.take 3) hEq; simp [String.toList_append] at this
-      · have := congrArg (fun x => x.toList.take 3) hEq; simp [String.toList_append] at this
-      · have := congrArg (fun x => x.toList.take 3) hEq; simp [String.toList_append] at this
-    · intro a ha b hb
-      have hpa := hBaseNo a ha
-      dsimp only [mLean', mDisk', mRm', mRim'] at hb
-      simp only [List.mem_append, renameModule_names, List.mem_map] at hb
-      rcases hb with ⟨sb, _, rfl⟩ | ⟨sb, _, rfl⟩ | ⟨sb, _, rfl⟩ | ⟨sb, _, rfl⟩
-      · exact fun hEq => hpa.1 (hEq ▸ by simp [String.toList_append])
-      · exact fun hEq => hpa.2.1 (hEq ▸ by simp [String.toList_append])
-      · exact fun hEq => hpa.2.2.1 (hEq ▸ by simp [String.toList_append])
-      · exact fun hEq => hpa.2.2.2 (hEq ▸ by simp [String.toList_append])
-  have hMemMain : "cyl_main" ∈ mAll.names := by
-    simp [mAll, mBase, cylBaseMod, cylMainMod, Module.names]
-  have hMemFits : "cyl_fits" ∈ mAll.names := by
-    simp [mAll, mBase, cylBaseMod, cylMainMod, Module.names]
+        mBase.names ++
+        ([("ln_", mLean.names), ("dkm_", mDisk.names), ("rm_", mRm.names), ("rim_", mRim.names)].flatMap
+          fun pl => pl.2.map (pl.1 ++ ·)) := by
+      simp only [mAll, Wram.concatMods_names, mLean', mDisk', mRm', mRim', renameModule_names,
+        List.flatMap_cons, List.flatMap_nil, List.append_nil]
+    rw [hnames]
+    have hpinj : ∀ p : String, Function.Injective (p ++ ·) := fun p a b hab => by
+      have := congrArg String.toList hab
+      simp only [String.toList_append, List.append_cancel_left_eq] at this
+      exact String.toList_inj.mp this
+    have htail :
+        ([("ln_", mLean.names), ("dkm_", mDisk.names), ("rm_", mRm.names), ("rim_", mRim.names)].flatMap
+          fun pl => pl.2.map (pl.1 ++ ·)).Nodup := by
+      simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.nodup_append]
+      refine ⟨hLeanNodup.map (hpinj "ln_"),
+        ⟨hDiskNodup.map (hpinj "dkm_"),
+          ⟨hRmNodup.map (hpinj "rm_"), hRimNodup.map (hpinj "rim_"), ?_⟩, ?_⟩, ?_⟩
+      · intro x hx y hy hxy
+        obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
+        obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
+        have := congrArg (fun s : String => s.toList.take 2) hxy
+        simp [String.toList_append] at this
+      · intro x hx y hy hxy
+        obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
+        rcases List.mem_append.mp hy with hy | hy <;>
+        · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
+          have := congrArg (fun s : String => s.toList.head?) hxy
+          simp [String.toList_append] at this
+      · intro x hx y hy hxy
+        obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
+        rcases List.mem_append.mp hy with hy | hy
+        · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
+          have := congrArg (fun s : String => s.toList.head?) hxy
+          simp [String.toList_append] at this
+        · rcases List.mem_append.mp hy with hy | hy <;>
+          · obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
+            have := congrArg (fun s : String => s.toList.head?) hxy
+            simp [String.toList_append] at this
+    rw [List.nodup_append]
+    refine ⟨cylBaseMod_nodup _ _ _ _ _ _ _ _, htail, ?_⟩
+    intro x hx y hy
+    rw [cylBaseMod_names_eq] at hx
+    have hno := cylBaseNamesConst_no_ext_prefix x hx
+    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.mem_append, List.mem_map] at hy
+    rcases hy with ⟨a, _, rfl⟩ | ⟨a, _, rfl⟩ | ⟨a, _, rfl⟩ | ⟨a, _, rfl⟩
+    · exact hno.1 a
+    · exact hno.2.1 a
+    · exact hno.2.2.1 a
+    · exact hno.2.2.2 a
+  have hMemMain : "cyl_main" ∈ mAll.names :=
+    Wram.mem_concatMods_names_at 0 rfl
+      (Wram.mem_concatMods_names_at 4 rfl (by rw [cylMainMod_names]; simp))
+  have hMemFits : "cyl_fits" ∈ mAll.names :=
+    Wram.mem_concatMods_names_at 0 rfl
+      (Wram.mem_concatMods_names_at 4 rfl (by rw [cylMainMod_names]; simp))
   refine ⟨cylBudget C_lean C'_lean C_disk m_rm T_m T_rm T_rim,
     cylThreshold θ_lean θ_rm m_rm θ_rim,
     cylPolyDeg d_lean dSpace_rm e_rim C_disk,
@@ -613,41 +472,40 @@ theorem cylinderContract_of_contracts
     fun u N hu hθ => cylBudget_poly_bound hLeanB hRmB hRimB hu hθ,
     mAll, "cyl_main", "cyl_fits", hNoRand, hNodup, hMemMain, hMemFits, ?_⟩
   intro w p idx hPlaced
+  have hpBase : mBase.Placed p idx := Wram.placed_concatMods_at hPlaced 0 rfl
   have hpMain : (cylMainMod ("dkm_" ++ entryDisk) ("rim_" ++ entryRim)
       ("ln_" ++ fitsLean) ("rm_" ++ fitsRm) ("rm_" ++ entryBound) ("rim_" ++ fitsRim)).Placed p idx :=
-    fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
+    Wram.placed_concatMods_at hpBase 4 rfl
   by_cases hw1 : 1 < 2 ^ w
-  · -- Submodule placements
-    have hpAux : cylDiskAuxMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpBas : cylBasicMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpCT : cylCompTorsoMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpExt : cylExtMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpMap : diskMapMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpRecs : diskRecsMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpLb : (linkedBagHelperMod ("ln_" ++ entryLean)).Placed p idx :=
-      fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpLift : (cylLiftMod ("dkm_" ++ entryDisk)).Placed p idx :=
-      fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
+  · -- Submodule placements (`O(1)`-node indexed extractions)
+    have hpAux : cylDiskAuxMod.Placed p idx := Wram.placed_concatMods_at hpBase 0 rfl
+    have hpBas : cylBasicMod.Placed p idx := Wram.placed_concatMods_at hpBase 1 rfl
+    have hpCT : cylCompTorsoMod.Placed p idx := Wram.placed_concatMods_at hpBase 2 rfl
+    have hpExt : cylExtMod.Placed p idx := Wram.placed_concatMods_at hpBase 3 rfl
+    have hpMap : diskMapMod.Placed p idx := Wram.placed_concatMods_at hpBase 5 rfl
+    have hpRecs : diskRecsMod.Placed p idx := Wram.placed_concatMods_at hpBase 6 rfl
+    have hpLb : (linkedBagHelperMod ("ln_" ++ entryLean)).Placed p idx := Wram.placed_concatMods_at hpBase 7 rfl
+    have hpLift : (cylLiftMod ("dkm_" ++ entryDisk)).Placed p idx := Wram.placed_concatMods_at hpBase 8 rfl
     have hpCmp : (compactHelperMod "lb_main" ("rm_" ++ entryRm) ("rm_" ++ entryBound)).Placed p idx :=
-      fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpPlEnt : planarityEntryMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpArr : arrayMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpBkt : bucketMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpDfs : dfsOrientMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpLp : lowptMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpSol : solverMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpEmb : embedMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpGraph : Wram.wramGraphMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpAdj : adjMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
-    have hpCs : countSortMod.Placed p idx := fun n b hq => hPlaced n b (by simp [mAll, mBase, cylBaseMod, hq])
+      Wram.placed_concatMods_at hpBase 9 rfl
+    have hpPlEnt : planarityEntryMod.Placed p idx := Wram.placed_concatMods_at hpBase 10 rfl
+    have hpArr : arrayMod.Placed p idx := Wram.placed_concatMods_at hpBase 11 rfl
+    have hpBkt : bucketMod.Placed p idx := Wram.placed_concatMods_at hpBase 12 rfl
+    have hpDfs : dfsOrientMod.Placed p idx := Wram.placed_concatMods_at hpBase 13 rfl
+    have hpLp : lowptMod.Placed p idx := Wram.placed_concatMods_at hpBase 14 rfl
+    have hpSol : solverMod.Placed p idx := Wram.placed_concatMods_at hpBase 15 rfl
+    have hpEmb : embedMod.Placed p idx := Wram.placed_concatMods_at hpBase 16 rfl
+    have hpGraph : Wram.wramGraphMod.Placed p idx := Wram.placed_concatMods_at hpBase 17 rfl
+    have hpAdj : adjMod.Placed p idx := Wram.placed_concatMods_at hpBase 18 rfl
+    have hpCs : countSortMod.Placed p idx := Wram.placed_concatMods_at hpBase 19 rfl
     have hpLean : mLean.Placed p (idx ∘ fun s => "ln_" ++ s) :=
-      placed_of_renameModule (fun n b hq => hPlaced n b (by simp [mAll, mLean', hq]))
+      placed_of_renameModule (Wram.placed_concatMods_at hPlaced 1 rfl)
     have hpDisk : mDisk.Placed p (idx ∘ fun s => "dkm_" ++ s) :=
-      placed_of_renameModule (fun n b hq => hPlaced n b (by simp [mAll, mDisk', hq]))
+      placed_of_renameModule (Wram.placed_concatMods_at hPlaced 2 rfl)
     have hpRm : mRm.Placed p (idx ∘ fun s => "rm_" ++ s) :=
-      placed_of_renameModule (fun n b hq => hPlaced n b (by simp [mAll, mRm', hq]))
+      placed_of_renameModule (Wram.placed_concatMods_at hPlaced 3 rfl)
     have hpRim : mRim.Placed p (idx ∘ fun s => "rim_" ++ s) :=
-      placed_of_renameModule (fun n b hq => hPlaced n b (by simp [mAll, mRim', hq]))
+      placed_of_renameModule (Wram.placed_concatMods_at hPlaced 4 rfl)
     -- External contract specs
     obtain ⟨h_lean, h_leanF⟩ := hLeanMeets w p (idx ∘ fun s => "ln_" ++ s) hpLean
     have h_disk := (hDiskMeets w p (idx ∘ fun s => "dkm_" ++ s) hpDisk).1
@@ -656,48 +514,20 @@ theorem cylinderContract_of_contracts
     have h_rmBound := h_rmAll.2.2.2.1
     have h_rmFits := h_rmAll.2.2.2.2
     obtain ⟨h_rim, h_rimF⟩ := hRimMeets w p (idx ∘ fun s => "rim_" ++ s) hpRim
-    -- Standard library specs
-    have hcopy := copy_meets (w := w) (arrayMod_get hpArr (n := "copy") (s := copy) (by simp [arrayMod]))
-    have hfill := fill_meets (w := w) (arrayMod_get hpArr (n := "fill") (s := fill) (by simp [arrayMod]))
-    have hpre := prefixSums_meets (w := w) (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
-    have hcsSlice := copySlice_meets (w := w) (arrayMod_get hpArr (n := "copySlice") (s := copySlice) (by simp [arrayMod]))
-    have hadj := adjBuild_meets
-      (hpAdj.get (n := "adjBuild") (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill")) (by simp [adjMod]))
-      (adjCount_meets hw1 (hpAdj.get (n := "adjCount") (b := fun _ => adjCount) (by simp [adjMod])))
-      hpre
-      (adjFill_meets hw1 (hpAdj.get (n := "adjFill") (b := fun _ => adjFill) (by simp [adjMod])))
-    have hcs := countSortRec_meets
-      (hpCs.get (n := "countSortRec") (b := fun idx => countSortRec (idx "fill") (idx "csCount") (idx "prefixSums") (idx "csFill")) (by simp [countSortMod]))
-      hfill
-      (csCount_meets (w := w) (hpCs.get (n := "csCount") (b := fun _ => csCount) (by simp [countSortMod])))
-      hpre
-      (csFill_meets (hpCs.get (n := "csFill") (b := fun idx => csFill (idx "copySlice")) (by simp [countSortMod])) hcsSlice)
-    have hpInc := Wram.wramGraphMod_placed_inc hpGraph
-    have hinc := Wram.incBuild_meets hw1
-      (hpInc.get (n := "incBuild") (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill")) (by simp [Wram.incMod]))
-      (Wram.incCount_meets hw1 (hpInc.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod])))
-      hpre
-      (Wram.incFill_meets hw1 (hpInc.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod])))
-    have hpComp := Wram.wramGraphMod_placed_comp hpGraph
-    have hcomp := Wram.components_meets hw1
-      (hpComp.get (n := "components") (b := fun idx => Wram.components (idx "compScan")) (by simp [Wram.compMod]))
-      (Wram.compScan_meets (hpComp.get (n := "compScan") (b := fun _ => Wram.compScan) (by simp [Wram.compMod])))
-    have hpOff := Wram.wramGraphMod_placed_compOff hpGraph
-    have hoff := Wram.compOff_meets hw1
-      (hpOff.get (n := "compOff") (b := fun idx => Wram.compOff (idx "compOffLoop")) (by simp [Wram.compOffMod]))
-      (Wram.compOffLoop_meets hw1
-        (hpOff.get (n := "compOffLoop") (b := fun idx => Wram.compOffLoop (idx "compOffBfs")) (by simp [Wram.compOffMod]))
-        (Wram.compOffBfs_meets hw1
-          (hpOff.get (n := "compOffBfs") (b := fun idx => Wram.compOffBfs (idx "compOffScan")) (by simp [Wram.compOffMod]))
-          (Wram.compOffScan_meets hw1
-            (hpOff.get (n := "compOffScan") (b := fun _ => Wram.compOffScan) (by simp [Wram.compOffMod])))))
-    have hpInd := Wram.wramGraphMod_placed_induced hpGraph
-    have hind := Wram.inducedSubgraph_meets hw1
-      (hpInd.get (n := "inducedSubgraph") (b := fun _ => Wram.inducedSubgraph) (by simp [Wram.inducedMod]))
-    have hpSh := Wram.wramGraphMod_placed_simpleShadow hpGraph
-    have hshad := Wram.simpleShadow_meets hw1
-      (hpSh.get (n := "simpleShadow") (b := fun idx => Wram.simpleShadow (idx "shadowScan")) (by simp [Wram.simpleShadowMod]))
-      (Wram.shadowScan_meets hw1 (hpSh.get (n := "shadowScan") (b := fun _ => Wram.shadowScan) (by simp [Wram.simpleShadowMod])))
+    -- Standard and `Wram` library specs (pre-wired via `StdLink`)
+    have hcopy := Wram.arrayMod_copy_meets (w := w) hpArr
+    have hfill := Wram.arrayMod_fill_meets (w := w) hpArr
+    have hpre := Wram.arrayMod_prefixSums_meets (w := w) hpArr
+    have hcsSlice := Wram.arrayMod_copySlice_meets (w := w) hpArr
+    have hadj := Wram.adjMod_adjBuild_meets hw1 hpArr hpAdj
+    have hcs := countSortRec_meets (get_proc hpCs "countSortRec") hfill
+      (csCount_meets (w := w) (get_proc hpCs "csCount")) hpre
+      (csFill_meets (get_proc hpCs "csFill") hcsSlice)
+    have hinc := Wram.wramGraphMod_incBuild_meets hw1 hpArr hpGraph
+    have hcomp := Wram.wramGraphMod_components_meets hw1 hpGraph
+    have hoff := Wram.wramGraphMod_compOff_meets hw1 hpGraph
+    have hind := Wram.wramGraphMod_inducedSubgraph_meets hw1 hpGraph
+    have hshad := Wram.wramGraphMod_simpleShadow_meets hw1 hpGraph
     have hplan := planarity_meets_placed w hpPlEnt hpArr hpBkt hpDfs hpLp hpSol hpEmb
     -- Assemble all submodules
     have hlb := linkedBagHelperMod_placed_meets hpLb hcopy h_lean
@@ -711,86 +541,34 @@ theorem cylinderContract_of_contracts
         hmk hfv hovg hoeg hpts
     have hextRend := cylExtMod_placed_meets hpExt hpAux hpMap hpRecs hcopy hadj hcs hinc hshad hplan
     -- Assemble `cylMainMod`
-    have hrelSoc := cylRelabelSoc_meets
-      (hpMain.get (n := "cyl_relabelSoc")
-        (b := fun idx => cylRelabelSoc (idx "cyl_buildVertPerm") (idx "cyl_relabelGraph") (idx "cyl_relabelArr"))
-        (by simp [cylMainMod])) hperm hrelG hrelA
-    have hlay := cylExtLayout_meets (w := w)
-      (hpMain.get (n := "cyl_extLayout") (b := fun _ => cylExtLayout) (by simp [cylMainMod]))
-    have hrunExt := cylRunExtRend_meets
-      (hpMain.get (n := "cyl_runExtRend")
-        (b := fun idx => cylRunExtRend (idx "cyl_extLayout") (idx "cyl_buildExtRend"))
-        (by simp [cylMainMod])) hlay hextRend
-    have hrunLift := cylRunLift_meets
-      (hpMain.get (n := "cyl_runLift")
-        (b := fun idx => cylRunLift (idx "lift_main") (idx "cyl_relabelRendition"))
-        (by simp [cylMainMod])) hlift hrelR
-    have hhit := cylMainHit_meets
-      (hpMain.get (n := "cyl_mainHit") (b := fun idx => cylMainHit (idx "cyl_distinguish"))
-        (by simp [cylMainMod])) hdist
-    have hrmLoop := cylFitsRmLoop_meets
-      (hpMain.get (n := "cyl_fitsRmLoop") (b := fun idx => cylFitsRmLoop (idx ("rm_" ++ fitsRm)))
-        (by simp [cylMainMod])) h_rmFits
-    have hcompM := cylFitsComputeM_meets
-      (hpMain.get (n := "cyl_fitsComputeM") (b := fun idx => cylFitsComputeM (idx ("rm_" ++ entryBound)))
-        (by simp [cylMainMod])) h_rmBound
-    have htail := cylFitsTail_meets
-      (hpMain.get (n := "cyl_fitsTail")
-        (b := fun idx => cylFitsTail (idx "cyl_fitsComputeM") (idx ("rim_" ++ fitsRim)))
-        (by simp [cylMainMod])) hcompM h_rimF
+    have hrelSoc := cylRelabelSoc_meets (get_proc hpMain "cyl_relabelSoc") hperm hrelG hrelA
+    have hlay := cylExtLayout_meets (w := w) (get_proc hpMain "cyl_extLayout")
+    have hrunExt := cylRunExtRend_meets (get_proc hpMain "cyl_runExtRend") hlay hextRend
+    have hrunLift := cylRunLift_meets (get_proc hpMain "cyl_runLift") hlift hrelR
+    have hhit := cylMainHit_meets (get_proc hpMain "cyl_mainHit") hdist
+    have hrmLoop := cylFitsRmLoop_meets (get_proc hpMain "cyl_fitsRmLoop") h_rmFits
+    have hcompM := cylFitsComputeM_meets (get_proc hpMain "cyl_fitsComputeM") h_rmBound
+    have htail := cylFitsTail_meets (get_proc hpMain "cyl_fitsTail") hcompM h_rimF
     have hfits := cylFits_meets (fun a d N h => (hRmB a d N h).2)
-      (hpMain.get (n := "cyl_fits")
-        (b := fun idx => cylFits (idx ("ln_" ++ fitsLean)) (idx "cyl_fitsRmLoop") (idx "cyl_fitsTail"))
-        (by simp [cylMainMod])) h_leanF hrmLoop htail
-    have hA1 := cylMainMissA1_meets
-      (hpMain.get (n := "cyl_missA1")
-        (b := fun idx => cylMainMissA1 (idx "lb_main") (idx "cyl_relabelSoc") (idx "cyl_fitsComputeM"))
-        (by simp [cylMainMod])) hlb hrelSoc hcompM
-    have hA2b := cylMainMissA2b_meets
-      (hpMain.get (n := "cyl_missA2b")
-        (b := fun idx => cylMainMissA2b (idx "cyl_emitPadSociety") (idx ("dkm_" ++ entryDisk)))
-        (by simp [cylMainMod])) hemitPad h_disk
-    have hA2 := cylMainMissA2_meets
-      (hpMain.get (n := "cyl_missA2")
-        (b := fun idx => cylMainMissA2 (idx "cyl_compactOnRelab") (idx "cyl_missA2b"))
-        (by simp [cylMainMod])) hcompRel hA2b
-    have hB1 := cylMainMissB1_meets
-      (hpMain.get (n := "cyl_missB1")
-        (b := fun idx => cylMainMissB1 (idx "cyl_relabelSoc") (idx "cyl_torsoBuild") (idx "cyl_emitPadSociety"))
-        (by simp [cylMainMod])) hrelSoc htorso hemitPad
-    have hB2 := cylMainMissB2_meets (m_rm := m_rm)
-      (hpMain.get (n := "cyl_missB2")
-        (b := fun idx => cylMainMissB2 (idx ("rim_" ++ entryRim)) (idx "cyl_runExtRend"))
-        (by simp [cylMainMod])) h_rim hrunExt
-    have hC1 := cylMainMissC1_meets
-      (hpMain.get (n := "cyl_missC1") (b := fun idx => cylMainMissC1 (idx "cyl_runLift"))
-        (by simp [cylMainMod])) hrunLift
-    have hC2 := cylMainMissC2_meets (m_rm := m_rm)
-      (hpMain.get (n := "cyl_missC2") (b := fun idx => cylMainMissC2 (idx "cyl_runLift"))
-        (by simp [cylMainMod])) hrunLift
-    have hC := cylMainMissC_meets
-      (hpMain.get (n := "cyl_missC")
-        (b := fun idx => cylMainMissC (idx "cyl_missC1") (idx "cyl_missC2"))
-        (by simp [cylMainMod])) hC1 hC2
-    have hmain := cylMain_meets
-      (hpMain.get (n := "cyl_main")
-        (b := fun idx => cylMain (idx ("dkm_" ++ entryDisk)) (idx "cyl_mainHit") (idx "cyl_missA1")
-          (idx "cyl_missA2") (idx "cyl_missB1") (idx "cyl_missB2") (idx "cyl_missC"))
-        (by simp [cylMainMod])) h_disk hhit hA1 hA2 hB1 hB2 hC
+      (get_proc hpMain "cyl_fits") h_leanF hrmLoop htail
+    have hA1 := cylMainMissA1_meets (get_proc hpMain "cyl_missA1") hlb hrelSoc hcompM
+    have hA2b := cylMainMissA2b_meets (get_proc hpMain "cyl_missA2b") hemitPad h_disk
+    have hA2 := cylMainMissA2_meets (get_proc hpMain "cyl_missA2") hcompRel hA2b
+    have hB1 := cylMainMissB1_meets (get_proc hpMain "cyl_missB1") hrelSoc htorso hemitPad
+    have hB2 := cylMainMissB2_meets (m_rm := m_rm) (get_proc hpMain "cyl_missB2") h_rim hrunExt
+    have hC1 := cylMainMissC1_meets (get_proc hpMain "cyl_missC1") hrunLift
+    have hC2 := cylMainMissC2_meets (m_rm := m_rm) (get_proc hpMain "cyl_missC2") hrunLift
+    have hC := cylMainMissC_meets (get_proc hpMain "cyl_missC") hC1 hC2
+    have hmain := cylMain_meets (get_proc hpMain "cyl_main") h_disk hhit hA1 hA2 hB1 hB2 hC
     exact ⟨hmain, hfits⟩
   · -- Vacuous case `2 ^ w ≤ 1`: both budgets exceed `1`, so `hp + budget + r < 2 ^ w` is impossible.
     constructor
-    · have hp_proc := hpMain.get (n := "cyl_main")
-        (b := fun idx => cylMain (idx ("dkm_" ++ entryDisk)) (idx "cyl_mainHit") (idx "cyl_missA1")
-          (idx "cyl_missA2") (idx "cyl_missB1") (idx "cyl_missB2") (idx "cyl_missC"))
-        (by simp [cylMainMod])
+    · have hp_proc := get_proc hpMain "cyl_main"
       sep_enter ⟨u, S, r⟩ with hu _ _ _ hhFit
       have hge := (cyl_miss_budget_bounds (C_lean := C_lean) (C'_lean := C'_lean) (C_disk := C_disk)
         (m_rm := m_rm) (T_m := T_m) (T_rm := T_rm) (T_rim := T_rim) (N := S.size) hu).2.2.2.2.2.2
       wr_omega
-    · have hp_proc := hpMain.get (n := "cyl_fits")
-        (b := fun idx => cylFits (idx ("ln_" ++ fitsLean)) (idx "cyl_fitsRmLoop") (idx "cyl_fitsTail"))
-        (by simp [cylMainMod])
+    · have hp_proc := get_proc hpMain "cyl_fits"
       sep_enter ⟨u, N, r⟩ with hfit
       have hge : 2 ≤ fitsSpace (cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm) u N := by
         unfold fitsSpace

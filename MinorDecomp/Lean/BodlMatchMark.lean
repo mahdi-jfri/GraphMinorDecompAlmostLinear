@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlMatchStar
 public import MinorDecomp.Lean.BodlMatchCount
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.8: the marking pass as a program

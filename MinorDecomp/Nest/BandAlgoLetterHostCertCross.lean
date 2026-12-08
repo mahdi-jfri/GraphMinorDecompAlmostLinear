@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHostCertNear
 public import MinorDecomp.Nest.LetterCrossHostCells
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of a crosscap band, from the program's map: the program in the terms of the proof

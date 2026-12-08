@@ -8,6 +8,7 @@ public import MinorDecomp.Folio.FolioApexFormulaSnap
 public import MinorDecomp.Folio.WallOfGrid
 public import MinorDecomp.Grid.WallBuild
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wall, Pattern-Remapping, and Environment Helpers for the apex-or-folio step's MSO₂ Formula

@@ -6,6 +6,7 @@ public import WordRAM.Std.Array
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Word-RAM Helper Procedures for `dynShrink` (`[Dyn2023, §6 & Lemma 3.9]`)

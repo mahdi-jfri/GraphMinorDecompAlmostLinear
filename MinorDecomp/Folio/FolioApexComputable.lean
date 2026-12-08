@@ -4,11 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
 
-public import MinorDecomp.Folio.FolioApexCodeEval
+public import MinorDecomp.Folio.PartrecEntries
 public import MinorDecomp.Folio.FolioApexFormulaDefs
 public import MinorDecomp.Folio.FolioApexGridQuery
 import Mathlib.Computability.Primrec.List
 import Mathlib.Computability.PartrecCode
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Computable Formula Encoders and Verified Runtime Parameter Emitter for the apex-or-folio step of
@@ -33,7 +35,7 @@ parameter-free Word-RAM module `folioApexParamEmitMod` built on top of the unive
 
 namespace MinorDecomp
 
-open WordRAM WordRAM.Sep FolioApexCodeEval FolioApexMso
+open WordRAM WordRAM.Sep FolioApexMso
 
 @[expose] public section
 
@@ -3161,98 +3163,122 @@ theorem folioApexBagWordCode_eval (z : ℕ) :
 
 /-- Minimum cap required to evaluate `folioApexWidthCode` at `(p, a, d)`. -/
 noncomputable def folioApexWidthMinCap (p a d : ℕ) : ℕ :=
-  minCodeCap folioApexWidthCode folioApexWidthCode_eval (encodeTriple p a d)
+  codeCap folioApexWidthCode
+    (fun n => ⟨folioApexWidthFn n, by rw [folioApexWidthCode_eval]; exact Part.mem_some _⟩)
+    (encodeTriple p a d)
 
 /-- Minimum cap required to emit `(folioApexFormula p a d).encode`. -/
 noncomputable def folioApexDynListMinCap (p a d : ℕ) : ℕ :=
-  minListCap folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval (encodeTriple p a d)
+  prListCap folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval (encodeTriple p a d)
 
 /-- Minimum cap required to emit `(apexGridBagFormula p).encode`. -/
 noncomputable def folioApexBagListMinCap (p : ℕ) : ℕ :=
-  minListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p
+  prListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p
 
 theorem computable_folioApexWidthMinCap :
     Computable (fun t : ℕ × ℕ × ℕ => folioApexWidthMinCap t.1 t.2.1 t.2.2) :=
-  (computable_minCodeCap folioApexWidthCode folioApexWidthCode_eval).comp primrec_encodeTriple.to_comp
+  (computable_codeCap folioApexWidthCode
+    (fun n => ⟨folioApexWidthFn n, by rw [folioApexWidthCode_eval]; exact Part.mem_some _⟩)).comp
+    primrec_encodeTriple.to_comp
 
 theorem computable_folioApexDynListMinCap :
     Computable (fun t : ℕ × ℕ × ℕ => folioApexDynListMinCap t.1 t.2.1 t.2.2) :=
-  (computable_minListCap folioApexDynLenCode folioApexDynWordCode computable_folioApexDynCodeFn
+  (computable_prListCap folioApexDynLenCode folioApexDynWordCode computable_folioApexDynCodeFn
     folioApexDynLenCode_eval folioApexDynWordCode_eval).comp primrec_encodeTriple.to_comp
 
 theorem computable_folioApexBagListMinCap : Computable folioApexBagListMinCap :=
-  computable_minListCap folioApexBagLenCode folioApexBagWordCode computable_folioApexBagCodeFn
+  computable_prListCap folioApexBagLenCode folioApexBagWordCode computable_folioApexBagCodeFn
     folioApexBagLenCode_eval folioApexBagWordCode_eval
 
 /-- Self-contained deterministic `Module String` bundling the universal `Nat.Partrec.Code`
-evaluator (`folioApexCodeEvalMod`) with the five constant-bytecode loaders for the apex-or-folio
-step's parameters and MSO₂ query formulas. -/
+evaluator (`partrecCoreMod`) with `wramPair` and the five constant-bytecode loaders for the
+apex-or-folio step's parameters and MSO₂ query formulas. -/
 noncomputable def folioApexParamEmitMod : Module String :=
-  ⟨folioApexCodeEvalMod.procs ++
-    [ ("folioApexLoadWidthCode",   fun _ => writeConstListProc (codeArr folioApexWidthCode))
-    , ("folioApexLoadDynLenCode",  fun _ => writeConstListProc (codeArr folioApexDynLenCode))
-    , ("folioApexLoadDynWordCode", fun _ => writeConstListProc (codeArr folioApexDynWordCode))
-    , ("folioApexLoadBagLenCode",  fun _ => writeConstListProc (codeArr folioApexBagLenCode))
-    , ("folioApexLoadBagWordCode", fun _ => writeConstListProc (codeArr folioApexBagWordCode)) ]⟩
+  ⟨partrecCoreMod.procs ++
+    [ ("folioApexWramPair",        fun _ => wramPair)
+    , ("folioApexLoadWidthCode",   fun _ => partrecEmitConstProc (compileCode folioApexWidthCode))
+    , ("folioApexLoadDynLenCode",  fun _ => partrecEmitConstProc (compileCode folioApexDynLenCode))
+    , ("folioApexLoadDynWordCode", fun _ => partrecEmitConstProc (compileCode folioApexDynWordCode))
+    , ("folioApexLoadBagLenCode",  fun _ => partrecEmitConstProc (compileCode folioApexBagLenCode))
+    , ("folioApexLoadBagWordCode", fun _ => partrecEmitConstProc (compileCode folioApexBagWordCode)) ]⟩
 
 public theorem folioApexParamEmitMod_noRand : folioApexParamEmitMod.NoRand := by
   intro q hq idx
   rcases List.mem_append.mp hq with hq | hq
-  · exact folioApexCodeEvalMod_noRand q hq idx
+  · exact partrecCoreMod_noRand q hq idx
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl <;> exact writeConstListProc_noRand _
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl
+    · unfold wramPair; wram_no_rand
+    · exact partrecEmitConstProc_noRand _
+    · exact partrecEmitConstProc_noRand _
+    · exact partrecEmitConstProc_noRand _
+    · exact partrecEmitConstProc_noRand _
+    · exact partrecEmitConstProc_noRand _
 
 public theorem folioApexParamEmitMod_names_eq :
     folioApexParamEmitMod.names =
-      folioApexCodeEvalMod.names ++
-        ["folioApexLoadWidthCode", "folioApexLoadDynLenCode", "folioApexLoadDynWordCode",
-         "folioApexLoadBagLenCode", "folioApexLoadBagWordCode"] := by
+      partrecCoreMod.names ++
+        ["folioApexWramPair", "folioApexLoadWidthCode", "folioApexLoadDynLenCode",
+         "folioApexLoadDynWordCode", "folioApexLoadBagLenCode", "folioApexLoadBagWordCode"] := by
   simp [folioApexParamEmitMod, Module.names]
 
 public theorem folioApexParamEmitMod_names_nodup : folioApexParamEmitMod.names.Nodup := by
   rw [folioApexParamEmitMod_names_eq]
-  exact nodup_of_check (by decide)
+  simp only [partrecCoreMod, Module.names, List.map_cons, List.map_nil, List.cons_append, List.nil_append]
+  fast_names_nodup
 
 /-- Full verified specifications for all procedures of `folioApexParamEmitMod`. -/
 public theorem folioApexParamEmitMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
     (hP : folioApexParamEmitMod.Placed prog idx) :
-    Meets w prog (idx "folioApexWramPairCapped") (wramPairCappedSpec w) ∧
     Meets w prog (idx "folioApexWramPair") (wramPairSpec w) ∧
-    Meets w prog (idx "folioApexEvalCodeCapped") (evalCodeCappedSpec w) ∧
-    Meets w prog (idx "folioApexLoadWidthCode") (writeConstListSpec w (codeArr folioApexWidthCode)) ∧
-    Meets w prog (idx "folioApexLoadDynLenCode") (writeConstListSpec w (codeArr folioApexDynLenCode)) ∧
-    Meets w prog (idx "folioApexLoadDynWordCode") (writeConstListSpec w (codeArr folioApexDynWordCode)) ∧
-    Meets w prog (idx "folioApexLoadBagLenCode") (writeConstListSpec w (codeArr folioApexBagLenCode)) ∧
-    Meets w prog (idx "folioApexLoadBagWordCode") (writeConstListSpec w (codeArr folioApexBagWordCode)) ∧
-    Meets w prog (idx "folioApexEvalCodeDoubling") (evalCodeDoublingSpec w folioApexWidthCode folioApexWidthCode_eval) ∧
-    Meets w prog (idx "folioApexEvalCodeDoubling") (evalCodeDoublingBlockSpec w folioApexWidthCode folioApexWidthCode_eval) ∧
-    Meets w prog (idx "folioApexEmitCodeListCapped")
-      (emitCodeListCappedSpec w folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval) ∧
-    Meets w prog (idx "folioApexEmitCodeListCapped")
-      (emitCodeListCappedSpec w folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval) ∧
-    Meets w prog (idx "folioApexEmitCodeListDoubling")
-      (emitCodeListDoublingSpec w folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval) ∧
-    Meets w prog (idx "folioApexEmitCodeListDoubling")
-      (emitCodeListDoublingSpec w folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval) := by
-  have hEvalPlaced : folioApexCodeEvalMod.Placed prog idx := fun n b hm =>
+    Meets w prog (idx "folioApexLoadWidthCode")
+      ((partrecEmitConstSpec w (compileCode folioApexWidthCode)).withCost fun _ _ => 6 * (compileCode folioApexWidthCode).length + 10) ∧
+    Meets w prog (idx "folioApexLoadDynLenCode")
+      ((partrecEmitConstSpec w (compileCode folioApexDynLenCode)).withCost fun _ _ => 6 * (compileCode folioApexDynLenCode).length + 10) ∧
+    Meets w prog (idx "folioApexLoadDynWordCode")
+      ((partrecEmitConstSpec w (compileCode folioApexDynWordCode)).withCost fun _ _ => 6 * (compileCode folioApexDynWordCode).length + 10) ∧
+    Meets w prog (idx "folioApexLoadBagLenCode")
+      ((partrecEmitConstSpec w (compileCode folioApexBagLenCode)).withCost fun _ _ => 6 * (compileCode folioApexBagLenCode).length + 10) ∧
+    Meets w prog (idx "folioApexLoadBagWordCode")
+      ((partrecEmitConstSpec w (compileCode folioApexBagWordCode)).withCost fun _ _ => 6 * (compileCode folioApexBagWordCode).length + 10) ∧
+    Meets w prog (idx "prRunDoubling")
+      ((prRunDoublingSpec w folioApexWidthCode folioApexWidthCode_eval).withCost fun x _ =>
+        prDoublingCost (codeCap folioApexWidthCode (fun n => ⟨folioApexWidthFn n, by rw [folioApexWidthCode_eval]; exact Part.mem_some _⟩) x.1)) ∧
+    Meets w prog (idx "prRunDoubling")
+      ((prRunDoublingSpec w folioApexDynLenCode folioApexDynLenCode_eval).withCost fun x _ =>
+        prDoublingCost (codeCap folioApexDynLenCode (fun n => ⟨(folioApexDynCodeFn n).length, by rw [folioApexDynLenCode_eval]; exact Part.mem_some _⟩) x.1)) ∧
+    Meets w prog (idx "prRunDoubling")
+      ((prRunDoublingSpec w folioApexDynWordCode folioApexDynWordCode_eval).withCost fun x _ =>
+        prDoublingCost (codeCap folioApexDynWordCode (fun z => ⟨(folioApexDynCodeFn z.unpair.1).getD z.unpair.2 0, by rw [folioApexDynWordCode_eval]; exact Part.mem_some _⟩) x.1)) ∧
+    Meets w prog (idx "prRunDoubling")
+      ((prRunDoublingSpec w folioApexBagLenCode folioApexBagLenCode_eval).withCost fun x _ =>
+        prDoublingCost (codeCap folioApexBagLenCode (fun n => ⟨(folioApexBagCodeFn n).length, by rw [folioApexBagLenCode_eval]; exact Part.mem_some _⟩) x.1)) ∧
+    Meets w prog (idx "prRunDoubling")
+      ((prRunDoublingSpec w folioApexBagWordCode folioApexBagWordCode_eval).withCost fun x _ =>
+        prDoublingCost (codeCap folioApexBagWordCode (fun z => ⟨(folioApexBagCodeFn z.unpair.1).getD z.unpair.2 0, by rw [folioApexBagWordCode_eval]; exact Part.mem_some _⟩) x.1)) := by
+  have hCorePlaced : partrecCoreMod.Placed prog idx := fun n b hm =>
     hP n b (List.mem_append_left _ hm)
-  have hEval := folioApexCodeEvalMod_meets (w := w) hEvalPlaced
-  have hLoad : ∀ name L, (name, fun (_ : String → ℕ) => writeConstListProc L) ∈
-      ([ ("folioApexLoadWidthCode",   fun _ => writeConstListProc (codeArr folioApexWidthCode))
-       , ("folioApexLoadDynLenCode",  fun _ => writeConstListProc (codeArr folioApexDynLenCode))
-       , ("folioApexLoadDynWordCode", fun _ => writeConstListProc (codeArr folioApexDynWordCode))
-       , ("folioApexLoadBagLenCode",  fun _ => writeConstListProc (codeArr folioApexBagLenCode))
-       , ("folioApexLoadBagWordCode", fun _ => writeConstListProc (codeArr folioApexBagWordCode)) ] :
+  have hCore := partrecCoreMod_meets (w := w) hCorePlaced
+  have hPair := wramPair_meets (w := w) (hP "folioApexWramPair" (fun _ => wramPair) (List.mem_append_right _ (by simp)))
+  have hLoad : ∀ name L, (name, fun (_ : String → ℕ) => partrecEmitConstProc L) ∈
+      ([ ("folioApexWramPair",        fun _ => wramPair)
+       , ("folioApexLoadWidthCode",   fun _ => partrecEmitConstProc (compileCode folioApexWidthCode))
+       , ("folioApexLoadDynLenCode",  fun _ => partrecEmitConstProc (compileCode folioApexDynLenCode))
+       , ("folioApexLoadDynWordCode", fun _ => partrecEmitConstProc (compileCode folioApexDynWordCode))
+       , ("folioApexLoadBagLenCode",  fun _ => partrecEmitConstProc (compileCode folioApexBagLenCode))
+       , ("folioApexLoadBagWordCode", fun _ => partrecEmitConstProc (compileCode folioApexBagWordCode)) ] :
         List (String × ((String → ℕ) → Stmt))) →
-      Meets w prog (idx name) (writeConstListSpec w L) := fun name L hmem =>
-    writeConstListProc_meets L (hP name _ (List.mem_append_right _ hmem))
-  obtain ⟨hDblW, hDblWB⟩ := hEval.2.2.2.1 folioApexWidthCode folioApexWidthFn folioApexWidthCode_eval
-  obtain ⟨hDynCap, hDynDbl⟩ := hEval.2.2.2.2 folioApexDynLenCode folioApexDynWordCode folioApexDynCodeFn folioApexDynLenCode_eval folioApexDynWordCode_eval
-  obtain ⟨hBagCap, hBagDbl⟩ := hEval.2.2.2.2 folioApexBagLenCode folioApexBagWordCode folioApexBagCodeFn folioApexBagLenCode_eval folioApexBagWordCode_eval
-  exact ⟨hEval.1, hEval.2.1, hEval.2.2.1,
+      Meets w prog (idx name) ((partrecEmitConstSpec w L).withCost fun _ _ => 6 * L.length + 10) := fun name L hmem =>
+    partrecEmitConstProc_meets (hp := hP name _ (List.mem_append_right _ hmem))
+  have hDbl := hCore.2.2.2.2.2.2
+  exact ⟨hPair,
     hLoad _ _ (by simp), hLoad _ _ (by simp), hLoad _ _ (by simp),
     hLoad _ _ (by simp), hLoad _ _ (by simp),
-    hDblW, hDblWB, hDynCap, hBagCap, hDynDbl, hBagDbl⟩
+    hDbl folioApexWidthCode folioApexWidthCode_eval,
+    hDbl folioApexDynLenCode folioApexDynLenCode_eval,
+    hDbl folioApexDynWordCode folioApexDynWordCode_eval,
+    hDbl folioApexBagLenCode folioApexBagLenCode_eval,
+    hDbl folioApexBagWordCode folioApexBagWordCode_eval⟩
 
 end FolioApexComputable
 

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Existence
 public import MinorDecomp.Lean.SmallLeanWit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two halves of a refinement (Korhonen, Lemmas 15.23, 15.24 and 15.27)

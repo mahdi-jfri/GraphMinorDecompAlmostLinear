@@ -7,6 +7,7 @@ public import MinorDecomp.Society.Depth
 import MinorDecomp.Folio.Exchange
 import MinorDecomp.Maps.Surfaces
 import MinorDecomp.Society.Peel
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Edge-owned piece assemblies and terminal-partition transfer for Lemma 8.7

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanSolveBag
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The node of a leaf decomposition that holds the adhesion

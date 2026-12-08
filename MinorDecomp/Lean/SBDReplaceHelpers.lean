@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDStore
 public import MinorDecomp.Lean.SBDTreeMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Helper mathematics and Word-RAM primitives for node replacement (Korhonen, Lemma 8.5)

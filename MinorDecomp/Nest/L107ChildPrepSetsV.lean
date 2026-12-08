@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildPrepScan
 public import MinorDecomp.Nest.Lemma108Contract
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # W2 Opening-Set Loop Builders (`L107ChildPrepSets`)

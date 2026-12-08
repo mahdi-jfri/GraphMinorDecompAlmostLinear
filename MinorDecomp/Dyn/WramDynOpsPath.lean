@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramDynamicTD
 
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Height-Fuelled Root-Path Walk and Height-Comparing Edge Deletion (`tdPathToRootH`, `dynClearEdgeH`)

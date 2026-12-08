@@ -6,8 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostEdgesB
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostEdgesC
+import MinorDecomp.Nest.BandAlgoLetterRunHostPeel
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Host Skeleton Edge Driver (`BandAlgoLetterHandleRunHostSkelEdges`)
@@ -232,22 +234,26 @@ def lhRunHostSkelEdgesSpec (w : ℕ) : Spec LhRunHostSkelEdgesIn where
 
 end
 
+private lemma hostSide_len_le (b1 : List ℕ) (u : ℕ) (nds : List ℕ) (b2 : List ℕ) (v : ℕ) :
+    (lcHostSide b1 u nds b2 v).length ≤ b1.length + nds.length + b2.length := by
+  have h1 := lcHostSide_length_le b1 u nds b2 v
+  have h2 := lcBankSeg_length_le b1 u (nds.getLastD 0)
+  have h3 := lcBankSeg_length_le b2 (nds.getD 0 0) v
+  wr_omega
+
+private lemma inner_len_le (l : List ℕ) (i j : ℕ) :
+    ((l.drop (i + 1)).take (j - i - 1)).length ≤ l.length := by simp
+
 private lemma edges03_len_le (x : LhRunHostEdges03In) :
     (lhRunHostEdges03List x).flatten.length ≤
       x.inXA.length + x.inXB.length + x.XbA.length + 2 * x.XbB.length + x.YbA.length +
         x.w1Nds.length + x.w2Nds.length := by
   simp only [lhRunHostEdges03List, List.flatten_cons, List.flatten_nil, List.append_nil,
     List.length_append]
-  have h1 : ((x.inXA.drop (x.idxs.getD 0 0 + 1)).take
-      (x.idxs.getD 1 0 - x.idxs.getD 0 0 - 1)).length ≤ x.inXA.length := by simp
-  have h2 : ((x.inXB.drop (x.idxs.getD 2 0 + 1)).take
-      (x.idxs.getD 3 0 - x.idxs.getD 2 0 - 1)).length ≤ x.inXB.length := by simp
-  have h3 := lcHostSide_length_le x.XbA (x.corners.getD 1 0) x.w1Nds x.XbB (x.corners.getD 2 0)
-  have h4 := lcBankSeg_length_le x.XbA (x.corners.getD 1 0) (x.w1Nds.getLastD 0)
-  have h5 := lcBankSeg_length_le x.XbB (x.w1Nds.getD 0 0) (x.corners.getD 2 0)
-  have h6 := lcHostSide_length_le x.XbB (x.corners.getD 3 0) x.w2Nds x.YbA (x.corners.getD 4 0)
-  have h7 := lcBankSeg_length_le x.XbB (x.corners.getD 3 0) (x.w2Nds.getLastD 0)
-  have h8 := lcBankSeg_length_le x.YbA (x.w2Nds.getD 0 0) (x.corners.getD 4 0)
+  have := inner_len_le x.inXA (x.idxs.getD 0 0) (x.idxs.getD 1 0)
+  have := inner_len_le x.inXB (x.idxs.getD 2 0) (x.idxs.getD 3 0)
+  have := hostSide_len_le x.XbA (x.corners.getD 1 0) x.w1Nds x.XbB (x.corners.getD 2 0)
+  have := hostSide_len_le x.XbB (x.corners.getD 3 0) x.w2Nds x.YbA (x.corners.getD 4 0)
   wr_omega
 
 private lemma edges47_len_le (x : LhRunHostEdges47In) :
@@ -256,24 +262,11 @@ private lemma edges47_len_le (x : LhRunHostEdges47In) :
         x.w3Nds.length + x.w4Nds.length := by
   simp only [lhRunHostEdges47Out, List.flatten_append, List.flatten_cons, List.flatten_nil,
     List.append_nil, List.length_append, Nat.add_sub_cancel_left]
-  have h1 : ((x.inYA.drop (x.idxs.getD 4 0 + 1)).take
-      (x.idxs.getD 5 0 - x.idxs.getD 4 0 - 1)).length ≤ x.inYA.length := by simp
-  have h2 : ((x.inYB.drop (x.idxs.getD 6 0 + 1)).take
-      (x.idxs.getD 7 0 - x.idxs.getD 6 0 - 1)).length ≤ x.inYB.length := by simp
-  have h3 := lcHostSide_length_le x.YbA (x.corners.getD 5 0) x.w3Nds x.YbB (x.corners.getD 6 0)
-  have h4 := lcBankSeg_length_le x.YbA (x.corners.getD 5 0) (x.w3Nds.getLastD 0)
-  have h5 := lcBankSeg_length_le x.YbB (x.w3Nds.getD 0 0) (x.corners.getD 6 0)
-  have h6 := lcHostSide_length_le x.YbB (x.corners.getD 7 0) x.w4Nds x.XbA (x.corners.getD 0 0)
-  have h7 := lcBankSeg_length_le x.YbB (x.corners.getD 7 0) (x.w4Nds.getLastD 0)
-  have h8 := lcBankSeg_length_le x.XbA (x.w4Nds.getD 0 0) (x.corners.getD 0 0)
+  have := inner_len_le x.inYA (x.idxs.getD 4 0) (x.idxs.getD 5 0)
+  have := inner_len_le x.inYB (x.idxs.getD 6 0) (x.idxs.getD 7 0)
+  have := hostSide_len_le x.YbA (x.corners.getD 5 0) x.w3Nds x.YbB (x.corners.getD 6 0)
+  have := hostSide_len_le x.YbB (x.corners.getD 7 0) x.w4Nds x.XbA (x.corners.getD 0 0)
   wr_omega
-
-private lemma sub_sub_eq_sub {cap a b c : ℕ} (ha : a ≤ b) (hb : b ≤ c) :
-    cap - a - (b - a) - (c - b) = cap - c := by wr_omega
-
-private lemma getElem_of_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h : l.getD i 0 = v) :
-    l[i]'hi = v := by
-  rw [← List.getD_eq_getElem l 0 hi]; exact h
 
 public section
 
@@ -285,40 +278,20 @@ theorem lhRunHostSkelEdges_flatten_le_cap (x : LhRunHostSkelEdgesIn) (hOk : x.Ok
     x.edges.flatten.length ≤ x.capFlat := by
   rcases hOk with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
     _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hCap⟩
-  have h1 := lcHostSide_length_le x.XbA (x.corners.getD 1 0) x.w1Nds x.XbB (x.corners.getD 2 0)
-  have h2 := lcBankSeg_length_le x.XbA (x.corners.getD 1 0) (x.w1Nds.getLastD 0)
-  have h3 := lcBankSeg_length_le x.XbB (x.w1Nds.getD 0 0) (x.corners.getD 2 0)
-  have h4 := lcHostSide_length_le x.XbB (x.corners.getD 3 0) x.w2Nds x.YbA (x.corners.getD 4 0)
-  have h5 := lcBankSeg_length_le x.XbB (x.corners.getD 3 0) (x.w2Nds.getLastD 0)
-  have h6 := lcBankSeg_length_le x.YbA (x.w2Nds.getD 0 0) (x.corners.getD 4 0)
-  have h7 := lcHostSide_length_le x.YbA (x.corners.getD 5 0) x.w3Nds x.YbB (x.corners.getD 6 0)
-  have h8 := lcBankSeg_length_le x.YbA (x.corners.getD 5 0) (x.w3Nds.getLastD 0)
-  have h9 := lcBankSeg_length_le x.YbB (x.w3Nds.getD 0 0) (x.corners.getD 6 0)
-  have h10 := lcHostSide_length_le x.YbB (x.corners.getD 7 0) x.w4Nds x.XbA (x.corners.getD 0 0)
-  have h11 := lcBankSeg_length_le x.YbB (x.corners.getD 7 0) (x.w4Nds.getLastD 0)
-  have h12 := lcBankSeg_length_le x.XbA (x.w4Nds.getD 0 0) (x.corners.getD 0 0)
-  have h13 := lcHostSide_length_le x.XbA (x.corners.getD 1 0) x.sa2Nds x.YbA (x.corners.getD 4 0)
-  have h14 := lcBankSeg_length_le x.XbA (x.corners.getD 1 0) (x.sa2Nds.getLastD 0)
-  have h15 := lcBankSeg_length_le x.YbA (x.sa2Nds.getD 0 0) (x.corners.getD 4 0)
-  have h16 := lcHostSide_length_le x.YbA (x.corners.getD 5 0) x.sa1Nds x.XbA (x.corners.getD 0 0)
-  have h17 := lcBankSeg_length_le x.YbA (x.corners.getD 5 0) (x.sa1Nds.getLastD 0)
-  have h18 := lcBankSeg_length_le x.XbA (x.sa1Nds.getD 0 0) (x.corners.getD 0 0)
-  have h19 := lcHostSide_length_le x.XbB (x.corners.getD 3 0) x.sb2Nds x.YbB (x.corners.getD 6 0)
-  have h20 := lcBankSeg_length_le x.XbB (x.corners.getD 3 0) (x.sb2Nds.getLastD 0)
-  have h21 := lcBankSeg_length_le x.YbB (x.sb2Nds.getD 0 0) (x.corners.getD 6 0)
-  have h22 := lcHostSide_length_le x.YbB (x.corners.getD 7 0) x.sb1Nds x.XbB (x.corners.getD 2 0)
-  have h23 := lcBankSeg_length_le x.YbB (x.corners.getD 7 0) (x.sb1Nds.getLastD 0)
-  have h24 := lcBankSeg_length_le x.XbB (x.sb1Nds.getD 0 0) (x.corners.getD 2 0)
   simp only [LhRunHostSkelEdgesIn.edges, List.flatten_cons, List.flatten_nil, List.append_nil,
     List.length_append]
-  have hiA : ((x.inXA.drop (x.idxs.getD 0 0 + 1)).take
-      (x.idxs.getD 1 0 - x.idxs.getD 0 0 - 1)).length ≤ x.inXA.length := by simp
-  have hiB : ((x.inXB.drop (x.idxs.getD 2 0 + 1)).take
-      (x.idxs.getD 3 0 - x.idxs.getD 2 0 - 1)).length ≤ x.inXB.length := by simp
-  have hjA : ((x.inYA.drop (x.idxs.getD 4 0 + 1)).take
-      (x.idxs.getD 5 0 - x.idxs.getD 4 0 - 1)).length ≤ x.inYA.length := by simp
-  have hjB : ((x.inYB.drop (x.idxs.getD 6 0 + 1)).take
-      (x.idxs.getD 7 0 - x.idxs.getD 6 0 - 1)).length ≤ x.inYB.length := by simp
+  have := inner_len_le x.inXA (x.idxs.getD 0 0) (x.idxs.getD 1 0)
+  have := inner_len_le x.inXB (x.idxs.getD 2 0) (x.idxs.getD 3 0)
+  have := inner_len_le x.inYA (x.idxs.getD 4 0) (x.idxs.getD 5 0)
+  have := inner_len_le x.inYB (x.idxs.getD 6 0) (x.idxs.getD 7 0)
+  have := hostSide_len_le x.XbA (x.corners.getD 1 0) x.w1Nds x.XbB (x.corners.getD 2 0)
+  have := hostSide_len_le x.XbB (x.corners.getD 3 0) x.w2Nds x.YbA (x.corners.getD 4 0)
+  have := hostSide_len_le x.YbA (x.corners.getD 5 0) x.w3Nds x.YbB (x.corners.getD 6 0)
+  have := hostSide_len_le x.YbB (x.corners.getD 7 0) x.w4Nds x.XbA (x.corners.getD 0 0)
+  have := hostSide_len_le x.XbA (x.corners.getD 1 0) x.sa2Nds x.YbA (x.corners.getD 4 0)
+  have := hostSide_len_le x.YbA (x.corners.getD 5 0) x.sa1Nds x.XbA (x.corners.getD 0 0)
+  have := hostSide_len_le x.XbB (x.corners.getD 3 0) x.sb2Nds x.YbB (x.corners.getD 6 0)
+  have := hostSide_len_le x.YbB (x.corners.getD 7 0) x.sb1Nds x.XbB (x.corners.getD 2 0)
   wr_omega
 
 attribute [local irreducible] lcHostSide
@@ -402,53 +375,43 @@ theorem lhRunHostSkelEdges_meets {w : ℕ} {p : Program} {fn edges03 edges47 edg
     show x.pFlat + e47.flatten.length +
       (x.capFlat - e03.flatten.length - (e47.flatten.length - e03.flatten.length)) < 2 ^ w by wr_omega
   have hmF_eq : in811.mF - (x.edges.flatten.length - e47.flatten.length) =
-      x.capFlat - x.edges.flatten.length :=
-    sub_sub_eq_sub he03_le_e47 he47_le_all
-  have hSp0' := getElem_of_getD (by wr_omega) hSp0
-  have hSp1' := getElem_of_getD (by wr_omega) hSp1
-  have hSp3' := getElem_of_getD (by wr_omega) hSp3
-  have hSp4' := getElem_of_getD (by wr_omega) hSp4
-  have hSp23' := getElem_of_getD (by wr_omega) hSp23
-  have hSp24' := getElem_of_getD (by wr_omega) hSp24
-  have hSp25' := getElem_of_getD (by wr_omega) hSp25
-  have hSp27' := getElem_of_getD (by wr_omega) hSp27
-  have hSp28' := getElem_of_getD (by wr_omega) hSp28
-  have hRcA34' := getElem_of_getD (by wr_omega) hRcA34
-  have hRcA36' := getElem_of_getD (by wr_omega) hRcA36
-  have hRcB34' := getElem_of_getD (by wr_omega) hRcB34
-  have hRcB36' := getElem_of_getD (by wr_omega) hRcB36
-  have hCh3' := getElem_of_getD (by wr_omega) hCh3
-  have hCh5' := getElem_of_getD (by wr_omega) hCh5
-  have hCh9' := getElem_of_getD (by wr_omega) hCh9
-  have hCh11' := getElem_of_getD (by wr_omega) hCh11
-  have hCh15' := getElem_of_getD (by wr_omega) hCh15
-  have hCh17' := getElem_of_getD (by wr_omega) hCh17
-  have hCh21' := getElem_of_getD (by wr_omega) hCh21
-  have hCh23' := getElem_of_getD (by wr_omega) hCh23
-  have hCh27' := getElem_of_getD (by wr_omega) hCh27
-  have hCh29' := getElem_of_getD (by wr_omega) hCh29
-  have hCh33' := getElem_of_getD (by wr_omega) hCh33
-  have hCh35' := getElem_of_getD (by wr_omega) hCh35
-  have hCh39' := getElem_of_getD (by wr_omega) hCh39
-  have hCh41' := getElem_of_getD (by wr_omega) hCh41
-  have hCh45' := getElem_of_getD (by wr_omega) hCh45
-  have hCh47' := getElem_of_getD (by wr_omega) hCh47
+      x.capFlat - x.edges.flatten.length := by dsimp only [in811]; wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step
-  rw [hSp0'] at hlXbA; rw [hSp1'] at hlYbA; rw [hSp3'] at hlXbB; rw [hSp4'] at hlYbB
-  rw [hSp23'] at hpChD; subst pChD
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp0] at hlXbA
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp1] at hlYbA
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp3] at hlXbB
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp4] at hlYbB
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp23] at hpChD; subst pChD
   sep_step; sep_step; sep_step; sep_step
-  rw [hSp24'] at hpXbA_1; rw [hSp25'] at hpYbA_1; rw [hSp27'] at hpXbB_1; rw [hSp28'] at hpYbB_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp24] at hpXbA_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp25] at hpYbA_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp27] at hpXbB_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hSp28] at hpYbB_1
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  rw [hRcA34'] at hpInA; rw [hRcB34'] at hpInB
-  rw [hCh3'] at hl1; rw [hCh5'] at hp1; rw [hCh9'] at hl2; rw [hCh11'] at hp2
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hRcA34] at hpInA
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hRcB34] at hpInB
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh3] at hl1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh5] at hp1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh9] at hl2
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh11] at hp2
   sep_step from in03
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  rw [hRcA36'] at hpInA_1; rw [hRcB36'] at hpInB_1
-  rw [hCh15'] at hl1_1; rw [hCh17'] at hp1_1; rw [hCh21'] at hl2_1; rw [hCh23'] at hp2_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hRcA36] at hpInA_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hRcB36] at hpInB_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh15] at hl1_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh17] at hp1_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh21] at hl2_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh23] at hp2_1
   sep_step from in47
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  rw [hCh33'] at hl1_2; rw [hCh35'] at hp1_2; rw [hCh27'] at hl2_2; rw [hCh29'] at hp2_2
-  rw [hCh45'] at hl3; rw [hCh47'] at hp3; rw [hCh39'] at hl4; rw [hCh41'] at hp4
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh33] at hl1_2
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh35] at hp1_2
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh27] at hl2_2
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh29] at hp2_2
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh45] at hl3
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh47] at hp3
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh39] at hl4
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCh41] at hp4
   sep_step from in811
   rw [h811Eq, hmF_eq]
   rw [h811Eq] at hpos_2

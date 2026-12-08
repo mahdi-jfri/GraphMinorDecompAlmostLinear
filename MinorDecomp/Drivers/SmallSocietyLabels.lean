@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SmallSocietyOrbits
 import MinorDecomp.Maps.Basic
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking the labels of a rendition map

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131AlgoMain
 public import MinorDecomp.Surface.Contract
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The entry of the program of Lemma 13.1 gives back its work area

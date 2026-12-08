@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.LetterHandleInputFt
 import MinorDecomp.Nest.Lemma107LetterHandleSphereEx
 import MinorDecomp.Nest.Lemma107LetterHandleNodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Terminals, graph coverage, enclosure, and middle-path avoidance for the host input of a handle

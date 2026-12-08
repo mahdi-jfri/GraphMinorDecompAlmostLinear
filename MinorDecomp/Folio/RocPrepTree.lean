@@ -5,6 +5,8 @@ public import MinorDecomp.Folio.RocPrep
 public import MinorDecomp.TreeDecomp.BagOwnershipAlgo
 public import MinorDecomp.Lean.Contract
 public import WordRAM.Std.Bfs
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Rooted lean tree decomposition & CSR preparation for the rows-or-clique step of Lemma 14.1

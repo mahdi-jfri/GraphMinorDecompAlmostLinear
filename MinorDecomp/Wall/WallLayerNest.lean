@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.WallLayers
 public import MinorDecomp.Wall.PeelSide
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Grounding, separation, and nesting of flat-wall layers
@@ -1195,6 +1196,10 @@ private lemma upBridgeCoords_spec {cA cB ℓ : ℕ} (hℓ : 1 ≤ ℓ)
     ∀ k (hk : k + 1 < cs.length), elemStep (cs[k]'(by omega)) (cs[k + 1]'hk) := by
   obtain ⟨hneA, hhdA, hglA, hndA, hmemA, hstepA⟩ := zigDown_spec cA 0 ℓ hℓ hA
   obtain ⟨hneB, hhdB, hglB, hndB, hmemB, hstepB⟩ := zigDown_spec cB 0 ℓ hℓ hB
+  clear hA hB
+  simp only [Nat.zero_add, Nat.zero_mod, Nat.add_zero] at hhdA hglA hmemA hhdB hglB hmemB
+  have hℓp : (ℓ - 1) % 2 ≤ 1 := by omega
+  generalize (ℓ - 1) % 2 = pℓ at hℓp hglA hglB hmemA hmemB ⊢
   set p1 := (zigDown cA 0 ℓ).reverse
   set p2 := (List.range (cB - cA)).map fun k => (0, cA + 1 + k)
   set p3 := (zigDown cB 0 ℓ).tail
@@ -1209,7 +1214,7 @@ private lemma upBridgeCoords_spec {cA cB ℓ : ℕ} (hℓ : 1 ≤ ℓ)
   have hzB_len : 2 ≤ (zigDown cB 0 ℓ).length := by
     have h0 := (hhd_eq _ hneB).symm.trans hhdB
     have hL := (List.getLast_eq_getElem hneB).symm.trans ((hgl_eq _ hneB).symm.trans hglB)
-    have hne0L : (0, cB + 0 % 2) ≠ (0 + ℓ, cB + (0 + ℓ - 1) % 2) := fun h => by
+    have hne0L : (0, cB) ≠ (ℓ, cB + pℓ) := fun h => by
       have := congrArg Prod.fst h; dsimp at this; omega
     have hpos := List.length_pos_of_ne_nil hneB
     by_contra hlt; have h1 : (zigDown cB 0 ℓ).length = 1 := by omega
@@ -1218,7 +1223,7 @@ private lemma upBridgeCoords_spec {cA cB ℓ : ℕ} (hℓ : 1 ≤ ℓ)
   have hp3_ne : p3 ≠ [] := by
     have hlen : p3.length = (zigDown cB 0 ℓ).length - 1 := by simp [p3]
     intro h; rw [h] at hlen; simp at hlen; omega
-  have hp1_hd : p1.headD (0, 0) = (ℓ, cA + (ℓ - 1) % 2) := by
+  have hp1_hd : p1.headD (0, 0) = (ℓ, cA + pℓ) := by
     rw [hhd_eq p1 hp1_ne]; simp only [p1, List.getElem_reverse, Nat.sub_zero]
     simpa using (List.getLast_eq_getElem hneA).symm.trans ((hgl_eq _ hneA).symm.trans hglA)
   have hp1_last : p1.getLastD (0, 0) = (0, cA) := by
@@ -1226,18 +1231,18 @@ private lemma upBridgeCoords_spec {cA cB ℓ : ℕ} (hℓ : 1 ≤ ℓ)
     simp only [p1, List.length_reverse, List.getElem_reverse]
     have h0 : (zigDown cA 0 ℓ).length - 1 - ((zigDown cA 0 ℓ).length - 1) = 0 := Nat.sub_self _
     simp only [h0]; simpa using (hhd_eq _ hneA).symm.trans hhdA
-  have hp3_last : p3.getLastD (0, 0) = (ℓ, cB + (ℓ - 1) % 2) := by
+  have hp3_last : p3.getLastD (0, 0) = (ℓ, cB + pℓ) := by
     rw [hgl_eq p3 hp3_ne, List.getLast_eq_getElem hp3_ne]
     simp only [p3, List.length_tail, List.getElem_tail]
     have hidx : (zigDown cB 0 ℓ).length - 1 - 1 + 1 = (zigDown cB 0 ℓ).length - 1 := by omega
     simp only [hidx]
     simpa using (List.getLast_eq_getElem hneB).symm.trans ((hgl_eq _ hneB).symm.trans hglB)
   have hne_all : p1 ++ p2 ++ p3 ≠ [] := by simp [hp1_ne]
-  have hhd_all : (p1 ++ p2 ++ p3).headD (0, 0) = (ℓ, cA + (ℓ - 1) % 2) := by
+  have hhd_all : (p1 ++ p2 ++ p3).headD (0, 0) = (ℓ, cA + pℓ) := by
     cases h : p1 with
     | nil => exact (hp1_ne h).elim
     | cons a t => simp only [List.cons_append, List.headD_cons]; rw [h] at hp1_hd; exact hp1_hd
-  have hgl_all : (p1 ++ p2 ++ p3).getLastD (0, 0) = (ℓ, cB + (ℓ - 1) % 2) := by
+  have hgl_all : (p1 ++ p2 ++ p3).getLastD (0, 0) = (ℓ, cB + pℓ) := by
     rw [hgl_eq _ hne_all, List.getLast_append_of_ne_nil _ hp3_ne, ← hgl_eq p3 hp3_ne]
     exact hp3_last
   have h0cA_mem : (0, cA) ∈ p1 ++ p2 ++ p3 := by
@@ -1278,7 +1283,7 @@ private lemma upBridgeCoords_spec {cA cB ℓ : ℕ} (hℓ : 1 ≤ ℓ)
       · simp only [p2, List.mem_map, List.mem_range] at ha2
         rcases ha2 with ⟨k, _, hka⟩; rw [← hka] at h3r; simp at h3r
   have hmem_all : ∀ p ∈ p1 ++ p2 ++ p3, p.1 ≤ ℓ ∧ cA ≤ p.2 ∧ p.2 ≤ cB + 1 ∧
-      (p.1 = ℓ → p = (ℓ, cA + (ℓ - 1) % 2) ∨ p = (ℓ, cB + (ℓ - 1) % 2)) := by
+      (p.1 = ℓ → p = (ℓ, cA + pℓ) ∨ p = (ℓ, cB + pℓ)) := by
     intro p hp
     rcases List.mem_append.mp hp with hp12 | hp3
     · rcases List.mem_append.mp hp12 with hp1 | hp2
@@ -1363,9 +1368,14 @@ public lemma downBridgeCoords_spec {cA cB ℓ rBot : ℕ} (hℓr : ℓ < rBot)
   have hrBot : ℓ + (rBot - ℓ) = rBot := by omega
   obtain ⟨hneA, hhdA, hglA, hndA, hmemA, hstepA⟩ := zigDown_spec cA ℓ (rBot - ℓ) hd hA
   obtain ⟨hneB, hhdB, hglB, hndB, hmemB, hstepB⟩ := zigDown_spec cB ℓ (rBot - ℓ) hd hB
+  clear hA hB
   rw [hrBot] at hglA hmemA hglB hmemB
+  have hℓp : ℓ % 2 ≤ 1 := by omega
+  dsimp only [downBridgeCoords]
+  generalize ℓ % 2 = pℓ at hℓp hhdA hhdB hmemA hmemB ⊢
+  set pr := (rBot - 1) % 2
   set p1 := zigDown cA ℓ (rBot - ℓ)
-  set p2 := (List.range (cB - cA)).map fun k => (rBot, cA + (rBot - 1) % 2 + 1 + k)
+  set p2 := (List.range (cB - cA)).map fun k => (rBot, cA + pr + 1 + k)
   set p3 := (zigDown cB ℓ (rBot - ℓ)).reverse.tail
   have hgl_eq : ∀ (l : List (ℕ × ℕ)) (hl : l ≠ []), l.getLastD (0, 0) = l.getLast hl := by
     intro l; induction l with
@@ -1376,7 +1386,7 @@ public lemma downBridgeCoords_spec {cA cB ℓ rBot : ℕ} (hℓr : ℓ < rBot)
   have hzB_len : 2 ≤ (zigDown cB ℓ (rBot - ℓ)).length := by
     have h0 := (hhd_eq _ hneB).symm.trans hhdB
     have hL := (List.getLast_eq_getElem hneB).symm.trans ((hgl_eq _ hneB).symm.trans hglB)
-    have hne0L : (ℓ, cB + ℓ % 2) ≠ (rBot, cB + (rBot - 1) % 2) := fun h => by
+    have hne0L : (ℓ, cB + pℓ) ≠ (rBot, cB + pr) := fun h => by
       have := congrArg Prod.fst h; dsimp at this; omega
     have hpos := List.length_pos_of_ne_nil hneB
     by_contra hlt; have h1 : (zigDown cB ℓ (rBot - ℓ)).length = 1 := by omega
@@ -1386,20 +1396,20 @@ public lemma downBridgeCoords_spec {cA cB ℓ rBot : ℕ} (hℓr : ℓ < rBot)
   have hp3_ne : p3 ≠ [] := by
     have hlen : p3.length = (zigDown cB ℓ (rBot - ℓ)).length - 1 := by simp [p3]
     intro h; rw [h] at hlen; simp at hlen; omega
-  have hp3_last : p3.getLastD (0, 0) = (ℓ, cB + ℓ % 2) := by
+  have hp3_last : p3.getLastD (0, 0) = (ℓ, cB + pℓ) := by
     rw [hgl_eq p3 hp3_ne, List.getLast_eq_getElem hp3_ne]
     simp only [p3, List.length_tail, List.length_reverse, List.getElem_tail, List.getElem_reverse]
     have hidx : (zigDown cB ℓ (rBot - ℓ)).length - 1 - ((zigDown cB ℓ (rBot - ℓ)).length - 1 - 1 + 1) = 0 := by omega
     simp only [hidx]; exact (hhd_eq _ hneB).symm.trans hhdB
   have hne_all : p1 ++ p2 ++ p3 ≠ [] := by simp [p1, hneA]
-  have hhd_all : (p1 ++ p2 ++ p3).headD (0, 0) = (ℓ, cA + ℓ % 2) := by
+  have hhd_all : (p1 ++ p2 ++ p3).headD (0, 0) = (ℓ, cA + pℓ) := by
     cases h : p1 with
     | nil => exact (hneA h).elim
     | cons a t => simp only [List.cons_append, List.headD_cons]; rw [h] at hhdA; exact hhdA
-  have hgl_all : (p1 ++ p2 ++ p3).getLastD (0, 0) = (ℓ, cB + ℓ % 2) := by
+  have hgl_all : (p1 ++ p2 ++ p3).getLastD (0, 0) = (ℓ, cB + pℓ) := by
     rw [hgl_eq _ hne_all, List.getLast_append_of_ne_nil _ hp3_ne, ← hgl_eq p3 hp3_ne]
     exact hp3_last
-  have hrBot_mem : (rBot, cA + (rBot - 1) % 2) ∈ p1 ++ p2 ++ p3 := by
+  have hrBot_mem : (rBot, cA + pr) ∈ p1 ++ p2 ++ p3 := by
     apply List.mem_append_left; apply List.mem_append_left
     rw [← hglA, hgl_eq p1 hneA]; exact List.getLast_mem hneA
   have hp3_row_lt : ∀ q ∈ p3, q.1 < rBot := by
@@ -1407,8 +1417,8 @@ public lemma downBridgeCoords_spec {cA cB ℓ rBot : ℕ} (hℓr : ℓ < rBot)
     have hqm : q ∈ zigDown cB ℓ (rBot - ℓ) := List.mem_reverse.mp (List.mem_of_mem_tail hq)
     have hm := hmemB q hqm
     by_contra hge; have hqr : q.1 = rBot := by omega
-    have hq_eq : q = (rBot, cB + (rBot - 1) % 2) := hm.2.2.2.2 hqr
-    have hzBr0 : (zigDown cB ℓ (rBot - ℓ)).reverse[0]'(by simp; omega) = (rBot, cB + (rBot - 1) % 2) := by
+    have hq_eq : q = (rBot, cB + pr) := hm.2.2.2.2 hqr
+    have hzBr0 : (zigDown cB ℓ (rBot - ℓ)).reverse[0]'(by simp; omega) = (rBot, cB + pr) := by
       simp only [List.getElem_reverse, Nat.sub_zero]
       exact (List.getLast_eq_getElem hneB).symm.trans ((hgl_eq _ hneB).symm.trans hglB)
     have hndBr : (zigDown cB ℓ (rBot - ℓ)).reverse.Nodup := List.nodup_reverse.mpr hndB
@@ -1439,7 +1449,7 @@ public lemma downBridgeCoords_spec {cA cB ℓ rBot : ℕ} (hℓr : ℓ < rBot)
       · simp only [p2, List.mem_map, List.mem_range] at ha2
         rcases ha2 with ⟨k, _, hka⟩; rw [← hka] at h3r; simp at h3r
   have hmem_all : ∀ p ∈ p1 ++ p2 ++ p3, ℓ ≤ p.1 ∧ p.1 ≤ rBot ∧ cA ≤ p.2 ∧ p.2 ≤ cB + 1 ∧
-      (p.1 = ℓ → p = (ℓ, cA + ℓ % 2) ∨ p = (ℓ, cB + ℓ % 2)) := by
+      (p.1 = ℓ → p = (ℓ, cA + pℓ) ∨ p = (ℓ, cB + pℓ)) := by
     intro p hp
     rcases List.mem_append.mp hp with hp12 | hp3
     · rcases List.mem_append.mp hp12 with hp1 | hp2
@@ -1462,7 +1472,7 @@ public lemma downBridgeCoords_spec {cA cB ℓ rBot : ℕ} (hℓr : ℓ < rBot)
     · by_cases h1e : k + 1 = p1.length
       · rw [List.getElem_append_left (by omega), List.getElem_append_left (by omega),
             List.getElem_append_left (by omega), List.getElem_append_right (by omega)]
-        have hk_last : p1[k]'(by omega) = (rBot, cA + (rBot - 1) % 2) := by
+        have hk_last : p1[k]'(by omega) = (rBot, cA + pr) := by
           have := (List.getLast_eq_getElem hneA).symm.trans ((hgl_eq p1 hneA).symm.trans hglA)
           simpa [show k = p1.length - 1 by omega] using this
         have hsub0 : k + 1 - p1.length = 0 := by omega
@@ -1482,11 +1492,11 @@ public lemma downBridgeCoords_spec {cA cB ℓ rBot : ℕ} (hℓr : ℓ < rBot)
             have hsub2 : k - p1.length = cB - cA - 1 := by simp only [p2, List.length_map, List.length_range] at h2e; omega
             have hsub3 : k + 1 - (p1 ++ p2).length = 0 := by rw [hlen12]; omega
             simp only [hsub2, hsub3, p2, List.getElem_map, List.getElem_range,
-              show cA + (rBot - 1) % 2 + 1 + (cB - cA - 1) = cB + (rBot - 1) % 2 by omega,
+              show cA + pr + 1 + (cB - cA - 1) = cB + pr by omega,
               p3, List.getElem_tail, List.getElem_reverse, Nat.zero_add]
             have hsL := hstepB ((zigDown cB ℓ (rBot - ℓ)).length - 2) (by omega)
             have hlastB : (zigDown cB ℓ (rBot - ℓ))[(zigDown cB ℓ (rBot - ℓ)).length - 2 + 1]'(by omega) =
-                (rBot, cB + (rBot - 1) % 2) := by
+                (rBot, cB + pr) := by
               have hidx : (zigDown cB ℓ (rBot - ℓ)).length - 2 + 1 = (zigDown cB ℓ (rBot - ℓ)).length - 1 := by omega
               simp only [hidx]
               exact (List.getLast_eq_getElem hneB).symm.trans ((hgl_eq _ hneB).symm.trans hglB)
@@ -1534,25 +1544,29 @@ private lemma elemWallLayerCoords_not_corner {h ℓ : ℕ} (hodd : Odd h) (hl : 
     {p : ℕ × ℕ} (hp : p ∈ elemWallLayerCoords h ℓ) :
     p.1 < h ∧ p.2 < 2 * h ∧ isElemWallCorner h h p.1 p.2 = false ∧
     ℓ ≤ p.1 ∧ p.1 ≤ h - 1 - ℓ ∧ 2 * ℓ ≤ p.2 ∧ p.2 ≤ 2 * (h - 1 - ℓ) + 1 := by
-  have hmod : h % 2 = 1 := by rcases hodd with ⟨r, rfl⟩; omega
   have hnc : ∀ i j, i < h → j < 2 * h →
       (i = 0 → j ≠ 2 * h - 1) → (i = h - 1 → j ≠ 0) → isElemWallCorner h h i j = false := by
+    have hmod : h % 2 = 1 := by rcases hodd with ⟨r, rfl⟩; omega
     intro i j _ _ h1 h2
     rw [isElemWallCorner_eq_false_iff]; split_ifs
     · omega
     · exact ⟨fun ⟨a, b⟩ => h1 a b, fun ⟨a, b⟩ => h2 a b⟩
+  clear hodd
   unfold elemWallLayerCoords at hp
   simp only [List.mem_append, List.mem_map, List.mem_flatMap, List.mem_range] at hp
+  have hℓp : ℓ % 2 ≤ 1 := by omega
+  have hℓ0 : ℓ = 0 → ℓ % 2 = 0 := fun h => by simp [h]
+  generalize ℓ % 2 = pℓ at hℓp hℓ0 hp
   rcases hp with ((⟨k, hk, rfl⟩ | ⟨k, hk, hmem⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, hmem⟩
   · exact ⟨by omega, by omega, hnc _ _ (by omega) (by omega) (fun _ => by omega) (fun _ => by omega),
       by omega, by omega, by omega, by omega⟩
-  · split_ifs at hmem <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem <;>
+  · split_ifs at hmem with h <;> clear h <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem <;>
       rcases hmem with rfl | rfl <;>
       exact ⟨by omega, by omega, hnc _ _ (by omega) (by omega) (fun _ => by omega) (fun _ => by omega),
         by omega, by omega, by omega, by omega⟩
   · exact ⟨by omega, by omega, hnc _ _ (by omega) (by omega) (fun _ => by omega) (fun _ => by omega),
       by omega, by omega, by omega, by omega⟩
-  · split_ifs at hmem <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem <;>
+  · split_ifs at hmem with h <;> clear h <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem <;>
       rcases hmem with rfl | rfl <;>
       exact ⟨by omega, by omega, hnc _ _ (by omega) (by omega) (fun _ => by omega) (fun _ => by omega),
         by omega, by omega, by omega, by omega⟩
@@ -1855,6 +1869,19 @@ private lemma wall_layer_up_down_bridges {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ
   set j2 := c2 + (ℓ - 1) % 2
   set j3 := c3 + ℓ % 2
   have hupS := upBridgeCoords_spec h1 hc0_ev hc2_ev (by omega)
+  have hdnS := downBridgeCoords_spec (by omega : ℓ < σ + 7) hc1_ev hc3_ev (by omega)
+  clear hc0_ev hc1_ev hc2_ev hc3_ev
+  have hp1 : (ℓ - 1) % 2 ≤ 1 := by omega
+  have hp2 : ℓ % 2 ≤ 1 := by omega
+  have hp3 : (σ + 7 - 1) % 2 ≤ 1 := by omega
+  dsimp only [j0, j1, j2, j3]
+  generalize (ℓ - 1) % 2 = p1 at hp1 hupS ⊢
+  generalize ℓ % 2 = p2 at hp2 hdnS ⊢
+  generalize (σ + 7 - 1) % 2 = p3 at hp3 hdnS ⊢
+  set j0 := c0 + p1
+  set j1 := c1 + p2
+  set j2 := c2 + p1
+  set j3 := c3 + p2
   have hup_valid : ∀ p ∈ upBridgeCoords c0 c2 ℓ, p.1 < h ∧ p.2 < 2 * h ∧ isElemWallCorner h h p.1 p.2 = false := by
     intro p hp; have hm := hupS.2.2.2.2.2.1 p hp
     refine ⟨by omega, by omega, ?_⟩
@@ -1864,7 +1891,6 @@ private lemma wall_layer_up_down_bridges {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ
   obtain ⟨P_up, _, hPup_in, hPup_f, hPup_l, hPup_v⟩ :=
     lift_coords_to_compass hh2 B (upBridgeCoords c0 c2 ℓ) (ℓ, j0) (ℓ, j2)
       hupS.1 hupS.2.1 hupS.2.2.1 hupS.2.2.2.2.1 hup_valid hupS.2.2.2.2.2.2
-  have hdnS := downBridgeCoords_spec (by omega : ℓ < σ + 7) hc1_ev hc3_ev (by omega)
   have hdn_valid : ∀ p ∈ downBridgeCoords c1 c3 ℓ (σ + 7), p.1 < h ∧ p.2 < 2 * h ∧ isElemWallCorner h h p.1 p.2 = false := by
     intro p hp; have hm := hdnS.2.2.2.2.2.1 p hp
     exact ⟨by omega, by omega, hnc_int p.1 p.2 (by omega) (by omega) (by omega)⟩
@@ -1922,12 +1948,14 @@ private lemma wall_layer_up_down_bridges {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ
       intro p hpL _ _ _ _
       unfold elemWallLayerCoords at hpL
       simp only [List.mem_append, List.mem_map, List.mem_flatMap, List.mem_range] at hpL
+      have hℓp : ℓ % 2 ≤ 1 := by omega
+      generalize ℓ % 2 = pℓ at hℓp hpL
       rcases hpL with ((⟨k, _, heq⟩ | ⟨k, _, heq⟩) | ⟨k, _, heq⟩) | ⟨k, _, heq⟩
       · cases heq; rfl
-      · split_ifs at heq <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
+      · split_ifs at heq with h' <;> clear h' <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
           rcases heq with rfl | rfl <;> omega
       · cases heq; omega
-      · split_ifs at heq <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
+      · split_ifs at heq with h' <;> clear h' <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
           rcases heq with rfl | rfl <;> omega
     rw [hCv] at hmem
     rcases lifted_path_inter_layerCycle hodd (by omega : 2 * ℓ + 2 < h) B _ hdn_valid
@@ -1979,19 +2007,19 @@ private lemma wall_layer_up_down_bridges {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ
     unfold Path.inner; rw [List.mem_iff_getElem]
     exact ⟨m - 1, by rw [List.length_dropLast, List.length_tail]; omega,
       by rw [List.getElem_dropLast, List.getElem_tail, ← hmeq]; congr 1; omega⟩
-  have ht_dn : B.subdiv.vertMap (gridVertex (2 * h) (σ + 7) (c1 + (σ + 7 - 1) % 2)) ∈ P_dn.inner := by
-    set target := B.subdiv.vertMap (gridVertex (2 * h) (σ + 7) (c1 + (σ + 7 - 1) % 2))
-    have hm : target ∈ P_dn.verts := (hPdn_v _).mpr (Or.inl ⟨(σ + 7, c1 + (σ + 7 - 1) % 2), hdnS.2.2.2.1, rfl⟩)
+  have ht_dn : B.subdiv.vertMap (gridVertex (2 * h) (σ + 7) (c1 + p3)) ∈ P_dn.inner := by
+    set target := B.subdiv.vertMap (gridVertex (2 * h) (σ + 7) (c1 + p3))
+    have hm : target ∈ P_dn.verts := (hPdn_v _).mpr (Or.inl ⟨(σ + 7, c1 + p3), hdnS.2.2.2.1, rfl⟩)
     have hnf : target ≠ P_dn.first := by
       rw [hPdn_f]; intro heq
       have := B.subdiv.vertMap_inj _ (gridVertex_mem_elemWallVerts (by omega) (by omega) (hnc_int (σ + 7) _ (by omega) (by omega) (by omega)))
         _ (gridVertex_mem_elemWallVerts (by omega) (by omega) (hnc_int ℓ j1 (by omega) (by omega) (by omega))) heq
-      have := gridVertex_inj (by omega : c1 + (σ + 7 - 1) % 2 < 2 * h) (by omega : j1 < 2 * h) this; omega
+      have := gridVertex_inj (by omega : c1 + p3 < 2 * h) (by omega : j1 < 2 * h) this; omega
     have hnl : target ≠ P_dn.last := by
       rw [hPdn_l]; intro heq
       have := B.subdiv.vertMap_inj _ (gridVertex_mem_elemWallVerts (by omega) (by omega) (hnc_int (σ + 7) _ (by omega) (by omega) (by omega)))
         _ (gridVertex_mem_elemWallVerts (by omega) (by omega) (hnc_int ℓ j3 (by omega) (by omega) (by omega))) heq
-      have := gridVertex_inj (by omega : c1 + (σ + 7 - 1) % 2 < 2 * h) (by omega : j3 < 2 * h) this; omega
+      have := gridVertex_inj (by omega : c1 + p3 < 2 * h) (by omega : j3 < 2 * h) this; omega
     rcases List.mem_iff_getElem.mp hm with ⟨m, hm', hmeq⟩
     have hm0 : 0 < m := by by_contra h0; exact hnf (by rw [← hmeq, ← path_verts_getElem_zero' hPdn_in.1]; congr 1; omega)
     have hml : m + 1 < P_dn.verts.length := by
@@ -2221,22 +2249,11 @@ private lemma wall_layer_separates_center {G : Graph} {σ : ℕ} (hσ : 10 ≤ �
     T.SeparatesCenter (T.fullTrace hR_cyl hG hAv) := by
   classical
   let h := 6 * σ + 21
-  have hh2 : 2 ≤ h := by omega
   have hodd : Odd h := ⟨3 * σ + 10, by omega⟩
-  have hnc_int : ∀ r c, 1 ≤ r → r + 1 < h → c < 2 * h → isElemWallCorner h h r c = false := by
-    intro r c _ _ _; rw [isElemWallCorner_eq_false_iff]; split_ifs <;>
-      exact ⟨fun ⟨h1, _⟩ => by omega, fun ⟨h1, _⟩ => by omega⟩
-  have hnc_row0 : ∀ c, c + 1 < 2 * h → isElemWallCorner h h 0 c = false := by
-    intro c _; rw [isElemWallCorner_eq_false_iff]; split_ifs <;>
-      exact ⟨fun ⟨_, h2⟩ => by omega, fun ⟨h1, _⟩ => by omega⟩
   set c0 := 2 * (σ + 7) + 8
   set c1 := c0 + 10
   set c2 := c0 + 20
   set c3 := c0 + 30
-  have hc0_ev : c0 % 2 = 0 := by omega
-  have hc1_ev : c1 % 2 = 0 := by omega
-  have hc2_ev : c2 % 2 = 0 := by omega
-  have hc3_ev : c3 % 2 = 0 := by omega
   set Γ := T.fullTrace hR_cyl hG hAv
   have hΓ_cyc : T.map.IsCycle Γ := T.fullTrace_isCycle hR_cyl hG hAv
   have hΓ_labs := T.fullTrace_labs hR_cyl hG hAv
@@ -2249,20 +2266,23 @@ private lemma wall_layer_separates_center {G : Graph} {σ : ℕ} (hσ : 10 ≤ �
     exact ⟨v, hv.symm⟩
   intro hnot_sep
   have hco : T.map.SameFaceSide Γ T.outerFlag T.centerFlag := hnot_sep.symm
-  set j0 := c0 + (ℓ - 1) % 2
-  set j1 := c1 + ℓ % 2
-  set j2 := c2 + (ℓ - 1) % 2
-  set j3 := c3 + ℓ % 2
   obtain ⟨P_up, P_dn, hPup_in, hPup_ne, hPup_f, hPup_l, hPup_inner_av, h0c0_up,
       hPdn_in, hPdn_ne, hPdn_f, hPdn_l, hPdn_inner_av, ht_dn, hdisj_inner⟩ :=
     wall_layer_up_down_bridges hσ B h1 h2 hCv
+  have hp1 : (ℓ - 1) % 2 ≤ 1 := by omega
+  have hp2 : ℓ % 2 ≤ 1 := by omega
+  generalize (ℓ - 1) % 2 = p1 at hp1 hPup_f hPup_l
+  generalize ℓ % 2 = p2 at hp2 hPdn_f hPdn_l
+  set j0 := c0 + p1
+  set j1 := c1 + p2
+  set j2 := c2 + p1
+  set j3 := c3 + p2
   have hmem_top_C : ∀ j, 2 * ℓ + 1 ≤ j → j ≤ 2 * (h - 1 - ℓ) - 1 →
       B.subdiv.vertMap (gridVertex (2 * h) ℓ j) ∈ C.verts := by
     intro j hj1 hj2
     rw [hCv, (B.layerCycle_spec hodd (by omega : 2 * ℓ + 2 < h)).2.1]
     left; refine ⟨gridVertex (2 * h) ℓ j, ?_, rfl⟩
-    simp only [elemWallLayerVerts, List.mem_map, elemWallLayerCoords, List.mem_append, List.mem_range]
-    exact ⟨(ℓ, j), Or.inl (Or.inl (Or.inl ⟨j - (2 * ℓ + ℓ % 2), by omega, by congr 1; omega⟩)), rfl⟩
+    exact List.mem_map.mpr ⟨(ℓ, j), elemWallLayerCoords_mem_top (by omega) (by omega) (by omega), rfl⟩
   have hfind_last : ∀ a j, 2 * ℓ + 1 ≤ a → a + 3 ≤ j → j ≤ 2 * (h - 1 - ℓ) - 1 →
       ∃ k : ℕ, ∃ hk : k < C.verts.length,
         C.verts.idxOf (B.subdiv.vertMap (gridVertex (2 * h) ℓ a)) ≤ k ∧
@@ -2417,7 +2437,6 @@ private lemma wall_layer_nested_side {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
     intro r c _ _ _; rw [isElemWallCorner_eq_false_iff]; split_ifs <;>
       exact ⟨fun ⟨h1', _⟩ => by omega, fun ⟨h1', _⟩ => by omega⟩
   set c1 : ℕ := 2 * (σ + 7) + 2
-  have hc1_ev : c1 % 2 = 0 := by omega
   set Γ₁ := T.fullTrace hR_cyl hG₁ hAv₁
   set Γ₂ := T.fullTrace hR_cyl hG₂ hAv₂
   have hΓ₁_cyc := T.fullTrace_isCycle hR_cyl hG₁ hAv₁
@@ -2436,16 +2455,14 @@ private lemma wall_layer_nested_side {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
   have hmidBot_core : midBot ∈ C_core.verts := by
     rw [hC_core_v, (B.layerCycle_spec hodd (by omega : 2 * (σ + 7) + 2 < h)).2.1]
     left; refine ⟨gridVertex (2 * h) (σ + 7) (c1 + (σ + 7 - 1) % 2), ?_, rfl⟩
-    simp only [elemWallLayerVerts, List.mem_map, elemWallLayerCoords, List.mem_append, List.mem_range]
-    exact ⟨(σ + 7, c1 + (σ + 7 - 1) % 2), Or.inl (Or.inl (Or.inl ⟨c1 + (σ + 7 - 1) % 2 - (2 * (σ + 7) + (σ + 7) % 2),
-      by omega, by congr 1; omega⟩)), rfl⟩
+    exact List.mem_map.mpr ⟨(σ + 7, c1 + (σ + 7 - 1) % 2),
+      elemWallLayerCoords_mem_top (by omega) (by omega) (by omega), rfl⟩
   have hmidTop_C2 : midTop ∈ C₂.verts := by
     rw [hC2_v, (B.layerCycle_spec hodd (by omega : 2 * ℓ₂ + 2 < h)).2.1]
     left; refine ⟨gridVertex (2 * h) ℓ₂ (c1 + ℓ₂ % 2), ?_, rfl⟩
-    simp only [elemWallLayerVerts, List.mem_map, elemWallLayerCoords, List.mem_append, List.mem_range]
-    exact ⟨(ℓ₂, c1 + ℓ₂ % 2), Or.inl (Or.inl (Or.inl ⟨c1 + ℓ₂ % 2 - (2 * ℓ₂ + ℓ₂ % 2),
-      by omega, by congr 1; omega⟩)), rfl⟩
-  have hzdS := zigDown_spec c1 ℓ₂ (σ + 7 - ℓ₂) (by omega) hc1_ev
+    exact List.mem_map.mpr ⟨(ℓ₂, c1 + ℓ₂ % 2),
+      elemWallLayerCoords_mem_top (by omega) (by omega) (by omega), rfl⟩
+  have hzdS := zigDown_spec c1 ℓ₂ (σ + 7 - ℓ₂) (by omega) (by omega)
   have hzd_valid : ∀ p ∈ zigDown c1 ℓ₂ (σ + 7 - ℓ₂), p.1 < h ∧ p.2 < 2 * h ∧ isElemWallCorner h h p.1 p.2 = false := by
     intro p hp; have hm := hzdS.2.2.2.2.1 p hp
     exact ⟨by omega, by omega, hnc_int p.1 p.2 (by omega) (by omega) (by omega)⟩
@@ -2462,12 +2479,14 @@ private lemma wall_layer_nested_side {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
       have hm := hzdS.2.2.2.2.1 p hp
       unfold elemWallLayerCoords at hpL
       simp only [List.mem_append, List.mem_map, List.mem_flatMap, List.mem_range] at hpL
+      have hℓ1p : ℓ₁ % 2 ≤ 1 := by omega
+      generalize ℓ₁ % 2 = pℓ1 at hℓ1p hpL
       rcases hpL with ((⟨k, _, heq⟩ | ⟨k, _, heq⟩) | ⟨k, _, heq⟩) | ⟨k, _, heq⟩
       · cases heq; omega
-      · split_ifs at heq <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
+      · split_ifs at heq with h' <;> clear h' <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
           rcases heq with rfl | rfl <;> omega
       · cases heq; omega
-      · split_ifs at heq <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
+      · split_ifs at heq with h' <;> clear h' <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
           rcases heq with rfl | rfl <;> omega
     rcases lifted_path_inter_layerCycle hodd (by omega : 2 * ℓ₁ + 2 < h) B _ hzd_valid
         hzdS.2.2.2.2.2 hPzd_v hx hxC1 with ⟨p, hp, hpL, _⟩ | ⟨k, hk, hp1, _⟩
@@ -2601,15 +2620,6 @@ public theorem Wall.layer_nest_in_compass_of_tracedMap {G : Graph} {σ : ℕ} (h
       exact hcard ▸ (Finset.card_le_card hsub).trans (List.toFinset_card_le _)
     have hle3 : R_cyl.cells[i_core].ports.length ≤ 3 := hOrd R.cells[i_core] (List.getElem_mem i_core.2)
     omega
-  -- Fixed even columns for bridges (uniform for all `1 ≤ ℓ ≤ σ + 6`).
-  set c0 := 2 * (σ + 7) + 8
-  set c1 := c0 + 10
-  set c2 := c0 + 20
-  set c3 := c0 + 30
-  have hc0_ev : c0 % 2 = 0 := by omega
-  have hc1_ev : c1 % 2 = 0 := by omega
-  have hc2_ev : c2 % 2 = 0 := by omega
-  have hc3_ev : c3 % 2 = 0 := by omega
   -- Helper: any vertex of `B.perimeterVerts` is reachable from `B.corner 0` avoiding `C_ℓ` (`1 ≤ ℓ ≤ σ + 6`).
   have hper_disj : ∀ ℓ (h1 : 1 ≤ ℓ) (h2 : ℓ ≤ σ + 6),
       ∀ v ∈ B.perimeterVerts, v ∉ (C_comp ℓ h1 (by omega)).verts := by

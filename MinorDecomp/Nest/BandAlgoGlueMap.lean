@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.L107ChildPeelLabN
 public import WordRAM.Sep.Spec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: the tables of a map

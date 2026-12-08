@@ -13,6 +13,7 @@ import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts2
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Skeleton Endpoint Extractor and Map Builder (`BandAlgoLetterHandleRunHostSkelA`)

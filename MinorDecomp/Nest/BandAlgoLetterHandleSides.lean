@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoRectRefineMath
 public import MinorDecomp.Nest.Lemma107LetterMaps
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The refinement of the programs keeps the sides of old flags

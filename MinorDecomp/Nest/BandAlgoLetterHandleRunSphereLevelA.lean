@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueMap
 public import MinorDecomp.Nest.BandAlgoCropProcs
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 4a: Level Contact Finder (`lhRunSphContacts`)

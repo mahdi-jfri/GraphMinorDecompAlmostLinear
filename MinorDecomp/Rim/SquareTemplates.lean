@@ -1,6 +1,9 @@
 module
 
-public import MinorDecomp.Rim.SquareEmit
+public import MinorDecomp.Rim.SquareDyn
+public import MinorDecomp.Rim.Theorem91
+import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Template decomposition and polynomial size bound for `squareGridDynFormula p`
@@ -22,6 +25,74 @@ This file decomposes `(squareGridDynFormula p).encode` into small `List EmitAtom
 open MinorDecomp.Mso MinorDecomp.Dyn
 
 namespace MinorDecomp
+
+/-! ## Minimal template atoms and `dynMapVS` / `compileDynVS` -/
+
+/-- One word emitted by a parameterized template taking `(a, b, c)`. -/
+inductive EmitAtom where
+  | lit (v : ℕ)
+  | aAdd (k : ℕ)
+  | bAdd (k : ℕ)
+  | cAdd (k : ℕ)
+
+/-- Evaluate an `EmitAtom` on parameters `(a, b, c)`. -/
+def EmitAtom.eval (a b c : ℕ) : EmitAtom → ℕ
+  | .lit v => v
+  | .aAdd k => a + k
+  | .bAdd k => b + k
+  | .cAdd k => c + k
+
+/-- Rename vertex-set variables in a `Dyn.MSO2Formula`. -/
+def dynMapVS {numColors : ℕ} (f : ℕ → ℕ) : MSO2Formula numColors → MSO2Formula numColors
+  | .bot => .bot
+  | .vEq x y => .vEq x y
+  | .eEq e₁ e₂ => .eEq e₁ e₂
+  | .inc x e => .inc x e
+  | .vMem x X => .vMem x (f X)
+  | .eMem e Y => .eMem e Y
+  | .col c x => .col c x
+  | .neg φ => .neg (dynMapVS f φ)
+  | .and φ₁ φ₂ => .and (dynMapVS f φ₁) (dynMapVS f φ₂)
+  | .existsV x φ => .existsV x (dynMapVS f φ)
+  | .existsE e φ => .existsE e (dynMapVS f φ)
+  | .existsVS X φ => .existsVS (f X) (dynMapVS f φ)
+  | .existsES Y φ => .existsES Y (dynMapVS f φ)
+
+/-- Compile a `Dyn.MSO2Formula 1` into a `List EmitAtom` substituting vertex-set names via `fVS`. -/
+def compileDynVS (fVS : ℕ → EmitAtom) : MSO2Formula 1 → List EmitAtom
+  | .bot => [.lit 0]
+  | .vEq x y => [.lit 1, .lit x, .lit y]
+  | .eEq e₁ e₂ => [.lit 2, .lit e₁, .lit e₂]
+  | .inc x e => [.lit 3, .lit x, .lit e]
+  | .vMem x X => [.lit 4, .lit x, fVS X]
+  | .eMem e Y => [.lit 5, .lit e, .lit Y]
+  | .col c x => [.lit 6, .lit c.1, .lit x]
+  | .neg φ => .lit 7 :: compileDynVS fVS φ
+  | .and φ₁ φ₂ => .lit 8 :: (compileDynVS fVS φ₁ ++ compileDynVS fVS φ₂)
+  | .existsV x φ => .lit 9 :: .lit x :: compileDynVS fVS φ
+  | .existsE e φ => .lit 10 :: .lit e :: compileDynVS fVS φ
+  | .existsVS X φ => .lit 11 :: fVS X :: compileDynVS fVS φ
+  | .existsES Y φ => .lit 12 :: .lit Y :: compileDynVS fVS φ
+
+theorem eval_compileDynVS (fVS : ℕ → EmitAtom) (a b c : ℕ) :
+    ∀ φ : MSO2Formula 1,
+      (compileDynVS fVS φ).map (EmitAtom.eval a b c) =
+        (dynMapVS (fun X => (fVS X).eval a b c) φ).encode
+  | .bot => rfl
+  | .vEq _ _ => rfl
+  | .eEq _ _ => rfl
+  | .inc _ _ => rfl
+  | .vMem _ _ => rfl
+  | .eMem _ _ => rfl
+  | .col _ _ => rfl
+  | .neg φ => by simp [compileDynVS, dynMapVS, MSO2Formula.encode, EmitAtom.eval, eval_compileDynVS fVS a b c φ]
+  | .and φ₁ φ₂ => by
+    simp [compileDynVS, dynMapVS, MSO2Formula.encode, EmitAtom.eval, eval_compileDynVS fVS a b c φ₁,
+      eval_compileDynVS fVS a b c φ₂]
+  | .existsV _ φ => by simp [compileDynVS, dynMapVS, MSO2Formula.encode, EmitAtom.eval, eval_compileDynVS fVS a b c φ]
+  | .existsE _ φ => by simp [compileDynVS, dynMapVS, MSO2Formula.encode, EmitAtom.eval, eval_compileDynVS fVS a b c φ]
+  | .existsVS _ φ => by simp [compileDynVS, dynMapVS, MSO2Formula.encode, EmitAtom.eval, eval_compileDynVS fVS a b c φ]
+  | .existsES _ φ => by simp [compileDynVS, dynMapVS, MSO2Formula.encode, EmitAtom.eval, eval_compileDynVS fVS a b c φ]
 
 /-! ## Generic vertex-set renaming for `Mso.Formula` and `msoToDyn` -/
 
@@ -709,5 +780,168 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
     rw [hc56]
   rw [← hgoal, htail_eq, h5_eq, h6_eq]
   rfl
+
+/-! ## Exact decomposition of `(permittedPairFormula d).encode` -/
+
+/-- Words emitted for `(vNotInBound 0 base d hk).encodeBody`: `5 * d + 2` words. -/
+def vNotInBoundWords (base d : ℕ) : List ℕ :=
+  ((List.range d).flatMap fun i => [9, 8, 0, 0, base + i]) ++ [8, 7]
+
+theorem encodeBody_conj {lv le nv ne nV nE : ℕ} (fs : List (Mso.Formula lv le nv ne nV nE)) :
+    (Mso.Formula.conj fs).encodeBody =
+      (fs.flatMap fun φ => 9 :: φ.encodeBody) ++ [8, 7] := by
+  induction fs with
+  | nil => rfl
+  | cons φ tl ih =>
+    simp only [Mso.Formula.conj, Mso.Formula.encodeBody, List.flatMap_cons, List.cons_append,
+      List.append_assoc, ih]
+
+theorem encodeBody_exVN {lv le nv ne nV nE : ℕ} :
+    ∀ (k : ℕ) (φ : Mso.Formula lv le (nv + k) ne nV nE),
+      (exVN k φ).encodeBody = List.replicate k 10 ++ φ.encodeBody
+  | 0, _ => rfl
+  | k + 1, φ => by
+    simp only [exVN, encodeBody_exVN k (.exV φ), Mso.Formula.encodeBody, List.replicate_succ']
+    simp [List.append_assoc]
+
+theorem encodeBody_vNotInBound {lv le nv ne nV nE : ℕ} (v : Fin nv) (hv : v.1 = 0)
+    (base d : ℕ) (hk : base + d ≤ nv) :
+    (vNotInBound v base d hk : Mso.Formula lv le nv ne nV nE).encodeBody =
+      vNotInBoundWords base d := by
+  unfold vNotInBound vNotInBoundWords
+  rw [encodeBody_conj, List.flatMap_map]
+  congr 1
+  simpa [Mso.Formula.encodeBody, hv] using
+    flatMap_finRange_eq d (fun i => [9, 8, 0, 0, base + i])
+
+def permStaticClauses1to11 : List (Mso.Formula 7 4 0 0 2 2) :=
+  [ Mso.Formula.allV (Mso.Formula.iff (.vMem 0 0) (.exE (.and (.eMem 0 1) (.inc 0 0)))),
+    Mso.Formula.allE (Mso.Formula.imp (.eMem 0 1)
+      (.and (Mso.Formula.or (.eLab 0 0) (.eLab 1 0))
+        (.exV (.exV (.and (.neg (.vEq 1 0)) (.and (.inc 1 0) (.inc 0 0))))))),
+    Mso.Formula.allV (Mso.Formula.imp (.vMem 0 0)
+      (.exE (.exE (.and (.neg (.eEq 1 0))
+        (.and (.eMem 1 1) (.and (.eMem 0 1)
+          (.and (.inc 0 1) (.and (.inc 0 0)
+            (Mso.Formula.allE (Mso.Formula.imp (.and (.eMem 0 1) (.inc 0 0))
+              (Mso.Formula.or (.eEq 0 2) (.eEq 0 1)))))))))))),
+    .exV (.exV (.exV (.exV (Mso.Formula.conj [
+      .vMem 3 0, .vMem 2 0, .vMem 1 0, .vMem 0 0,
+      .neg (.vEq 3 2), .neg (.vEq 3 1), .neg (.vEq 3 0),
+      .neg (.vEq 2 1), .neg (.vEq 2 0), .neg (.vEq 1 0)])))),
+    Mso.Formula.vConnectedInE 0 1,
+    Mso.Formula.allV (Mso.Formula.imp (.vMem 0 1) (Mso.Formula.or (.vLab 3 0) (.vLab 4 0))),
+    Mso.Formula.vSubset 0 1,
+    Mso.Formula.allV (Mso.Formula.imp (.and (.vMem 0 1) (.neg (.vMem 0 0))) (.vLab 3 0)),
+    Mso.Formula.allE (Mso.Formula.imp (.eMem 0 0)
+      (.and (.eLab 0 0) (Mso.Formula.allV (Mso.Formula.imp (.inc 0 0) (.vMem 0 1))))),
+    Mso.Formula.eDisjoint 0 1,
+    Mso.Formula.allE (Mso.Formula.imp (.eLab 0 0)
+      (Mso.Formula.imp (.exV (.and (.inc 0 0) (.and (.vMem 0 1) (.neg (.vMem 0 0))))) (.eMem 0 0))) ]
+
+def permClause12Ant : Mso.Formula 7 4 0 0 3 2 :=
+  Mso.Formula.conj [
+    Mso.Formula.vSubset 0 1,
+    Mso.Formula.vNonempty 0,
+    .exV (.and (.vMem 0 1) (.neg (.vMem 0 0))),
+    .exE (.exE (Mso.Formula.conj [
+      .neg (.eEq 1 0),
+      .eMem 1 1, .eMem 0 1,
+      .exV (.and (.inc 0 1) (.vMem 0 0)),
+      .exV (.and (.inc 0 1) (.and (.vMem 0 1) (.neg (.vMem 0 0)))),
+      .exV (.and (.inc 0 0) (.vMem 0 0)),
+      .exV (.and (.inc 0 0) (.and (.vMem 0 1) (.neg (.vMem 0 0)))),
+      Mso.Formula.allE (Mso.Formula.imp
+        (Mso.Formula.conj [
+          .eMem 0 1,
+          .exV (.and (.inc 0 0) (.vMem 0 0)),
+          .exV (.and (.inc 0 0) (.and (.vMem 0 1) (.neg (.vMem 0 0))))])
+        (Mso.Formula.or (.eEq 0 2) (.eEq 0 1)))])) ]
+
+def permClause13 : Mso.Formula 7 4 0 0 2 2 :=
+  .exVS (.exES (Mso.Formula.conj [
+    Mso.Formula.allV (Mso.Formula.iff (.vMem 0 0)
+      (Mso.Formula.or (.vLab 6 0)
+        (.and (Mso.Formula.disj [.vLab 1 0, .vLab 2 0, .vLab 3 0, .vLab 4 0, .vLab 5 0])
+          (.neg (.and (.vMem 0 2) (.neg (.vMem 0 1))))))),
+    Mso.Formula.allE (Mso.Formula.iff (.eMem 0 0)
+      (Mso.Formula.or
+        (.and (Mso.Formula.disj [.eLab 0 0, .eLab 1 0, .eLab 2 0]) (.neg (.eMem 0 1)))
+        (.and (.eLab 3 0) (.exV (.and (.vMem 0 1) (.inc 0 0)))))),
+    Mso.Formula.noK5NoK33InE 0 0 ]))
+
+def permPart1 : List ℕ :=
+  [7, 4, 0, 0, 1, 2, 12] ++
+  (permStaticClauses1to11.flatMap fun φ => 9 :: φ.encodeBody) ++
+  [9, 8, 12, 8, 8, 9, 8, 8] ++ permClause12Ant.encodeBody ++ [8]
+
+def permPart2 : List ℕ :=
+  [12, 9] ++ (Mso.Formula.vSubset 0 3 : Mso.Formula 7 4 0 0 4 2).encodeBody ++
+  [9, 8, 10, 8, 8, 9, 8, 8, 9, 5, 0, 1]
+
+def permPart3 : List ℕ :=
+  [8, 5, 0, 0, 9, 8, 10, 8, 8, 9, 8, 8, 9, 5, 0, 2, 9, 8, 5, 0, 1]
+
+def permPart4 : List ℕ :=
+  [8, 8, 5, 0, 0, 9, 8, 10, 8, 8, 9, 8, 8, 5, 0, 0, 8, 8, 10, 8, 8, 9, 8, 8, 9, 5, 0, 3, 9]
+
+def permPart5 : List ℕ :=
+  (Mso.Formula.vAdjInE 1 0 0 : Mso.Formula 7 4 2 0 4 2).encodeBody ++
+  [8, 5, 0, 0, 8, 7, 9] ++ permClause13.encodeBody ++ [8, 7]
+
+/-- Exact structural decomposition of `(permittedPairFormula d).encode` for all `d`. -/
+theorem permittedPairFormula_encode_eq (d : ℕ) :
+    (permittedPairFormula d).encode =
+      permPart1 ++ List.replicate d 10 ++ permPart2 ++ vNotInBoundWords 1 d ++
+      permPart3 ++ vNotInBoundWords 1 d ++ permPart4 ++ vNotInBoundWords 2 d ++ permPart5 := by
+  let c12 : Mso.Formula 7 4 0 0 2 2 :=
+    Mso.Formula.allVS (Mso.Formula.imp permClause12Ant
+      (exVN d (.exVS (Mso.Formula.conj [
+        Mso.Formula.vSubset 0 3,
+        Mso.Formula.allV (Mso.Formula.imp (.and (.vMem 0 1) (vNotInBound 0 1 d (by wr_omega))) (.vMem 0 0)),
+        Mso.Formula.allV (Mso.Formula.imp
+          (.and (.vMem 0 2) (.and (.neg (.vMem 0 1)) (vNotInBound 0 1 d (by wr_omega))))
+          (.neg (.vMem 0 0))),
+        Mso.Formula.allV (Mso.Formula.imp (.vMem 0 0)
+          (Mso.Formula.allV (Mso.Formula.imp
+            (.and (.vMem 0 3) (.and (vNotInBound 0 2 d (by wr_omega)) (Mso.Formula.vAdjInE 1 0 0)))
+            (.vMem 0 0))))]))))
+  have hpf : permittedPairFormula d =
+      .exVS (Mso.Formula.conj (permStaticClauses1to11 ++ [c12, permClause13])) := rfl
+  rw [hpf, Mso.Formula.encode, Mso.Formula.encodeBody, encodeBody_conj, List.flatMap_append]
+  have hsub_sh : (Mso.Formula.vSubset 0 3 : Mso.Formula 7 4 (0 + d) 0 4 2).encodeBody =
+      (Mso.Formula.vSubset 0 3 : Mso.Formula 7 4 0 0 4 2).encodeBody := rfl
+  have hadj_sh : (Mso.Formula.vAdjInE 1 0 0 : Mso.Formula 7 4 (0 + d + 2) 0 4 2).encodeBody =
+      (Mso.Formula.vAdjInE 1 0 0 : Mso.Formula 7 4 2 0 4 2).encodeBody := rfl
+  have hc12 : c12.encodeBody =
+      [8, 12, 8, 8, 9, 8, 8] ++ permClause12Ant.encodeBody ++ [8] ++
+      List.replicate d 10 ++ permPart2 ++ vNotInBoundWords 1 d ++
+      permPart3 ++ vNotInBoundWords 1 d ++ permPart4 ++ vNotInBoundWords 2 d ++
+      (Mso.Formula.vAdjInE 1 0 0 : Mso.Formula 7 4 2 0 4 2).encodeBody ++ [8, 5, 0, 0, 8, 7] := by
+    dsimp only [c12]
+    rw [Mso.Formula.allVS, Mso.Formula.imp, Mso.Formula.or]
+    simp only [Mso.Formula.encodeBody]
+    rw [encodeBody_exVN]
+    simp only [Mso.Formula.encodeBody, encodeBody_conj, List.flatMap_cons, List.flatMap_nil,
+      List.append_nil]
+    rw [Mso.Formula.allV, Mso.Formula.allV, Mso.Formula.allV, Mso.Formula.allV,
+        Mso.Formula.imp, Mso.Formula.imp, Mso.Formula.imp, Mso.Formula.imp,
+        Mso.Formula.or, Mso.Formula.or, Mso.Formula.or, Mso.Formula.or]
+    simp only [Mso.Formula.encodeBody]
+    rw [hsub_sh, hadj_sh,
+        encodeBody_vNotInBound (0 : Fin (0 + d + 1)) (by simp) 1 d (by wr_omega),
+        encodeBody_vNotInBound (0 : Fin (0 + d + 1 + 1)) (by simp) 2 d (by wr_omega)]
+    have h01 : ((0 : Fin (0 + d + 1)) : ℕ) = 0 := rfl
+    have h02 : ((0 : Fin (0 + d + 1 + 1)) : ℕ) = 0 := rfl
+    have hf0 : ((0 : Fin 4) : ℕ) = 0 := rfl
+    have hf1 : ((1 : Fin 4) : ℕ) = 1 := rfl
+    have hf2 : ((2 : Fin 4) : ℕ) = 2 := rfl
+    have hf3 : ((3 : Fin 4) : ℕ) = 3 := rfl
+    rw [h01, h02, hf0, hf1, hf2, hf3]
+    unfold permPart2 permPart3 permPart4
+    simp only [List.cons_append, List.nil_append, List.append_assoc]
+  unfold permPart1 permPart5
+  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, hc12,
+    List.cons_append, List.nil_append, List.append_assoc]
 
 end MinorDecomp

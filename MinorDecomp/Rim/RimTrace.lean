@@ -4,6 +4,10 @@ public import MinorDecomp.Rim.RimExtract
 import MinorDecomp.Rim.PlanarOps
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.PackAtom
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cycle retracing and post-sweep module for Theorem 9.1
@@ -1311,20 +1315,96 @@ private lemma slot_merge_five (h nJ : ℕ) :
   rw [show 5 * nJ = (nJ + nJ + nJ + nJ) + nJ by wr_omega, h4, h3, h2, h1]
   simp only [Nat.add_assoc]
 
-public section
 
-set_option maxHeartbeats 8000000 in
-/-- Verification of `traceRimAnswer`: runs in `traceRimCost J.n F₀.m` time and
-`traceRimSpace J.n F₀.m` space and outputs a valid `RimAnswer` satisfying `A.IsValid J Ω d`. -/
-theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
-    (hp : P.procs[f]? = some traceRimAnswer) :
-    Meets w P f (traceRimAnswerSpec w) := by
-  sep_enter a with hS hWit hE0_lt hE1_lt hPerm hf0F horigF hbqF hhF hw4
+private def stmtDrop : ℕ → Stmt → Stmt
+  | 0, s => s
+  | n + 1, .seq _ t => stmtDrop n t
+  | _ + 1, s => s
+
+private def stmtHead : Stmt → Stmt
+  | .seq h _ => h
+  | s => s
+
+private def traceRimNames : List String :=
+  ["f0Addr", "origAddr", "bqOutAddr", "nJ", "h", "lenW", "wPos", "ehHdr", "lenEH", "ehPos",
+   "ecHdr", "lenEC", "ecPos", "degA", "e0A", "e1A", "n0A", "n1A", "ansPtr",
+   "idx", "k", "eid", "u", "v", "du", "dv", "reHdr", "k0", "eid0", "cur", "ne", "nv",
+   "prevE", "remEC", "step", "ea", "wOut", "i", "x", "ehOut", "j"]
+
+private theorem se_heap_eq' {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs Hs' : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hh : Hs.prod = Hs'.prod) (hse : SE w p names l c Hs' s Q) :
+    SE w p names l c Hs s Q := by
+  unfold SE at hse ⊢; rwa [hh]
+
+private structure TraceRimSetupProps (a : TraceRimArg)
+    (W_list E_Hk_list E_Ck_list C E_C : List ℕ) (s0 : ℕ) : Prop where
+  hvl : a.vLists = [W_list]
+  hel : a.eLists = [E_Hk_list, E_Ck_list]
+  hW_nd : W_list.Nodup
+  hW_fin : W_list.toFinset = a.A_mso.vSets 0
+  hEHk_nd : E_Hk_list.Nodup
+  hEHk_fin : E_Hk_list.toFinset = a.A_mso.eSets 0
+  hECk_nd : E_Ck_list.Nodup
+  hECk_fin : E_Ck_list.toFinset = a.A_mso.eSets 1
+  hEC_fin : E_C.toFinset = (a.A_mso.eSets 1).image (rimQueryEdgeOrig a.S.graph a.S.sites a.V_F)
+  hP : IsPermittedPair a.S.graph a.S.sites a.d (Finset.range (rimAugGraph a.S.graph a.S.sites).n)
+    C E_C (a.A_mso.vSets 0) ((a.A_mso.eSets 0).image (rimQueryEdgeOrig a.S.graph a.S.sites a.V_F))
+  hL4 : 4 ≤ C.length
+  hC_lt : ∀ v ∈ C, v < a.S.graph.n
+  hEHk_lt : ∀ k ∈ E_Hk_list, k < (survivingRimEdges a.S.graph a.S.sites a.V_F).length
+  hECk_lt : ∀ k ∈ E_Ck_list, k < (survivingRimEdges a.S.graph a.S.sites a.V_F).length
+  hlenEC_eq : E_Ck_list.length = C.length
+  hC_le_nJ : C.length ≤ a.S.graph.n
+  hW_le_nJ : W_list.length ≤ a.S.graph.n
+  hEH_le_m0 : E_Hk_list.length ≤ (rimAugGraph a.S.graph a.S.sites).m
+  hEC_lt_m0 : ∀ eid ∈ E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0),
+    eid < (rimAugGraph a.S.graph a.S.sites).m ∧
+    ((rimAugGraph a.S.graph a.S.sites).edges.getD eid (0, 0)).1 < a.S.graph.n ∧
+    ((rimAugGraph a.S.graph a.S.sites).edges.getD eid (0, 0)).2 < a.S.graph.n
+  hs0 : s0 < C.length
+  hu0_eq : C[s0]'hs0 = ((rimAugGraph a.S.graph a.S.sites).edges.getD
+    ((E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0)).getD 0 0) (0, 0)).1
+  hrim_len : (traceCycleModel (buildSlotsModel (rimAugGraph a.S.graph a.S.sites) a.S.graph.n
+    (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0))
+    (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0)).length)
+    (C[s0]'hs0) C.length).1.length = C.length
+  hrimE_len : (traceCycleModel (buildSlotsModel (rimAugGraph a.S.graph a.S.sites) a.S.graph.n
+    (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0))
+    (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0)).length)
+    (C[s0]'hs0) C.length).2.1.length = C.length
+  hA_valid : (RimAnswer.mk
+    (traceCycleModel (buildSlotsModel (rimAugGraph a.S.graph a.S.sites) a.S.graph.n
+      (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0))
+      (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0)).length)
+      (C[s0]'hs0) C.length).1
+    (traceCycleModel (buildSlotsModel (rimAugGraph a.S.graph a.S.sites) a.S.graph.n
+      (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0))
+      (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0)).length)
+      (C[s0]'hs0) C.length).2.1
+    W_list
+    (E_Hk_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0))).IsValid a.S.graph a.S.sites a.d
+  htrace_inv : ∀ step, 1 ≤ step → step ≤ C.length →
+    let stFin := buildSlotsModel (rimAugGraph a.S.graph a.S.sites) a.S.graph.n
+      (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0))
+      (E_Ck_list.map (((survivingRimEdges a.S.graph a.S.sites a.V_F).map Fin.val).getD · 0)).length
+    let r := traceCycleModel stFin (C[s0]'hs0) step
+    r.1.length = step ∧ r.2.1.length = step ∧ (step < C.length → r.2.2.1 < a.S.graph.n)
+
+private theorem traceRim_setup (a : TraceRimArg)
+    (hS : a.S.IsValid)
+    (hWit : Mso.IsWitnessLists a.A_mso a.vLists a.eLists)
+    (hE0_lt : ∀ k ∈ a.A_mso.eSets 0, k < (survivingRimEdges a.S.graph a.S.sites a.V_F).length)
+    (hE1_lt : ∀ k ∈ a.A_mso.eSets 1, k < (survivingRimEdges a.S.graph a.S.sites a.V_F).length)
+    (hPerm : ∃ C E_C : List ℕ,
+      E_C.toFinset = (a.A_mso.eSets 1).image (rimQueryEdgeOrig a.S.graph a.S.sites a.V_F) ∧
+      IsPermittedPair a.S.graph a.S.sites a.d (Finset.range (rimAugGraph a.S.graph a.S.sites).n)
+        C E_C (a.A_mso.vSets 0) ((a.A_mso.eSets 0).image (rimQueryEdgeOrig a.S.graph a.S.sites a.V_F))) :
+    ∃ W_list E_Hk_list E_Ck_list C E_C s0, TraceRimSetupProps a W_list E_Hk_list E_Ck_list C E_C s0 := by
   wr_set J := a.S.graph
   wr_set Ω := a.S.sites
   wr_set F₀ := rimAugGraph J Ω
   wr_set surv := survivingRimEdges J Ω a.V_F
-  -- Unpack `IsWitnessLists` for `nV = 1, nE = 2`
   obtain ⟨hvlen, helen, hv_wit, he_wit⟩ := hWit
   rcases hvl : a.vLists with _ | ⟨W_list, vl_tl⟩
   · simp [hvl] at hvlen
@@ -1343,10 +1423,8 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
             have ⟨_, hECk_nd, hECk_fin⟩ := he_wit ⟨1, by decide⟩
             simp only [hvl, hel, List.getElem_cons_zero, List.getElem_cons_succ] at hW_nd hW_fin hEHk_nd hEHk_fin hECk_nd hECk_fin
             obtain ⟨C, E_C, hEC_fin, hP⟩ := hPerm
-            have hF0_val := rimAugGraph_isValid hS
             have hL4 : 4 ≤ C.length := hP.1.1
             have hC_lt : ∀ v ∈ C, v < J.n := hP.2.1
-            -- Map `E_Hk_list` and `E_Ck_list` through `origList = surv.map Fin.val`
             wr_set origList := surv.map Fin.val
             have horig_len : origList.length = surv.length := List.length_map ..
             have hEHk_lt : ∀ k ∈ E_Hk_list, k < surv.length := fun k hk =>
@@ -1393,7 +1471,6 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               have h2 : origEdges.length = E_Ck_list.length := List.length_map ..
               have h3 : E_C.length = C.length := hP.1.2.2.2.1
               wr_omega
-            -- Size bounds: `C.length ≤ J.n`, `W_list.length ≤ J.n`, `E_Hk_list.length ≤ F₀.m`
             have hC_le_nJ : C.length ≤ J.n := by
               rw [← List.toFinset_card_of_nodup hP.1.2.1]
               exact (Finset.card_le_card (fun v hv => Finset.mem_range.mpr (hC_lt v (List.mem_toFinset.mp hv)))).trans
@@ -1431,7 +1508,6 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
                 rcases hJ with ⟨_, h2⟩ | ⟨_, h2⟩ <;> rw [h2]
                 · exact hC_lt _ (List.getElem_mem (Nat.mod_lt _ (by wr_omega)))
                 · exact hC_lt _ (List.getElem_mem hiC)
-            -- Starting vertex `u0 = (F₀.edges.getD (origEdges.getD 0 0) (0, 0)).1` belongs to `C`!
             have h0_lt : 0 < origEdges.length := by rw [List.length_map]; wr_omega
             have hu0_memC : (F₀.edges.getD (origEdges.getD 0 0) (0, 0)).1 ∈ C := by
               have he0 : origEdges.getD 0 0 ∈ origEdges := by
@@ -1448,516 +1524,899 @@ theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
               · exact List.getElem_mem hiC
               · exact List.getElem_mem (Nat.mod_lt _ (by wr_omega))
             obtain ⟨s0, hs0, hu0_eq⟩ := List.mem_iff_getElem.mp hu0_memC
-            -- Apply pure cycle-tracing correctness theorem!
             wr_set stFin := buildSlotsModel F₀ J.n origEdges origEdges.length
             wr_set traceRes := traceCycleModel stFin (C[s0]'hs0) C.length
             obtain ⟨hrim_len, hrimE_len, htr_cyc, htr_fin, htr_rot⟩ :=
               cycleTrace_correct hP.1 hC_lt horigE_nd horigE_fin hs0
-            wr_set rim := traceRes.1
-            wr_set rimE := traceRes.2.1
-            wr_set A_out : RimAnswer := ⟨rim, rimE, W_list, E_H_orig⟩
-            have hA_valid : A_out.IsValid J Ω a.d := by
+            have hA_valid : (RimAnswer.mk traceRes.1 traceRes.2.1 W_list E_H_orig).IsValid J Ω a.d := by
               refine ⟨hW_nd, hEH_orig_nd, ?_⟩
               have hP' := isPermittedPair_of_cycle_retrace hS hP htr_cyc htr_fin hrim_len htr_rot
               rwa [hW_fin, hEH_orig_fin]
-            have hA_len : A_out.encode.length = 4 + C.length + C.length + W_list.length + E_Hk_list.length := by
-              rw [rimAnswer_encode_length]
-              change 4 + rim.length + rimE.length + W_list.length + E_H_orig.length = _
-              rw [hrim_len, hrimE_len, List.length_map]
-            have hA_fit : 5 * J.n + A_out.encode.length ≤ traceRimSpace J.n F₀.m := by
-              unfold traceRimSpace; wr_omega
-            -- Split input & heap memory
-            sep_apply graph_encode_split' F₀ f0Addr
-            sep_apply encodeWitness_1_2_split bqOutAddr W_list E_Hk_list E_Ck_list
-            wr_set L := C.length
-            wr_set lenW0 := W_list.length
-            wr_set lenEH0 := E_Hk_list.length
-            wr_set ansP := h + J.n + J.n + J.n + J.n + J.n
-            wr_set reH := ansP + 1 + L
-            wr_set wO := reH + 1 + L
-            wr_set ehO := wO + 1 + lenW0
-            wr_set tailRem := traceRimSpace J.n F₀.m - 5 * J.n - A_out.encode.length
-            have hansP_eq : ansP = h + 5 * J.n := by dsimp only [ansP]; wr_omega
-            have hsp_split : Assn.free h (traceRimSpace J.n F₀.m + a.r) =
-                Assn.list h (SlotTable.init J.n).deg *
-                Assn.list (h + J.n) (SlotTable.init J.n).e0 *
-                Assn.list (h + J.n + J.n) (SlotTable.init J.n).e1 *
-                Assn.list (h + J.n + J.n + J.n) (SlotTable.init J.n).n0 *
-                Assn.list (h + J.n + J.n + J.n + J.n) (SlotTable.init J.n).n1 *
-                (ansP ↦ 0) * Assn.list (ansP + 1) (List.replicate L 0) *
-                (reH ↦ 0) * Assn.list (reH + 1) (List.replicate L 0) *
-                (wO ↦ 0) * Assn.list (wO + 1) (List.replicate lenW0 0) *
-                (ehO ↦ 0) * Assn.list (ehO + 1) (List.replicate lenEH0 0) *
-                Assn.free (ehO + 1 + lenEH0) tailRem *
-                Assn.free (h + traceRimSpace J.n F₀.m) a.r := by
-              have h1 := Assn.free_add' h J.n (J.n + (J.n + (J.n + (J.n + (1 + (L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r)))))))))))))
-              have h2 := Assn.free_add' (h + J.n) J.n (J.n + (J.n + (J.n + (1 + (L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r))))))))))))
-              have h3 := Assn.free_add' (h + J.n + J.n) J.n (J.n + (J.n + (1 + (L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r)))))))))))
-              have h4 := Assn.free_add' (h + J.n + J.n + J.n) J.n (J.n + (1 + (L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r))))))))))
-              have h5 := Assn.free_add' (h + J.n + J.n + J.n + J.n) J.n (1 + (L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r)))))))))
-              have h6 := Assn.free_add' ansP 1 (L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r))))))))
-              have h7 := Assn.free_add' (ansP + 1) L (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r)))))))
-              have h8 := Assn.free_add' reH 1 (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r))))))
-              have h9 := Assn.free_add' (reH + 1) L (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r)))))
-              have h10 := Assn.free_add' wO 1 (lenW0 + (1 + (lenEH0 + (tailRem + a.r))))
-              have h11 := Assn.free_add' (wO + 1) lenW0 (1 + (lenEH0 + (tailRem + a.r)))
-              have h12 := Assn.free_add' ehO 1 (lenEH0 + (tailRem + a.r))
-              have h13 := Assn.free_add' (ehO + 1) lenEH0 (tailRem + a.r)
-              have h14 := Assn.free_add' (ehO + 1 + lenEH0) tailRem a.r
-              have htot : traceRimSpace J.n F₀.m + a.r =
-                  J.n + (J.n + (J.n + (J.n + (J.n + (1 + (L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + (tailRem + a.r))))))))))))) := by
-                dsimp only [tailRem]; wr_omega
-              rw [htot, h1, h2, h3, h4, h5]
-              change Assn.free h J.n * (Assn.free (h + J.n) J.n * (Assn.free (h + J.n + J.n) J.n *
-                (Assn.free (h + J.n + J.n + J.n) J.n * (Assn.free (h + J.n + J.n + J.n + J.n) J.n *
-                Assn.free ansP _)))) = _
-              rw [h6, h7]
-              change _ * (_ * (_ * (_ * (_ * (Assn.free ansP 1 * (Assn.free (ansP + 1) L * Assn.free reH _)))))) = _
-              rw [h8, h9]
-              change _ * (_ * (_ * (_ * (_ * (_ * (_ * (Assn.free reH 1 * (Assn.free (reH + 1) L * Assn.free wO _)))))))) = _
-              rw [h10, h11]
-              change _ * (_ * (_ * (_ * (_ * (_ * (_ * (_ * (_ * (Assn.free wO 1 * (Assn.free (wO + 1) lenW0 * Assn.free ehO _)))))))))) = _
-              rw [h12, h13, h14]
-              rw [show ehO + 1 + lenEH0 + tailRem = h + traceRimSpace J.n F₀.m by
-                    dsimp only [ehO, wO, reH, ansP, tailRem]; wr_omega]
-              simp only [Assn.free, SlotTable.init, List.replicate_one, Assn.list_singleton]
-              ac_rfl
-            sep_apply hsp_split
-            have hF0m_def : F₀.edges.length = F₀.m := rfl
-            have htot_ec0 : (edgeCells F₀.edges).length = 2 * F₀.m := by rw [length_edgeCells, hF0m_def]; wr_omega
-            have hbq_len : (Mso.encodeWitness [W_list] [E_Hk_list, E_Ck_list]).length =
-                5 + lenW0 + lenEH0 + L := by
-              rw [encodeWitness_1_2]; simp only [List.length_append, List.length_cons, List.length_nil]; wr_omega
-            rw [hvl, hel, hbq_len] at hbqF
-            have hf0_enc_len : F₀.encode.length = 2 + 2 * F₀.m := graph_encode_length F₀
-            have hsp_val : traceRimSpace J.n F₀.m = 8 * J.n + F₀.m + 4 := rfl
-            have hcost_val : traceRimCost J.n (rimAugGraph J Ω).m = 200 * (J.n + F₀.m + 1) + 300 := rfl
-            rw [hsp_val] at hhF
-            have hansP1_fit : ansP + 1 < 2 ^ w := by dsimp only [ansP]; wr_omega
-            have hansP2_fit : ansP + 2 < 2 ^ w := by dsimp only [ansP]; wr_omega
-            have hansP_fit : ansP + 1 + L < 2 ^ w := by dsimp only [ansP]; wr_omega
-            have hreH1_fit : reH + 1 < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
-            have hreH_fit : reH + 1 + L < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
-            have hreH2_fit : reH + 2 < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
-            have hwO1_fit : wO + 1 < 2 ^ w := by dsimp only [wO, reH, ansP]; wr_omega
-            have hwO_fit : wO + 1 + lenW0 < 2 ^ w := by dsimp only [wO, reH, ansP]; wr_omega
-            have hehO1_fit : ehO + 1 < 2 ^ w := by dsimp only [ehO, wO, reH, ansP]; wr_omega
-            have hehO_fit : ehO + 1 + lenEH0 < 2 ^ w := by dsimp only [ehO, wO, reH, ansP]; wr_omega
-            -- Header parsing (14 assignments)
-            sep_step; sep_step; sep_step; sep_step; sep_step
-            sep_step; sep_step; sep_step; sep_step; sep_step
-            sep_step; sep_step; sep_step; sep_step
-            try subst ansPtr; try subst n1A; try subst n0A; try subst e1A; try subst e0A
-            try subst ehHdr
-            rw [hlenEC_eq]
-            -- Loop 1: `for idx in 0 .. L` populating 2-slot tables
-            sep_for (fun idx (tmp : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
-              let st := buildSlotsModel F₀ J.n origEdges idx
-              (⟨[f0Addr, origAddr, bqOutAddr, J.n, h, lenW0, bqOutAddr + 2,
-                 bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
-                 bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
-                 h, h + J.n, h + J.n + J.n, h + J.n + J.n + J.n, h + J.n + J.n + J.n + J.n, ansP,
-                 idx, tmp.1, tmp.2.1, tmp.2.2.1, tmp.2.2.2.1, tmp.2.2.2.2.1, tmp.2.2.2.2.2,
-                 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-                idx ≤ L,
-                95 * (L - idx) + 55 * L + 30 * lenW0 + 35 * lenEH0 + 160,
-                [f0Addr ↦ F₀.n, f0Addr + 1 ↦ F₀.m, Assn.list (f0Addr + 2) (edgeCells F₀.edges),
-                 Assn.list origAddr origList,
-                 bqOutAddr ↦ 1, bqOutAddr + 1 ↦ lenW0, Assn.list (bqOutAddr + 2) W_list,
-                 bqOutAddr + 2 + lenW0 ↦ 2, bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0,
-                 Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list,
-                 bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L,
-                 Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
-                 Assn.list h st.deg, Assn.list (h + J.n) st.e0, Assn.list (h + J.n + J.n) st.e1,
-                 Assn.list (h + J.n + J.n + J.n) st.n0, Assn.list (h + J.n + J.n + J.n + J.n) st.n1,
-                 ansP ↦ 0, Assn.list (ansP + 1) (List.replicate L 0),
-                 reH ↦ 0, Assn.list (reH + 1) (List.replicate L 0),
-                 wO ↦ 0, Assn.list (wO + 1) (List.replicate lenW0 0),
-                 ehO ↦ 0, Assn.list (ehO + 1) (List.replicate lenEH0 0),
-                 Assn.free (ehO + 1 + lenEH0) tailRem,
-                 Assn.free (h + traceRimSpace J.n F₀.m) a.r]⟩ : SInv))
-              with ⟨kv, eidv, uv, vv, duv, dvv⟩
-            · wr_set st := buildSlotsModel F₀ J.n origEdges idx
-              have hst_len := buildSlotsModel_len F₀ J.n origEdges idx
-              have hst_deg_l : st.deg.length = J.n := hst_len.1
-              have hst_e0_l : st.e0.length = J.n := hst_len.2.1
-              have hst_e1_l : st.e1.length = J.n := hst_len.2.2.1
-              have hst_n0_l : st.n0.length = J.n := hst_len.2.2.2.1
-              have hst_n1_l : st.n1.length = J.n := hst_len.2.2.2.2
-              have hidx_ec : idx < E_Ck_list.length := by wr_omega
-              have hidx_oe : idx < origEdges.length := by rw [List.length_map]; exact hidx_ec
-              wr_set k_i := E_Ck_list[idx]'hidx_ec
-              have hk_lt : k_i < surv.length := hECk_lt k_i (List.getElem_mem hidx_ec)
-              wr_set eid_i := origEdges.getD idx 0
-              have heid_eq : origList[k_i]'(by rw [horig_len]; exact hk_lt) = eid_i := by
-                conv_rhs =>
-                  dsimp only [eid_i, origEdges]
-                  rw [List.getD_eq_getElem _ 0 hidx_oe, List.getElem_map,
-                      List.getD_eq_getElem _ 0 (by rw [horig_len]; exact hk_lt)]
-              have heid_mem : eid_i ∈ origEdges := by
-                dsimp only [eid_i]
-                rw [List.getD_eq_getElem _ 0 hidx_oe]; exact List.getElem_mem hidx_oe
-              obtain ⟨heid_m, hu_lt, hv_lt⟩ := hEC_lt_m0 eid_i heid_mem
-              wr_set e_i := F₀.edges.getD eid_i (0, 0)
-              have hu_lt_n : e_i.1 < J.n := hu_lt
-              have hv_lt_n : e_i.2 < J.n := hv_lt
-              have hu_deg : e_i.1 < st.deg.length := by wr_omega
-              have hu_e0 : e_i.1 < st.e0.length := by wr_omega
-              have hu_e1 : e_i.1 < st.e1.length := by wr_omega
-              have hu_n0 : e_i.1 < st.n0.length := by wr_omega
-              have hu_n1 : e_i.1 < st.n1.length := by wr_omega
-              have hv_deg : e_i.2 < st.deg.length := by wr_omega
-              have hv_e0 : e_i.2 < st.e0.length := by wr_omega
-              have hv_e1 : e_i.2 < st.e1.length := by wr_omega
-              have hv_n0 : e_i.2 < st.n0.length := by wr_omega
-              have hv_n1 : e_i.2 < st.n1.length := by wr_omega
-              have he_i_eq : e_i = F₀.edges[eid_i]'heid_m := List.getD_eq_getElem _ _ heid_m
-              have hu_ec : (edgeCells F₀.edges)[eid_i + eid_i]'(by rw [htot_ec0]; wr_omega) = e_i.1 := by
-                rw [edgeCells_getElem_even' F₀.edges heid_m, ← he_i_eq]
-              have hv_ec : (edgeCells F₀.edges)[eid_i + eid_i + 1]'(by rw [htot_ec0]; wr_omega) = e_i.2 := by
-                rw [edgeCells_getElem_odd' F₀.edges heid_m, ← he_i_eq]
-              sep_step; sep_step
-              have heid_reg : eid = eid_i := by rw [heid, heid_eq]
-              subst heid_reg
-              sep_step; sep_step
-              have hu_reg : u = e_i.1 := by rw [hu, hu_ec]
-              have hv_reg : v = e_i.2 := by rw [hv, hv_ec]
-              subst hu_reg; subst hv_reg
-              sep_step
-              have hdu_get : du = st.deg.getD e_i.1 0 := by rw [hdu, ← List.getD_eq_getElem _ 0 (by wr_omega)]
-              -- First `if du`: `st1 := st.addHalf e_i.1 e_i.2 eid_i`
-              wr_set st1 := st.addHalf e_i.1 e_i.2 eid_i
-              have hst1_len := slotTable_addHalf_len st e_i.1 e_i.2 eid_i J.n
-                hst_len.1 hst_len.2.1 hst_len.2.2.1 hst_len.2.2.2.1 hst_len.2.2.2.2
-              sep_step
-              · -- `du ≠ 0`
-                have hst1_eq : st1 = SlotTable.mk (st.deg.set e_i.1 2) st.e0 (st.e1.set e_i.1 eid_i)
-                    st.n0 (st.n1.set e_i.1 e_i.2) := by
-                  unfold st1 SlotTable.addHalf; rw [ite_eq_left (by rw [← hdu_get]; exact hcond)]
-                sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-                have hdv_get : dv = st1.deg.getD e_i.2 0 := by
-                  rw [hdv, hst1_eq, ← List.getD_eq_getElem _ 0 (by simp; wr_omega)]
-                sep_step
-                · have hst2_eq : buildSlotsModel F₀ J.n origEdges (idx + 1) =
-                      SlotTable.mk (st1.deg.set e_i.2 2) st1.e0 (st1.e1.set e_i.2 eid_i)
-                        st1.n0 (st1.n1.set e_i.2 e_i.1) := by
-                    change st1.addHalf e_i.2 e_i.1 eid_i = _
-                    unfold SlotTable.addHalf; rw [ite_eq_left (by rw [← hdv_get]; exact hcond_1)]
-                  sep_step; sep_step; sep_step; sep_step; sep_step
-                  rw [hst2_eq, hst1_eq]
-                  sep_run
-                · have hst2_eq : buildSlotsModel F₀ J.n origEdges (idx + 1) =
-                      SlotTable.mk (st1.deg.set e_i.2 1) (st1.e0.set e_i.2 eid_i) st1.e1
-                        (st1.n0.set e_i.2 e_i.1) st1.n1 := by
-                    change st1.addHalf e_i.2 e_i.1 eid_i = _
-                    unfold SlotTable.addHalf; rw [ite_eq_right (by rw [← hdv_get]; wr_omega)]
-                  sep_step; sep_step; sep_step; sep_step; sep_step
-                  rw [hst2_eq, hst1_eq]
-                  sep_run
-              · -- `du = 0`
-                have hst1_eq : st1 = SlotTable.mk (st.deg.set e_i.1 1) (st.e0.set e_i.1 eid_i) st.e1
-                    (st.n0.set e_i.1 e_i.2) st.n1 := by
-                  unfold st1 SlotTable.addHalf; rw [ite_eq_right (by rw [← hdu_get]; wr_omega)]
-                sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-                have hdv_get : dv = st1.deg.getD e_i.2 0 := by
-                  rw [hdv, hst1_eq, ← List.getD_eq_getElem _ 0 (by simp; wr_omega)]
-                sep_step
-                · have hst2_eq : buildSlotsModel F₀ J.n origEdges (idx + 1) =
-                      SlotTable.mk (st1.deg.set e_i.2 2) st1.e0 (st1.e1.set e_i.2 eid_i)
-                        st1.n0 (st1.n1.set e_i.2 e_i.1) := by
-                    change st1.addHalf e_i.2 e_i.1 eid_i = _
-                    unfold SlotTable.addHalf; rw [ite_eq_left (by rw [← hdv_get]; exact hcond_1)]
-                  sep_step; sep_step; sep_step; sep_step; sep_step
-                  rw [hst2_eq, hst1_eq]
-                  sep_run
-                · have hst2_eq : buildSlotsModel F₀ J.n origEdges (idx + 1) =
-                      SlotTable.mk (st1.deg.set e_i.2 1) (st1.e0.set e_i.2 eid_i) st1.e1
-                        (st1.n0.set e_i.2 e_i.1) st1.n1 := by
-                    change st1.addHalf e_i.2 e_i.1 eid_i = _
-                    unfold SlotTable.addHalf; rw [ite_eq_right (by rw [← hdv_get]; wr_omega)]
-                  sep_step; sep_step; sep_step; sep_step; sep_step
-                  rw [hst2_eq, hst1_eq]
-                  sep_run
-            · -- Loop 1 exit (`idx = L`): `buildSlotsModel ... L = stFin`!
-              have hL_oe : L = origEdges.length := by rw [List.length_map, hlenEC_eq]
-              have hstFin_eq : buildSlotsModel F₀ J.n origEdges L = stFin := by rw [hL_oe]
-              rw [hstFin_eq]
-              have hstF_len := buildSlotsModel_len F₀ J.n origEdges origEdges.length
-              have hstF_deg : stFin.deg.length = J.n := hstF_len.1
-              have hstF_e0 : stFin.e0.length = J.n := hstF_len.2.1
-              have hstF_e1 : stFin.e1.length = J.n := hstF_len.2.2.1
-              have hstF_n0 : stFin.n0.length = J.n := hstF_len.2.2.2.1
-              have hstF_n1 : stFin.n1.length = J.n := hstF_len.2.2.2.2
-              -- Step 0 of tracing
-              have hk0_lt : E_Ck_list[0]'(by wr_omega) < surv.length := hECk_lt _ (List.getElem_mem _)
-              have heid0_eq : origList[E_Ck_list[0]'(by wr_omega)]'(by rw [horig_len]; exact hk0_lt) =
-                  origEdges.getD 0 0 := by
-                conv_rhs =>
-                  dsimp only [origEdges]
-                  rw [List.getD_eq_getElem _ 0 h0_lt, List.getElem_map,
-                      List.getD_eq_getElem _ 0 (by rw [horig_len]; exact hk0_lt)]
-              have heid0_mem : origEdges.getD 0 0 ∈ origEdges := by
-                rw [List.getD_eq_getElem _ 0 h0_lt]; exact List.getElem_mem h0_lt
-              obtain ⟨heid0_m, hu0_lt, _⟩ := hEC_lt_m0 (origEdges.getD 0 0) heid0_mem
-              have hu0_ec : (edgeCells F₀.edges)[origEdges.getD 0 0 + origEdges.getD 0 0]'(by rw [htot_ec0]; wr_omega) =
-                  C[s0]'hs0 := by
-                rw [edgeCells_getElem_even' F₀.edges heid0_m, ← List.getD_eq_getElem _ (0, 0) heid0_m, ← hu0_eq]
-              have hu0_ltJ : C[s0]'hs0 < J.n := hC_lt _ (List.getElem_mem hs0)
-              sep_step; subst hreHdr
-              sep_step; sep_step; sep_step; sep_step; sep_step
-              have heid0_reg : eid0 = origEdges.getD 0 0 := by rw [heid0, heid0_eq]
-              subst heid0_reg
-              have hcur0_reg : cur = C[s0]'hs0 := by rw [hcur, hu0_ec]
-              subst hcur0_reg
-              sep_step; sep_step
-              have hne0 : ne = stFin.e0.getD (C[s0]'hs0) 0 := by
-                rw [hne, ← List.getD_eq_getElem _ 0 (by wr_omega)]
-              have hnv0 : nv = stFin.n0.getD (C[s0]'hs0) 0 := by
-                rw [hnv, ← List.getD_eq_getElem _ 0 (by wr_omega)]
-              sep_step; sep_step; sep_step; sep_step; sep_step
-              have hrep_set1 : ∀ x : ℕ, (List.replicate L 0).set 0 x = [x] ++ List.replicate (L - 1) 0 := fun x => by
-                cases hL_eq : L with
+            have htrace_inv : ∀ step, 1 ≤ step → step ≤ C.length →
+                let r := traceCycleModel stFin (C[s0]'hs0) step
+                r.1.length = step ∧ r.2.1.length = step ∧ (step < C.length → r.2.2.1 < J.n) := by
+              intro step hs1 hsL
+              have hlen_r : ∀ t, 1 ≤ t → t ≤ C.length →
+                  (traceCycleModel stFin (C[s0]'hs0) t).1.length = t ∧
+                  (traceCycleModel stFin (C[s0]'hs0) t).2.1.length = t := by
+                intro t ht1 htL
+                induction t with
                 | zero => wr_omega
-                | succ m => simp [List.replicate_succ]
-              rw [hrep_set1 (C[s0]'hs0), hrep_set1 ne, hne0, hnv0]
-              -- Loop 2: `for step in 0 .. (L - 1)` tracing remaining `L - 1` steps
-              have htrace_inv : ∀ step, 1 ≤ step → step ≤ L →
-                  let r := traceCycleModel stFin (C[s0]'hs0) step
-                  r.1.length = step ∧ r.2.1.length = step ∧
-                  (step < L → r.2.2.1 < J.n) := by
-                intro step hs1 hsL
-                have hlen_r : ∀ t, 1 ≤ t → t ≤ L →
-                    (traceCycleModel stFin (C[s0]'hs0) t).1.length = t ∧
-                    (traceCycleModel stFin (C[s0]'hs0) t).2.1.length = t := by
-                  intro t ht1 htL
-                  induction t with
-                  | zero => wr_omega
-                  | succ k ih =>
-                    cases k with
-                    | zero => simp [traceCycleModel]
-                    | succ m =>
-                      rw [traceCycleModel_succ stFin _ (by wr_omega)]
-                      have := ih (by wr_omega) (by wr_omega)
-                      simp [this.1, this.2]
-                refine ⟨(hlen_r step hs1 hsL).1, (hlen_r step hs1 hsL).2, fun hlt => ?_⟩
-                -- `r.2.2.1` equals `rim[step]`, which is in `C`, hence `< J.n`!
-                have hpref : ∀ t, 1 ≤ t → t < L →
-                    (traceCycleModel stFin (C[s0]'hs0) (t + 1)).1 =
-                      (traceCycleModel stFin (C[s0]'hs0) t).1 ++ [(traceCycleModel stFin (C[s0]'hs0) t).2.2.1] :=
-                  fun t ht1 _ => by rw [traceCycleModel_succ stFin _ ht1]
-                have hsub : ∀ t₁ t₂, 1 ≤ t₁ → t₁ ≤ t₂ → t₂ ≤ L →
-                    (traceCycleModel stFin (C[s0]'hs0) t₁).1 <+: (traceCycleModel stFin (C[s0]'hs0) t₂).1 := by
-                  intro t₁ t₂ h1 h12 h2L
-                  induction t₂ with
-                  | zero => wr_omega
-                  | succ k ih =>
-                    by_cases heq : t₁ = k + 1
-                    · subst heq; exact List.prefix_rfl
-                    · rw [hpref k (by wr_omega) (by wr_omega)]
-                      exact (ih (by wr_omega) (by wr_omega)).trans (List.prefix_append _ _)
-                have hp1 := hsub (step + 1) L (by wr_omega) (by wr_omega) le_rfl
-                have hmem : (traceCycleModel stFin (C[s0]'hs0) step).2.2.1 ∈ rim := by
-                  apply hp1.subset
-                  rw [hpref step hs1 hlt]
-                  exact List.mem_append_right _ (List.mem_singleton_self _)
-                have hmemC : (traceCycleModel stFin (C[s0]'hs0) step).2.2.1 ∈ C := by
-                  obtain ⟨i, hi, heq⟩ := List.mem_iff_getElem.mp hmem
-                  rw [← heq]
-                  rcases htr_rot with ⟨s', hr⟩ | ⟨s', hr⟩
-                  · rw [hr i (by wr_omega)]; exact List.getElem_mem _
-                  · rw [hr i (by wr_omega)]; exact List.getElem_mem _
-                exact hC_lt _ hmemC
-              sep_for (fun step (eav : ℕ) =>
-                let r := traceCycleModel stFin (C[s0]'hs0) (step + 1)
-                (⟨[f0Addr, origAddr, bqOutAddr, J.n, h, lenW0, bqOutAddr + 2,
-                   bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
-                   bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
-                   h, h + J.n, h + J.n + J.n, h + J.n + J.n + J.n, h + J.n + J.n + J.n + J.n, ansP,
-                   L, kv, eidv, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by wr_omega), origEdges.getD 0 0,
-                   r.2.2.1, r.2.2.2, r.2.2.1, r.2.2.2, L - 1, step, eav, 0, 0, 0, 0, 0],
-                  step ≤ L - 1,
-                  45 * (L - 1 - step) + 30 * lenW0 + 35 * lenEH0 + 100,
-                  [f0Addr ↦ F₀.n, f0Addr + 1 ↦ F₀.m, Assn.list (f0Addr + 2) (edgeCells F₀.edges),
-                   Assn.list origAddr origList,
-                   bqOutAddr ↦ 1, bqOutAddr + 1 ↦ lenW0, Assn.list (bqOutAddr + 2) W_list,
-                   bqOutAddr + 2 + lenW0 ↦ 2, bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0,
-                   Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list,
-                   bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L,
-                   Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
-                   Assn.list h stFin.deg, Assn.list (h + J.n) stFin.e0, Assn.list (h + J.n + J.n) stFin.e1,
-                   Assn.list (h + J.n + J.n + J.n) stFin.n0, Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1,
-                   ansP ↦ L, Assn.list (ansP + 1) (r.1 ++ List.replicate (L - 1 - step) 0),
-                   reH ↦ L, Assn.list (reH + 1) (r.2.1 ++ List.replicate (L - 1 - step) 0),
-                   wO ↦ 0, Assn.list (wO + 1) (List.replicate lenW0 0),
-                   ehO ↦ 0, Assn.list (ehO + 1) (List.replicate lenEH0 0),
-                   Assn.free (ehO + 1 + lenEH0) tailRem,
-                   Assn.free (h + traceRimSpace J.n F₀.m) a.r]⟩ : SInv))
-                with eav
-              · wr_set r := traceCycleModel stFin (C[s0]'hs0) (step + 1)
-                have ⟨hr1_len, hr2_len, hcur_lt⟩ := htrace_inv (step + 1) (by wr_omega) (by wr_omega)
-                have hr1_len' : r.1.length = step + 1 := hr1_len
-                have hr2_len' : r.2.1.length = step + 1 := hr2_len
-                have hr1_pad : (r.1 ++ List.replicate (L - 1 - step) 0).length = L := by
-                  rw [List.length_append, List.length_replicate, hr1_len']; wr_omega
-                have hr2_pad : (r.2.1 ++ List.replicate (L - 1 - step) 0).length = L := by
-                  rw [List.length_append, List.length_replicate, hr2_len']; wr_omega
-                have hcur_ltJ : r.2.2.1 < J.n := hcur_lt (by wr_omega)
-                sep_step; sep_step
-                have hea_get : ea = stFin.e0.getD r.2.2.1 0 := by
-                  rw [hea, ← List.getD_eq_getElem _ 0 (by wr_omega)]
-                sep_step
-                · -- `ea == prevE`
-                  have hstep_eq : traceCycleModel stFin (C[s0]'hs0) (step + 1 + 1) =
-                      (r.1 ++ [r.2.2.1], r.2.1 ++ [stFin.e1.getD r.2.2.1 0],
-                       stFin.n1.getD r.2.2.1 0, stFin.e1.getD r.2.2.1 0) := by
+                | succ k ih =>
+                  cases k with
+                  | zero => simp [traceCycleModel]
+                  | succ m =>
                     rw [traceCycleModel_succ stFin _ (by wr_omega)]
-                    unfold traceStep
-                    rw [ite_eq_left (by rw [← hea_get]; exact hcond)]
-                  sep_step; sep_step; sep_step
-                  have hne_g : ne_1 = stFin.e1.getD r.2.2.1 0 := by rw [hne_1, ← List.getD_eq_getElem _ 0 (by wr_omega)]
-                  have hnv_g : nv_1 = stFin.n1.getD r.2.2.1 0 := by rw [hnv_1, ← List.getD_eq_getElem _ 0 (by wr_omega)]
-                  subst hne_g; subst hnv_g
-                  sep_step; sep_step
-                  rw [list_set_pad_one_at' hr1_len' (by wr_omega),
-                      list_set_pad_one_at' hr2_len' (by wr_omega),
-                      show L - 1 - step - 1 = L - 1 - (step + 1) by wr_omega,
-                      hstep_eq]
-                  sep_step
-                · -- `ea ≠ prevE`
-                  have hstep_eq : traceCycleModel stFin (C[s0]'hs0) (step + 1 + 1) =
-                      (r.1 ++ [r.2.2.1], r.2.1 ++ [stFin.e0.getD r.2.2.1 0],
-                       stFin.n0.getD r.2.2.1 0, stFin.e0.getD r.2.2.1 0) := by
-                    rw [traceCycleModel_succ stFin _ (by wr_omega)]
-                    unfold traceStep
-                    rw [ite_eq_right (by rw [← hea_get]; exact hcond)]
-                  sep_step; sep_step; sep_step
-                  have hnv_g : nv_1 = stFin.n0.getD r.2.2.1 0 := by rw [hnv_1, ← List.getD_eq_getElem _ 0 (by wr_omega)]
-                  subst hnv_g; subst hea_get
-                  sep_step; sep_step
-                  rw [list_set_pad_one_at' hr1_len' (by wr_omega),
-                      list_set_pad_one_at' hr2_len' (by wr_omega),
-                      show L - 1 - step - 1 = L - 1 - (step + 1) by wr_omega,
-                      hstep_eq]
-                  sep_step
-              · -- Loop 2 exit (`step = L - 1`): `r.1 = rim`, `r.2.1 = rimE`!
-                rw [show L - 1 + 1 = L by wr_omega, Nat.sub_self, List.replicate_zero, List.append_nil, List.append_nil]
-                -- Loop 3: copy `W_list` into `wO + 1 .. wO + lenW0`
-                sep_step; subst hwOut; sep_step
-                have hw0_eq : List.replicate lenW0 0 = W_list.take 0 ++ List.replicate (lenW0 - 0) 0 := by simp
-                rw [hw0_eq]
-                sep_for (fun i (xv : ℕ) =>
-                  (⟨[f0Addr, origAddr, bqOutAddr, J.n, h, lenW0, bqOutAddr + 2,
-                     bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
-                     bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
-                     h, h + J.n, h + J.n + J.n, h + J.n + J.n + J.n, h + J.n + J.n + J.n + J.n, ansP,
-                     L, kv, eidv, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by wr_omega), origEdges.getD 0 0,
-                     traceRes.2.2.1, traceRes.2.2.2, traceRes.2.2.1, traceRes.2.2.2, L - 1, L - 1, eav,
-                     wO, i, xv, 0, 0],
-                    i ≤ lenW0,
-                    20 * (lenW0 - i) + 35 * lenEH0 + 70,
-                    [f0Addr ↦ F₀.n, f0Addr + 1 ↦ F₀.m, Assn.list (f0Addr + 2) (edgeCells F₀.edges),
-                     Assn.list origAddr origList,
-                     bqOutAddr ↦ 1, bqOutAddr + 1 ↦ lenW0, Assn.list (bqOutAddr + 2) W_list,
-                     bqOutAddr + 2 + lenW0 ↦ 2, bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0,
-                     Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list,
-                     bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L,
-                     Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
-                     Assn.list h stFin.deg, Assn.list (h + J.n) stFin.e0, Assn.list (h + J.n + J.n) stFin.e1,
-                     Assn.list (h + J.n + J.n + J.n) stFin.n0, Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1,
-                     ansP ↦ L, Assn.list (ansP + 1) rim,
-                     reH ↦ L, Assn.list (reH + 1) rimE,
-                     wO ↦ lenW0, Assn.list (wO + 1) (W_list.take i ++ List.replicate (lenW0 - i) 0),
-                     ehO ↦ 0, Assn.list (ehO + 1) (List.replicate lenEH0 0),
-                     Assn.free (ehO + 1 + lenEH0) tailRem,
-                     Assn.free (h + traceRimSpace J.n F₀.m) a.r]⟩ : SInv))
-                  with xv
-                · have htake_len : (W_list.take i).length = i := List.length_take_of_le (by wr_omega)
-                  have hw_pad : (W_list.take i ++ List.replicate (lenW0 - i) 0).length = lenW0 := by
-                    simp [htake_len]; wr_omega
-                  sep_step; sep_step
-                  rw [list_set_pad_one_at' htake_len (by wr_omega), ← List.take_succ_eq_append_getElem hhi,
-                      show lenW0 - i - 1 = lenW0 - (i + 1) by wr_omega]
-                · -- Loop 3 exit (`i = lenW0`)
-                  rw [List.take_length, Nat.sub_self, List.replicate_zero, List.append_nil]
-                  -- Loop 4: map `E_Hk_list` through `origAddr` into `ehO + 1 .. ehO + lenEH0`
-                  sep_step; subst hehOut; sep_step
-                  have heh0_eq : List.replicate lenEH0 0 = E_H_orig.take 0 ++ List.replicate (lenEH0 - 0) 0 := by simp
-                  rw [heh0_eq]
-                  sep_for (fun j (tmp4 : ℕ × ℕ) =>
-                    (⟨[f0Addr, origAddr, bqOutAddr, J.n, h, lenW0, bqOutAddr + 2,
-                       bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
-                       bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
-                       h, h + J.n, h + J.n + J.n, h + J.n + J.n + J.n, h + J.n + J.n + J.n + J.n, ansP,
-                       L, tmp4.1, tmp4.2, uv, vv, duv, dvv, reH, E_Ck_list[0]'(by wr_omega), origEdges.getD 0 0,
-                       traceRes.2.2.1, traceRes.2.2.2, traceRes.2.2.1, traceRes.2.2.2, L - 1, L - 1, eav,
-                       wO, lenW0, xv, ehO, j],
-                      j ≤ lenEH0,
-                      25 * (lenEH0 - j) + 40,
-                      [f0Addr ↦ F₀.n, f0Addr + 1 ↦ F₀.m, Assn.list (f0Addr + 2) (edgeCells F₀.edges),
-                       Assn.list origAddr origList,
-                       bqOutAddr ↦ 1, bqOutAddr + 1 ↦ lenW0, Assn.list (bqOutAddr + 2) W_list,
-                       bqOutAddr + 2 + lenW0 ↦ 2, bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0,
-                       Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list,
-                       bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L,
-                       Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
-                       Assn.list h stFin.deg, Assn.list (h + J.n) stFin.e0, Assn.list (h + J.n + J.n) stFin.e1,
-                       Assn.list (h + J.n + J.n + J.n) stFin.n0, Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1,
-                       ansP ↦ L, Assn.list (ansP + 1) rim,
-                       reH ↦ L, Assn.list (reH + 1) rimE,
-                       wO ↦ lenW0, Assn.list (wO + 1) W_list,
-                       ehO ↦ lenEH0, Assn.list (ehO + 1) (E_H_orig.take j ++ List.replicate (lenEH0 - j) 0),
-                       Assn.free (ehO + 1 + lenEH0) tailRem,
-                       Assn.free (h + traceRimSpace J.n F₀.m) a.r]⟩ : SInv))
-                    with ⟨kv4, eidv4⟩
-                  · have htake_len : (E_H_orig.take j).length = j := by
-                      rw [List.length_take_of_le (by simp [E_H_orig]; wr_omega)]
-                    have heh_pad : (E_H_orig.take j ++ List.replicate (lenEH0 - j) 0).length = lenEH0 := by
-                      simp [htake_len]; wr_omega
-                    have hkj_lt : E_Hk_list[j]'hhi < surv.length := hEHk_lt _ (List.getElem_mem hhi)
-                    have heid_j : origList[E_Hk_list[j]'hhi]'(by rw [horig_len]; exact hkj_lt) =
-                        E_H_orig[j]'(by simp [E_H_orig]; exact hhi) := by
-                      simp only [E_H_orig, List.getElem_map]
-                      rw [List.getD_eq_getElem _ 0 (by rw [horig_len]; exact hkj_lt)]
-                    sep_step; sep_step; sep_step
-                    rw [heid, heid_j, list_set_pad_one_at' htake_len (by wr_omega),
-                        ← List.take_succ_eq_append_getElem (by simp [E_H_orig]; exact hhi),
-                        show lenEH0 - j - 1 = lenEH0 - (j + 1) by wr_omega]
-                  · -- Final return & reassembly
-                    rw [List.take_of_length_le (by simp [E_H_orig, lenEH0]), Nat.sub_self, List.replicate_zero, List.append_nil]
-                    sep_apply (graph_encode_split' F₀ f0Addr).symm
-                    sep_apply (encodeWitness_1_2_split bqOutAddr W_list E_Hk_list E_Ck_list).symm
-                    sep_apply Assn.list_le_block (a := h) hstF_len.1
-                    sep_apply Assn.list_le_block (a := h + J.n) hstF_len.2.1
-                    sep_apply Assn.list_le_block (a := h + J.n + J.n) hstF_len.2.2.1
-                    sep_apply Assn.list_le_block (a := h + J.n + J.n + J.n) hstF_len.2.2.2.1
-                    sep_apply Assn.list_le_block (a := h + J.n + J.n + J.n + J.n) hstF_len.2.2.2.2
-                    sep_apply slot_merge_five h J.n
-                    have hans_eq :
-                        (ansP ↦ L) * Assn.list (ansP + 1) rim *
-                        (reH ↦ L) * Assn.list (reH + 1) rimE *
-                        (wO ↦ lenW0) * Assn.list (wO + 1) W_list *
-                        (ehO ↦ lenEH0) * Assn.list (ehO + 1) E_H_orig =
-                        Assn.list (h + 5 * J.n) A_out.encode := by
-                      have h1 := rimAnswer_encode_split (h + 5 * J.n) A_out
-                      rw [h1]
-                      change _ = (h + 5 * J.n ↦ rim.length) * Assn.list (h + 5 * J.n + 1) rim *
-                        (h + 5 * J.n + 1 + rim.length ↦ rimE.length) *
-                        Assn.list (h + 5 * J.n + 1 + rim.length + 1) rimE *
-                        (h + 5 * J.n + 1 + rim.length + 1 + rimE.length ↦ lenW0) *
-                        Assn.list (h + 5 * J.n + 1 + rim.length + 1 + rimE.length + 1) W_list *
-                        (h + 5 * J.n + 1 + rim.length + 1 + rimE.length + 1 + lenW0 ↦ E_H_orig.length) *
-                        Assn.list (h + 5 * J.n + 1 + rim.length + 1 + rimE.length + 1 + lenW0 + 1) E_H_orig
-                      rw [hrim_len, hrimE_len, show E_H_orig.length = lenEH0 from List.length_map ..,
-                          ← hansP_eq]
-                    sep_apply hans_eq
-                    have htail_blk : Assn.free (ehO + 1 + lenEH0) tailRem ≤
-                        Assn.block (h + 5 * J.n + A_out.encode.length) tailRem := by
-                      rw [show ehO + 1 + lenEH0 = h + 5 * J.n + A_out.encode.length by
-                            dsimp only [ehO, wO, reH, ansP]; wr_omega]
-                      exact Assn.list_le_block List.length_replicate
-                    sep_apply htail_blk
-                    sep_run
-                    all_goals wr_omega
+                    have := ih (by wr_omega) (by wr_omega)
+                    simp [this.1, this.2]
+              refine ⟨(hlen_r step hs1 hsL).1, (hlen_r step hs1 hsL).2, fun hlt => ?_⟩
+              have hpref : ∀ t, 1 ≤ t → t < C.length →
+                  (traceCycleModel stFin (C[s0]'hs0) (t + 1)).1 =
+                    (traceCycleModel stFin (C[s0]'hs0) t).1 ++ [(traceCycleModel stFin (C[s0]'hs0) t).2.2.1] :=
+                fun t ht1 _ => by rw [traceCycleModel_succ stFin _ ht1]
+              have hsub : ∀ t₁ t₂, 1 ≤ t₁ → t₁ ≤ t₂ → t₂ ≤ C.length →
+                  (traceCycleModel stFin (C[s0]'hs0) t₁).1 <+: (traceCycleModel stFin (C[s0]'hs0) t₂).1 := by
+                intro t₁ t₂ h1 h12 h2L
+                induction t₂ with
+                | zero => wr_omega
+                | succ k ih =>
+                  by_cases heq : t₁ = k + 1
+                  · subst heq; exact List.prefix_rfl
+                  · rw [hpref k (by wr_omega) (by wr_omega)]
+                    exact (ih (by wr_omega) (by wr_omega)).trans (List.prefix_append _ _)
+              have hp1 := hsub (step + 1) C.length (by wr_omega) (by wr_omega) le_rfl
+              have hmem : (traceCycleModel stFin (C[s0]'hs0) step).2.2.1 ∈ traceRes.1 := by
+                apply hp1.subset
+                rw [hpref step hs1 hlt]
+                exact List.mem_append_right _ (List.mem_singleton_self _)
+              have hmemC : (traceCycleModel stFin (C[s0]'hs0) step).2.2.1 ∈ C := by
+                obtain ⟨i, hi, heq⟩ := List.mem_iff_getElem.mp hmem
+                rw [← heq]
+                rcases htr_rot with ⟨s', hr⟩ | ⟨s', hr⟩
+                · rw [hr i (by rw [← hrim_len]; exact hi)]; exact List.getElem_mem _
+                · rw [hr i (by rw [← hrim_len]; exact hi)]; exact List.getElem_mem _
+              exact hC_lt _ hmemC
+            exact ⟨W_list, E_Hk_list, E_Ck_list, C, E_C, s0,
+              ⟨hvl, hel, hW_nd, hW_fin, hEHk_nd, hEHk_fin, hECk_nd, hECk_fin, hEC_fin, hP,
+               hL4, hC_lt, hEHk_lt, hECk_lt, hlenEC_eq, hC_le_nJ, hW_le_nJ, hEH_le_m0,
+               hEC_lt_m0, hs0, hu0_eq, hrim_len, hrimE_len, hA_valid, htrace_inv⟩⟩
+
+private theorem traceRim_heap_split (h nJ L lenW0 lenEH0 tailRem r sp : ℕ)
+    (hsp : sp = 5 * nJ + (4 + L + L + lenW0 + lenEH0) + tailRem) :
+    let ansP := h + nJ + nJ + nJ + nJ + nJ
+    let reH := ansP + 1 + L
+    let wO := reH + 1 + L
+    let ehO := wO + 1 + lenW0
+    Assn.free h (sp + r) =
+      Assn.list h (SlotTable.init nJ).deg *
+      Assn.list (h + nJ) (SlotTable.init nJ).e0 *
+      Assn.list (h + nJ + nJ) (SlotTable.init nJ).e1 *
+      Assn.list (h + nJ + nJ + nJ) (SlotTable.init nJ).n0 *
+      Assn.list (h + nJ + nJ + nJ + nJ) (SlotTable.init nJ).n1 *
+      (ansP ↦ 0) * Assn.list (ansP + 1) (List.replicate L 0) *
+      (reH ↦ 0) * Assn.list (reH + 1) (List.replicate L 0) *
+      (wO ↦ 0) * Assn.list (wO + 1) (List.replicate lenW0 0) *
+      (ehO ↦ 0) * Assn.list (ehO + 1) (List.replicate lenEH0 0) *
+      Assn.free (ehO + 1 + lenEH0) tailRem *
+      Assn.free (h + sp) r := by
+  dsimp only
+  wr_set ansP := h + nJ + nJ + nJ + nJ + nJ
+  wr_set reH := ansP + 1 + L
+  wr_set wO := reH + 1 + L
+  wr_set ehO := wO + 1 + lenW0
+  rw [free_split_eq (b := sp) (c := r) rfl,
+      free_split_eq (a := h) (b := 5 * nJ) (c := (4 + L + L + lenW0 + lenEH0) + tailRem) (by wr_omega),
+      show h + 5 * nJ = ansP by dsimp only [ansP]; wr_omega,
+      free_split_eq (a := h) (b := nJ) (c := 4 * nJ) (by wr_omega),
+      free_split_eq (a := h + nJ) (b := nJ) (c := 3 * nJ) (by wr_omega),
+      free_split_eq (a := h + nJ + nJ) (b := nJ) (c := 2 * nJ) (by wr_omega),
+      free_split_eq (a := h + nJ + nJ + nJ) (b := nJ) (c := nJ) (by wr_omega),
+      free_split_eq (a := ansP) (b := 1) (c := L + (1 + (L + (1 + (lenW0 + (1 + (lenEH0 + tailRem))))))) (by wr_omega),
+      free_split_eq (a := ansP + 1) (b := L) (c := 1 + (L + (1 + (lenW0 + (1 + (lenEH0 + tailRem)))))) rfl,
+      free_split_eq (a := reH) (b := 1) (c := L + (1 + (lenW0 + (1 + (lenEH0 + tailRem))))) rfl,
+      free_split_eq (a := reH + 1) (b := L) (c := 1 + (lenW0 + (1 + (lenEH0 + tailRem)))) rfl,
+      free_split_eq (a := wO) (b := 1) (c := lenW0 + (1 + (lenEH0 + tailRem))) rfl,
+      free_split_eq (a := wO + 1) (b := lenW0) (c := 1 + (lenEH0 + tailRem)) rfl,
+      free_split_eq (a := ehO) (b := 1) (c := lenEH0 + tailRem) rfl,
+      free_split_eq (a := ehO + 1) (b := lenEH0) (c := tailRem) rfl]
+  simp only [Assn.free, SlotTable.init, List.replicate_one, Assn.list_singleton, mul_assoc]
+
+private theorem traceRim_loop1 {w : ℕ} {P : Program} {Q : Outcome → Regs → Assn}
+    {F₀ : Graph} {origList E_Ck_list : List ℕ}
+    {f0Addr origAddr bqOutAddr nJ h lenW0 lenEH0 L ansP cTail : ℕ} {c : ℤ} {F : Assn} {rest : Stmt}
+    (hL4 : 4 ≤ L)
+    (hlenEC_eq : E_Ck_list.length = L)
+    (hECk_lt : ∀ k ∈ E_Ck_list, k < origList.length)
+    (hEC_lt_m0 : ∀ eid ∈ E_Ck_list.map (origList.getD · 0),
+      eid < F₀.m ∧ (F₀.edges.getD eid (0, 0)).1 < nJ ∧ (F₀.edges.getD eid (0, 0)).2 < nJ)
+    (hf0F : f0Addr + (2 + 2 * F₀.m) < 2 ^ w)
+    (hw4 : 4 < 2 ^ w)
+    (hc : (104 * L + 8 + cTail : ℕ) ≤ c)
+    (hcont : ∀ (kv eidv uv vv duv dvv : ℕ) (c' : ℤ),
+      (cTail : ℤ) ≤ c' →
+      let origEdges := E_Ck_list.map (origList.getD · 0)
+      let stFin := buildSlotsModel F₀ nJ origEdges origEdges.length
+      SE w P traceRimNames
+        [f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+         bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
+         bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
+         h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+         L, kv, eidv, uv, vv, duv, dvv,
+         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        c'
+        [Assn.list (f0Addr + 2) (edgeCells F₀.edges),
+         Assn.list origAddr origList,
+         Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
+         Assn.list h stFin.deg, Assn.list (h + nJ) stFin.e0, Assn.list (h + nJ + nJ) stFin.e1,
+         Assn.list (h + nJ + nJ + nJ) stFin.n0, Assn.list (h + nJ + nJ + nJ + nJ) stFin.n1,
+         packAssn F]
+        rest Q) :
+    SE w P traceRimNames
+      [f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+       bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
+       bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
+       h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      c
+      [Assn.list (f0Addr + 2) (edgeCells F₀.edges),
+       Assn.list origAddr origList,
+       Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
+       Assn.list h (SlotTable.init nJ).deg, Assn.list (h + nJ) (SlotTable.init nJ).e0,
+       Assn.list (h + nJ + nJ) (SlotTable.init nJ).e1,
+       Assn.list (h + nJ + nJ + nJ) (SlotTable.init nJ).n0,
+       Assn.list (h + nJ + nJ + nJ + nJ) (SlotTable.init nJ).n1,
+       packAssn F]
+      (.seq (stmtHead (stmtDrop 14 traceRimAnswer)) rest) Q := by
+  dsimp only [stmtHead, stmtDrop, traceRimAnswer]
+  wr_set origEdges := E_Ck_list.map (origList.getD · 0)
+  have hF0m_def : F₀.edges.length = F₀.m := rfl
+  have htot_ec0 : (edgeCells F₀.edges).length = 2 * F₀.m := by rw [length_edgeCells, hF0m_def]; wr_omega
+  sep_for (fun idx (tmp : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
+    let st := buildSlotsModel F₀ nJ origEdges idx
+    (⟨[f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+       bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
+       bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
+       h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+       idx, tmp.1, tmp.2.1, tmp.2.2.1, tmp.2.2.2.1, tmp.2.2.2.2.1, tmp.2.2.2.2.2,
+       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+      idx ≤ L,
+      95 * (L - idx) + cTail,
+      [Assn.list (f0Addr + 2) (edgeCells F₀.edges),
+       Assn.list origAddr origList,
+       Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
+       Assn.list h st.deg, Assn.list (h + nJ) st.e0, Assn.list (h + nJ + nJ) st.e1,
+       Assn.list (h + nJ + nJ + nJ) st.n0, Assn.list (h + nJ + nJ + nJ + nJ) st.n1,
+       packAssn F]⟩ : SInv))
+    with ⟨kv, eidv, uv, vv, duv, dvv⟩
+  · wr_set st := buildSlotsModel F₀ nJ origEdges idx
+    have hst_len := buildSlotsModel_len F₀ nJ origEdges idx
+    have hst_deg_l : st.deg.length = nJ := hst_len.1
+    have hst_e0_l : st.e0.length = nJ := hst_len.2.1
+    have hst_e1_l : st.e1.length = nJ := hst_len.2.2.1
+    have hst_n0_l : st.n0.length = nJ := hst_len.2.2.2.1
+    have hst_n1_l : st.n1.length = nJ := hst_len.2.2.2.2
+    have hidx_ec : idx < E_Ck_list.length := by wr_omega
+    have hidx_oe : idx < origEdges.length := by rw [List.length_map]; exact hidx_ec
+    wr_set k_i := E_Ck_list[idx]'hidx_ec
+    have hk_lt : k_i < origList.length := hECk_lt k_i (List.getElem_mem hidx_ec)
+    wr_set eid_i := origEdges.getD idx 0
+    have heid_eq : origList[k_i]'hk_lt = eid_i := by
+      conv_rhs =>
+        dsimp only [eid_i, origEdges]
+        rw [List.getD_eq_getElem _ 0 hidx_oe, List.getElem_map, List.getD_eq_getElem _ 0 hk_lt]
+    have heid_mem : eid_i ∈ origEdges := by
+      dsimp only [eid_i]
+      rw [List.getD_eq_getElem _ 0 hidx_oe]; exact List.getElem_mem hidx_oe
+    obtain ⟨heid_m, hu_lt, hv_lt⟩ := hEC_lt_m0 eid_i heid_mem
+    wr_set e_i := F₀.edges.getD eid_i (0, 0)
+    have hu_deg : e_i.1 < st.deg.length := by wr_omega
+    have hu_e0 : e_i.1 < st.e0.length := by wr_omega
+    have hu_e1 : e_i.1 < st.e1.length := by wr_omega
+    have hu_n0 : e_i.1 < st.n0.length := by wr_omega
+    have hu_n1 : e_i.1 < st.n1.length := by wr_omega
+    have hv_deg : e_i.2 < st.deg.length := by wr_omega
+    have hv_e0 : e_i.2 < st.e0.length := by wr_omega
+    have hv_e1 : e_i.2 < st.e1.length := by wr_omega
+    have hv_n0 : e_i.2 < st.n0.length := by wr_omega
+    have hv_n1 : e_i.2 < st.n1.length := by wr_omega
+    have he_i_eq : e_i = F₀.edges[eid_i]'heid_m := List.getD_eq_getElem _ _ heid_m
+    have hu_ec : (edgeCells F₀.edges)[eid_i + eid_i]'(by rw [htot_ec0]; wr_omega) = e_i.1 := by
+      rw [edgeCells_getElem_even' F₀.edges heid_m, ← he_i_eq]
+    have hv_ec : (edgeCells F₀.edges)[eid_i + eid_i + 1]'(by rw [htot_ec0]; wr_omega) = e_i.2 := by
+      rw [edgeCells_getElem_odd' F₀.edges heid_m, ← he_i_eq]
+    sep_step; sep_step
+    have heid_reg : eid = eid_i := by rw [heid, heid_eq]
+    subst heid_reg
+    sep_step; sep_step
+    have hu_reg : u = e_i.1 := by rw [hu, hu_ec]
+    have hv_reg : v = e_i.2 := by rw [hv, hv_ec]
+    subst hu_reg; subst hv_reg
+    sep_step
+    have hdu_get : du = st.deg.getD e_i.1 0 := by rw [hdu, ← List.getD_eq_getElem _ 0 (by wr_omega)]
+    wr_set st1 := st.addHalf e_i.1 e_i.2 eid_i
+    have hst1_len := slotTable_addHalf_len st e_i.1 e_i.2 eid_i nJ
+      hst_len.1 hst_len.2.1 hst_len.2.2.1 hst_len.2.2.2.1 hst_len.2.2.2.2
+    sep_step
+    · have hst1_eq : st1 = SlotTable.mk (st.deg.set e_i.1 2) st.e0 (st.e1.set e_i.1 eid_i)
+          st.n0 (st.n1.set e_i.1 e_i.2) := by
+        unfold st1 SlotTable.addHalf; rw [ite_eq_left (by rw [← hdu_get]; exact hcond)]
+      sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+      have hdv_get : dv = st1.deg.getD e_i.2 0 := by
+        rw [hdv, hst1_eq, ← List.getD_eq_getElem _ 0 (by simp; wr_omega)]
+      sep_step
+      · have hst2_eq : buildSlotsModel F₀ nJ origEdges (idx + 1) =
+            SlotTable.mk (st1.deg.set e_i.2 2) st1.e0 (st1.e1.set e_i.2 eid_i)
+              st1.n0 (st1.n1.set e_i.2 e_i.1) := by
+          change st1.addHalf e_i.2 e_i.1 eid_i = _
+          unfold SlotTable.addHalf; rw [ite_eq_left (by rw [← hdv_get]; exact hcond_1)]
+        sep_step; sep_step; sep_step; sep_step; sep_step
+        rw [hst2_eq, hst1_eq]; sep_run
+      · have hst2_eq : buildSlotsModel F₀ nJ origEdges (idx + 1) =
+            SlotTable.mk (st1.deg.set e_i.2 1) (st1.e0.set e_i.2 eid_i) st1.e1
+              (st1.n0.set e_i.2 e_i.1) st1.n1 := by
+          change st1.addHalf e_i.2 e_i.1 eid_i = _
+          unfold SlotTable.addHalf; rw [ite_eq_right (by rw [← hdv_get]; wr_omega)]
+        sep_step; sep_step; sep_step; sep_step; sep_step
+        rw [hst2_eq, hst1_eq]; sep_run
+    · have hst1_eq : st1 = SlotTable.mk (st.deg.set e_i.1 1) (st.e0.set e_i.1 eid_i) st.e1
+          (st.n0.set e_i.1 e_i.2) st.n1 := by
+        unfold st1 SlotTable.addHalf; rw [ite_eq_right (by rw [← hdu_get]; wr_omega)]
+      sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+      have hdv_get : dv = st1.deg.getD e_i.2 0 := by
+        rw [hdv, hst1_eq, ← List.getD_eq_getElem _ 0 (by simp; wr_omega)]
+      sep_step
+      · have hst2_eq : buildSlotsModel F₀ nJ origEdges (idx + 1) =
+            SlotTable.mk (st1.deg.set e_i.2 2) st1.e0 (st1.e1.set e_i.2 eid_i)
+              st1.n0 (st1.n1.set e_i.2 e_i.1) := by
+          change st1.addHalf e_i.2 e_i.1 eid_i = _
+          unfold SlotTable.addHalf; rw [ite_eq_left (by rw [← hdv_get]; exact hcond_1)]
+        sep_step; sep_step; sep_step; sep_step; sep_step
+        rw [hst2_eq, hst1_eq]; sep_run
+      · have hst2_eq : buildSlotsModel F₀ nJ origEdges (idx + 1) =
+            SlotTable.mk (st1.deg.set e_i.2 1) (st1.e0.set e_i.2 eid_i) st1.e1
+              (st1.n0.set e_i.2 e_i.1) st1.n1 := by
+          change st1.addHalf e_i.2 e_i.1 eid_i = _
+          unfold SlotTable.addHalf; rw [ite_eq_right (by rw [← hdv_get]; wr_omega)]
+        sep_step; sep_step; sep_step; sep_step; sep_step
+        rw [hst2_eq, hst1_eq]; sep_run
+  · have hL_oe : L = origEdges.length := by rw [List.length_map, hlenEC_eq]
+    rw [show buildSlotsModel F₀ nJ origEdges L = buildSlotsModel F₀ nJ origEdges origEdges.length by rw [hL_oe]]
+    exact hcont kv eidv uv vv duv dvv _ (by wr_omega)
+
+private theorem traceRim_loop2 {w : ℕ} {P : Program} {Q : Outcome → Regs → Assn}
+    {stFin : SlotTable}
+    {f0Addr origAddr bqOutAddr nJ h lenW0 lenEH0 L ansP reH kv eidv uv vv duv dvv k0v eid0v u0 cTail : ℕ}
+    {c : ℤ} {F : Assn} {rest : Stmt}
+    (hL4 : 4 ≤ L)
+    (hstF_e0 : stFin.e0.length = nJ)
+    (hstF_e1 : stFin.e1.length = nJ)
+    (hstF_n0 : stFin.n0.length = nJ)
+    (hstF_n1 : stFin.n1.length = nJ)
+    (htrace_inv : ∀ step, 1 ≤ step → step ≤ L →
+      let r := traceCycleModel stFin u0 step
+      r.1.length = step ∧ r.2.1.length = step ∧ (step < L → r.2.2.1 < nJ))
+    (hc : (54 * (L - 1) + 8 + cTail : ℕ) ≤ c)
+    (hcont : ∀ (eav : ℕ) (c' : ℤ),
+      (cTail : ℤ) ≤ c' →
+      let traceRes := traceCycleModel stFin u0 L
+      SE w P traceRimNames
+        [f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+         bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
+         bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
+         h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+         L, kv, eidv, uv, vv, duv, dvv, reH, k0v, eid0v,
+         traceRes.2.2.1, traceRes.2.2.2, traceRes.2.2.1, traceRes.2.2.2, L - 1, L - 1, eav,
+         0, 0, 0, 0, 0]
+        c'
+        [Assn.list (h + nJ) stFin.e0, Assn.list (h + nJ + nJ) stFin.e1,
+         Assn.list (h + nJ + nJ + nJ) stFin.n0, Assn.list (h + nJ + nJ + nJ + nJ) stFin.n1,
+         Assn.list (ansP + 1) traceRes.1, Assn.list (reH + 1) traceRes.2.1,
+         packAssn F]
+        rest Q) :
+    SE w P traceRimNames
+      [f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+       bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
+       bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
+       h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+       L, kv, eidv, uv, vv, duv, dvv, reH, k0v, eid0v,
+       stFin.n0.getD u0 0, stFin.e0.getD u0 0, stFin.n0.getD u0 0, stFin.e0.getD u0 0, L - 1, 0, 0,
+       0, 0, 0, 0, 0]
+      c
+      [Assn.list (h + nJ) stFin.e0, Assn.list (h + nJ + nJ) stFin.e1,
+       Assn.list (h + nJ + nJ + nJ) stFin.n0, Assn.list (h + nJ + nJ + nJ + nJ) stFin.n1,
+       Assn.list (ansP + 1) ([u0] ++ List.replicate (L - 1) 0),
+       Assn.list (reH + 1) ([stFin.e0.getD u0 0] ++ List.replicate (L - 1) 0),
+       packAssn F]
+      (.seq (stmtHead (stmtDrop 28 traceRimAnswer)) rest) Q := by
+  dsimp only [stmtHead, stmtDrop, traceRimAnswer]
+  sep_for (fun step (eav : ℕ) =>
+    let r := traceCycleModel stFin u0 (step + 1)
+    (⟨[f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+       bqOutAddr + 2 + lenW0, lenEH0, bqOutAddr + 2 + lenW0 + 2,
+       bqOutAddr + 2 + lenW0 + 2 + lenEH0, L, bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1,
+       h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+       L, kv, eidv, uv, vv, duv, dvv, reH, k0v, eid0v,
+       r.2.2.1, r.2.2.2, r.2.2.1, r.2.2.2, L - 1, step, eav, 0, 0, 0, 0, 0],
+      step ≤ L - 1,
+      45 * (L - 1 - step) + cTail,
+      [Assn.list (h + nJ) stFin.e0, Assn.list (h + nJ + nJ) stFin.e1,
+       Assn.list (h + nJ + nJ + nJ) stFin.n0, Assn.list (h + nJ + nJ + nJ + nJ) stFin.n1,
+       Assn.list (ansP + 1) (r.1 ++ List.replicate (L - 1 - step) 0),
+       Assn.list (reH + 1) (r.2.1 ++ List.replicate (L - 1 - step) 0),
+       packAssn F]⟩ : SInv))
+    with eav
+  · wr_set r := traceCycleModel stFin u0 (step + 1)
+    have ⟨hr1_len, hr2_len, hcur_lt⟩ := htrace_inv (step + 1) (by wr_omega) (by wr_omega)
+    have hr1_len' : r.1.length = step + 1 := hr1_len
+    have hr2_len' : r.2.1.length = step + 1 := hr2_len
+    have hr1_pad : (r.1 ++ List.replicate (L - 1 - step) 0).length = L := by
+      rw [List.length_append, List.length_replicate, hr1_len']; wr_omega
+    have hr2_pad : (r.2.1 ++ List.replicate (L - 1 - step) 0).length = L := by
+      rw [List.length_append, List.length_replicate, hr2_len']; wr_omega
+    have hcur_ltJ : r.2.2.1 < nJ := hcur_lt (by wr_omega)
+    sep_step; sep_step
+    have hea_get : ea = stFin.e0.getD r.2.2.1 0 := by
+      rw [hea, ← List.getD_eq_getElem _ 0 (by wr_omega)]
+    sep_step
+    · have hstep_eq : traceCycleModel stFin u0 (step + 1 + 1) =
+          (r.1 ++ [r.2.2.1], r.2.1 ++ [stFin.e1.getD r.2.2.1 0],
+           stFin.n1.getD r.2.2.1 0, stFin.e1.getD r.2.2.1 0) := by
+        rw [traceCycleModel_succ stFin _ (by wr_omega)]
+        unfold traceStep
+        rw [ite_eq_left (by rw [← hea_get]; exact hcond)]
+      sep_step; sep_step; sep_step
+      have hne_g : ne = stFin.e1.getD r.2.2.1 0 := by rw [hne, ← List.getD_eq_getElem _ 0 (by wr_omega)]
+      have hnv_g : nv = stFin.n1.getD r.2.2.1 0 := by rw [hnv, ← List.getD_eq_getElem _ 0 (by wr_omega)]
+      subst hne_g; subst hnv_g
+      sep_step; sep_step
+      rw [list_set_pad_one_at' hr1_len' (by wr_omega),
+          list_set_pad_one_at' hr2_len' (by wr_omega),
+          show L - 1 - step - 1 = L - 1 - (step + 1) by wr_omega,
+          hstep_eq]
+      sep_step
+    · have hstep_eq : traceCycleModel stFin u0 (step + 1 + 1) =
+          (r.1 ++ [r.2.2.1], r.2.1 ++ [stFin.e0.getD r.2.2.1 0],
+           stFin.n0.getD r.2.2.1 0, stFin.e0.getD r.2.2.1 0) := by
+        rw [traceCycleModel_succ stFin _ (by wr_omega)]
+        unfold traceStep
+        rw [ite_eq_right (by rw [← hea_get]; exact hcond)]
+      sep_step; sep_step; sep_step
+      have hnv_g : nv = stFin.n0.getD r.2.2.1 0 := by rw [hnv, ← List.getD_eq_getElem _ 0 (by wr_omega)]
+      subst hnv_g; subst hea_get
+      sep_step; sep_step
+      rw [list_set_pad_one_at' hr1_len' (by wr_omega),
+          list_set_pad_one_at' hr2_len' (by wr_omega),
+          show L - 1 - step - 1 = L - 1 - (step + 1) by wr_omega,
+          hstep_eq]
+      sep_step
+  · rw [show L - 1 + 1 = L by wr_omega, Nat.sub_self, List.replicate_zero, List.append_nil, List.append_nil]
+    exact hcont eav _ (by wr_omega)
+
+private theorem traceRim_loop3 {w : ℕ} {P : Program} {Q : Outcome → Regs → Assn}
+    {W_list : List ℕ}
+    {f0Addr origAddr bqOutAddr nJ h lenEH0 L ansP reH wO kv eidv uv vv duv dvv k0v eid0v tr1 tr2 eav cTail : ℕ}
+    {c : ℤ} {F : Assn} {rest : Stmt}
+    (hwO_fit : wO + 1 + W_list.length < 2 ^ w)
+    (hc : (29 * W_list.length + 8 + cTail : ℕ) ≤ c)
+    (hcont : ∀ (xv : ℕ) (c' : ℤ),
+      (cTail : ℤ) ≤ c' →
+      SE w P traceRimNames
+        [f0Addr, origAddr, bqOutAddr, nJ, h, W_list.length, bqOutAddr + 2,
+         bqOutAddr + 2 + W_list.length, lenEH0, bqOutAddr + 2 + W_list.length + 2,
+         bqOutAddr + 2 + W_list.length + 2 + lenEH0, L, bqOutAddr + 2 + W_list.length + 2 + lenEH0 + 1,
+         h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+         L, kv, eidv, uv, vv, duv, dvv, reH, k0v, eid0v,
+         tr1, tr2, tr1, tr2, L - 1, L - 1, eav,
+         wO, W_list.length, xv, 0, 0]
+        c'
+        [Assn.list (bqOutAddr + 2) W_list, Assn.list (wO + 1) W_list, packAssn F]
+        rest Q) :
+    SE w P traceRimNames
+      [f0Addr, origAddr, bqOutAddr, nJ, h, W_list.length, bqOutAddr + 2,
+       bqOutAddr + 2 + W_list.length, lenEH0, bqOutAddr + 2 + W_list.length + 2,
+       bqOutAddr + 2 + W_list.length + 2 + lenEH0, L, bqOutAddr + 2 + W_list.length + 2 + lenEH0 + 1,
+       h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+       L, kv, eidv, uv, vv, duv, dvv, reH, k0v, eid0v,
+       tr1, tr2, tr1, tr2, L - 1, L - 1, eav,
+       wO, 0, 0, 0, 0]
+      c
+      [Assn.list (bqOutAddr + 2) W_list, Assn.list (wO + 1) (List.replicate W_list.length 0), packAssn F]
+      (.seq (stmtHead (stmtDrop 31 traceRimAnswer)) rest) Q := by
+  dsimp only [stmtHead, stmtDrop, traceRimAnswer]
+  rw [show List.replicate W_list.length 0 = W_list.take 0 ++ List.replicate (W_list.length - 0) 0 by simp]
+  sep_for (fun i (xv : ℕ) =>
+    (⟨[f0Addr, origAddr, bqOutAddr, nJ, h, W_list.length, bqOutAddr + 2,
+       bqOutAddr + 2 + W_list.length, lenEH0, bqOutAddr + 2 + W_list.length + 2,
+       bqOutAddr + 2 + W_list.length + 2 + lenEH0, L, bqOutAddr + 2 + W_list.length + 2 + lenEH0 + 1,
+       h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+       L, kv, eidv, uv, vv, duv, dvv, reH, k0v, eid0v,
+       tr1, tr2, tr1, tr2, L - 1, L - 1, eav,
+       wO, i, xv, 0, 0],
+      i ≤ W_list.length,
+      20 * (W_list.length - i) + cTail,
+      [Assn.list (bqOutAddr + 2) W_list,
+       Assn.list (wO + 1) (W_list.take i ++ List.replicate (W_list.length - i) 0),
+       packAssn F]⟩ : SInv))
+    with xv
+  · have htake_len : (W_list.take i).length = i := List.length_take_of_le (by wr_omega)
+    have hw_pad : (W_list.take i ++ List.replicate (W_list.length - i) 0).length = W_list.length := by
+      simp [htake_len]; wr_omega
+    sep_step; sep_step
+    rw [list_set_pad_one_at' htake_len (by wr_omega), ← List.take_succ_eq_append_getElem hhi,
+        show W_list.length - i - 1 = W_list.length - (i + 1) by wr_omega]
+  · rw [List.take_length, Nat.sub_self, List.replicate_zero, List.append_nil]
+    exact hcont xv _ (by wr_omega)
+
+private theorem traceRim_loop4 {w : ℕ} {P : Program} {Q : Outcome → Regs → Assn}
+    {E_Hk_list origList : List ℕ}
+    {f0Addr origAddr bqOutAddr nJ h lenW0 L ansP reH wO ehO kv eidv uv vv duv dvv k0v eid0v tr1 tr2 eav xv cTail : ℕ}
+    {c : ℤ} {F : Assn} {rest : Stmt}
+    (hEHk_lt : ∀ k ∈ E_Hk_list, k < origList.length)
+    (hehO_fit : ehO + 1 + E_Hk_list.length < 2 ^ w)
+    (hc : (34 * E_Hk_list.length + 8 + cTail : ℕ) ≤ c)
+    (hcont : ∀ (kv4 eidv4 : ℕ) (c' : ℤ),
+      (cTail : ℤ) ≤ c' →
+      SE w P traceRimNames
+        [f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+         bqOutAddr + 2 + lenW0, E_Hk_list.length, bqOutAddr + 2 + lenW0 + 2,
+         bqOutAddr + 2 + lenW0 + 2 + E_Hk_list.length, L, bqOutAddr + 2 + lenW0 + 2 + E_Hk_list.length + 1,
+         h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+         L, kv4, eidv4, uv, vv, duv, dvv, reH, k0v, eid0v,
+         tr1, tr2, tr1, tr2, L - 1, L - 1, eav,
+         wO, lenW0, xv, ehO, E_Hk_list.length]
+        c'
+        [Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list,
+         Assn.list origAddr origList,
+         Assn.list (ehO + 1) (E_Hk_list.map (origList.getD · 0)),
+         packAssn F]
+        rest Q) :
+    SE w P traceRimNames
+      [f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+       bqOutAddr + 2 + lenW0, E_Hk_list.length, bqOutAddr + 2 + lenW0 + 2,
+       bqOutAddr + 2 + lenW0 + 2 + E_Hk_list.length, L, bqOutAddr + 2 + lenW0 + 2 + E_Hk_list.length + 1,
+       h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+       L, kv, eidv, uv, vv, duv, dvv, reH, k0v, eid0v,
+       tr1, tr2, tr1, tr2, L - 1, L - 1, eav,
+       wO, lenW0, xv, ehO, 0]
+      c
+      [Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list,
+       Assn.list origAddr origList,
+       Assn.list (ehO + 1) (List.replicate E_Hk_list.length 0),
+       packAssn F]
+      (.seq (stmtHead (stmtDrop 34 traceRimAnswer)) rest) Q := by
+  dsimp only [stmtHead, stmtDrop, traceRimAnswer]
+  wr_set E_H_orig := E_Hk_list.map (origList.getD · 0)
+  rw [show List.replicate E_Hk_list.length 0 = E_H_orig.take 0 ++ List.replicate (E_Hk_list.length - 0) 0 by simp]
+  sep_for (fun j (tmp4 : ℕ × ℕ) =>
+    (⟨[f0Addr, origAddr, bqOutAddr, nJ, h, lenW0, bqOutAddr + 2,
+       bqOutAddr + 2 + lenW0, E_Hk_list.length, bqOutAddr + 2 + lenW0 + 2,
+       bqOutAddr + 2 + lenW0 + 2 + E_Hk_list.length, L, bqOutAddr + 2 + lenW0 + 2 + E_Hk_list.length + 1,
+       h, h + nJ, h + nJ + nJ, h + nJ + nJ + nJ, h + nJ + nJ + nJ + nJ, ansP,
+       L, tmp4.1, tmp4.2, uv, vv, duv, dvv, reH, k0v, eid0v,
+       tr1, tr2, tr1, tr2, L - 1, L - 1, eav,
+       wO, lenW0, xv, ehO, j],
+      j ≤ E_Hk_list.length,
+      25 * (E_Hk_list.length - j) + cTail,
+      [Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list,
+       Assn.list origAddr origList,
+       Assn.list (ehO + 1) (E_H_orig.take j ++ List.replicate (E_Hk_list.length - j) 0),
+       packAssn F]⟩ : SInv))
+    with ⟨kv4, eidv4⟩
+  · have htake_len : (E_H_orig.take j).length = j := by
+      rw [List.length_take_of_le (by simp [E_H_orig]; wr_omega)]
+    have heh_pad : (E_H_orig.take j ++ List.replicate (E_Hk_list.length - j) 0).length = E_Hk_list.length := by
+      simp [htake_len]; wr_omega
+    have hkj_lt : E_Hk_list[j]'hhi < origList.length := hEHk_lt _ (List.getElem_mem hhi)
+    have heid_j : origList[E_Hk_list[j]'hhi]'hkj_lt = E_H_orig[j]'(by simp [E_H_orig]; exact hhi) := by
+      simp only [E_H_orig, List.getElem_map]
+      rw [List.getD_eq_getElem _ 0 hkj_lt]
+    sep_step; sep_step; sep_step
+    rw [heid, heid_j, list_set_pad_one_at' htake_len (by wr_omega),
+        ← List.take_succ_eq_append_getElem (by simp [E_H_orig]; exact hhi),
+        show E_Hk_list.length - j - 1 = E_Hk_list.length - (j + 1) by wr_omega]
+  · rw [List.take_of_length_le (by simp [E_H_orig]), Nat.sub_self, List.replicate_zero, List.append_nil]
+    exact hcont kv4 eidv4 _ (by wr_omega)
+
+private theorem se_heap_le' {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs Hs' : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hh : Hs.prod ≤ Hs'.prod) (hse : SE w p names l c Hs' s Q) :
+    SE w p names l c Hs s Q := by
+  unfold SE at hse ⊢
+  exact hse.mono_pre fun _ => Assn.mul_le_mul_of_le le_rfl hh
+
+private theorem perm_init_hdr {a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12
+    a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 : Assn} :
+    a1 * a2 * a3 * (a4 * (a5 * a6 * a7 * a8 * a9 * a10 * a11 * a12 *
+      (a13 * a14 * a15 * a16 * a17 * a18 * a19 * a20 * a21 * a22 * a23 * a24 * a25 * a26 * a27))) =
+    a6 * (a9 * (a11 * ((a3 * a4 * a12 * a13 * a14 * a15 * a16 * a17) *
+      ((a1 * a2 * a5 * a8 * a26 * a27) * (a7 * a10) *
+        ((a18 * a19 * a20 * a21) * (a22 * a23 * a24 * a25)))))) := by
+  ac_rfl
+
+private theorem perm_hdr_l1 {a3 a4 a6 a9 a11 a12 a13 a14 a15 a16 a17 R : Assn} :
+    a6 * (a9 * (a11 * (((a3 * a4 * a12 * a13 * a14 * a15 * a16 * a17) * R) * 1))) =
+    a3 * (a4 * (a12 * (a13 * (a14 * (a15 * (a16 * (a17 * (((a6 * a9 * a11) * R) * 1)))))))) := by
+  ac_rfl
+
+private theorem perm_l1_s0 {a3 a4 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 R1 R2 R3 R4 : Assn} :
+    a3 * (a4 * (a12 * (a13 * (a14 * (a15 * (a16 * (a17 * ((R1 * (R2 * R3 * ((a18 * a19 * a20 * a21) * R4))) * 1)))))))) =
+    a3 * (a4 * (a12 * (a14 * (a16 * (a18 * (a19 * (a20 * (a21 * ((R1 * R2 * R3 * a13 * a15 * a17 * R4) * 1))))))))) := by
+  ac_rfl
+
+private theorem perm_s0_l2 {a3 a4 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 R1 R2 : Assn} :
+    a3 * (a4 * (a12 * (a14 * (a16 * (a18 * (a19 * (a20 * (a21 * ((R1 * a13 * a15 * a17 * R2) * 1))))))))) =
+    a14 * (a15 * (a16 * (a17 * (a19 * (a21 * ((R1 * a3 * a4 * a12 * a13 * a18 * a20 * R2) * 1)))))) := by
+  ac_rfl
+
+private theorem perm_l2_pre3 {a3 a4 a7 a10 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 R_hd : Assn} :
+    a14 * (a15 * (a16 * (a17 * (a19 * (a21 * (((R_hd * (a7 * a10)) * a3 * a4 * a12 * a13 * a18 * a20 * (a22 * a23 * a24 * a25)) * 1)))))) =
+    a22 * ((a7 * a23 * (R_hd * a10 * (a3 * a4 * a12 * a13 * a18 * a20) * a14 * a15 * a16 * a17 * a19 * a21 * a24 * a25)) * 1) := by
+  ac_rfl
+
+private theorem perm_pre3_l3 {a7 a22 a23 R : Assn} :
+    a22 * ((a7 * a23 * R) * 1) = a7 * (a23 * ((a22 * R) * 1)) := by
+  ac_rfl
+
+private theorem perm_l3_pre4 {a3 a4 a7 a10 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 R_hd : Assn} :
+    a7 * (a23 * ((a22 * (R_hd * a10 * (a3 * a4 * a12 * a13 * a18 * a20) * a14 * a15 * a16 * a17 * a19 * a21 * a24 * a25)) * 1)) =
+    a24 * ((a10 * a4 * a25 * (R_hd * a3 * a7 * a12 * a13 * a18 * a20 * a22 * a23 * (a14 * a15 * a16 * a17 * a19 * a21))) * 1) := by
+  ac_rfl
+
+private theorem perm_pre4_l4 {a4 a10 a24 a25 R : Assn} :
+    a24 * ((a10 * a4 * a25 * R) * 1) = a10 * (a4 * (a25 * ((a24 * R) * 1))) := by
+  ac_rfl
+
+private theorem perm_l4_end {a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12
+    a13 a14 a15 a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 : Assn} :
+    a10 * (a4 * (a25 * (a24 * (((a6 * a9 * a11) * (a1 * a2 * a5 * a8 * a26 * a27)) *
+      a3 * a7 * a12 * a13 * a18 * a20 * a22 * a23 * (a14 * a15 * a16 * a17 * a19 * a21))))) =
+    (a1 * a2 * a3) * a4 * (a5 * a6 * a7 * a8 * a9 * a10 * a11 * a12) *
+      (a13 * a14 * a15 * a16 * a17) *
+      (a18 * a19 * a20 * a21 * a22 * a23 * a24 * a25) * a26 * a27 := by
+  ac_rfl
+
+private theorem traceRim_reassemble (f0Addr origAddr bqOutAddr h nJ L tailRem r sp : ℕ)
+    (F₀ : Graph) (origList W_list E_Hk_list E_Ck_list : List ℕ) (stFin : SlotTable)
+    (A_out : RimAnswer)
+    (hL_ec : E_Ck_list.length = L)
+    (hdeg : stFin.deg.length = nJ) (he0 : stFin.e0.length = nJ) (he1 : stFin.e1.length = nJ)
+    (hn0 : stFin.n0.length = nJ) (hn1 : stFin.n1.length = nJ)
+    (hrim : A_out.rim.length = L) (hrimE : A_out.rimEdges.length = L)
+    (hW : A_out.insideVerts = W_list) (hEH : A_out.insideEdges = E_Hk_list.map (origList.getD · 0))
+    (hsp_tail : h + nJ + nJ + nJ + nJ + nJ + 1 + L + 1 + L + 1 + W_list.length + 1 + E_Hk_list.length =
+      h + 5 * nJ + A_out.encode.length) :
+    let ansP := h + nJ + nJ + nJ + nJ + nJ
+    let reH := ansP + 1 + L
+    let wO := reH + 1 + L
+    let ehO := wO + 1 + W_list.length
+    ((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * Assn.list (f0Addr + 2) (edgeCells F₀.edges)) *
+      Assn.list origAddr origList *
+      ((bqOutAddr ↦ 1) * (bqOutAddr + 1 ↦ W_list.length) * Assn.list (bqOutAddr + 2) W_list *
+       (bqOutAddr + 2 + W_list.length ↦ 2) * (bqOutAddr + 2 + W_list.length + 1 ↦ E_Hk_list.length) *
+       Assn.list (bqOutAddr + 2 + W_list.length + 2) E_Hk_list *
+       (bqOutAddr + 2 + W_list.length + 2 + E_Hk_list.length ↦ L) *
+       Assn.list (bqOutAddr + 2 + W_list.length + 2 + E_Hk_list.length + 1) E_Ck_list) *
+      (Assn.list h stFin.deg * Assn.list (h + nJ) stFin.e0 * Assn.list (h + nJ + nJ) stFin.e1 *
+       Assn.list (h + nJ + nJ + nJ) stFin.n0 * Assn.list (h + nJ + nJ + nJ + nJ) stFin.n1) *
+      ((ansP ↦ L) * Assn.list (ansP + 1) A_out.rim *
+       (reH ↦ L) * Assn.list (reH + 1) A_out.rimEdges *
+       (wO ↦ W_list.length) * Assn.list (wO + 1) W_list *
+       (ehO ↦ E_Hk_list.length) * Assn.list (ehO + 1) (E_Hk_list.map (origList.getD · 0))) *
+      Assn.free (ehO + 1 + E_Hk_list.length) tailRem *
+      Assn.free (h + sp) r ≤
+    Assn.list f0Addr F₀.encode * (Assn.list origAddr origList *
+      (Assn.list bqOutAddr (Mso.encodeWitness [W_list] [E_Hk_list, E_Ck_list]) *
+      (Assn.block h (5 * nJ) * (Assn.list (h + 5 * nJ) A_out.encode *
+      (Assn.block (h + 5 * nJ + A_out.encode.length) tailRem * Assn.free (h + sp) r))))) := by
+  dsimp only
+  have h1 : (f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * Assn.list (f0Addr + 2) (edgeCells F₀.edges) =
+      Assn.list f0Addr F₀.encode := (graph_encode_split' F₀ f0Addr).symm
+  have h2 : (bqOutAddr ↦ 1) * (bqOutAddr + 1 ↦ W_list.length) * Assn.list (bqOutAddr + 2) W_list *
+      (bqOutAddr + 2 + W_list.length ↦ 2) * (bqOutAddr + 2 + W_list.length + 1 ↦ E_Hk_list.length) *
+      Assn.list (bqOutAddr + 2 + W_list.length + 2) E_Hk_list *
+      (bqOutAddr + 2 + W_list.length + 2 + E_Hk_list.length ↦ L) *
+      Assn.list (bqOutAddr + 2 + W_list.length + 2 + E_Hk_list.length + 1) E_Ck_list =
+      Assn.list bqOutAddr (Mso.encodeWitness [W_list] [E_Hk_list, E_Ck_list]) := by
+    rw [← hL_ec]; exact (encodeWitness_1_2_split bqOutAddr W_list E_Hk_list E_Ck_list).symm
+  have h3 : Assn.list h stFin.deg * Assn.list (h + nJ) stFin.e0 * Assn.list (h + nJ + nJ) stFin.e1 *
+      Assn.list (h + nJ + nJ + nJ) stFin.n0 * Assn.list (h + nJ + nJ + nJ + nJ) stFin.n1 ≤
+      Assn.block h (5 * nJ) := by
+    rw [← slot_merge_five h nJ]
+    exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+      (Assn.mul_le_mul_of_le (Assn.list_le_block hdeg) (Assn.list_le_block he0))
+      (Assn.list_le_block he1)) (Assn.list_le_block hn0)) (Assn.list_le_block hn1)
+  have h4 : (h + nJ + nJ + nJ + nJ + nJ ↦ L) * Assn.list (h + nJ + nJ + nJ + nJ + nJ + 1) A_out.rim *
+      (h + nJ + nJ + nJ + nJ + nJ + 1 + L ↦ L) *
+      Assn.list (h + nJ + nJ + nJ + nJ + nJ + 1 + L + 1) A_out.rimEdges *
+      (h + nJ + nJ + nJ + nJ + nJ + 1 + L + 1 + L ↦ W_list.length) *
+      Assn.list (h + nJ + nJ + nJ + nJ + nJ + 1 + L + 1 + L + 1) W_list *
+      (h + nJ + nJ + nJ + nJ + nJ + 1 + L + 1 + L + 1 + W_list.length ↦ E_Hk_list.length) *
+      Assn.list (h + nJ + nJ + nJ + nJ + nJ + 1 + L + 1 + L + 1 + W_list.length + 1) (E_Hk_list.map (origList.getD · 0)) =
+      Assn.list (h + 5 * nJ) A_out.encode := by
+    rw [rimAnswer_encode_split (h + 5 * nJ) A_out, hrim, hrimE, hW, hEH, List.length_map,
+        show h + nJ + nJ + nJ + nJ + nJ = h + 5 * nJ by wr_omega]
+  have h5 : Assn.free (h + nJ + nJ + nJ + nJ + nJ + 1 + L + 1 + L + 1 + W_list.length + 1 + E_Hk_list.length) tailRem ≤
+      Assn.block (h + 5 * nJ + A_out.encode.length) tailRem := by
+    rw [hsp_tail]; exact Assn.list_le_block List.length_replicate
+  rw [h1, h2, h4]
+  exact (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+    (Assn.mul_le_mul_of_le le_rfl h3) le_rfl) h5) le_rfl).trans (le_of_eq (by simp only [mul_assoc]))
+
+public section
+
+/-- Verification of `traceRimAnswer`: runs in `traceRimCost J.n F₀.m` time and
+`traceRimSpace J.n F₀.m` space and outputs a valid `RimAnswer` satisfying `A.IsValid J Ω d`. -/
+theorem traceRimAnswer_meets {w : ℕ} {P : Program} {f : ℕ}
+    (hp : P.procs[f]? = some traceRimAnswer) :
+    Meets w P f (traceRimAnswerSpec w) := by
+  sep_enter a with hS hWit hE0_lt hE1_lt hPerm hf0F horigF hbqF hhF hw4
+  wr_set J := a.S.graph
+  wr_set Ω := a.S.sites
+  wr_set F₀ := rimAugGraph J Ω
+  wr_set surv := survivingRimEdges J Ω a.V_F
+  obtain ⟨W_list, E_Hk_list, E_Ck_list, C, E_C, s0, setup⟩ :=
+    traceRim_setup a hS hWit hE0_lt hE1_lt hPerm
+  obtain ⟨hvl, hel, hW_nd, hW_fin, hEHk_nd, hEHk_fin, hECk_nd, hECk_fin, hEC_fin, hP,
+    hL4, hC_lt, hEHk_lt, hECk_lt, hlenEC_eq, hC_le_nJ, hW_le_nJ, hEH_le_m0,
+    hEC_lt_m0, hs0, hu0_eq, hrim_len, hrimE_len, hA_valid, htrace_inv⟩ := setup
+  wr_set origList := surv.map Fin.val
+  have horig_len : origList.length = surv.length := List.length_map ..
+  wr_set E_H_orig := E_Hk_list.map (origList.getD · 0)
+  wr_set origEdges := E_Ck_list.map (origList.getD · 0)
+  wr_set stFin := buildSlotsModel F₀ J.n origEdges origEdges.length
+  wr_set traceRes := traceCycleModel stFin (C[s0]'hs0) C.length
+  wr_set rim := traceRes.1
+  wr_set rimE := traceRes.2.1
+  wr_set A_out : RimAnswer := ⟨rim, rimE, W_list, E_H_orig⟩
+  have hA_len : A_out.encode.length = 4 + C.length + C.length + W_list.length + E_Hk_list.length := by
+    rw [rimAnswer_encode_length]
+    change 4 + rim.length + rimE.length + W_list.length + E_H_orig.length = _
+    rw [hrim_len, hrimE_len, List.length_map]
+  have hA_fit : 5 * J.n + A_out.encode.length ≤ traceRimSpace J.n F₀.m := by
+    dsimp only [J, F₀, Ω] at *; unfold traceRimSpace; wr_omega
+  wr_set L := C.length
+  wr_set lenW0 := W_list.length
+  wr_set lenEH0 := E_Hk_list.length
+  wr_set ansP := h + J.n + J.n + J.n + J.n + J.n
+  wr_set reH := ansP + 1 + L
+  wr_set wO := reH + 1 + L
+  wr_set ehO := wO + 1 + lenW0
+  wr_set tailRem := traceRimSpace J.n F₀.m - 5 * J.n - A_out.encode.length
+  have hbq_len : (Mso.encodeWitness [W_list] [E_Hk_list, E_Ck_list]).length = 5 + lenW0 + lenEH0 + L := by
+    rw [encodeWitness_1_2]; simp only [List.length_append, List.length_cons, List.length_nil]; wr_omega
+  rw [hvl, hel, hbq_len] at hbqF
+  have hf0_enc_len : F₀.encode.length = 2 + 2 * F₀.m := graph_encode_length F₀
+  have hsp_val : traceRimSpace J.n F₀.m = 8 * J.n + F₀.m + 4 := rfl
+  have hcost_val : traceRimCost J.n (rimAugGraph J Ω).m = 200 * (J.n + F₀.m + 1) + 300 := rfl
+  rw [hsp_val] at hhF
+  rw [hf0_enc_len] at hf0F
+  have hansP1_fit : ansP + 1 < 2 ^ w := by dsimp only [ansP]; wr_omega
+  have hansP2_fit : ansP + 2 < 2 ^ w := by dsimp only [ansP]; wr_omega
+  have hansP_fit : ansP + 1 + L < 2 ^ w := by dsimp only [ansP]; wr_omega
+  have hreH1_fit : reH + 1 < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
+  have hreH_fit : reH + 1 + L < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
+  have hreH2_fit : reH + 2 < 2 ^ w := by dsimp only [reH, ansP]; wr_omega
+  have hwO1_fit : wO + 1 < 2 ^ w := by dsimp only [wO, reH, ansP]; wr_omega
+  have hwO_fit : wO + 1 + lenW0 < 2 ^ w := by dsimp only [wO, reH, ansP]; wr_omega
+  have hehO1_fit : ehO + 1 < 2 ^ w := by dsimp only [ehO, wO, reH, ansP]; wr_omega
+  have hehO_fit : ehO + 1 + lenEH0 < 2 ^ w := by dsimp only [ehO, wO, reH, ansP]; wr_omega
+  -- Split and pack initial heap for 14 header steps (4 atoms!)
+  obtain ⟨F0, hF0⟩ := pack_exists
+    ((Assn.list (f0Addr + 2) (edgeCells F₀.edges) * Assn.list origAddr origList *
+      Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list *
+      Assn.list h (SlotTable.init J.n).deg * Assn.list (h + J.n) (SlotTable.init J.n).e0 *
+      Assn.list (h + J.n + J.n) (SlotTable.init J.n).e1 *
+      Assn.list (h + J.n + J.n + J.n) (SlotTable.init J.n).n0 *
+      Assn.list (h + J.n + J.n + J.n + J.n) (SlotTable.init J.n).n1) *
+     (((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * (bqOutAddr ↦ 1) * (bqOutAddr + 2 + lenW0 ↦ 2) *
+       Assn.free (ehO + 1 + lenEH0) tailRem * Assn.free (h + traceRimSpace J.n F₀.m) a.r) *
+      (Assn.list (bqOutAddr + 2) W_list * Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list) *
+      (((ansP ↦ 0) * Assn.list (ansP + 1) (List.replicate L 0) *
+       (reH ↦ 0) * Assn.list (reH + 1) (List.replicate L 0)) *
+       ((wO ↦ 0) * Assn.list (wO + 1) (List.replicate lenW0 0) *
+       (ehO ↦ 0) * Assn.list (ehO + 1) (List.replicate lenEH0 0)))))
+  refine se_heap_eq' (Hs' :=
+    [bqOutAddr + 1 ↦ lenW0,
+     bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0,
+     bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ E_Ck_list.length,
+     packAssn F0]) ?_ ?_
+  · simp only [List.prod_cons, List.prod_nil, mul_one]
+    rw [hvl, hel, graph_encode_split' F₀ f0Addr, encodeWitness_1_2_split bqOutAddr W_list E_Hk_list E_Ck_list,
+        traceRim_heap_split h J.n L lenW0 lenEH0 tailRem a.r (traceRimSpace J.n F₀.m) (by dsimp only [tailRem]; wr_omega)]
+    rw [← hF0, perm_init_hdr]
+  -- 14 header steps on 4 atoms
+  sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step
+  try subst ansPtr; try subst n1A; try subst n0A; try subst e1A; try subst e0A; try subst degA
+  subst hecHdr; subst hehHdr
+  rw [hlenEC_eq]
+  -- Repack for Loop 1 (9 atoms!)
+  obtain ⟨F1, hF1⟩ := pack_exists
+    (((bqOutAddr + 1 ↦ lenW0) * (bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0) * (bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L)) *
+     (((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * (bqOutAddr ↦ 1) * (bqOutAddr + 2 + lenW0 ↦ 2) *
+       Assn.free (ehO + 1 + lenEH0) tailRem * Assn.free (h + traceRimSpace J.n F₀.m) a.r) *
+      (Assn.list (bqOutAddr + 2) W_list * Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list) *
+      (((ansP ↦ 0) * Assn.list (ansP + 1) (List.replicate L 0) *
+       (reH ↦ 0) * Assn.list (reH + 1) (List.replicate L 0)) *
+       ((wO ↦ 0) * Assn.list (wO + 1) (List.replicate lenW0 0) *
+       (ehO ↦ 0) * Assn.list (ehO + 1) (List.replicate lenEH0 0)))))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list (f0Addr + 2) (edgeCells F₀.edges),
+     Assn.list origAddr origList,
+     Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
+     Assn.list h (SlotTable.init J.n).deg, Assn.list (h + J.n) (SlotTable.init J.n).e0,
+     Assn.list (h + J.n + J.n) (SlotTable.init J.n).e1,
+     Assn.list (h + J.n + J.n + J.n) (SlotTable.init J.n).n0,
+     Assn.list (h + J.n + J.n + J.n + J.n) (SlotTable.init J.n).n1,
+     packAssn F1])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF0, ← hF1, perm_hdr_l1]) ?_
+  refine traceRim_loop1 hL4 hlenEC_eq (fun k hk => by rw [horig_len]; exact hECk_lt k hk) hEC_lt_m0
+    hf0F hw4
+    (cTail := 55 * L + 30 * lenW0 + 35 * lenEH0 + 170) (by rw [hcost_val]; dsimp only [J, F₀, Ω] at *; wr_omega) ?_
+  intro kv eidv uv vv duv dvv c1 hc1
+  -- Repack for Step 0 (10 atoms!)
+  obtain ⟨Fs0, hFs0⟩ := pack_exists
+    (((bqOutAddr + 1 ↦ lenW0) * (bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0) * (bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L)) *
+     ((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * (bqOutAddr ↦ 1) * (bqOutAddr + 2 + lenW0 ↦ 2) *
+      Assn.free (ehO + 1 + lenEH0) tailRem * Assn.free (h + traceRimSpace J.n F₀.m) a.r) *
+     (Assn.list (bqOutAddr + 2) W_list * Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list) *
+     Assn.list h stFin.deg * Assn.list (h + J.n + J.n) stFin.e1 * Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1 *
+     ((wO ↦ 0) * Assn.list (wO + 1) (List.replicate lenW0 0) *
+      (ehO ↦ 0) * Assn.list (ehO + 1) (List.replicate lenEH0 0)))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list (f0Addr + 2) (edgeCells F₀.edges),
+     Assn.list origAddr origList,
+     Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list,
+     Assn.list (h + J.n) stFin.e0,
+     Assn.list (h + J.n + J.n + J.n) stFin.n0,
+     ansP ↦ 0, Assn.list (ansP + 1) (List.replicate L 0),
+     reH ↦ 0, Assn.list (reH + 1) (List.replicate L 0),
+     packAssn Fs0])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF1, ← hFs0, perm_l1_s0]) ?_
+  have hstF_len := buildSlotsModel_len F₀ J.n origEdges origEdges.length
+  have hstF_e0 : stFin.e0.length = J.n := hstF_len.2.1
+  have hstF_e1 : stFin.e1.length = J.n := hstF_len.2.2.1
+  have hstF_n0 : stFin.n0.length = J.n := hstF_len.2.2.2.1
+  have hstF_n1 : stFin.n1.length = J.n := hstF_len.2.2.2.2
+  have hF0m_def : F₀.edges.length = F₀.m := rfl
+  have htot_ec0 : (edgeCells F₀.edges).length = 2 * F₀.m := by rw [length_edgeCells, hF0m_def]; wr_omega
+  have h0_lt : 0 < origEdges.length := by rw [List.length_map]; wr_omega
+  have hk0_lt : E_Ck_list[0]'(by wr_omega) < surv.length := hECk_lt _ (List.getElem_mem _)
+  have heid0_eq : origList[E_Ck_list[0]'(by wr_omega)]'(by rw [horig_len]; exact hk0_lt) = origEdges.getD 0 0 := by
+    conv_rhs =>
+      dsimp only [origEdges]
+      rw [List.getD_eq_getElem _ 0 h0_lt, List.getElem_map,
+          List.getD_eq_getElem _ 0 (by rw [horig_len]; exact hk0_lt)]
+  have heid0_mem : origEdges.getD 0 0 ∈ origEdges := by
+    rw [List.getD_eq_getElem _ 0 h0_lt]; exact List.getElem_mem h0_lt
+  obtain ⟨heid0_m, _, _⟩ := hEC_lt_m0 (origEdges.getD 0 0) heid0_mem
+  have heid0_m' : origEdges.getD 0 0 < F₀.m := heid0_m
+  have hu0_ec : (edgeCells F₀.edges)[origEdges.getD 0 0 + origEdges.getD 0 0]'(by rw [htot_ec0]; wr_omega) = C[s0]'hs0 := by
+    rw [edgeCells_getElem_even' F₀.edges heid0_m', ← List.getD_eq_getElem _ (0, 0) heid0_m', ← hu0_eq]
+  have hu0_ltJ : C[s0]'hs0 < J.n := hC_lt _ (List.getElem_mem hs0)
+  sep_step; subst hreHdr
+  sep_step; sep_step; sep_step; sep_step; sep_step
+  have heid0_reg : eid0 = origEdges.getD 0 0 := by rw [heid0, heid0_eq]
+  subst heid0_reg
+  have hcur0_reg : cur = C[s0]'hs0 := by rw [hcur, hu0_ec]
+  subst hcur0_reg
+  sep_step; sep_step
+  have hne0 : ne = stFin.e0.getD (C[s0]'hs0) 0 := by rw [hne, ← List.getD_eq_getElem _ 0 (by wr_omega)]
+  have hnv0 : nv = stFin.n0.getD (C[s0]'hs0) 0 := by rw [hnv, ← List.getD_eq_getElem _ 0 (by wr_omega)]
+  sep_step; sep_step; sep_step; sep_step; sep_step
+  have hrep_set1 : ∀ x : ℕ, (List.replicate L 0).set 0 x = [x] ++ List.replicate (L - 1) 0 := fun x => by
+    cases hL_eq : L with
+    | zero => wr_omega
+    | succ m => simp [List.replicate_succ]
+  rw [hrep_set1 (C[s0]'hs0), hrep_set1 ne, hne0, hnv0]
+  -- Repack for Loop 2 (7 atoms!)
+  obtain ⟨F2, hF2⟩ := pack_exists
+    ((((bqOutAddr + 1 ↦ lenW0) * (bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0) * (bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L)) *
+      ((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * (bqOutAddr ↦ 1) * (bqOutAddr + 2 + lenW0 ↦ 2) *
+       Assn.free (ehO + 1 + lenEH0) tailRem * Assn.free (h + traceRimSpace J.n F₀.m) a.r) *
+      (Assn.list (bqOutAddr + 2) W_list * Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list)) *
+     Assn.list (f0Addr + 2) (edgeCells F₀.edges) * Assn.list origAddr origList *
+     Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list * Assn.list h stFin.deg *
+     (ansP ↦ L) * (reH ↦ L) *
+     ((wO ↦ 0) * Assn.list (wO + 1) (List.replicate lenW0 0) *
+      (ehO ↦ 0) * Assn.list (ehO + 1) (List.replicate lenEH0 0)))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list (h + J.n) stFin.e0, Assn.list (h + J.n + J.n) stFin.e1,
+     Assn.list (h + J.n + J.n + J.n) stFin.n0, Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1,
+     Assn.list (ansP + 1) ([C[s0]'hs0] ++ List.replicate (L - 1) 0),
+     Assn.list (reH + 1) ([stFin.e0.getD (C[s0]'hs0) 0] ++ List.replicate (L - 1) 0),
+     packAssn F2])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hFs0, ← hF2, perm_s0_l2]) ?_
+  refine traceRim_loop2 hL4 hstF_e0 hstF_e1 hstF_n0 hstF_n1 htrace_inv
+    (cTail := 30 * lenW0 + 35 * lenEH0 + 100) (by wr_omega) ?_
+  intro eav c2 hc2
+  -- Repack for pre-Loop 3 (2 atoms!) + Loop 3 (3 atoms!)
+  obtain ⟨F3p, hF3p⟩ := pack_exists
+    (Assn.list (bqOutAddr + 2) W_list * Assn.list (wO + 1) (List.replicate lenW0 0) *
+     ((((bqOutAddr + 1 ↦ lenW0) * (bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0) * (bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L)) *
+       ((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * (bqOutAddr ↦ 1) * (bqOutAddr + 2 + lenW0 ↦ 2) *
+        Assn.free (ehO + 1 + lenEH0) tailRem * Assn.free (h + traceRimSpace J.n F₀.m) a.r)) *
+      Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list *
+      (Assn.list (f0Addr + 2) (edgeCells F₀.edges) * Assn.list origAddr origList *
+       Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list * Assn.list h stFin.deg *
+       (ansP ↦ L) * (reH ↦ L)) *
+      Assn.list (h + J.n) stFin.e0 * Assn.list (h + J.n + J.n) stFin.e1 *
+      Assn.list (h + J.n + J.n + J.n) stFin.n0 * Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1 *
+      Assn.list (ansP + 1) rim * Assn.list (reH + 1) rimE *
+      (ehO ↦ 0) * Assn.list (ehO + 1) (List.replicate lenEH0 0)))
+  refine se_heap_eq' (Hs' := [wO ↦ 0, packAssn F3p])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF2, ← hF3p, perm_l2_pre3]) ?_
+  sep_step; subst hwOut; sep_step
+  obtain ⟨F3, hF3⟩ := pack_exists
+    ((wO ↦ lenW0) *
+     ((((bqOutAddr + 1 ↦ lenW0) * (bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0) * (bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L)) *
+       ((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * (bqOutAddr ↦ 1) * (bqOutAddr + 2 + lenW0 ↦ 2) *
+        Assn.free (ehO + 1 + lenEH0) tailRem * Assn.free (h + traceRimSpace J.n F₀.m) a.r)) *
+      Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list *
+      (Assn.list (f0Addr + 2) (edgeCells F₀.edges) * Assn.list origAddr origList *
+       Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list * Assn.list h stFin.deg *
+       (ansP ↦ L) * (reH ↦ L)) *
+      Assn.list (h + J.n) stFin.e0 * Assn.list (h + J.n + J.n) stFin.e1 *
+      Assn.list (h + J.n + J.n + J.n) stFin.n0 * Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1 *
+      Assn.list (ansP + 1) rim * Assn.list (reH + 1) rimE *
+      (ehO ↦ 0) * Assn.list (ehO + 1) (List.replicate lenEH0 0)))
+  refine se_heap_eq' (Hs' := [Assn.list (bqOutAddr + 2) W_list, Assn.list (wO + 1) (List.replicate lenW0 0), packAssn F3])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF3p, ← hF3, perm_pre3_l3]) ?_
+  refine traceRim_loop3 hwO_fit (cTail := 35 * lenEH0 + 70) (by wr_omega) ?_
+  intro xv c3 hc3
+  -- Repack for pre-Loop 4 (2 atoms!) + Loop 4 (4 atoms!)
+  obtain ⟨F4p, hF4p⟩ := pack_exists
+    (Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list * Assn.list origAddr origList *
+     Assn.list (ehO + 1) (List.replicate lenEH0 0) *
+     ((((bqOutAddr + 1 ↦ lenW0) * (bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0) * (bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L)) *
+       ((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * (bqOutAddr ↦ 1) * (bqOutAddr + 2 + lenW0 ↦ 2) *
+        Assn.free (ehO + 1 + lenEH0) tailRem * Assn.free (h + traceRimSpace J.n F₀.m) a.r)) *
+      Assn.list (f0Addr + 2) (edgeCells F₀.edges) * Assn.list (bqOutAddr + 2) W_list *
+      Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list * Assn.list h stFin.deg *
+      (ansP ↦ L) * (reH ↦ L) * (wO ↦ lenW0) * Assn.list (wO + 1) W_list *
+      (Assn.list (h + J.n) stFin.e0 * Assn.list (h + J.n + J.n) stFin.e1 *
+       Assn.list (h + J.n + J.n + J.n) stFin.n0 * Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1 *
+       Assn.list (ansP + 1) rim * Assn.list (reH + 1) rimE)))
+  refine se_heap_eq' (Hs' := [ehO ↦ 0, packAssn F4p])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF3, ← hF4p, perm_l3_pre4]) ?_
+  sep_step; subst hehOut; sep_step
+  obtain ⟨F4, hF4⟩ := pack_exists
+    ((ehO ↦ lenEH0) *
+     ((((bqOutAddr + 1 ↦ lenW0) * (bqOutAddr + 2 + lenW0 + 1 ↦ lenEH0) * (bqOutAddr + 2 + lenW0 + 2 + lenEH0 ↦ L)) *
+       ((f0Addr ↦ F₀.n) * (f0Addr + 1 ↦ F₀.m) * (bqOutAddr ↦ 1) * (bqOutAddr + 2 + lenW0 ↦ 2) *
+        Assn.free (ehO + 1 + lenEH0) tailRem * Assn.free (h + traceRimSpace J.n F₀.m) a.r)) *
+      Assn.list (f0Addr + 2) (edgeCells F₀.edges) * Assn.list (bqOutAddr + 2) W_list *
+      Assn.list (bqOutAddr + 2 + lenW0 + 2 + lenEH0 + 1) E_Ck_list * Assn.list h stFin.deg *
+      (ansP ↦ L) * (reH ↦ L) * (wO ↦ lenW0) * Assn.list (wO + 1) W_list *
+      (Assn.list (h + J.n) stFin.e0 * Assn.list (h + J.n + J.n) stFin.e1 *
+       Assn.list (h + J.n + J.n + J.n) stFin.n0 * Assn.list (h + J.n + J.n + J.n + J.n) stFin.n1 *
+       Assn.list (ansP + 1) rim * Assn.list (reH + 1) rimE)))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list (bqOutAddr + 2 + lenW0 + 2) E_Hk_list,
+     Assn.list origAddr origList,
+     Assn.list (ehO + 1) (List.replicate lenEH0 0),
+     packAssn F4])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF4p, ← hF4, perm_pre4_l4]) ?_
+  refine traceRim_loop4 (fun k hk => by rw [horig_len]; exact hEHk_lt k hk)
+    hehO_fit (cTail := 40) (by wr_omega) ?_
+  intro kv4 eidv4 c4 hc4
+  -- Reassemble & return!
+  refine se_heap_le' (Hs' :=
+    [Assn.list f0Addr F₀.encode,
+     Assn.list origAddr origList,
+     Assn.list bqOutAddr (Mso.encodeWitness a.vLists a.eLists),
+     Assn.block h (5 * J.n),
+     Assn.list (h + 5 * J.n) A_out.encode,
+     Assn.block (h + 5 * J.n + A_out.encode.length) tailRem,
+     Assn.free (h + traceRimSpace J.n F₀.m) a.r]) ?_ ?_
+  · simp only [List.prod_cons, List.prod_nil, mul_one]
+    rw [← hF4, perm_l4_end, hvl, hel]
+    exact traceRim_reassemble f0Addr origAddr bqOutAddr h J.n L tailRem a.r (traceRimSpace J.n F₀.m)
+      F₀ origList W_list E_Hk_list E_Ck_list stFin A_out hlenEC_eq
+      hstF_len.1 hstF_e0 hstF_e1 hstF_n0 hstF_n1 hrim_len hrimE_len rfl rfl (by wr_omega)
+  · sep_run
+    all_goals wr_omega
 
 end
 
@@ -1989,10 +2448,10 @@ theorem rimPostMod_meets {w : ℕ} {P : Program} {idx : String → ℕ}
     Meets w P (idx "extendTreeDecomp") (extendTreeDecompSpec w) ∧
     Meets w P (idx "buildRimQuery") (buildRimQuerySpec w) ∧
     Meets w P (idx "traceRimAnswer") (traceRimAnswerSpec w) := by
-  refine ⟨extractResidual_meets (hp "extractResidual" (fun _ => extractResidual) (by simp [rimPostMod])),
-          extendTreeDecomp_meets (hp "extendTreeDecomp" (fun _ => extendTreeDecomp) (by simp [rimPostMod])),
-          buildRimQuery_meets (hp "buildRimQuery" (fun _ => buildRimQuery) (by simp [rimPostMod])),
-          traceRimAnswer_meets (hp "traceRimAnswer" (fun _ => traceRimAnswer) (by simp [rimPostMod]))⟩
+  exact ⟨extractResidual_meets (get_proc hp "extractResidual"),
+         extendTreeDecomp_meets (get_proc hp "extendTreeDecomp"),
+         buildRimQuery_meets (get_proc hp "buildRimQuery"),
+         traceRimAnswer_meets (get_proc hp "traceRimAnswer")⟩
 
 end
 

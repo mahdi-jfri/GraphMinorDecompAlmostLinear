@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanRfStep
 public import MinorDecomp.Lean.SmallLeanMinMarks
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One turn of the refinement loop of Lemma 15.13

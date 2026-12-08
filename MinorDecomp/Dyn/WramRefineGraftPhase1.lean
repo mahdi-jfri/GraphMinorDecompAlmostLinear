@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramPrefixEngine
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1 of the graft as one procedure (`refGraftPhase1`)
@@ -414,6 +415,38 @@ end RefGraftPhase1In
 def refGraftPhase1Cost (d : RefGraftPhase1In) : ℕ :=
   d.nTot * (d.B * d.B + 1) + d.nBlk * (d.B + 1) + 1
 
+/-- Opaque bundle of the 27 input arrays of `refGraftPhase1`, so callers frame Phase 1 as 1 atom. -/
+irreducible_def refGraftPhase1PreHeap (d : RefGraftPhase1In)
+    (pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk pQ pVOf pEU pEV
+     pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes : ℕ) : Assn :=
+  Assn.list pLeft d.g.leftList * Assn.list pRight d.g.rightList *
+  Assn.list pPar d.g.parList * Assn.list pBagLen d.g.blList * Assn.list pBag d.g.bagFlat *
+  Assn.list pEdges d.g.edgesFlat * Assn.list pInF d.inFL * Assn.list pInX d.inXL *
+  Assn.list pMapV d.mapV0 * Assn.list pInBlk d.inBlk0 * Assn.list pBlk d.blkL *
+  Assn.list pQ d.q0 * Assn.list pVOf d.vOf0 * Assn.list pEU d.eU0 * Assn.list pEV d.eV0 *
+  Assn.list pHxU d.hxU0 * Assn.list pHxV d.hxV0 * Assn.list pTmp d.tmp0 *
+  Assn.list pDeg d.deg0 * Assn.list pHead d.head0 * Assn.list pCur d.cur0 *
+  Assn.list pAdj d.adj0 * Assn.list pCompId d.comp0 * Assn.list pIsUnb d.isUnb0 *
+  Assn.list pBlkOf d.blkOf0 * Assn.list pBfsQ d.bfsQ0 * Assn.list pRes d.res0
+
+/-- Opaque bundle of the 27 output arrays of `refGraftPhase1`, so callers frame Phase 1 as 1 atom. -/
+irreducible_def refGraftPhase1PostHeap (d : RefGraftPhase1In)
+    (pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk pQ pVOf pEU pEV
+     pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes : ℕ) : Assn :=
+  Assn.list pLeft d.g.leftList * Assn.list pRight d.g.rightList *
+  Assn.list pPar d.g.parList * Assn.list pBagLen d.g.blList * Assn.list pBag d.g.bagFlat *
+  Assn.list pEdges d.g.edgesFlat * Assn.list pInF d.inFL * Assn.list pInX d.inXL *
+  Assn.list pMapV d.rIds.2.1 * Assn.list pInBlk d.rHx2.2.1 * Assn.list pBlk d.blkL *
+  Assn.list pQ d.expOrd * Assn.list pVOf d.rIds.2.2 * Assn.list pEU d.rG.2.1 *
+  Assn.list pEV d.rG.2.2 *
+  Assn.block pHxU d.hxU0.length * Assn.block pHxV d.hxV0.length * Assn.block pTmp d.B *
+  Assn.block pDeg d.deg0.length * Assn.block pHead d.head0.length *
+  Assn.block pCur d.cur0.length * Assn.block pAdj d.adj0.length *
+  Assn.list pCompId (d.rBfs.2.1 ++ d.comp0.drop d.NH) *
+  Assn.list pIsUnb (d.rBfs.2.2.1 ++ d.isUnb0.drop d.NH) *
+  Assn.list pBlkOf (d.rBfs.2.2.2.1 ++ d.blkOf0.drop d.NH) *
+  Assn.block pBfsQ d.bfsQ0.length * Assn.list pRes [d.nTot, d.rIds.1, d.rG.1]
+
 /-- **Specification of `refGraftPhase1`.** The arguments are the scalars `cap`, `root`, `B`,
 `nBlk` and twenty-seven addresses. The post gives the queue, the numbering, the edges, the marks
 of the blockages and the components by the models of `RefGraftPhase1In`. The arrays of the
@@ -429,15 +462,8 @@ def refGraftPhase1Spec (ws : ℕ) : Spec RefGraftPhase1In where
           pInX, pMapV, pInBlk, pBlk, pQ, pVOf, pEU, pEV, pHxU, pHxV, pTmp, pDeg, pHead, pCur,
           pAdj, pCompId, pIsUnb, pBlkOf, pBfsQ, pRes] ∧
         RefGraftPhase1Valid ws d⌝ *
-      Assn.list pLeft d.g.leftList * Assn.list pRight d.g.rightList *
-      Assn.list pPar d.g.parList * Assn.list pBagLen d.g.blList * Assn.list pBag d.g.bagFlat *
-      Assn.list pEdges d.g.edgesFlat * Assn.list pInF d.inFL * Assn.list pInX d.inXL *
-      Assn.list pMapV d.mapV0 * Assn.list pInBlk d.inBlk0 * Assn.list pBlk d.blkL *
-      Assn.list pQ d.q0 * Assn.list pVOf d.vOf0 * Assn.list pEU d.eU0 * Assn.list pEV d.eV0 *
-      Assn.list pHxU d.hxU0 * Assn.list pHxV d.hxV0 * Assn.list pTmp d.tmp0 *
-      Assn.list pDeg d.deg0 * Assn.list pHead d.head0 * Assn.list pCur d.cur0 *
-      Assn.list pAdj d.adj0 * Assn.list pCompId d.comp0 * Assn.list pIsUnb d.isUnb0 *
-      Assn.list pBlkOf d.blkOf0 * Assn.list pBfsQ d.bfsQ0 * Assn.list pRes d.res0
+      refGraftPhase1PreHeap d pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk
+        pQ pVOf pEU pEV pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes
   post := fun d args o =>
     ⨆ (pLeft : ℕ) (pRight : ℕ) (pPar : ℕ) (pBagLen : ℕ) (pBag : ℕ) (pEdges : ℕ) (pInF : ℕ)
       (pInX : ℕ) (pMapV : ℕ) (pInBlk : ℕ) (pBlk : ℕ) (pQ : ℕ) (pVOf : ℕ) (pEU : ℕ) (pEV : ℕ)
@@ -447,19 +473,8 @@ def refGraftPhase1Spec (ws : ℕ) : Spec RefGraftPhase1In where
           pInX, pMapV, pInBlk, pBlk, pQ, pVOf, pEU, pEV, pHxU, pHxV, pTmp, pDeg, pHead, pCur,
           pAdj, pCompId, pIsUnb, pBlkOf, pBfsQ, pRes] ∧
         o = d.rBfs.1⌝ *
-      Assn.list pLeft d.g.leftList * Assn.list pRight d.g.rightList *
-      Assn.list pPar d.g.parList * Assn.list pBagLen d.g.blList * Assn.list pBag d.g.bagFlat *
-      Assn.list pEdges d.g.edgesFlat * Assn.list pInF d.inFL * Assn.list pInX d.inXL *
-      Assn.list pMapV d.rIds.2.1 * Assn.list pInBlk d.rHx2.2.1 * Assn.list pBlk d.blkL *
-      Assn.list pQ d.expOrd * Assn.list pVOf d.rIds.2.2 * Assn.list pEU d.rG.2.1 *
-      Assn.list pEV d.rG.2.2 *
-      Assn.block pHxU d.hxU0.length * Assn.block pHxV d.hxV0.length * Assn.block pTmp d.B *
-      Assn.block pDeg d.deg0.length * Assn.block pHead d.head0.length *
-      Assn.block pCur d.cur0.length * Assn.block pAdj d.adj0.length *
-      Assn.list pCompId (d.rBfs.2.1 ++ d.comp0.drop d.NH) *
-      Assn.list pIsUnb (d.rBfs.2.2.1 ++ d.isUnb0.drop d.NH) *
-      Assn.list pBlkOf (d.rBfs.2.2.2.1 ++ d.blkOf0.drop d.NH) *
-      Assn.block pBfsQ d.bfsQ0.length * Assn.list pRes [d.nTot, d.rIds.1, d.rG.1]
+      refGraftPhase1PostHeap d pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk
+        pQ pVOf pEU pEV pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes
 
 /-- A list is its first `k` entries and the rest. -/
 lemma refGraftP1_split {p k : ℕ} {xs : List ℕ} (hk : k ≤ xs.length) :
@@ -508,6 +523,69 @@ lemma refGraftPhase1_cost_le {nTot B nBlk nV mG mH Ka Kc Ke Kb Kr Kq : ℕ}
       Ke * c + Kb * c + Kr * (3 * c) + Kq * (3 * c) := by ring
   wr_omega
 
+private irreducible_def p1Pre16_18 (d : RefGraftPhase1In) (pHxU pHxV pTmp : ℕ) : Assn :=
+  Assn.list pHxU d.hxU0 * Assn.list pHxV d.hxV0 * Assn.list pTmp d.tmp0
+
+private irreducible_def p1Pre19_22 (d : RefGraftPhase1In) (pDeg pHead pCur pAdj : ℕ) : Assn :=
+  Assn.list pDeg d.deg0 * Assn.list pHead d.head0 * Assn.list pCur d.cur0 * Assn.list pAdj d.adj0
+
+private irreducible_def p1Pre23_27 (d : RefGraftPhase1In)
+    (pCompId pIsUnb pBlkOf pBfsQ pRes : ℕ) : Assn :=
+  Assn.list pCompId d.comp0 * Assn.list pIsUnb d.isUnb0 * Assn.list pBlkOf d.blkOf0 *
+  Assn.list pBfsQ d.bfsQ0 * Assn.list pRes d.res0
+
+private irreducible_def p1Post1_15 (d : RefGraftPhase1In)
+    (pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk pQ pVOf pEU pEV : ℕ) :
+    Assn :=
+  Assn.list pLeft d.g.leftList * Assn.list pRight d.g.rightList *
+  Assn.list pPar d.g.parList * Assn.list pBagLen d.g.blList * Assn.list pBag d.g.bagFlat *
+  Assn.list pEdges d.g.edgesFlat * Assn.list pInF d.inFL * Assn.list pInX d.inXL *
+  Assn.list pMapV d.rIds.2.1 * Assn.list pInBlk d.rHx2.2.1 * Assn.list pBlk d.blkL *
+  Assn.list pQ d.expOrd * Assn.list pVOf d.rIds.2.2 * Assn.list pEU d.rG.2.1 *
+  Assn.list pEV d.rG.2.2
+
+private irreducible_def p1Post16_26 (d : RefGraftPhase1In)
+    (pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ : ℕ) : Assn :=
+  Assn.block pHxU d.hxU0.length * Assn.block pHxV d.hxV0.length * Assn.block pTmp d.B *
+  Assn.block pDeg d.deg0.length * Assn.block pHead d.head0.length *
+  Assn.block pCur d.cur0.length * Assn.block pAdj d.adj0.length *
+  Assn.list pCompId (d.rBfs.2.1 ++ d.comp0.drop d.NH) *
+  Assn.list pIsUnb (d.rBfs.2.2.1 ++ d.isUnb0.drop d.NH) *
+  Assn.list pBlkOf (d.rBfs.2.2.2.1 ++ d.blkOf0.drop d.NH) *
+  Assn.block pBfsQ d.bfsQ0.length
+
+private lemma p1_pre_unpack (d : RefGraftPhase1In)
+    (pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk pQ pVOf pEU pEV
+     pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes : ℕ) :
+    refGraftPhase1PreHeap d pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk
+      pQ pVOf pEU pEV pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes =
+    Assn.list pLeft d.g.leftList * Assn.list pRight d.g.rightList *
+    Assn.list pPar d.g.parList * Assn.list pBagLen d.g.blList * Assn.list pBag d.g.bagFlat *
+    Assn.list pEdges d.g.edgesFlat * Assn.list pInF d.inFL * Assn.list pInX d.inXL *
+    Assn.list pMapV d.mapV0 * Assn.list pInBlk d.inBlk0 * Assn.list pBlk d.blkL *
+    Assn.list pQ d.q0 * Assn.list pVOf d.vOf0 * Assn.list pEU d.eU0 * Assn.list pEV d.eV0 *
+    p1Pre16_18 d pHxU pHxV pTmp * p1Pre19_22 d pDeg pHead pCur pAdj *
+    p1Pre23_27 d pCompId pIsUnb pBlkOf pBfsQ pRes := by
+  rw [refGraftPhase1PreHeap_def, p1Pre16_18_def, p1Pre19_22_def, p1Pre23_27_def]
+  simp only [← mul_assoc]
+
+private lemma p1_post_pack (d : RefGraftPhase1In)
+    (pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk pQ pVOf pEU pEV
+     pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes : ℕ) :
+    p1Post1_15 d pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk pQ pVOf pEU pEV *
+    p1Post16_26 d pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ *
+    Assn.list pRes [d.nTot, d.rIds.1, d.rG.1] =
+    refGraftPhase1PostHeap d pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk
+      pQ pVOf pEU pEV pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes := by
+  rw [refGraftPhase1PostHeap_def, p1Post1_15_def, p1Post16_26_def]
+  simp only [← mul_assoc]
+
+private lemma p1_hide_Q {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Q' : Outcome → Regs → Assn, (Q' = Q ∧ True) → SE w p names l c Hs s Q') :
+    SE w p names l c Hs s Q :=
+  h Q ⟨rfl, trivial⟩
+
 set_option maxHeartbeats 2000000 in
 /-- **Phase 1 meets its spec**, for callees with the costs of their `MeetsO` forms. -/
 theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
@@ -549,6 +627,9 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   have hTB : (d.blkL.take d.nBlk).length = d.nBlk := by rw [List.length_take]; wr_omega
   have hNH : d.NH = d.rIds.1 + d.nBlk := rfl
   sep_words
+  apply p1_hide_Q; intro Qpost hQpost
+  sep_apply p1_pre_unpack d pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk
+    pQ pVOf pEU pEV pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes
   -- Step 1: the search.
   sep_step from ((⟨d.cap, d.root, d.nTot, d.g.leftList, d.g.rightList, d.inFL, d.q0⟩ :
     RefGraftBfsPrefixIn))
@@ -582,7 +663,11 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
     d.eU0, d.eV0⟩ : RefGraftCollectGEdgesIn))
   rw [hG] at hnE ⊢
   subst hnE
+  sep_apply (refGraftP1_list_join (p := pQ) (l := d.expOrd.take d.nTot)
+    (r := d.expOrd.drop d.nTot) hT)
+  rw [List.take_append_drop]
   -- Step 4: the edges of `H` between numbered vertices.
+  sep_apply p1Pre16_18_def d pHxU pHxV pTmp
   have hE0 : d.rG.1 ≤ d.rG.2.1.length := by wr_omega
   have hE0' : d.rG.1 ≤ d.rG.2.2.length := by wr_omega
   have hEh : 2 * d.rG.1 ≤ d.hxU0.length := by wr_omega
@@ -616,7 +701,14 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   rw [hX] at hnHx ⊢
   subst hnHx
   have htmpF : tmpFinal.length = d.B := by assumption
+  sep_apply (refGraftP1_list_join (p := pBlk) (l := d.blkL.take d.nBlk)
+    (r := d.blkL.drop d.nBlk) hTB)
+  rw [List.take_append_drop]
+  sep_apply (Assn.list_le_block (a := pTmp) (l := tmpFinal) htmpF)
+  sep_apply (p1Post1_15_def d pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk
+    pQ pVOf pEU pEV).symm
   -- Step 6: the adjacency lists of `H`, in the first `N_H + 1` or `N_H` words of the buffers.
+  sep_apply p1Pre19_22_def d pDeg pHead pCur pAdj
   sep_apply (refGraftP1_split (p := pDeg) (xs := d.deg0) (k := d.NH) hdegL)
   sep_apply (refGraftP1_split (p := pHead) (xs := d.head0) (k := d.NH + 1) hheadL)
   sep_apply (refGraftP1_split (p := pCur) (xs := d.cur0) (k := d.NH) hcurL)
@@ -636,6 +728,7 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   have hdegF : degF.length = d.NH := by assumption
   have hcurF : curF.length = d.NH := by assumption
   -- Step 7: the components of `H`.
+  sep_apply p1Pre23_27_def d pCompId pIsUnb pBlkOf pBfsQ pRes
   sep_apply (refGraftP1_split (p := pCompId) (xs := d.comp0) (k := d.NH) hcompL)
   sep_apply (refGraftP1_split (p := pIsUnb) (xs := d.isUnb0) (k := d.NH) hisUL)
   sep_apply (refGraftP1_split (p := pBlkOf) (xs := d.blkOf0) (k := d.NH) hblkOfL)
@@ -654,24 +747,9 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   rw [show refGraftBfsCompsModel d.rIds.1 d.nBlk d.rCsr.1 d.rCsr.2 (d.isUnb0.take d.NH)
     (d.blkOf0.take d.NH) d.bfsQ0 = d.rBfs from rfl] at hnC ⊢
   subst hnC
-  -- Steps 8–10: the three counts.
-  sep_apply (show Assn.list pRes d.res0 = Assn.list pRes [d.res0.getD 0 0, d.res0.getD 1 0,
-    d.res0.getD 2 0] from congrArg _ (refGraftP1_list_three hresL))
-  sep_step
-  sep_step
-  sep_step
-  sep_apply (show Assn.list pRes ((([d.res0.getD 0 0, d.res0.getD 1 0, d.res0.getD 2 0].set 0
-      d.nTot).set 1 d.rIds.1).set 2 d.rG.1) = Assn.list pRes [d.nTot, d.rIds.1, d.rG.1] from rfl)
-  -- Put the lists back together, and fold the work arrays into blocks.
-  sep_apply (refGraftP1_list_join (p := pQ) (l := d.expOrd.take d.nTot)
-    (r := d.expOrd.drop d.nTot) hT)
-  rw [List.take_append_drop]
-  sep_apply (refGraftP1_list_join (p := pBlk) (l := d.blkL.take d.nBlk)
-    (r := d.blkL.drop d.nBlk) hTB)
-  rw [List.take_append_drop]
+  -- Fold atoms 1..26 into `p1Post1_26` BEFORE the 3 `pRes` stores (so they run on 2 atoms!).
   sep_apply (Assn.list_le_block (a := pHxU) (l := d.rHx2.2.2.1) hX3)
   sep_apply (Assn.list_le_block (a := pHxV) (l := d.rHx2.2.2.2) hX4)
-  sep_apply (Assn.list_le_block (a := pTmp) (l := tmpFinal) htmpF)
   sep_apply (refGraftP1_join_le_block (p := pDeg) (l := degF) (r := d.deg0.drop d.NH) hdegF
     (by rw [List.length_drop]; wr_omega))
   sep_apply (refGraftP1_join_le_block (p := pHead) (l := d.rCsr.1)
@@ -685,6 +763,18 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   sep_apply (refGraftP1_list_join (p := pBlkOf) (l := d.rBfs.2.2.2.1)
     (r := d.blkOf0.drop d.NH) hB3)
   sep_apply (Assn.list_le_block (a := pBfsQ) (l := d.rBfs.2.2.2.2) hB4)
+  sep_apply (p1Post16_26_def d pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ).symm
+  -- Steps 8–10: the three counts (3 atoms!).
+  sep_apply (show Assn.list pRes d.res0 = Assn.list pRes [d.res0.getD 0 0, d.res0.getD 1 0,
+    d.res0.getD 2 0] from congrArg _ (refGraftP1_list_three hresL))
+  sep_step
+  sep_step
+  sep_step
+  sep_apply (show Assn.list pRes ((([d.res0.getD 0 0, d.res0.getD 1 0, d.res0.getD 2 0].set 0
+      d.nTot).set 1 d.rIds.1).set 2 d.rG.1) = Assn.list pRes [d.nTot, d.rIds.1, d.rG.1] from rfl)
+  sep_apply p1_post_pack d pLeft pRight pPar pBagLen pBag pEdges pInF pInX pMapV pInBlk pBlk
+    pQ pVOf pEU pEV pHxU pHxV pTmp pDeg pHead pCur pAdj pCompId pIsUnb pBlkOf pBfsQ pRes
+  rw [hQpost.1]; clear hQpost
   sep_step -- return nC
   -- The cost: `refGraftPhase1_cost_le`.
   have hC4' : d.rCsr.1.getD (d.rIds.1 + d.nBlk) 0 = d.rHx2.1 := hC4

@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Lean.TangleUnbrAlgoStarLoopDefs
 import MinorDecomp.Lean.SBDContractHelpers
 import Mathlib.Tactic.ClearExcept
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Computing and installing all initial-star boundaries

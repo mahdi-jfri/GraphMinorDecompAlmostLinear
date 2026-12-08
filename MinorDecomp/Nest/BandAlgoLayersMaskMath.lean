@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.Lemma107BandData
 public import MinorDecomp.Surface.PasteWords
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Side Masks & Band Outputs (Lemma 10.7)

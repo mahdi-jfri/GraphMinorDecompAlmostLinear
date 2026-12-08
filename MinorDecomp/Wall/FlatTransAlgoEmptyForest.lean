@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoInitForest
 public import MinorDecomp.Wall.FlatTransAlgoDegreeUpdate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The initial forest represented by the initialized arrays

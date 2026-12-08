@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Claim13AEscapeAlgo
 public import MinorDecomp.Wall.Claim13ASpiderMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Concrete Spider-Forest Model for Claim 13.A (`[RS95, (9.4)]`)

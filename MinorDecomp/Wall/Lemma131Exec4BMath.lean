@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131Exec4AMath
 public import MinorDecomp.Wall.Lemma131RunPhase4B
 public import MinorDecomp.Wall.Lemma131OutBridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage-4B Executor Definitions, Specs, and Math Bridges (`l131Stage4B`) for Lemma 13.1

@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineDriverMain
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of `refRefine`
@@ -158,76 +160,76 @@ theorem refineDriverMod_meetsO (Kx : ℕ) :
   have hfill : Meets ws prog (idx "fill") ((fillSpec ws).withCost fun x _ =>
       24 * (x.1.length + 1)) :=
     (WordRAM.Std.fill_meets (w := ws) (ha "fill" (fun _ => WordRAM.Std.fill)
-      (by simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
+      (by first | mem_step | simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
   have hcopy : Meets ws prog (idx "copy") ((copySpec ws).withCost fun x _ =>
       27 * (x.1.length + 1)) :=
     (WordRAM.Std.copy_meets (w := ws) (ha "copy" (fun _ => WordRAM.Std.copy)
-      (by simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
+      (by first | mem_step | simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
   have hmarks := tdSetMarks_meets (ws := ws)
-    (he "tdSetMarks" (fun _ => tdSetMarks) (by simp [prefixEngineMod]))
+    (he "tdSetMarks" (fun _ => tdSetMarks) (by first | mem_step | simp [prefixEngineMod]))
   have hmarks' : Meets ws prog (idx "tdSetMarks") ((tdSetMarksSpec ws).withCost
       fun (nodes, _, _) _ => 40 * (nodes.length + 1)) :=
     hmarks.withCost_mono fun x _ => by rcases x with ⟨nodes, _, _⟩; dsimp only; wr_omega
   have hdep : Meets ws prog (idx "tdComputeDepths") ((tdComputeDepthsSpec ws).withCost
       fun (_, order, _, _) _ => 100 * (order.length + 1)) :=
     (tdComputeDepths_meets (ws := ws) (he "tdComputeDepths" (fun _ => tdComputeDepths)
-      (by simp [prefixEngineMod]))).withCost_mono fun x _ => by
+      (by first | mem_step | simp [prefixEngineMod]))).withCost_mono fun x _ => by
         rcases x with ⟨_, order, _, _⟩; dsimp only; wr_omega
-  have hhdr := hls "tdWriteHdr9" (fun _ => tdWriteHdr9) (by simp [leanShallowMod])
+  have hhdr := hls "tdWriteHdr9" (fun _ => tdWriteHdr9) (by first | mem_step | simp [leanShallowMod])
   -- the closure phase, from the bodies of `refineDriverMod`
   have hprep := hKpre (hdm "refPrepStage" (fun i => refPrepStage (i "tdCollectApps")
-    (i "tdSetMarks") (i "copy")) (by simp [refineDriverMod])) hcol hmarks' hcopy
+    (i "tdSetMarks") (i "copy")) (by first | mem_step | simp [refineDriverMod])) hcol hmarks' hcopy
   have hcfg := hKcfg (ws := ws) (hdm "refZetaCfgBuild" (fun i => refZetaCfgBuild (i "refPow")
-    (i "refEvalScr")) (by simp [refineDriverMod]))
-    (hdm "refPow" (fun _ => refPow) (by simp [refineDriverMod]))
-    (hdm "refEvalScr" (fun _ => refEvalScr) (by simp [refineDriverMod]))
+    (i "refEvalScr")) (by first | mem_step | simp [refineDriverMod]))
+    (hdm "refPow" (fun _ => refPow) (by first | mem_step | simp [refineDriverMod]))
+    (hdm "refEvalScr" (fun _ => refEvalScr) (by first | mem_step | simp [refineDriverMod]))
   have hzeta := hKzs (hdm "refZetaStage" (fun i => refZetaStage (i "zetaDPOnTD")
-    (i "zetaTraceback")) (by simp [refineDriverMod])) hdp htr
+    (i "zetaTraceback")) (by first | mem_step | simp [refineDriverMod])) hdp htr
   have hrun := hKrun (hdm "refClosureZetaRun" (fun i => refClosureZetaRun (i "refZetaStage"))
-    (by simp [refineDriverMod])) hzeta
+    (by first | mem_step | simp [refineDriverMod])) hzeta
   have hclos := hKcl (hdm "refClosurePhase" (fun i => refClosurePhase (i "refPrepStage")
-    (i "refZetaCfgBuild") (i "refClosureZetaRun")) (by simp [refineDriverMod])) hprep hcfg hrun
+    (i "refZetaCfgBuild") (i "refClosureZetaRun")) (by first | mem_step | simp [refineDriverMod])) hprep hcfg hrun
   -- the torso phase
   have hsh := refShallowStage_keep (hKsh (hdm "refShallowStage" (fun i => refShallowStage
-    (i "fill") (i "tdLeanToShallow")) (by simp [refineDriverMod])) hfill hlean)
+    (i "fill") (i "tdLeanToShallow")) (by first | mem_step | simp [refineDriverMod])) hfill hlean)
   have hlk := hKlk (hdm "refLookupStage" (fun i => refLookupStage (i "tdBfsOrders")
     (i "tdComputeDepths") (i "tdUpdateTopList") (i "fill") (i "tdPlaceAllEdges"))
-    (by simp [refineDriverMod])) hbfs hdep htop hfill hplace
+    (by first | mem_step | simp [refineDriverMod])) hbfs hdep htop hfill hplace
   have htorso := hKto (hdm "refTorsoPhase" (fun i => refTorsoPhase (i "refExtractTorso")
-    (i "refShallowStage") (i "refLookupStage")) (by simp [refineDriverMod])) htor hsh hlk
+    (i "refShallowStage") (i "refLookupStage")) (by first | mem_step | simp [refineDriverMod])) htor hsh hlk
   -- the prefix phase
   have hmap := hKmap (ws := ws) (hdm "refMapPrefBags" (fun i => refMapPrefBags (i "refMapBagRow"))
-    (by simp [refineDriverMod])) (hdm "refMapBagRow" (fun _ => refMapBagRow)
-    (by simp [refineDriverMod]))
+    (by first | mem_step | simp [refineDriverMod])) (hdm "refMapBagRow" (fun _ => refMapBagRow)
+    (by first | mem_step | simp [refineDriverMod]))
   have hpref := hKpp (hdm "refPrefPhase" (fun i => refPrefPhase (i "refMapPrefBags")
-    (i "refInitPrefProfs")) (by simp [refineDriverMod])) hmap hinit
+    (i "refInitPrefProfs")) (by first | mem_step | simp [refineDriverMod])) hmap hinit
   -- the expansion and the search
   have hexp := hKex (hdm "refExpandStage" (fun i => refExpandStage (i "refRemapAllBags")
-    (i "refExpandAllSubsets") (i "tdWriteHdr9")) (by simp [refineDriverMod])) (hKrm hsub)
+    (i "refExpandAllSubsets") (i "tdWriteHdr9")) (by first | mem_step | simp [refineDriverMod])) (hKrm hsub)
     hexpA hhdr
   have hloop := hKdl (hdm "refDfsLoop" (fun i => refDfsLoop (i "refLazyDfsStep"))
-    (by simp [refineDriverMod])) hstep
+    (by first | mem_step | simp [refineDriverMod])) hstep
   have hdfs := hKds (hdm "refDfsStage" (fun i => refDfsStage (i "copy") (i "refDfsLoop"))
-    (by simp [refineDriverMod])) hcopy hloop
+    (by first | mem_step | simp [refineDriverMod])) hcopy hloop
   -- the driver
-  exact hK (hdm "refRefine" (fun i => refRefine (i "refRefineCore")) (by simp [refineDriverMod]))
+  exact hK (hdm "refRefine" (fun i => refRefine (i "refRefineCore")) (by first | mem_step | simp [refineDriverMod]))
     (hdm "refRefineCore" (fun i => refRefineCore (i "refDepthStage") (i "refRefineFront")
-      (i "refRefineMid") (i "refRefineBack")) (by simp [refineDriverMod]))
-    (hdm "refDepthStage" (fun i => refDepthStage (i "refDepthSet")) (by simp [refineDriverMod]))
-    (hdm "refDepthSet" (fun _ => refDepthSet) (by simp [refineDriverMod]))
+      (i "refRefineMid") (i "refRefineBack")) (by first | mem_step | simp [refineDriverMod]))
+    (hdm "refDepthStage" (fun i => refDepthStage (i "refDepthSet")) (by first | mem_step | simp [refineDriverMod]))
+    (hdm "refDepthSet" (fun _ => refDepthSet) (by first | mem_step | simp [refineDriverMod]))
     (hdm "refRefineFront" (fun i => refRefineFront (i "refClosurePhase") (i "refTorsoPhase")
-      (i "refPrefPhase")) (by simp [refineDriverMod]))
+      (i "refPrefPhase")) (by first | mem_step | simp [refineDriverMod]))
     hclos htorso hpref
     (hdm "refRefineMid" (fun i => refRefineMid (i "refExpandStage") (i "refDfsStage"))
-      (by simp [refineDriverMod]))
+      (by first | mem_step | simp [refineDriverMod]))
     hexp hdfs
     (hdm "refRefineBack" (fun i => refRefineBack (i "refGraftStage") (i "refRebuildStage")
-      (i "tdSetMarks")) (by simp [refineDriverMod]))
+      (i "tdSetMarks")) (by first | mem_step | simp [refineDriverMod]))
     (hdm "refGraftStage" (fun i => refGraftStage (i "tdSetMarks") (i "refGraftComponents"))
-      (by simp [refineDriverMod]))
+      (by first | mem_step | simp [refineDriverMod]))
     hgc
     (hdm "refRebuildStage" (fun i => refRebuildStage (i "tdRebuildBottomUp")
-      (i "witTdRebuildBottomUp")) (by simp [refineDriverMod]))
+      (i "witTdRebuildBottomUp")) (by first | mem_step | simp [refineDriverMod]))
     hclR hwit hmarks
 
 end RefineDriverMod

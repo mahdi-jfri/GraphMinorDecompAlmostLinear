@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoLeafCount
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preserving the leaf-column state of the forest loop

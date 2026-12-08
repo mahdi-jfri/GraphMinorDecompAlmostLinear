@@ -5,7 +5,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoGlueChordsPieceRun
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue Procedures for Chord Pieces: Descriptor-Unpacked Stage-4 Steps
@@ -549,48 +551,34 @@ end
 private lemma list_set4_rep' (a b c d : ℕ) :
     ((((List.replicate 4 0).set 0 a).set 1 b).set 2 c).set 3 d = [a, b, c, d] := rfl
 
-set_option maxHeartbeats 2500000 in
+set_option maxHeartbeats 1500000 in
 public theorem lcRunCrossBanks_meets {w : ℕ} {p : Program} {fn crossBanks : ℕ}
     (hp : p.procs[fn]? = some (lcRunCrossBanks crossBanks))
     (hcb : Meets w p crossBanks ((lcCrossBanksSpec w).withCost fun x _ => lcCrossBanksCost x)) :
     Meets w p fn ((lcRunCrossBanksSpec w).withCost fun x _ => lcRunCrossBanksCost x.1) := by
   sep_enter ⟨x, bp, mA⟩ with hab hbl hpBk hpMA hpOm hpX hpY hpR hpL hpT0 hpT1 hpLO hpXb hpYb hpG1 hpG2
     hpOC hpLm hpBM h2Om hx0 hx1 hxR hy1 hyR hw24
-  dsimp only [lcRunCrossBanksCost, banksDescList] at *
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step
-  have h01 : pOmG = bp.pOmG := hpOmG; subst h01
-  have h02 : lenOmG = x.Ω_g.length := hlenOmG; subst h02
-  have h03 : x0 = x.x0 := hx0_1; subst h03
-  have h04 : x1 = x.x1 := hx1_1; subst h04
-  have h05 : xR = x.xR := hxR_1; subst h05
-  have h06 : y1 = x.y1 := hy1_1; subst h06
-  have h07 : yR = x.yR := hyR_1; subst h07
-  have h08 : pInX = bp.pInX := hpInX; subst h08
-  have h09 : lenInX = x.inX.length := hlenInX; subst h09
-  have h10 : pInY = bp.pInY := hpInY; subst h10
-  have h11 : lenInY = x.inY.length := hlenInY; subst h11
-  have h12 : pInR = bp.pInR := hpInR; subst h12
-  have h13 : lenInR = x.inR.length := hlenInR; subst h13
-  have h14 : pInL = bp.pInL := hpInL; subst h14
-  have h15 : lenInL = x.inL.length := hlenInL; subst h15
-  have h16 : holeOut = x.hole_out := hholeOut; subst h16
-  have h17 : pLOm = bp.pLOm := hpLOm; subst h17
-  have h18 : pXb = bp.pXb := hpXb_1; subst h18
-  have h19 : pYb = bp.pYb := hpYb_1; subst h19
-  have h20 : pInG1 = bp.pInG1 := hpInG1; subst h20
-  have h21 : pInG2 = bp.pInG2 := hpInG2; subst h21
-  have h22 : pOmC = bp.pOmC := hpOmC; subst h22
-  have h23 : pLam = bp.pLam := hpLam; subst h23
-  have h24 : pBMeta = bp.pBMeta := hpBMeta; subst h24
-  have h25 : pT0A = mA.pT0 := hpT0A; subst h25
-  have h26 : pT1A = mA.pT1 := hpT1A; subst h26
+  dsimp only [lcRunCrossBanksCost] at *
+  refine se_hide_mask [true, true] fun Hrest hHrest => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHrest ⊢
+  sep_apply (show Assn.list pBanks (banksDescList x bp) =
+      Assn.list pBanks [bp.pOmG, x.Ω_g.length, x.x0, x.x1, x.xR, x.y1, x.yR, bp.pInX,
+        x.inX.length, bp.pInY, x.inY.length, bp.pInR, x.inR.length, bp.pInL, x.inL.length,
+        x.hole_out, bp.pLOm, bp.pXb, bp.pYb, bp.pInG1, bp.pInG2, bp.pOmC, bp.pLam, bp.pBMeta]
+      from rfl)
+  iterate 26 sep_step
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpOmG hlenOmG hx0_1 hx1_1 hxR_1 hy1_1 hyR_1 hpInX hlenInX hpInY hlenInY hpInR hlenInR hpInL hlenInL hholeOut hpLOm hpXb_1 hpYb_1 hpInG1 hpInG2 hpOmC hpLam hpBMeta hpT0A hpT1A
+  subst pOmG lenOmG x0 x1 xR y1 yR pInX lenInX pInY lenInY pInR lenInR pInL lenInL holeOut pLOm pXb pYb pInG1 pInG2 pOmC pLam pBMeta pT0A pT1A
+  sep_apply (show Assn.list pBanks [bp.pOmG, x.Ω_g.length, x.x0, x.x1, x.xR, x.y1, x.yR, bp.pInX,
+        x.inX.length, bp.pInY, x.inY.length, bp.pInR, x.inR.length, bp.pInL, x.inL.length,
+        x.hole_out, bp.pLOm, bp.pXb, bp.pYb, bp.pInG1, bp.pInG2, bp.pOmC, bp.pLam, bp.pBMeta] =
+      Assn.list pBanks (banksDescList x bp) from rfl)
+  refine se_unpack_idx 2 rfl hHrest ?_; clear hHrest
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   sep_step from x
   sep_run
 
-set_option maxHeartbeats 2500000 in
+set_option maxHeartbeats 1500000 in
 public theorem lcRunCrossPaths_meets {w : ℕ} {p : Program} {fn crossPaths : ℕ}
     (hp : p.procs[fn]? = some (lcRunCrossPaths crossPaths))
     (hcp : Meets w p crossPaths ((lcCrossChordPathsSpec w).withCost fun x _ => lcCrossChordPathsCost x)) :
@@ -599,37 +587,26 @@ public theorem lcRunCrossPaths_meets {w : ℕ} {p : Program} {fn crossPaths : �
     haxB hfXBV hfXBE hayB hfYBV hfYBE huA hvA huB hvB hW1V hW1E hW2V hW2E hpPa
     hpCiV hpCiE hpOmM hpRM hpRXaV hpRXaE hpRYaV hpRYaE hpRXbV hpRXbE hpRYbV hpRYbE
     hpAGV hpAGE hpAWV hpAWE hpW1V hpW1E hpW2V hpW2E hpPL h2Ci hw27
-  dsimp only [lcRunCrossPathsCost, pathsDescList] at *
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  have h01 : nG = x.nG := hnG; subst h01
-  have h02 : pCiV = pp.pCiV := hpCiV_1; subst h02
-  have h03 : pCiE = pp.pCiE := hpCiE_1; subst h03
-  have h04 : lenCi = x.Ci.verts.length := hlenCi; subst h04
-  have h05 : pOmM = pp.pOmM := hpOmM_1; subst h05
-  have h06 : pRXaV = pp.pRXaV := hpRXaV_1; subst h06
-  have h07 : lenRXa = x.radXa.verts.length := hlenRXa; subst h07
-  have h08 : pRXaE = pp.pRXaE := hpRXaE_1; subst h08
-  have h09 : pRYaV = pp.pRYaV := hpRYaV_1; subst h09
-  have h10 : lenRYa = x.radYa.verts.length := hlenRYa; subst h10
-  have h11 : pRYaE = pp.pRYaE := hpRYaE_1; subst h11
-  have h12 : pRXbV = pp.pRXbV := hpRXbV_1; subst h12
-  have h13 : lenRXb = x.radXb.verts.length := hlenRXb; subst h13
-  have h14 : pRXbE = pp.pRXbE := hpRXbE_1; subst h14
-  have h15 : pRYbV = pp.pRYbV := hpRYbV_1; subst h15
-  have h16 : lenRYb = x.radYb.verts.length := hlenRYb; subst h16
-  have h17 : pRYbE = pp.pRYbE := hpRYbE_1; subst h17
-  have h18 : pRingM = pp.pRingM := hpRingM; subst h18
-  have h19 : pArcGV = pp.pArcGV := hpArcGV; subst h19
-  have h20 : pArcGE = pp.pArcGE := hpArcGE; subst h20
-  have h21 : pArcWV = pp.pArcWV := hpArcWV; subst h21
-  have h22 : pArcWE = pp.pArcWE := hpArcWE; subst h22
-  have h23 : pW1V = pp.pW1V := hpW1V_1; subst h23
-  have h24 : pW1E = pp.pW1E := hpW1E_1; subst h24
-  have h25 : pW2V = pp.pW2V := hpW2V_1; subst h25
-  have h26 : pW2E = pp.pW2E := hpW2E_1; subst h26
-  have h27 : pPLen = pp.pPLen := hpPLen; subst h27
+  dsimp only [lcRunCrossPathsCost] at *
+  refine se_hide_mask [true] fun Hrest hHrest => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHrest ⊢
+  sep_apply (show Assn.list pPaths (pathsDescList x pp) =
+      Assn.list pPaths [x.nG, pp.pCiV, pp.pCiE, x.Ci.verts.length, pp.pOmM,
+        pp.pRXaV, x.radXa.verts.length, pp.pRXaE, pp.pRYaV, x.radYa.verts.length, pp.pRYaE,
+        pp.pRXbV, x.radXb.verts.length, pp.pRXbE, pp.pRYbV, x.radYb.verts.length, pp.pRYbE,
+        pp.pRingM, pp.pArcGV, pp.pArcGE, pp.pArcWV, pp.pArcWE,
+        pp.pW1V, pp.pW1E, pp.pW2V, pp.pW2E, pp.pPLen] from rfl)
+  iterate 27 sep_step
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hnG hpCiV_1 hpCiE_1 hlenCi hpOmM_1 hpRXaV_1 hlenRXa hpRXaE_1 hpRYaV_1 hlenRYa hpRYaE_1 hpRXbV_1 hlenRXb hpRXbE_1 hpRYbV_1 hlenRYb hpRYbE_1 hpRingM hpArcGV hpArcGE hpArcWV hpArcWE hpW1V_1 hpW1E_1 hpW2V_1 hpW2E_1 hpPLen
+  subst nG pCiV pCiE lenCi pOmM pRXaV lenRXa pRXaE pRYaV lenRYa pRYaE pRXbV lenRXb pRXbE pRYbV lenRYb pRYbE pRingM pArcGV pArcGE pArcWV pArcWE pW1V pW1E pW2V pW2E pPLen
+  sep_apply (show Assn.list pPaths [x.nG, pp.pCiV, pp.pCiE, x.Ci.verts.length, pp.pOmM,
+        pp.pRXaV, x.radXa.verts.length, pp.pRXaE, pp.pRYaV, x.radYa.verts.length, pp.pRYaE,
+        pp.pRXbV, x.radXb.verts.length, pp.pRXbE, pp.pRYbV, x.radYb.verts.length, pp.pRYbE,
+        pp.pRingM, pp.pArcGV, pp.pArcGE, pp.pArcWV, pp.pArcWE,
+        pp.pW1V, pp.pW1E, pp.pW2V, pp.pW2E, pp.pPLen] =
+      Assn.list pPaths (pathsDescList x pp) from rfl)
+  refine se_unpack_idx 1 rfl hHrest ?_; clear hHrest
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   sep_step from x
   sep_run
 
@@ -665,7 +642,7 @@ public theorem lcRevRailB_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   dsimp only [lcCopyRevSliceCost]
   sep_run
 
-set_option maxHeartbeats 3000000 in
+set_option maxHeartbeats 1500000 in
 public theorem lcRunRing4Out_meets {w : ℕ} {p : Program} {fn ringLists : ℕ}
     (hp : p.procs[fn]? = some (lcRunRing4Out ringLists))
     (hrl : Meets w p ringLists ((lcCrossRing4ListsSpec w).withCost fun x _ => lcCrossRing4ListsCost x)) :
@@ -675,7 +652,7 @@ public theorem lcRunRing4Out_meets {w : ℕ} {p : Program} {fn ringLists : ℕ}
     hpBk hpW1 hpS1 hpW2 hpS2 hpRO hpXb hpYb hpG1 hpG2 hpR hpL hpBM
     hpW1N hpS1N hpW2N hpS2N hpW1M hpS1M hpW2M hpS2M hpI12 hpCo hpOf hpFl hpGl
     hxR hy1 hx1 hyR hg0 hg1 hg2 hg3 hw24
-  dsimp only [lcRunRing4OutCost, banksDescList] at *
+  dsimp only [lcRunRing4OutCost] at *
   wr_set rIn := runRing4Input x with hrIn
   have hXbL : rIn.Xb.length = x.banks.inX.length + 2 := by simp [rIn, runRing4Input]
   have hYbL : rIn.Yb.length = x.banks.inY.length + 2 := by simp [rIn, runRing4Input]
@@ -693,55 +670,64 @@ public theorem lcRunRing4Out_meets {w : ℕ} {p : Program} {fn ringLists : ℕ}
   have hS2_5 : x.metaS2[5]'(by wr_omega) = x.ndsS2.length := by
     have := List.getElem?_eq_getElem (l := x.metaS2) (i := 5) (by wr_omega)
     rw [hMS2_5] at this; exact Option.some.inj this.symm
-  -- 15 loads from pBanks + 2 from pBMeta + 5 from pRingOut
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  have h01 : xR = x.banks.xR := hxR_1; subst h01
-  have h02 : y1 = x.banks.y1 := hy1_1; subst h02
-  have h03 : x1 = x.banks.x1 := hx1_1; subst h03
-  have h04 : yR = x.banks.yR := hyR_1; subst h04
-  have h05 : lenInX = x.banks.inX.length := hlenInX; subst h05
-  have h06 : lenInY = x.banks.inY.length := hlenInY; subst h06
-  have h07 : pInR = bp.pInR := hpInR; subst h07
-  have h08 : lenInR = x.banks.inR.length := hlenInR; subst h08
-  have h09 : pInL = bp.pInL := hpInL; subst h09
-  have h10 : lenInL = x.banks.inL.length := hlenInL; subst h10
-  have h11 : pXb = bp.pXb := hpXb_1; subst h11
-  have h12 : pYb = bp.pYb := hpYb_1; subst h12
-  have h13 : pInG1 = bp.pInG1 := hpInG1; subst h13
-  have h14 : pInG2 = bp.pInG2 := hpInG2; subst h14
-  have h15 : pBMeta = bp.pBMeta := hpBMeta; subst h15
-  sep_step; sep_step
-  have h16 : lenG1 = rIn.inG1.length := hlenG1; subst h16
-  have h17 : lenG2 = rIn.inG2.length := hlenG2; subst h17
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  have h18 : pIdx12 = ro.pIdx12 := hpIdx12; subst h18
-  have h19 : pCorn = ro.pCorners := hpCorn; subst h19
-  have h20 : pOffs = ro.pOffs := hpOffs; subst h20
-  have h21 : pFlat = ro.pFlat := hpFlat; subst h21
-  have h22 : pGlue = ro.pGlue := hpGlue; subst h22
-  -- Write [g0, g1, g2, g3]
+  -- Phase 1: 15 loads from `pBanks` (index 0) over 2 atoms
+  refine se_hide_mask [true] fun H1 hH1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH1 ⊢
+  sep_apply (show Assn.list pBanks (banksDescList x.banks bp) =
+      Assn.list pBanks [bp.pOmG, x.banks.Ω_g.length, x.banks.x0, x.banks.x1, x.banks.xR, x.banks.y1,
+        x.banks.yR, bp.pInX, x.banks.inX.length, bp.pInY, x.banks.inY.length, bp.pInR,
+        x.banks.inR.length, bp.pInL, x.banks.inL.length, x.banks.hole_out, bp.pLOm, bp.pXb, bp.pYb,
+        bp.pInG1, bp.pInG2, bp.pOmC, bp.pLam, bp.pBMeta] from rfl)
+  iterate 15 sep_step
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hxR_1 hy1_1 hx1_1 hyR_1 hlenInX hlenInY hpInR hlenInR hpInL hlenInL hpXb_1 hpYb_1 hpInG1 hpInG2 hpBMeta
+  subst xR y1 x1 yR lenInX lenInY pInR lenInR pInL lenInL pXb pYb pInG1 pInG2 pBMeta
+  sep_apply (show Assn.list pBanks [bp.pOmG, x.banks.Ω_g.length, x.banks.x0, x.banks.x1, x.banks.xR, x.banks.y1,
+        x.banks.yR, bp.pInX, x.banks.inX.length, bp.pInY, x.banks.inY.length, bp.pInR,
+        x.banks.inR.length, bp.pInL, x.banks.inL.length, x.banks.hole_out, bp.pLOm, bp.pXb, bp.pYb,
+        bp.pInG1, bp.pInG2, bp.pOmC, bp.pLam, bp.pBMeta] =
+      Assn.list pBanks (banksDescList x.banks bp) from rfl)
+  refine se_unpack_idx 1 rfl hH1 ?_; clear hH1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 2: 2 loads from `pBMeta` + 5 from `pRingOut` + 4 stores to `pGlue` over 4 atoms
+  refine se_hide_mask
+    [false, false, false, false, false, false, false, true,
+     false, false, false, false, false, false, false, false, false, false, false, false,
+     true, false, false, false, false, true] fun H2 hH2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH2 ⊢
+  iterate 7 sep_step
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hlenG1 hlenG2 hpIdx12 hpCorn hpOffs hpFlat hpGlue
+  subst lenG1 lenG2 pIdx12 pCorn pOffs pFlat pGlue
   sep_apply (show Assn.free ro.pGlue 4 = Assn.list ro.pGlue (List.replicate 4 0) by simp [Assn.free])
-  sep_step; sep_step; sep_step; sep_step
+  iterate 4 sep_step
   rw [list_set4_rep']
-  -- Read pNds, pMeta, lenN for the 4 pieces
+  refine se_unpack_idx 3 rfl hH2 ?_; clear hH2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 3: 12 loads from W1/S1/W2/S2 descriptors & metas over 9 atoms
+  refine se_hide_mask
+    [false, false, false, false, false, false, false, false, false, false,
+     true, false, true, true, false, true, true, false, true, true, false, true,
+     false, false, false, false] fun H3 hH3 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH3 ⊢
   sep_step; sep_step
-  have h23 : pW1Nds = bW1.pNds := hpW1Nds; subst h23
-  have h24 : pW1Meta = bW1.pMeta := hpW1Meta; subst h24
-  sep_step; rw [hW1_5] at hlenW1N; subst hlenW1N
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpW1Nds hpW1Meta
+  subst pW1Nds pW1Meta
+  sep_step; rw [hW1_5] at hlenW1N; subst lenW1N
   sep_step; sep_step
-  have h25 : pS1Nds = bS1.pNds := hpS1Nds; subst h25
-  have h26 : pS1Meta = bS1.pMeta := hpS1Meta; subst h26
-  sep_step; rw [hS1_5] at hlenS1N; subst hlenS1N
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpS1Nds hpS1Meta
+  subst pS1Nds pS1Meta
+  sep_step; rw [hS1_5] at hlenS1N; subst lenS1N
   sep_step; sep_step
-  have h27 : pW2Nds = bW2.pNds := hpW2Nds; subst h27
-  have h28 : pW2Meta = bW2.pMeta := hpW2Meta; subst h28
-  sep_step; rw [hW2_5] at hlenW2N; subst hlenW2N
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpW2Nds hpW2Meta
+  subst pW2Nds pW2Meta
+  sep_step; rw [hW2_5] at hlenW2N; subst lenW2N
   sep_step; sep_step
-  have h29 : pS2Nds = bS2.pNds := hpS2Nds; subst h29
-  have h30 : pS2Meta = bS2.pMeta := hpS2Meta; subst h30
-  sep_step; rw [hS2_5] at hlenS2N; subst hlenS2N
-  -- Call ringLists
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpS2Nds hpS2Meta
+  subst pS2Nds pS2Meta
+  sep_step; rw [hS2_5] at hlenS2N; subst lenS2N
+  refine se_unpack_idx 8 rfl hH3 ?_; clear hH3
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  refine se_hide_mask (List.replicate 12 false ++ List.replicate 14 true) fun Hdead hHdead => ?_
+  dsimp only [listFilterBy, List.replicate, List.cons_append, List.nil_append] at hHdead ⊢
   sep_apply (show Assn.free ro.pFlat x.capFlat = Assn.free ro.pFlat rIn.capFlat by rfl)
   have : 2 ≤ rIn.ndsW1.length := hW1_2
   have : 2 ≤ rIn.ndsS1.length := hS1_2
@@ -764,6 +750,8 @@ public theorem lcRunRing4Out_meets {w : ℕ} {p : Program} {fn ringLists : ℕ}
       (rIn.capFlat - (lcCrossRing4Edges rIn).flatten.length) =
     Assn.free (ro.pFlat + (lcCrossRing4Edges rIn).flatten.length)
       (x.capFlat - (lcCrossRing4Edges rIn).flatten.length) by rfl)
+  refine se_unpack_idx 0 rfl hHdead ?_; clear hHdead
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   sep_run
 
 end MinorDecomp

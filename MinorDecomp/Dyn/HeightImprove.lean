@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.Interface
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Height Improvement (`[Dyn2023, §6]`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.CombineAlgoMain
 public import MinorDecomp.Lean.MainLemmaSpecs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One record of Main Lemma 4.8 in the form of `combineMain`

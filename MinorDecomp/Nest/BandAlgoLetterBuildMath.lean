@@ -12,6 +12,7 @@ import all MinorDecomp.Wall.Lemma131PeelMath
 import all MinorDecomp.Nest.CycleSplit
 import all MinorDecomp.Nest.Lemma107Full
 import all MinorDecomp.Nest.Lemma107BandResult
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Math and Item 1 Bridge for the letter build (`BandAlgoLetterBuildMath`)

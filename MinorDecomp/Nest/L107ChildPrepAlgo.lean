@@ -2,7 +2,9 @@ module
 
 public import MinorDecomp.Nest.L107ChildPrepSets
 public import MinorDecomp.Nest.L107ChildPrepSpecs
+import MinorDecomp.Wram.PackAtom
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Opening-Set Procedure (`L107ChildPrepAlgo`)
@@ -14,7 +16,7 @@ every `κ : BandKind` and every level `m` with `m + q = 3 * n`.
 
 namespace MinorDecomp
 
-open WordRAM WordRAM.Sep
+open WordRAM WordRAM.Sep MinorDecomp.Wram
 open scoped Classical
 
 /-! ## 0. `setMask` / `L107RimMaskValid` and membership bridges -/
@@ -304,7 +306,544 @@ private lemma l107p_scr_merge (pScr nV nE nc scrLen : ℕ) (hle : 2 * nV + nE + 
         (congrArg (Assn.block · _) (by wr_omega))) (congrArg (Assn.block · _) (by wr_omega)))
         (congrArg (Assn.block · _) (by wr_omega))
 
-set_option maxHeartbeats 1200000 in
+private def stmtDrop : ℕ → Stmt → Stmt
+  | 0, s => s
+  | n + 1, .seq _ t => stmtDrop n t
+  | _ + 1, s => s
+
+private def prepAlgoNames : List String :=
+  ["nV", "nE", "m", "n", "o", "gEdgesP", "regVP", "regEP", "coreVP", "coreEP", "z2P", "sideP",
+   "sphP", "outMP", "inTopP", "vListP", "eListP", "vCtrP", "eCtrP", "vInvP", "eInvP",
+   "eCtrMaskP", "rimSP", "survKsP", "isIntP", "resP", "scrP",
+   "p1", "nc", "o1", "pOutV", "pOutE", "pBdry", "pRes2", "t1", "t2",
+   "vLen", "vcLen", "eLen", "ecLen", "nSurv"]
+
+private theorem se_heap_eq' {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs Hs' : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hh : Hs.prod = Hs'.prod) (hse : SE w p names l c Hs' s Q) :
+    SE w p names l c Hs s Q := by
+  unfold SE at hse ⊢; rwa [hh]
+
+private theorem perm_prep_init {aGE aRV aRE aCV aCE aZ2 aSide aSph aOutM aInTop
+    aVL aEL aVC aEC aVI aEI aECM aRS aSK aII aRes aS0 aS1 aS2 aS3 aS4 aS5 : Assn} :
+    aGE * (aRV * (aRE * (aCV * (aCE * (aZ2 * (aSide * (aSph * (aOutM * (aInTop *
+    (aVL * (aEL * (aVC * (aEC * (aVI * (aEI * (aECM * (aRS * (aSK * (aII * (aRes *
+    ((aS0 * aS1 * aS2 * aS3 * aS4 * aS5) * 1))))))))))))))))))))) =
+    aSph * ((aS0 * aRS * (aOutM * aInTop * aS1 * aS2 * aSK * aII * aS3 * aS4) *
+      (aRV * aCV * aZ2 * aSide * aVL * aVI) * (aGE * aRE * aCE * aEL * aVC * aEC * aEI * aECM * aRes * aS5)) * 1) := by
+  ac_rfl
+
+private theorem perm_prep_c1 {aSph aS0 aRS R1 R2 R3 : Assn} :
+    aSph * ((aS0 * aRS * R1 * R2 * R3) * 1) =
+    aSph * (aS0 * (aRS * ((R1 * R2 * R3) * 1))) := by ac_rfl
+
+private theorem perm_prep_c2 {aSph aS0 aRS aOutM aInTop aS1 aS2 aSK aII aS3 aS4 R2 R3 : Assn} :
+    ((aOutM * aInTop * aS1 * aS2 * aSK * aII * aS3 * aS4) * R2 * R3) * (aSph * (aS0 * (aRS * 1))) =
+    aSph * (aOutM * (aInTop * (aS1 * (aS2 * (aSK * (aII * (aS3 * (aS4 * ((aS0 * aRS * R2 * R3) * 1))))))))) := by ac_rfl
+
+private theorem perm_prep_c3 {aSph aOutM aInTop aS1 aS2 aSK aSKf aII aIIf aS3 aS3f aS4
+    aS0 aRS aRV aCV aZ2 aSide aVL aVI R3 : Assn} :
+    (aS0 * aRS * (aRV * aCV * aZ2 * aSide * aVL * aVI) * R3) *
+      (aSph * (aOutM * (aInTop * (aS1 * (aS2 * (aSK * (aSKf * (aII * (aIIf * (aS3 * (aS3f * (aS4 * 1)))))))))))) =
+    aRV * (aCV * (aZ2 * (aSide * (aVL * (aVI * ((aSph * aOutM * aInTop * aS0 * aRS * aS1 * aS2 *
+      aSK * aSKf * aII * aIIf * aS3 * aS3f * aS4 * R3) * 1)))))) := by ac_rfl
+
+private theorem perm_prep_c4 {aRV aCV aZ2 aSide aVL aVLf aVI aSph aOutM aInTop aS0 aRS aS1 aS2
+    aSK aSKf aII aIIf aS3 aS3f aS4 aGE aRE aCE aEL aVC aEC aEI aECM aRes aS5 : Assn} :
+    (aSph * aOutM * aInTop * aS0 * aRS * aS1 * aS2 * aSK * aSKf * aII * aIIf * aS3 * aS3f * aS4 *
+      (aGE * aRE * aCE * aEL * aVC * aEC * aEI * aECM * aRes * aS5)) *
+      (aRV * (aCV * (aZ2 * (aSide * (aVL * (aVLf * (aVI * 1))))))) =
+    aRV * (aZ2 * (aSide * (aS1 * (aS0 * (aVC *
+      ((aGE * aRE * aCE * aEL * aEI * (aS2 * aEC * aECM) * (aS4 * aRes) *
+        (aSph * aOutM * aInTop * aCV * aVL * aVLf * aVI * aRS * aSK * aSKf * aII * aIIf * aS3 * aS3f * aS5)) * 1)))))) := by ac_rfl
+
+private theorem perm_prep_c5 {aRV aZ2 aSide aS1 aS0 aVC aVCf aGE aRE aCE aEL aEI R1 R2 R3 : Assn} :
+    (aGE * aRE * aCE * aEL * aEI * R1 * R2 * R3) * (aRV * (aZ2 * (aSide * (aS1 * (aS0 * (aVC * (aVCf * 1))))))) =
+    aGE * (aRE * (aCE * (aZ2 * (aSide * (aEL * (aEI * ((aRV * aS0 * aS1 * aVC * aVCf * R1 * R2 * R3) * 1))))))) := by ac_rfl
+
+private theorem perm_prep_c6 {aGE aRE aCE aZ2 aSide aEL aELf aEI aRV aS0 aS1 aVC aVCf aS2 aEC aECM R2 R3 : Assn} :
+    (aRV * aS0 * aS1 * aVC * aVCf * (aS2 * aEC * aECM) * R2 * R3) *
+      (aGE * (aRE * (aCE * (aZ2 * (aSide * (aEL * (aELf * (aEI * 1)))))))) =
+    aGE * (aRE * (aS2 * (aZ2 * (aSide * (aEC * (aECM *
+      ((aCE * aEL * aELf * aEI * aRV * aS0 * aS1 * aVC * aVCf * R2 * R3) * 1))))))) := by ac_rfl
+
+private theorem perm_prep_res {aGE aRE aS2 aZ2 aSide aEC aECf aECM aCE aEL aELf aEI aRV aS0 aS1 aVC aVCf aS4 aRes R3 : Assn} :
+    (aCE * aEL * aELf * aEI * aRV * aS0 * aS1 * aVC * aVCf * (aS4 * aRes) * R3) *
+      (aGE * (aRE * (aS2 * (aZ2 * (aSide * (aEC * (aECf * (aECM * 1)))))))) =
+    aS4 * (aRes *
+      ((aGE * aRV * aRE * aCE * aZ2 * aSide * aEL * aELf * aVC * aVCf * aEC * aECf * aEI * aECM *
+        (aS0 * aS1 * aS2) * R3) * 1)) := by ac_rfl
+
+private theorem perm_prep_post {aS4 aRes aGE aRV aRE aCE aZ2 aSide aEL aELf aVC aVCf aEC aECf aEI aECM
+    aS0 aS1 aS2 aSph aOutM aInTop aCV aVL aVLf aVI aRS aSK aSKf aII aIIf aS3 aS3f aS5 : Assn} :
+    aS4 * (aRes *
+      ((aGE * aRV * aRE * aCE * aZ2 * aSide * aEL * aELf * aVC * aVCf * aEC * aECf * aEI * aECM *
+        (aS0 * aS1 * aS2) *
+        (aSph * aOutM * aInTop * aCV * aVL * aVLf * aVI * aRS * aSK * aSKf * aII * aIIf * aS3 * aS3f * aS5)) * 1)) =
+    aGE * aRV * aRE * aCV * aCE * aZ2 * aSide * aSph * aOutM * aInTop *
+      aVL * aVLf * aEL * aELf * aVC * aVCf * aEC * aECf * aVI * aEI * aECM * aRS *
+      aSK * aSKf * aII * aIIf * aRes * (aS0 * aS1 * aS2 * aS3 * aS3f * aS4 * aS5) := by ac_rfl
+
+private theorem buildSetsPlain_tail {w : ℕ} {p : Program}
+    {rimMasksP scanSurvP holeVP ctrVP holeEP ctrEP : ℕ}
+    (hCtrV : Meets w p ctrVP ((l107BuildCtrVSpec w).withCost fun s _ => l107BuildCtrVCost s.nV))
+    (hHoleE : Meets w p holeEP ((l107BuildHoleESpec w).withCost fun s _ => l107BuildHoleECost s.G.m))
+    (hCtrE : Meets w p ctrEP ((l107BuildCtrESpec w).withCost fun s _ => l107BuildCtrECost s.G.m))
+    (G : Graph) (n m o : ℕ) (hm : m ≤ 3 * n) (B : BandSphere G n)
+    (regV regE coreV coreE z2 side outM inTop rimN : List ℕ)
+    (holeV ctrV holeE ctrE : Set ℕ)
+    (gEdgesP regVP regEP coreVP coreEP z2P sideP sphP outMP inTopP
+     vListP eListP vCtrP eCtrP vInvP eInvP eCtrMaskP rimSP survKsP isIntP resP scrP t1 t2 : ℕ)
+    (_hGval : G.IsValid) (hw2 : 2 < 2 ^ w) (_ho1W : o + 1 < 2 ^ w)
+    (_hnV1 : G.n + 1 < 2 ^ w) (_hnE1 : G.m + 1 < 2 ^ w)
+    (hpEdges : gEdgesP + 2 * G.m < 2 ^ w) (hpRegV : regVP + G.n < 2 ^ w) (hpRegE : regEP + G.m < 2 ^ w)
+    (hpCoreE : coreEP + G.m < 2 ^ w) (hpZ2 : z2P + G.n < 2 ^ w) (hpSide : sideP + G.n < 2 ^ w)
+    (hpEList : eListP + G.m < 2 ^ w) (hpVCtr : vCtrP + G.n < 2 ^ w) (hpECtr : eCtrP + G.m < 2 ^ w)
+    (hpEInv : eInvP + G.m < 2 ^ w) (hpECtrM : eCtrMaskP + G.m < 2 ^ w)
+    (hpRes : resP + 5 < 2 ^ w) (hpScr : scrP + l107ChildBuildSetsScratch G.n G.m B.words.length < 2 ^ w)
+    (hregVL : regV.length = G.n) (hregVB : ∀ v < G.n, regV.getD v 0 = 0 ∨ regV.getD v 0 = 1)
+    (hregEL : regE.length = G.m) (hregEB : ∀ e < G.m, regE.getD e 0 = 0 ∨ regE.getD e 0 = 1)
+    (hcoreEL : coreE.length = G.m) (hcoreEB : ∀ e < G.m, coreE.getD e 0 = 0 ∨ coreE.getD e 0 = 1)
+    (hz2L : z2.length = G.n) (hz2B : ∀ v < G.n, z2.getD v 0 = 0 ∨ z2.getD v 0 = 1)
+    (hsideL : side.length = G.n)
+    (hrimN : L107RimMaskValid G.n (B.rimN m) rimN)
+    (hCV_iff : ∀ v < G.n, v ∈ ctrV ↔ regV.getD v 0 = 1 ∧ z2.getD v 0 = 0 ∧ side.getD v 0 = o + 1 ∧
+      ((B.l107OutCellVPref m B.cells.length).getD v 0 = 0 ∨ rimN.getD v 0 = 1))
+    (hE_iff : ∀ e (he : e < G.m), e ∈ holeE ↔ (regE.getD e 0 = 0 ∧ coreE.getD e 0 = 1) ∨
+      (regE.getD e 0 = 1 ∧ z2.getD (G.edge ⟨e, he⟩).1 0 = 0 ∧ z2.getD (G.edge ⟨e, he⟩).2 0 = 0 ∧
+        side.getD (G.edge ⟨e, he⟩).1 0 = o + 1))
+    (hregE_ends : ∀ e (he : e < G.m), regE.getD e 0 = 1 → (G.edge ⟨e, he⟩).1 < G.n ∧ (G.edge ⟨e, he⟩).2 < G.n)
+    (hCE_iff : ∀ e (he : e < G.m), e ∈ ctrE ↔ regE.getD e 0 = 1 ∧
+      (B.l107OutCellEPref m B.cells.length).getD e 0 = 0 ∧
+      z2.getD (G.edge ⟨e, he⟩).1 0 = 0 ∧ z2.getD (G.edge ⟨e, he⟩).2 0 = 0 ∧
+      side.getD (G.edge ⟨e, he⟩).1 0 = o + 1)
+    (rimS_set : Set ℕ) (rimS_l : List ℕ) (hrimS_eq : rimS_l = setMask G.n rimS_set)
+    (c : ℤ) (hc : (l107BuildCtrVCost G.n + l107BuildHoleECost G.m + l107BuildCtrECost G.m + 100 : ℕ) ≤ c)
+    (F3 : Assn)
+    (hF3 : Assn.list sphP B.words * Assn.list outMP outM * Assn.list inTopP inTop *
+      Assn.list scrP rimN * Assn.list rimSP rimS_l *
+      Assn.list (scrP + G.n) (B.l107OutCellVPref m B.cells.length) *
+      Assn.list (scrP + G.n + G.n) (B.l107OutCellEPref m B.cells.length) *
+      Assn.list survKsP ((B.l107PeelSurvKs m).map Fin.val) *
+      Assn.free (survKsP + ((B.l107PeelSurvKs m).map Fin.val).length) (B.cells.length - ((B.l107PeelSurvKs m).map Fin.val).length) *
+      Assn.list isIntP (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat) *
+      Assn.free (isIntP + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.list (scrP + G.n + G.n + G.m) (B.l107BdryIdxPref m B.cells.length) *
+      Assn.free (scrP + G.n + G.n + G.m + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.list (scrP + G.n + G.n + G.m + B.cells.length)
+        [((B.l107PeelSurvKs m).map Fin.val).length, (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length] *
+      (Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) * Assn.list regEP regE *
+       Assn.list coreEP coreE * Assn.free eListP G.m * Assn.free vCtrP G.n * Assn.free eCtrP G.m *
+       Assn.free eInvP G.m * Assn.free eCtrMaskP G.m * Assn.free resP 5 *
+       Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+         (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))) = packAssn F3)
+    (Q : Outcome → Regs → Assn)
+    (hQ : ∀ r,
+      let vList := l107ChildSetList G.n holeV
+      let eList := l107ChildSetList G.m holeE
+      let V_ctr := setList G.n ctrV
+      let E_ctr := setList G.m ctrE
+      let survKs := B.l107PeelSurvKs m
+      let isIntW := List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat
+      Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) *
+      Assn.list regVP regV * Assn.list regEP regE *
+      Assn.list coreVP coreV * Assn.list coreEP coreE *
+      Assn.list z2P z2 * Assn.list sideP side *
+      Assn.list sphP B.words * Assn.list outMP outM * Assn.list inTopP inTop *
+      Assn.list vListP vList * Assn.free (vListP + vList.length) (G.n - vList.length) *
+      Assn.list eListP eList * Assn.free (eListP + eList.length) (G.m - eList.length) *
+      Assn.list vCtrP V_ctr * Assn.free (vCtrP + V_ctr.length) (G.n - V_ctr.length) *
+      Assn.list eCtrP E_ctr * Assn.free (eCtrP + E_ctr.length) (G.m - E_ctr.length) *
+      Assn.list vInvP (List.ofFn fun v : Fin G.n => l107ChildVInv vList v.1) *
+      Assn.list eInvP (List.ofFn fun e : Fin G.m => l107ChildEInv eList e.1) *
+      Assn.list eCtrMaskP (setMask G.m ctrE) * Assn.list rimSP (setMask G.n rimS_set) *
+      Assn.list survKsP (survKs.map Fin.val) * Assn.free (survKsP + survKs.length) (B.cells.length - survKs.length) *
+      Assn.list isIntP isIntW * Assn.free (isIntP + isIntW.length) (B.cells.length - isIntW.length) *
+      Assn.list resP [vList.length, eList.length, V_ctr.length, E_ctr.length, survKs.length] *
+      Assn.block scrP (l107ChildBuildSetsScratch G.n G.m B.words.length) ≤ Q (.returned 0) r) :
+    SE w p prepAlgoNames
+      [G.n, G.m, m, n, o, gEdgesP, regVP, regEP, coreVP, coreEP, z2P, sideP,
+       sphP, outMP, inTopP, vListP, eListP, vCtrP, eCtrP, vInvP, eInvP,
+       eCtrMaskP, rimSP, survKsP, isIntP, resP, scrP,
+       partStart B.parts 1, B.cells.length, o + 1, scrP + G.n, scrP + G.n + G.n,
+       scrP + G.n + G.n + G.m, scrP + G.n + G.n + G.m + B.cells.length,
+       t1, t2, (l107ChildSetList G.n holeV).length, 0, 0, 0, 0]
+      c
+      [packAssn F3,
+       Assn.list regVP regV, Assn.list coreVP coreV, Assn.list z2P z2, Assn.list sideP side,
+       Assn.list vListP (l107ChildSetList G.n holeV),
+       Assn.free (vListP + (l107ChildSetList G.n holeV).length) (G.n - (l107ChildSetList G.n holeV).length),
+       Assn.list vInvP (l107ChildInvTable G.n (l107ChildSetList G.n holeV))]
+      (stmtDrop 10 (l107ChildBuildOpeningSets rimMasksP scanSurvP holeVP ctrVP holeEP ctrEP)) Q := by
+  dsimp only [stmtDrop, l107ChildBuildOpeningSets]
+  have hnc_le : 2 * B.cells.length ≤ B.words.length := B.sph_cells_le_words
+  have hscr_ge : 2 * G.n + G.m + B.cells.length + 2 ≤ l107ChildBuildSetsScratch G.n G.m B.words.length := by
+    unfold l107ChildBuildSetsScratch; wr_omega
+  have hpScr_end : scrP + G.n + G.n + G.m + B.cells.length + 2 < 2 ^ w := by
+    unfold l107ChildBuildSetsScratch at hpScr; wr_omega
+  have hrimNL := hrimN.1; have hrimNB := hrimN.2.1
+  have houtV_L : (B.l107OutCellVPref m B.cells.length).length = G.n := by simp [BandSphere.l107OutCellVPref]
+  have houtV_B : ∀ v < G.n, (B.l107OutCellVPref m B.cells.length).getD v 0 = 0 ∨
+      (B.l107OutCellVPref m B.cells.length).getD v 0 = 1 := fun v hv => l107p_outCellV_bit B m hv
+  have houtE_L : (B.l107OutCellEPref m B.cells.length).length = G.m := by simp [BandSphere.l107OutCellEPref]
+  have houtE_B : ∀ e < G.m, (B.l107OutCellEPref m B.cells.length).getD e 0 = 0 ∨
+      (B.l107OutCellEPref m B.cells.length).getD e 0 = 1 := fun e he => l107p_outCellE_bit B m he
+  -- Call 4: `ctrVP` (7 atoms!)
+  obtain ⟨F4, hF4⟩ := pack_exists
+    (Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) * Assn.list regEP regE *
+     Assn.list coreEP coreE * Assn.free eListP G.m * Assn.free eInvP G.m *
+     (Assn.list (scrP + G.n + G.n) (B.l107OutCellEPref m B.cells.length) * Assn.free eCtrP G.m * Assn.free eCtrMaskP G.m) *
+     (Assn.list (scrP + G.n + G.n + G.m + B.cells.length)
+       [((B.l107PeelSurvKs m).map Fin.val).length, (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length] *
+      Assn.free resP 5) *
+     (Assn.list sphP B.words * Assn.list outMP outM * Assn.list inTopP inTop * Assn.list coreVP coreV *
+      Assn.list vListP (l107ChildSetList G.n holeV) *
+      Assn.free (vListP + (l107ChildSetList G.n holeV).length) (G.n - (l107ChildSetList G.n holeV).length) *
+      Assn.list vInvP (l107ChildInvTable G.n (l107ChildSetList G.n holeV)) * Assn.list rimSP rimS_l *
+      Assn.list survKsP ((B.l107PeelSurvKs m).map Fin.val) *
+      Assn.free (survKsP + ((B.l107PeelSurvKs m).map Fin.val).length) (B.cells.length - ((B.l107PeelSurvKs m).map Fin.val).length) *
+      Assn.list isIntP (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat) *
+      Assn.free (isIntP + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.list (scrP + G.n + G.n + G.m) (B.l107BdryIdxPref m B.cells.length) *
+      Assn.free (scrP + G.n + G.n + G.m + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+        (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list regVP regV, Assn.list z2P z2, Assn.list sideP side,
+     Assn.list (scrP + G.n) (B.l107OutCellVPref m B.cells.length),
+     Assn.list scrP rimN, Assn.free vCtrP G.n, packAssn F4])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF3, ← hF4, perm_prep_c4]) ?_
+  sep_step from (⟨G.n, o + 1, regV, z2, side, B.l107OutCellVPref m B.cells.length, rimN, ctrV⟩ : L107CtrVInput)
+  -- Call 5: `holeEP` (8 atoms!)
+  obtain ⟨F5, hF5⟩ := pack_exists
+    (Assn.list regVP regV * Assn.list scrP rimN *
+     Assn.list (scrP + G.n) (B.l107OutCellVPref m B.cells.length) *
+     Assn.list vCtrP (setList G.n ctrV) * Assn.free (vCtrP + (setList G.n ctrV).length) (G.n - (setList G.n ctrV).length) *
+     (Assn.list (scrP + G.n + G.n) (B.l107OutCellEPref m B.cells.length) * Assn.free eCtrP G.m * Assn.free eCtrMaskP G.m) *
+     (Assn.list (scrP + G.n + G.n + G.m + B.cells.length)
+       [((B.l107PeelSurvKs m).map Fin.val).length, (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length] *
+      Assn.free resP 5) *
+     (Assn.list sphP B.words * Assn.list outMP outM * Assn.list inTopP inTop * Assn.list coreVP coreV *
+      Assn.list vListP (l107ChildSetList G.n holeV) *
+      Assn.free (vListP + (l107ChildSetList G.n holeV).length) (G.n - (l107ChildSetList G.n holeV).length) *
+      Assn.list vInvP (l107ChildInvTable G.n (l107ChildSetList G.n holeV)) * Assn.list rimSP rimS_l *
+      Assn.list survKsP ((B.l107PeelSurvKs m).map Fin.val) *
+      Assn.free (survKsP + ((B.l107PeelSurvKs m).map Fin.val).length) (B.cells.length - ((B.l107PeelSurvKs m).map Fin.val).length) *
+      Assn.list isIntP (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat) *
+      Assn.free (isIntP + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.list (scrP + G.n + G.n + G.m) (B.l107BdryIdxPref m B.cells.length) *
+      Assn.free (scrP + G.n + G.n + G.m + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+        (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]), Assn.list regEP regE, Assn.list coreEP coreE,
+     Assn.list z2P z2, Assn.list sideP side, Assn.free eListP G.m, Assn.free eInvP G.m, packAssn F5])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF4, ← hF5, perm_prep_c5]) ?_
+  sep_step from (⟨G, o + 1, regE, coreE, z2, side, holeE⟩ : L107HoleEInput)
+  -- Call 6: `ctrEP` (8 atoms!)
+  obtain ⟨F6, hF6⟩ := pack_exists
+    (Assn.list coreEP coreE * Assn.list eListP (l107ChildSetList G.m holeE) *
+     Assn.free (eListP + (l107ChildSetList G.m holeE).length) (G.m - (l107ChildSetList G.m holeE).length) *
+     Assn.list eInvP (l107ChildInvTable G.m (l107ChildSetList G.m holeE)) *
+     Assn.list regVP regV * Assn.list scrP rimN *
+     Assn.list (scrP + G.n) (B.l107OutCellVPref m B.cells.length) *
+     Assn.list vCtrP (setList G.n ctrV) * Assn.free (vCtrP + (setList G.n ctrV).length) (G.n - (setList G.n ctrV).length) *
+     (Assn.list (scrP + G.n + G.n + G.m + B.cells.length)
+       [((B.l107PeelSurvKs m).map Fin.val).length, (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length] *
+      Assn.free resP 5) *
+     (Assn.list sphP B.words * Assn.list outMP outM * Assn.list inTopP inTop * Assn.list coreVP coreV *
+      Assn.list vListP (l107ChildSetList G.n holeV) *
+      Assn.free (vListP + (l107ChildSetList G.n holeV).length) (G.n - (l107ChildSetList G.n holeV).length) *
+      Assn.list vInvP (l107ChildInvTable G.n (l107ChildSetList G.n holeV)) * Assn.list rimSP rimS_l *
+      Assn.list survKsP ((B.l107PeelSurvKs m).map Fin.val) *
+      Assn.free (survKsP + ((B.l107PeelSurvKs m).map Fin.val).length) (B.cells.length - ((B.l107PeelSurvKs m).map Fin.val).length) *
+      Assn.list isIntP (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat) *
+      Assn.free (isIntP + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.list (scrP + G.n + G.n + G.m) (B.l107BdryIdxPref m B.cells.length) *
+      Assn.free (scrP + G.n + G.n + G.m + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+        (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]), Assn.list regEP regE,
+     Assn.list (scrP + G.n + G.n) (B.l107OutCellEPref m B.cells.length),
+     Assn.list z2P z2, Assn.list sideP side, Assn.free eCtrP G.m, Assn.free eCtrMaskP G.m, packAssn F6])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF5, ← hF6, perm_prep_c6]) ?_
+  sep_step from (⟨G, o + 1, regE, B.l107OutCellEPref m B.cells.length, z2, side, ctrE⟩ : L107CtrEInput)
+  -- 6 scalar/store steps on 3 atoms!
+  obtain ⟨F7, hF7⟩ := pack_exists
+    (Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) * Assn.list regVP regV * Assn.list regEP regE *
+     Assn.list coreEP coreE * Assn.list z2P z2 * Assn.list sideP side *
+     Assn.list eListP (l107ChildSetList G.m holeE) *
+     Assn.free (eListP + (l107ChildSetList G.m holeE).length) (G.m - (l107ChildSetList G.m holeE).length) *
+     Assn.list vCtrP (setList G.n ctrV) * Assn.free (vCtrP + (setList G.n ctrV).length) (G.n - (setList G.n ctrV).length) *
+     Assn.list eCtrP (setList G.m ctrE) * Assn.free (eCtrP + (setList G.m ctrE).length) (G.m - (setList G.m ctrE).length) *
+     Assn.list eInvP (l107ChildInvTable G.m (l107ChildSetList G.m holeE)) * Assn.list eCtrMaskP mask *
+     (Assn.list scrP rimN * Assn.list (scrP + G.n) (B.l107OutCellVPref m B.cells.length) *
+      Assn.list (scrP + G.n + G.n) (B.l107OutCellEPref m B.cells.length)) *
+     (Assn.list sphP B.words * Assn.list outMP outM * Assn.list inTopP inTop * Assn.list coreVP coreV *
+      Assn.list vListP (l107ChildSetList G.n holeV) *
+      Assn.free (vListP + (l107ChildSetList G.n holeV).length) (G.n - (l107ChildSetList G.n holeV).length) *
+      Assn.list vInvP (l107ChildInvTable G.n (l107ChildSetList G.n holeV)) * Assn.list rimSP rimS_l *
+      Assn.list survKsP ((B.l107PeelSurvKs m).map Fin.val) *
+      Assn.free (survKsP + ((B.l107PeelSurvKs m).map Fin.val).length) (B.cells.length - ((B.l107PeelSurvKs m).map Fin.val).length) *
+      Assn.list isIntP (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat) *
+      Assn.free (isIntP + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.list (scrP + G.n + G.n + G.m) (B.l107BdryIdxPref m B.cells.length) *
+      Assn.free (scrP + G.n + G.n + G.m + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+        (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list (scrP + G.n + G.n + G.m + B.cells.length)
+       [((B.l107PeelSurvKs m).map Fin.val).length, (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length],
+     Assn.list resP [0, 0, 0, 0, 0], packAssn F7])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF6, ← hF7, perm_prep_res]; rfl) ?_
+  sep_step; subst nSurv; simp only [List.getElem_cons_zero]
+  sep_step; sep_step; sep_step; sep_step; sep_step
+  simp only [List.length_map, List.set_cons_zero, List.set_cons_succ]
+  rw [heLen, hvcLen, hecLen]
+  -- Return 0 via `SE.ret`!
+  refine SE.ret (v := 0) (EvalsTo.const (by wr_omega)) (n := 2) rfl
+    (c' := c - 66 - ↑(l107BuildCtrVCost G.n) - ↑(l107BuildHoleECost G.m) - ↑(l107BuildCtrECost G.m))
+    (by ring) ?_
+  simp only [List.prod_cons, List.prod_nil]
+  rw [← hF7, perm_prep_post, mul_comm ($ _)]
+  have hc_nn : (0 : ℤ) ≤ c - 66 - ↑(l107BuildCtrVCost G.n) - ↑(l107BuildHoleECost G.m) - ↑(l107BuildCtrECost G.m) := by
+    wr_omega
+  have heCtrM_eq : mask = setMask G.m ctrE := l107p_rimMaskValid_eq_setMask h_1
+  have hsurv_le : (B.l107PeelSurvKs m).length ≤ B.cells.length := by
+    dsimp only [BandSphere.l107PeelSurvKs]; exact (List.length_filter_le _ _).trans (by simp)
+  have hbdry_len : (B.l107BdryIdxPref m B.cells.length).length = ((B.l107PeelSurvKs m).map Fin.val).length := by
+    rw [B.l107BdryIdxPref_length m B.cells.length, B.l107SurvKsPref_full m, List.length_map]
+  have hmerge := l107p_scr_merge scrP G.n G.m B.cells.length (l107ChildBuildSetsScratch G.n G.m B.words.length)
+    hscr_ge rimN (B.l107OutCellVPref m B.cells.length) (B.l107OutCellEPref m B.cells.length)
+    (B.l107BdryIdxPref m B.cells.length) ((B.l107PeelSurvKs m).map Fin.val).length
+    (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length
+    hrimNL houtV_L houtE_L (by rw [hbdry_len, List.length_map]; exact hsurv_le)
+  rw [hbdry_len, List.length_map] at hmerge
+  have hisInt_len : (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat).length =
+      (B.l107PeelSurvKs m).length := by simp [BandSphere.l107PeelOrdCells_length]
+  rw [heCtrM_eq, hrimS_eq, List.length_map]
+  have hQ' := fun r => by have h := hQ r; dsimp only at h; rwa [hisInt_len] at h
+  exact le_trans (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hmerge) (Assn.noDebt_credits hc_nn))
+    (Assn.mul_le_mul_of_le (hQ' _) le_rfl)
+
+private theorem buildSetsPlain {w : ℕ} {p : Program}
+    {rimMasksP scanSurvP holeVP ctrVP holeEP ctrEP : ℕ}
+    (hRim : Meets w p rimMasksP ((l107BuildRimMasksSpec w).withCost fun s _ =>
+      l107BuildRimMasksCost s.G.n s.B.M.F))
+    (hScan : Meets w p scanSurvP ((l107ScanSurvCellsSpec w).withCost fun s _ =>
+      l107ScanSurvCellsCost (s.B.cells.flatMap Cell.encode).length))
+    (hHoleV : Meets w p holeVP ((l107BuildHoleVSpec w).withCost fun s _ => l107BuildHoleVCost s.nV))
+    (hCtrV : Meets w p ctrVP ((l107BuildCtrVSpec w).withCost fun s _ => l107BuildCtrVCost s.nV))
+    (hHoleE : Meets w p holeEP ((l107BuildHoleESpec w).withCost fun s _ => l107BuildHoleECost s.G.m))
+    (hCtrE : Meets w p ctrEP ((l107BuildCtrESpec w).withCost fun s _ => l107BuildCtrECost s.G.m))
+    (G : Graph) (n m o : ℕ) (hm : m ≤ 3 * n) (B : BandSphere G n)
+    (regV regE coreV coreE z2 side outM inTop : List ℕ)
+    (holeV ctrV holeE ctrE : Set ℕ)
+    (gEdgesP regVP regEP coreVP coreEP z2P sideP sphP outMP inTopP
+     vListP eListP vCtrP eCtrP vInvP eInvP eCtrMaskP rimSP survKsP isIntP resP scrP : ℕ)
+    (hGval : G.IsValid) (hw2 : 2 < 2 ^ w) (ho1W : o + 1 < 2 ^ w)
+    (hnV1 : G.n + 1 < 2 ^ w) (hnE1 : G.m + 1 < 2 ^ w)
+    (hpEdges : gEdgesP + 2 * G.m < 2 ^ w)
+    (hpRegV : regVP + G.n < 2 ^ w) (hpRegE : regEP + G.m < 2 ^ w)
+    (hpCoreV : coreVP + G.n < 2 ^ w) (hpCoreE : coreEP + G.m < 2 ^ w)
+    (hpZ2 : z2P + G.n < 2 ^ w) (hpSide : sideP + G.n < 2 ^ w)
+    (hpSph : sphP + B.words.length < 2 ^ w)
+    (hpOutM : outMP + B.M.F < 2 ^ w) (hpInTop : inTopP + B.M.F < 2 ^ w)
+    (hpVList : vListP + G.n < 2 ^ w) (hpEList : eListP + G.m < 2 ^ w)
+    (hpVCtr : vCtrP + G.n < 2 ^ w) (hpECtr : eCtrP + G.m < 2 ^ w)
+    (hpVInv : vInvP + G.n < 2 ^ w) (hpEInv : eInvP + G.m < 2 ^ w)
+    (hpECtrM : eCtrMaskP + G.m < 2 ^ w) (hpRimS : rimSP + G.n < 2 ^ w)
+    (hpSurv : survKsP + B.cells.length < 2 ^ w) (hpIsInt : isIntP + B.cells.length < 2 ^ w)
+    (hpRes : resP + 5 < 2 ^ w) (hpScr : scrP + l107ChildBuildSetsScratch G.n G.m B.words.length < 2 ^ w)
+    (hregVL : regV.length = G.n) (hregVB : ∀ v < G.n, regV.getD v 0 = 0 ∨ regV.getD v 0 = 1)
+    (hregEL : regE.length = G.m) (hregEB : ∀ e < G.m, regE.getD e 0 = 0 ∨ regE.getD e 0 = 1)
+    (hcoreVL : coreV.length = G.n) (hcoreVB : ∀ v < G.n, coreV.getD v 0 = 0 ∨ coreV.getD v 0 = 1)
+    (hcoreEL : coreE.length = G.m) (hcoreEB : ∀ e < G.m, coreE.getD e 0 = 0 ∨ coreE.getD e 0 = 1)
+    (hz2L : z2.length = G.n) (hz2B : ∀ v < G.n, z2.getD v 0 = 0 ∨ z2.getD v 0 = 1)
+    (hsideL : side.length = G.n)
+    (houtL : outM.length = B.M.F) (houtIff : ∀ z : Fin B.M.F, outM.getD z.1 0 = 1 ↔ B.outM m z)
+    (houtB : ∀ z < B.M.F, outM.getD z 0 = 0 ∨ outM.getD z 0 = 1)
+    (hinL : inTop.length = B.M.F) (hinIff : ∀ z : Fin B.M.F, inTop.getD z.1 0 = 1 ↔ B.inTop z)
+    (hinB : ∀ z < B.M.F, inTop.getD z 0 = 0 ∨ inTop.getD z 0 = 1)
+    (hV_iff : ∀ v < G.n, v ∈ holeV ↔ (regV.getD v 0 = 0 ∧ coreV.getD v 0 = 1) ∨
+      (regV.getD v 0 = 1 ∧ z2.getD v 0 = 0 ∧ side.getD v 0 = o + 1))
+    (hCV_iff : ∀ rimN, L107RimMaskValid G.n (B.rimN m) rimN →
+      ∀ v < G.n, v ∈ ctrV ↔ regV.getD v 0 = 1 ∧ z2.getD v 0 = 0 ∧ side.getD v 0 = o + 1 ∧
+        ((B.l107OutCellVPref m B.cells.length).getD v 0 = 0 ∨ rimN.getD v 0 = 1))
+    (hE_iff : ∀ e (he : e < G.m), e ∈ holeE ↔ (regE.getD e 0 = 0 ∧ coreE.getD e 0 = 1) ∨
+      (regE.getD e 0 = 1 ∧ z2.getD (G.edge ⟨e, he⟩).1 0 = 0 ∧ z2.getD (G.edge ⟨e, he⟩).2 0 = 0 ∧
+        side.getD (G.edge ⟨e, he⟩).1 0 = o + 1))
+    (hregE_ends : ∀ e (he : e < G.m), regE.getD e 0 = 1 → (G.edge ⟨e, he⟩).1 < G.n ∧ (G.edge ⟨e, he⟩).2 < G.n)
+    (hCE_iff : ∀ e (he : e < G.m), e ∈ ctrE ↔ regE.getD e 0 = 1 ∧
+      (B.l107OutCellEPref m B.cells.length).getD e 0 = 0 ∧
+      z2.getD (G.edge ⟨e, he⟩).1 0 = 0 ∧ z2.getD (G.edge ⟨e, he⟩).2 0 = 0 ∧
+      side.getD (G.edge ⟨e, he⟩).1 0 = o + 1)
+    (Q : Outcome → Regs → Assn)
+    (hQ : ∀ r,
+      let vList := l107ChildSetList G.n holeV
+      let eList := l107ChildSetList G.m holeE
+      let V_ctr := setList G.n ctrV
+      let E_ctr := setList G.m ctrE
+      let survKs := B.l107PeelSurvKs m
+      let isIntW := List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat
+      Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) *
+      Assn.list regVP regV * Assn.list regEP regE *
+      Assn.list coreVP coreV * Assn.list coreEP coreE *
+      Assn.list z2P z2 * Assn.list sideP side *
+      Assn.list sphP B.words * Assn.list outMP outM * Assn.list inTopP inTop *
+      Assn.list vListP vList * Assn.free (vListP + vList.length) (G.n - vList.length) *
+      Assn.list eListP eList * Assn.free (eListP + eList.length) (G.m - eList.length) *
+      Assn.list vCtrP V_ctr * Assn.free (vCtrP + V_ctr.length) (G.n - V_ctr.length) *
+      Assn.list eCtrP E_ctr * Assn.free (eCtrP + E_ctr.length) (G.m - E_ctr.length) *
+      Assn.list vInvP (List.ofFn fun v : Fin G.n => l107ChildVInv vList v.1) *
+      Assn.list eInvP (List.ofFn fun e : Fin G.m => l107ChildEInv eList e.1) *
+      Assn.list eCtrMaskP (setMask G.m ctrE) *
+      Assn.list rimSP (setMask G.n (if m = 0 then {v | v ∈ B.ports}
+        else {v | ∃ h : m - 1 < 3 * n + 2, v ∈ (B.D ⟨m - 1, h⟩).verts})) *
+      Assn.list survKsP (survKs.map Fin.val) * Assn.free (survKsP + survKs.length) (B.cells.length - survKs.length) *
+      Assn.list isIntP isIntW * Assn.free (isIntP + isIntW.length) (B.cells.length - isIntW.length) *
+      Assn.list resP [vList.length, eList.length, V_ctr.length, E_ctr.length, survKs.length] *
+      Assn.block scrP (l107ChildBuildSetsScratch G.n G.m B.words.length) ≤ Q (.returned 0) r) :
+    SE w p prepAlgoNames
+      [G.n, G.m, m, n, o, gEdgesP, regVP, regEP, coreVP, coreEP, z2P, sideP,
+       sphP, outMP, inTopP, vListP, eListP, vCtrP, eCtrP, vInvP, eInvP,
+       eCtrMaskP, rimSP, survKsP, isIntP, resP, scrP,
+       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      (l107ChildBuildSetsCost G.n G.m B.words.length : ℤ)
+      [Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]),
+       Assn.list regVP regV, Assn.list regEP regE,
+       Assn.list coreVP coreV, Assn.list coreEP coreE,
+       Assn.list z2P z2, Assn.list sideP side,
+       Assn.list sphP B.words, Assn.list outMP outM, Assn.list inTopP inTop,
+       Assn.free vListP G.n, Assn.free eListP G.m,
+       Assn.free vCtrP G.n, Assn.free eCtrP G.m,
+       Assn.free vInvP G.n, Assn.free eInvP G.m,
+       Assn.free eCtrMaskP G.m, Assn.free rimSP G.n,
+       Assn.free survKsP B.cells.length, Assn.free isIntP B.cells.length,
+       Assn.free resP 5, Assn.free scrP (l107ChildBuildSetsScratch G.n G.m B.words.length)]
+      (l107ChildBuildOpeningSets rimMasksP scanSurvP holeVP ctrVP holeEP ctrEP) Q := by
+  have hplen := B.l107p_parts_length
+  have hwlen_ge := l107p_words_len_ge B
+  have hF_le : 4 * B.M.F + 1 ≤ B.words.length := B.sph_F_le_words
+  have hnc_le : 2 * B.cells.length ≤ B.words.length := B.sph_cells_le_words
+  have hscr_ge : 2 * G.n + G.m + B.cells.length + 2 ≤ l107ChildBuildSetsScratch G.n G.m B.words.length := by
+    unfold l107ChildBuildSetsScratch; wr_omega
+  have hpScr_end : scrP + G.n + G.n + G.m + B.cells.length + 2 < 2 ^ w := by
+    unfold l107ChildBuildSetsScratch at hpScr; wr_omega
+  have henc_le : (B.cells.flatMap Cell.encode).length ≤ B.words.length := by
+    have h := B.sph_cells_sum_encode_le_words
+    rw [List.length_flatMap]
+    have hmap : (List.ofFn fun k : Fin B.cells.length => B.cells[k].encode).map List.length =
+        B.cells.map (fun c => c.encode.length) := by
+      apply List.ext_getElem (by simp); intro i hi _; simp
+    rwa [hmap] at h
+  have h1add := (l107p_words_meta_bounds B).2
+  have hp1_g := l107p_words_get_start B (i := 1) (by wr_omega)
+  have hnc_g := l107p_words_get_nc B
+  -- Pack 22 atoms → 2 atoms for the 7 scalar setup steps!
+  obtain ⟨F0, hF0⟩ := pack_exists
+    (Assn.free scrP G.n * Assn.free rimSP G.n *
+     (Assn.list outMP outM * Assn.list inTopP inTop *
+      Assn.free (scrP + G.n) G.n * Assn.free (scrP + G.n + G.n) G.m *
+      Assn.free survKsP B.cells.length * Assn.free isIntP B.cells.length *
+      Assn.free (scrP + G.n + G.n + G.m) B.cells.length *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length) 2) *
+     (Assn.list regVP regV * Assn.list coreVP coreV * Assn.list z2P z2 * Assn.list sideP side *
+      Assn.free vListP G.n * Assn.free vInvP G.n) *
+     (Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) * Assn.list regEP regE *
+      Assn.list coreEP coreE * Assn.free eListP G.m * Assn.free vCtrP G.n * Assn.free eCtrP G.m *
+      Assn.free eInvP G.m * Assn.free eCtrMaskP G.m * Assn.free resP 5 *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+        (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))))
+  refine se_heap_eq' (Hs' := [Assn.list sphP B.words, packAssn F0])
+    (by
+      simp only [List.prod_cons, List.prod_nil]
+      rw [l107p_scr_split scrP G.n G.m B.cells.length (l107ChildBuildSetsScratch G.n G.m B.words.length) hscr_ge,
+        ← hF0, perm_prep_init]) ?_
+  dsimp only [l107ChildBuildOpeningSets]
+  sep_step; subst p1; rw [hp1_g]
+  sep_step; subst nc; rw [hnc_g]
+  sep_step
+  sep_step; subst pOutV
+  sep_step; subst pOutE
+  sep_step; subst pBdry
+  sep_step; subst pRes2
+  -- Call 1: `rimMasksP` (4 atoms!)
+  obtain ⟨F1, hF1⟩ := pack_exists
+    ((Assn.list outMP outM * Assn.list inTopP inTop *
+      Assn.free (scrP + G.n) G.n * Assn.free (scrP + G.n + G.n) G.m *
+      Assn.free survKsP B.cells.length * Assn.free isIntP B.cells.length *
+      Assn.free (scrP + G.n + G.n + G.m) B.cells.length *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length) 2) *
+     (Assn.list regVP regV * Assn.list coreVP coreV * Assn.list z2P z2 * Assn.list sideP side *
+      Assn.free vListP G.n * Assn.free vInvP G.n) *
+     (Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) * Assn.list regEP regE *
+      Assn.list coreEP coreE * Assn.free eListP G.m * Assn.free vCtrP G.n * Assn.free eCtrP G.m *
+      Assn.free eInvP G.m * Assn.free eCtrMaskP G.m * Assn.free resP 5 *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+        (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))))
+  refine se_heap_eq' (Hs' := [Assn.list sphP B.words, Assn.free scrP G.n, Assn.free rimSP G.n, packAssn F1])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF0, ← hF1, perm_prep_c1]) ?_
+  sep_step from (⟨G, n, B, m, hm⟩ : L107RimMasksInput)
+  -- Call 2: `scanSurvP` (10 atoms!)
+  obtain ⟨F2, hF2⟩ := pack_exists
+    (Assn.list scrP rimN * Assn.list rimSP rimS *
+     (Assn.list regVP regV * Assn.list coreVP coreV * Assn.list z2P z2 * Assn.list sideP side *
+      Assn.free vListP G.n * Assn.free vInvP G.n) *
+     (Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) * Assn.list regEP regE *
+      Assn.list coreEP coreE * Assn.free eListP G.m * Assn.free vCtrP G.n * Assn.free eCtrP G.m *
+      Assn.free eInvP G.m * Assn.free eCtrMaskP G.m * Assn.free resP 5 *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+        (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list sphP B.words, Assn.list outMP outM, Assn.list inTopP inTop,
+     Assn.free (scrP + G.n) G.n, Assn.free (scrP + G.n + G.n) G.m,
+     Assn.free survKsP B.cells.length, Assn.free isIntP B.cells.length,
+     Assn.free (scrP + G.n + G.n + G.m) B.cells.length,
+     Assn.free (scrP + G.n + G.n + G.m + B.cells.length) 2, packAssn F2])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF1, ← hF2, perm_prep_c2]) ?_
+  sep_step from (⟨G, n, B, m, hm, outM, inTop⟩ : L107ScanSurvInput)
+  -- Call 3: `holeVP` (7 atoms!)
+  obtain ⟨F3, hF3⟩ := pack_exists
+    (Assn.list sphP B.words * Assn.list outMP outM * Assn.list inTopP inTop *
+     Assn.list scrP rimN * Assn.list rimSP rimS *
+     Assn.list (scrP + G.n) (B.l107OutCellVPref m B.cells.length) *
+     Assn.list (scrP + G.n + G.n) (B.l107OutCellEPref m B.cells.length) *
+     Assn.list survKsP ((B.l107PeelSurvKs m).map Fin.val) *
+     Assn.free (survKsP + ((B.l107PeelSurvKs m).map Fin.val).length) (B.cells.length - ((B.l107PeelSurvKs m).map Fin.val).length) *
+     Assn.list isIntP (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length => (B.l107PeelIsInt m hm j).toNat) *
+     Assn.free (isIntP + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+     Assn.list (scrP + G.n + G.n + G.m) (B.l107BdryIdxPref m B.cells.length) *
+     Assn.free (scrP + G.n + G.n + G.m + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) *
+     Assn.list (scrP + G.n + G.n + G.m + B.cells.length)
+       [((B.l107PeelSurvKs m).map Fin.val).length, (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length] *
+     (Assn.list gEdgesP (G.edges.flatMap fun p => [p.1, p.2]) * Assn.list regEP regE *
+      Assn.list coreEP coreE * Assn.free eListP G.m * Assn.free vCtrP G.n * Assn.free eCtrP G.m *
+      Assn.free eInvP G.m * Assn.free eCtrMaskP G.m * Assn.free resP 5 *
+      Assn.free (scrP + G.n + G.n + G.m + B.cells.length + 2)
+        (l107ChildBuildSetsScratch G.n G.m B.words.length - (2 * G.n + G.m + B.cells.length + 2))))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list regVP regV, Assn.list coreVP coreV, Assn.list z2P z2, Assn.list sideP side,
+     Assn.free vListP G.n, Assn.free vInvP G.n, packAssn F3])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF2, ← hF3, perm_prep_c3]; simp only [List.length_map]) ?_
+  sep_step from (⟨G.n, o + 1, regV, coreV, z2, side, holeV⟩ : L107HoleVInput)
+  rw [hvLen]
+  refine buildSetsPlain_tail (rimMasksP := rimMasksP) (scanSurvP := scanSurvP) (holeVP := holeVP)
+    hCtrV hHoleE hCtrE G n m o hm B regV regE coreV coreE z2 side outM inTop rimN
+    holeV ctrV holeE ctrE gEdgesP regVP regEP coreVP coreEP z2P sideP sphP outMP inTopP
+    vListP eListP vCtrP eCtrP vInvP eInvP eCtrMaskP rimSP survKsP isIntP resP scrP 0 t2
+    hGval hw2 ho1W hnV1 hnE1 hpEdges hpRegV hpRegE hpCoreE hpZ2 hpSide
+    hpEList hpVCtr hpECtr hpEInv hpECtrM hpRes hpScr
+    hregVL hregVB hregEL hregEB hcoreEL hcoreEB hz2L hz2B hsideL
+    h_1 (hCV_iff rimN h_1) hE_iff hregE_ends hCE_iff
+    (if m = 0 then {v | v ∈ B.ports} else {v | ∃ h : m - 1 < 3 * n + 2, v ∈ (B.D ⟨m - 1, h⟩).verts})
+    rimS (l107p_rimMaskValid_eq_setMask h_2)
+    _ ?_ F3 hF3 Q hQ
+  dsimp only [l107ChildBuildSetsCost, l107BuildRimMasksCost, l107ScanSurvCellsCost,
+    l107BuildHoleVCost, l107BuildCtrVCost, l107BuildHoleECost, l107BuildCtrECost]
+  wr_omega
+
 public theorem l107ChildBuildOpeningSets_meets {w : ℕ} {p : Program}
     {f rimMasksP scanSurvP holeVP ctrVP holeEP ctrEP : ℕ}
     (hp : p.procs[f]? = some (l107ChildBuildOpeningSets rimMasksP scanSurvP holeVP ctrVP holeEP ctrEP))
@@ -323,127 +862,44 @@ public theorem l107ChildBuildOpeningSets_meets {w : ℕ} {p : Program}
   rcases s with ⟨D, p_, n, S, R, T, hR, arcChoice, s_, C, hN, K, P, c, κ, r, blk, L, Gd,
     gpairs, nG, gap, d, m, q, hmq, Z₂, side, hA, o, outM, inTop,
     houtL, houtIff, houtB, hinL, hinIff, hinB⟩
-  dsimp only [l107ChildBuildSetsCost, l107ChildBuildSetsScratch] at *
-  let B := d.sph o
-  let nV := S.graph.n
-  let nE := S.graph.m
-  let nc := B.cells.length
-  let scrLen := 32 * (nV + nE + B.words.length + 1)
+  dsimp only at *
   have hm : m ≤ 3 * n := by wr_omega
-  have hplen := B.l107p_parts_length
-  have hwlen_ge := l107p_words_len_ge B
-  have hw4 : 4 < 2 ^ w := by wr_omega
-  have hF_le : 4 * B.M.F + 1 ≤ B.words.length := B.sph_F_le_words
-  have hnc_le : 2 * B.cells.length ≤ B.words.length := B.sph_cells_le_words
-  have hwords_eq : B.words.length = (d.sph o).words.length := rfl
-  have hnV_eq : nV = S.graph.n := rfl
-  have hnE_eq : nE = S.graph.m := rfl
-  have hnc_eq : nc = B.cells.length := rfl
-  have hpScr_end : scrP + S.graph.n + S.graph.n + S.graph.m + B.cells.length + 2 < 2 ^ w := by
-    wr_omega
-  have henc_le : (B.cells.flatMap Cell.encode).length ≤ B.words.length := by
-    have h := B.sph_cells_sum_encode_le_words
-    rw [List.length_flatMap]
-    have hmap : (List.ofFn fun k : Fin B.cells.length => B.cells[k].encode).map List.length =
-        B.cells.map (fun c => c.encode.length) := by
-      apply List.ext_getElem (by simp)
-      intro i hi _; simp
-    rwa [hmap] at h
-  have h1add := (l107p_words_meta_bounds B).2
-  have hp1_g := l107p_words_get_start B (i := 1) (by wr_omega)
-  have hnc_g := l107p_words_get_nc B
-  have hregV := l107p_setMask_valid nV (d.regV m)
-  have hregE := l107p_setMask_valid nE (d.regE m)
-  have hcoreV := l107p_setMask_valid nV B.coreV
-  have hcoreE := l107p_setMask_valid nE B.coreE
-  have hz2 := l107p_setMask_valid nV (Z₂ : Set ℕ)
-  have hregVL := hregV.1; have hregVB := hregV.2.1
-  have hregEL := hregE.1; have hregEB := hregE.2.1
-  have hcoreVL := hcoreV.1; have hcoreVB := hcoreV.2.1
-  have hcoreEL := hcoreE.1; have hcoreEB := hcoreE.2.1
-  have hz2L := hz2.1; have hz2B := hz2.2.1
-  have hsideL : (sideWords nV side).length = nV := by simp [sideWords]
-  have hscr_ge : 2 * nV + nE + nc + 2 ≤ scrLen := by dsimp only [scrLen]; wr_omega
-  sep_apply (l107p_scr_split scrP nV nE nc scrLen hscr_ge)
-  sep_step; (try subst p1); rw [hp1_g]
-  sep_step; (try subst nc_1); rw [hnc_g]
-  sep_step; (try subst o1)
-  sep_step; (try subst pOutV)
-  sep_step; (try subst pOutE)
-  sep_step; (try subst pBdry)
-  sep_step; (try subst pRes2)
-  -- 1. `l107BuildRimMasks`
-  sep_step from (⟨S.graph, n, B, m, hm⟩ : L107RimMasksInput)
-  -- 2. `l107ScanSurvCells`
-  sep_step from (⟨S.graph, n, B, m, hm, outM, inTop⟩ : L107ScanSurvInput)
-  -- 3. `l107BuildHoleV`
-  have hV_iff := l107p_holeV_iff d (side := side) hregV hcoreV hz2
-  sep_step from (⟨nV, o.1 + 1, setMask nV (d.regV m), setMask nV B.coreV,
-    setMask nV (Z₂ : Set ℕ), sideWords nV side, d.holeV m Z₂ side o⟩ : L107HoleVInput)
-  -- 4. `l107BuildCtrV`
-  have hCV_iff := l107p_ctrV_iff d (side := side) hregV hz2 h_1
-  have hrimNL := h_1.1; have hrimNB := h_1.2.1
-  have houtV_L : (B.l107OutCellVPref m nc).length = nV := by simp [BandSphere.l107OutCellVPref, nV]
-  have houtV_B : ∀ v < nV, (B.l107OutCellVPref m nc).getD v 0 = 0 ∨
-      (B.l107OutCellVPref m nc).getD v 0 = 1 := fun v hv => l107p_outCellV_bit B m hv
-  sep_step from (⟨nV, o.1 + 1, setMask nV (d.regV m), setMask nV (Z₂ : Set ℕ),
-    sideWords nV side, B.l107OutCellVPref m nc, rimN, d.ctrV m Z₂ side o⟩ : L107CtrVInput)
-  -- 5. `l107BuildHoleE`
-  have hE_iff := l107p_holeE_iff d (side := side) hregE hcoreE hz2
-  have hregE_ends := l107p_regE_ends_lt d hregE
-  sep_step from (⟨S.graph, o.1 + 1, setMask nE (d.regE m), setMask nE B.coreE,
-    setMask nV (Z₂ : Set ℕ), sideWords nV side, d.holeE m Z₂ side o⟩ : L107HoleEInput)
-  -- 6. `l107BuildCtrE`
-  have hCE_iff := l107p_ctrE_iff d (side := side) (o := o) hregE hz2
-  have houtE_L : (B.l107OutCellEPref m nc).length = nE := by simp [BandSphere.l107OutCellEPref, nE]
-  have houtE_B : ∀ e < nE, (B.l107OutCellEPref m nc).getD e 0 = 0 ∨
-      (B.l107OutCellEPref m nc).getD e 0 = 1 := fun e he => l107p_outCellE_bit B m he
-  sep_step from (⟨S.graph, o.1 + 1, setMask nE (d.regE m), B.l107OutCellEPref m nc,
-    setMask nV (Z₂ : Set ℕ), sideWords nV side, d.ctrE m Z₂ side o⟩ : L107CtrEInput)
-  -- 7. Write 5 counts into `resP`
-  have hres5 : Assn.free resP 5 = Assn.list resP [0, 0, 0, 0, 0] := rfl
-  sep_apply hres5
-  sep_step; (try subst nSurv); simp only [List.getElem_cons_zero]
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  -- 8. Rewrite boundary cycles, eCtrMask, inv tables, isInt, and merge scratch into
-  -- `Assn.block scrP scrLen`
-  have hrimS_eq : rimS = setMask nV (d.rimS m o) := by
-    have h2' : L107RimMaskValid nV (d.rimS m o) rimS := h_2
-    exact l107p_rimMaskValid_eq_setMask h2'
-  have heCtrM_eq : mask = setMask nE (d.ctrE m Z₂ side o) := l107p_rimMaskValid_eq_setMask h_3
-  rw [hrimS_eq, heCtrM_eq]
-  have hsurv_le : (B.l107PeelSurvKs m).length ≤ nc := by
-    dsimp only [BandSphere.l107PeelSurvKs, nc]
-    exact (List.length_filter_le _ _).trans (by simp)
-  have hbdry_len : (B.l107BdryIdxPref m nc).length = (List.map Fin.val (B.l107PeelSurvKs m)).length := by
-    rw [B.l107BdryIdxPref_length m nc, B.l107SurvKsPref_full m, List.length_map]
-  have hbdry_le : (B.l107BdryIdxPref m nc).length ≤ nc := by
-    rw [hbdry_len, List.length_map]; exact hsurv_le
-  have hmerge := l107p_scr_merge scrP nV nE nc scrLen hscr_ge
-    rimN (B.l107OutCellVPref m nc) (B.l107OutCellEPref m nc) (B.l107BdryIdxPref m nc)
-    (List.map Fin.val (B.l107PeelSurvKs m)).length
-    (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length
-    h_1.1 houtV_L houtE_L hbdry_le
-  rw [hbdry_len] at hmerge
-  sep_apply hmerge
-  sep_apply (show Assn.block scrP scrLen =
-    Assn.block scrP (l107ChildBuildSetsScratch nV nE B.words.length) from rfl)
-  sep_apply (show Assn.list vInvP (l107ChildInvTable nV (l107ChildSetList nV (d.holeV m Z₂ side o))) =
-    Assn.list vInvP (List.ofFn fun v : Fin nV => l107ChildVInv (l107ChildSetList nV (d.holeV m Z₂ side o)) v.1) from rfl)
-  sep_apply (show Assn.list eInvP (l107ChildInvTable S.graph.m (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))) =
-    Assn.list eInvP (List.ofFn fun e : Fin nE => l107ChildEInv (l107ChildSetList nE (d.holeE m Z₂ side o)) e.1) from rfl)
-  have hisInt_len : (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length =>
-      (B.l107PeelIsInt m hm j).toNat).length = (B.l107PeelSurvKs m).length := by
-    simp [BandSphere.l107PeelOrdCells_length]
-  simp only [List.length_map, List.set_cons_zero, List.set_cons_succ]
-  rw [hvLen, heLen, hvcLen, hecLen]
-  sep_apply (show Assn.free (isIntP + (B.l107PeelSurvKs m).length) (B.cells.length - (B.l107PeelSurvKs m).length) =
-    Assn.free (isIntP + (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length =>
-      (B.l107PeelIsInt m hm j).toNat).length)
-      (B.cells.length - (List.ofFn fun j : Fin (B.l107PeelOrdCells m hm).length =>
-        (B.l107PeelIsInt m hm j).toNat).length) by rw [hisInt_len])
-  dsimp only [l107BuildRimMasksCost, l107ScanSurvCellsCost, l107BuildHoleVCost, l107BuildCtrVCost,
-    l107BuildHoleECost, l107BuildCtrECost]
-  sep_step
+  have ho2 : o.1 < κ.openings := o.2
+  have ho1W : o.1 + 1 < 2 ^ w := by wr_omega
+  have hregV := l107p_setMask_valid S.graph.n (d.regV m)
+  have hregE := l107p_setMask_valid S.graph.m (d.regE m)
+  have hcoreV := l107p_setMask_valid S.graph.n (d.sph o).coreV
+  have hcoreE := l107p_setMask_valid S.graph.m (d.sph o).coreE
+  have hz2 := l107p_setMask_valid S.graph.n (Z₂ : Set ℕ)
+  refine buildSetsPlain hRim hScan hHoleV hCtrV hHoleE hCtrE
+    S.graph n m o.1 hm (d.sph o)
+    (setMask S.graph.n (d.regV m)) (setMask S.graph.m (d.regE m))
+    (setMask S.graph.n (d.sph o).coreV) (setMask S.graph.m (d.sph o).coreE)
+    (setMask S.graph.n (Z₂ : Set ℕ)) (sideWords S.graph.n side) outM inTop
+    (d.holeV m Z₂ side o) (d.ctrV m Z₂ side o) (d.holeE m Z₂ side o) (d.ctrE m Z₂ side o)
+    gEdgesP regVP regEP coreVP coreEP z2P sideP sphP outMP inTopP
+    vListP eListP vCtrP eCtrP vInvP eInvP eCtrMaskP rimSP survKsP isIntP resP scrP
+    hGval hw2 ho1W hnV1 hnE1 hpEdges hpRegV hpRegE hpCoreV hpCoreE hpZ2 hpSide
+    hpSph hpOutM hpInTop hpVList hpEList hpVCtr hpECtr hpVInv hpEInv hpECtrM hpRimS
+    hpSurv hpIsInt hpRes hpScr
+    hregV.1 hregV.2.1 hregE.1 hregE.2.1 hcoreV.1 hcoreV.2.1 hcoreE.1 hcoreE.2.1 hz2.1 hz2.2.1
+    (by simp [sideWords]) houtL houtIff houtB hinL hinIff hinB
+    (l107p_holeV_iff d (side := side) hregV hcoreV hz2)
+    (fun rimN hrimN => l107p_ctrV_iff d (side := side) hregV hz2 hrimN)
+    (l107p_holeE_iff d (side := side) hregE hcoreE hz2)
+    (l107p_regE_ends_lt d hregE)
+    (l107p_ctrE_iff d (side := side) (o := o) hregE hz2)
+    _ fun _ => ?_
+  dsimp only [l107ChildBuildOpeningSetsSpec]
+  refine Assn.le_iSup_of gEdgesP (Assn.le_iSup_of regVP (Assn.le_iSup_of regEP
+    (Assn.le_iSup_of coreVP (Assn.le_iSup_of coreEP (Assn.le_iSup_of z2P (Assn.le_iSup_of sideP
+    (Assn.le_iSup_of sphP (Assn.le_iSup_of outMP (Assn.le_iSup_of inTopP
+    (Assn.le_iSup_of vListP (Assn.le_iSup_of eListP (Assn.le_iSup_of vCtrP (Assn.le_iSup_of eCtrP
+    (Assn.le_iSup_of vInvP (Assn.le_iSup_of eInvP (Assn.le_iSup_of eCtrMaskP (Assn.le_iSup_of rimSP
+    (Assn.le_iSup_of survKsP (Assn.le_iSup_of isIntP (Assn.le_iSup_of resP (Assn.le_iSup_of scrP
+    ?_)))))))))))))))))))))
+  simp only [mul_assoc]
+  exact Assn.le_pure_mul ⟨trivial, rfl⟩ le_rfl
+
 
 end MinorDecomp

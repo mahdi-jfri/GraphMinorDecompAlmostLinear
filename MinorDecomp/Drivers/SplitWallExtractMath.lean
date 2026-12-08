@@ -6,6 +6,7 @@ import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical and BFS-tree lemmas for Word-RAM wall extraction (`SplitWallExtractMath`)

@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.WramStrengthenMath
 import Mathlib.Tactic.GCongr
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The fourth stage of the graft, part two (`refGraftStage4b`)
@@ -206,9 +207,41 @@ noncomputable def refGraftStage4bSpec (ws : ℕ) : Spec (RefGraftRun ws × List 
       Assn.list (pScr + 15 * R.d.bufLen) [R.d.nTot, R.p1.numV, R.p1.nEdges] *
       Assn.list pActiveHdr R.hdr'.toList
 
-/-- The spec of `refGraftStage4b` with the arrays in the bundle of `refGraftInstallAuxSpec`, and
-with the post that the calls give. -/
-noncomputable def refGraftStage4bRawSpec (ws : ℕ) : Spec (RefGraftRun ws × List ℕ) where
+private irreducible_def stage4bRestPre {ws : ℕ} (R : RefGraftRun ws) (ord0 : List ℕ)
+    (pOrderOut pScr : ℕ) : Assn :=
+  RefGraftAuxActiveAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
+    R.d.h.pEdges R.d.h.pDep R.d.h.pHeight R.d.h.pTop R.g2 R.d.a.dep R.d.a.height R.d.a.top *
+  Assn.list R.d.h.pFree R.free2 *
+  Assn.list R.d.pInBlk R.p1.inBlk * Assn.list (pScr + 2 * R.d.bufLen) R.p1.edgeU *
+  Assn.list (pScr + 3 * R.d.bufLen) R.p1.edgeV *
+  Assn.list (pScr + 51 * R.d.bufLen) ((R.s 51).take R.out3b.kNew) *
+  Assn.list (pScr + 51 * R.d.bufLen + R.out3b.kNew) ((R.s 51).drop R.out3b.kNew) *
+  Assn.list pOrderOut ord0 *
+  Assn.list (pScr + R.d.bufLen) (R.p1.vOf.take R.p1.numV) *
+  Assn.list (pScr + R.d.bufLen + R.p1.numV) (R.p1.vOf.drop R.p1.numV) *
+  Assn.list R.d.pMapV R.d3.mapV2
+
+private irreducible_def stage4bPostNoHdr {ws : ℕ} (R : RefGraftRun ws) (ord0 : List ℕ)
+    (pOrderOut pScr : ℕ) : Assn :=
+  RefGraftAuxActiveAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
+    R.d.h.pEdges R.d.h.pDep R.d.h.pHeight R.d.h.pTop (refGraftAuxG (R.dAuxr ord0))
+    (refGraftAuxDep (R.dAuxr ord0)) (refGraftAuxHeight (R.dAuxr ord0))
+    (refGraftAuxTop (R.dAuxr ord0)) *
+  Assn.list R.d.h.pFree R.free2 *
+  Assn.list R.d.pInBlk R.p1.inBlk * Assn.list (pScr + 2 * R.d.bufLen) R.p1.edgeU *
+  Assn.list (pScr + 3 * R.d.bufLen) R.p1.edgeV *
+  Assn.list (pScr + 51 * R.d.bufLen) (refGraftAuxTopOrd (R.dAuxr ord0)) *
+  Assn.list (pScr + 51 * R.d.bufLen + R.out3b.kNew) ((R.s 51).drop R.out3b.kNew) *
+  Assn.list pOrderOut (refGraftAuxOrdOut (R.dAuxr ord0)) *
+  Assn.list (pScr + R.d.bufLen) (R.p1.vOf.take R.p1.numV) *
+  Assn.list (pScr + R.d.bufLen + R.p1.numV) (R.p1.vOf.drop R.p1.numV) *
+  Assn.list R.d.pMapV (clearMarksModel (R.p1.vOf.take R.p1.numV) R.d3.mapV2) *
+  Assn.list (pScr + 15 * R.d.bufLen)
+    [R.d.nTot, (R.p1.vOf.take R.p1.numV).length, R.p1.nEdges]
+
+/-- The spec of `refGraftStage4b` with untouched arrays bundled into `stage4bRestPre` and
+`stage4bPostNoHdr` so the address setup and header-store steps run on a 2–3 atom heap. -/
+private noncomputable def refGraftStage4bRawSpec (ws : ℕ) : Spec (RefGraftRun ws × List ℕ) where
   pre := fun (R, ord0) args =>
     ⨆ (pActiveHdr : ℕ) (pOrderOut : ℕ) (pScr : ℕ),
       ⌜args = [R.d.mX, R.cn.nCN, R.p1.numComps, R.rootG, R.d.h.cap,
@@ -217,17 +250,7 @@ noncomputable def refGraftStage4bRawSpec (ws : ℕ) : Spec (RefGraftRun ws × Li
           R.d.pInBlk, R.d.pMapV, pActiveHdr, pOrderOut, pScr, R.d.bufLen] ∧
         pScr + 53 * R.d.bufLen < 2 ^ ws ∧
         ord0.length = R.d.h.cap⌝ *
-      RefGraftAuxActiveAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pDep R.d.h.pHeight R.d.h.pTop R.g2 R.d.a.dep R.d.a.height R.d.a.top *
-      Assn.list R.d.h.pFree R.free2 *
-      Assn.list R.d.pInBlk R.p1.inBlk * Assn.list (pScr + 2 * R.d.bufLen) R.p1.edgeU *
-      Assn.list (pScr + 3 * R.d.bufLen) R.p1.edgeV *
-      (Assn.list (pScr + 51 * R.d.bufLen) ((R.s 51).take R.out3b.kNew) *
-        Assn.list (pScr + 51 * R.d.bufLen + R.out3b.kNew) ((R.s 51).drop R.out3b.kNew)) *
-      Assn.list pOrderOut ord0 *
-      (Assn.list (pScr + R.d.bufLen) (R.p1.vOf.take R.p1.numV) *
-        Assn.list (pScr + R.d.bufLen + R.p1.numV) (R.p1.vOf.drop R.p1.numV)) *
-      Assn.list R.d.pMapV R.d3.mapV2 *
+      stage4bRestPre R ord0 pOrderOut pScr *
       Assn.list (pScr + 15 * R.d.bufLen)
         [R.d.nTot, (R.p1.vOf.take R.p1.numV).length, R.p1.nEdges] *
       Assn.list pActiveHdr R.hdrL
@@ -237,21 +260,7 @@ noncomputable def refGraftStage4bRawSpec (ws : ℕ) : Spec (RefGraftRun ws × Li
           dynBagCap R.d.k, R.d.h.nFree, R.d.h.mLive, R.d.h.pPar, R.d.h.pLeft, R.d.h.pRight,
           R.d.h.pBagLen, R.d.h.pBag, R.d.h.pEdges, R.d.h.pDep, R.d.h.pHeight, R.d.h.pTop,
           R.d.pInBlk, R.d.pMapV, pActiveHdr, pOrderOut, pScr, R.d.bufLen] ∧ o = R.out3b.kNew⌝ *
-      RefGraftAuxActiveAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pDep R.d.h.pHeight R.d.h.pTop (refGraftAuxG (R.dAuxr ord0))
-        (refGraftAuxDep (R.dAuxr ord0)) (refGraftAuxHeight (R.dAuxr ord0))
-        (refGraftAuxTop (R.dAuxr ord0)) *
-      Assn.list R.d.h.pFree R.free2 *
-      Assn.list R.d.pInBlk R.p1.inBlk * Assn.list (pScr + 2 * R.d.bufLen) R.p1.edgeU *
-      Assn.list (pScr + 3 * R.d.bufLen) R.p1.edgeV *
-      (Assn.list (pScr + 51 * R.d.bufLen) (refGraftAuxTopOrd (R.dAuxr ord0)) *
-        Assn.list (pScr + 51 * R.d.bufLen + R.out3b.kNew) ((R.s 51).drop R.out3b.kNew)) *
-      Assn.list pOrderOut (refGraftAuxOrdOut (R.dAuxr ord0)) *
-      (Assn.list (pScr + R.d.bufLen) (R.p1.vOf.take R.p1.numV) *
-        Assn.list (pScr + R.d.bufLen + R.p1.numV) (R.p1.vOf.drop R.p1.numV)) *
-      Assn.list R.d.pMapV (clearMarksModel (R.p1.vOf.take R.p1.numV) R.d3.mapV2) *
-      Assn.list (pScr + 15 * R.d.bufLen)
-        [R.d.nTot, (R.p1.vOf.take R.p1.numV).length, R.p1.nEdges] *
+      stage4bPostNoHdr R ord0 pOrderOut pScr *
       Assn.list pActiveHdr
         (((R.hdrL.set 7 (R.d.h.mLive - R.d.nTot + (R.d.mX + R.cn.nCN + R.p1.numComps))).set
           8 R.rootG).set 32 (R.d.h.nFree - (R.d.mX + R.cn.nCN + R.p1.numComps) + R.d.nTot))
@@ -277,10 +286,9 @@ lemma RefGraftRun.vOf_take_len {ws : ℕ} (R : RefGraftRun ws) :
   rw [List.length_take]
   wr_omega
 
-set_option maxHeartbeats 1000000 in
 /-- `refGraftStage4b` meets `refGraftStage4bRawSpec`, for the auxiliary arrays with the constant
 `Ka`. -/
-theorem refGraftStage4bRaw_meets {ws : ℕ} {prog : Program} {f auxP clearP Ka : ℕ}
+private theorem refGraftStage4bRaw_meets {ws : ℕ} {prog : Program} {f auxP clearP Ka : ℕ}
     (hp : prog.procs[f]? = some (refGraftStage4b auxP clearP))
     (haux : Meets ws prog auxP ((refGraftInstallAuxSpec ws).withCost fun d _ =>
       Ka * (d.kNew * (d.B * d.B + 1) + d.nEdges * (d.B + 1) + 1)))
@@ -329,21 +337,32 @@ theorem refGraftStage4bRaw_meets {ws : ℕ} {prog : Program} {f auxP clearP Ka :
   obtain ⟨hm3, ha3⟩ := refGraftMod_addr_lt (i := 3) (by norm_num) hws
   obtain ⟨hm15, ha15⟩ := refGraftMod_addr_lt (i := 15) (by norm_num) hws
   obtain ⟨hm51, ha51⟩ := refGraftMod_addr_lt (i := 51) (by norm_num) hws
-  iterate 9 sep_step
+  apply se_hide_Q; intro Qpost hQpost
+  sep_step
+  subst_vars
+  sep_step
+  sep_step
+  sep_step
+  apply se_hide_Hs; intro Hpre hHpre
+  iterate 5 sep_step
   have hnumV' : numV = (R.p1.vOf.take R.p1.numV).length := by
-    subst hb15; rw [hnumV]; simp
+    rw [hnumV]; simp
   have hnEdges' : nEdges = R.p1.nEdges := by
-    subst hb15; rw [hnEdges]; simp
+    rw [hnEdges]; simp
   subst hnumV' hnEdges'
   obtain ⟨hL0, -⟩ := hL0
   subst hL0
   subst_vars
+  apply se_unhide_Hs hHpre; clear hHpre
+  sep_apply stage4bRestPre_def R ord0 pOrderOut pScr
   have hv : RefGraftInstallAuxValid ws (R.dAuxr ord0) := R.validAux hord
   have hcost : Ka * (R.out3b.kNew * (dynBagCap R.d.k * dynBagCap R.d.k + 1) +
       R.p1.nEdges * (dynBagCap R.d.k + 1) + 1) = Ka * R.cost4b := rfl
   sep_step from (R.dAuxr ord0)
   sep_step from ((R.p1.vOf.take R.p1.numV, R.d3.mapV2))
+  sep_apply (stage4bPostNoHdr_def R ord0 pOrderOut pScr).symm
   iterate 5 sep_step
+  rw [hQpost.1]; clear hQpost
   sep_step
 
 /-! ## From the raw spec to the spec -/
@@ -354,7 +373,7 @@ lemma RefGraftRun.numV_le_vOf {ws : ℕ} (R : RefGraftRun ws) : R.p1.numV ≤ R.
 
 /-- The pre of `refGraftStage4bSpec` is the pre of `refGraftStage4bRawSpec`: the arrays are put
 in the bundle of `refGraftInstallAux`, and buffers `1` and `51` are cut. -/
-lemma RefGraftRun.stage4b_pre_eq {ws : ℕ} (R : RefGraftRun ws) (ord0 args : List ℕ)
+private lemma RefGraftRun.stage4b_pre_eq {ws : ℕ} (R : RefGraftRun ws) (ord0 args : List ℕ)
     (pActiveHdr pOrderOut pScr : ℕ) :
     (⌜args = [R.d.mX, R.cn.nCN, R.p1.numComps, R.rootG, R.d.h.cap,
           dynBagCap R.d.k, R.d.h.nFree, R.d.h.mLive, R.d.h.pPar, R.d.h.pLeft, R.d.h.pRight,
@@ -380,52 +399,31 @@ lemma RefGraftRun.stage4b_pre_eq {ws : ℕ} (R : RefGraftRun ws) (ord0 args : Li
           R.d.pInBlk, R.d.pMapV, pActiveHdr, pOrderOut, pScr, R.d.bufLen] ∧
         pScr + 53 * R.d.bufLen < 2 ^ ws ∧
         ord0.length = R.d.h.cap⌝ *
-      RefGraftAuxActiveAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pDep R.d.h.pHeight R.d.h.pTop R.g2 R.d.a.dep R.d.a.height R.d.a.top *
-      Assn.list R.d.h.pFree R.free2 *
-      Assn.list R.d.pInBlk R.p1.inBlk * Assn.list (pScr + 2 * R.d.bufLen) R.p1.edgeU *
-      Assn.list (pScr + 3 * R.d.bufLen) R.p1.edgeV *
-      (Assn.list (pScr + 51 * R.d.bufLen) ((R.s 51).take R.out3b.kNew) *
-        Assn.list (pScr + 51 * R.d.bufLen + R.out3b.kNew) ((R.s 51).drop R.out3b.kNew)) *
-      Assn.list pOrderOut ord0 *
-      (Assn.list (pScr + R.d.bufLen) (R.p1.vOf.take R.p1.numV) *
-        Assn.list (pScr + R.d.bufLen + R.p1.numV) (R.p1.vOf.drop R.p1.numV)) *
-      Assn.list R.d.pMapV R.d3.mapV2 *
+      stage4bRestPre R ord0 pOrderOut pScr *
       Assn.list (pScr + 15 * R.d.bufLen)
         [R.d.nTot, (R.p1.vOf.take R.p1.numV).length, R.p1.nEdges] *
       Assn.list pActiveHdr R.hdrL) := by
   rw [refGraftP1_split (p := pScr + 51 * R.d.bufLen) (k := R.out3b.kNew) (xs := R.s 51)
       (by rw [R.sL 51 (by norm_num)]; exact R.kNew_le.2.2.1),
     refGraftP1_split (p := pScr + R.d.bufLen) (k := R.p1.numV) (xs := R.p1.vOf) R.numV_le_vOf,
-    R.vOf_take_len, RefGraftGeomFreeAssn_def, RefGraftAuxActiveAssn_def]
-  ac_rfl
+    R.vOf_take_len, stage4bRestPre_def, RefGraftGeomFreeAssn_def, RefGraftAuxActiveAssn_def]
+  simp only [← mul_assoc]
+  have h1 : ∀ P F d h t : Assn, P * F * d * h * t = P * d * h * t * F :=
+    fun _ _ _ _ _ => by ac_rfl
+  rw [h1 _ (Assn.list R.d.h.pFree R.free2)]
 
 /-- The post of `refGraftStage4bRawSpec` gives the post of `refGraftStage4bSpec`: the outputs of
 `refGraftInstallAux` are the arrays of `RefGraftRun.g3`, `RefGraftRun.dep1`,
 `RefGraftRun.height1`, `RefGraftRun.top1` and the order `RefGraftRun.ordOut`, the marks are
 zero again (`RefGraftRun.mapV_clear`), and the header is `RefGraftRun.hdr'`
 (`RefGraftRun.hdr'_toList`, `RefGraftRun.m'_eq`). -/
-lemma RefGraftRun.stage4b_post_le {ws : ℕ} (R : RefGraftRun ws) (ord0 args : List ℕ)
+private lemma RefGraftRun.stage4b_post_le {ws : ℕ} (R : RefGraftRun ws) (ord0 args : List ℕ)
     (o pActiveHdr pOrderOut pScr : ℕ) :
     (⌜args = [R.d.mX, R.cn.nCN, R.p1.numComps, R.rootG, R.d.h.cap,
           dynBagCap R.d.k, R.d.h.nFree, R.d.h.mLive, R.d.h.pPar, R.d.h.pLeft, R.d.h.pRight,
           R.d.h.pBagLen, R.d.h.pBag, R.d.h.pEdges, R.d.h.pDep, R.d.h.pHeight, R.d.h.pTop,
           R.d.pInBlk, R.d.pMapV, pActiveHdr, pOrderOut, pScr, R.d.bufLen] ∧ o = R.out3b.kNew⌝ *
-      RefGraftAuxActiveAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pDep R.d.h.pHeight R.d.h.pTop (refGraftAuxG (R.dAuxr ord0))
-        (refGraftAuxDep (R.dAuxr ord0)) (refGraftAuxHeight (R.dAuxr ord0))
-        (refGraftAuxTop (R.dAuxr ord0)) *
-      Assn.list R.d.h.pFree R.free2 *
-      Assn.list R.d.pInBlk R.p1.inBlk * Assn.list (pScr + 2 * R.d.bufLen) R.p1.edgeU *
-      Assn.list (pScr + 3 * R.d.bufLen) R.p1.edgeV *
-      (Assn.list (pScr + 51 * R.d.bufLen) (refGraftAuxTopOrd (R.dAuxr ord0)) *
-        Assn.list (pScr + 51 * R.d.bufLen + R.out3b.kNew) ((R.s 51).drop R.out3b.kNew)) *
-      Assn.list pOrderOut (refGraftAuxOrdOut (R.dAuxr ord0)) *
-      (Assn.list (pScr + R.d.bufLen) (R.p1.vOf.take R.p1.numV) *
-        Assn.list (pScr + R.d.bufLen + R.p1.numV) (R.p1.vOf.drop R.p1.numV)) *
-      Assn.list R.d.pMapV (clearMarksModel (R.p1.vOf.take R.p1.numV) R.d3.mapV2) *
-      Assn.list (pScr + 15 * R.d.bufLen)
-        [R.d.nTot, (R.p1.vOf.take R.p1.numV).length, R.p1.nEdges] *
+      stage4bPostNoHdr R ord0 pOrderOut pScr *
       Assn.list pActiveHdr
         (((R.hdrL.set 7 (R.d.h.mLive - R.d.nTot + (R.d.mX + R.cn.nCN + R.p1.numComps))).set
           8 R.rootG).set 32 (R.d.h.nFree - (R.d.mX + R.cn.nCN + R.p1.numComps) + R.d.nTot))) ≤
@@ -457,11 +455,23 @@ lemma RefGraftRun.stage4b_post_le {ws : ℕ} (R : RefGraftRun ws) (ord0 args : L
   have x51 : R.out3b.kNew + ((R.s 51).drop R.out3b.kNew).length = R.d.bufLen := by
     rw [List.length_drop, R.sL 51 (by norm_num)]
     exact Nat.add_sub_cancel' R.kNew_le.2.2.1
-  rw [eG, eD, eH, eT, eO, eQ, hkN, R.mapV_clear, R.vOf_take_len,
-    ← refGraftP1_split (p := pScr + R.d.bufLen) (k := R.p1.numV) (xs := R.p1.vOf) R.numV_le_vOf,
+  rw [stage4bPostNoHdr_def, eG, eD, eH, eT, eO, eQ, hkN, R.mapV_clear, R.vOf_take_len,
     R.hdr'_toList, R.hdrL_eq, R.m'_eq, eF]
-  gcongr
-  exact refGraftP1_join_le_block R.topOrd_len x51
+  simp only [← mul_assoc]
+  have hstep : ∀ P a51 b51 B51 O v1 v2 V M C H : Assn,
+      a51 * b51 ≤ B51 → v1 * v2 = V →
+      P * a51 * b51 * O * v1 * v2 * M * C * H ≤ P * B51 * O * V * M * C * H := by
+    intro P a51 b51 B51 O v1 v2 V M C H h1 h2
+    calc P * a51 * b51 * O * v1 * v2 * M * C * H
+        = (P * (a51 * b51)) * O * (v1 * v2) * M * C * H := by simp only [mul_assoc]
+      _ ≤ P * B51 * O * V * M * C * H := by
+          rw [h2]
+          exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+            (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+              le_rfl h1) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl
+  exact hstep _ _ _ _ _ _ _ _ _ _ _
+    (refGraftP1_join_le_block R.topOrd_len x51)
+    (refGraftP1_split (p := pScr + R.d.bufLen) (k := R.p1.numV) (xs := R.p1.vOf) R.numV_le_vOf).symm
 
 /-- **`refGraftStage4b` meets its spec**, for the auxiliary arrays with the constant `Ka`. -/
 theorem refGraftStage4b_meets {ws : ℕ} {prog : Program} {f auxP clearP Ka : ℕ}

@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.L131CylAlgoEmit
 public import MinorDecomp.Wall.L131CylTables
 public import MinorDecomp.Wall.L131CylMasksSpec
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Cylinder-Words Driver of Lemma 13.1 (`l131Cyl`, Piece c-5)

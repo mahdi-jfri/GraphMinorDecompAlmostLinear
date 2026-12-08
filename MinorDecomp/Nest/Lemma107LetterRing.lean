@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterLift
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cycle paste of the child sphere (Lemma 10.7 for one letter)

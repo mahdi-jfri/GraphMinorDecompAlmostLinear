@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108SepZ
 public import MinorDecomp.Nest.Lemma108MarkOps
 public import MinorDecomp.Wram.Components
 public import MinorDecomp.Nest.Lemma108Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sides before the fans, from the components (a step of `splitEntry`, mathematics)

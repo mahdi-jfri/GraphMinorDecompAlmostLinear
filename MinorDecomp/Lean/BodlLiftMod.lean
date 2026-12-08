@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Lean.BodlSmallLift
 public import MinorDecomp.Lean.BodlBigLift
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of Lemmas 5.4 and 5.5
@@ -56,36 +58,36 @@ theorem lfMod_load_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 
     Meets w p (idx "tdBagArr") ((tdBagArrSpec w).withCost fun x _ =>
       60 * (encLists x.1).length + 30) ∧
     Meets w p (idx "tdLoad") ((tdLoadSpec w).withCost fun x _ => tdLoadCost x.2 x.1.n) := by
-  have hcp := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
+  have hcp := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
   have hibd : Meets w p (idx "incBuild")
       ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m) :=
     incBuild_meets hw
       (hinc.get (n := "incBuild")
         (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-        (by simp [Wram.incMod]))
+        (by first | mem_step | simp [Wram.incMod]))
       (incCount_meets hw (hinc.get (n := "incCount") (b := fun _ => incCount)
-        (by simp [Wram.incMod])))
-      (prefixSums_meets (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod])))
+        (by first | mem_step | simp [Wram.incMod])))
+      (prefixSums_meets (arrayMod_get harr (n := "prefixSums") (by first | mem_step | simp [arrayMod])))
       (incFill_meets hw (hinc.get (n := "incFill") (b := fun _ => incFill)
-        (by simp [Wram.incMod])))
+        (by first | mem_step | simp [Wram.incMod])))
   have hbfs := centroidBfs_meets (w := w)
     (hcen.get (n := "centroidBfs") (b := fun idx => centroidBfs (idx "centroidBfsScan"))
-      (by simp [centroidMod]))
+      (by first | mem_step | simp [centroidMod]))
     (centroidBfsScan_meets (hcen.get (n := "centroidBfsScan") (b := fun _ => centroidBfsScan)
-      (by simp [centroidMod])))
+      (by first | mem_step | simp [centroidMod])))
   have hrow := cliqInitRow_meets (w := w)
-    (hp.get (n := "cliqInitRow") (b := fun _ => cliqInitRow) (by simp [lfMod]))
+    (hp.get (n := "cliqInitRow") (b := fun _ => cliqInitRow) (by first | mem_step | simp [lfMod]))
   have hcini := cliqInit_meets
     (hp.get (n := "cliqInit")
       (b := fun idx => cliqInit (idx "centroidBfs") (idx "fill") (idx "cliqInitRow"))
-      (by simp [lfMod])) hbfs hfill hrow
+      (by first | mem_step | simp [lfMod])) hbfs hfill hrow
   have hba := tdBagArr_meets
-    (hp.get (n := "tdBagArr") (b := fun idx => tdBagArr (idx "copy")) (by simp [lfMod])) hcp
+    (hp.get (n := "tdBagArr") (b := fun idx => tdBagArr (idx "copy")) (by first | mem_step | simp [lfMod])) hcp
   exact ⟨hba, tdLoad_meets
     (hp.get (n := "tdLoad")
       (b := fun idx => tdLoad (idx "tdBagArr") (idx "copy") (idx "incBuild") (idx "cliqInit"))
-      (by simp [lfMod])) hba hcp hibd hcini⟩
+      (by first | mem_step | simp [lfMod])) hba hcp hibd hcini⟩
 
 /-- **Korhonen, Lemmas 5.4 and 5.5**, in every program that places `lfMod` with `arrayMod`,
 `Wram.incMod` and `centroidMod`. -/
@@ -96,73 +98,73 @@ theorem lfMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^
       smLiftCost x.G x.D x.G'.n x.Il.length) ∧
     Meets w p (idx "bgLift") ((bgLiftSpec w).withCost fun x _ =>
       bgLiftCost x.G x.D x.G'.n x.Il.length) := by
-  have hcp := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
+  have hcp := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
   have hibd : Meets w p (idx "incBuild")
       ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m) :=
     incBuild_meets hw
       (hinc.get (n := "incBuild")
         (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-        (by simp [Wram.incMod]))
+        (by first | mem_step | simp [Wram.incMod]))
       (incCount_meets hw (hinc.get (n := "incCount") (b := fun _ => incCount)
-        (by simp [Wram.incMod])))
-      (prefixSums_meets (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod])))
+        (by first | mem_step | simp [Wram.incMod])))
+      (prefixSums_meets (arrayMod_get harr (n := "prefixSums") (by first | mem_step | simp [arrayMod])))
       (incFill_meets hw (hinc.get (n := "incFill") (b := fun _ => incFill)
-        (by simp [Wram.incMod])))
+        (by first | mem_step | simp [Wram.incMod])))
   have hbfs := centroidBfs_meets (w := w)
     (hcen.get (n := "centroidBfs") (b := fun idx => centroidBfs (idx "centroidBfsScan"))
-      (by simp [centroidMod]))
+      (by first | mem_step | simp [centroidMod]))
     (centroidBfsScan_meets (hcen.get (n := "centroidBfsScan") (b := fun _ => centroidBfsScan)
-      (by simp [centroidMod])))
+      (by first | mem_step | simp [centroidMod])))
   have hrow := cliqInitRow_meets (w := w)
-    (hp.get (n := "cliqInitRow") (b := fun _ => cliqInitRow) (by simp [lfMod]))
+    (hp.get (n := "cliqInitRow") (b := fun _ => cliqInitRow) (by first | mem_step | simp [lfMod]))
   have hcini := cliqInit_meets
     (hp.get (n := "cliqInit")
       (b := fun idx => cliqInit (idx "centroidBfs") (idx "fill") (idx "cliqInitRow"))
-      (by simp [lfMod])) hbfs hfill hrow
+      (by first | mem_step | simp [lfMod])) hbfs hfill hrow
   have hcq := cliqQuery_meets (w := w)
-    (hp.get (n := "cliqQuery") (b := fun _ => cliqQuery) (by simp [lfMod]))
+    (hp.get (n := "cliqQuery") (b := fun _ => cliqQuery) (by first | mem_step | simp [lfMod]))
   have hmnb := lfMapNb_meets (w := w)
-    (hp.get (n := "lfMapNb") (b := fun _ => lfMapNb) (by simp [lfMod]))
+    (hp.get (n := "lfMapNb") (b := fun _ => lfMapNb) (by first | mem_step | simp [lfMod]))
   have hqry := lfQueries_meets
-    (hp.get (n := "lfQueries") (b := fun idx => lfQueries (idx "cliqQuery")) (by simp [lfMod]))
+    (hp.get (n := "lfQueries") (b := fun idx => lfQueries (idx "cliqQuery")) (by first | mem_step | simp [lfMod]))
     hcq
   have hba := tdBagArr_meets
-    (hp.get (n := "tdBagArr") (b := fun idx => tdBagArr (idx "copy")) (by simp [lfMod])) hcp
+    (hp.get (n := "tdBagArr") (b := fun idx => tdBagArr (idx "copy")) (by first | mem_step | simp [lfMod])) hcp
   have htdl := tdLoad_meets
     (hp.get (n := "tdLoad")
       (b := fun idx => tdLoad (idx "tdBagArr") (idx "copy") (idx "incBuild") (idx "cliqInit"))
-      (by simp [lfMod])) hba hcp hibd hcini
+      (by first | mem_step | simp [lfMod])) hba hcp hibd hcini
   have hprep := lfPrep_meets
     (hp.get (n := "lfPrep")
       (b := fun idx => lfPrep (idx "incBuild") (idx "lfMapNb") (idx "tdLoad") (idx "lfQueries"))
-      (by simp [lfMod])) hibd hmnb htdl hqry
+      (by first | mem_step | simp [lfMod])) hibd hmnb htdl hqry
   have hbg := lfBag_meets (w := w)
-    (hp.get (n := "lfBag") (b := fun _ => lfBag) (by simp [lfMod]))
+    (hp.get (n := "lfBag") (b := fun _ => lfBag) (by first | mem_step | simp [lfMod]))
   have hbgs := lfBags_meets
-    (hp.get (n := "lfBags") (b := fun idx => lfBags (idx "lfBag")) (by simp [lfMod])) hbg
+    (hp.get (n := "lfBags") (b := fun idx => lfBags (idx "lfBag")) (by first | mem_step | simp [lfMod])) hbg
   have hlv := smLeaves_meets
-    (hp.get (n := "smLeaves") (b := fun idx => smLeaves (idx "copy")) (by simp [lfMod])) hcp
+    (hp.get (n := "smLeaves") (b := fun idx => smLeaves (idx "copy")) (by first | mem_step | simp [lfMod])) hcp
   have hed := smEdges_meets (w := w)
-    (hp.get (n := "smEdges") (b := fun _ => smEdges) (by simp [lfMod]))
+    (hp.get (n := "smEdges") (b := fun _ => smEdges) (by first | mem_step | simp [lfMod]))
   have hso := smOut_meets
     (hp.get (n := "smOut")
       (b := fun idx => smOut (idx "lfBags") (idx "smLeaves") (idx "copy") (idx "smEdges"))
-      (by simp [lfMod])) hbgs hlv hcp hed
+      (by first | mem_step | simp [lfMod])) hbgs hlv hcp hed
   have hpr := bgPairs_meets (w := w)
-    (hp.get (n := "bgPairs") (b := fun _ => bgPairs) (by simp [lfMod]))
+    (hp.get (n := "bgPairs") (b := fun _ => bgPairs) (by first | mem_step | simp [lfMod]))
   have hsk := tdSkip_meets (w := w)
-    (hp.get (n := "tdSkip") (b := fun _ => tdSkip) (by simp [lfMod]))
+    (hp.get (n := "tdSkip") (b := fun _ => tdSkip) (by first | mem_step | simp [lfMod]))
   have hbo := bgOut_meets
     (hp.get (n := "bgOut")
       (b := fun idx => bgOut (idx "lfBags") (idx "copy") (idx "bgPairs") (idx "incBuild")
         (idx "tdSkip"))
-      (by simp [lfMod])) hbgs hcp hpr hibd hsk
+      (by first | mem_step | simp [lfMod])) hbgs hcp hpr hibd hsk
   exact ⟨smLift_meets
       (hp.get (n := "smLift") (b := fun idx => smLift (idx "lfPrep") (idx "smOut"))
-        (by simp [lfMod])) hprep hso,
+        (by first | mem_step | simp [lfMod])) hprep hso,
     bgLift_meets
       (hp.get (n := "bgLift") (b := fun idx => bgLift (idx "lfPrep") (idx "bgOut"))
-        (by simp [lfMod])) hprep hbo⟩
+        (by first | mem_step | simp [lfMod])) hprep hbo⟩
 
 end MinorDecomp

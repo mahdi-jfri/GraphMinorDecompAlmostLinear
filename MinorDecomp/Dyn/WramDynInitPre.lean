@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.DynMSO2Consts
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Dynamic Treewidth Initialization (`dynInit`)
@@ -124,7 +125,7 @@ noncomputable def dynInitOpsSpec (ws : ℕ) (Mfun B_M : ℕ → ℕ) : Spec DynI
       let b := hp + 1
       let M := Mfun d.k
       ⌜args = [d.n, d.maxOps, d.k, d.numColors, phiAddr, d.φ.encode.length, hp] ∧
-        v = b + dynInitSpace M d.k d.numColors d.φ d.n ∧
+        v ≤ b + dynInitSpace M d.k d.numColors d.φ d.n ∧
         b ≤ v ∧ v ≤ b + d.S ∧
         b + dynWsNeed M d.k d.numColors d.φ d.n < 2 ^ ws ∧
         h.PackedAt b (v - b) ∧
@@ -526,7 +527,7 @@ theorem dynInitWsFacts_of_pre {ws M B_Mk k numColors n hp S r : ℕ}
       leanHeightStepCLin M k n + leanHeightLimitLin M k n +
       leanRefinePotConst M k (leanSmallClosureC k) * 20 + 256 := rfl
   have hphi_le : φ.encode.length + 16 < compileWitWsNeed (dynEllAut k) numColors φ := by
-    unfold compileWitWsNeed; dsimp only
+    unfold compileWitWsNeed
     have : 0 ≤ 3 ^ (dynEllAut k + 1) := Nat.zero_le _
     have : 0 ≤ 2 ^ numColors := Nat.zero_le _
     wr_omega
@@ -538,7 +539,7 @@ theorem dynInitWsFacts_of_pre {ws M B_Mk k numColors n hp S r : ℕ}
 theorem dynInit_hdrPtrs1_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors}
     (hQ : Q = (witnessDTA (dynEllAut k) numColors φ).numStates)
-    (hhp : hpComp1 = b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
+    (hhp : hpComp1 ≤ b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
     (hv_ops : b + dynInitSpace M k numColors φ n + dynOpsWsBound M k numColors φ n < 2 ^ ws) :
     (mkInitDynHdr M k numColors Q n pAccOut hpComp1).pTop + 64 < 2 ^ ws := by
   subst hQ
@@ -553,14 +554,14 @@ theorem dynInit_hdrPtrs1_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     have : 0 ≤ 2 ^ numColors := Nat.zero_le _
     have : 0 ≤ 3 ^ dynBagCap k := Nat.zero_le _
     wr_omega
-  have h4 : b + dynInitSpace M k numColors φ n = hpComp1 + dynInitArraysWords M k numColors φ n := by
-    rw [hhp]; unfold dynInitSpace; dsimp only; wr_omega
+  have h4 : hpComp1 + dynInitArraysWords M k numColors φ n ≤ b + dynInitSpace M k numColors φ n := by
+    unfold dynInitSpace; dsimp only; wr_omega
   wr_omega
 
 theorem dynInit_hdrPtrs2_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors}
     (hQ : Q = (witnessDTA (dynEllAut k) numColors φ).numStates)
-    (hhp : hpComp1 = b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
+    (hhp : hpComp1 ≤ b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
     (hv_ops : b + dynInitSpace M k numColors φ n + dynOpsWsBound M k numColors φ n < 2 ^ ws) :
     let h := mkInitDynHdr M k numColors Q n pAccOut hpComp1
     let σ := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1
@@ -568,8 +569,8 @@ theorem dynInit_hdrPtrs2_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
   subst hQ
   have h2 := mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
     (n := n) (pWitAcc := pAccOut) (hpComp1 := hpComp1)
-  have h4 : b + dynInitSpace M k numColors φ n = hpComp1 + dynInitArraysWords M k numColors φ n := by
-    rw [hhp]; unfold dynInitSpace; dsimp only; wr_omega
+  have h4 : hpComp1 + dynInitArraysWords M k numColors φ n ≤ b + dynInitSpace M k numColors φ n := by
+    unfold dynInitSpace; dsimp only; wr_omega
   have h5 : 2 ^ numColors + 3 ^ dynBagCap k +
       treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
         (witnessDTA (dynEllAut k) numColors φ).numStates *
@@ -582,7 +583,7 @@ theorem dynInit_hdrPtrs2_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
 theorem dynInit_ctxs_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors}
     (hQ : Q = (witnessDTA (dynEllAut k) numColors φ).numStates)
-    (hhp : hpComp1 = b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
+    (hhp : hpComp1 ≤ b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
     (hv_ops : b + dynInitSpace M k numColors φ n + dynOpsWsBound M k numColors φ n < 2 ^ ws) :
     let h := mkInitDynHdr M k numColors Q n pAccOut hpComp1
     let σ := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1
@@ -601,8 +602,8 @@ theorem dynInit_ctxs_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     dsimp only [mkInitDynHdr]; wr_omega
   have h2 := mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
     (n := n) (pWitAcc := pAccOut) (hpComp1 := hpComp1)
-  have h4 : b + dynInitSpace M k numColors φ n = hpComp1 + dynInitArraysWords M k numColors φ n := by
-    rw [hhp]; unfold dynInitSpace; dsimp only; wr_omega
+  have h4 : hpComp1 + dynInitArraysWords M k numColors φ n ≤ b + dynInitSpace M k numColors φ n := by
+    unfold dynInitSpace; dsimp only; wr_omega
   have h5 : dynCap M k n * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates +
       2 ^ numColors + 3 ^ dynBagCap k +
       treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
@@ -617,7 +618,7 @@ theorem dynInit_ctxs_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
 theorem dynInit_emptyArr_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors}
     (hQ : Q = (witnessDTA (dynEllAut k) numColors φ).numStates)
-    (hhp : hpComp1 = b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
+    (hhp : hpComp1 ≤ b + 40 + compileWitHeapNeed (dynEllAut k) numColors φ)
     (hv_ops : b + dynInitSpace M k numColors φ n + dynOpsWsBound M k numColors φ n < 2 ^ ws) :
     let h := mkInitDynHdr M k numColors Q n pAccOut hpComp1
     2 * h.cap + h.cap * h.B + h.pFree + h.cap + 64 < 2 ^ ws := by
@@ -641,8 +642,8 @@ theorem dynInit_emptyArr_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     dsimp only [mkInitDynHdr]; wr_omega
   have h2 := mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
     (n := n) (pWitAcc := pAccOut) (hpComp1 := hpComp1)
-  have h4 : b + dynInitSpace M k numColors φ n = hpComp1 + dynInitArraysWords M k numColors φ n := by
-    rw [hhp]; unfold dynInitSpace; dsimp only; wr_omega
+  have h4 : hpComp1 + dynInitArraysWords M k numColors φ n ≤ b + dynInitSpace M k numColors φ n := by
+    unfold dynInitSpace; dsimp only; wr_omega
   have h5 : dynCap M k n + dynCap M k n * (dynBagCap k * dynBagCap k) + 64 ≤
       dynOpsWsBound M k numColors φ n := by
     unfold dynOpsWsBound; dsimp only
@@ -814,7 +815,8 @@ structure DynInitPhaseKeep {numColors : ℕ} (ws M k n hp S r pAccOut hpComp1 vE
   hh_B : h.B = dynBagCap k
   hh_pWitAcc : h.pWitAcc = pAccOut
   hscr_eq : h.scrSize = dynInitScrSize M k n
-  hh_end : h.pScr + h.scrSize = hp + 1 + dynInitSpace M k numColors φ n
+  hh_ge : hp + 1 ≤ h.pScr + h.scrSize
+  hh_end : h.pScr + h.scrSize ≤ hp + 1 + dynInitSpace M k numColors φ n
   hpk : h.PackedAt (hp + 1) (vEnd - (hp + 1))
   hgap2 : Assn.list (pAccOut + (witnessDTA (dynEllAut k) numColors φ).numStates)
       (encodeWitDelta (witnessDTA (dynEllAut k) numColors φ)) ≤

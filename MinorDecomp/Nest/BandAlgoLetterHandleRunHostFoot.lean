@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostDefs
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunOutFootprint
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Handle Stage (d) Table Footprint for the Stage (e) Budget (`BandAlgoLetterHandleRunHostFoot`)

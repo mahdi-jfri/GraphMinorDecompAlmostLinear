@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.FlatTransAlgoForestState
 public import MinorDecomp.Wall.FlatTransAlgoLeafState
 public import MinorDecomp.Wall.FlatTransAlgoPathDegreeBridge
 public import MinorDecomp.Wall.FlatTransAlgoPathActiveBridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preserving the represented state after forest growth

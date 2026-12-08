@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.ChildMapLemmas
 public import MinorDecomp.Nest.ChildTraced
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared child-cylinder builder (`ChildCylinder`)

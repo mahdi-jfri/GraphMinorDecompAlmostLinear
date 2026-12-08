@@ -6,6 +6,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM row isomorphism checker (Item 1 of Lemma 14.1)

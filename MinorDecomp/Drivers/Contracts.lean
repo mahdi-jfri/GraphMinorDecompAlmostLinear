@@ -8,6 +8,7 @@ public import WordRAM.Module
 public import WordRAM.Sep.Layouts
 public import WordRAM.Sep.Spec
 import WordRAM.Entry
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The form of module contracts, and contracts for `CrookedPaths`, `Cylinder`, and `SmallSociety`

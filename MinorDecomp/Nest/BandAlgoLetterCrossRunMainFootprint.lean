@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunMainFootprintBase
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Heap Footprint Bounds for Stages 2a, (b), and (c) (`BandAlgoLetterCrossRunMainFootprint`)

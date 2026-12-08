@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoForestStepCorrect
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linking one complete forest iteration
@@ -47,9 +49,9 @@ theorem flatForestStepMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ
     (hp.get (n := "flat_forest_step")
       (b := fun idx => flatForestStep (idx "flat_pair_fill")
         (idx "flat_find_extension") (idx "flat_store_extension"))
-      (by simp [flatForestStepMod]))
+      (by first | mem_step | simp [flatForestStepMod]))
     (flatFillBlock_meets (hpair.get (n := "flat_pair_fill")
-      (b := fun _ => fill) (by simp [flatPairEscapeMod])))
+      (b := fun _ => fill) (by first | mem_step | simp [flatPairEscapeMod])))
     (flatFindExtensionMod_meets hw hf) hs G cols labels parts 𝒜
 
 /-- The linked iteration is deterministic and its procedure names are distinct. -/

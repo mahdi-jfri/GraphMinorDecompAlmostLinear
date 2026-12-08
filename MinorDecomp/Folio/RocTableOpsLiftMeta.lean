@@ -6,6 +6,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Entry 2 (`liftBagStep`) Phase 0 & Metadata Builders (`RocTableOpsLiftMeta`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Defs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Nagamochi–Ibaraki `k`-sparsifier (Korhonen, Lemmas 3.7 and 3.8)

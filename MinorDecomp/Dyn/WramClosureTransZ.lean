@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureTransZStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Closure Automaton Inner Loop (`clTransZLoop`)

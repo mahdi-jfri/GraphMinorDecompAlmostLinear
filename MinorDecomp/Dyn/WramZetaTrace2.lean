@@ -3,10 +3,12 @@ module
 public import MinorDecomp.Dyn.WramZetaNode
 public import MinorDecomp.Dyn.WramZetaTrace1
 
+import MinorDecomp.Dyn.WramSepHelpers
 import Mathlib.Tactic.ClearExcept
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Per-Node `zetaDP` Traceback Config Wrappers (`WramZetaTrace2`)
@@ -561,6 +563,7 @@ theorem zetaTraceNodeAppCore_meets {ws : ℕ} {prog : Program} {f traceAppP : �
     zetaTraceNodeAppCore_arith d pTabs hdims hu hpar_le hpar_data hesU_cap heIdx_lt hws hpTabs_end
   rcases hdims with ⟨hZeq, hqWeq, hEeq, hScleq, hcapOut_le, hEvWeq, hInsWeq, _⟩
   rcases hrest with ⟨hMW, hclRow, hdep_ws, _, htabU_take, ⟨heIdx_lt, htW, hq_ex⟩, _, _, _⟩
+  refine dyn_se_hide_Q fun Qpost hQpost => ?_
   sep_step -- depU := mem[pDep + u]
   have hdepU_eq : depU = d.depList.getD d.u 0 := by rw [hdepU, List.getD_eq_getElem _ 0 (by wr_omega)]
   subst hdepU_eq
@@ -573,8 +576,6 @@ theorem zetaTraceNodeAppCore_meets {ws : ℕ} {prog : Program} {f traceAppP : �
   subst pTarget
   obtain ⟨Fcl, hFcl⟩ := flat_focus_row d.cfg.pClState hcllen hu
   obtain ⟨Ftab, hFtab⟩ := tabs_focus_target_entry pTabs hZeq htablen hu htabU_take heIdx_lt
-  sep_apply hFcl
-  sep_apply hFtab
   have hpIns_ws' : pInsScr + zetaInsScrWords d.cfg.tw d.cfg.W < 2 ^ ws := by
     rw [← hInsWeq]; exact hpIns_ws
   have hws_tr : clStateRowWords d.cfg.c d.cfg.ell + d.cfg.capOut * bkStateWords d.cfg.tw d.cfg.W +
@@ -585,26 +586,38 @@ theorem zetaTraceNodeAppCore_meets {ws : ℕ} {prog : Program} {f traceAppP : �
   have hAfter : Unit → _ := fun _ =>
     And.intro hqWeq (And.intro hEeq (And.intro hScleq (And.intro hEvWeq (And.intro hInsWeq
       (And.intro hFcl (And.intro hFtab (And.intro hq_ex (And.intro hpLam_u
-        (And.intro hlamlen (And.intro hu (And.intro heIdx_lt hXleB)))))))))))
-  sep_apply (show Assn.block pQOut (d.cfg.capOut * d.cfg.qW) =
-    Assn.block pQOut (d.cfg.capOut * bkStateWords d.cfg.tw d.cfg.W) from by rw [hqWeq])
-  sep_apply (show Assn.block pEvalScr d.cfg.evalScrW =
-    Assn.block pEvalScr (zetaEvalScrWords d.cfg.tw d.cfg.W) from by rw [hEvWeq])
-  sep_apply (show Assn.block pInsScr d.cfg.insScrW =
-    Assn.block pInsScr (zetaInsScrWords d.cfg.tw d.cfg.W) from by rw [hInsWeq])
+        (And.intro hlamlen (And.intro hu (And.intro heIdx_lt (And.intro hXleB hQpost))))))))))))
+  sep_apply (show
+    Assn.list d.cfg.pClState d.clStateFlat *
+    Assn.list pTabs d.tabsFlat *
+    Assn.block pQOut (d.cfg.capOut * d.cfg.qW) *
+    Assn.block pEvalScr d.cfg.evalScrW *
+    Assn.block pInsScr d.cfg.insScrW =
+    (flatFrameAtom Fcl * Assn.list (d.cfg.pClState + d.u * d.cfg.clRowW) (flatRow d.clStateFlat d.cfg.clRowW d.u)) *
+    (flatFrameAtom Ftab * Assn.list (pTabs + d.u * (d.cfg.tabCap * d.cfg.Z) + eIdx * d.cfg.Z)
+      (encodeZetaEntry (d.cfg.cap + 1) d.cfg.tw d.cfg.W d.cfg.ell X (d.esU[eIdx]'heIdx_lt))) *
+    Assn.block pQOut (d.cfg.capOut * bkStateWords d.cfg.tw d.cfg.W) *
+    Assn.block pEvalScr (zetaEvalScrWords d.cfg.tw d.cfg.W) *
+    Assn.block pInsScr (zetaInsScrWords d.cfg.tw d.cfg.W) from by
+    rw [← hFcl, ← hFtab, ← hqWeq, ← hEvWeq, ← hInsWeq])
   clear * - htr hAfter hMW hclRow' hdep_ws htW hXleB hcapOut_le hpIns_ws' hws_tr hEeq hqWeq hdeplen hsellen
   sep_step from (⟨d.cfg.tw, d.cfg.W, d.cfg.c, d.cfg.ell, X, d.depList.getD d.u 0, d.R,
     flatRow d.clStateFlat d.cfg.clRowW d.u, d.esU[eIdx]'heIdx_lt, d.cfg.capOut,
     d.cfg.cap + 1⟩ : ZetaTraceAppIn)
-  obtain ⟨hqWeq, hEeq, hScleq, hEvWeq, hInsWeq, hFcl, hFtab, hq_ex, hpLam_u, hlamlen, hu, heIdx_lt, hXleB⟩ := hAfter ()
-  sep_apply (show Assn.block pQOut (d.cfg.capOut * bkStateWords d.cfg.tw d.cfg.W) =
-    Assn.block pQOut (d.cfg.capOut * d.cfg.qW) from by rw [hqWeq])
-  sep_apply (show Assn.block pEvalScr (zetaEvalScrWords d.cfg.tw d.cfg.W) =
-    Assn.block pEvalScr d.cfg.evalScrW from by rw [hEvWeq])
-  sep_apply (show Assn.block pInsScr (zetaInsScrWords d.cfg.tw d.cfg.W) =
-    Assn.block pInsScr d.cfg.insScrW from by rw [hInsWeq])
-  sep_apply hFtab.symm
-  sep_apply hFcl.symm
+  obtain ⟨hqWeq, hEeq, hScleq, hEvWeq, hInsWeq, hFcl, hFtab, hq_ex, hpLam_u, hlamlen, hu, heIdx_lt, hXleB, hQpost⟩ := hAfter ()
+  sep_apply (show
+    (flatFrameAtom Fcl * Assn.list (d.cfg.pClState + d.u * d.cfg.clRowW) (flatRow d.clStateFlat d.cfg.clRowW d.u)) *
+    (flatFrameAtom Ftab * Assn.list (pTabs + d.u * (d.cfg.tabCap * d.cfg.Z) + eIdx * d.cfg.Z)
+      (encodeZetaEntry (d.cfg.cap + 1) d.cfg.tw d.cfg.W d.cfg.ell X (d.esU[eIdx]'heIdx_lt))) *
+    Assn.block pQOut (d.cfg.capOut * bkStateWords d.cfg.tw d.cfg.W) *
+    Assn.block pEvalScr (zetaEvalScrWords d.cfg.tw d.cfg.W) *
+    Assn.block pInsScr (zetaInsScrWords d.cfg.tw d.cfg.W) =
+    Assn.list d.cfg.pClState d.clStateFlat *
+    Assn.list pTabs d.tabsFlat *
+    Assn.block pQOut (d.cfg.capOut * d.cfg.qW) *
+    Assn.block pEvalScr d.cfg.evalScrW *
+    Assn.block pInsScr d.cfg.insScrW from by
+    rw [← hFcl, ← hFtab, ← hqWeq, ← hEvWeq, ← hInsWeq])
   obtain ⟨hlt_best, hmatch_best⟩ := (‹(∃ q ∈ d.R, _) → _›) hq_ex
   have hbest_ws : best < 2 ^ ws := by
     have h1 := clStateRep_length_le hXleB ‹ClStateRep d.cfg.c d.cfg.ell X qs d.R›
@@ -618,6 +631,7 @@ theorem zetaTraceNodeAppCore_meets {ws : ℕ} {prog : Program} {f traceAppP : �
       by rw [hEeq]; exact ‹((flatRow _ _ _).drop 1).take _ = _›, hlt_best, fun _ => hmatch_best⟩
   clear hFcl hFtab hws_tr hclRow' hpIns_ws'
   sep_step -- mem[pLamIdx + u] := best
+  subst hQpost
   sep_step -- return best
 
 theorem zetaTraceNodeAppCfg_meets {ws : ℕ} {prog : Program} {f adhP appCoreP markClP : ℕ}
@@ -636,62 +650,25 @@ theorem zetaTraceNodeAppCfg_meets {ws : ℕ} {prog : Program} {f adhP appCoreP m
       (by simp [encodeZetaCfg])
     simpa [hcfg_len] using this
   have hws_pre := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  have hscr_sum : pScr + (3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW) < 2 ^ ws := hpScr_ws
-  have h1_ws : 1 < 2 ^ ws := by wr_omega
-  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
-  have h3B_ws : 3 * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
-  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
-  have hpWOut_ws : pScr + 3 * (d.cfg.ell + 1) < 2 ^ ws := by wr_omega
-  have hpQOut_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by wr_omega
-  have hpCand_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW < 2 ^ ws := by wr_omega
-  have hpEval_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z < 2 ^ ws := by wr_omega
-  have hpIns_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW < 2 ^ ws := by wr_omega
+  obtain ⟨h1_ws, hB_ws, h3B_ws, hBB_ws, _, _, hpWOut_ws, hpQOut_ws, hpCand_ws,
+      hpEval_ws, hpIns_ws, hws_adh, hL_ws⟩ :=
+    zetaCfg_scr_ws_bounds d.cfg pScr hpre.1 (by wr_omega) (le_of_lt hpScr_ws)
   have hpIns_end_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW < 2 ^ ws := by wr_omega
-  have hws_adh : d.cfg.cap * (d.cfg.ell + 1) + 2 * (d.cfg.ell + 1) + 32 < 2 ^ ws := by
-    have h1 : d.cfg.ell + 1 ≤ (d.cfg.ell + 1) * (d.cfg.ell + 1) := Nat.le_mul_self _
-    have h2 : d.cfg.cap * (d.cfg.ell + 1) ≤ d.cfg.cap * ((d.cfg.ell + 1) * (d.cfg.ell + 1)) :=
-      Nat.mul_le_mul_left _ h1
-    unfold zetaCfgScrWords at hws_pre; wr_omega
-  have hL_ws : d.cfg.cap + 1 < 2 ^ ws := by
-    have := Nat.le_mul_of_pos_right d.cfg.cap (by wr_omega : 0 < d.cfg.ell + 1); wr_omega
-  sep_apply (assn_zetaCfgScr_split pScr d.cfg)
-  clear hws_pre hscr_sum
-  sep_step -- tw
-  sep_step -- W
-  sep_step -- c
-  sep_step -- ell
-  sep_step -- cap
-  sep_step -- tabCap
-  sep_step -- Z
-  sep_step -- qW
-  sep_step -- E
-  sep_step -- S_cl
-  sep_step -- capOutQ
-  sep_step -- evalScrW
-  sep_step -- pPar
-  sep_step -- pBagLen
-  sep_step -- pBag
-  sep_step -- pDep
-  sep_step -- pClState
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW < 2 ^ ws := by
+    unfold zetaCfgScrWords at hpScr_ws; wr_omega
+  clear hws_pre
+  refine dyn_se_hide_Q fun Qpost hQpost => ?_
+  refine dyn_se_focus1 fun Frest hFrest => ?_
+  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step; sep_step
   simp only [encodeZetaCfg, List.getElem_cons_zero, List.getElem_cons_succ] at htw hW hc hell hcap htabCap hZ hqW hE hS_cl hcapOutQ hevalScrW hpPar hpBagLen hpBag hpDep hpClState
   subst tw; subst W; subst c; subst ell; subst cap; subst tabCap; subst Z; subst qW; subst E
   subst S_cl; subst capOutQ; subst evalScrW; subst pPar; subst pBagLen; subst pBag; subst pDep; subst pClState
-  sep_step -- B := ell + 1
-  subst B
-  sep_step -- pAdhX := pScr
-  sep_step -- pWOut := pScr + 3 * B
-  subst pWOut
-  sep_step -- pQOut := pWOut + B * B
-  subst pQOut
-  sep_step -- pEvalScr := pQOut + capOutQ + Z
-  subst pEvalScr
-  sep_step -- pInsScr := pEvalScr + evalScrW
-  subst pInsScr
+  sep_step; subst B; sep_step; sep_step; subst pWOut
+  sep_step; subst pQOut; sep_step; subst pEvalScr; sep_step; subst pInsScr
+  refine dyn_se_unfocus1 hFrest ?_
+  sep_apply (assn_zetaCfgScr_split pScr d.cfg)
   have hu_pre : d.u < d.cfg.cap := hpre.2.1
   have hplen_pre : d.parList.length = d.cfg.cap := hpre.2.2.1
   have hbllen_pre : d.blList.length = d.cfg.cap := hpre.2.2.2.1
@@ -709,7 +686,7 @@ theorem zetaTraceNodeAppCfg_meets {ws : ℕ} {prog : Program} {f adhP appCoreP m
     · simp
     · have hlt : d.parList.getD d.u d.cfg.cap < d.cfg.cap := by wr_omega
       exact le_trans (Finset.card_le_card Finset.inter_subset_left) (hpar_data hlt).2.2.1
-  sep_apply (repack_adh_block pScr (d.cfg.ell + 1) hXleB)
+  sep_apply (zetaCfgScr_repack1 pScr d.cfg hXleB)
   have hvn_qs : ∀ q ∈ qs, ∀ v ∈ q.2.verts, v < d.n := fun q hq =>
     hvn_R q ((hqs_rep.2.1 q).mp hq)
   rcases hdims with ⟨_, _, hEeq, hScleq, _, _, _, _⟩
@@ -728,7 +705,6 @@ theorem zetaTraceNodeAppCfg_meets {ws : ℕ} {prog : Program} {f adhP appCoreP m
   sep_step from (⟨d.cfg.c, d.cfg.ell, d.cfg.cap, d.u, best, d.n, d.clStateFlat,
       if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.bu ∩ d.bp,
       d.R, qs, d.inX, d.xToV, d.vToX, d.S⟩ : ZetaMarkClEntryIn)
-  sep_apply (assn_zetaCfgScr_split pScr d.cfg).symm
   have hpost_ex : ∃ qs' : List (ℕ × FinGraph),
       ClStateRep d.cfg.c d.cfg.ell
         (if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.bu ∩ d.bp) qs' d.R ∧
@@ -743,6 +719,7 @@ theorem zetaTraceNodeAppCfg_meets {ws : ℕ} {prog : Program} {f adhP appCoreP m
             (qs'[best]'hlt) (d.esU[d.selIdx.getD d.u 0]'he) :=
     ⟨qs, hqs_rep, h0, htake, hbest_lt,
      (‹∀ hlt : best < qs.length, _›) hbest_lt, hmatch_best⟩
+  subst hQpost
   sep_step -- return nXOut
 
 end ZetaTraceAppWrap

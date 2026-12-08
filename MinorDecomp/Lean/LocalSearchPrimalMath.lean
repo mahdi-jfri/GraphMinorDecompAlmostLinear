@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalSearchEmit
 public import MinorDecomp.Lean.LocalSearchMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The primal graph built from the clique pairs (for Korhonen, Lemma 7.1)

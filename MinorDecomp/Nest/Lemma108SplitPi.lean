@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108ProgPrep
 public import MinorDecomp.Crooked.SegAlgo
 public import WordRAM.Std.Search
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The matching of the transaction (a step of `splitEntry`)

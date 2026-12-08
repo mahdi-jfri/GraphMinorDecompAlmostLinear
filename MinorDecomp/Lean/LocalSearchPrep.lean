@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalSearchBdIdx
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Building the primal graph and the work areas (for Korhonen, Lemmas 7.1 and 7.2)

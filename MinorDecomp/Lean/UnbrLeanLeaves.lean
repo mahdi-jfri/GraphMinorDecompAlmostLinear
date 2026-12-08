@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanLeafRun
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # All the leaves of Main Lemma 4.9

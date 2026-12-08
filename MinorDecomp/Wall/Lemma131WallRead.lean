@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131WallSlice
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wall Edge-Path Reading Procedures for Lemma 13.1

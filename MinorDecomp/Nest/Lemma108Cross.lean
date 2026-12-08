@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Draw
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A flow between the blue gaps gives crossing pairs

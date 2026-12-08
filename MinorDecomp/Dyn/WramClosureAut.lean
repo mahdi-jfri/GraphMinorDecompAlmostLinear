@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureTransZ
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Closure Automaton Evaluator and Module `clAutMod` (`[Dyn2023, Lemma A.4]`)

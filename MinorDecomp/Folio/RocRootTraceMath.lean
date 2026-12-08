@@ -5,6 +5,7 @@ public import MinorDecomp.Folio.RocEarlyClique
 public import MinorDecomp.Folio.RocRowPrep
 public import MinorDecomp.Wram.Incidence
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical foundations and low-level helpers for rows-or-clique root tracing

@@ -7,6 +7,7 @@ public import MinorDecomp.Planar.Statement
 public import Mathlib.Computability.Partrec
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The strips of Lemma 10.6 (`lem:strip-cuts`, Disjoint rural strips)

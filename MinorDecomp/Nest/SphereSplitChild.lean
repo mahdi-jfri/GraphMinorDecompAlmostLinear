@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.SphereSplitHost
 public import MinorDecomp.Nest.ChildCylinder
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Child-Cylinder Extraction on Cut Sphere Maps (`SphereSplitChild`)

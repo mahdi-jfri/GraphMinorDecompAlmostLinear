@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalSearchCore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The numbers of the boundary vertices (for Korhonen, Lemma 7.1)

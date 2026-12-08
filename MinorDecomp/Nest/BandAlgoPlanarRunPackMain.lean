@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunPackMainFacts
 import MinorDecomp.Nest.BandAlgoPlanarRunMainCyclesFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (f) Wrapper for the Planar Picture Program (`BandAlgoPlanarRunPackMain`)

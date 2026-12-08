@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.CombineAlgoMath
 public import MinorDecomp.Lean.CliqTD
 public import MinorDecomp.Lean.SBDStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Data layouts, pure model, and correctness bridge for Main Lemma 4.8

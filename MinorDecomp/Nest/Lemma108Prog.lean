@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma108Prep
 public import MinorDecomp.Surface.Lemma101Contracts
 public import MinorDecomp.Crooked.AugAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The first entries of the program of Lemma 10.8

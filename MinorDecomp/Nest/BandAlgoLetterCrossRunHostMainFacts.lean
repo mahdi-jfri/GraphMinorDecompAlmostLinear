@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunMainAux
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostSpecs
 import MinorDecomp.Nest.BandAlgoLetterCrossRunOutFootprint
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropA
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Pure Facts, Budget Bounds, and Separation-Logic Table Splits (`BandAlgoLetterCrossRunHostMainFacts`)

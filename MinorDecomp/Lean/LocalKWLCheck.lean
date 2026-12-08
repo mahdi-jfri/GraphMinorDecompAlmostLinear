@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalKWLMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The test of one candidate (for Korhonen's Lemma 7.4)

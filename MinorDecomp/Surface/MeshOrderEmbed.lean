@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.MeshOrderChecks
 public import MinorDecomp.Nest.Lemma109
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The embedding test of Lemma 10.9

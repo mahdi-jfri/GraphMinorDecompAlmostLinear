@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoCropMain
 import MinorDecomp.Wall.L131CylEmitMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 3B1: Main Restriction Call (`BandAlgoPlanarRunCrop3B1`)

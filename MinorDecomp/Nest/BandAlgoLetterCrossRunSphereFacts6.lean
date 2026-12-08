@@ -11,6 +11,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossCertSphere
 import MinorDecomp.Nest.BandAlgoLetterCrossCertSphereUnpack
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Complete Pure Facts Entry Point (`BandAlgoLetterCrossRunSphereFacts6`)

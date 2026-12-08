@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereTopWrapA
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d): The Level Loop and Its Neighbours in the Terms of `lhRunSphereBack`

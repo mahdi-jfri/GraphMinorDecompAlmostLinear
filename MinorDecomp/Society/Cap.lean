@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.CapSetup
 import Mathlib.Data.Sym.Sym2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mixed cylindrical rendition for Lemma 8.7 (Steps 2b–3)

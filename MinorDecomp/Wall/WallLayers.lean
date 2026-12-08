@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Grid.WallFlat
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concentric wall layers, row paths, and proper subwall restriction
@@ -79,39 +80,43 @@ private lemma elemWallLayerCoords_not_corner {h ℓ i j : ℕ} (hodd : Odd h) (h
     (i = ℓ ∨ i = h - 1 - ℓ ∨ j = 2 * ℓ ∨ j = 2 * ℓ + 1 ∨
       j = 2 * (h - 1 - ℓ) ∨ j = 2 * (h - 1 - ℓ) + 1) := by
   have hmod : h % 2 = 1 := by rcases hodd with ⟨m, rfl⟩; omega
-  unfold elemWallLayerCoords at hmem
-  simp only [List.mem_append, List.mem_map, List.mem_flatMap, List.mem_range] at hmem
-  rcases hmem with (((⟨k, hk, hpair⟩ | ⟨k, hk, hpair⟩) | ⟨k, hk, hpair⟩) | ⟨k, hk, hpair⟩)
+  have hnc_odd : ∀ a b, a < h → b < 2 * h → (a = 0 → b ≠ 2 * h - 1) → (a = h - 1 → b ≠ 0) →
+      isElemWallCorner h h a b = false := by
+    intro a b _ _ h1 h2
+    rw [isElemWallCorner_eq_false_iff, ite_eq_right (by omega)]
+    exact ⟨fun ⟨x, y⟩ => h1 x y, fun ⟨x, y⟩ => h2 x y⟩
+  have hp_le : ℓ % 2 ≤ 1 := Nat.le_of_lt_succ (Nat.mod_lt _ (by omega))
+  have hmem' := hmem
+  unfold elemWallLayerCoords at hmem'
+  simp only [List.mem_append, List.mem_map, List.mem_flatMap, List.mem_range] at hmem'
+  clear hodd hmod hmem
+  rcases hmem' with (((⟨k, hk, hpair⟩ | ⟨k, hk, hpair⟩) | ⟨k, hk, hpair⟩) | ⟨k, hk, hpair⟩)
   · cases hpair
-    refine ⟨by omega, by omega, ?_, by omega, by omega, by omega, by omega, Or.inl rfl⟩
-    rw [isElemWallCorner_eq_false_iff, if_neg (by omega)]
-    exact ⟨fun ⟨h0, hj⟩ => by omega, fun ⟨hl', _⟩ => by omega⟩
+    have h1 : ℓ = 0 → 2 * ℓ + ℓ % 2 + k ≠ 2 * h - 1 := fun h0 => by subst h0; simp; omega
+    generalize ℓ % 2 = p at hp_le hk h1 ⊢
+    exact ⟨by omega, by omega, hnc_odd _ _ (by omega) (by omega) h1 (fun _ => by omega),
+      by omega, by omega, by omega, by omega, Or.inl rfl⟩
   · split_ifs at hpair with hp <;>
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hpair
-      rcases hpair with h1 | h1 <;> cases h1
-      · refine ⟨by omega, by omega, ?_, by omega, by omega, by omega, by omega, ?_⟩
-        · rw [isElemWallCorner_eq_false_iff, if_neg (by omega)]
-          exact ⟨fun ⟨h0, _⟩ => by omega, fun ⟨hl', _⟩ => by omega⟩
-        · omega
-      · refine ⟨by omega, by omega, ?_, by omega, by omega, by omega, by omega, ?_⟩
-        · rw [isElemWallCorner_eq_false_iff, if_neg (by omega)]
-          exact ⟨fun ⟨h0, _⟩ => by omega, fun ⟨hl', _⟩ => by omega⟩
-        · omega
+    · clear hp
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hpair
+      generalize ℓ % 2 = p at hp_le hpair
+      rcases hpair with h1 | h1 <;> cases h1 <;>
+        exact ⟨by omega, by omega, hnc_odd _ _ (by omega) (by omega) (fun _ => by omega) (fun _ => by omega),
+          by omega, by omega, by omega, by omega, by omega⟩
   · cases hpair
-    refine ⟨by omega, by omega, ?_, by omega, by omega, by omega, by omega, Or.inr (Or.inl rfl)⟩
-    rw [isElemWallCorner_eq_false_iff, if_neg (by omega)]
-    exact ⟨fun ⟨h0, _⟩ => by omega, fun ⟨hl', hj⟩ => by omega⟩
+    have h2 : h - 1 - ℓ = h - 1 → 2 * (h - 1 - ℓ) + (1 - ℓ % 2) - k ≠ 0 := fun h0 => by
+      have : ℓ = 0 := by omega
+      subst this; simp at hk ⊢; omega
+    generalize ℓ % 2 = p at hp_le hk h2 ⊢
+    exact ⟨by omega, by omega, hnc_odd _ _ (by omega) (by omega) (fun _ => by omega) h2,
+      by omega, by omega, by omega, by omega, Or.inr (Or.inl rfl)⟩
   · split_ifs at hpair with hp <;>
-    · simp only [List.mem_cons, List.not_mem_nil, or_false] at hpair
-      rcases hpair with h1 | h1 <;> cases h1
-      · refine ⟨by omega, by omega, ?_, by omega, by omega, by omega, by omega, ?_⟩
-        · rw [isElemWallCorner_eq_false_iff, if_neg (by omega)]
-          exact ⟨fun ⟨h0, _⟩ => by omega, fun ⟨hl', _⟩ => by omega⟩
-        · omega
-      · refine ⟨by omega, by omega, ?_, by omega, by omega, by omega, by omega, ?_⟩
-        · rw [isElemWallCorner_eq_false_iff, if_neg (by omega)]
-          exact ⟨fun ⟨h0, _⟩ => by omega, fun ⟨hl', _⟩ => by omega⟩
-        · omega
+    · clear hp
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hpair
+      generalize ℓ % 2 = p at hp_le hpair
+      rcases hpair with h1 | h1 <;> cases h1 <;>
+        exact ⟨by omega, by omega, hnc_odd _ _ (by omega) (by omega) (fun _ => by omega) (fun _ => by omega),
+          by omega, by omega, by omega, by omega, by omega⟩
 
 public section
 
@@ -239,62 +244,161 @@ lemma elemWallLayerCoords_length {h ℓ : ℕ} (hl : 2 * ℓ + 2 < h) :
       hflat _ _ (fun k _ => by split_ifs <;> rfl)]
   omega
 
-private lemma flatMap_pair_getElem {α : Type*} (n : ℕ) (f : ℕ → α × α) (m : ℕ) (hm : m < 2 * n) :
-    ((List.range n).flatMap (fun k => [(f k).1, (f k).2]))[m]'(by
-      rw [List.length_flatMap]
-      have : ((List.range n).map fun k => ([(f k).1, (f k).2] : List α).length) = List.replicate n 2 := by
-        apply List.ext_getElem <;> simp
-      rw [this, List.sum_replicate, smul_eq_mul]; omega) =
-      if m % 2 = 0 then (f (m / 2)).1 else (f (m / 2)).2 := by
-  induction n generalizing m with
-  | zero => omega
-  | succ n ih =>
-    have hlen : ((List.range n).flatMap fun k => [(f k).1, (f k).2]).length = 2 * n := by
-      rw [List.length_flatMap]
-      have : ((List.range n).map fun k => ([(f k).1, (f k).2] : List α).length) = List.replicate n 2 := by
-        apply List.ext_getElem <;> simp
-      rw [this, List.sum_replicate, smul_eq_mul]; omega
-    have hsplit : (List.range (n + 1)).flatMap (fun k => [(f k).1, (f k).2]) =
-        (List.range n).flatMap (fun k => [(f k).1, (f k).2]) ++ [(f n).1, (f n).2] := by
-      rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
-    simp only [hsplit]
-    by_cases hlt : m < 2 * n
-    · rw [List.getElem_append_left (by omega)]
-      exact ih m hlt
-    · rw [List.getElem_append_right (by omega)]
-      have hcases : m = 2 * n ∨ m = 2 * n + 1 := by omega
-      rcases hcases with rfl | rfl
-      · simp [hlen]
-      · have h1 : 2 * n + 1 - 2 * n = 1 := by omega
-        have h2 : (2 * n + 1) % 2 = 1 := by omega
-        have h3 : (2 * n + 1) / 2 = n := by omega
-        simp [hlen, h1, h2, h3]
+private def elemWallStep (a b : ℕ × ℕ) : Prop :=
+  (a.1 = b.1 ∧ (a.2 + 1 = b.2 ∨ b.2 + 1 = a.2)) ∨
+  (a.2 = b.2 ∧ ((a.1 + 1 = b.1 ∧ a.1 % 2 = a.2 % 2) ∨ (b.1 + 1 = a.1 ∧ b.1 % 2 = a.2 % 2)))
 
-private lemma elemWallLayerCoords_getElem {h ℓ : ℕ} (hl : 2 * ℓ + 2 < h)
-    (r : ℕ) (hr : r < (elemWallLayerCoords h ℓ).length) :
-    let t := ℓ; let b := h - 1 - ℓ; let p := ℓ % 2; let q := 1 - p
-    let d := b - t; let L1 := 2 * d + 1; let L2 := 2 * (d - 1)
-    (elemWallLayerCoords h ℓ)[r]'hr =
-      if r < L1 then (t, 2 * t + p + r)
-      else if r < L1 + L2 then
-        let u := r - L1
-        let i := t + 1 + u / 2
-        if u % 2 = 0 then (i, if i % 2 = p then 2 * b + q else 2 * b + p)
-        else (i, if i % 2 = p then 2 * b + p else 2 * b + q)
-      else if r < 2 * L1 + L2 then (b, 2 * b + q - (r - L1 - L2))
-      else
-        let u := r - (2 * L1 + L2)
-        let i := b - 1 - u / 2
-        if u % 2 = 0 then (i, if i % 2 = p then 2 * t + p else 2 * t + q)
-        else (i, if i % 2 = p then 2 * t + q else 2 * t + p) := by
-  dsimp only
+private def elemWallSteps (l : List (ℕ × ℕ)) : Prop :=
+  ∀ (k : ℕ) (hk : k + 1 < l.length), elemWallStep (l[k]'(by omega)) (l[k + 1]'hk)
+
+private lemma elemWallSteps_singleton (a : ℕ × ℕ) : elemWallSteps [a] := by
+  intro k hk; simp at hk
+
+private lemma elemWallSteps_cons {a : ℕ × ℕ} {l : List (ℕ × ℕ)} (hne : l ≠ [])
+    (h1 : elemWallStep a (l.head hne)) (hl : elemWallSteps l) : elemWallSteps (a :: l) := by
+  intro k hk
+  cases k with
+  | zero =>
+    simp only [List.getElem_cons_zero, List.getElem_cons_succ]
+    simpa [List.head_eq_getElem_zero] using h1
+  | succ m =>
+    simp only [List.getElem_cons_succ]
+    exact hl m (by simpa using hk)
+
+private lemma elemWallSteps_append {l₁ l₂ : List (ℕ × ℕ)} (h1 : l₁ ≠ []) (h2 : l₂ ≠ [])
+    (hs1 : elemWallSteps l₁) (hs2 : elemWallSteps l₂)
+    (hj : elemWallStep (l₁.getLast h1) (l₂.head h2)) : elemWallSteps (l₁ ++ l₂) := by
+  intro k hk
+  rw [List.length_append] at hk
+  by_cases hlt : k + 1 < l₁.length
+  · rw [List.getElem_append_left (by omega), List.getElem_append_left hlt]
+    exact hs1 k hlt
+  · by_cases heq : k + 1 = l₁.length
+    · rw [List.getElem_append_left (by omega), List.getElem_append_right (by omega)]
+      have h0 : k + 1 - l₁.length = 0 := by omega
+      have hlast : l₁[k]'(by omega) = l₁.getLast h1 := by
+        rw [List.getLast_eq_getElem]; congr 1; omega
+      rw [hlast]; simpa [h0, List.head_eq_getElem_zero] using hj
+    · rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega)]
+      have hsub : k + 1 - l₁.length = (k - l₁.length) + 1 := by omega
+      simpa [hsub] using hs2 (k - l₁.length) (by omega)
+
+private lemma elemWallSteps_cyclic {l : List (ℕ × ℕ)} (hne : l ≠ [])
+    (hs : elemWallSteps l) (hwrap : elemWallStep (l.getLast hne) (l.head hne))
+    (m : ℕ) (hm : m < l.length) :
+    elemWallStep (l[m]'hm) (l[(m + 1) % l.length]'(Nat.mod_lt _ (List.length_pos_of_ne_nil hne))) := by
+  by_cases hw : m + 1 = l.length
+  · have hm0 : (m + 1) % l.length = 0 := by rw [hw, Nat.mod_self]
+    have hl : l[m]'hm = l.getLast hne := by rw [List.getLast_eq_getElem]; congr 1; omega
+    rw [hl]; simpa [hm0, List.head_eq_getElem_zero] using hwrap
+  · have hlt : m + 1 < l.length := by omega
+    have hmod : (m + 1) % l.length = m + 1 := Nat.mod_eq_of_lt hlt
+    simpa [hmod] using hs m hlt
+
+private lemma elemWallSteps_range_horiz_inc (n i j : ℕ) :
+    elemWallSteps ((List.range n).map fun k => (i, j + k)) := by
+  intro k hk
+  simp only [List.getElem_map, List.getElem_range]
+  exact Or.inl ⟨rfl, Or.inl (by omega)⟩
+
+private lemma elemWallSteps_range_horiz_dec (n i j : ℕ) (h : n ≤ j + 1) :
+    elemWallSteps ((List.range n).map fun k => (i, j - k)) := by
+  intro k hk
+  simp only [List.length_map, List.length_range] at hk
+  simp only [List.getElem_map, List.getElem_range]
+  exact Or.inl ⟨rfl, Or.inr (by omega)⟩
+
+private lemma elemWallSteps_flatMap_pair (n : ℕ) (f : ℕ → (ℕ × ℕ) × (ℕ × ℕ))
+    (h1 : ∀ k < n, elemWallStep (f k).1 (f k).2)
+    (h2 : ∀ k, k + 1 < n → elemWallStep (f k).2 (f (k + 1)).1) :
+    elemWallSteps ((List.range n).flatMap fun k => [(f k).1, (f k).2]) := by
+  induction n with
+  | zero => intro k hk; simp at hk
+  | succ n ih =>
+    rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
+    have hp : elemWallSteps [(f n).1, (f n).2] :=
+      elemWallSteps_cons (List.cons_ne_nil _ _) (h1 n (Nat.lt_succ_self n)) (elemWallSteps_singleton _)
+    cases n with
+    | zero => simpa using hp
+    | succ m =>
+      have hne1 : ((List.range (m + 1)).flatMap fun k => [(f k).1, (f k).2]) ≠ [] := by
+        simp [List.range_succ]
+      refine elemWallSteps_append hne1 (List.cons_ne_nil _ _)
+        (ih (fun k hk => h1 k (by omega)) (fun k hk => h2 k (by omega))) hp ?_
+      have hlast : ((List.range (m + 1)).flatMap fun k => [(f k).1, (f k).2]).getLast hne1 = (f m).2 := by
+        simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton,
+          List.getLast_append_of_ne_nil _ (List.cons_ne_nil _ _)]
+        rfl
+      rw [hlast]; exact h2 m (Nat.lt_succ_self _)
+
+private lemma flatMap_pair_head {α : Type*} {n : ℕ} (hn : 0 < n) (f : ℕ → α × α) :
+    (((List.range n).flatMap fun k => [(f k).1, (f k).2]).head (by
+      cases n with | zero => omega | succ m => simp [List.range_succ])) = (f 0).1 := by
+  cases n with
+  | zero => omega
+  | succ m =>
+    simp only [List.range_succ_eq_map, List.flatMap_cons, List.cons_append, List.head_cons]
+
+private lemma flatMap_pair_getLast {α : Type*} {n : ℕ} (hn : 0 < n) (f : ℕ → α × α) :
+    (((List.range n).flatMap fun k => [(f k).1, (f k).2]).getLast (by
+      cases n with | zero => omega | succ m => simp [List.range_succ])) = (f (n - 1)).2 := by
+  cases n with
+  | zero => omega
+  | succ m =>
+    simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton,
+      List.getLast_append_of_ne_nil _ (List.cons_ne_nil _ _), Nat.add_sub_cancel]
+    rfl
+
+private lemma elemWallSteps_triple {l₁ : List (ℕ × ℕ)} {n : ℕ} {f : ℕ → (ℕ × ℕ) × (ℕ × ℕ)} {e : ℕ × ℕ}
+    (h1ne : l₁ ≠ []) (hs1 : elemWallSteps l₁)
+    (hf1 : ∀ k < n, elemWallStep (f k).1 (f k).2)
+    (hf2 : ∀ k, k + 1 < n → elemWallStep (f k).2 (f (k + 1)).1)
+    (h0 : n = 0 → elemWallStep (l₁.getLast h1ne) e)
+    (hpos1 : 0 < n → elemWallStep (l₁.getLast h1ne) (f 0).1)
+    (hpos2 : 0 < n → elemWallStep (f (n - 1)).2 e) :
+    elemWallSteps (l₁ ++ ((List.range n).flatMap fun k => [(f k).1, (f k).2]) ++ [e]) := by
+  cases n with
+  | zero =>
+    simp only [List.range_zero, List.flatMap_nil, List.append_nil]
+    exact elemWallSteps_append h1ne (List.cons_ne_nil _ _) hs1 (elemWallSteps_singleton e) (h0 rfl)
+  | succ m =>
+    have h2ne : ((List.range (m + 1)).flatMap fun k => [(f k).1, (f k).2]) ≠ [] := by
+      simp [List.range_succ]
+    have h12 : elemWallSteps (l₁ ++ ((List.range (m + 1)).flatMap fun k => [(f k).1, (f k).2])) :=
+      elemWallSteps_append h1ne h2ne hs1 (elemWallSteps_flatMap_pair (m + 1) f hf1 hf2)
+        (by rw [flatMap_pair_head (Nat.succ_pos m) f]; exact hpos1 (Nat.succ_pos m))
+    refine elemWallSteps_append (List.append_ne_nil_of_right_ne_nil _ h2ne) (List.cons_ne_nil _ _)
+      h12 (elemWallSteps_singleton e) ?_
+    rw [List.getLast_append_of_ne_nil _ h2ne, flatMap_pair_getLast (Nat.succ_pos m) f]
+    exact hpos2 (Nat.succ_pos m)
+
+/-- Consecutive vertices (cyclically) of `elemWallLayerVerts h ℓ` are adjacent in `elemWallAdj h h`. -/
+lemma elemWallLayerVerts_adj {h ℓ : ℕ} (hodd : Odd h) (hl : 2 * ℓ + 2 < h)
+    (m : ℕ) (hm : m < (elemWallLayerVerts h ℓ).length) :
+    (elemWallAdj h h).Adj ((elemWallLayerVerts h ℓ)[m]'hm)
+      ((elemWallLayerVerts h ℓ)[(m + 1) % (elemWallLayerVerts h ℓ).length]'(Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le m) hm))) := by
+  have hmod_h : h % 2 = 1 := by rcases hodd with ⟨r, rfl⟩; omega
   set cs := elemWallLayerCoords h ℓ
-  set t := ℓ; set b := h - 1 - ℓ; set p := ℓ % 2; set q := 1 - p
-  set d := b - t; set L1 := 2 * d + 1; set L2 := 2 * (d - 1)
-  have hd : 2 ≤ d := by omega
-  have hcs_len : cs.length = 2 * L1 + 2 * L2 := by
-    have hlen := elemWallLayerCoords_length hl
-    dsimp only [cs, L1, L2, d, b, t] at hlen ⊢; omega
+  have hlen_v : (elemWallLayerVerts h ℓ).length = cs.length := List.length_map _
+  have hm' : m < cs.length := hlen_v ▸ hm
+  have hpos : 0 < cs.length := by omega
+  have hne_cs : cs ≠ [] := List.ne_nil_of_length_pos hpos
+  have hm1' : (m + 1) % cs.length < cs.length := Nat.mod_lt _ hpos
+  have hc1 := elemWallLayerCoords_not_corner hodd hl (List.getElem_mem hm')
+  have hc2 := elemWallLayerCoords_not_corner hodd hl (List.getElem_mem hm1')
+  have hget1 : (elemWallLayerVerts h ℓ)[m]'hm = gridVertex (2 * h) (cs[m]'hm').1 (cs[m]'hm').2 := by
+    simp [elemWallLayerVerts, cs]
+  have hget2 : (elemWallLayerVerts h ℓ)[(m + 1) % (elemWallLayerVerts h ℓ).length]'(Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le m) hm)) =
+      gridVertex (2 * h) (cs[(m + 1) % cs.length]'hm1').1 (cs[(m + 1) % cs.length]'hm1').2 := by
+    simp [elemWallLayerVerts, cs]
+  rw [hget1, hget2]
+  refine ⟨(cs[m]'hm').1, (cs[m]'hm').2,
+    (cs[(m + 1) % cs.length]'hm1').1, (cs[(m + 1) % cs.length]'hm1').2,
+    rfl, rfl, hc1.1, hc1.2.1, hc2.1, hc2.2.1, hc1.2.2.1, hc2.2.2.1, ?_⟩
+  let t := ℓ; let b := h - 1 - ℓ; let p := ℓ % 2; let q := 1 - p
+  have hb_par : b % 2 = p := by dsimp [b, p]; omega
+  have htb : t + 2 ≤ b := by dsimp [t, b]; omega
+  have hbt_pos : 0 < b - t - 1 := by omega
   let top : List (ℕ × ℕ) := (List.range (2 * b - 2 * t + 1)).map fun k => (t, 2 * t + p + k)
   let fR : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k =>
     let i := t + 1 + k
@@ -308,254 +412,78 @@ private lemma elemWallLayerCoords_getElem {h ℓ : ℕ} (hl : 2 * ℓ + 2 < h)
     else ((i, 2 * t + q), (i, 2 * t + p))
   let left : List (ℕ × ℕ) := (List.range (b - t - 1)).flatMap fun k => [(fL k).1, (fL k).2]
   have hcs_eq : cs = top ++ right ++ bot ++ left := by
-    simp only [cs, elemWallLayerCoords, top, right, bot, left, fR, fL]
+    simp only [cs, elemWallLayerCoords, top, right, bot, left, fR, fL, t, b, p, q]
     congr 1; congr 1; congr 1
     · apply List.flatMap_congr; intro k _; split_ifs <;> rfl
     · apply List.flatMap_congr; intro k _; split_ifs <;> rfl
-  have hlen_top : top.length = L1 := by simp [top, L1, d]; omega
-  have hlen_bot : bot.length = L1 := by simp [bot, L1, d]; omega
-  have hlen_pair : ∀ (n : ℕ) (f : ℕ → (ℕ × ℕ) × (ℕ × ℕ)),
-      ((List.range n).flatMap fun k => [(f k).1, (f k).2]).length = 2 * n := by
-    intro n f
-    rw [List.length_flatMap]
-    have : ((List.range n).map fun k => ([(f k).1, (f k).2] : List (ℕ × ℕ)).length) = List.replicate n 2 := by
-      apply List.ext_getElem <;> simp
-    rw [this, List.sum_replicate, smul_eq_mul]; omega
-  have hlen_right : right.length = L2 := by
-    change ((List.range (b - t - 1)).flatMap fun k => [(fR k).1, (fR k).2]).length = L2
-    rw [hlen_pair]
-  have hlen_left : left.length = L2 := by
-    change ((List.range (b - t - 1)).flatMap fun k => [(fL k).1, (fL k).2]).length = L2
-    rw [hlen_pair]
-  have hget_cs : cs[r]'hr = (top ++ right ++ bot ++ left)[r]'(hcs_eq ▸ hr) := by
-    simp only [hcs_eq]
-  rw [hget_cs]
-  by_cases h1 : r < L1
-  · rw [if_pos h1]
-    rw [List.getElem_append_left (by rw [List.length_append, List.length_append, hlen_top, hlen_right, hlen_bot]; omega)]
-    rw [List.getElem_append_left (by rw [List.length_append, hlen_top, hlen_right]; omega)]
-    rw [List.getElem_append_left (by rw [hlen_top]; omega)]
-    simp [top, t]
-  · rw [if_neg h1]
-    by_cases h2 : r < L1 + L2
-    · rw [if_pos h2]
-      rw [List.getElem_append_left (by rw [List.length_append, List.length_append, hlen_top, hlen_right, hlen_bot]; omega)]
-      rw [List.getElem_append_left (by rw [List.length_append, hlen_top, hlen_right]; omega)]
-      rw [List.getElem_append_right (by rw [hlen_top]; omega)]
-      simp only [hlen_top]
-      have hfp := flatMap_pair_getElem (b - t - 1) fR (r - L1) (by omega)
-      rw [hfp]
+  have hne_top : top ≠ [] := by simp [top]
+  have hne_right : right ≠ [] := by
+    dsimp only [right]; cases h : b - t - 1 with | zero => omega | succ m' => simp [List.range_succ]
+  have hne_bot : bot ≠ [] := by simp [bot]
+  have hne_left : left ≠ [] := by
+    dsimp only [left]; cases h : b - t - 1 with | zero => omega | succ m' => simp [List.range_succ]
+  have hs_top : elemWallSteps top := elemWallSteps_range_horiz_inc _ t (2 * t + p)
+  have hs_bot : elemWallSteps bot := elemWallSteps_range_horiz_dec _ b (2 * b + q) (by omega)
+  have hs_right : elemWallSteps right := elemWallSteps_flatMap_pair (b - t - 1) fR
+    (fun k _ => by dsimp only [fR]; split_ifs <;> exact Or.inl ⟨rfl, by dsimp only [p, q]; omega⟩)
+    (fun k _ => by
       dsimp only [fR]
-      split_ifs <;> rfl
-    · rw [if_neg h2]
-      by_cases h3 : r < 2 * L1 + L2
-      · rw [if_pos h3]
-        rw [List.getElem_append_left (by rw [List.length_append, List.length_append, hlen_top, hlen_right, hlen_bot]; omega)]
-        rw [List.getElem_append_right (by rw [List.length_append, hlen_top, hlen_right]; omega)]
-        simp only [List.length_append, hlen_top, hlen_right, bot, List.getElem_map, List.getElem_range]
-        congr 1; omega
-      · rw [if_neg h3]
-        rw [List.getElem_append_right (by rw [List.length_append, List.length_append, hlen_top, hlen_right, hlen_bot]; omega)]
-        have hsub_eq : r - (top ++ right ++ bot).length = r - (2 * L1 + L2) := by
-          rw [List.length_append, List.length_append, hlen_top, hlen_right, hlen_bot]; omega
-        simp only [hsub_eq]
-        have hfp := flatMap_pair_getElem (b - t - 1) fL (r - (2 * L1 + L2)) (by omega)
-        rw [hfp]
-        dsimp only [fL]
-        split_ifs <;> rfl
-
-private lemma elemWallLayerCoords_step_bot_left {h ℓ m : ℕ}
-    (hmod_h : h % 2 = 1) (hl : 2 * ℓ + 2 < h)
-    (hm' : m < (elemWallLayerCoords h ℓ).length)
-    (hge : (2 * (h - 1 - ℓ - ℓ) + 1) + 2 * (h - 1 - ℓ - ℓ - 1) ≤ m + 1)
-    (hnot_wrap : m + 1 ≠ (elemWallLayerCoords h ℓ).length) :
-    let a := (elemWallLayerCoords h ℓ)[m]'hm'
-    let b := (elemWallLayerCoords h ℓ)[m + 1]'(by omega)
-    (a.1 = b.1 ∧ (a.2 + 1 = b.2 ∨ b.2 + 1 = a.2)) ∨
-    (a.2 = b.2 ∧ ((a.1 + 1 = b.1 ∧ a.1 % 2 = a.2 % 2) ∨ (b.1 + 1 = a.1 ∧ b.1 % 2 = a.2 % 2))) := by
-  dsimp only
-  set cs := elemWallLayerCoords h ℓ
-  set t := ℓ; set b := h - 1 - ℓ; set p := ℓ % 2; set q := 1 - p
-  have hb_par : b % 2 = p := by omega
-  set d := b - t
-  have hd : 2 ≤ d := by omega
-  set L1 := 2 * d + 1
-  set L2 := 2 * (d - 1)
-  have hcs_len : cs.length = 2 * L1 + 2 * L2 := by
-    have hlen := elemWallLayerCoords_length hl
-    dsimp only [cs, L1, L2, d, b, t] at hlen ⊢; omega
-  have hcoord := fun r hr => elemWallLayerCoords_getElem hl r hr
-  have hc_right : ∀ r (hr : r < cs.length), L1 ≤ r → r < L1 + L2 →
-      cs[r]'hr =
-        let u := r - L1; let i := t + 1 + u / 2
-        if u % 2 = 0 then (i, if i % 2 = p then 2 * b + q else 2 * b + p)
-        else (i, if i % 2 = p then 2 * b + p else 2 * b + q) := by
-    intro r hr h1 h2; rw [hcoord r hr, if_neg (by omega), if_pos h2]
-  have hc_bot : ∀ r (hr : r < cs.length), L1 + L2 ≤ r → r < 2 * L1 + L2 →
-      cs[r]'hr = (b, 2 * b + q - (r - L1 - L2)) := by
-    intro r hr h1 h2; rw [hcoord r hr, if_neg (by omega), if_neg (by omega), if_pos h2]
-  have hc_left : ∀ r (hr : r < cs.length), 2 * L1 + L2 ≤ r →
-      cs[r]'hr =
-        let u := r - (2 * L1 + L2); let i := b - 1 - u / 2
-        if u % 2 = 0 then (i, if i % 2 = p then 2 * t + p else 2 * t + q)
-        else (i, if i % 2 = p then 2 * t + q else 2 * t + p) := by
-    intro r hr h1; rw [hcoord r hr, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  clear hcoord
-  by_cases h2e : m + 1 = L1 + L2
-  · have ha := hc_right m hm' (by omega) (by omega)
-    have hb := hc_bot (m + 1) (by omega) (by omega) (by omega)
-    clear hc_right hc_bot hc_left
-    have hu : m - L1 = L2 - 1 := by omega
-    have hu_odd : ¬ (L2 - 1) % 2 = 0 := by omega
-    have hdiv : (L2 - 1) / 2 = d - 2 := by omega
-    have hi_eq : t + 1 + (d - 2) = b - 1 := by omega
-    have hsub0 : m + 1 - L1 - L2 = 0 := by omega
-    simp only [hu, hu_odd, hdiv, hi_eq, show ¬ (b - 1) % 2 = p by omega, ↓reduceIte] at ha
-    simp only [hsub0, Nat.sub_zero] at hb
-    rw [ha, hb]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-  · by_cases h3 : m + 1 < 2 * L1 + L2
-    · have ha := hc_bot m hm' (by omega) (by omega)
-      have hb := hc_bot (m + 1) (by omega) (by omega) h3
-      clear hc_right hc_bot hc_left
-      rw [ha, hb]; exact Or.inl ⟨rfl, Or.inr (by omega)⟩
-    · by_cases h3e : m + 1 = 2 * L1 + L2
-      · have ha := hc_bot m hm' (by omega) (by omega)
-        have hb := hc_left (m + 1) (by omega) (by omega)
-        clear hc_right hc_bot hc_left
-        have hm_sub : m - L1 - L2 = 2 * d := by omega
-        have hsub0 : m + 1 - (2 * L1 + L2) = 0 := by omega
-        simp only [hm_sub] at ha
-        simp only [hsub0, Nat.zero_mod, Nat.zero_div, Nat.sub_zero,
-          show ¬ (b - 1) % 2 = p by omega, ↓reduceIte] at hb
-        rw [ha, hb]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-      · have ha := hc_left m hm' (by omega)
-        have hb := hc_left (m + 1) (by omega) (by omega)
-        clear hc_right hc_bot hc_left
-        set u := m - (2 * L1 + L2)
-        have hu1 : m + 1 - (2 * L1 + L2) = u + 1 := by omega
-        rw [hu1] at hb
-        by_cases hu_ev : u % 2 = 0
-        · have hu1_odd : ¬ (u + 1) % 2 = 0 := by omega
-          have hdiv : (u + 1) / 2 = u / 2 := by omega
-          simp only [hu_ev, hu1_odd, hdiv, ↓reduceIte] at ha hb
-          by_cases hip : (b - 1 - u / 2) % 2 = p
-          · simp only [hip, ↓reduceIte] at ha hb; rw [ha, hb]; exact Or.inl ⟨rfl, by omega⟩
-          · simp only [hip, ↓reduceIte] at ha hb; rw [ha, hb]; exact Or.inl ⟨rfl, by omega⟩
-        · have hu1_ev : (u + 1) % 2 = 0 := by omega
-          have hdiv : (u + 1) / 2 = u / 2 + 1 := by omega
-          simp only [hu_ev, hu1_ev, hdiv, ↓reduceIte] at ha hb
-          have hi_lt : u / 2 + 1 < b - 1 := by omega
-          by_cases hip : (b - 1 - u / 2) % 2 = p
-          · have hip' : ¬ (b - 1 - (u / 2 + 1)) % 2 = p := by omega
-            simp only [hip, hip', ↓reduceIte] at ha hb; rw [ha, hb]
-            exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-          · have hip' : (b - 1 - (u / 2 + 1)) % 2 = p := by omega
-            simp only [hip, hip', ↓reduceIte] at ha hb; rw [ha, hb]
-            exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-
-/-- Consecutive vertices (cyclically) of `elemWallLayerVerts h ℓ` are adjacent in `elemWallAdj h h`. -/
-lemma elemWallLayerVerts_adj {h ℓ : ℕ} (hodd : Odd h) (hl : 2 * ℓ + 2 < h)
-    (m : ℕ) (hm : m < (elemWallLayerVerts h ℓ).length) :
-    (elemWallAdj h h).Adj ((elemWallLayerVerts h ℓ)[m]'hm)
-      ((elemWallLayerVerts h ℓ)[(m + 1) % (elemWallLayerVerts h ℓ).length]'(Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le m) hm))) := by
-  have hmod_h : h % 2 = 1 := by rcases hodd with ⟨r, rfl⟩; omega
-  set cs := elemWallLayerCoords h ℓ
-  have hlen_v : (elemWallLayerVerts h ℓ).length = cs.length := List.length_map _
-  have hm' : m < cs.length := hlen_v ▸ hm
-  have hpos : 0 < cs.length := by omega
-  have hm1' : (m + 1) % cs.length < cs.length := Nat.mod_lt _ hpos
-  have hc1 := elemWallLayerCoords_not_corner hodd hl (List.getElem_mem hm')
-  have hc2 := elemWallLayerCoords_not_corner hodd hl (List.getElem_mem hm1')
-  have hget1 : (elemWallLayerVerts h ℓ)[m]'hm = gridVertex (2 * h) (cs[m]'hm').1 (cs[m]'hm').2 := by
-    simp [elemWallLayerVerts, cs]
-  have hget2 : (elemWallLayerVerts h ℓ)[(m + 1) % (elemWallLayerVerts h ℓ).length]'(Nat.mod_lt _ (Nat.lt_of_le_of_lt (Nat.zero_le m) hm)) =
-      gridVertex (2 * h) (cs[(m + 1) % cs.length]'hm1').1 (cs[(m + 1) % cs.length]'hm1').2 := by
-    simp [elemWallLayerVerts, cs]
-  rw [hget1, hget2]
-  refine ⟨(cs[m]'hm').1, (cs[m]'hm').2,
-    (cs[(m + 1) % cs.length]'hm1').1, (cs[(m + 1) % cs.length]'hm1').2,
-    rfl, rfl, hc1.1, hc1.2.1, hc2.1, hc2.2.1, hc1.2.2.1, hc2.2.2.1, ?_⟩
-  set t := ℓ; set b := h - 1 - ℓ; set p := ℓ % 2; set q := 1 - p
-  have hb_par : b % 2 = p := by omega
-  set d := b - t
-  have hd : 2 ≤ d := by omega
-  set L1 := 2 * d + 1
-  set L2 := 2 * (d - 1)
-  have hcs_len : cs.length = 2 * L1 + 2 * L2 := by
-    have hlen := elemWallLayerCoords_length hl
-    dsimp only [cs, L1, L2, d, b, t] at hlen ⊢; omega
-  have hcoord := fun r hr => elemWallLayerCoords_getElem hl r hr
-  -- Extract clean per-region evaluators to avoid large nested `if` terms.
-  have hc_top : ∀ r (hr : r < cs.length), r < L1 → cs[r]'hr = (t, 2 * t + p + r) := by
-    intro r hr h1; rw [hcoord r hr, if_pos h1]
-  have hc_right : ∀ r (hr : r < cs.length), L1 ≤ r → r < L1 + L2 →
-      cs[r]'hr =
-        let u := r - L1; let i := t + 1 + u / 2
-        if u % 2 = 0 then (i, if i % 2 = p then 2 * b + q else 2 * b + p)
-        else (i, if i % 2 = p then 2 * b + p else 2 * b + q) := by
-    intro r hr h1 h2; rw [hcoord r hr, if_neg (by omega), if_pos h2]
-  have hc_bot : ∀ r (hr : r < cs.length), L1 + L2 ≤ r → r < 2 * L1 + L2 →
-      cs[r]'hr = (b, 2 * b + q - (r - L1 - L2)) := by
-    intro r hr h1 h2; rw [hcoord r hr, if_neg (by omega), if_neg (by omega), if_pos h2]
-  have hc_left : ∀ r (hr : r < cs.length), 2 * L1 + L2 ≤ r →
-      cs[r]'hr =
-        let u := r - (2 * L1 + L2); let i := b - 1 - u / 2
-        if u % 2 = 0 then (i, if i % 2 = p then 2 * t + p else 2 * t + q)
-        else (i, if i % 2 = p then 2 * t + q else 2 * t + p) := by
-    intro r hr h1; rw [hcoord r hr, if_neg (by omega), if_neg (by omega), if_neg (by omega)]
-  clear hcoord
-  by_cases hwrap : m + 1 = cs.length
-  · have hmod0 : (m + 1) % cs.length = 0 := by rw [hwrap, Nat.mod_self]
-    have h1 := hc_left m hm' (by omega)
-    have h2 : cs[(m + 1) % cs.length]'hm1' = (t, 2 * t + p) := by
-      have h0 := hc_top 0 (by omega) (by omega)
-      simp only [hmod0, h0, Nat.add_zero]
-    have hu : m - (2 * L1 + L2) = L2 - 1 := by omega
-    have hu_odd : ¬ (L2 - 1) % 2 = 0 := by omega
-    have hu_div : (L2 - 1) / 2 = d - 2 := by omega
-    have hi_eq : b - 1 - (d - 2) = t + 1 := by omega
-    have hi_par : ¬ (t + 1) % 2 = p := by omega
-    simp only [hu, hu_odd, hu_div, hi_eq, hi_par, ↓reduceIte] at h1
-    rw [h1, h2]
-    exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-  · have hmod_lt : (m + 1) % cs.length = m + 1 := Nat.mod_eq_of_lt (by omega)
-    have hget_next : cs[(m + 1) % cs.length]'hm1' = cs[m + 1]'(by omega) := by simp only [hmod_lt]
-    rw [hget_next]
-    by_cases h1 : m + 1 < L1
-    · rw [hc_top m hm' (by omega), hc_top (m + 1) (by omega) h1]
-      exact Or.inl ⟨rfl, Or.inl (by omega)⟩
-    · by_cases h1e : m + 1 = L1
-      · have ha := hc_top m hm' (by omega)
-        have hb := hc_right (m + 1) (by omega) (by omega) (by omega)
-        have hsub0 : m + 1 - L1 = 0 := by omega
-        simp only [hsub0, Nat.zero_mod, Nat.zero_div, Nat.add_zero, ↓reduceIte,
-          show ¬ (t + 1) % 2 = p by omega] at hb
-        rw [ha, hb]
-        exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-      · by_cases h2 : m + 1 < L1 + L2
-        · have ha := hc_right m hm' (by omega) (by omega)
-          have hb := hc_right (m + 1) (by omega) (by omega) h2
-          set u := m - L1
-          have hu1 : m + 1 - L1 = u + 1 := by omega
-          rw [hu1] at hb
-          by_cases hu_ev : u % 2 = 0
-          · have hu1_odd : ¬ (u + 1) % 2 = 0 := by omega
-            have hdiv : (u + 1) / 2 = u / 2 := by omega
-            simp only [hu_ev, hu1_odd, hdiv, ↓reduceIte] at ha hb
-            by_cases hip : (t + 1 + u / 2) % 2 = p
-            · simp only [hip, ↓reduceIte] at ha hb; rw [ha, hb]; exact Or.inl ⟨rfl, by omega⟩
-            · simp only [hip, ↓reduceIte] at ha hb; rw [ha, hb]; exact Or.inl ⟨rfl, by omega⟩
-          · have hu1_ev : (u + 1) % 2 = 0 := by omega
-            have hdiv : (u + 1) / 2 = u / 2 + 1 := by omega
-            simp only [hu_ev, hu1_ev, hdiv, ↓reduceIte] at ha hb
-            by_cases hip : (t + 1 + u / 2) % 2 = p
-            · have hip' : ¬ (t + 1 + (u / 2 + 1)) % 2 = p := by omega
-              simp only [hip, hip', ↓reduceIte] at ha hb; rw [ha, hb]
-              exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-            · have hip' : (t + 1 + (u / 2 + 1)) % 2 = p := by omega
-              simp only [hip, hip', ↓reduceIte] at ha hb; rw [ha, hb]
-              exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-        · exact elemWallLayerCoords_step_bot_left hmod_h hl hm' (by omega) hwrap
+      by_cases hpar : (t + 1 + k) % 2 = p
+      · have hpar' : ¬ (t + 1 + (k + 1)) % 2 = p := by omega
+        simp only [hpar, hpar', ↓reduceIte]
+        exact Or.inr ⟨rfl, Or.inl ⟨by omega, by dsimp only [p] at hpar ⊢; omega⟩⟩
+      · have hpar' : (t + 1 + (k + 1)) % 2 = p := by dsimp only [p] at hpar ⊢; omega
+        simp only [hpar, hpar', ↓reduceIte]
+        exact Or.inr ⟨rfl, Or.inl ⟨by omega, by dsimp only [p, q] at hpar ⊢; omega⟩⟩)
+  have hs_left : elemWallSteps left := elemWallSteps_flatMap_pair (b - t - 1) fL
+    (fun k _ => by dsimp only [fL]; split_ifs <;> exact Or.inl ⟨rfl, by dsimp only [p, q]; omega⟩)
+    (fun k hk => by
+      dsimp only [fL]
+      by_cases hpar : (b - 1 - k) % 2 = p
+      · have hpar' : ¬ (b - 1 - (k + 1)) % 2 = p := by omega
+        simp only [hpar, hpar', ↓reduceIte]
+        exact Or.inr ⟨rfl, Or.inr ⟨by omega, by dsimp only [p, q] at hpar ⊢; omega⟩⟩
+      · have hpar' : (b - 1 - (k + 1)) % 2 = p := by dsimp only [p] at hpar ⊢; omega
+        simp only [hpar, hpar', ↓reduceIte]
+        exact Or.inr ⟨rfl, Or.inr ⟨by omega, by dsimp only [p] at hpar ⊢; omega⟩⟩)
+  have htop_head : top.head hne_top = (t, 2 * t + p) := by
+    rw [List.head_eq_getElem_zero]; simp [top]
+  have htop_last : top.getLast hne_top = (t, 2 * b + p) := by
+    rw [List.getLast_eq_getElem]; simp only [top, List.length_map, List.length_range, List.getElem_map, List.getElem_range]
+    congr 1; omega
+  have hbot_head : bot.head hne_bot = (b, 2 * b + q) := by
+    rw [List.head_eq_getElem_zero]; simp [bot]
+  have hbot_last : bot.getLast hne_bot = (b, 2 * t + q) := by
+    rw [List.getLast_eq_getElem]; simp only [bot, List.length_map, List.length_range, List.getElem_map, List.getElem_range]
+    congr 1; omega
+  have hj1 : elemWallStep (top.getLast hne_top) (right.head hne_right) := by
+    rw [htop_last, flatMap_pair_head hbt_pos fR]
+    dsimp only [fR]; rw [ite_eq_right (by dsimp only [t, p]; omega)]; dsimp only
+    exact Or.inr ⟨rfl, Or.inl ⟨by omega, by dsimp only [t, p]; omega⟩⟩
+  have hj2 : elemWallStep ((top ++ right).getLast (List.append_ne_nil_of_right_ne_nil _ hne_right)) (bot.head hne_bot) := by
+    rw [List.getLast_append_of_ne_nil _ hne_right, flatMap_pair_getLast hbt_pos fR, hbot_head]
+    dsimp only [fR]; rw [ite_eq_right (by omega)]; dsimp only
+    exact Or.inr ⟨rfl, Or.inl ⟨by omega, by dsimp only [p, q] at hb_par ⊢; omega⟩⟩
+  have hj3 : elemWallStep ((top ++ right ++ bot).getLast (List.append_ne_nil_of_right_ne_nil _ hne_bot)) (left.head hne_left) := by
+    rw [List.getLast_append_of_ne_nil _ hne_bot, hbot_last, flatMap_pair_head hbt_pos fL]
+    dsimp only [fL]; rw [ite_eq_right (by omega)]; dsimp only
+    exact Or.inr ⟨rfl, Or.inr ⟨by omega, by dsimp only [p, q] at hb_par ⊢; omega⟩⟩
+  have hwrap : elemWallStep (cs.getLast hne_cs) (cs.head hne_cs) := by
+    have h1 : cs.getLast hne_cs = left.getLast hne_left := by
+      simp only [hcs_eq, List.getLast_append_of_ne_nil _ hne_left]
+    have h2 : cs.head hne_cs = top.head hne_top := by
+      simp only [hcs_eq, List.head_append_of_ne_nil (List.append_ne_nil_of_left_ne_nil (List.append_ne_nil_of_left_ne_nil hne_top _) _),
+        List.head_append_of_ne_nil (List.append_ne_nil_of_left_ne_nil hne_top _),
+        List.head_append_of_ne_nil hne_top]
+    rw [h1, h2, htop_head, flatMap_pair_getLast hbt_pos fL]
+    dsimp only [fL]; rw [ite_eq_right (by omega)]; dsimp only
+    exact Or.inr ⟨rfl, Or.inr ⟨by omega, by dsimp only [t, p]; omega⟩⟩
+  have hsteps_cs : elemWallSteps cs := by
+    rw [hcs_eq]
+    exact elemWallSteps_append (List.append_ne_nil_of_right_ne_nil _ hne_bot) hne_left
+      (elemWallSteps_append (List.append_ne_nil_of_right_ne_nil _ hne_right) hne_bot
+        (elemWallSteps_append hne_top hne_right hs_top hs_right hj1) hs_bot hj2) hs_left hj3
+  exact elemWallSteps_cyclic hne_cs hsteps_cs hwrap m hm'
 
 /-- For `ℓ = 0` and odd `h ≥ 3`, `elemWallLayerVerts h 0` contains every vertex of
 `elemWallOuterBoundary h h`. -/
@@ -2055,10 +1983,6 @@ lemma rowSubpathLeft_inter_layerCycle {G : Graph} {h ℓ r jHi jLo : ℕ}
           subst hj_eq
           exact hme
 
-private def elemWallStep (a b : ℕ × ℕ) : Prop :=
-  (a.1 = b.1 ∧ (a.2 + 1 = b.2 ∨ b.2 + 1 = a.2)) ∨
-  (a.2 = b.2 ∧ ((a.1 + 1 = b.1 ∧ a.1 % 2 = a.2 % 2) ∨ (b.1 + 1 = a.1 ∧ b.1 % 2 = a.2 % 2)))
-
 private def elemCoordPathOk (h : ℕ) (cs : List (ℕ × ℕ)) (c₀ c_end : ℕ × ℕ) : Prop :=
   cs ≠ [] ∧
   cs.headD (0, 0) = c₀ ∧
@@ -2066,13 +1990,6 @@ private def elemCoordPathOk (h : ℕ) (cs : List (ℕ × ℕ)) (c₀ c_end : ℕ
   cs.Nodup ∧
   (∀ p ∈ cs, p.1 < h ∧ p.2 < 2 * h ∧ isElemWallCorner h h p.1 p.2 = false) ∧
   ∀ k (hk : k + 1 < cs.length), elemWallStep (cs[k]'(by omega)) (cs[k + 1]'hk)
-
-private lemma flatMap_pair_len (n : ℕ) (f : ℕ → (ℕ × ℕ) × (ℕ × ℕ)) :
-    ((List.range n).flatMap fun k => [(f k).1, (f k).2]).length = 2 * n := by
-  rw [List.length_flatMap]
-  have : ((List.range n).map fun k => ([(f k).1, (f k).2] : List (ℕ × ℕ)).length) = List.replicate n 2 := by
-    apply List.ext_getElem <;> simp
-  rw [this, List.sum_replicate, smul_eq_mul]; omega
 
 private lemma getLastD_snoc (l : List (ℕ × ℕ)) (x : ℕ × ℕ) :
     (l ++ [x]).getLastD (0, 0) = x := by
@@ -2203,74 +2120,19 @@ private lemma elemPathTL_ok {h ℓ j₀ : ℕ} (hl1 : 1 ≤ ℓ) (hl : 2 * ℓ +
     · by_cases h0 : p.1 = 0
       · exact ⟨by omega, by omega, h0 ▸ notCorner_zero (by omega) (by omega)⟩
       · exact ⟨by omega, by omega, notCorner_int (by omega) (by omega) (by omega)⟩
-  · let s1 := (List.range (j₀ - (1 - ℓ % 2) + 1)).map fun k => (ℓ, j₀ - k)
-    let f1 : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k => let i := ℓ - 1 - k; ((i, i % 2), (i, 1 - i % 2))
-    let s2 := (List.range (ℓ - 1)).flatMap fun k => [(f1 k).1, (f1 k).2]
-    have hL1 : s1.length = j₀ - (1 - ℓ % 2) + 1 := by simp [s1]
-    have hL2 : s2.length = 2 * (ℓ - 1) := flatMap_pair_len (ℓ - 1) f1
-    have hEq : elemPathTL ℓ j₀ = s1 ++ s2 ++ [(0, 0)] := rfl
-    have hlen_TL : (elemPathTL ℓ j₀).length = s1.length + s2.length + 1 := by rw [hEq]; simp; omega
-    have hget : ∀ r (hr : r < (elemPathTL ℓ j₀).length),
-        (elemPathTL ℓ j₀)[r]'hr =
-          if r < s1.length then (ℓ, j₀ - r)
-          else if r < s1.length + s2.length then
-            let u := r - s1.length; let i := ℓ - 1 - u / 2
-            if u % 2 = 0 then (i, i % 2) else (i, 1 - i % 2)
-          else (0, 0) := by
-      intro r hr
-      have hr' : r < (s1 ++ s2 ++ [(0, 0)]).length := hr
-      change (s1 ++ s2 ++ [(0, 0)])[r]'hr' = _
-      by_cases h1 : r < s1.length
-      · rw [if_pos h1, List.getElem_append_left (by rw [List.length_append]; omega),
-            List.getElem_append_left h1]; simp [s1]
-      · rw [if_neg h1]
-        by_cases h2 : r < s1.length + s2.length
-        · rw [if_pos h2, List.getElem_append_left (by rw [List.length_append]; omega),
-              List.getElem_append_right (by omega)]
-          exact flatMap_pair_getElem (ℓ - 1) f1 (r - s1.length) (by omega)
-        · rw [if_neg h2, List.getElem_append_right (by rw [List.length_append]; omega)]
-          have hz : r - (s1 ++ s2).length = 0 := by rw [List.length_append]; omega
-          simp only [hz, List.getElem_cons_zero]
-    intro k hk
-    have hgk := hget k (by omega)
-    have hgk1 := hget (k + 1) hk
-    by_cases h1 : k + 1 < s1.length
-    · have h1k : k < s1.length := by omega
-      simp only [h1k, h1, ↓reduceIte] at hgk hgk1
-      rw [hgk, hgk1]; exact Or.inl ⟨rfl, Or.inr (by omega)⟩
-    · by_cases h1e : k + 1 = s1.length
-      · have h1k : k < s1.length := by omega
-        by_cases h2 : k + 1 < s1.length + s2.length
-        · have hsub0 : k + 1 - s1.length = 0 := by omega
-          simp only [h1k, h1, h2, ↓reduceIte, hsub0, Nat.zero_mod, Nat.zero_div,
-            Nat.sub_zero] at hgk hgk1
-          rw [hgk, hgk1]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-        · simp only [h1k, h1, h2, ↓reduceIte] at hgk hgk1
-          have hℓ1 : ℓ = 1 := by omega
-          rw [hgk, hgk1]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-      · have h1k : ¬ k < s1.length := by omega
-        have h2k : k < s1.length + s2.length := by omega
-        by_cases h2 : k + 1 < s1.length + s2.length
-        · simp only [h1k, h2k, h1, h2, ↓reduceIte] at hgk hgk1
-          set u := k - s1.length
-          have hu1 : k + 1 - s1.length = u + 1 := by omega
-          rw [hu1] at hgk1
-          by_cases hu : u % 2 = 0
-          · have hu' : ¬ (u + 1) % 2 = 0 := by omega
-            simp only [hu, hu', ↓reduceIte, show (u + 1) / 2 = u / 2 by omega] at hgk hgk1
-            rw [hgk, hgk1]; exact Or.inl ⟨rfl, by omega⟩
-          · have hu' : (u + 1) % 2 = 0 := by omega
-            simp only [hu, hu', ↓reduceIte, show (u + 1) / 2 = u / 2 + 1 by omega] at hgk hgk1
-            rw [hgk, hgk1]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-        · simp only [h1k, h2k, h1, h2, ↓reduceIte] at hgk hgk1
-          have hu : k - s1.length = 2 * (ℓ - 1) - 1 := by
-            rw [hEq, List.length_append, List.length_append] at hk; simp at hk; omega
-          have hℓ2 : 2 ≤ ℓ := by omega
-          have hodd_u : ¬ (2 * (ℓ - 1) - 1) % 2 = 0 := by omega
-          rw [hu] at hgk
-          simp only [hodd_u, ↓reduceIte, show (2 * (ℓ - 1) - 1) / 2 = ℓ - 2 by omega,
-            show ℓ - 1 - (ℓ - 2) = 1 by omega] at hgk
-          rw [hgk, hgk1]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
+  · let l₁ := (List.range (j₀ - (1 - ℓ % 2) + 1)).map fun k => (ℓ, j₀ - k)
+    let f₁ : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k => let i := ℓ - 1 - k; ((i, i % 2), (i, 1 - i % 2))
+    have h1ne : l₁ ≠ [] := by simp [l₁]
+    have h1last : l₁.getLast h1ne = (ℓ, 1 - ℓ % 2) := by
+      rw [List.getLast_eq_getElem]; simp only [l₁, List.length_map, List.length_range, List.getElem_map, List.getElem_range]
+      congr 1; omega
+    exact elemWallSteps_triple (l₁ := l₁) (n := ℓ - 1) (f := f₁) (e := (0, 0)) h1ne
+      (elemWallSteps_range_horiz_dec _ ℓ j₀ (by omega))
+      (fun k _ => Or.inl ⟨rfl, by dsimp only [f₁]; omega⟩)
+      (fun k hk => Or.inr ⟨by dsimp only [f₁]; omega, Or.inr ⟨by dsimp only [f₁]; omega, by dsimp only [f₁]; omega⟩⟩)
+      (fun h0 => by rw [h1last]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩)
+      (fun _ => by rw [h1last]; dsimp only [f₁]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩)
+      (fun hp => by dsimp only [f₁]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩)
 
 private def elemPathBR (h ℓ j₃ : ℕ) : List (ℕ × ℕ) :=
   ((List.range (2 * h - 2 + ℓ % 2 - j₃ + 1)).map fun k => (ℓ, j₃ + k)) ++
@@ -2326,70 +2188,19 @@ private lemma elemPathBR_ok {h ℓ j₃ : ℕ} (hmod_h : h % 2 = 1) (hl1 : 1 ≤
       rcases hp with rfl | rfl <;>
         exact ⟨by omega, by omega, notCorner_int (by omega) (by omega) (by omega)⟩
     · exact ⟨by omega, by omega, notCorner_last hmod_h (by omega) (by omega) (by omega)⟩
-  · let s1 := (List.range (2 * h - 2 + ℓ % 2 - j₃ + 1)).map fun k => (ℓ, j₃ + k)
-    let f1 : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k => let i := ℓ + 1 + k; ((i, 2 * h - 2 + (1 - i % 2)), (i, 2 * h - 2 + i % 2))
-    let s2 := (List.range (h - 2 - ℓ)).flatMap fun k => [(f1 k).1, (f1 k).2]
-    have hL1 : s1.length = 2 * h - 2 + ℓ % 2 - j₃ + 1 := by simp [s1]
-    have hL2 : s2.length = 2 * (h - 2 - ℓ) := flatMap_pair_len (h - 2 - ℓ) f1
-    have hEq : elemPathBR h ℓ j₃ = s1 ++ s2 ++ [(h - 1, 2 * h - 1)] := rfl
-    have hlen_BR : (elemPathBR h ℓ j₃).length = s1.length + s2.length + 1 := by rw [hEq]; simp; omega
-    have hget : ∀ r (hr : r < (elemPathBR h ℓ j₃).length),
-        (elemPathBR h ℓ j₃)[r]'hr =
-          if r < s1.length then (ℓ, j₃ + r)
-          else if r < s1.length + s2.length then
-            let u := r - s1.length; let i := ℓ + 1 + u / 2
-            if u % 2 = 0 then (i, 2 * h - 2 + (1 - i % 2)) else (i, 2 * h - 2 + i % 2)
-          else (h - 1, 2 * h - 1) := by
-      intro r hr
-      have hr' : r < (s1 ++ s2 ++ [(h - 1, 2 * h - 1)]).length := hr
-      change (s1 ++ s2 ++ [(h - 1, 2 * h - 1)])[r]'hr' = _
-      by_cases h1 : r < s1.length
-      · rw [if_pos h1, List.getElem_append_left (by rw [List.length_append]; omega),
-            List.getElem_append_left h1]; simp [s1]
-      · rw [if_neg h1]
-        by_cases h2 : r < s1.length + s2.length
-        · rw [if_pos h2, List.getElem_append_left (by rw [List.length_append]; omega),
-              List.getElem_append_right (by omega)]
-          exact flatMap_pair_getElem (h - 2 - ℓ) f1 (r - s1.length) (by omega)
-        · rw [if_neg h2, List.getElem_append_right (by rw [List.length_append]; omega)]
-          have hz : r - (s1 ++ s2).length = 0 := by rw [List.length_append]; omega
-          simp only [hz, List.getElem_cons_zero]
-    intro k hk
-    have hgk := hget k (by omega)
-    have hgk1 := hget (k + 1) hk
-    by_cases h1 : k + 1 < s1.length
-    · have h1k : k < s1.length := by omega
-      simp only [h1k, h1, ↓reduceIte] at hgk hgk1
-      rw [hgk, hgk1]; exact Or.inl ⟨rfl, Or.inl (by omega)⟩
-    · by_cases h1e : k + 1 = s1.length
-      · have h1k : k < s1.length := by omega
-        have h2 : k + 1 < s1.length + s2.length := by omega
-        have hsub0 : k + 1 - s1.length = 0 := by omega
-        simp only [h1k, h1, h2, ↓reduceIte, hsub0, Nat.zero_mod, Nat.zero_div,
-          Nat.add_zero] at hgk hgk1
-        rw [hgk, hgk1]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-      · have h1k : ¬ k < s1.length := by omega
-        have h2k : k < s1.length + s2.length := by omega
-        by_cases h2 : k + 1 < s1.length + s2.length
-        · simp only [h1k, h2k, h1, h2, ↓reduceIte] at hgk hgk1
-          set u := k - s1.length
-          have hu1 : k + 1 - s1.length = u + 1 := by omega
-          rw [hu1] at hgk1
-          by_cases hu : u % 2 = 0
-          · have hu' : ¬ (u + 1) % 2 = 0 := by omega
-            simp only [hu, hu', ↓reduceIte, show (u + 1) / 2 = u / 2 by omega] at hgk hgk1
-            rw [hgk, hgk1]; exact Or.inl ⟨rfl, by omega⟩
-          · have hu' : (u + 1) % 2 = 0 := by omega
-            simp only [hu, hu', ↓reduceIte, show (u + 1) / 2 = u / 2 + 1 by omega] at hgk hgk1
-            rw [hgk, hgk1]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-        · simp only [h1k, h2k, h1, h2, ↓reduceIte] at hgk hgk1
-          have hu : k - s1.length = 2 * (h - 2 - ℓ) - 1 := by
-            rw [hEq, List.length_append, List.length_append] at hk; simp at hk; omega
-          have hodd_u : ¬ (2 * (h - 2 - ℓ) - 1) % 2 = 0 := by omega
-          rw [hu] at hgk
-          simp only [hodd_u, ↓reduceIte, show (2 * (h - 2 - ℓ) - 1) / 2 = h - 3 - ℓ by omega,
-            show ℓ + 1 + (h - 3 - ℓ) = h - 2 by omega] at hgk
-          rw [hgk, hgk1]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
+  · let l₁ := (List.range (2 * h - 2 + ℓ % 2 - j₃ + 1)).map fun k => (ℓ, j₃ + k)
+    let f₁ : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k => let i := ℓ + 1 + k; ((i, 2 * h - 2 + (1 - i % 2)), (i, 2 * h - 2 + i % 2))
+    have h1ne : l₁ ≠ [] := by simp [l₁]
+    have h1last : l₁.getLast h1ne = (ℓ, 2 * h - 2 + ℓ % 2) := by
+      rw [List.getLast_eq_getElem]; simp only [l₁, List.length_map, List.length_range, List.getElem_map, List.getElem_range]
+      congr 1; omega
+    exact elemWallSteps_triple (l₁ := l₁) (n := h - 2 - ℓ) (f := f₁) (e := (h - 1, 2 * h - 1)) h1ne
+      (elemWallSteps_range_horiz_inc _ ℓ j₃)
+      (fun k _ => Or.inl ⟨rfl, by dsimp only [f₁]; omega⟩)
+      (fun k hk => Or.inr ⟨by dsimp only [f₁]; omega, Or.inl ⟨by dsimp only [f₁]; omega, by dsimp only [f₁]; omega⟩⟩)
+      (fun h0 => by omega)
+      (fun _ => by rw [h1last]; dsimp only [f₁]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩)
+      (fun hp => by dsimp only [f₁]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩)
 
 private def elemPathTR (h ℓ j_up : ℕ) : List (ℕ × ℕ) :=
   if ℓ = 1 then
@@ -2471,91 +2282,32 @@ private lemma elemPathTR_ok {h ℓ j_up : ℕ} (hl1 : 1 ≤ ℓ) (hl : 2 * ℓ +
       · rcases hp with rfl | rfl <;>
           exact ⟨by omega, by omega, notCorner_int (by omega) (by omega) (by omega)⟩
       · exact ⟨by omega, by omega, notCorner_zero (by omega) (by omega)⟩
-  · intro k hk
-    dsimp only [elemPathTR] at hk ⊢
-    split_ifs at hk ⊢ with hℓ1
-    · cases k with
-      | zero =>
-        simp only [List.getElem_cons_zero, List.getElem_cons_succ, List.getElem_map, List.getElem_range, Nat.add_zero]
-        exact Or.inr ⟨rfl, Or.inr ⟨rfl, by omega⟩⟩
-      | succ m =>
-        simp only [List.getElem_cons_succ, List.getElem_map, List.getElem_range]
-        exact Or.inl ⟨rfl, Or.inl (by omega)⟩
+  · dsimp only [elemPathTR]
+    split_ifs with hℓ1
+    · refine elemWallSteps_cons (by simp) ?_ (elemWallSteps_range_horiz_inc _ 0 j_up)
+      rw [List.head_eq_getElem_zero]; simp only [List.getElem_map, List.getElem_range, Nat.add_zero]
+      exact Or.inr ⟨rfl, Or.inr ⟨rfl, by omega⟩⟩
     · have hℓ2 : 2 ≤ ℓ := by omega
-      let s1 := (List.range (2 * h - 2 + (1 - (ℓ - 1) % 2) - j_up + 1)).map fun k => (ℓ - 1, j_up + k)
-      let f1 : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k => let i := ℓ - 2 - k; ((i, 2 * h - 2 + i % 2), (i, 2 * h - 2 + (1 - i % 2)))
-      let s2 := (List.range (ℓ - 2)).flatMap fun k => [(f1 k).1, (f1 k).2]
-      have hL1 : s1.length = 2 * h - 2 + (1 - (ℓ - 1) % 2) - j_up + 1 := by simp [s1]
-      have hL2 : s2.length = 2 * (ℓ - 2) := flatMap_pair_len (ℓ - 2) f1
-      let tailL := s1 ++ s2 ++ [(0, 2 * h - 2)]
-      have hlen_tail : tailL.length = s1.length + s2.length + 1 := by simp [tailL]; omega
-      have hget : ∀ r (hr : r < tailL.length),
-          tailL[r]'hr =
-            if r < s1.length then (ℓ - 1, j_up + r)
-            else if r < s1.length + s2.length then
-              let u := r - s1.length; let i := ℓ - 2 - u / 2
-              if u % 2 = 0 then (i, 2 * h - 2 + i % 2) else (i, 2 * h - 2 + (1 - i % 2))
-            else (0, 2 * h - 2) := by
-        intro r hr
-        by_cases h1 : r < s1.length
-        · rw [if_pos h1, List.getElem_append_left (by rw [List.length_append]; omega),
-              List.getElem_append_left h1]; simp [s1]
-        · rw [if_neg h1]
-          by_cases h2 : r < s1.length + s2.length
-          · rw [if_pos h2, List.getElem_append_left (by rw [List.length_append]; omega),
-                List.getElem_append_right (by omega)]
-            exact flatMap_pair_getElem (ℓ - 2) f1 (r - s1.length) (by omega)
-          · rw [if_neg h2, List.getElem_append_right (by rw [List.length_append]; omega)]
-            have hz : r - (s1 ++ s2).length = 0 := by rw [List.length_append]; omega
-            simp only [hz, List.getElem_cons_zero]
-      cases k with
-      | zero =>
-        change elemWallStep (ℓ, j_up) (tailL[0]'(by omega))
-        have hg0 := hget 0 (by omega)
-        simp only [show (0 : ℕ) < s1.length by omega, ↓reduceIte, Nat.add_zero] at hg0
-        rw [hg0]; exact Or.inr ⟨rfl, Or.inr ⟨by omega, by omega⟩⟩
-      | succ m =>
-        have hm : m + 1 < tailL.length := by
-          change m + 1 + 1 < tailL.length + 1 at hk; omega
-        change elemWallStep (tailL[m]'(by omega)) (tailL[m + 1]'hm)
-        have hgm := hget m (by omega)
-        have hgm1 := hget (m + 1) hm
-        by_cases h1 : m + 1 < s1.length
-        · have h1m : m < s1.length := by omega
-          simp only [h1m, h1, ↓reduceIte] at hgm hgm1
-          rw [hgm, hgm1]; exact Or.inl ⟨rfl, Or.inl (by omega)⟩
-        · by_cases h1e : m + 1 = s1.length
-          · have h1m : m < s1.length := by omega
-            by_cases h2 : m + 1 < s1.length + s2.length
-            · have hsub0 : m + 1 - s1.length = 0 := by omega
-              simp only [h1m, h1, h2, ↓reduceIte, hsub0, Nat.zero_mod, Nat.zero_div,
-                Nat.sub_zero] at hgm hgm1
-              rw [hgm, hgm1]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-            · simp only [h1m, h1, h2, ↓reduceIte] at hgm hgm1
-              have hℓ2' : ℓ = 2 := by omega
-              rw [hgm, hgm1]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-          · have h1m : ¬ m < s1.length := by omega
-            have h2m : m < s1.length + s2.length := by omega
-            by_cases h2 : m + 1 < s1.length + s2.length
-            · simp only [h1m, h2m, h1, h2, ↓reduceIte] at hgm hgm1
-              set u := m - s1.length
-              have hu1 : m + 1 - s1.length = u + 1 := by omega
-              rw [hu1] at hgm1
-              by_cases hu : u % 2 = 0
-              · have hu' : ¬ (u + 1) % 2 = 0 := by omega
-                simp only [hu, hu', ↓reduceIte, show (u + 1) / 2 = u / 2 by omega] at hgm hgm1
-                rw [hgm, hgm1]; exact Or.inl ⟨rfl, by omega⟩
-              · have hu' : (u + 1) % 2 = 0 := by omega
-                simp only [hu, hu', ↓reduceIte, show (u + 1) / 2 = u / 2 + 1 by omega] at hgm hgm1
-                rw [hgm, hgm1]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
-            · simp only [h1m, h2m, h1, h2, ↓reduceIte] at hgm hgm1
-              have hu : m - s1.length = 2 * (ℓ - 2) - 1 := by omega
-              have hℓ3 : 3 ≤ ℓ := by omega
-              have hodd_u : ¬ (2 * (ℓ - 2) - 1) % 2 = 0 := by omega
-              rw [hu] at hgm
-              simp only [hodd_u, ↓reduceIte, show (2 * (ℓ - 2) - 1) / 2 = ℓ - 3 by omega,
-                show ℓ - 2 - (ℓ - 3) = 1 by omega] at hgm
-              rw [hgm, hgm1]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩
+      let l₁ := (List.range (2 * h - 2 + (1 - (ℓ - 1) % 2) - j_up + 1)).map fun k => (ℓ - 1, j_up + k)
+      let f₁ : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k => let i := ℓ - 2 - k; ((i, 2 * h - 2 + i % 2), (i, 2 * h - 2 + (1 - i % 2)))
+      have h1ne : l₁ ≠ [] := by simp [l₁]
+      have h1head : l₁.head h1ne = (ℓ - 1, j_up) := by
+        rw [List.head_eq_getElem_zero]; simp [l₁]
+      have h1last : l₁.getLast h1ne = (ℓ - 1, 2 * h - 2 + (1 - (ℓ - 1) % 2)) := by
+        rw [List.getLast_eq_getElem]; simp only [l₁, List.length_map, List.length_range, List.getElem_map, List.getElem_range]
+        congr 1; omega
+      have htail : elemWallSteps (l₁ ++ ((List.range (ℓ - 2)).flatMap fun k => [(f₁ k).1, (f₁ k).2]) ++ [(0, 2 * h - 2)]) :=
+        elemWallSteps_triple (l₁ := l₁) (n := ℓ - 2) (f := f₁) (e := (0, 2 * h - 2)) h1ne
+          (elemWallSteps_range_horiz_inc _ (ℓ - 1) j_up)
+          (fun k _ => Or.inl ⟨rfl, by dsimp only [f₁]; omega⟩)
+          (fun k hk => Or.inr ⟨by dsimp only [f₁]; omega, Or.inr ⟨by dsimp only [f₁]; omega, by dsimp only [f₁]; omega⟩⟩)
+          (fun h0 => by rw [h1last]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩)
+          (fun _ => by rw [h1last]; dsimp only [f₁]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩)
+          (fun hp => by dsimp only [f₁]; exact Or.inr ⟨by omega, Or.inr ⟨by omega, by omega⟩⟩)
+      refine elemWallSteps_cons (by simp [l₁]) ?_ htail
+      rw [List.head_append_of_ne_nil (List.append_ne_nil_of_left_ne_nil h1ne _),
+        List.head_append_of_ne_nil h1ne, h1head]
+      exact Or.inr ⟨rfl, Or.inr ⟨by omega, by omega⟩⟩
 
 private def elemPathBL (h ℓ j_dn : ℕ) : List (ℕ × ℕ) :=
   (ℓ, j_dn) ::
@@ -2613,81 +2365,26 @@ private lemma elemPathBL_ok {h ℓ j_dn : ℕ} (hmod_h : h % 2 = 1) (hl1 : 1 ≤
     · rcases hp with rfl | rfl <;>
         exact ⟨by omega, by omega, notCorner_int (by omega) (by omega) (by omega)⟩
     · exact ⟨by omega, by omega, notCorner_last hmod_h (by omega) (by omega) (by omega)⟩
-  · let s1 := (List.range (j_dn - (ℓ + 1) % 2 + 1)).map fun k => (ℓ + 1, j_dn - k)
-    let f1 : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k => let i := ℓ + 2 + k; ((i, 1 - i % 2), (i, i % 2))
-    let s2 := (List.range (h - 3 - ℓ)).flatMap fun k => [(f1 k).1, (f1 k).2]
-    have hL1 : s1.length = j_dn - (ℓ + 1) % 2 + 1 := by simp [s1]
-    have hL2 : s2.length = 2 * (h - 3 - ℓ) := flatMap_pair_len (h - 3 - ℓ) f1
-    let tailL := s1 ++ s2 ++ [(h - 1, 1)]
-    have hlen_tail : tailL.length = s1.length + s2.length + 1 := by simp [tailL]; omega
-    have hget : ∀ r (hr : r < tailL.length),
-        tailL[r]'hr =
-          if r < s1.length then (ℓ + 1, j_dn - r)
-          else if r < s1.length + s2.length then
-            let u := r - s1.length; let i := ℓ + 2 + u / 2
-            if u % 2 = 0 then (i, 1 - i % 2) else (i, i % 2)
-          else (h - 1, 1) := by
-      intro r hr
-      by_cases h1 : r < s1.length
-      · rw [if_pos h1, List.getElem_append_left (by rw [List.length_append]; omega),
-            List.getElem_append_left h1]; simp [s1]
-      · rw [if_neg h1]
-        by_cases h2 : r < s1.length + s2.length
-        · rw [if_pos h2, List.getElem_append_left (by rw [List.length_append]; omega),
-              List.getElem_append_right (by omega)]
-          exact flatMap_pair_getElem (h - 3 - ℓ) f1 (r - s1.length) (by omega)
-        · rw [if_neg h2, List.getElem_append_right (by rw [List.length_append]; omega)]
-          have hz : r - (s1 ++ s2).length = 0 := by rw [List.length_append]; omega
-          simp only [hz, List.getElem_cons_zero]
-    intro k hk
-    cases k with
-    | zero =>
-      change elemWallStep (ℓ, j_dn) (tailL[0]'(by omega))
-      have hg0 := hget 0 (by omega)
-      simp only [show (0 : ℕ) < s1.length by omega, ↓reduceIte, Nat.sub_zero] at hg0
-      rw [hg0]; exact Or.inr ⟨rfl, Or.inl ⟨rfl, by omega⟩⟩
-    | succ m =>
-      have hm : m + 1 < tailL.length := by
-        change m + 1 + 1 < tailL.length + 1 at hk; omega
-      change elemWallStep (tailL[m]'(by omega)) (tailL[m + 1]'hm)
-      have hgm := hget m (by omega)
-      have hgm1 := hget (m + 1) hm
-      by_cases h1 : m + 1 < s1.length
-      · have h1m : m < s1.length := by omega
-        simp only [h1m, h1, ↓reduceIte] at hgm hgm1
-        rw [hgm, hgm1]; exact Or.inl ⟨rfl, Or.inr (by omega)⟩
-      · by_cases h1e : m + 1 = s1.length
-        · have h1m : m < s1.length := by omega
-          by_cases h2 : m + 1 < s1.length + s2.length
-          · have hsub0 : m + 1 - s1.length = 0 := by omega
-            simp only [h1m, h1, h2, ↓reduceIte, hsub0, Nat.zero_mod, Nat.zero_div,
-              Nat.add_zero] at hgm hgm1
-            rw [hgm, hgm1]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-          · simp only [h1m, h1, h2, ↓reduceIte] at hgm hgm1
-            have h3 : h - 3 - ℓ = 0 := by omega
-            rw [hgm, hgm1]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-        · have h1m : ¬ m < s1.length := by omega
-          have h2m : m < s1.length + s2.length := by omega
-          by_cases h2 : m + 1 < s1.length + s2.length
-          · simp only [h1m, h2m, h1, h2, ↓reduceIte] at hgm hgm1
-            set u := m - s1.length
-            have hu1 : m + 1 - s1.length = u + 1 := by omega
-            rw [hu1] at hgm1
-            by_cases hu : u % 2 = 0
-            · have hu' : ¬ (u + 1) % 2 = 0 := by omega
-              simp only [hu, hu', ↓reduceIte, show (u + 1) / 2 = u / 2 by omega] at hgm hgm1
-              rw [hgm, hgm1]; exact Or.inl ⟨rfl, by omega⟩
-            · have hu' : (u + 1) % 2 = 0 := by omega
-              simp only [hu, hu', ↓reduceIte, show (u + 1) / 2 = u / 2 + 1 by omega] at hgm hgm1
-              rw [hgm, hgm1]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
-          · simp only [h1m, h2m, h1, h2, ↓reduceIte] at hgm hgm1
-            have hu : m - s1.length = 2 * (h - 3 - ℓ) - 1 := by omega
-            have hpos : 0 < h - 3 - ℓ := by omega
-            have hodd_u : ¬ (2 * (h - 3 - ℓ) - 1) % 2 = 0 := by omega
-            rw [hu] at hgm
-            simp only [hodd_u, ↓reduceIte, show (2 * (h - 3 - ℓ) - 1) / 2 = h - 4 - ℓ by omega,
-              show ℓ + 2 + (h - 4 - ℓ) = h - 2 by omega] at hgm
-            rw [hgm, hgm1]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩
+  · let l₁ := (List.range (j_dn - (ℓ + 1) % 2 + 1)).map fun k => (ℓ + 1, j_dn - k)
+    let f₁ : ℕ → (ℕ × ℕ) × (ℕ × ℕ) := fun k => let i := ℓ + 2 + k; ((i, 1 - i % 2), (i, i % 2))
+    have h1ne : l₁ ≠ [] := by simp [l₁]
+    have h1head : l₁.head h1ne = (ℓ + 1, j_dn) := by
+      rw [List.head_eq_getElem_zero]; simp [l₁]
+    have h1last : l₁.getLast h1ne = (ℓ + 1, (ℓ + 1) % 2) := by
+      rw [List.getLast_eq_getElem]; simp only [l₁, List.length_map, List.length_range, List.getElem_map, List.getElem_range]
+      congr 1; omega
+    have htail : elemWallSteps (l₁ ++ ((List.range (h - 3 - ℓ)).flatMap fun k => [(f₁ k).1, (f₁ k).2]) ++ [(h - 1, 1)]) :=
+      elemWallSteps_triple (l₁ := l₁) (n := h - 3 - ℓ) (f := f₁) (e := (h - 1, 1)) h1ne
+        (elemWallSteps_range_horiz_dec _ (ℓ + 1) j_dn (by omega))
+        (fun k _ => Or.inl ⟨rfl, by dsimp only [f₁]; omega⟩)
+        (fun k hk => Or.inr ⟨by dsimp only [f₁]; omega, Or.inl ⟨by dsimp only [f₁]; omega, by dsimp only [f₁]; omega⟩⟩)
+        (fun h0 => by rw [h1last]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩)
+        (fun _ => by rw [h1last]; dsimp only [f₁]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩)
+        (fun hp => by dsimp only [f₁]; exact Or.inr ⟨by omega, Or.inl ⟨by omega, by omega⟩⟩)
+    refine elemWallSteps_cons (by simp [l₁]) ?_ htail
+    rw [List.head_append_of_ne_nil (List.append_ne_nil_of_left_ne_nil h1ne _),
+      List.head_append_of_ne_nil h1ne, h1head]
+    exact Or.inr ⟨rfl, Or.inl ⟨rfl, by omega⟩⟩
 
 /-- Elementary-wall coordinate paths from four vertices on top row `ℓ` (`1 ≤ ℓ`, `2 * ℓ + 2 < h`,
 `h` odd, `2 * ℓ + 1 ≤ j₀ < j₁ < j₂ < j₃ ≤ 2 * (h - 1 - ℓ) - 1`, `j₁ % 2 ≠ j₂ % 2`) to the four

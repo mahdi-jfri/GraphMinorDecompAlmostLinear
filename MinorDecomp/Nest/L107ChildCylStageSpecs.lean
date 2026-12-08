@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.L107ChildCylLayout
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage Specifications and Assembly of `l107ChildCylCore` (`L107ChildCylStageSpecs`)

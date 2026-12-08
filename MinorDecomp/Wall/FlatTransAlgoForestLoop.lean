@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoForestStepModule
 public import MinorDecomp.Wall.FlatTransAlgoCutMask
 public import MinorDecomp.Wall.FlatTransAlgoForestBound
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Repeating the forest search until its cut is ready

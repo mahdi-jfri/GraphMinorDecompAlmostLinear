@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoGlueStripDecode
 public import MinorDecomp.Nest.BandAlgoCropMain
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The decoding of a strip: `bandStripRectDecode`

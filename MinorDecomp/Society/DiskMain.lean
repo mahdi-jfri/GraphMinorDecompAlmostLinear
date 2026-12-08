@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Society.DiskSupplied
 public import MinorDecomp.Society.LinkedBagAlgo
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`) — Top-level unsupplied-`B` procedure

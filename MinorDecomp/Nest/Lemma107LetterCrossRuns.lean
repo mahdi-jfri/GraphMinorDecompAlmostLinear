@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossFlags
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The runs of a level cycle of a crosscap across the seams

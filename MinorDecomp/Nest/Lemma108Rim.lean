@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108LegsMath
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The boundary cycles in the words of the drawing (a tool for `splitEntry`)

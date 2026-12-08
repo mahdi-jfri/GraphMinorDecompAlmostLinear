@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108MarkOps
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The first hit on a specified additional path (a step of `splitEntry`, the program)

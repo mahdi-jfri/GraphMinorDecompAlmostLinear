@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanEnumMath
 public import MinorDecomp.Wram.Incidence
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The incidence lists of a simple graph are adjacency lists

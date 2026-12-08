@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.L107ChildRefineMath
 public import MinorDecomp.Nest.DiskSplitHyp
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic child society and traced-map builder (`L107ChildTracedMath`)

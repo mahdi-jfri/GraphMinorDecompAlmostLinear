@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineDFS4
 public import MinorDecomp.Dyn.BlockageSearch
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The invariant of the blockage search of `refRefine`

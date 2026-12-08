@@ -7,6 +7,7 @@ import MinorDecomp.Wall.RerouteCrosses
 import MinorDecomp.Society.Disk
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]` for crosscap transactions: raw crossing pair via the flip-cylinder

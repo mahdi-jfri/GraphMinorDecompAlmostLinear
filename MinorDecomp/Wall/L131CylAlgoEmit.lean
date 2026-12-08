@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylAlgoMath
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Helper Procedures for the Cylinder-Words Driver `l131Cyl` (Piece c-5)

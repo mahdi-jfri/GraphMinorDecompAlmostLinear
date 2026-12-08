@@ -6,6 +6,8 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunCrop
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueBase
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Sub-Module for the Handle Letter Program (`lhRunCropMod`)
@@ -104,101 +106,99 @@ public theorem lhRunCropMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   by_cases hw2 : 2 < 2 ^ w
   · have hw1 : 1 < 2 ^ w := by wr_omega
     have hUP := rectUnpackPeelTables_meets (w := w)
-      (hBR.get (n := "br.unpackPeel") (by simp [bandRectMod]; rfl))
+      (get_proc hBR "br.unpackPeel")
     have hRM := cropReadPartMeta_meets (w := w)
-      (hBC.get (n := "bc.readPartMeta") (by simp [bandCropMod]; rfl))
+      (get_proc hBC "bc.readPartMeta")
     have hLM := cropLastInMask_meets hw1
-      (hBC.get (n := "bc.lastInMask") (by simp [bandCropMod]; rfl))
+      (get_proc hBC "bc.lastInMask")
     have hMS := cropMapIdxSlice_meets hw1
-      (hBC.get (n := "bc.mapIdxSlice") (by simp [bandCropMod]; rfl))
+      (get_proc hBC "bc.mapIdxSlice")
     have hEB := cropExtractBanks_meets
-      (hBC.get (n := "bc.extractBanks") (by simp [bandCropMod]; rfl))
-      (cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))
-      (cropRotateCopy_meets hw1 (hBC.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl)))
+      (get_proc hBC "bc.extractBanks")
+      (cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx"))
+      (cropRotateCopy_meets hw1 (get_proc hBC "bc.rotateCopy"))
       hMS
     have hTC := bandLayersMod_traceCycle_meets (w := w) hBL
     have hPS := peelMapScan_meets
-      (hBC.get (n := "bc.peelMapScan") (by simp [bandCropMod]; rfl))
-      (markCycleFlags_meets hw2 (hBC.get (n := "bc.markCycleFlags") (by simp [bandCropMod]; rfl)))
-      (traceSideScan_meets hw1 (hBC.get (n := "bc.traceSideScan") (by simp [bandCropMod]; rfl))
-        (traceRelaxFlag_meets hw1 (hBC.get (n := "bc.traceRelaxFlag")
-          (by simp [bandCropMod]; rfl))))
-      (alignCycleBySide_meets hw2 (hBC.get (n := "bc.alignCycleBySide")
-        (by simp [bandCropMod]; rfl)))
+      (get_proc hBC "bc.peelMapScan")
+      (markCycleFlags_meets hw2 (get_proc hBC "bc.markCycleFlags"))
+      (traceSideScan_meets hw1 (get_proc hBC "bc.traceSideScan")
+        (traceRelaxFlag_meets hw1 (get_proc hBC "bc.traceRelaxFlag")))
+      (alignCycleBySide_meets hw2 (get_proc hBC "bc.alignCycleBySide"))
     have hSC := layerMarkSideCells_meets
-      (hBL.get (n := "bl.markSideCells") (by simp [bandLayersMod]; rfl))
-      (layerMarkSlice_meets (w := w) (hBL.get (n := "bl.markSlice") (by simp [bandLayersMod]; rfl)))
+      (get_proc hBL "bl.markSideCells")
+      (layerMarkSlice_meets (w := w) (get_proc hBL "bl.markSlice"))
     have hFL := lcGlueBaseMod_flagLabels_meets (w := w) hGB
     have hUnpackMap := lhRunCropUnpackMap_meets
-      (hpl.get (n := "lhRunCropUnpackMap") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropUnpackMap")
       (lcGlueBaseMod_unpackMap_meets (w := w) hGB) hUP (lcGlueBaseMod_nodeMask_meets (w := w) hGB)
     have hUnpackCells := lhRunCropUnpackCells_meets
-      (hpl.get (n := "lhRunCropUnpackCells") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropUnpackCells")
       (lcGlueBaseMod_readCells_meets (w := w) hGB hBL)
       (lcGlueBaseMod_portCodes_meets (w := w) hGB)
       (lcGlueBaseMod_edgeCellTab_meets (w := w) hGB)
       (lcGlueBaseMod_cylChordTab_meets (w := w) hGB)
       (lcGlueBaseMod_selectShrunk_meets (w := w) hGB)
     have hScanRays := lhRunCropScanRays_meets
-      (hpl.get (n := "lhRunCropScanRays") (by simp [lhRunCropMod]; rfl)) hRM hLM
+      (get_proc hpl "lhRunCropScanRays") hRM hLM
     have hTraceG1 := lhRunCropTraceG1_meets
-      (hpl.get (n := "lhRunCropTraceG1") (by simp [lhRunCropMod]; rfl)) hTC hPS hFL
+      (get_proc hpl "lhRunCropTraceG1") hTC hPS hFL
     have hTraceG2 := lhRunCropTraceG2_meets
-      (hpl.get (n := "lhRunCropTraceG2") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropTraceG2")
       (lcGlueBaseMod_setSlice_meets (w := w) hGB) hScanRays
       (lcGlueBaseMod_orientAlign_meets hw2 hGB hBC)
     have hMasks := lhRunCropMasks_meets
-      (hpl.get (n := "lhRunCropMasks") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropMasks")
       (lcGlueBaseMod_innerVertMask_meets (w := w) hGB hBL) hSC hTC hPS hFL
     have hPeelBand := lhRunCropPeelBand_meets
-      (hpl.get (n := "lhRunCropPeelBand") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropPeelBand")
       (bandCropMod_meets (w := w) hBC)
     have hPeelFin := lhRunCropPeelFinish_meets
-      (hpl.get (n := "lhRunCropPeelFinish") (by simp [lhRunCropMod]; rfl)) hMS
+      (get_proc hpl "lhRunCropPeelFinish") hMS
     have hOuter := lhRunCropOuter_meets
-      (hpl.get (n := "lhRunCropOuter") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropOuter")
       (lcGlueBaseMod_filterOuterCells_meets (w := w) hGB hBL)
     have hFam := lhRunCropFam_meets
-      (hpl.get (n := "lhRunCropFam") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropFam")
       hEB (lcGlueBaseMod_packCropTx_meets (w := w) hGB) hMS
     have hS1A := lhRunCropStage1A_meets
-      (hpl.get (n := "lhRunCropStage1A") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropStage1A")
       (lhRunCropReadHdr_meets (w := w)
-        (hpl.get (n := "lhRunCropReadHdr") (by simp [lhRunCropMod]; rfl)))
+        (get_proc hpl "lhRunCropReadHdr"))
       hUnpackMap
     have hS1B := lhRunCropStage1B_meets
-      (hpl.get (n := "lhRunCropStage1B") (by simp [lhRunCropMod]; rfl)) hUnpackCells
+      (get_proc hpl "lhRunCropStage1B") hUnpackCells
     have hS1 := lhRunCropStage1_meets
-      (hpl.get (n := "lhRunCropStage1") (by simp [lhRunCropMod]; rfl)) hS1A hS1B
+      (get_proc hpl "lhRunCropStage1") hS1A hS1B
     have hS2A := lhRunCropStage2A_meets
-      (hpl.get (n := "lhRunCropStage2A") (by simp [lhRunCropMod]; rfl)) hTraceG1 hTraceG2
+      (get_proc hpl "lhRunCropStage2A") hTraceG1 hTraceG2
     have hS2B := lhRunCropStage2B_meets
-      (hpl.get (n := "lhRunCropStage2B") (by simp [lhRunCropMod]; rfl)) hMasks
+      (get_proc hpl "lhRunCropStage2B") hMasks
     have hS2 := lhRunCropStage2_meets
-      (hpl.get (n := "lhRunCropStage2") (by simp [lhRunCropMod]; rfl)) hS2A hS2B
+      (get_proc hpl "lhRunCropStage2") hS2A hS2B
     have hS3A1 := lhRunCropStage3A1_meets
-      (hpl.get (n := "lhRunCropStage3A1") (by simp [lhRunCropMod]; rfl)) hPeelBand
+      (get_proc hpl "lhRunCropStage3A1") hPeelBand
     have hS3A2 := lhRunCropStage3A2_meets
-      (hpl.get (n := "lhRunCropStage3A2") (by simp [lhRunCropMod]; rfl)) hPeelFin
+      (get_proc hpl "lhRunCropStage3A2") hPeelFin
     have hS3A := lhRunCropStage3A_meets
-      (hpl.get (n := "lhRunCropStage3A") (by simp [lhRunCropMod]; rfl)) hS3A1 hS3A2
+      (get_proc hpl "lhRunCropStage3A") hS3A1 hS3A2
     have hS3B := lhRunCropStage3B_meets
-      (hpl.get (n := "lhRunCropStage3B") (by simp [lhRunCropMod]; rfl)) hOuter
+      (get_proc hpl "lhRunCropStage3B") hOuter
     have hS3C1 := lhRunCropStage3C1_meets
-      (hpl.get (n := "lhRunCropStage3C1") (by simp [lhRunCropMod]; rfl)) hFam
+      (get_proc hpl "lhRunCropStage3C1") hFam
     have hS3C2A := lhRunCropStage3C2A_meets
-      (hpl.get (n := "lhRunCropStage3C2A") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropStage3C2A")
       (lhRunCropWriteScalars_meets (w := w)
-        (hpl.get (n := "lhRunCropWriteScalars") (by simp [lhRunCropMod]; rfl)))
+        (get_proc hpl "lhRunCropWriteScalars"))
     have hS3C2B := lhRunCropStage3C2B_meets
-      (hpl.get (n := "lhRunCropStage3C2B") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropStage3C2B")
       (lhRunCropWritePtrs_meets (w := w)
-        (hpl.get (n := "lhRunCropWritePtrs") (by simp [lhRunCropMod]; rfl)))
+        (get_proc hpl "lhRunCropWritePtrs"))
     have hS3C2 := lhRunCropStage3C2_meets
-      (hpl.get (n := "lhRunCropStage3C2") (by simp [lhRunCropMod]; rfl)) hS3C2A hS3C2B
-    exact lhRunCrop_meets (hpl.get (n := "lhRunCrop") (by simp [lhRunCropMod]; rfl))
+      (get_proc hpl "lhRunCropStage3C2") hS3C2A hS3C2B
+    exact lhRunCrop_meets (get_proc hpl "lhRunCrop")
       hS1 hS2 hS3A hS3B hS3C1 hS3C2
-  · refine ⟨_, hpl.get (n := "lhRunCrop") (by simp [lhRunCropMod]; rfl), fun x args => ?_⟩
+  · refine ⟨_, get_proc hpl "lhRunCrop", fun x args => ?_⟩
     have hbot : ((lhRunCropSpec w).withCost fun x _ =>
         lhRunCropCost x.1.cylEnc.length x.1.linkEnc.length).pre x args ≤ ⊥ := by
       simp only [Spec.withCost, lhRunCropSpec, Assn.iSup_mul]

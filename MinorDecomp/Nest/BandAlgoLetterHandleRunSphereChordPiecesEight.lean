@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesEightSpec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: The Eight Chord Pieces Meet Their Spec (`lhRunChordEight_meets`)

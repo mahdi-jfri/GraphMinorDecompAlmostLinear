@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.BandSurface
 import all MinorDecomp.Nest.BandSurface
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cycle skeletons of the child sphere (Lemma 10.7 for one letter)
@@ -23,6 +24,181 @@ lists.
 -/
 
 namespace MinorDecomp
+
+private def ringEdges {B : Map} {k : ℕ} (hF : 4 * k = B.F) (inL : Fin k → List ℕ) :
+    List (Fin B.F × List ℕ) :=
+  List.ofFn fun i : Fin k => (⟨4 * i.1, by omega⟩, inL i)
+
+private lemma ringEdges_length {B : Map} {k : ℕ} (hF : 4 * k = B.F) (inL : Fin k → List ℕ) :
+    (ringEdges hF inL).length = k :=
+  List.length_ofFn
+
+private lemma ringEdges_fst {B : Map} {k : ℕ} (hF : 4 * k = B.F) (inL : Fin k → List ℕ)
+    (i : ℕ) (hi : i < (ringEdges hF inL).length) :
+    (ringEdges hF inL)[i].1 = ⟨4 * i, by rw [ringEdges_length] at hi; omega⟩ := by
+  simp [ringEdges]
+
+private lemma ringEdges_fst_val {B : Map} {k : ℕ} (hF : 4 * k = B.F) (inL : Fin k → List ℕ)
+    (i : Fin (ringEdges hF inL).length) :
+    (ringEdges hF inL)[i].1.1 = 4 * i.1 := by
+  change (ringEdges hF inL)[i.1].1.1 = 4 * i.1
+  rw [ringEdges_fst]
+
+private lemma ringEdges_snd {B : Map} {k : ℕ} (hF : 4 * k = B.F) (inL : Fin k → List ℕ) (i : Fin k) :
+    (ringEdges hF inL)[i.1]'(by rw [ringEdges_length]; exact i.2) =
+      (⟨4 * i.1, by omega⟩, inL i) := by
+  simp [ringEdges]
+
+private lemma ringEdges_flatMap {B : Map} {k : ℕ} (hF : 4 * k = B.F)
+    (inList : List (List ℕ)) (hlen : inList.length = k) :
+    (ringEdges hF (fun i : Fin k => inList[i.1]'(hlen ▸ i.2))).flatMap Prod.snd = inList.flatten := by
+  have h1 : ∀ l : List (Fin B.F × List ℕ), l.flatMap Prod.snd = (l.map Prod.snd).flatten := by
+    intro l; induction l with | nil => rfl | cons x xs ih => simp [ih]
+  rw [h1]; congr 1
+  apply List.ext_getElem
+  · simp [ringEdges, hlen]
+  · intro i _ _; simp [ringEdges]
+
+private lemma ringEdges_disj {B : Map} {k nv : ℕ} (hF : 4 * k = B.F)
+    (vcls : Fin B.F → Fin nv) (corners : Fin nv → ℕ) (inL : Fin k → List ℕ)
+    (hedges : ∀ a b : Fin k, a ≠ b →
+      let fa : Fin B.F := ⟨4 * a.1, by have := a.2; omega⟩
+      let fb : Fin B.F := ⟨4 * b.1, by have := b.2; omega⟩
+      fa ≠ fb ∧ fa ≠ B.t0 fb ∧ fa ≠ B.t2 fb ∧ fa ≠ B.t0 (B.t2 fb))
+    (i j : Fin (ringEdges hF inL).length) (hij : i ≠ j) :
+    let edges := ringEdges hF inL
+    let M0 := mkBaseNodeMap B vcls corners
+    edges[i].1 ≠ edges[j].1 ∧ edges[i].1 ≠ M0.t0 edges[j].1 ∧
+    edges[i].1 ≠ M0.t2 edges[j].1 ∧ edges[i].1 ≠ M0.t0 (M0.t2 edges[j].1) := by
+  have hi_lt : i.1 < k := by have h := ringEdges_length hF inL; have := i.2; omega
+  have hj_lt : j.1 < k := by have h := ringEdges_length hF inL; have := j.2; omega
+  have hi := ringEdges_fst hF inL i.1 i.2
+  have hj := ringEdges_fst hF inL j.1 j.2
+  change (ringEdges hF inL)[i.1].1 ≠ (ringEdges hF inL)[j.1].1 ∧
+    (ringEdges hF inL)[i.1].1 ≠ B.t0 (ringEdges hF inL)[j.1].1 ∧
+    (ringEdges hF inL)[i.1].1 ≠ B.t2 (ringEdges hF inL)[j.1].1 ∧
+    (ringEdges hF inL)[i.1].1 ≠ B.t0 (B.t2 (ringEdges hF inL)[j.1].1)
+  rw [hi, hj]
+  exact hedges ⟨i.1, hi_lt⟩ ⟨j.1, hj_lt⟩ (fun h => hij (Fin.ext (Fin.mk.inj h)))
+
+private lemma expand_ring_fwd {k nv : ℕ} {B : Map} (hF : 4 * k = B.F)
+    (vcls : Fin B.F → Fin nv) (corners : Fin nv → ℕ) (inL : Fin k → List ℕ)
+    (ht0 : ∀ z : Fin B.F, (B.t0 z).1 / 4 = z.1 / 4)
+    (ht2 : ∀ z : Fin B.F, (B.t2 z).1 / 4 = z.1 / 4)
+    (ht2_v : ∀ z : Fin B.F, z.1 % 4 = 0 → (B.t2 z).1 = z.1 + 2)
+    (u : Fin B.F) (j : Fin k) (c : Fin nv)
+    (hu : u.1 = 4 * j.1 ∨ u.1 = 4 * j.1 + 2) (hc : vcls u = c) :
+    expandFlag (mkBaseNodeMap B vcls corners) (ringEdges hF inL) u =
+      some (corners c) :: (inL j).map some := by
+  have h1 := expandFlag_fwd (mkBaseNodeMap B vcls corners) (ringEdges hF inL)
+    (ringEdges_fst_val hF inL) ht0 ht2 ht2_v u j.1 (by rw [ringEdges_length]; exact j.2) hu
+  rw [h1, ringEdges_snd]; simp only [hc]
+
+private lemma expand_ring_bwd {k nv : ℕ} {B : Map} (hF : 4 * k = B.F)
+    (vcls : Fin B.F → Fin nv) (corners : Fin nv → ℕ) (inL : Fin k → List ℕ)
+    (ht0 : ∀ z : Fin B.F, (B.t0 z).1 / 4 = z.1 / 4)
+    (ht2 : ∀ z : Fin B.F, (B.t2 z).1 / 4 = z.1 / 4)
+    (ht0_v : ∀ z : Fin B.F, z.1 % 4 = 0 → (B.t0 z).1 = z.1 + 1)
+    (ht2_v : ∀ z : Fin B.F, z.1 % 4 = 0 → (B.t2 z).1 = z.1 + 2)
+    (ht02_v : ∀ z : Fin B.F, z.1 % 4 = 0 → (B.t0 (B.t2 z)).1 = z.1 + 3)
+    (u : Fin B.F) (j : Fin k) (c : Fin nv)
+    (hu : u.1 = 4 * j.1 + 1 ∨ u.1 = 4 * j.1 + 3) (hc : vcls u = c) :
+    expandFlag (mkBaseNodeMap B vcls corners) (ringEdges hF inL) u =
+      some (corners c) :: (inL j).reverse.map some := by
+  have h1 := expandFlag_bwd (mkBaseNodeMap B vcls corners) (ringEdges hF inL)
+    (ringEdges_fst_val hF inL) ht0 ht2 ht0_v ht2_v ht02_v u j.1 (by rw [ringEdges_length]; exact j.2) hu
+  rw [h1, ringEdges_snd]; simp only [hc]
+
+private lemma flatMap_expand_quad {k nv : ℕ} (B : Map) (hF : 4 * k = B.F)
+    (vcls : Fin B.F → Fin nv) (corners : Fin nv → ℕ) (inL : Fin k → List ℕ)
+    (hArith :
+      (∀ z : Fin B.F, (B.t0 z).1 / 4 = z.1 / 4) ∧
+      (∀ z : Fin B.F, (B.t2 z).1 / 4 = z.1 / 4) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t0 z).1 = z.1 + 1) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t2 z).1 = z.1 + 2) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t0 (B.t2 z)).1 = z.1 + 3))
+    {z0 z1 z2 z3 : Fin B.F} (k0 k1 k2 k3 : Fin k) (c0 c1 c2 c3 : Fin nv)
+    (h0 : z0.1 = 4 * k0.1 ∨ z0.1 = 4 * k0.1 + 2) (hc0 : vcls z0 = c0)
+    (h1 : z1.1 = 4 * k1.1 ∨ z1.1 = 4 * k1.1 + 2) (hc1 : vcls z1 = c1)
+    (h2 : z2.1 = 4 * k2.1 + 1 ∨ z2.1 = 4 * k2.1 + 3) (hc2 : vcls z2 = c2)
+    (h3 : z3.1 = 4 * k3.1 + 1 ∨ z3.1 = 4 * k3.1 + 3) (hc3 : vcls z3 = c3) :
+    [z0, z1, z2, z3].flatMap (expandFlag (mkBaseNodeMap B vcls corners) (ringEdges hF inL)) =
+      ([corners c0] ++ inL k0 ++ [corners c1] ++ inL k1 ++
+       [corners c2] ++ (inL k2).reverse ++ [corners c3] ++ (inL k3).reverse).map some := by
+  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z0 k0 c0 h0 hc0,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z1 k1 c1 h1 hc1,
+    expand_ring_bwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.1 hArith.2.2.2.1 hArith.2.2.2.2 z2 k2 c2 h2 hc2,
+    expand_ring_bwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.1 hArith.2.2.2.1 hArith.2.2.2.2 z3 k3 c3 h3 hc3,
+    List.map_append, List.map_cons, List.cons_append, List.nil_append, List.append_assoc]
+
+private lemma flatMap_expand_ring4 {k nv : ℕ} (B : Map) (hF : 4 * k = B.F)
+    (vcls : Fin B.F → Fin nv) (corners : Fin nv → ℕ) (inL : Fin k → List ℕ)
+    (hArith :
+      (∀ z : Fin B.F, (B.t0 z).1 / 4 = z.1 / 4) ∧
+      (∀ z : Fin B.F, (B.t2 z).1 / 4 = z.1 / 4) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t0 z).1 = z.1 + 1) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t2 z).1 = z.1 + 2) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t0 (B.t2 z)).1 = z.1 + 3))
+    {z0 z1 z2 z3 : Fin B.F} (k0 k1 k2 k3 : Fin k) (c0 c1 c2 c3 : Fin nv)
+    (h0 : z0.1 = 4 * k0.1 ∨ z0.1 = 4 * k0.1 + 2) (hc0 : vcls z0 = c0)
+    (h1 : z1.1 = 4 * k1.1 ∨ z1.1 = 4 * k1.1 + 2) (hc1 : vcls z1 = c1)
+    (h2 : z2.1 = 4 * k2.1 ∨ z2.1 = 4 * k2.1 + 2) (hc2 : vcls z2 = c2)
+    (h3 : z3.1 = 4 * k3.1 ∨ z3.1 = 4 * k3.1 + 2) (hc3 : vcls z3 = c3) :
+    [z0, z1, z2, z3].flatMap (expandFlag (mkBaseNodeMap B vcls corners) (ringEdges hF inL)) =
+      ([corners c0] ++ inL k0 ++ [corners c1] ++ inL k1 ++
+       [corners c2] ++ inL k2 ++ [corners c3] ++ inL k3).map some := by
+  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z0 k0 c0 h0 hc0,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z1 k1 c1 h1 hc1,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z2 k2 c2 h2 hc2,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z3 k3 c3 h3 hc3,
+    List.map_append, List.map_cons, List.cons_append, List.nil_append, List.append_assoc]
+
+private lemma flatMap_expand_oct {k nv : ℕ} (B : Map) (hF : 4 * k = B.F)
+    (vcls : Fin B.F → Fin nv) (corners : Fin nv → ℕ) (inL : Fin k → List ℕ)
+    (hArith :
+      (∀ z : Fin B.F, (B.t0 z).1 / 4 = z.1 / 4) ∧
+      (∀ z : Fin B.F, (B.t2 z).1 / 4 = z.1 / 4) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t0 z).1 = z.1 + 1) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t2 z).1 = z.1 + 2) ∧
+      (∀ z : Fin B.F, z.1 % 4 = 0 → (B.t0 (B.t2 z)).1 = z.1 + 3))
+    {z0 z1 z2 z3 z4 z5 z6 z7 : Fin B.F} (k0 k1 k2 k3 k4 k5 k6 k7 : Fin k)
+    (c0 c1 c2 c3 c4 c5 c6 c7 : Fin nv)
+    (h0 : z0.1 = 4 * k0.1 ∨ z0.1 = 4 * k0.1 + 2) (hc0 : vcls z0 = c0)
+    (h1 : z1.1 = 4 * k1.1 ∨ z1.1 = 4 * k1.1 + 2) (hc1 : vcls z1 = c1)
+    (h2 : z2.1 = 4 * k2.1 ∨ z2.1 = 4 * k2.1 + 2) (hc2 : vcls z2 = c2)
+    (h3 : z3.1 = 4 * k3.1 ∨ z3.1 = 4 * k3.1 + 2) (hc3 : vcls z3 = c3)
+    (h4 : z4.1 = 4 * k4.1 ∨ z4.1 = 4 * k4.1 + 2) (hc4 : vcls z4 = c4)
+    (h5 : z5.1 = 4 * k5.1 ∨ z5.1 = 4 * k5.1 + 2) (hc5 : vcls z5 = c5)
+    (h6 : z6.1 = 4 * k6.1 ∨ z6.1 = 4 * k6.1 + 2) (hc6 : vcls z6 = c6)
+    (h7 : z7.1 = 4 * k7.1 ∨ z7.1 = 4 * k7.1 + 2) (hc7 : vcls z7 = c7) :
+    [z0, z1, z2, z3, z4, z5, z6, z7].flatMap (expandFlag (mkBaseNodeMap B vcls corners) (ringEdges hF inL)) =
+      ([corners c0] ++ inL k0 ++ [corners c1] ++ inL k1 ++ [corners c2] ++ inL k2 ++
+       [corners c3] ++ inL k3 ++ [corners c4] ++ inL k4 ++ [corners c5] ++ inL k5 ++
+       [corners c6] ++ inL k6 ++ [corners c7] ++ inL k7).map some := by
+  simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z0 k0 c0 h0 hc0,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z1 k1 c1 h1 hc1,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z2 k2 c2 h2 hc2,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z3 k3 c3 h3 hc3,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z4 k4 c4 h4 hc4,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z5 k5 c5 h5 hc5,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z6 k6 c6 h6 hc6,
+    expand_ring_fwd hF vcls corners inL hArith.1 hArith.2.1 hArith.2.2.2.1 z7 k7 c7 h7 hc7,
+    List.map_append, List.map_cons, List.cons_append, List.nil_append, List.append_assoc]
+
+private lemma mkBaseNodeMap_isNode_of_rep (B : Map) {nv : ℕ}
+    (vcls : Fin B.F → Fin nv) (vrep : Fin nv → Fin B.F) (hvrep : ∀ i, vcls (vrep i) = i)
+    (cornersL : List ℕ) (hlen : cornersL.length = nv) (v : ℕ) :
+    (mkBaseNodeMap B vcls (fun i => cornersL[i.1]'(hlen ▸ i.2))).IsNode v ↔ v ∈ cornersL := by
+  constructor
+  · rintro ⟨z, hz⟩
+    simp only [Option.some.injEq] at hz
+    rw [← hz]; exact List.getElem_mem _
+  · intro hv
+    obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hv
+    exact ⟨vrep ⟨j, hlen ▸ hj⟩, by simp only [hvrep]⟩
 
 section Ring4
 
@@ -243,6 +419,12 @@ private lemma letterRing4_cover : ∀ w : Fin 48, ∃ i : Fin 6, letterRing4FCls
   decide
 
 
+private def letterRing4VRep : Fin 8 → Fin 48 :=
+  arrFin #[0, 1, 5, 9, 16, 17, 21, 25] (by decide)
+
+private lemma letterRing4VRep_cls : ∀ i : Fin 8, letterRing4VCls (letterRing4VRep i) = i := by
+  decide
+
 /-- **The cycle skeleton with 4 pieces, labelled:** `letterRing4BaseMap` with the corners `a_i`
 (inner) and `b_i` (outer), and the inner, outer and radial edges subdivided by the node lists
 `inI i`, `inO i` and `inR i` (all distinct). The result is a valid sphere. Its faces are `fs 0`
@@ -272,12 +454,18 @@ theorem letterRing4Skeleton (a0 a1 a2 a3 b0 b1 b2 b3 : ℕ)
       B.faceLabs (fs 4) =
         ([a2] ++ inI2 ++ [a3] ++ inR3 ++ [b3] ++ inO2.reverse ++ [b2] ++ inR2.reverse).map some ∧
       B.faceLabs (fs 5) =
-        ([a3] ++ inI3 ++ [a0] ++ inR0 ++ [b0] ++ inO3.reverse ++ [b3] ++ inR3.reverse).map some :=
-            by
+        ([a3] ++ inI3 ++ [a0] ++ inR0 ++ [b0] ++ inO3.reverse ++ [b3] ++ inR3.reverse).map some := by
   let cornersL : List ℕ := [a0, a1, a2, a3, b0, b1, b2, b3]
-  let restL : List ℕ :=
-      inI0 ++ inI1 ++ inI2 ++ inI3 ++ inO0 ++ inO1 ++ inO2 ++ inO3 ++ inR0 ++ inR1 ++ inR2 ++ inR3
-  have hnd' : (cornersL ++ restL).Nodup := by simpa [cornersL, restL, List.append_assoc] using hnd
+  let inList : List (List ℕ) :=
+    [inI0, inI1, inI2, inI3, inO0, inO1, inO2, inO3, inR0, inR1, inR2, inR3]
+  let inL : Fin 12 → List ℕ := fun i => inList[i.1]'i.2
+  have hlist_eq :
+      cornersL ++ inList.flatten =
+      [a0, a1, a2, a3, b0, b1, b2,
+        b3] ++ inI0 ++ inI1 ++ inI2 ++ inI3 ++ inO0 ++ inO1 ++ inO2 ++ inO3 ++ inR0 ++ inR1 ++
+            inR2 ++ inR3 := by
+    simp only [cornersL, inList, List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
+  have hnd' : (cornersL ++ inList.flatten).Nodup := hlist_eq.symm ▸ hnd
   obtain ⟨hc_nd, hrest_nd, hcr_disj⟩ := list_nodup_append_disj hnd'
   let corners : Fin 8 → ℕ := fun i => cornersL[i.1]'i.2
   have hcinj : Function.Injective corners := fun i j hij =>
@@ -285,161 +473,60 @@ theorem letterRing4Skeleton (a0 a1 a2 a3 b0 b1 b2 b3 : ℕ)
   let M0 := mkBaseNodeMap letterRing4BaseMap letterRing4VCls corners
   have hM0 : M0.IsValid :=
     mkBaseNodeMap_isValid letterRing4BaseMap_isClosed letterRing4VCls
-        letterRing4BaseMap_vStep_quot.2 corners hcinj
-  have hM0_node : ∀ v, M0.IsNode v ↔ v ∈ cornersL := by
-    intro v; constructor
-    · rintro ⟨z, hz⟩
-      simp only [M0, Option.some.injEq] at hz
-      rw [← hz]; exact List.getElem_mem (letterRing4VCls z).2
-    · intro hv
-      simp only [cornersL, List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · exact ⟨(⟨0, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨1, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨5, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨9, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨16, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨17, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨21, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨25, by decide⟩ : Fin 48), rfl⟩
-  let edges : List (Fin M0.F × List ℕ) :=
-    [((⟨0, by decide⟩ : Fin 48), inI0), ((⟨4, by decide⟩ : Fin 48), inI1),
-      ((⟨8, by decide⟩ : Fin 48), inI2), ((⟨12, by decide⟩ : Fin 48), inI3),
-      ((⟨16, by decide⟩ : Fin 48), inO0), ((⟨20, by decide⟩ : Fin 48), inO1),
-      ((⟨24, by decide⟩ : Fin 48), inO2), ((⟨28, by decide⟩ : Fin 48), inO3),
-      ((⟨32, by decide⟩ : Fin 48), inR0), ((⟨36, by decide⟩ : Fin 48), inR1),
-      ((⟨40, by decide⟩ : Fin 48), inR2), ((⟨44, by decide⟩ : Fin 48), inR3)]
-  have hflat : edges.flatMap Prod.snd = restL := by simp [edges, restL, List.append_assoc]
+      letterRing4BaseMap_vStep_quot.2 corners hcinj
+  have hM0_node : ∀ v, M0.IsNode v ↔ v ∈ cornersL :=
+    mkBaseNodeMap_isNode_of_rep letterRing4BaseMap letterRing4VCls letterRing4VRep letterRing4VRep_cls cornersL rfl
+  let edges : List (Fin M0.F × List ℕ) := ringEdges (B := letterRing4BaseMap) rfl inL
+  have hflat : edges.flatMap Prod.snd = inList.flatten :=
+    ringEdges_flatMap (B := letterRing4BaseMap) rfl inList rfl
   have hnd_e : (edges.flatMap Prod.snd).Nodup := hflat ▸ hrest_nd
-  have hfr_e : ∀ p ∈ edges, ∀ v ∈ p.2, ¬ M0.IsNode v := by
-    intro p hp v hv hn
-    exact hcr_disj v ((hM0_node v).mp hn) (by rw [← hflat, List.mem_flatMap]; exact ⟨p, hp, hv⟩)
-  have hidx : ∀ i : Fin edges.length,
-      edges[i].1 = (⟨4 * i.1, by have hi := i.2; change i.1 < 12 at hi; omega⟩ : Fin 48) := by
-    intro i; fin_cases i <;> rfl
-  have hdisj_e : ∀ i j : Fin edges.length, i ≠ j →
-      edges[i].1 ≠ edges[j].1 ∧ edges[i].1 ≠ M0.t0 edges[j].1 ∧
-      edges[i].1 ≠ M0.t2 edges[j].1 ∧ edges[i].1 ≠ M0.t0 (M0.t2 edges[j].1) := by
-    intro i j hij
-    rw [hidx i, hidx j]
-    exact letterRing4_edgeFlags ⟨i.1, i.2⟩ ⟨j.1, j.2⟩ (fun h => hij (Fin.ext (Fin.mk.inj h)))
+  have hfr_e : ∀ p ∈ edges, ∀ v ∈ p.2, ¬ M0.IsNode v := fun p hp v hv hn =>
+    hcr_disj v ((hM0_node v).mp hn) (by rw [← hflat, List.mem_flatMap]; exact ⟨p, hp, hv⟩)
+  have hdisj_e := ringEdges_disj (B := letterRing4BaseMap) rfl letterRing4VCls corners inL letterRing4_edgeFlags
   obtain ⟨hV, hχ, _, hN, _, hSF, _, _, _⟩ := subEdgesUpTo_props M0 hM0 edges hnd_e hfr_e hdisj_e
   obtain ⟨hS0_0, hS0_16, hS0_2, hS0_6, hS0_10, hS0_14,
     hfl0_0, hfl0_16, hfl0_2, hfl0_6, hfl0_10, hfl0_14⟩ := letterRing4BaseMap_faces
-  obtain ⟨hS_0, hL_0⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨0, by decide⟩ : Fin 48) hS0_0
-  obtain ⟨hS_16, hL_16⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨16, by decide⟩ : Fin 48) hS0_16
-  obtain ⟨hS_2, hL_2⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨2, by decide⟩ : Fin 48) hS0_2
-  obtain ⟨hS_6, hL_6⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨6, by decide⟩ : Fin 48) hS0_6
-  obtain ⟨hS_10, hL_10⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨10, by decide⟩ : Fin 48) hS0_10
-  obtain ⟨hS_14, hL_14⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨14, by decide⟩ : Fin 48) hS0_14
-  have hidx_e : ∀ i : Fin edges.length, edges[i].1.1 = 4 * i.1 := by
-    intro i; fin_cases i <;> rfl
-  obtain ⟨ht0_div, ht2_div, ht0_v, ht2_v, ht02_v⟩ := letterRing4_flagArith
+  have hface := fun z hz => subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e z hz
   let res := subEdgesUpTo M0 edges
-  let rep : Fin 6 → Fin 48 := letterRing4FRep
-  have hrep_cls := letterRing4_repCls
-  have hcover := letterRing4_cover
-  refine ⟨res.1, fun i => res.2 (rep i), hV, hχ.trans letterRing4BaseMap_eulerChar,
-    fun v => by
-      rw [hN v, hM0_node, hflat]
-      simp [cornersL, restL, List.mem_append, List.append_assoc, or_assoc],
+  refine ⟨res.1, fun i => res.2 (letterRing4FRep i), hV, hχ.trans letterRing4BaseMap_eulerChar,
+    fun v => by rw [hN v, hM0_node, hflat, ← List.mem_append, hlist_eq],
     fun i => ?_,
-        fun i j h => hrep_cls i j ((letterRing4BaseMap_fStep_quot.2 _ _).mp ((hSF _ _).mp h)),
+    fun i j h => letterRing4_repCls i j ((letterRing4BaseMap_fStep_quot.2 _ _).mp ((hSF _ _).mp h)),
     fun z => ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · fin_cases i
-    · exact hS_0
-    · exact hS_16
-    · exact hS_2
-    · exact hS_6
-    · exact hS_10
-    · exact hS_14
+    · exact (hface _ hS0_0).1
+    · exact (hface _ hS0_16).1
+    · exact (hface _ hS0_2).1
+    · exact (hface _ hS0_6).1
+    · exact (hface _ hS0_10).1
+    · exact (hface _ hS0_14).1
   · obtain ⟨u, hu⟩ := subEdgesUpTo_face_cover M0 hM0 edges hnd_e hfr_e hdisj_e z
-    obtain ⟨i, hi⟩ := hcover u
+    obtain ⟨i, hi⟩ := letterRing4_cover u
     exact ⟨i, ((hSF _ _).mpr ((letterRing4BaseMap_fStep_quot.2 _ _).mpr hi)).trans hu⟩
   · change res.1.faceLabs (res.2 (⟨0, by decide⟩ : Fin 48)) = _
-    rw [hL_0, hfl0_0]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨0, by decide⟩ : Fin 48) 0
-        (by show 0 < 12; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨4, by decide⟩ : Fin 48) 1
-        (by show 1 < 12; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨8, by decide⟩ : Fin 48) 2
-        (by show 2 < 12; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨12, by decide⟩ : Fin 48) 3
-        (by show 3 < 12; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_0).2, hfl0_0]
+    apply flatMap_expand_ring4 letterRing4BaseMap rfl letterRing4VCls corners inL letterRing4_flagArith
+      0 1 2 3 0 1 2 3 <;> first | exact Or.inl rfl | rfl
   · change res.1.faceLabs (res.2 (⟨16, by decide⟩ : Fin 48)) = _
-    rw [hL_16, hfl0_16]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨16, by decide⟩ : Fin 48) 4
-        (by show 4 < 12; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨20, by decide⟩ : Fin 48) 5
-        (by show 5 < 12; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨24, by decide⟩ : Fin 48) 6
-        (by show 6 < 12; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨28, by decide⟩ : Fin 48) 7
-        (by show 7 < 12; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_16).2, hfl0_16]
+    apply flatMap_expand_ring4 letterRing4BaseMap rfl letterRing4VCls corners inL letterRing4_flagArith
+      4 5 6 7 4 5 6 7 <;> first | exact Or.inl rfl | rfl
   · change res.1.faceLabs (res.2 (⟨2, by decide⟩ : Fin 48)) = _
-    rw [hL_2, hfl0_2]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨2, by decide⟩ : Fin 48) 0
-        (by show 0 < 12; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨38, by decide⟩ : Fin 48) 9
-        (by show 9 < 12; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨19, by decide⟩ : Fin 48)
-        4 (by show 4 < 12; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨33, by decide⟩ : Fin 48)
-        8 (by show 8 < 12; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_2).2, hfl0_2]
+    apply flatMap_expand_quad letterRing4BaseMap rfl letterRing4VCls corners inL letterRing4_flagArith
+      0 9 4 8 0 1 5 4 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨6, by decide⟩ : Fin 48)) = _
-    rw [hL_6, hfl0_6]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨6, by decide⟩ : Fin 48) 1
-        (by show 1 < 12; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨42, by decide⟩ : Fin 48) 10
-        (by show 10 < 12; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨23, by decide⟩ : Fin 48)
-        5 (by show 5 < 12; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨37, by decide⟩ : Fin 48)
-        9 (by show 9 < 12; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_6).2, hfl0_6]
+    apply flatMap_expand_quad letterRing4BaseMap rfl letterRing4VCls corners inL letterRing4_flagArith
+      1 10 5 9 1 2 6 5 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨10, by decide⟩ : Fin 48)) = _
-    rw [hL_10, hfl0_10]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨10, by decide⟩ : Fin 48) 2
-        (by show 2 < 12; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨46, by decide⟩ : Fin 48) 11
-        (by show 11 < 12; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨27, by decide⟩ : Fin 48)
-        6 (by show 6 < 12; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨41, by decide⟩ : Fin 48)
-        10 (by show 10 < 12; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_10).2, hfl0_10]
+    apply flatMap_expand_quad letterRing4BaseMap rfl letterRing4VCls corners inL letterRing4_flagArith
+      2 11 6 10 2 3 7 6 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨14, by decide⟩ : Fin 48)) = _
-    rw [hL_14, hfl0_14]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨14, by decide⟩ : Fin 48) 3
-        (by show 3 < 12; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨34, by decide⟩ : Fin 48) 8
-        (by show 8 < 12; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨31, by decide⟩ : Fin 48)
-        7 (by show 7 < 12; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨45, by decide⟩ : Fin 48)
-        11 (by show 11 < 12; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_14).2, hfl0_14]
+    apply flatMap_expand_quad letterRing4BaseMap rfl letterRing4VCls corners inL letterRing4_flagArith
+      3 8 7 11 3 0 4 7 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
 
 end
 
@@ -466,23 +553,23 @@ abbrev letterRing8BaseMap : Map :=
       62, 27, 59]
     (by decide)
 
-set_option maxRecDepth 20000 in
-private def letterRing8VCls : Fin 96 → Fin 16 :=
-  arrFin
-    #[0, 1, 0, 1, 1, 2, 1, 2, 2, 3, 2, 3, 3, 4, 3, 4, 4, 5, 4, 5, 5, 6, 5, 6, 6, 7, 6, 7, 7, 0,
-      7, 0, 8, 9, 8, 9, 9, 10, 9, 10, 10, 11, 10, 11, 11, 12, 11, 12, 12, 13, 12, 13, 13, 14, 13,
-      14, 14, 15, 14, 15, 15, 8, 15, 8, 0, 8, 0, 8, 1, 9, 1, 9, 2, 10, 2, 10, 3, 11, 3, 11, 4,
-      12, 4, 12, 5, 13, 5, 13, 6, 14, 6, 14, 7, 15, 7, 15]
-    (by decide)
+private def letterRing8VCls (z : Fin 96) : Fin 16 :=
+  let e := z.1 / 4; let r := z.1 % 4
+  if h1 : e < 8 then
+    if r % 2 = 0 then ⟨e, by omega⟩ else ⟨(e + 1) % 8, by omega⟩
+  else if h2 : e < 16 then
+    if r % 2 = 0 then ⟨e, by omega⟩ else ⟨8 + (e - 7) % 8, by omega⟩
+  else
+    if r % 2 = 0 then ⟨e - 16, by omega⟩ else ⟨e - 8, by omega⟩
 
-set_option maxRecDepth 20000 in
-private def letterRing8FCls : Fin 96 → Fin 10 :=
-  arrFin
-    #[0, 0, 2, 2, 0, 0, 3, 3, 0, 0, 4, 4, 0, 0, 5, 5, 0, 0, 6, 6, 0, 0, 7, 7, 0, 0, 8, 8, 0, 0,
-      9, 9, 1, 1, 2, 2, 1, 1, 3, 3, 1, 1, 4, 4, 1, 1, 5, 5, 1, 1, 6, 6, 1, 1, 7, 7, 1, 1, 8, 8,
-      1, 1, 9, 9, 2, 2, 9, 9, 3, 3, 2, 2, 4, 4, 3, 3, 5, 5, 4, 4, 6, 6, 5, 5, 7, 7, 6, 6, 8, 8,
-      7, 7, 9, 9, 8, 8]
-    (by decide)
+private def letterRing8FCls (z : Fin 96) : Fin 10 :=
+  let e := z.1 / 4; let r := z.1 % 4
+  if h1 : e < 8 then
+    if r < 2 then ⟨0, by omega⟩ else ⟨2 + e, by omega⟩
+  else if h2 : e < 16 then
+    if r < 2 then ⟨1, by omega⟩ else ⟨e - 6, by omega⟩
+  else
+    if r < 2 then ⟨e - 14, by omega⟩ else ⟨2 + (e - 9) % 8, by omega⟩
 
 set_option maxRecDepth 20000 in
 theorem letterRing8BaseMap_isClosed : letterRing8BaseMap.IsClosed := by
@@ -729,19 +816,20 @@ private lemma letterRing8_flagArith :
         z.1 + 3) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> decide
 
-set_option maxRecDepth 20000 in
 private lemma letterRing8_repCls :
     ∀ i j : Fin 10, letterRing8FCls (letterRing8FRep i) =
         letterRing8FCls (letterRing8FRep j) → i = j := by decide
 
-set_option maxRecDepth 20000 in
 private lemma letterRing8_cover : ∀ w : Fin 96, ∃ i : Fin 10,
     letterRing8FCls (letterRing8FRep i) = letterRing8FCls w := by
   decide
 
+private def letterRing8VRep : Fin 16 → Fin 96 :=
+  arrFin #[0, 1, 5, 9, 13, 17, 21, 25, 32, 33, 37, 41, 45, 49, 53, 57] (by decide)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 2000000 in
+private lemma letterRing8VRep_cls : ∀ i : Fin 16, letterRing8VCls (letterRing8VRep i) = i := by
+  decide
+
 /-- **The cycle skeleton with 8 pieces, labelled:** `letterRing8BaseMap` with the corners `a_i`
 (inner) and `b_i` (outer), and the inner, outer and radial edges subdivided by the node lists
 `inI i`, `inO i` and `inR i` (all distinct). The result is a valid sphere. Its faces are `fs 0`
@@ -784,14 +872,21 @@ theorem letterRing8Skeleton (a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 : �
       B.faceLabs (fs 8) =
         ([a6] ++ inI6 ++ [a7] ++ inR7 ++ [b7] ++ inO6.reverse ++ [b6] ++ inR6.reverse).map some ∧
       B.faceLabs (fs 9) =
-        ([a7] ++ inI7 ++ [a0] ++ inR0 ++ [b0] ++ inO7.reverse ++ [b7] ++ inR7.reverse).map some :=
-            by
+        ([a7] ++ inI7 ++ [a0] ++ inR0 ++ [b0] ++ inO7.reverse ++ [b7] ++ inR7.reverse).map some := by
   let cornersL : List ℕ := [a0, a1, a2, a3, a4, a5, a6, a7, b0, b1, b2, b3, b4, b5, b6, b7]
-  let restL : List ℕ :=
-      inI0 ++ inI1 ++ inI2 ++ inI3 ++ inI4 ++ inI5 ++ inI6 ++ inI7 ++ inO0 ++ inO1 ++ inO2 ++ inO3
-          ++ inO4 ++ inO5 ++ inO6 ++ inO7 ++ inR0 ++ inR1 ++ inR2 ++ inR3 ++ inR4 ++ inR5 ++ inR6
-              ++ inR7
-  have hnd' : (cornersL ++ restL).Nodup := by simpa [cornersL, restL, List.append_assoc] using hnd
+  let inList : List (List ℕ) :=
+    [inI0, inI1, inI2, inI3, inI4, inI5, inI6, inI7,
+     inO0, inO1, inO2, inO3, inO4, inO5, inO6, inO7,
+     inR0, inR1, inR2, inR3, inR4, inR5, inR6, inR7]
+  let inL : Fin 24 → List ℕ := fun i => inList[i.1]'i.2
+  have hlist_eq :
+      cornersL ++ inList.flatten =
+      [a0, a1, a2, a3, a4, a5, a6, a7, b0, b1, b2, b3, b4, b5, b6,
+        b7] ++ inI0 ++ inI1 ++ inI2 ++ inI3 ++ inI4 ++ inI5 ++ inI6 ++ inI7 ++ inO0 ++ inO1 ++
+            inO2 ++ inO3 ++ inO4 ++ inO5 ++ inO6 ++ inO7 ++ inR0 ++ inR1 ++ inR2 ++ inR3 ++ inR4
+                ++ inR5 ++ inR6 ++ inR7 := by
+    simp only [cornersL, inList, List.flatten_cons, List.flatten_nil, List.append_nil, List.append_assoc]
+  have hnd' : (cornersL ++ inList.flatten).Nodup := hlist_eq.symm ▸ hnd
   obtain ⟨hc_nd, hrest_nd, hcr_disj⟩ := list_nodup_append_disj hnd'
   let corners : Fin 16 → ℕ := fun i => cornersL[i.1]'i.2
   have hcinj : Function.Injective corners := fun i j hij =>
@@ -799,257 +894,81 @@ theorem letterRing8Skeleton (a0 a1 a2 a3 a4 a5 a6 a7 b0 b1 b2 b3 b4 b5 b6 b7 : �
   let M0 := mkBaseNodeMap letterRing8BaseMap letterRing8VCls corners
   have hM0 : M0.IsValid :=
     mkBaseNodeMap_isValid letterRing8BaseMap_isClosed letterRing8VCls
-        letterRing8BaseMap_vStep_quot.2 corners hcinj
-  have hM0_node : ∀ v, M0.IsNode v ↔ v ∈ cornersL := by
-    intro v; constructor
-    · rintro ⟨z, hz⟩
-      simp only [M0, Option.some.injEq] at hz
-      rw [← hz]; exact List.getElem_mem (letterRing8VCls z).2
-    · intro hv
-      simp only [cornersL, List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-          rfl | rfl | rfl
-      · exact ⟨(⟨0, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨1, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨5, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨9, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨13, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨17, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨21, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨25, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨32, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨33, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨37, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨41, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨45, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨49, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨53, by decide⟩ : Fin 96), rfl⟩
-      · exact ⟨(⟨57, by decide⟩ : Fin 96), rfl⟩
-  let edges : List (Fin M0.F × List ℕ) :=
-    [((⟨0, by decide⟩ : Fin 96), inI0), ((⟨4, by decide⟩ : Fin 96), inI1),
-      ((⟨8, by decide⟩ : Fin 96), inI2), ((⟨12, by decide⟩ : Fin 96), inI3),
-      ((⟨16, by decide⟩ : Fin 96), inI4), ((⟨20, by decide⟩ : Fin 96), inI5),
-      ((⟨24, by decide⟩ : Fin 96), inI6), ((⟨28, by decide⟩ : Fin 96), inI7),
-      ((⟨32, by decide⟩ : Fin 96), inO0), ((⟨36, by decide⟩ : Fin 96), inO1),
-      ((⟨40, by decide⟩ : Fin 96), inO2), ((⟨44, by decide⟩ : Fin 96), inO3),
-      ((⟨48, by decide⟩ : Fin 96), inO4), ((⟨52, by decide⟩ : Fin 96), inO5),
-      ((⟨56, by decide⟩ : Fin 96), inO6), ((⟨60, by decide⟩ : Fin 96), inO7),
-      ((⟨64, by decide⟩ : Fin 96), inR0), ((⟨68, by decide⟩ : Fin 96), inR1),
-      ((⟨72, by decide⟩ : Fin 96), inR2), ((⟨76, by decide⟩ : Fin 96), inR3),
-      ((⟨80, by decide⟩ : Fin 96), inR4), ((⟨84, by decide⟩ : Fin 96), inR5),
-      ((⟨88, by decide⟩ : Fin 96), inR6), ((⟨92, by decide⟩ : Fin 96), inR7)]
-  have hflat : edges.flatMap Prod.snd = restL := by simp [edges, restL, List.append_assoc]
+      letterRing8BaseMap_vStep_quot.2 corners hcinj
+  have hM0_node : ∀ v, M0.IsNode v ↔ v ∈ cornersL :=
+    mkBaseNodeMap_isNode_of_rep letterRing8BaseMap letterRing8VCls letterRing8VRep letterRing8VRep_cls cornersL rfl
+  let edges : List (Fin M0.F × List ℕ) := ringEdges (B := letterRing8BaseMap) rfl inL
+  have hflat : edges.flatMap Prod.snd = inList.flatten :=
+    ringEdges_flatMap (B := letterRing8BaseMap) rfl inList rfl
   have hnd_e : (edges.flatMap Prod.snd).Nodup := hflat ▸ hrest_nd
-  have hfr_e : ∀ p ∈ edges, ∀ v ∈ p.2, ¬ M0.IsNode v := by
-    intro p hp v hv hn
-    exact hcr_disj v ((hM0_node v).mp hn) (by rw [← hflat, List.mem_flatMap]; exact ⟨p, hp, hv⟩)
-  have hidx : ∀ i : Fin edges.length,
-      edges[i].1 = (⟨4 * i.1, by have hi := i.2; change i.1 < 24 at hi; omega⟩ : Fin 96) := by
-    intro i; fin_cases i <;> rfl
-  have hdisj_e : ∀ i j : Fin edges.length, i ≠ j →
-      edges[i].1 ≠ edges[j].1 ∧ edges[i].1 ≠ M0.t0 edges[j].1 ∧
-      edges[i].1 ≠ M0.t2 edges[j].1 ∧ edges[i].1 ≠ M0.t0 (M0.t2 edges[j].1) := by
-    intro i j hij
-    rw [hidx i, hidx j]
-    exact letterRing8_edgeFlags ⟨i.1, i.2⟩ ⟨j.1, j.2⟩ (fun h => hij (Fin.ext (Fin.mk.inj h)))
+  have hfr_e : ∀ p ∈ edges, ∀ v ∈ p.2, ¬ M0.IsNode v := fun p hp v hv hn =>
+    hcr_disj v ((hM0_node v).mp hn) (by rw [← hflat, List.mem_flatMap]; exact ⟨p, hp, hv⟩)
+  have hdisj_e := ringEdges_disj (B := letterRing8BaseMap) rfl letterRing8VCls corners inL letterRing8_edgeFlags
   obtain ⟨hV, hχ, _, hN, _, hSF, _, _, _⟩ := subEdgesUpTo_props M0 hM0 edges hnd_e hfr_e hdisj_e
   obtain ⟨hS0_0, hS0_32, hS0_2, hS0_6, hS0_10, hS0_14, hS0_18, hS0_22, hS0_26, hS0_30,
     hfl0_0, hfl0_32, hfl0_2, hfl0_6, hfl0_10, hfl0_14, hfl0_18, hfl0_22, hfl0_26, hfl0_30⟩ :=
-        letterRing8BaseMap_faces
-  obtain ⟨hS_0, hL_0⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨0, by decide⟩ : Fin 96) hS0_0
-  obtain ⟨hS_32, hL_32⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨32, by decide⟩ : Fin 96) hS0_32
-  obtain ⟨hS_2, hL_2⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨2, by decide⟩ : Fin 96) hS0_2
-  obtain ⟨hS_6, hL_6⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨6, by decide⟩ : Fin 96) hS0_6
-  obtain ⟨hS_10, hL_10⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨10, by decide⟩ : Fin 96) hS0_10
-  obtain ⟨hS_14, hL_14⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨14, by decide⟩ : Fin 96) hS0_14
-  obtain ⟨hS_18, hL_18⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨18, by decide⟩ : Fin 96) hS0_18
-  obtain ⟨hS_22, hL_22⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨22, by decide⟩ : Fin 96) hS0_22
-  obtain ⟨hS_26, hL_26⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨26, by decide⟩ : Fin 96) hS0_26
-  obtain ⟨hS_30, hL_30⟩ :=
-    subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨30, by decide⟩ : Fin 96) hS0_30
-  have hidx_e : ∀ i : Fin edges.length, edges[i].1.1 = 4 * i.1 := by
-    intro i; fin_cases i <;> rfl
-  obtain ⟨ht0_div, ht2_div, ht0_v, ht2_v, ht02_v⟩ := letterRing8_flagArith
+    letterRing8BaseMap_faces
+  have hface := fun z hz => subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e z hz
   let res := subEdgesUpTo M0 edges
-  let rep : Fin 10 → Fin 96 := letterRing8FRep
-  have hrep_cls := letterRing8_repCls
-  have hcover := letterRing8_cover
-  refine ⟨res.1, fun i => res.2 (rep i), hV, hχ.trans letterRing8BaseMap_eulerChar,
-    fun v => by
-      rw [hN v, hM0_node, hflat]
-      simp [cornersL, restL, List.mem_append, List.append_assoc, or_assoc],
+  refine ⟨res.1, fun i => res.2 (letterRing8FRep i), hV, hχ.trans letterRing8BaseMap_eulerChar,
+    fun v => by rw [hN v, hM0_node, hflat, ← List.mem_append, hlist_eq],
     fun i => ?_,
-        fun i j h => hrep_cls i j ((letterRing8BaseMap_fStep_quot.2 _ _).mp ((hSF _ _).mp h)),
+    fun i j h => letterRing8_repCls i j ((letterRing8BaseMap_fStep_quot.2 _ _).mp ((hSF _ _).mp h)),
     fun z => ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · fin_cases i
-    · exact hS_0
-    · exact hS_32
-    · exact hS_2
-    · exact hS_6
-    · exact hS_10
-    · exact hS_14
-    · exact hS_18
-    · exact hS_22
-    · exact hS_26
-    · exact hS_30
+    · exact (hface _ hS0_0).1
+    · exact (hface _ hS0_32).1
+    · exact (hface _ hS0_2).1
+    · exact (hface _ hS0_6).1
+    · exact (hface _ hS0_10).1
+    · exact (hface _ hS0_14).1
+    · exact (hface _ hS0_18).1
+    · exact (hface _ hS0_22).1
+    · exact (hface _ hS0_26).1
+    · exact (hface _ hS0_30).1
   · obtain ⟨u, hu⟩ := subEdgesUpTo_face_cover M0 hM0 edges hnd_e hfr_e hdisj_e z
-    obtain ⟨i, hi⟩ := hcover u
+    obtain ⟨i, hi⟩ := letterRing8_cover u
     exact ⟨i, ((hSF _ _).mpr ((letterRing8BaseMap_fStep_quot.2 _ _).mpr hi)).trans hu⟩
   · change res.1.faceLabs (res.2 (⟨0, by decide⟩ : Fin 96)) = _
-    rw [hL_0, hfl0_0]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨0, by decide⟩ : Fin 96) 0
-        (by show 0 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨4, by decide⟩ : Fin 96) 1
-        (by show 1 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨8, by decide⟩ : Fin 96) 2
-        (by show 2 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨12, by decide⟩ : Fin 96) 3
-        (by show 3 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨16, by decide⟩ : Fin 96) 4
-        (by show 4 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨20, by decide⟩ : Fin 96) 5
-        (by show 5 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨24, by decide⟩ : Fin 96) 6
-        (by show 6 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨28, by decide⟩ : Fin 96) 7
-        (by show 7 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_0).2, hfl0_0]
+    apply flatMap_expand_oct letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      0 1 2 3 4 5 6 7 0 1 2 3 4 5 6 7 <;> first | exact Or.inl rfl | rfl
   · change res.1.faceLabs (res.2 (⟨32, by decide⟩ : Fin 96)) = _
-    rw [hL_32, hfl0_32]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨32, by decide⟩ : Fin 96) 8
-        (by show 8 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨36, by decide⟩ : Fin 96) 9
-        (by show 9 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨40, by decide⟩ : Fin 96) 10
-        (by show 10 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨44, by decide⟩ : Fin 96) 11
-        (by show 11 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨48, by decide⟩ : Fin 96) 12
-        (by show 12 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨52, by decide⟩ : Fin 96) 13
-        (by show 13 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨56, by decide⟩ : Fin 96) 14
-        (by show 14 < 24; decide) (Or.inl rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨60, by decide⟩ : Fin 96) 15
-        (by show 15 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_32).2, hfl0_32]
+    apply flatMap_expand_oct letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      8 9 10 11 12 13 14 15 8 9 10 11 12 13 14 15 <;> first | exact Or.inl rfl | rfl
   · change res.1.faceLabs (res.2 (⟨2, by decide⟩ : Fin 96)) = _
-    rw [hL_2, hfl0_2]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨2, by decide⟩ : Fin 96) 0
-        (by show 0 < 24; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨70, by decide⟩ : Fin 96) 17
-        (by show 17 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨35, by decide⟩ : Fin 96)
-        8 (by show 8 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨65, by decide⟩ : Fin 96)
-        16 (by show 16 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_2).2, hfl0_2]
+    apply flatMap_expand_quad letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      0 17 8 16 0 1 9 8 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨6, by decide⟩ : Fin 96)) = _
-    rw [hL_6, hfl0_6]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨6, by decide⟩ : Fin 96) 1
-        (by show 1 < 24; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨74, by decide⟩ : Fin 96) 18
-        (by show 18 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨39, by decide⟩ : Fin 96)
-        9 (by show 9 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨69, by decide⟩ : Fin 96)
-        17 (by show 17 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_6).2, hfl0_6]
+    apply flatMap_expand_quad letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      1 18 9 17 1 2 10 9 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨10, by decide⟩ : Fin 96)) = _
-    rw [hL_10, hfl0_10]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨10, by decide⟩ : Fin 96) 2
-        (by show 2 < 24; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨78, by decide⟩ : Fin 96) 19
-        (by show 19 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨43, by decide⟩ : Fin 96)
-        10 (by show 10 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨73, by decide⟩ : Fin 96)
-        18 (by show 18 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_10).2, hfl0_10]
+    apply flatMap_expand_quad letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      2 19 10 18 2 3 11 10 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨14, by decide⟩ : Fin 96)) = _
-    rw [hL_14, hfl0_14]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨14, by decide⟩ : Fin 96) 3
-        (by show 3 < 24; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨82, by decide⟩ : Fin 96) 20
-        (by show 20 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨47, by decide⟩ : Fin 96)
-        11 (by show 11 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨77, by decide⟩ : Fin 96)
-        19 (by show 19 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_14).2, hfl0_14]
+    apply flatMap_expand_quad letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      3 20 11 19 3 4 12 11 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨18, by decide⟩ : Fin 96)) = _
-    rw [hL_18, hfl0_18]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨18, by decide⟩ : Fin 96) 4
-        (by show 4 < 24; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨86, by decide⟩ : Fin 96) 21
-        (by show 21 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨51, by decide⟩ : Fin 96)
-        12 (by show 12 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨81, by decide⟩ : Fin 96)
-        20 (by show 20 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_18).2, hfl0_18]
+    apply flatMap_expand_quad letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      4 21 12 20 4 5 13 12 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨22, by decide⟩ : Fin 96)) = _
-    rw [hL_22, hfl0_22]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨22, by decide⟩ : Fin 96) 5
-        (by show 5 < 24; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨90, by decide⟩ : Fin 96) 22
-        (by show 22 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨55, by decide⟩ : Fin 96)
-        13 (by show 13 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨85, by decide⟩ : Fin 96)
-        21 (by show 21 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_22).2, hfl0_22]
+    apply flatMap_expand_quad letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      5 22 13 21 5 6 14 13 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨26, by decide⟩ : Fin 96)) = _
-    rw [hL_26, hfl0_26]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨26, by decide⟩ : Fin 96) 6
-        (by show 6 < 24; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨94, by decide⟩ : Fin 96) 23
-        (by show 23 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨59, by decide⟩ : Fin 96)
-        14 (by show 14 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨89, by decide⟩ : Fin 96)
-        22 (by show 22 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_26).2, hfl0_26]
+    apply flatMap_expand_quad letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      6 23 14 22 6 7 15 14 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
   · change res.1.faceLabs (res.2 (⟨30, by decide⟩ : Fin 96)) = _
-    rw [hL_30, hfl0_30]
-    simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨30, by decide⟩ : Fin 96) 7
-        (by show 7 < 24; decide) (Or.inr rfl),
-      expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨66, by decide⟩ : Fin 96) 16
-        (by show 16 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨63, by decide⟩ : Fin 96)
-        15 (by show 15 < 24; decide) (Or.inr rfl),
-      expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨93, by decide⟩ : Fin 96)
-        23 (by show 23 < 24; decide) (Or.inl rfl)]
-    simp [M0, edges, corners, cornersL, List.append_assoc]
-    repeat (first | exact rfl | constructor)
+    rw [(hface _ hS0_30).2, hfl0_30]
+    apply flatMap_expand_quad letterRing8BaseMap rfl letterRing8VCls corners inL letterRing8_flagArith
+      7 16 15 23 7 0 8 15 <;> first | exact Or.inl rfl | exact Or.inr rfl | rfl
 
 end
 

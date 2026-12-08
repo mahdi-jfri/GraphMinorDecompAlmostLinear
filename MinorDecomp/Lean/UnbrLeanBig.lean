@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanTopAux
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.9 for a large graph

@@ -4,6 +4,8 @@ public import MinorDecomp.Nest.L107ChildCylCoreMod1
 public import MinorDecomp.Nest.L107ChildCylCoreMod2
 public import MinorDecomp.Nest.L107ChildCylEmitHead
 import MinorDecomp.Nest.L107ChildCylStage5
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 5 Sub-Module of `l107ChildCylCore` (`L107ChildCylCoreMod5`)
@@ -46,8 +48,8 @@ end
 
 public section
 
-theorem l107ChildCylCoreMod5_names_nodup : l107ChildCylCoreMod5.names.Nodup :=
-  nodup_of_check (by decide)
+theorem l107ChildCylCoreMod5_names_nodup : l107ChildCylCoreMod5.names.Nodup := by
+  fast_names_nodup
 
 theorem l107ChildCylCoreMod5_noRand : l107ChildCylCoreMod5.NoRand :=
   Module.noRand_of_check fun _ => rfl

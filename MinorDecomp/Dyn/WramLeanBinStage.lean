@@ -7,6 +7,7 @@ public import WordRAM.Std.Adjacency
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 of `tdLeanToShallow`: `[Lean]` Call, Decoding, BFS, and Binarization (`tdLeanBinStage`)

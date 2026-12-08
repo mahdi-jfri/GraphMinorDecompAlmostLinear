@@ -5,6 +5,7 @@ public import WordRAM.Derec.Compile
 public import WordRAM.Space
 public import MinorDecomp.Wram.DepthRules
 import WordRAM.Derec.Simulate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Determinism of the derecursion compiler

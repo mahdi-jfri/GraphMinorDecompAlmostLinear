@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma108FanMask
 public import MinorDecomp.Nest.Lemma108PreSide
 public import MinorDecomp.Nest.Lemma108NetM
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The fan network of a side (a step of `splitEntry`, the program)

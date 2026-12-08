@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunRefBandPaste
 public import MinorDecomp.Nest.BandAlgoRefineMapRun
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Stage (c) Descriptor-Dispatch Steps (`BandAlgoPlanarRunRefBandStep`)

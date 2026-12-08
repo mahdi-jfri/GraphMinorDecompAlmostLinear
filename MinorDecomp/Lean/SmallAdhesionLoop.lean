@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallAdhesionStepProg
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The contraction loop of Main Lemma 4.6

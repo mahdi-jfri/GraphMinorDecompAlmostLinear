@@ -7,6 +7,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM bounded row model checker (Item 1 of Lemma 14.1)
@@ -82,6 +83,39 @@ def hasEdgeBetweenSpec (w : ℕ) : Spec (Graph × List ℕ × ℕ × ℕ) where
 def hasEdgeBetweenCost (hN : ℕ) : ℕ :=
   56 * hN * hN + 40 * hN + 35
 
+private lemma gridIdx_lt {x y n : ℕ} (hx : x < n) (hy : y < n) : x * n + y < n * n :=
+  calc x * n + y < x * n + n := Nat.add_lt_add_left hy _
+    _ = (x + 1) * n := by rw [Nat.succ_mul]
+    _ ≤ n * n := Nat.mul_le_mul_right n hx
+
+private theorem se_of_seq_ex_ret {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs : List Assn} {s t : Stmt} {α : Type} {l' : α → List ℕ} {P : α → Prop}
+    {c' : α → ℤ} {Hs' : α → List Assn} {Q : Outcome → Regs → Assn}
+    (h₁ : SE w p names l (c - 1) Hs s fun o ρ => match o with
+      | .normal => ⨆ x : α, ⌜o = .normal ∧ P x ∧ ρ = argRegs (l' x)⌝ * $ (c' x) * (Hs' x).prod
+      | .returned v => Q (.returned v) ρ)
+    (h₂ : ∀ x, P x → SE w p names (l' x) (c' x) (Hs' x) t Q) :
+    SE w p names l c Hs (.seq s t) Q := by
+  refine (Tri.seq h₁
+    (Tri.exists_pre fun x => (Tri.pure_pre fun hP => h₂ x hP).mono_pre fun ρ =>
+      le_of_eq (by rw [Assn.pure_and, Assn.pure_and, eq_true rfl, Assn.pure_true, one_mul]; ac_rfl))
+    fun v ρ => Assn.le_mul_gc _).mono_pre fun ρ => ?_
+  rw [Assn.pre_pay _ _ c 1]
+
+private theorem se_of_seq_ret {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs : List Assn} {s t : Stmt} {l' : List ℕ} {P : Prop}
+    {c' : ℤ} {Hs' : List Assn} {Q : Outcome → Regs → Assn}
+    (h₁ : SE w p names l (c - 1) Hs s fun o ρ => match o with
+      | .normal => ⌜o = .normal ∧ P ∧ ρ = argRegs l'⌝ * $ c' * Hs'.prod
+      | .returned v => Q (.returned v) ρ)
+    (h₂ : P → SE w p names l' c' Hs' t Q) :
+    SE w p names l c Hs (.seq s t) Q := by
+  refine (Tri.seq h₁
+    ((Tri.pure_pre h₂).mono_pre fun ρ =>
+      le_of_eq (by rw [Assn.pure_and, Assn.pure_and, eq_true rfl, Assn.pure_true, one_mul]; ac_rfl))
+    fun v ρ => Assn.le_mul_gc _).mono_pre fun ρ => ?_
+  rw [Assn.pre_pay _ _ c 1]
+
 set_option maxHeartbeats 800000 in
 theorem hasEdgeBetween_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some hasEdgeBetweenProg) :
@@ -97,7 +131,7 @@ theorem hasEdgeBetween_meets {w : ℕ} {prog : Program} {f : ℕ}
        x ≤ H.n ∧
          (∀ x0 (hx0 : x0 < H.n), x0 < x → cls[x0]'(by wr_omega) = eu →
            ∀ y0 (hy0 : y0 < H.n), cls[y0]'(by wr_omega) = ev →
-             (flatAdjMat H)[x0 * H.n + y0]'(by rw [flatAdjMat_length]; wr_nlinarith) ≠ 1),
+             (flatAdjMat H)[x0 * H.n + y0]'(by rw [flatAdjMat_length]; exact gridIdx_lt hx0 hy0) ≠ 1),
        (H.n - x) * (56 * H.n + 40) + 20,
        [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls]⟩)
     (fun st => H.n - st.1)
@@ -105,59 +139,67 @@ theorem hasEdgeBetween_meets {w : ℕ} {prog : Program} {f : ℕ}
     with ⟨x, cx_, y_, cy_, adj_⟩
   · have hx_lt : x < H.n := by wr_omega
     sep_step -- cx := mem[cls + x]
-    sep_step -- if cx == eu
-    · sep_step -- reassociate seq
-      sep_step -- y := 0
-      sep_while
-        (fun (st2 : ℕ × ℕ × ℕ) =>
-          let y := st2.1; let cy2 := st2.2.1; let adj2 := st2.2.2
-          ⟨[H.n, hMat, clsPtr, eu, ev, x, cls[x]'(by wr_omega), y, cy2, adj2],
-           y ≤ H.n ∧
-             (∀ y0 (hy0 : y0 < H.n), y0 < y → cls[y0]'(by wr_omega) = ev →
-               (flatAdjMat H)[x * H.n + y0]'(by rw [flatAdjMat_length]; wr_nlinarith) ≠ 1),
-           54 * (H.n - y) + 20 + (H.n - (x + 1)) * (56 * H.n + 40) + 20,
-           [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls]⟩)
-        (fun st2 => H.n - st2.1)
-        from (0, cy_, adj_)
-        with ⟨y, cy2, adj2⟩
-      · have hy_lt : y < H.n := by wr_omega
-        have hidx_xy : x * H.n + y < H.n * H.n := by wr_nlinarith
-        sep_step -- cy := mem[cls + y]
-        sep_step -- if cy == ev
-        · sep_step -- reassociate seq
-          sep_step -- adj := mem[hMat + x*hN + y]
-          sep_step -- if adj == 1
-          · sep_step -- return 1
-            · have hnn : (0 : ℤ) ≤ ((H.n : ℤ) - (↑x + 1)) * (56 * ↑H.n + 40) :=
-                mul_nonneg (by wr_omega) (by positivity)
-              wr_omega
-            · left; refine ⟨rfl, x, hx_lt, ?_, y, hy_lt, ?_, by wr_omega⟩
-              · rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
-              · rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
-          · sep_step -- skip
+    refine se_of_seq_ex_ret
+      (α := ℕ × ℕ × ℕ)
+      (l' := fun r => [H.n, hMat, clsPtr, eu, ev, x, cls[x]'(by wr_omega), r.1, r.2.1, r.2.2])
+      (P := fun _ =>
+        cls[x]'(by wr_omega) = eu →
+          ∀ y0 (hy0 : y0 < H.n), cls[y0]'(by wr_omega) = ev →
+            (flatAdjMat H)[x * H.n + y0]'(by rw [flatAdjMat_length]; exact gridIdx_lt hx_lt hy0) ≠ 1)
+      (c' := fun _ => (H.n - (x + 1)) * (56 * H.n + 40) + 26)
+      (Hs' := fun _ => [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls])
+      ?_ ?_
+    · sep_step -- if cx == eu
+      · sep_step -- y := 0
+        sep_while
+          (fun (st2 : ℕ × ℕ × ℕ) =>
+            let y := st2.1; let cy2 := st2.2.1; let adj2 := st2.2.2
+            ⟨[H.n, hMat, clsPtr, eu, ev, x, cls[x]'(by wr_omega), y, cy2, adj2],
+             y ≤ H.n ∧
+               (∀ y0 (hy0 : y0 < H.n), y0 < y → cls[y0]'(by wr_omega) = ev →
+                 (flatAdjMat H)[x * H.n + y0]'(by rw [flatAdjMat_length]; exact gridIdx_lt hx_lt hy0) ≠ 1),
+             54 * (H.n - y) + 8 + (H.n - (x + 1)) * (56 * H.n + 40) + 26,
+             [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls]⟩)
+          (fun st2 => H.n - st2.1)
+          from (0, cy_, adj_)
+          with ⟨y, cy2, adj2⟩
+        · have hy_lt : y < H.n := by wr_omega
+          have hidx_xy : x * H.n + y < H.n * H.n := gridIdx_lt hx_lt hy_lt
+          sep_step -- cy := mem[cls + y]
+          refine se_of_seq_ex_ret
+            (α := ℕ)
+            (l' := fun adj' => [H.n, hMat, clsPtr, eu, ev, x, cls[x]'(by wr_omega), y, cls[y]'(by wr_omega), adj'])
+            (P := fun _ =>
+              cls[y]'(by wr_omega) = ev →
+                (flatAdjMat H)[x * H.n + y]'(by rw [flatAdjMat_length]; exact hidx_xy) ≠ 1)
+            (c' := fun _ => 54 * (H.n - (y + 1)) + 16 + (H.n - (x + 1)) * (56 * H.n + 40) + 26)
+            (Hs' := fun _ => [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls])
+            ?_ ?_
+          · sep_step -- if cy == ev
+            · sep_step -- adj := mem[hMat + x*hN + y]
+              sep_step -- if adj == 1
+              · sep_step -- return 1
+                · have hnn : (0 : ℤ) ≤ ((H.n : ℤ) - (↑x + 1)) * (56 * ↑H.n + 40) :=
+                    mul_nonneg (by wr_omega) (by positivity)
+                  wr_omega
+                · left; refine ⟨rfl, x, hx_lt, ?_, y, hy_lt, ?_, by wr_omega⟩
+                  · rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+                  · rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+              · sep_step -- skip
+            · sep_step -- skip
+          · intro adj' hy_ok
             sep_step -- y := y + 1
             · intro y0 hy0 hy0_lt hcy0
               by_cases hyy : y0 = y
-              · subst hyy; wr_omega
+              · subst hyy; exact hy_ok hcy0
               · exact hinv_2_1 y0 hy0 (by wr_omega) hcy0
-        · sep_step -- skip
-          sep_step -- y := y + 1
-          · intro y0 hy0 hy0_lt hcy0
-            by_cases hyy : y0 = y
-            · subst hyy; wr_omega
-            · exact hinv_2_1 y0 hy0 (by wr_omega) hcy0
-      · have hyeq : y = H.n := by wr_omega
-        subst hyeq
-        sep_step -- x := x + 1
-        · intro x0 hx0 hx0_lt hcx0 y0 hy0 hcy0
-          by_cases hxx : x0 = x
-          · subst hxx; exact hinv_2_1 y0 hy0 hy0 hcy0
-          · exact hinv_1 x0 hx0 (by wr_omega) hcx0 y0 hy0 hcy0
-    · sep_step -- skip
+        · dsimp [Expr.size]; wr_omega
+      · sep_step -- skip
+    · intro ⟨y', cy', adj'⟩ hx_ok
       sep_step -- x := x + 1
       · intro x0 hx0 hx0_lt hcx0 y0 hy0 hcy0
         by_cases hxx : x0 = x
-        · subst hxx; wr_omega
+        · subst hxx; exact hx_ok hcx0 y0 hy0 hcy0
         · exact hinv_1 x0 hx0 (by wr_omega) hcx0 y0 hy0 hcy0
   · have hxeq : x = H.n := by wr_omega
     subst hxeq
@@ -290,6 +332,20 @@ private lemma graph_encode_getElem_v (G : Graph) {j : ℕ} (hj : j < G.m) :
         exact ih k (by simpa using hk)
   exact hflat G.edges j hj
 
+private def amRest1 (hMat rPtr vis0 vis1 : ℕ) (H : Graph) (R : ConcreteRow) : Assn :=
+  Assn.list hMat (flatAdjMat H) * Assn.list rPtr R.graph.encode * Assn.block vis0 H.n * Assn.block vis1 H.n
+
+private lemma amRest1_eq (hMat rPtr vis0 vis1 : ℕ) (H : Graph) (R : ConcreteRow) :
+    amRest1 hMat rPtr vis0 vis1 H R =
+    Assn.list hMat (flatAdjMat H) * Assn.list rPtr R.graph.encode * Assn.block vis0 H.n * Assn.block vis1 H.n := rfl
+
+private def amRest3 (rLbl vis0 vis1 a : ℕ) (H : Graph) (R : ConcreteRow) : Assn :=
+  Assn.list rLbl (labelOfName a R) * Assn.block vis0 H.n * Assn.block vis1 H.n
+
+private lemma amRest3_eq (rLbl vis0 vis1 a : ℕ) (H : Graph) (R : ConcreteRow) :
+    amRest3 rLbl vis0 vis1 a H R =
+    Assn.list rLbl (labelOfName a R) * Assn.block vis0 H.n * Assn.block vis1 H.n := rfl
+
 set_option maxHeartbeats 800000 in
 theorem assignIsModel_meets {w : ℕ} {prog : Program} {f connP edgeP : ℕ}
     (hp : prog.procs[f]? = some (assignIsModelProg connP edgeP))
@@ -303,7 +359,8 @@ theorem assignIsModel_meets {w : ℕ} {prog : Program} {f connP edgeP : ℕ}
   have hlbl_len : (labelOfName a R).length = a := labelOfName_length a R
   have hrenc_len : R.graph.encode.length = 2 + 2 * R.graph.m := graph_encode_len_eq R.graph
   have hiff := assignIsRowModel_iff_lbl_mat hR haH hcls
-  -- Loop 1: check labels on `0 .. a - 1`
+  -- Loop 1: check labels on `0 .. a - 1` (pack 4 untouched atoms into `amRest1`)
+  sep_apply (amRest1_eq hMat rPtr vis0 vis1 H R).symm
   sep_step -- i := 0
   sep_while
     (fun (st : ℕ × ℕ × ℕ) =>
@@ -317,43 +374,50 @@ theorem assignIsModel_meets {w : ℕ} {prog : Program} {f connP edgeP : ℕ}
            (ck < R.graph.n ∧ lk = ck) ∨ (R.graph.n ≤ ck ∧ lk = R.graph.n)),
        50 * (a - i) + (R.graph.n * (branchConnCost H.n + 35) +
          R.graph.m * (58 * H.n * H.n + 45 * H.n + 85) + 120),
-       [Assn.list hMat (flatAdjMat H), Assn.list rPtr R.graph.encode,
-        Assn.list rLbl (labelOfName a R), Assn.list clsPtr cls,
-        Assn.block vis0 H.n, Assn.block vis1 H.n]⟩)
+       [amRest1 hMat rPtr vis0 vis1 H R, Assn.list rLbl (labelOfName a R), Assn.list clsPtr cls]⟩)
     (fun st => a - st.1)
     from (0, 0, 0)
     with ⟨i, ci_, li_⟩
   · have hi_lt : i < a := by wr_omega
     sep_step -- ci := mem[cls + i]
     sep_step -- li := mem[rLbl + i]
-    sep_step -- if ci < rN
-    · sep_step -- if li == ci
-      · sep_step -- skip
-        sep_step -- i := i + 1
-        · intro k hka hk
-          by_cases hki : k = i
-          · subst hki; exact Or.inl ⟨by wr_omega, by wr_omega⟩
-          · exact hinv_1 k hka (by wr_omega)
-      · have hf : assignIsRowModel H a R cls = false := by
-          rw [Bool.eq_false_iff]; intro ht
-          rcases (hiff.mp ht).1 i hi_lt with ⟨_, heq⟩ | ⟨hge, _⟩ <;> wr_omega
-        sep_step -- return 0
-    · sep_step -- if li == rN
-      · sep_step -- skip
-        sep_step -- i := i + 1
-        · intro k hka hk
-          by_cases hki : k = i
-          · subst hki; exact Or.inr ⟨by wr_omega, by wr_omega⟩
-          · exact hinv_1 k hka (by wr_omega)
-      · have hf : assignIsRowModel H a R cls = false := by
-          rw [Bool.eq_false_iff]; intro ht
-          rcases (hiff.mp ht).1 i hi_lt with ⟨hlt, _⟩ | ⟨_, heq⟩ <;> wr_omega
-        sep_step -- return 0
+    refine se_of_seq_ret
+      (l' := [a, H.n, hMat, R.graph.n, R.graph.m, rPtr, rLbl, clsPtr, vis0, vis1,
+        i, cls[i]'(by wr_omega), (labelOfName a R)[i]'(by wr_omega), 0, 0, 0, 0, 0, 0, 0])
+      (P :=
+        (cls[i]'(by wr_omega) < R.graph.n ∧ (labelOfName a R)[i]'(by wr_omega) = cls[i]'(by wr_omega)) ∨
+        (R.graph.n ≤ cls[i]'(by wr_omega) ∧ (labelOfName a R)[i]'(by wr_omega) = R.graph.n))
+      (c' := 50 * (a - (i + 1)) + (R.graph.n * (branchConnCost H.n + 35) +
+        R.graph.m * (58 * H.n * H.n + 45 * H.n + 85) + 132))
+      (Hs' := [amRest1 hMat rPtr vis0 vis1 H R, Assn.list rLbl (labelOfName a R), Assn.list clsPtr cls])
+      ?_ ?_
+    · sep_step -- if ci < rN
+      · sep_step -- if li == ci
+        · sep_step -- skip
+        · have hf : assignIsRowModel H a R cls = false := by
+            rw [Bool.eq_false_iff]; intro ht
+            rcases (hiff.mp ht).1 i hi_lt with ⟨_, heq⟩ | ⟨hge, _⟩ <;> wr_omega
+          sep_apply (amRest1_eq hMat rPtr vis0 vis1 H R)
+          sep_step -- return 0
+      · sep_step -- if li == rN
+        · sep_step -- skip
+        · have hf : assignIsRowModel H a R cls = false := by
+            rw [Bool.eq_false_iff]; intro ht
+            rcases (hiff.mp ht).1 i hi_lt with ⟨hlt, _⟩ | ⟨_, heq⟩ <;> wr_omega
+          sep_apply (amRest1_eq hMat rPtr vis0 vis1 H R)
+          sep_step -- return 0
+    · intro hi_ok
+      sep_step -- i := i + 1
+      · intro k hka hk
+        by_cases hki : k = i
+        · subst hki; exact hi_ok
+        · exact hinv_1 k hka (by wr_omega)
   · have hlbl_ok : ∀ k (hk : k < a),
         let ck := cls[k]'(by wr_omega)
         let lk := (labelOfName a R)[k]'(by simp [labelOfName, hk])
         (ck < R.graph.n ∧ lk = ck) ∨ (R.graph.n ≤ ck ∧ lk = R.graph.n) :=
       fun k hk => hinv_1 k hk (by wr_omega)
+    sep_apply (amRest1_eq hMat rPtr vis0 vis1 H R)
     -- Loop 2: check `branchConnectedBool H cls u` for `u = 0 .. rN - 1`
     sep_step -- u := 0
     sep_while
@@ -398,7 +462,8 @@ theorem assignIsModel_meets {w : ℕ} {prog : Program} {f connP edgeP : ℕ}
       subst hueq
       have hconn_ok : ∀ w < R.graph.n, branchConnectedBool H cls w = true :=
         fun w hw => ‹∀ w < R.graph.n, branchConnectedBool H cls w = true› w hw
-      -- Loop 3: check joining edges `j = 0 .. rM - 1`
+      -- Loop 3: check joining edges `j = 0 .. rM - 1` (pack 3 untouched atoms into `amRest3`)
+      sep_apply (amRest3_eq rLbl vis0 vis1 a H R).symm
       sep_step -- j := 0
       sep_while
         (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -410,11 +475,10 @@ theorem assignIsModel_meets {w : ℕ} {prog : Program} {f connP edgeP : ℕ}
                let e := R.graph.edges[k]'hk
                ∃ x, ∃ hx : x < H.n, cls[x]'(by wr_omega) = e.1 ∧
                  ∃ y, ∃ hy : y < H.n, cls[y]'(by wr_omega) = e.2 ∧
-                   (flatAdjMat H)[x * H.n + y]'(by rw [flatAdjMat_length]; wr_nlinarith) = 1),
+                   (flatAdjMat H)[x * H.n + y]'(by rw [flatAdjMat_length]; exact gridIdx_lt hx hy) = 1),
            (R.graph.m - j) * (58 * H.n * H.n + 45 * H.n + 80) + 35,
-           [Assn.list hMat (flatAdjMat H), Assn.list rPtr R.graph.encode,
-            Assn.list rLbl (labelOfName a R), Assn.list clsPtr cls,
-            Assn.block vis0 H.n, Assn.block vis1 H.n]⟩)
+           [amRest3 rLbl vis0 vis1 a H R, Assn.list hMat (flatAdjMat H),
+            Assn.list rPtr R.graph.encode, Assn.list clsPtr cls]⟩)
         (fun st => R.graph.m - st.1)
         from (0, 0, 0, 0, 0)
         with ⟨j, ep_, eu_, ev_, fd_⟩
@@ -439,6 +503,7 @@ theorem assignIsModel_meets {w : ℕ} {prog : Program} {f connP edgeP : ℕ}
               apply hnot
               exact ⟨x0, hx0, by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hx1,
                 y0, hy0, by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hy1, hadj⟩
+            sep_apply (amRest3_eq rLbl vis0 vis1 a H R)
             sep_step -- return 0
             · unfold hasEdgeBetweenCost
               have hsubZ : ((R.graph.m : ℤ) - ↑j) * (58 * H.n * H.n + 45 * H.n + 80) =
@@ -470,6 +535,7 @@ theorem assignIsModel_meets {w : ℕ} {prog : Program} {f connP edgeP : ℕ}
         subst hjeq
         have ht : assignIsRowModel H a R cls = true :=
           hiff.mpr ⟨hlbl_ok, hconn_ok, fun k hk => hinv_3_1 k hk hk⟩
+        sep_apply (amRest3_eq rLbl vis0 vis1 a H R)
         sep_step -- return 1
   · unfold assignIsModelCost
     have h1 : (R.graph.n : ℤ) * (↑(branchConnCost H.n) + 35) ≤ ↑R.graph.n * (↑(branchConnCost H.n) + 40) :=

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphOpsBase
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Helpers for the contraction of the complement of an edge set (Korhonen, Lemma 3.11)

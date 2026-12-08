@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterHost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of a handle (statement)

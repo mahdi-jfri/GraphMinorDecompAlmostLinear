@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleCertChild
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertifies
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertSphere
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Bundled Pure Facts (`BandAlgoLetterHandleRunSphereFacts`)

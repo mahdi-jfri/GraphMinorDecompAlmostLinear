@@ -10,6 +10,7 @@ public import MinorDecomp.Drivers.Society
 public import MinorDecomp.Drivers.UnrootedAnswer
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The main driver `decomposeMain` (Section 2 & Theorem 2.1)
@@ -498,6 +499,40 @@ private theorem block_zero_split_for_copy {input : List ℕ} {scratch outLen : �
   rw [h2, h3] at h1
   exact h1
 
+private theorem dm_drop_pt_blk (a v b n : ℕ) : (a ↦ v) * Assn.block b n ≤ Assn.gc :=
+  ((Assn.noDebt_pointsTo a v).mul (Assn.noDebt_block b n)).le_gc
+
+private theorem dm_drop_q_dead (h qh outPtr qLen v : ℕ) (rows : List ℕ) :
+    Assn.list h rows * (qh ↦ outPtr) * (qh + 1 ↦ qLen) *
+      Assn.block (qh + 2) (outPtr - (qh + 2)) *
+      Assn.block (outPtr + qLen) (v - (outPtr + qLen)) ≤ Assn.gc :=
+  (((((Assn.noDebt_list h rows).mul (Assn.noDebt_pointsTo qh outPtr)).mul
+    (Assn.noDebt_pointsTo (qh + 1) qLen)).mul (Assn.noDebt_block _ _)).mul
+      (Assn.noDebt_block _ _)).le_gc
+
+private theorem dm_drop_out_dead (h outPtr outLen v rem : ℕ) :
+    (h ↦ outPtr) * (h + 1 ↦ outLen) * Assn.block (h + 2) (outPtr - (h + 2)) *
+      Assn.free v rem ≤ Assn.gc :=
+  ((((Assn.noDebt_pointsTo h outPtr).mul (Assn.noDebt_pointsTo (h + 1) outLen)).mul
+    (Assn.noDebt_block _ _)).mul (Assn.noDebt_free v rem)).le_gc
+
+private theorem dm_drop_spbound_dead (h r b v : ℕ) :
+    (h ↦ r) * (h + 1 ↦ b) * Assn.block (h + 2) (v - (h + 2)) ≤ Assn.gc :=
+  (((Assn.noDebt_pointsTo h r).mul (Assn.noDebt_pointsTo (h + 1) b)).mul
+    (Assn.noDebt_block _ _)).le_gc
+
+private theorem dm_input_to_copy_blk {H G : Graph} {sc outLen : ℕ}
+    (hin : (H.encode ++ G.encode).length ≤ sc) (hout : outLen ≤ sc) :
+    Assn.list 0 H.encode * Assn.list H.encode.length G.encode *
+      Assn.free (H.encode ++ G.encode).length (sc - (H.encode ++ G.encode).length) ≤
+    Assn.block 0 outLen * Assn.gc := by
+  have h0 : Assn.list 0 H.encode * Assn.list H.encode.length G.encode =
+      Assn.list 0 (H.encode ++ G.encode) := by
+    rw [Assn.list_append, Nat.zero_add]
+  rw [h0]
+  exact (block_zero_split_for_copy hin hout).trans
+    (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_block _ _).le_gc)
+
 private theorem graph_encode_head_cells (H : Graph) (a : ℕ) :
     Assn.list a H.encode = (a ↦ H.n) * (a + 1 ↦ H.m) * Assn.list (a + 2) (edgeCells H.edges) := by
   simp only [Graph.encode, encPairs, edgeCells, Assn.list_cons, Graph.m, mul_assoc]
@@ -657,6 +692,321 @@ def DecomposeMainFit (w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff : ℕ
       T_sp H.encode n ≤ splitTimeCoeff * (u + m))) ∧
   decomposeTotalSpace E dF_rm dF_wt dF_sp brSp H G < 2 ^ w
 
+private theorem se_dm_fail_ret {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs : List Assn}
+    {β : List ℕ → ℕ} {Fails : Graph → Graph → Prop} {OutLen : Graph → Graph → ℕ}
+    {H G : Graph}
+    (hw : 1 < 2 ^ w)
+    (hHs : Hs.prod ≤ Assn.list 0 (H.encode ++ G.encode) * Assn.gc)
+    (hFail : Fails H G) (hCred : (2 : ℤ) ≤ c) :
+    SE w p names l c Hs (.ret (.const 0))
+      (fun o _ => ⨆ res : Option (List ℕ), decomposeMainPostRaw β Fails OutLen H G o.value res) := by
+  refine SE.ret (EvalsTo.const (Nat.lt_trans Nat.zero_lt_one hw)) rfl rfl ?_
+  have h1 : $ (c - 2) * Hs.prod ≤
+      ($ (c - 2) * Assn.gc) * Assn.list 0 (H.encode ++ G.encode) := by
+    calc $ (c - 2) * Hs.prod
+        ≤ $ (c - 2) * (Assn.list 0 (H.encode ++ G.encode) * Assn.gc) :=
+          Assn.mul_le_mul_of_le le_rfl hHs
+      _ = ($ (c - 2) * Assn.gc) * Assn.list 0 (H.encode ++ G.encode) := by ac_rfl
+  refine h1.trans ?_
+  have hgc : $ (c - 2) * Assn.gc ≤ Assn.gc :=
+    ((Assn.noDebt_credits (Int.sub_nonneg.mpr hCred)).mul Assn.noDebt_gc).le_gc
+  calc ($ (c - 2) * Assn.gc) * Assn.list 0 (H.encode ++ G.encode)
+      ≤ Assn.gc * Assn.list 0 (H.encode ++ G.encode) := Assn.mul_le_mul_of_le hgc le_rfl
+    _ = Assn.list 0 (H.encode ++ G.encode) * Assn.gc := mul_comm _ _
+    _ ≤ decomposeMainPostRaw β Fails OutLen H G 0 none * Assn.gc := by
+      refine Assn.mul_le_mul_of_le ?_ le_rfl
+      intro h₀ c₀ hx
+      dsimp only [decomposeMainPostRaw]
+      exact Assn.pure_mul_apply.mpr ⟨⟨rfl, hFail⟩, hx⟩
+    _ ≤ (⨆ res : Option (List ℕ), decomposeMainPostRaw β Fails OutLen H G 0 res) * Assn.gc :=
+      Assn.mul_le_mul_of_le (le_iSup (fun res => decomposeMainPostRaw β Fails OutLen H G 0 res) none) le_rfl
+
+private theorem se_dm_copy_ret {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs : List Assn} {copyP rTmp rSrc rLen : ℕ}
+    {β : List ℕ → ℕ} {Fails : Graph → Graph → Prop} {OutLen : Graph → Graph → ℕ}
+    {H G : Graph} {src : ℕ} {words : List ℕ}
+    (hcopy : Meets w p copyP ((copyToBlockSpec w).withCost fun xs _ => 17 * xs.length + 10))
+    (hw : 1 < 2 ^ w)
+    (hrSrc : l.getD rSrc 0 = src) (hrLen : l.getD rLen 0 = words.length)
+    (hrTmp : rTmp < l.length) (hrNe : rLen ≠ rTmp)
+    (hHs : Hs.prod ≤ Assn.list src words * Assn.block 0 words.length * Assn.gc)
+    (hNotFail : ¬ Fails H G) (hOut : words.length ≤ OutLen H G)
+    (hAns : IsDecompositionAnswer H G (β H.encode) words)
+    (hCred : (17 * words.length + 17 : ℤ) ≤ c) :
+    SE w p names l c Hs
+      (.seq (.call rTmp copyP [.reg rSrc, .const 0, .reg rLen]) (.ret (.reg rLen)))
+      (fun o _ => ⨆ res : Option (List ℕ), decomposeMainPostRaw β Fails OutLen H G o.value res) := by
+  let costC : ℤ := (17 * words.length + 10 : ℕ)
+  refine SE.call_seq hcopy words (vs := [src, 0, words.length])
+    (c₁ := c - costC) (Hs₁ := [Assn.gc]) (n := 5)
+    (EvalsArgs.cons ((EvalsTo.reg rSrc).congr_val hrSrc)
+      (EvalsArgs.cons (EvalsTo.const (Nat.lt_trans Nat.zero_lt_one hw))
+        (EvalsArgs.cons ((EvalsTo.reg rLen).congr_val hrLen) EvalsArgs.nil)))
+    ?_ hrTmp rfl fun v => ?_
+  · have hcs : $ c = $ costC * $ (c - costC) := by
+      rw [← Assn.credits_add]; congr 1; ring
+    have hpre : Assn.list src words * Assn.block 0 words.length ≤
+        (copyToBlockSpec w).pre words [src, 0, words.length] := by
+      refine le_trans ?_ (le_iSup _ src)
+      refine le_trans ?_ (le_iSup _ 0)
+      rw [mul_assoc]
+      exact fun _ _ hx => Assn.pure_mul_apply.mpr ⟨⟨rfl, hw⟩, hx⟩
+    calc $ c * Hs.prod
+        ≤ ($ costC * $ (c - costC)) * (Assn.list src words * Assn.block 0 words.length * Assn.gc) := by
+          rw [hcs]; exact Assn.mul_le_mul_of_le le_rfl hHs
+      _ = (Assn.list src words * Assn.block 0 words.length * $ costC) *
+            ($ (c - costC) * [Assn.gc].prod) := by
+          simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl
+      _ ≤ ((copyToBlockSpec w).withCost fun xs _ => 17 * xs.length + 10).pre words
+            [src, 0, words.length] * ($ (c - costC) * [Assn.gc].prod) := by
+          refine Assn.mul_le_mul_of_le ?_ le_rfl
+          dsimp only [Spec.withCost, costC]
+          exact Assn.mul_le_mul_of_le hpre le_rfl
+  · have hrLen' : argRegs (l.set rTmp v) rLen = words.length := by
+      rw [argRegs_apply, List.getD_eq_getElem?_getD, List.getElem?_set_ne hrNe.symm,
+        ← List.getD_eq_getElem?_getD, hrLen]
+    refine SE.ret ((EvalsTo.reg rLen).congr_val hrLen') rfl rfl ?_
+    simp only [List.prod_append, List.prod_cons, List.prod_nil, mul_one,
+      Spec.withCost, copyToBlockSpec]
+    have hpos : 1 ≤ words.length := isDecompositionAnswer_length_pos hAns
+    have hcred' : (0 : ℤ) ≤ c - costC - 5 - 2 := by
+      clear * - hCred; dsimp only [costC]; omega
+    intro h₀ c₀ hmem
+    obtain ⟨hc, hrest, cc, crest, hdc, rfl, rfl, hcred_c, hgc_post⟩ := hmem
+    obtain ⟨hgc1, h2, cgc1, c2, hdgc2, rfl, rfl, hgc1_p, hpost_sup⟩ := hgc_post
+    obtain ⟨src', hsrc'⟩ := (Assn.iSup_apply _ _ _).mp hpost_sup
+    obtain ⟨dst', hdst'⟩ := (Assn.iSup_apply _ _ _).mp hsrc'
+    obtain ⟨h2a, h2b, c2a, c2b, hd2, rfl, rfl, hp1, hdst_list⟩ := hdst'
+    obtain ⟨⟨heq, _⟩, hsrc_list⟩ := Assn.pure_mul_apply.mp hp1
+    injection heq with hsrc_eq htail
+    injection htail with hdst_eq _
+    subst hsrc_eq; subst hdst_eq
+    have hgc_ok : Assn.gc (hc.union (hgc1.union h2a)) (cc + (cgc1 + c2a)) := by
+      have hc_nn : 0 ≤ cc := (Assn.noDebt_credits hcred').le_gc hc cc hcred_c
+      have h2a_nn : 0 ≤ c2a := (Assn.noDebt_list src words).le_gc h2a c2a hsrc_list
+      exact add_nonneg hc_nn (add_nonneg hgc1_p h2a_nn)
+    have hpost_ok : (⨆ res : Option (List ℕ),
+        decomposeMainPostRaw β Fails OutLen H G words.length res) h2b c2b := by
+      refine (Assn.iSup_apply _ _ _).mpr ⟨some words, ?_⟩
+      dsimp only [decomposeMainPostRaw]
+      exact Assn.pure_mul_apply.mpr ⟨⟨rfl, hpos, hNotFail, hOut, hAns⟩, hdst_list⟩
+    have hd_c_2b : hc.Disjoint h2b :=
+      (Heap.disjoint_union_right.mp (Heap.disjoint_union_right.mp hdc).2).2
+    have hd_gc1_2b : hgc1.Disjoint h2b := (Heap.disjoint_union_right.mp hdgc2).2
+    have hd_fin : h2b.Disjoint (hc.union (hgc1.union h2a)) :=
+      Heap.disjoint_union_right.mpr
+        ⟨hd_c_2b.symm, Heap.disjoint_union_right.mpr ⟨hd_gc1_2b.symm, hd2.symm⟩⟩
+    refine ⟨h2b, hc.union (hgc1.union h2a), c2b, cc + (cgc1 + c2a), hd_fin, ?_, ?_, hpost_ok, hgc_ok⟩
+    · rw [Heap.union_comm hd_fin, Heap.union_assoc, Heap.union_assoc]
+    · ring
+
+private theorem se_dm_hit_ret {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs : List Assn} {writeMinorP copyP rOut rHlen rHn rV rAns rTmp : ℕ}
+    {β : List ℕ → ℕ} {Fails : Graph → Graph → Prop} {OutLen : Graph → Graph → ℕ}
+    {H G : Graph} {qOut qh qLen v sc rmBud remFree : ℕ}
+    {res : Option (ConcreteRow × RowWitness)}
+    (hwriteMinor : Meets w p writeMinorP
+      ((writeUnrootedAnswerSpec w).withCost fun W _ => 100 * W.encode.length + 150))
+    (hcopy : Meets w p copyP ((copyToBlockSpec w).withCost fun xs _ => 17 * xs.length + 10))
+    (hw : 5 < 2 ^ w) (hH : H.IsSimple)
+    (hq_lo : qh + 2 ≤ qOut) (hq_hi : qOut + (rootedQueryWords res).length ≤ v)
+    (hv_le : v ≤ qh + rmBud) (hv_lt : v + remFree < 2 ^ w)
+    (hq_res : RootedQueryResult G [] (by simp) [unrootedRow H] res)
+    (hqLen : qLen = (rootedQueryWords res).length) (hqLen_ne : qLen ≠ 0)
+    (hrm_le_rem : rmBud ≤ remFree)
+    (hin_le_sc : (H.encode ++ G.encode).length ≤ sc) (hrm_le_sc : rmBud ≤ sc)
+    (hNotFail : ¬ Fails H G) (hOut : (H.size + 3) * (G.size + 1) ≤ OutLen H G)
+    (hrOut : l.getD rOut 0 = qOut) (hrHlen : l.getD rHlen 0 = H.encode.length)
+    (hrHn : l.getD rHn 0 = H.n) (hrV : l.getD rV 0 = v)
+    (hrAns : rAns < l.length) (hrTmp : rTmp < l.length)
+    (hVneAns : rV ≠ rAns) (hAnsneTmp : rAns ≠ rTmp)
+    (hHs : Hs.prod ≤ Assn.list 0 H.encode * Assn.list H.encode.length G.encode *
+      Assn.free (H.encode ++ G.encode).length (sc - (H.encode ++ G.encode).length) *
+      Assn.list qOut (rootedQueryWords res) * Assn.free v remFree)
+    (hCred : (117 * rmBud + 180 : ℤ) ≤ c) :
+    SE w p names l c Hs
+      (.seq (.call rAns writeMinorP
+        [.bin .add (.bin .add (.bin .add (.reg rOut) (.reg rHlen)) (.reg rHn)) (.const 1), .reg rV])
+        (.seq (.call rTmp copyP [.reg rV, .const 0, .reg rAns]) (.ret (.reg rAns))))
+      (fun o _ => ⨆ res : Option (List ℕ), decomposeMainPostRaw β Fails OutLen H G o.value res) := by
+  cases hres_eq : res with
+  | none =>
+    simp only [hres_eq, rootedQueryWords, List.length_nil] at hqLen
+    exact (hqLen_ne hqLen).elim
+  | some rwPair =>
+    obtain ⟨Rrow, W⟩ := rwPair
+    rw [hres_eq] at hq_res hq_hi hHs
+    have hR_eq : Rrow = unrootedRow H := List.mem_singleton.mp hq_res.1
+    subst hR_eq
+    have hWvalid : W.IsValid G [] (unrootedRow H) := hq_res.2
+    have hModel : (MinorModel.mk W.branches W.joinEdges).IsModel H G :=
+      unrootedWitness_isModel hH hWvalid
+    let minorWords := 0 :: (MinorModel.mk W.branches W.joinEdges).encode
+    obtain ⟨hm_le_W, hm_lin⟩ := unrootedHit_length_le hWvalid
+    have hrow_len : (unrootedRow H).encode.length = H.encode.length + H.n + 1 :=
+      unrootedRow_encode_length H
+    have hq_hi' : qOut + (H.encode.length + H.n + 1 + W.encode.length) ≤ v := by
+      simpa only [rootedQueryWords, List.length_append, hrow_len] using hq_hi
+    have hW_le_rm : W.encode.length ≤ rmBud := by clear * - hq_lo hq_hi' hv_le; omega
+    have hm_le_rm : minorWords.length ≤ rmBud := hm_le_W.trans hW_le_rm
+    have hm_le_sc : minorWords.length ≤ sc := hm_le_rm.trans hrm_le_sc
+    have hm_eq_sum : 1 + (encLists W.branches).length + (encList W.joinEdges).length =
+        minorWords.length := by
+      clear * -
+      simp only [minorWords, MinorModel.encode, List.length_cons, List.length_append]; omega
+    have hWfit : qOut + H.encode.length + H.n + 1 + W.encode.length < 2 ^ w := by
+      clear * - hq_hi' hv_lt; omega
+    have hv_out_fit : v + 1 + (encLists W.branches).length + (encList W.joinEdges).length < 2 ^ w := by
+      clear * - hm_eq_sum hm_le_rm hrm_le_rem hv_lt; omega
+    let wAddr := qOut + H.encode.length + H.n + 1
+    let costW : ℤ := (100 * W.encode.length + 150 : ℕ)
+    have hw1 : 1 < 2 ^ w := Nat.lt_trans (by decide : 1 < 5) hw
+    have hwAddr_lt : wAddr < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hWfit
+    have harg0 : EvalsTo w (argRegs l) Hs.prod
+        (.bin .add (.bin .add (.bin .add (.reg rOut) (.reg rHlen)) (.reg rHn)) (.const 1)) wAddr :=
+      EvalsTo.add
+        (EvalsTo.add
+          (EvalsTo.add ((EvalsTo.reg rOut).congr_val hrOut)
+            ((EvalsTo.reg rHlen).congr_val hrHlen)
+            (Nat.lt_of_le_of_lt (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)) hwAddr_lt))
+          ((EvalsTo.reg rHn).congr_val hrHn)
+          (Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hwAddr_lt))
+        (EvalsTo.const hw1) hwAddr_lt
+    refine SE.call_seq hwriteMinor W (vs := [wAddr, v])
+      (c₁ := c - costW) (Hs₁ := [Assn.block 0 minorWords.length, Assn.gc]) (n := 10)
+      (EvalsArgs.cons harg0 (EvalsArgs.cons ((EvalsTo.reg rV).congr_val hrV) EvalsArgs.nil))
+      ?_ hrAns rfl fun ansLen => ?_
+    · have hcs : $ c = $ costW * $ (c - costW) := by
+        rw [← Assn.credits_add]; congr 1; ring
+      have hq_split : Assn.list qOut (rootedQueryWords (some (unrootedRow H, W))) ≤
+          Assn.list wAddr W.encode * Assn.gc := by
+        simp only [rootedQueryWords]
+        rw [Assn.list_append, hrow_len,
+          show qOut + (H.encode.length + H.n + 1) = wAddr by
+            dsimp only [wAddr]; simp only [Nat.add_assoc],
+          mul_comm]
+        exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_list _ _).le_gc
+      have hv_split : Assn.free v remFree ≤
+          (v ↦ 0) * Assn.list (v + 1) (List.replicate (encLists W.branches).length 0) *
+          Assn.list (v + 1 + (encLists W.branches).length) (List.replicate (encList W.joinEdges).length 0) *
+          Assn.gc := by
+        have heq : remFree = 1 + (encLists W.branches).length + (encList W.joinEdges).length +
+            (remFree - minorWords.length) := by
+          clear * - hm_eq_sum hm_le_rm hrm_le_rem; omega
+        rw [heq, free_for_unrooted_answer v W (remFree - minorWords.length)]
+        exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
+      have hcomb : Hs.prod ≤
+          (Assn.list wAddr W.encode * (v ↦ 0) *
+            Assn.list (v + 1) (List.replicate (encLists W.branches).length 0) *
+            Assn.list (v + 1 + (encLists W.branches).length) (List.replicate (encList W.joinEdges).length 0)) *
+          (Assn.block 0 minorWords.length * Assn.gc) := by
+        have hstep := hHs.trans (Assn.mul_le_mul_of_le
+          (Assn.mul_le_mul_of_le (dm_input_to_copy_blk hin_le_sc hm_le_sc) hq_split) hv_split)
+        refine hstep.trans (le_of_eq ?_)
+        have hgc3 : Assn.gc * Assn.gc * Assn.gc = Assn.gc := by
+          rw [Assn.gc_mul_gc, Assn.gc_mul_gc]
+        calc Assn.block 0 minorWords.length * Assn.gc * (Assn.list wAddr W.encode * Assn.gc) *
+              ((v ↦ 0) * Assn.list (v + 1) (List.replicate (encLists W.branches).length 0) *
+                Assn.list (v + 1 + (encLists W.branches).length) (List.replicate (encList W.joinEdges).length 0) *
+                Assn.gc)
+            = (Assn.list wAddr W.encode * (v ↦ 0) *
+                Assn.list (v + 1) (List.replicate (encLists W.branches).length 0) *
+                Assn.list (v + 1 + (encLists W.branches).length) (List.replicate (encList W.joinEdges).length 0)) *
+              (Assn.block 0 minorWords.length * (Assn.gc * Assn.gc * Assn.gc)) := by ac_rfl
+          _ = _ := by rw [hgc3]
+      have hpre_w : Assn.list wAddr W.encode * (v ↦ 0) *
+          Assn.list (v + 1) (List.replicate (encLists W.branches).length 0) *
+          Assn.list (v + 1 + (encLists W.branches).length) (List.replicate (encList W.joinEdges).length 0) ≤
+          (writeUnrootedAnswerSpec w).pre W [wAddr, v] := by
+        refine le_trans ?_ (le_iSup _ wAddr)
+        refine le_trans ?_ (le_iSup _ v)
+        intro h₀ c₀ hx
+        dsimp only [writeUnrootedAnswerSpec]
+        rw [mul_assoc, mul_assoc, mul_assoc]
+        exact Assn.pure_mul_apply.mpr ⟨⟨rfl, hw1, hWfit, hv_out_fit⟩, by simpa only [mul_assoc] using hx⟩
+      calc $ c * Hs.prod
+          ≤ ($ costW * $ (c - costW)) *
+              ((Assn.list wAddr W.encode * (v ↦ 0) *
+                Assn.list (v + 1) (List.replicate (encLists W.branches).length 0) *
+                Assn.list (v + 1 + (encLists W.branches).length) (List.replicate (encList W.joinEdges).length 0)) *
+              (Assn.block 0 minorWords.length * Assn.gc)) := by
+            rw [hcs]; exact Assn.mul_le_mul_of_le le_rfl hcomb
+        _ = ((Assn.list wAddr W.encode * (v ↦ 0) *
+              Assn.list (v + 1) (List.replicate (encLists W.branches).length 0) *
+              Assn.list (v + 1 + (encLists W.branches).length) (List.replicate (encList W.joinEdges).length 0)) *
+              $ costW) * ($ (c - costW) * [Assn.block 0 minorWords.length, Assn.gc].prod) := by
+            simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl
+        _ ≤ ((writeUnrootedAnswerSpec w).withCost fun W _ => 100 * W.encode.length + 150).pre W [wAddr, v] *
+              ($ (c - costW) * [Assn.block 0 minorWords.length, Assn.gc].prod) := by
+            refine Assn.mul_le_mul_of_le ?_ le_rfl
+            dsimp only [Spec.withCost, costW]
+            exact Assn.mul_le_mul_of_le hpre_w le_rfl
+    · -- Unpack `writeUnrootedAnswerSpec.post` to get `ansLen = minorWords.length` and `Assn.list v minorWords`.
+      have hpost_le : ([Assn.block 0 minorWords.length, Assn.gc] ++
+          [((writeUnrootedAnswerSpec w).withCost fun W _ => 100 * W.encode.length + 150).post W [wAddr, v] ansLen]).prod ≤
+          ⌜ansLen = minorWords.length⌝ * (Assn.list v minorWords * Assn.block 0 minorWords.length * Assn.gc) := by
+        simp only [List.prod_append, List.prod_cons, List.prod_nil, mul_one,
+          Spec.withCost, writeUnrootedAnswerSpec]
+        intro h₀ c₀ hmem
+        obtain ⟨h1, h2, c1, c2, hd12, rfl, rfl, hblk_gc, hpost_w⟩ := hmem
+        obtain ⟨a', ha'⟩ := (Assn.iSup_apply _ _ _).mp hpost_w
+        obtain ⟨out', hout'⟩ := (Assn.iSup_apply _ _ _).mp ha'
+        obtain ⟨h2a, h2b, c2a, c2b, hd2, rfl, rfl, hp1, hlist_out⟩ := hout'
+        obtain ⟨⟨heq, hans⟩, hlist_a⟩ := Assn.pure_mul_apply.mp hp1
+        injection heq with ha_eq htail
+        injection htail with hout_eq _
+        subst ha_eq; subst hout_eq
+        refine Assn.pure_mul_apply.mpr ⟨hans, ?_⟩
+        obtain ⟨h1a, h1b, c1a, c1b, hd1, rfl, rfl, hblk, hgc1⟩ := hblk_gc
+        have hgc_comb : Assn.gc (h1b.union h2a) (c1b + c2a) :=
+          add_nonneg hgc1 ((Assn.noDebt_list wAddr W.encode).le_gc h2a c2a hlist_a)
+        have hd1a_2a : h1a.Disjoint h2a :=
+          (Heap.disjoint_union_left.mp (Heap.disjoint_union_right.mp hd12).1).1
+        have hd1b_2a : h1b.Disjoint h2a :=
+          (Heap.disjoint_union_left.mp (Heap.disjoint_union_right.mp hd12).1).2
+        have hd1a_2b : h1a.Disjoint h2b :=
+          (Heap.disjoint_union_left.mp (Heap.disjoint_union_right.mp hd12).2).1
+        have hd1b_2b : h1b.Disjoint h2b :=
+          (Heap.disjoint_union_left.mp (Heap.disjoint_union_right.mp hd12).2).2
+        have hd_fin : (h2b.union h1a).Disjoint (h1b.union h2a) :=
+          Heap.disjoint_union_left.mpr
+            ⟨Heap.disjoint_union_right.mpr ⟨hd1b_2b.symm, hd2.symm⟩,
+             Heap.disjoint_union_right.mpr ⟨hd1, hd1a_2a⟩⟩
+        refine ⟨h2b.union h1a, h1b.union h2a, c2b + c1a, c1b + c2a, hd_fin, ?_, ?_,
+          ⟨h2b, h1a, c2b, c1a, hd1a_2b.symm, rfl, rfl, hlist_out, hblk⟩, hgc_comb⟩
+        · calc (h1a.union h1b).union (h2a.union h2b)
+              = (h1a.union h1b).union (h2b.union h2a) := by rw [Heap.union_comm hd2]
+            _ = h1a.union (h1b.union (h2b.union h2a)) := Heap.union_assoc _ _ _
+            _ = h1a.union ((h1b.union h2b).union h2a) := by rw [Heap.union_assoc]
+            _ = h1a.union ((h2b.union h1b).union h2a) := by rw [Heap.union_comm hd1b_2b]
+            _ = (h1a.union h2b).union (h1b.union h2a) := by rw [Heap.union_assoc, Heap.union_assoc]
+            _ = (h2b.union h1a).union (h1b.union h2a) := by rw [Heap.union_comm hd1a_2b]
+        · ring
+      refine Tri.mono_pre (Tri.pure_pre fun (hans_eq : ansLen = minorWords.length) =>
+          se_dm_copy_ret (names := names) (l := l.set rAns ansLen) (c := c - costW - 10) (src := v)
+            (Hs := [Assn.list v minorWords * Assn.block 0 minorWords.length * Assn.gc])
+            hcopy hw1
+            (by rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne hVneAns.symm,
+                  ← List.getD_eq_getElem?_getD, hrV])
+            (by rw [List.getD_eq_getElem?_getD, List.getElem?_set_self hrAns]; exact hans_eq)
+            (by simpa [List.length_set] using hrTmp) hAnsneTmp
+            (by simp only [List.prod_cons, List.prod_nil, mul_one]; exact le_rfl)
+            hNotFail (hm_lin.trans hOut)
+            (Or.inl ⟨MinorModel.mk W.branches W.joinEdges, hModel, rfl⟩)
+            (by dsimp only [costW, minorWords] at hm_le_rm ⊢; clear * - hW_le_rm hm_le_rm hCred; push_cast; omega)) fun ρ => ?_
+      have h1 : ⌜ρ = argRegs (l.set rAns ansLen)⌝ * $ (c - costW - 10) *
+          ([Assn.block 0 minorWords.length, Assn.gc] ++
+            [((writeUnrootedAnswerSpec w).withCost fun W _ => 100 * W.encode.length + 150).post W
+              [wAddr, v] ansLen]).prod ≤
+          ⌜ρ = argRegs (l.set rAns ansLen)⌝ * $ (c - costW - 10) *
+            (⌜ansLen = minorWords.length⌝ *
+              (Assn.list v minorWords * Assn.block 0 minorWords.length * Assn.gc)) :=
+        Assn.mul_le_mul_of_le le_rfl hpost_le
+      refine h1.trans (le_of_eq ?_)
+      simp only [List.prod_cons, List.prod_nil, mul_one]
+      ac_rfl
+
 set_option maxHeartbeats 1600000 in
 private theorem decomposeMain_meets_raw
     {w E dF_rm dF_wt dF_sp splitSpaceCoeff splitTimeCoeff : ℕ}
@@ -718,8 +1068,8 @@ private theorem decomposeMain_meets_raw
     sep_apply (graph_encode_head_cells H 0).symm
     sep_step
     sep_step
-    have hlen_eq : hlen = H.encode.length := by wr_omega
-    rw [hlen_eq]
+    have hlen_eq : hlen = H.encode.length := by clear * - hhlen hHenc; omega
+    subst hlen_eq; clear hhlen
     sep_apply graph_encode_head_cells G H.encode.length
     sep_step
     sep_step
@@ -728,23 +1078,24 @@ private theorem decomposeMain_meets_raw
       intro h0
       rw [h0, pow_zero] at hin_le_sc
       change inp.length ≤ 1 at hin_le_sc
-      wr_omega
+      clear * - hin_le_sc hinp_len hHenc hGenc; omega
     have hbase_le_sc : H.size + G.size + 2 ≤ (H.size + G.size + 2) ^ E :=
       Nat.le_self_pow hE_ne0 (H.size + G.size + 2)
     have hbase_lt_w : H.n + H.m + G.n + G.m + 2 < 2 ^ w := by
-      unfold Graph.size at hbase_le_sc htot_unfold; wr_omega
-    have hgsz_lt_w : G.n + G.m < 2 ^ w := by wr_omega
+      clear * - hbase_le_sc htot_unfold; unfold Graph.size at hbase_le_sc htot_unfold; omega
+    have hgsz_lt_w : G.n + G.m < 2 ^ w := by clear * - hbase_lt_w; omega
     sep_step
     sep_step
     have hgsz_eq : gsz = G.size := hgsz
-    rw [hgsz_eq]
+    subst hgsz_eq; clear hgsz
     sep_step
-    have hbase_eq : base = H.size + G.size + 2 := by unfold Graph.size; wr_omega
-    rw [hbase_eq]
-    have hbase_ge2 : 1 ≤ H.size + G.size + 2 := by wr_omega
-    have hsc_lt : (H.size + G.size + 2) ^ E < 2 ^ w := by wr_omega
+    have hbase_eq : base = H.size + G.size + 2 := by clear * - hbase; unfold Graph.size; omega
+    subst hbase_eq; clear hbase
+    have hbase_ge2 : 1 ≤ H.size + G.size + 2 := by omega
+    have hsc_lt : (H.size + G.size + 2) ^ E < 2 ^ w := by clear * - htot_unfold; omega
     sep_step from (H.size + G.size + 2)
-    rw [hscratch]
+    subst hscratch
+    clear hE_ne0 hbase_ge2 hsc_lt hbase_lt_w
     let sc := (H.size + G.size + 2) ^ E
     let planSp := planarIncidenceSpace H.n H.m + planaritySpace H.n H.m
     let rwLen := H.encode.length + H.n + 2
@@ -752,78 +1103,106 @@ private theorem decomposeMain_meets_raw
     let brSp := decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp splitSpaceCoeff H G
     let brFits := max (fitsSpace dF_wt G.size G.size) (fitsSpace dF_sp H.encode.length G.size)
     have htot_bd : sc + planSp + rmFitsSp + brFits + brSp + 10 < 2 ^ w := htot_unfold
+    clear htot_lt htot_unfold
+    have hw1 : 1 < 2 ^ w := Nat.lt_trans (by decide : 1 < 5) hw
+    have hGfit : H.encode.length + G.encode.length < 2 ^ w := by
+      clear * - hin_le_sc hinp_len htot_bd; dsimp only [inp] at hinp_len; omega
+    have hHfit : 0 + H.encode.length < 2 ^ w := by clear * - hGfit; omega
+    have hglen_eq : glen = G.encode.length := by clear * - hglen hGenc; omega
+    subst hglen_eq; clear hglen
     -- Split `Assn.free inp.length (2 ^ w - inp.length)` into:
     -- `[inp.length, sc)`, `[sc, sc + planSp + rmFitsSp + brFits + brSp)`, and the untouched tail.
     have hfree_sc : 2 ^ w - inp.length =
         (sc - inp.length) + ((planSp + (rmFitsSp + (brFits + brSp))) +
           (2 ^ w - (sc + planSp + rmFitsSp + brFits + brSp))) := by
+      clear * - hin_le_sc htot_bd
       have : inp.length ≤ sc := hin_le_sc
-      wr_omega
+      omega
     sep_apply (congrArg (Assn.free inp.length) hfree_sc)
     sep_apply Assn.free_add' inp.length (sc - inp.length) _
     have hsc_addr : inp.length + (sc - inp.length) = sc := Nat.add_sub_of_le hin_le_sc
     rw [hsc_addr]
+    clear hfree_sc hsc_addr
     sep_apply Assn.free_add' sc (planSp + (rmFitsSp + (brFits + brSp))) _
+    sep_apply (Assn.noDebt_free (sc + (planSp + (rmFitsSp + (brFits + brSp)))) _).le_gc
     sep_apply Assn.free_add' sc planSp (rmFitsSp + (brFits + brSp))
     -- Pull `planSp` credits into `Assn.tank` for `targetPlanarity(0, sc)`.
     apply SE.pull_free_to_tank (a := sc) (n := planSp)
     sep_apply (show Assn.tank sc planSp =
         Assn.tank sc (planarIncidenceSpace H.n H.m + (planaritySpace H.n H.m + 0)) by
       dsimp only [planSp]; rw [Nat.add_zero])
-    have hHfit : 0 + H.encode.length < 2 ^ w := by wr_omega
     have hpl_fit : sc + planarIncidenceSpace H.n H.m + planaritySpace H.n H.m < 2 ^ w := by
-      dsimp only [planSp] at htot_bd; wr_omega
+      clear * - htot_bd; dsimp only [planSp] at htot_bd; omega
     have hpl_fit_u : (H.size + G.size + 2) ^ E +
         (8 * H.m + (H.n + 1 + 2 * H.m) + (H.n + 1 + 2 * H.m)) + 64 * (H.n + H.m + 2) < 2 ^ w := by
-      dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace] at htot_bd; wr_omega
-    have h64H_fit : 64 * (H.n + H.m + 2) < 2 ^ w := by
-      dsimp only [planSp, planarIncidenceSpace, planaritySpace] at htot_bd; wr_omega
+      clear * - hpl_fit; dsimp only [sc, planarIncidenceSpace, planaritySpace] at hpl_fit; omega
+    have h64H_fit : 64 * (H.n + H.m + 2) < 2 ^ w :=
+      Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hpl_fit_u
     have hincH_fit : (H.size + G.size + 2) ^ E +
-        (8 * H.m + (H.n + 1 + 2 * H.m) + (H.n + 1 + 2 * H.m)) < 2 ^ w := by
-      dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace] at htot_bd; wr_omega
+        (8 * H.m + (H.n + 1 + 2 * H.m) + (H.n + 1 + 2 * H.m)) < 2 ^ w :=
+      Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hpl_fit_u
     sep_step from (H, 0) with hisP_bit hisP_iff
+    sep_apply (Assn.noDebt_tank _ 0).le_gc
     sep_step
+    clear hpl_fit hpl_fit_u h64H_fit hincH_fit
     sep_step
     have hh1_eq : h1 = sc + planSp := by
-      dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace]; wr_omega
-    have hrows_eq : rows = rwLen := by dsimp only [rwLen]; wr_omega
-    rw [hh1_eq, hrows_eq]
+      clear * - hh1; dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace]; omega
+    have hrows_eq : rows = rwLen := by clear * - hrows; dsimp only [rwLen]; omega
+    subst hh1_eq hrows_eq
+    clear hh1 hrows
     -- Call `rmFitsP(0, H.n, G.size + rwLen, sc + planSp)`.
-    have hrm_fit : sc + planSp + rmFitsSp + (brFits + brSp) < 2 ^ w := by wr_omega
+    have hrm_fit : sc + planSp + rmFitsSp + (brFits + brSp) < 2 ^ w := by
+      clear * - htot_bd; omega
+    have hgsz_rw_lt : G.size + rwLen < 2 ^ w := by
+      clear * - htot_bd hbase_le_sc hHenc
+      dsimp only [rwLen, sc, planSp, planaritySpace, Graph.size] at *
+      omega
     sep_step from (0, H.n, G.size + rwLen, brFits + brSp) with hh2_lo hh2_hi
+    have hh2_tot : h2 + brFits + brSp < 2 ^ w := by clear * - hh2_hi htot_bd; omega
+    clear hrm_fit hgsz_rw_lt htot_bd hh2_lo hh2_hi hbase_le_sc hHenc hGenc hinp_len
     sep_step
+    sep_apply dm_drop_pt_blk (sc + planSp) _ (sc + planSp + 1) _
     sep_step
     · -- Subbranch A1: `H` is planar (`isPlanar = 1`).
-      have hisP1 : isPlanar = 1 := by wr_omega
+      have hisP1 : isPlanar = 1 := by clear * - hisP_bit hcond_1; omega
       have hHplanar : H.EmbedsIn 2 True := hisP_iff.mp hisP1
+      clear hisP1 hisP_bit hisP_iff hgr_fit hFit_orig hHfit
       let kVal := planarForcingBound H.n
       let wtFSp := fitsSpace dF_wt G.size G.size
       have hwtFits_le : wtFSp ≤ brFits := le_max_left _ _
-      have hrem_split : brFits + brSp = wtFSp + ((brFits - wtFSp) + brSp) := by wr_omega
+      have hrem_split : brFits + brSp = wtFSp + ((brFits - wtFSp) + brSp) := by
+        clear * - hwtFits_le; omega
       sep_apply (congrArg (Assn.free h2) hrem_split)
+      clear hrem_split
       sep_apply Assn.free_add' h2 wtFSp ((brFits - wtFSp) + brSp)
-      have hwt_fit : h2 + wtFSp < 2 ^ w := by wr_omega
+      have hwt_fit : h2 + wtFSp < 2 ^ w := by
+        clear * - hh2_tot hwtFits_le; omega
       sep_step from (H.n, G.size)
       have hk_eq : k = if kVal ≤ G.size ∧ θ_wt kVal ≤ G.size then kVal else 0 := by assumption
       have h2gsz_fit : G.size + G.size + 2 < 2 ^ w := by
         have hle : G.size + G.size + 2 ≤ wtFSp :=
           Nat.le_self_pow (Nat.succ_ne_zero dF_wt) (G.size + G.size + 2)
-        wr_omega
-      have hwt_pow_lt : (G.size + G.size + 2) ^ (dF_wt + 1) < 2 ^ w := by
-        change wtFSp < 2 ^ w; wr_omega
+        clear * - hle hwt_fit; omega
+      have hwt_pow_lt : (G.size + G.size + 2) ^ (dF_wt + 1) < 2 ^ w :=
+        Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hwt_fit
       sep_step from (G.size + G.size + 2)
+      clear hwt_fit h2gsz_fit hwt_pow_lt hdFwtFit h15HFit
       have hwtFitsSp_eq : wtFitsSp = wtFSp := by assumption
-      rw [hwtFitsSp_eq]
+      subst hwtFitsSp_eq
       sep_step
       have hrmOk_le1 : rmOk ≤ 1 := by
         have : rmOk = if θ_rm (0, H.n) ≤ G.size + rwLen then 1 else 0 := by assumption
-        split_ifs at this <;> wr_omega
+        split_ifs at this <;> omega
       have hk_lt_w : k < 2 ^ w := by
-        rw [hk_eq]; split_ifs <;> wr_omega
+        rw [hk_eq]; split_ifs with hk_if
+        · clear * - hgsz_lt_w hk_if; unfold Graph.size at *; omega
+        · exact Nat.lt_trans Nat.zero_lt_one hw1
       have hok_lt : rmOk * k < 2 ^ w := by
         calc rmOk * k ≤ 1 * k := Nat.mul_le_mul_right _ hrmOk_le1
           _ = k := Nat.one_mul _
           _ < 2 ^ w := hk_lt_w
+      clear hrmOk_le1 hgsz_lt_w
       sep_step
       sep_step
       · -- Subbranch A1a: `ok ≠ 0` (both `rmFits` and `planWidthFits` passed!).
@@ -856,155 +1235,103 @@ private theorem decomposeMain_meets_raw
             (encodeConcreteRows [unrootedRow H]).length +
             (T_rm (0, H.n) (G.size + (encodeConcreteRows [unrootedRow H]).length) +
               (max rmBud plBud + (brFits - wtFSp))) := by
-          rw [hrows_enc, hbrSp_eq]; dsimp only [rmBud]; wr_omega
+          clear * - hrows_enc hbrSp_eq; rw [hrows_enc, hbrSp_eq]; dsimp only [rmBud]; omega
         sep_apply (congrArg (Assn.free (h2 + wtFSp)) hbrSp_split)
+        clear hbrSp_split
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
         have hq_fit : h2 + wtFSp + (encodeConcreteRows [unrootedRow H]).length +
             T_rm (0, H.n) (G.size + (encodeConcreteRows [unrootedRow H]).length) +
             (max rmBud plBud + (brFits - wtFSp)) < 2 ^ w := by
-          rw [hrows_enc]; rw [hbrSp_eq] at htot_bd; dsimp only [rmBud] at htot_bd ⊢; wr_omega
+          clear * - hh2_tot hwtFits_le hrows_enc hbrSp_eq
+          rw [hrows_enc]; rw [hbrSp_eq] at hh2_tot; dsimp only [rmBud] at hh2_tot ⊢; omega
         sep_step from (H, G, max rmBud plBud + (brFits - wtFSp)) with
           hq_lo hq_hi hv_le hq_res
-        rw [hrows_enc] at hq_lo hv_le ⊢
+        rw [hrows_enc] at hq_lo hv_le hq_fit ⊢
+        have hv_lt : v + (max rmBud plBud + (brFits - wtFSp)) < 2 ^ w := by
+          clear * - hv_le hq_fit; omega
+        clear hq_fit hh2_tot hbrSp_eq hwtFits_le hrows_enc
         sep_step
         sep_step
         sep_step
+        sep_apply dm_drop_q_dead (h2 + wtFSp) (h2 + wtFSp + rwLen) outPtr
+          (rootedQueryWords res).length v (encodeConcreteRows [unrootedRow H])
         sep_step
         · -- Hit: `qLen ≠ 0` (`res = some (R, W)`).
-          cases hres_eq : res with
-          | none =>
-            simp only [hres_eq, rootedQueryWords, List.length_nil] at hqLen
-            exact (hcond_3 hqLen).elim
-          | some rwPair =>
-            obtain ⟨Rrow, W⟩ := rwPair
-            rw [hres_eq] at hq_res hq_hi hqLen
-            have hR_eq : Rrow = unrootedRow H := List.mem_singleton.mp hq_res.1
-            subst hR_eq
-            have hWvalid : W.IsValid G [] (unrootedRow H) := hq_res.2
-            have hModel : (MinorModel.mk W.branches W.joinEdges).IsModel H G :=
-              unrootedWitness_isModel hH hWvalid
-            let minorWords := 0 :: (MinorModel.mk W.branches W.joinEdges).encode
-            obtain ⟨hm_le_W, hm_lin⟩ := unrootedHit_length_le hWvalid
-            have hW_le_rm : W.encode.length ≤ rmBud := by
-              simp only [rootedQueryWords, List.length_append] at hq_hi
-              wr_omega
-            have hm_le_rm : minorWords.length ≤ rmBud := hm_le_W.trans hW_le_rm
-            have hm_le_sc : minorWords.length ≤ sc := hm_le_rm.trans (hrm_le_sc hrm_ok)
-            have hrow_len : (unrootedRow H).encode.length = H.encode.length + H.n + 1 :=
-              unrootedRow_encode_length H
-            simp only [rootedQueryWords]
-            sep_apply Assn.list_append outPtr (unrootedRow H).encode W.encode
-            rw [hrow_len]
-            -- Split `Assn.free v ...` for `writeUnrootedAnswer`.
-            have hm_eq_sum : 1 + (encLists W.branches).length + (encList W.joinEdges).length =
-                minorWords.length := by
-              simp only [minorWords, MinorModel.encode, List.length_cons, List.length_append]; wr_omega
-            have hv_free_split : max rmBud plBud + (brFits - wtFSp) =
-                1 + (encLists W.branches).length + (encList W.joinEdges).length +
-                (max rmBud plBud - minorWords.length + (brFits - wtFSp)) := by
-              have : rmBud ≤ max rmBud plBud := le_max_left _ _; wr_omega
-            sep_apply (congrArg (Assn.free v) hv_free_split)
-            sep_apply free_for_unrooted_answer v W _
-            have hWfit : outPtr + H.encode.length + H.n + 1 + W.encode.length < 2 ^ w := by
-              simp only [rootedQueryWords, List.length_append, hrow_len] at hq_hi
-              wr_omega
-            have hv_out_fit : v + 1 + (encLists W.branches).length + (encList W.joinEdges).length < 2 ^ w := by
-              wr_omega
-            have harg_off : outPtr + H.encode.length + H.n + 1 = outPtr + (H.encode.length + H.n + 1) := by wr_omega
-            rw [← harg_off]
-            sep_step from W
-            -- Copy `minorWords` from `v` to `0`.
-            sep_apply (Assn.list_append 0 H.encode G.encode).symm
-            sep_apply block_zero_split_for_copy hin_le_sc hm_le_sc
-            sep_step from minorWords
-            have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) minorWords :=
-              Or.inl ⟨MinorModel.mk W.branches W.joinEdges, hModel, rfl⟩
-            have hpos_len : 1 ≤ minorWords.length := isDecompositionAnswer_length_pos hans
-            have hout_bd : minorWords.length ≤
-                decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
-              unfold decomposeMainOutBound
-              rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_left hHplanar,
-                ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
-              exact hm_lin.trans (le_max_left _ _)
-            sep_step
-            sep_exists (some minorWords)
-            dsimp only [decomposeMainPostRaw]
-            sep_entail
-            refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
-            · have htime_cmp :
-                  (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
-                  (1150 * H.n + T_fwt kVal G.size + 200) + (20 * (dF_wt + 1) + 20) +
-                  (rmBud + 17 * H.encode.length + 150) +
-                  (100 * W.encode.length + 150) + (17 * minorWords.length + 10) + 300 ≤
-                  decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
-                    splitTimeCoeff H G := by
-                unfold decomposeMainTime
-                dsimp only
-                rw [ite_eq_left hHplanar, ite_eq_left hwt_ok.1, ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
-                have hmax : 117 * rmBud + 200 ≤ max (117 * rmBud + 200)
-                    ((18 * C_wt kVal + 160) * (G.size + 1) +
-                      17 * decomposePlanarOutputSpace C_wt kVal G.size + 100) := le_max_left _ _
-                dsimp only [rwLen, rmBud, kVal, planSp] at hmax hW_le_rm hm_le_rm ⊢
-                wr_omega
-              have hcast := Int.ofNat_le.mpr htime_cmp
-              dsimp only [kVal, rmBud] at hcast
-              push_cast at hcast ⊢
-              rw [ite_eq_left hwt_ok.1]
-              wr_linarith
-            · exact (Assn.noDebt_block _ _).mul
-                ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
-                  ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                    ((Assn.noDebt_list _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                      ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                        ((Assn.noDebt_list _ _).mul ((Assn.noDebt_block _ _).mul
-                          ((Assn.noDebt_free _ _).mul ((Assn.noDebt_list _ _).mul
-                            (Assn.noDebt_list _ _)))))))))))))
+          refine se_dm_hit_ret (remFree := max rmBud plBud + (brFits - wtFSp))
+            hwriteMinor hcopy hw hH hq_lo hq_hi hv_le hv_lt
+            hq_res hqLen hcond_3 (le_trans (le_max_left _ _) (Nat.le_add_right _ _))
+            hin_le_sc (hrm_le_sc hrm_ok) hnot_fail ?_
+            rfl rfl rfl rfl (by simp) (by simp) (by decide) (by decide) ?_ ?_
+          · unfold decomposeMainOutBound
+            rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_left hHplanar,
+              ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
+            exact le_max_left _ _
+          · simp only [List.prod_cons, List.prod_nil, mul_one]; exact le_of_eq (by ac_rfl)
+          · clear * - hHplanar hrm_ok hwt_ok planSp rwLen kVal rmBud
+            have htime_cmp :
+                (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
+                (1150 * H.n + T_fwt kVal G.size + 200) + (20 * (dF_wt + 1) + 20) +
+                (rmBud + 17 * H.encode.length + 150) + (117 * rmBud + 180) + 300 ≤
+                decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                  splitTimeCoeff H G := by
+              unfold decomposeMainTime
+              dsimp only
+              rw [ite_eq_left hHplanar, ite_eq_left hwt_ok.1, ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
+              have hmax : 117 * rmBud + 200 ≤ max (117 * rmBud + 200)
+                  ((18 * C_wt kVal + 160) * (G.size + 1) +
+                    17 * decomposePlanarOutputSpace C_wt kVal G.size + 100) := le_max_left _ _
+              dsimp only [rwLen, rmBud, kVal, planSp] at hmax ⊢
+              omega
+            have hcast := Int.ofNat_le.mpr htime_cmp
+            dsimp only [kVal, rmBud] at hcast
+            push_cast at hcast ⊢
+            rw [ite_eq_left hwt_ok.1]
+            clear * - hcast
+            omega
         · -- Miss: `qLen = 0` (`res = none`), call `decomposePlanar`.
           have hres_none : res = none := (rootedQueryWords_length_eq_zero_iff res).mp (hqLen.symm.trans hcond_3)
           have hnoMinor : ¬ H.HasMinor G := (unrootedQuery_correct hH hq_res).1 hres_none
+          sep_apply (Assn.noDebt_list outPtr (rootedQueryWords res)).le_gc
           rw [hk_val]
           have hv_pl_split : max rmBud plBud + (brFits - wtFSp) =
               plBud + (max rmBud plBud - plBud + (brFits - wtFSp)) := by
-            have : plBud ≤ max rmBud plBud := le_max_right _ _; wr_omega
+            have : plBud ≤ max rmBud plBud := le_max_right _ _
+            clear * - this; omega
           sep_apply (congrArg (Assn.free v) hv_pl_split)
-          have hglen_eq : glen = G.encode.length := by wr_omega
-          rw [hglen_eq]
-          have hGfit : H.encode.length + G.encode.length < 2 ^ w := by wr_omega
-          have hk_lt_w' : kVal < 2 ^ w := by wr_omega
-          have hpl_sp_fit : v + plBud + (max rmBud plBud - plBud + (brFits - wtFSp)) < 2 ^ w := by wr_omega
+          clear hv_pl_split
+          have hk_lt_w' : kVal < 2 ^ w := by rw [← hk_val]; exact hk_lt_w
+          have hpl_sp_fit : v + plBud + (max rmBud plBud - plBud + (brFits - wtFSp)) < 2 ^ w := by
+            have : plBud ≤ max rmBud plBud := le_max_right _ _
+            clear * - hv_lt this; omega
+          clear hv_lt hq_lo hq_hi hv_le hq_res hqLen hcond_3
           sep_step from (H, G, max rmBud plBud - plBud + (brFits - wtFSp)) with
             hpl_lo hpl_words_le hpl_ans hpl_v2_le
           sep_step
           sep_step
-          -- Copy `words` from `outPtr` to `0`.
+          sep_apply dm_drop_out_dead v _ _ v2 _
+          -- Copy `words` from `out` to `0`.
           have hwords_le_sc : words.length ≤ sc :=
             hpl_words_le.trans (hpl_le_sc hHplanar hwt_ok.1 hwt_ok.2)
-          sep_apply (Assn.list_append 0 H.encode G.encode).symm
-          sep_apply block_zero_split_for_copy hin_le_sc hwords_le_sc
-          sep_step from words
+          sep_apply dm_input_to_copy_blk hin_le_sc hwords_le_sc
           have hbeta_le : widthTestBound kVal ≤ decomposeBeta R β_sp θ_tot H.encode := by
             unfold decomposeBeta
             have h0 : H.encode.getD 0 0 = H.n := rfl
             rw [h0]
             exact le_trans (le_max_left _ _) (le_max_right _ _)
-          have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) words :=
-            hpl_ans.mono hbeta_le
-          have hpos_len : 1 ≤ words.length := isDecompositionAnswer_length_pos hans
-          have hout_bd : words.length ≤ decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
-            unfold decomposeMainOutBound
+          refine se_dm_copy_ret hcopy hw1 rfl rfl (by simp) (by decide)
+            ?_ hnot_fail ?_ (hpl_ans.mono hbeta_le) ?_
+          · simp only [List.prod_cons, List.prod_nil, mul_one]
+            exact (le_of_eq (by ac_rfl)).trans (Assn.le_mul_gc _)
+          · unfold decomposeMainOutBound
             rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_left hHplanar,
               ite_eq_left ⟨hrm_ok, hwt_ok.1, hwt_ok.2⟩]
             exact hpl_words_le.trans (le_max_right _ _)
-          sep_step
-          sep_exists (some words)
-          dsimp only [decomposeMainPostRaw]
-          sep_entail
-          refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
-          · have htime_cmp :
+          · clear * - hHplanar hrm_ok hwt_ok hpl_words_le planSp rwLen kVal rmBud
+            have htime_cmp :
                 (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
                 (1150 * H.n + T_fwt kVal G.size + 200) + (20 * (dF_wt + 1) + 20) +
                 (rmBud + 17 * H.encode.length + 150) +
-                (18 * C_wt kVal + 160) * (G.size + 1) + (17 * words.length + 10) + 300 ≤
+                (18 * C_wt kVal + 160) * (G.size + 1) + (17 * words.length + 17) + 300 ≤
                 decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
                   splitTimeCoeff H G := by
               unfold decomposeMainTime
@@ -1015,21 +1342,13 @@ private theorem decomposeMain_meets_raw
                   max (117 * rmBud + 200) ((18 * C_wt kVal + 160) * (G.size + 1) +
                     17 * decomposePlanarOutputSpace C_wt kVal G.size + 100) := le_max_right _ _
               dsimp only [rwLen, rmBud, kVal, planSp] at hmax ⊢
-              wr_omega
+              omega
             have hcast := Int.ofNat_le.mpr htime_cmp
             dsimp only [kVal, rmBud] at hcast
             push_cast at hcast ⊢
             rw [ite_eq_left hwt_ok.1]
-            wr_linarith
-          · exact (Assn.noDebt_block _ _).mul
-              ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
-                ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                  ((Assn.noDebt_list _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                    ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                      ((Assn.noDebt_list _ _).mul ((Assn.noDebt_block _ _).mul
-                        ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                          ((Assn.noDebt_block _ _).mul ((Assn.noDebt_free _ _).mul
-                            (Assn.noDebt_list _ _)))))))))))))))
+            clear * - hcast
+            omega
       · -- Subbranch A1b: `ok = 0` (below threshold in planar branch → `return 0`).
         have hnot_all : ¬ (θ_rm (0, H.n) ≤ G.size + rwLen ∧ kVal ≤ G.size ∧ θ_wt kVal ≤ G.size) := by
           rintro ⟨h1, h2, h3⟩
@@ -1040,19 +1359,19 @@ private theorem decomposeMain_meets_raw
           have hk1 : k = kVal := hk_eq.trans (ite_eq_left ⟨h2, h3⟩)
           have hok0 : rmOk * k = 0 := hcond_2
           rw [hrm1, hk1, Nat.one_mul] at hok0
-          wr_omega
+          clear * - hkpos hok0; omega
         have hfails : DecomposeThresholdFails θ_rm θ_wt θ_sp H G := by
           unfold DecomposeThresholdFails
           dsimp only
           rw [ite_eq_left hHplanar]
           exact ⟨hHn_pos, hnot_all⟩
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
-        sep_step
-        sep_exists (none : Option (List ℕ))
-        dsimp only [decomposeMainPostRaw]
-        sep_entail
-        refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
-        · have htime_cmp :
+        refine se_dm_fail_ret hw1 ?_ hfails ?_
+        · simp only [List.prod_cons, List.prod_nil, mul_one]
+          exact Assn.mul_le_mul_of_le le_rfl
+            ((Assn.noDebt_free _ _).mul (Assn.noDebt_free _ _)).le_gc
+        · clear * - hHplanar hnot_all planSp rwLen kVal
+          have htime_cmp :
               (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
               (1150 * H.n + (if kVal ≤ G.size then T_fwt kVal G.size else 0) + 200) +
               (20 * (dF_wt + 1) + 20) + 300 ≤
@@ -1062,33 +1381,40 @@ private theorem decomposeMain_meets_raw
             dsimp only
             rw [ite_eq_left hHplanar, ite_eq_right hnot_all]
             dsimp only [rwLen, kVal, planSp] at *
-            wr_omega
+            omega
           have hcast := Int.ofNat_le.mpr htime_cmp
+          dsimp only [kVal] at hcast
           push_cast at hcast ⊢
-          wr_linarith
-        · exact (Assn.noDebt_free _ _).mul ((Assn.noDebt_free _ _).mul
-            ((Assn.noDebt_tank _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-              ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))))
+          clear * - hcast
+          omega
     · -- Subbranch A2: `H` is non-planar (`isPlanar = 0`).
       have hisP0 : isPlanar = 0 := hcond_1
       have hHnonplan : ¬ H.EmbedsIn 2 True := fun hp => by
-        have := hisP_iff.mpr hp; wr_omega
+        have := hisP_iff.mpr hp; clear * - this hisP0; omega
+      clear hisP0 hisP_bit hisP_iff hpl_le_sc hdFwtFit h15HFit hgsz_lt_w
       let spFitsSp := fitsSpace dF_sp H.encode.length G.size
       have hspFits_le : spFitsSp ≤ brFits := le_max_right _ _
-      have hrem_split : brFits + brSp = spFitsSp + ((brFits - spFitsSp) + brSp) := by wr_omega
+      have hrem_split : brFits + brSp = spFitsSp + ((brFits - spFitsSp) + brSp) := by
+        clear * - hspFits_le; omega
       sep_apply (congrArg (Assn.free h2) hrem_split)
-      have hsp_fits_fit : h2 + spFitsSp + ((brFits - spFitsSp) + brSp) < 2 ^ w := by wr_omega
+      clear hrem_split
+      have hsp_fits_fit : h2 + spFitsSp + ((brFits - spFitsSp) + brSp) < 2 ^ w := by
+        clear * - hh2_tot hspFits_le; omega
       sep_step from (H, G.size, (brFits - spFitsSp) + brSp) with hh3_lo hh3_hi
+      have hh3_tot : h3 + (brFits - spFitsSp) + brSp < 2 ^ w := by
+        clear * - hh3_hi hsp_fits_fit; omega
+      clear hsp_fits_fit hh2_tot hh3_lo hh3_hi hspFits_le
       sep_step
+      sep_apply dm_drop_pt_blk h2 _ (h2 + 1) _
       have hrmOk_le1 : rmOk ≤ 1 := by
         have : rmOk = if θ_rm (0, H.n) ≤ G.size + rwLen then 1 else 0 := by assumption
-        split_ifs at this <;> wr_omega
+        split_ifs at this <;> omega
       have hspOk_le1 : spOk ≤ 1 := by
         have : spOk = if θ_sp H.encode ≤ G.size then 1 else 0 := by assumption
-        split_ifs at this <;> wr_omega
-      have hok_lt : rmOk * spOk < 2 ^ w := by
-        have : rmOk * spOk ≤ 1 := Nat.mul_le_mul hrmOk_le1 hspOk_le1
-        wr_omega
+        split_ifs at this <;> omega
+      have hok_lt : rmOk * spOk < 2 ^ w :=
+        Nat.lt_of_le_of_lt (Nat.mul_le_mul hrmOk_le1 hspOk_le1) hw1
+      clear hrmOk_le1 hspOk_le1
       sep_step
       sep_step
       · -- Subbranch A2a: `ok ≠ 0` (both `rmFits` and `spFits` passed!).
@@ -1121,109 +1447,63 @@ private theorem decomposeMain_meets_raw
             (encodeConcreteRows [unrootedRow H]).length +
             (T_rm (0, H.n) (G.size + (encodeConcreteRows [unrootedRow H]).length) +
               (max rmBud grBud + (brFits - spFitsSp))) := by
-          rw [hrows_enc, hbrSp_eq]; dsimp only [rmBud]; wr_omega
+          clear * - hrows_enc hbrSp_eq; rw [hrows_enc, hbrSp_eq]; dsimp only [rmBud]; omega
         sep_apply (congrArg (Assn.free h3) hbrSp_split)
+        clear hbrSp_split
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
         have hq_fit : h3 + (encodeConcreteRows [unrootedRow H]).length +
             T_rm (0, H.n) (G.size + (encodeConcreteRows [unrootedRow H]).length) +
             (max rmBud grBud + (brFits - spFitsSp)) < 2 ^ w := by
-          rw [hrows_enc]; rw [hbrSp_eq] at htot_bd; dsimp only [rmBud] at htot_bd ⊢; wr_omega
+          clear * - hh3_tot hrows_enc hbrSp_eq
+          rw [hrows_enc]; rw [hbrSp_eq] at hh3_tot; dsimp only [rmBud] at hh3_tot ⊢; omega
         sep_step from (H, G, max rmBud grBud + (brFits - spFitsSp)) with
           hq_lo hq_hi hv_le hq_res
-        rw [hrows_enc] at hq_lo hv_le ⊢
+        rw [hrows_enc] at hq_lo hv_le hq_fit ⊢
+        have hv_lt : v + (max rmBud grBud + (brFits - spFitsSp)) < 2 ^ w := by
+          clear * - hv_le hq_fit; omega
+        clear hq_fit hh3_tot hbrSp_eq hrows_enc
         sep_step
         sep_step
         sep_step
+        sep_apply dm_drop_q_dead h3 (h3 + rwLen) outPtr
+          (rootedQueryWords res).length v (encodeConcreteRows [unrootedRow H])
         sep_step
         · -- Hit: `qLen ≠ 0` (`res = some (R, W)`).
-          cases hres_eq : res with
-          | none =>
-            simp only [hres_eq, rootedQueryWords, List.length_nil] at hqLen
-            exact (hcond_3 hqLen).elim
-          | some rwPair =>
-            obtain ⟨Rrow, W⟩ := rwPair
-            rw [hres_eq] at hq_res hq_hi hqLen
-            have hR_eq : Rrow = unrootedRow H := List.mem_singleton.mp hq_res.1
-            subst hR_eq
-            have hWvalid : W.IsValid G [] (unrootedRow H) := hq_res.2
-            have hModel : (MinorModel.mk W.branches W.joinEdges).IsModel H G :=
-              unrootedWitness_isModel hH hWvalid
-            let minorWords := 0 :: (MinorModel.mk W.branches W.joinEdges).encode
-            obtain ⟨hm_le_W, hm_lin⟩ := unrootedHit_length_le hWvalid
-            have hW_le_rm : W.encode.length ≤ rmBud := by
-              simp only [rootedQueryWords, List.length_append] at hq_hi
-              wr_omega
-            have hm_le_rm : minorWords.length ≤ rmBud := hm_le_W.trans hW_le_rm
-            have hm_le_sc : minorWords.length ≤ sc := hm_le_rm.trans (hrm_le_sc hrm_ok)
-            have hrow_len : (unrootedRow H).encode.length = H.encode.length + H.n + 1 :=
-              unrootedRow_encode_length H
-            simp only [rootedQueryWords]
-            sep_apply Assn.list_append outPtr (unrootedRow H).encode W.encode
-            rw [hrow_len]
-            have hm_eq_sum : 1 + (encLists W.branches).length + (encList W.joinEdges).length =
-                minorWords.length := by
-              simp only [minorWords, MinorModel.encode, List.length_cons, List.length_append]; wr_omega
-            have hv_free_split : max rmBud grBud + (brFits - spFitsSp) =
-                1 + (encLists W.branches).length + (encList W.joinEdges).length +
-                (max rmBud grBud - minorWords.length + (brFits - spFitsSp)) := by
-              have : rmBud ≤ max rmBud grBud := le_max_left _ _; wr_omega
-            sep_apply (congrArg (Assn.free v) hv_free_split)
-            sep_apply free_for_unrooted_answer v W _
-            have hWfit : outPtr + H.encode.length + H.n + 1 + W.encode.length < 2 ^ w := by
-              simp only [rootedQueryWords, List.length_append, hrow_len] at hq_hi
-              wr_omega
-            have hv_out_fit : v + 1 + (encLists W.branches).length + (encList W.joinEdges).length < 2 ^ w := by
-              wr_omega
-            have harg_off : outPtr + H.encode.length + H.n + 1 = outPtr + (H.encode.length + H.n + 1) := by wr_omega
-            rw [← harg_off]
-            sep_step from W
-            sep_apply (Assn.list_append 0 H.encode G.encode).symm
-            sep_apply block_zero_split_for_copy hin_le_sc hm_le_sc
-            sep_step from minorWords
-            have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) minorWords :=
-              Or.inl ⟨MinorModel.mk W.branches W.joinEdges, hModel, rfl⟩
-            have hpos_len : 1 ≤ minorWords.length := isDecompositionAnswer_length_pos hans
-            have hout_bd : minorWords.length ≤
-                decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
-              unfold decomposeMainOutBound
-              rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_right hHnonplan, ite_eq_left ⟨hrm_ok, hsp_ok⟩]
-              exact hm_lin.trans (le_max_left _ _)
-            sep_step
-            sep_exists (some minorWords)
-            dsimp only [decomposeMainPostRaw]
-            sep_entail
-            refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
-            · have htime_cmp :
-                  (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
-                  T_fsp H.encode G.size + (rmBud + 17 * H.encode.length + 150) +
-                  (100 * W.encode.length + 150) + (17 * minorWords.length + 10) + 300 ≤
-                  decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
-                    splitTimeCoeff H G := by
-                unfold decomposeMainTime
-                dsimp only
-                rw [ite_eq_right hHnonplan, ite_eq_left ⟨hrm_ok, hsp_ok⟩]
-                have hmax : 117 * rmBud + 200 ≤ max (117 * rmBud + 200)
-                    (T_bsp H.encode G.size + growForestTime (R H.encode) (L H.encode) splitTimeCoeff G +
-                      17 * growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1) + 100) :=
-                  le_max_left _ _
-                dsimp only [rwLen, rmBud, planSp] at hmax hW_le_rm hm_le_rm ⊢
-                wr_omega
-              have hcast := Int.ofNat_le.mpr htime_cmp
-              dsimp only [rmBud] at hcast
-              push_cast at hcast ⊢
-              wr_linarith
-            · exact (Assn.noDebt_block _ _).mul
-                ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
-                  ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                    ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                      ((Assn.noDebt_list _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                        ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                          ((Assn.noDebt_list _ _).mul ((Assn.noDebt_block _ _).mul
-                            ((Assn.noDebt_free _ _).mul ((Assn.noDebt_list _ _).mul
-                              (Assn.noDebt_list _ _)))))))))))))))
+          refine se_dm_hit_ret (remFree := max rmBud grBud + (brFits - spFitsSp))
+            hwriteMinor hcopy hw hH hq_lo hq_hi hv_le hv_lt
+            hq_res hqLen hcond_3 (le_trans (le_max_left _ _) (Nat.le_add_right _ _))
+            hin_le_sc (hrm_le_sc hrm_ok) hnot_fail ?_
+            rfl rfl rfl rfl (by simp) (by simp) (by decide) (by decide) ?_ ?_
+          · unfold decomposeMainOutBound
+            rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_right hHnonplan,
+              ite_eq_left ⟨hrm_ok, hsp_ok⟩]
+            exact le_max_left _ _
+          · simp only [List.prod_cons, List.prod_nil, mul_one]; exact le_of_eq (by ac_rfl)
+          · clear * - hHnonplan hrm_ok hsp_ok planSp rwLen rmBud
+            have htime_cmp :
+                (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
+                T_fsp H.encode G.size + (rmBud + 17 * H.encode.length + 150) +
+                (117 * rmBud + 180) + 300 ≤
+                decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
+                  splitTimeCoeff H G := by
+              unfold decomposeMainTime
+              dsimp only
+              rw [ite_eq_right hHnonplan, ite_eq_left ⟨hrm_ok, hsp_ok⟩]
+              have hmax : 117 * rmBud + 200 ≤ max (117 * rmBud + 200)
+                  (T_bsp H.encode G.size + growForestTime (R H.encode) (L H.encode) splitTimeCoeff G +
+                    17 * growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1) + 100) :=
+                le_max_left _ _
+              dsimp only [rwLen, rmBud, planSp] at hmax ⊢
+              omega
+            have hcast := Int.ofNat_le.mpr htime_cmp
+            dsimp only [rmBud] at hcast
+            push_cast at hcast ⊢
+            clear * - hcast
+            omega
         · -- Miss: `qLen = 0` (`res = none`), call `spBoundP` then `runGrowForest`.
           have hres_none : res = none := (rootedQueryWords_length_eq_zero_iff res).mp (hqLen.symm.trans hcond_3)
           have hnoMinor : ¬ H.HasMinor G := (unrootedQuery_correct hH hq_res).1 hres_none
+          sep_apply (Assn.noDebt_list outPtr (rootedQueryWords res)).le_gc
           obtain ⟨h4R_fit, h10R_fit, hR_fit, hgr_words_sc, hsp_space_ok, hsp_time_ok⟩ :=
             hgr_fit hHnonplan hsp_ok
           have hbeta_sp_fit : β_sp H.encode < 2 ^ w := hspBetaFit H G hHnonplan hsp_ok hFit_orig
@@ -1232,46 +1512,48 @@ private theorem decomposeMain_meets_raw
               (growForestSpace (R H.encode) splitSpaceCoeff G +
                 (max rmBud grBud - grBud + (brFits - spFitsSp))) := by
             have : grBud ≤ max rmBud grBud := le_max_right _ _
-            dsimp only [grBud] at this ⊢; wr_omega
+            clear * - this; dsimp only [grBud] at this ⊢; omega
           sep_apply (congrArg (Assn.free v) hv_gr_split)
+          clear hv_gr_split
           have hspb_fit : v + T_bsp H.encode G.size +
               (growForestSpace (R H.encode) splitSpaceCoeff G +
-                (max rmBud grBud - grBud + (brFits - spFitsSp))) < 2 ^ w := by wr_omega
+                (max rmBud grBud - grBud + (brFits - spFitsSp))) < 2 ^ w := by
+            have : grBud ≤ max rmBud grBud := le_max_right _ _
+            clear * - hv_lt this; dsimp only [grBud] at this ⊢; omega
+          clear hv_lt hq_lo hq_hi hv_le hq_res hqLen hcond_3 hFit_orig hgr_fit
           sep_step from (H, G.size,
               growForestSpace (R H.encode) splitSpaceCoeff G +
                 (max rmBud grBud - grBud + (brFits - spFitsSp))) with hv2_lo hv2_hi
           sep_step
-          have hGfit : H.encode.length + G.encode.length < 2 ^ w := by wr_omega
+          sep_apply dm_drop_spbound_dead v _ _ v2
           have hgf_fit : v2 + growForestSpace (R H.encode) splitSpaceCoeff G +
-              (max rmBud grBud - grBud + (brFits - spFitsSp)) < 2 ^ w := by wr_omega
+              (max rmBud grBud - grBud + (brFits - spFitsSp)) < 2 ^ w := by
+            clear * - hv2_hi hspb_fit; omega
+          clear hspb_fit hv2_lo hv2_hi
           sep_step from (H, G, max rmBud grBud - grBud + (brFits - spFitsSp)) with
             hgf_eq hgf_lo hgf_sc_le hgf_lin_le hgf_ans hgf_v3_le
           sep_step
           sep_step
-          -- Copy `words` from `outPtr` to `0`.
+          sep_apply dm_drop_out_dead v2 _ _ v3 _
+          -- Copy `words` from `out` to `0`.
           have hwords_le_sc : words.length ≤ sc := hgf_sc_le.trans hgr_words_sc
-          sep_apply (Assn.list_append 0 H.encode G.encode).symm
-          sep_apply block_zero_split_for_copy hin_le_sc hwords_le_sc
-          sep_step from words
+          sep_apply dm_input_to_copy_blk hin_le_sc hwords_le_sc
           have hbeta_le : max (6 * R H.encode) (β_sp H.encode) ≤ decomposeBeta R β_sp θ_tot H.encode := by
             unfold decomposeBeta; exact le_max_left _ _
-          have hans : IsDecompositionAnswer H G (decomposeBeta R β_sp θ_tot H.encode) words :=
-            hgf_ans.mono hbeta_le
-          have hpos_len : 1 ≤ words.length := isDecompositionAnswer_length_pos hans
-          have hout_bd : words.length ≤ decomposeMainOutBound R L θ_rm C_wt θ_wt θ_sp H G := by
-            unfold decomposeMainOutBound
-            rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_right hHnonplan, ite_eq_left ⟨hrm_ok, hsp_ok⟩]
+          refine se_dm_copy_ret hcopy hw1 rfl rfl (by simp) (by decide)
+            ?_ hnot_fail ?_ (hgf_ans.mono hbeta_le) ?_
+          · simp only [List.prod_cons, List.prod_nil, mul_one]
+            exact (le_of_eq (by ac_rfl)).trans (Assn.le_mul_gc _)
+          · unfold decomposeMainOutBound
+            rw [ite_eq_right (Nat.ne_of_gt hHn_pos), ite_eq_right hHnonplan,
+              ite_eq_left ⟨hrm_ok, hsp_ok⟩]
             exact hgf_lin_le.trans (le_max_right _ _)
-          sep_step
-          sep_exists (some words)
-          dsimp only [decomposeMainPostRaw]
-          sep_entail
-          refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
-          · have htime_cmp :
+          · clear * - hHnonplan hrm_ok hsp_ok hgf_lin_le planSp rwLen rmBud
+            have htime_cmp :
                 (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
                 T_fsp H.encode G.size + (rmBud + 17 * H.encode.length + 150) +
                 T_bsp H.encode G.size + growForestTime (R H.encode) (L H.encode) splitTimeCoeff G +
-                (17 * words.length + 10) + 300 ≤
+                (17 * words.length + 17) + 300 ≤
                 decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
                   splitTimeCoeff H G := by
               unfold decomposeMainTime
@@ -1288,23 +1570,12 @@ private theorem decomposeMain_meets_raw
                   17 * growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1) := by
                 rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left 17 hgf_lin_le
               dsimp only [rwLen, rmBud, planSp] at hmax ⊢
-              wr_omega
+              omega
             have hcast := Int.ofNat_le.mpr htime_cmp
             dsimp only [rmBud] at hcast
             push_cast at hcast ⊢
-            wr_linarith
-          · exact (Assn.noDebt_block _ _).mul
-              ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
-                ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                  ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                    ((Assn.noDebt_list _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                      ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                        ((Assn.noDebt_list _ _).mul ((Assn.noDebt_block _ _).mul
-                          ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                            ((Assn.noDebt_block _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                              ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
-                                ((Assn.noDebt_free _ _).mul
-                                  (Assn.noDebt_list _ _))))))))))))))))))))
+            clear * - hcast
+            omega
       · -- Subbranch A2b: `ok = 0` (below threshold in non-planar branch → `return 0`).
         have hnot_all : ¬ (θ_rm (0, H.n) ≤ G.size + rwLen ∧ θ_sp H.encode ≤ G.size) := by
           rintro ⟨h1, h2⟩
@@ -1316,19 +1587,19 @@ private theorem decomposeMain_meets_raw
             rw [this, ite_eq_left h2]
           have hok0 : rmOk * spOk = 0 := hcond_2
           rw [hrm1, hsp1] at hok0
-          wr_omega
+          clear * - hok0; omega
         have hfails : DecomposeThresholdFails θ_rm θ_wt θ_sp H G := by
           unfold DecomposeThresholdFails
           dsimp only
           rw [ite_eq_right hHnonplan]
           exact ⟨hHn_pos, hnot_all⟩
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
-        sep_step
-        sep_exists (none : Option (List ℕ))
-        dsimp only [decomposeMainPostRaw]
-        sep_entail
-        refine ((Assn.noDebt_credits ?_).mul ?_).le_gc
-        · have htime_cmp :
+        refine se_dm_fail_ret hw1 ?_ hfails ?_
+        · simp only [List.prod_cons, List.prod_nil, mul_one]
+          exact Assn.mul_le_mul_of_le le_rfl
+            ((Assn.noDebt_free _ _).mul (Assn.noDebt_free _ _)).le_gc
+        · clear * - hHnonplan hnot_all planSp rwLen
+          have htime_cmp :
               (20 * E + 20) + planSp + 8300 * (H.n + H.m + 1) + T_frm (0, H.n) (G.size + rwLen) +
               T_fsp H.encode G.size + 300 ≤
               decomposeMainTime E dF_wt R L θ_rm T_rm T_frm C_wt θ_wt T_fwt θ_sp T_fsp T_bsp
@@ -1337,15 +1608,13 @@ private theorem decomposeMain_meets_raw
             dsimp only
             rw [ite_eq_right hHnonplan, ite_eq_right hnot_all]
             dsimp only [rwLen, planSp] at *
-            wr_omega
+            omega
           have hcast := Int.ofNat_le.mpr htime_cmp
           push_cast at hcast ⊢
-          wr_linarith
-        · exact (Assn.noDebt_free _ _).mul ((Assn.noDebt_free _ _).mul
-            ((Assn.noDebt_tank _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-              ((Assn.noDebt_block _ _).mul ((Assn.noDebt_pointsTo _ _).mul
-                ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))))))
+          clear * - hcast
+          omega
   · -- Branch B: `H.n = 0`.
+    clear htot_lt htot_unfold hFit_orig hrm_le_sc hpl_le_sc hgr_fit hin_le_sc hEFit hdFwtFit h15HFit
     have hHn0 : H.n = 0 := hcond
     have hnot_fail : ¬ DecomposeThresholdFails θ_rm θ_wt θ_sp H G := fun hf => by
       have : 0 < H.n := hf.1; wr_omega

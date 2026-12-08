@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Society.Depth
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cut labellings and the uncrossing lemma (Lemma 11.1)

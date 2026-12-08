@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineDriverAfter
 public import MinorDecomp.Dyn.WramRefineDriverRebuild
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two rebuilds after the graft

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.TreeDecomp.BagOwnershipCorrect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 11.2 algorithm — Part 5: scratch space of the tree-rooting stage

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanSolveMath
 public import MinorDecomp.Lean.SmallLeanBig
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing out the bags of Lemma 15.13

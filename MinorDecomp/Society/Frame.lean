@@ -4,6 +4,7 @@ public import MinorDecomp.Society.Cap
 public import MinorDecomp.Society.FrameMap
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Marks in the exterior frame (Lemma 8.7, Step 5)

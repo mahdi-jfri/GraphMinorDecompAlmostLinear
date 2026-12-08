@@ -13,6 +13,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostSkelEdges
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostSkel
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostEdgePairs
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostEdgesA
+import MinorDecomp.Wram.FastNames
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostEdgesB
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostEdgesC
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostPrims
@@ -43,6 +44,9 @@ import MinorDecomp.Nest.BandAlgoPasteProcs
 import MinorDecomp.Nest.BandAlgoGlueHandle2Far
 import MinorDecomp.Nest.BandAlgoGlueHostPrims
 import MinorDecomp.Surface.PasteScan
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Module of the Handle Letter Program (`lhRunHostMod`)
@@ -169,7 +173,7 @@ end
 public theorem lhRunHostMod_names : lhRunHostMod.names = lhRunHostModNames := rfl
 
 public theorem lhRunHostMod_names_nodup : lhRunHostMod.names.Nodup := by
-  rw [lhRunHostMod_names]; decide
+  rw [lhRunHostMod_names]; fast_names_nodup
 
 public theorem lhRunHostMod_noRand : lhRunHostMod.NoRand :=
   Module.noRand_of_check fun _ => rfl
@@ -185,19 +189,19 @@ private theorem lhRunHostMod_simplePaste_meets {w : ℕ} {p : Program} {idx : St
     Meets w p (idx "lb.simplePaste")
       ((lbSimplePasteSpec w).withCost fun x _ => lbSimplePasteCost x.M₁.F x.M₂.F) := by
   have hMark := pcMark_meets (w := w)
-    (hLB.get (n := "lb.pcMark") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcMark")
   have hRank := pcRank_meets (w := w)
-    (hLB.get (n := "lb.pcRank") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcRank")
   have hEA := pcEmitA_meets (w := w)
-    (hLB.get (n := "lb.pcEmitA") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitA")
   have hET := pcEmitT2_meets (w := w)
-    (hLB.get (n := "lb.pcEmitT2") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitT2")
   have hEL := pcEmitL_meets (w := w)
-    (hLB.get (n := "lb.pcEmitL") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitL")
   have hEM := pcEmitMap_meets (w := w)
-    (hLB.get (n := "lb.pcEmitMap") (by simp [bandLetterBuildMod]; rfl)) hEA hET hEL
+    (get_proc hLB "lb.pcEmitMap") hEA hET hEL
   exact lbSimplePaste_meets (w := w)
-    (hLB.get (n := "lb.simplePaste") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.simplePaste")
     (hMark.withCost_mono fun _ _ => by wr_omega) hRank hEM
 
 /-- `"lhFarCycleProc"` meets its spec in every placement of `lhGlueMod` and `lcGlueHostMod`. -/
@@ -206,10 +210,10 @@ private theorem lhRunHostMod_farCycle_meets {w : ℕ} {p : Program} {idx : Strin
     Meets w p (idx "lhFarCycleProc")
       ((lhFarCycleProcSpec w).withCost fun x _ => lhFarCycleProcCost x) := by
   have hfp := lcFaceStepPow_meets (w := w)
-    (hGH.get (n := "lcFaceStepPow") (by simp [lcGlueHostMod]; rfl))
+    (get_proc hGH "lcFaceStepPow")
   have hstep := lhFarCycleStep_meets
-    (hLG.get (n := "lhFarCycleStep") (by simp [lhGlueMod]; rfl)) hfp
-  exact lhFarCycleProc_meets (hLG.get (n := "lhFarCycleProc") (by simp [lhGlueMod]; rfl))
+    (get_proc hLG "lhFarCycleStep") hfp
+  exact lhFarCycleProc_meets (get_proc hLG "lhFarCycleProc")
     hfp hstep
 
 /-- **The five calls of the Stage (e) entry.** Assume `2 < 2 ^ w`, a placement `idx` of
@@ -238,15 +242,15 @@ public theorem lhRunHostMod_calls_meets {w : ℕ} {p : Program} {idx idxBase : S
         ((lhRunHostDoEmitSpec w).withCost fun x _ => lhRunHostDoEmitCost x) := by
   have hw1 : 1 < 2 ^ w := by wr_omega
   -- The fixed modules of `bandLetterHandleMod` are placed at `idxBase`.
-  have hGB := bandLetterHandleMod_sub_placed hbase (m := lcGlueBaseMod) (by simp [lhFixedMods])
-  have hGC := bandLetterHandleMod_sub_placed hbase (m := lcGlueChordsMod) (by simp [lhFixedMods])
-  have hGH := bandLetterHandleMod_sub_placed hbase (m := lcGlueHostMod) (by simp [lhFixedMods])
-  have hLG := bandLetterHandleMod_sub_placed hbase (m := lhGlueMod) (by simp [lhFixedMods])
-  have hBC := bandLetterHandleMod_sub_placed hbase (m := bandCropMod) (by simp [lhFixedMods])
-  have hBL := bandLetterHandleMod_sub_placed hbase (m := bandLayersMod) (by simp [lhFixedMods])
-  have hBP := bandLetterHandleMod_sub_placed hbase (m := bandPasteMod) (by simp [lhFixedMods])
+  have hGB := bandLetterHandleMod_sub_placed hbase (m := lcGlueBaseMod) (by mem_step)
+  have hGC := bandLetterHandleMod_sub_placed hbase (m := lcGlueChordsMod) (by mem_step)
+  have hGH := bandLetterHandleMod_sub_placed hbase (m := lcGlueHostMod) (by mem_step)
+  have hLG := bandLetterHandleMod_sub_placed hbase (m := lhGlueMod) (by mem_step)
+  have hBC := bandLetterHandleMod_sub_placed hbase (m := bandCropMod) (by mem_step)
+  have hBL := bandLetterHandleMod_sub_placed hbase (m := bandLayersMod) (by mem_step)
+  have hBP := bandLetterHandleMod_sub_placed hbase (m := bandPasteMod) (by mem_step)
   have hLB := bandLetterHandleMod_sub_placed hbase
-    (m := bandLetterBuildMod) (by simp [lhFixedMods])
+    (m := bandLetterBuildMod) (by mem_step)
   -- The callees from `bandLetterHandleMod`, at their `idx` index.
   have hInner := meets_of_eq (hA "lhHostAppendInner" (by decide))
     (lhGlueMod_hostAppendInner_meets (w := w) hLG hBL)
@@ -267,112 +271,112 @@ public theorem lhRunHostMod_calls_meets {w : ℕ} {p : Program} {idx idxBase : S
   have hFL := meets_of_eq (hA "lcFlagLabels" (by decide))
     (lcGlueBaseMod_flagLabels_meets (w := w) hGB)
   have hCopy := meets_of_eq (hA "bl.copyOff" (by decide))
-    (layerCopyOff_meets (w := w) (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)))
+    (layerCopyOff_meets (w := w) (get_proc hBL "bl.copyOff"))
   have hEmitMap := meets_of_eq (hA "bp.emitMap" (by decide))
     (bandEmitEncodedMap_meets (w := w)
-      (hBP.get (n := "bp.emitMap") (by simp [bandPasteMod]; rfl)))
+      (get_proc hBP "bp.emitMap"))
   have hSkelB := meets_of_eq (hA "bandBuildSkel" (by decide))
     (bandPasteMod_skel_meets (w := w) hBP)
   have hPer := meets_of_eq (hA "bp.pcPeriod" (by decide))
-    (pcPeriod_meets (w := w) (hBP.get (n := "bp.pcPeriod") (by simp [bandPasteMod]; rfl)))
+    (pcPeriod_meets (w := w) (get_proc hBP "bp.pcPeriod"))
   have hSP := meets_of_eq (hA "lb.simplePaste" (by decide))
     (lhRunHostMod_simplePaste_meets (w := w) hLB)
   have hRemap := meets_of_eq (hA "lb.remapFlags" (by decide))
     (lbRemapFlags_meets (w := w)
-      (hLB.get (n := "lb.remapFlags") (by simp [bandLetterBuildMod]; rfl)))
+      (get_proc hLB "lb.remapFlags"))
   have hEF := meets_of_eq (hA "lcEmitFarCells" (by decide))
     (lcGlueHostMod_emitFarCells_meets (w := w) hGH hGB hBL)
   have hBHR := meets_of_eq (hA "lcBuildHostRend" (by decide))
     (lcGlueHostMod_buildHostRend_meets (w := w) hGH hBL)
   -- Read the size.
   have hRA := lhRunHostReadSizeA_meets (w := w)
-    (hpl.get (n := "lhRunHostReadSizeA") (by simp [lhRunHostMod]; rfl))
+    (get_proc hpl "lhRunHostReadSizeA")
   have hRB := lhRunHostReadSizeB_meets (w := w)
-    (hpl.get (n := "lhRunHostReadSizeB") (by simp [lhRunHostMod]; rfl))
+    (get_proc hpl "lhRunHostReadSizeB")
   have hRC := lhRunHostReadSizeC_meets (w := w)
-    (hpl.get (n := "lhRunHostReadSizeC") (by simp [lhRunHostMod]; rfl))
+    (get_proc hpl "lhRunHostReadSizeC")
   have hRS := lhRunHostReadSize_meets
-    (hpl.get (n := "lhRunHostReadSize") (by simp [lhRunHostMod]; rfl)) hRA hRB hRC
+    (get_proc hpl "lhRunHostReadSize") hRA hRB hRC
   -- Build the skeleton.
   have hE4 := lhRunHostEnds4_meets (w := w)
-    (hpl.get (n := "lhRunHostEnds4") (by simp [lhRunHostMod]; rfl))
+    (get_proc hpl "lhRunHostEnds4")
   have hE8 := lhRunHostEnds8_meets
-    (hpl.get (n := "lhRunHostEnds8") (by simp [lhRunHostMod]; rfl)) hE4
+    (get_proc hpl "lhRunHostEnds8") hE4
   have hSL := lhRunHostSkelLists_meets
-    (hpl.get (n := "lhRunHostSkelLists") (by simp [lhRunHostMod]; rfl)) hE8 hLists
+    (get_proc hpl "lhRunHostSkelLists") hE8 hLists
   have hEP := lhRunHostEdgePair_meets
-    (hpl.get (n := "lhRunHostEdgePair") (by simp [lhRunHostMod]; rfl)) hInner hSide
+    (get_proc hpl "lhRunHostEdgePair") hInner hSide
   have hSPr := lhRunHostSidePair_meets
-    (hpl.get (n := "lhRunHostSidePair") (by simp [lhRunHostMod]; rfl)) hSide
+    (get_proc hpl "lhRunHostSidePair") hSide
   have hEPI := lhRunHostEdgePairIdx_meets
-    (hpl.get (n := "lhRunHostEdgePairIdx") (by simp [lhRunHostMod]; rfl)) hEP
+    (get_proc hpl "lhRunHostEdgePairIdx") hEP
   have hSPI := lhRunHostSidePairIdx_meets
-    (hpl.get (n := "lhRunHostSidePairIdx") (by simp [lhRunHostMod]; rfl)) hSPr
+    (get_proc hpl "lhRunHostSidePairIdx") hSPr
   have h03 := lhRunHostEdges03_meets
-    (hpl.get (n := "lhRunHostEdges03") (by simp [lhRunHostMod]; rfl)) hEPI
+    (get_proc hpl "lhRunHostEdges03") hEPI
   have h47 := lhRunHostEdges47_meets
-    (hpl.get (n := "lhRunHostEdges47") (by simp [lhRunHostMod]; rfl)) hEPI
+    (get_proc hpl "lhRunHostEdges47") hEPI
   have h811 := lhRunHostEdges811_meets
-    (hpl.get (n := "lhRunHostEdges811") (by simp [lhRunHostMod]; rfl)) hSPI
+    (get_proc hpl "lhRunHostEdges811") hSPI
   have hSE := lhRunHostSkelEdges_meets
-    (hpl.get (n := "lhRunHostSkelEdges") (by simp [lhRunHostMod]; rfl)) h03 h47 h811
+    (get_proc hpl "lhRunHostSkelEdges") h03 h47 h811
   have hT1 := lhRunHostWriteT1_meets
-    (hpl.get (n := "lhRunHostWriteT1") (by simp [lhRunHostMod]; rfl)) hW10
+    (get_proc hpl "lhRunHostWriteT1") hW10
   have hVC := lhRunHostWriteVCls_meets
-    (hpl.get (n := "lhRunHostWriteVCls") (by simp [lhRunHostMod]; rfl)) hW10
+    (get_proc hpl "lhRunHostWriteVCls") hW10
   have hSM := lhRunHostSkelMap_meets
-    (hpl.get (n := "lhRunHostSkelMap") (by simp [lhRunHostMod]; rfl)) hT1 hVC hSkelB
+    (get_proc hpl "lhRunHostSkelMap") hT1 hVC hSkelB
   have hSk := lhRunHostSkel_meets
-    (hpl.get (n := "lhRunHostSkel") (by simp [lhRunHostMod]; rfl)) hSL hSE hSM
+    (get_proc hpl "lhRunHostSkel") hSL hSE hSM
   have hDoSkel := lhRunHostDoSkel_meets
-    (hpl.get (n := "lhRunHostDoSkel") (by simp [lhRunHostMod]; rfl)) hSk
+    (get_proc hpl "lhRunHostDoSkel") hSk
   -- Peel.
   have hPF := lhRunHostPeelFar_meets
-    (hpl.get (n := "lhRunHostPeelFar") (by simp [lhRunHostMod]; rfl)) hFar hPeelC hEmitMap
+    (get_proc hpl "lhRunHostPeelFar") hFar hPeelC hEmitMap
   have hPNr := lhRunHostPeelNear_meets
-    (hpl.get (n := "lhRunHostPeelNear") (by simp [lhRunHostMod]; rfl)) hPeelN hEmitMap
+    (get_proc hpl "lhRunHostPeelNear") hPeelN hEmitMap
   have hP2 := lhRunHostPackCh2_meets
-    (hpl.get (n := "lhRunHostPackCh2") (by simp [lhRunHostMod]; rfl)) hCopy
+    (get_proc hpl "lhRunHostPackCh2") hCopy
   have hP4 := lhRunHostPackCh4_meets
-    (hpl.get (n := "lhRunHostPackCh4") (by simp [lhRunHostMod]; rfl)) hCopy
+    (get_proc hpl "lhRunHostPackCh4") hCopy
   have hPFS := lhRunHostPeelFarSlice_meets
-    (hpl.get (n := "lhRunHostPeelFarSlice") (by simp [lhRunHostMod]; rfl)) hPF
+    (get_proc hpl "lhRunHostPeelFarSlice") hPF
   have hDA := lhRunHostDoPeelA_meets
-    (hpl.get (n := "lhRunHostDoPeelA") (by simp [lhRunHostMod]; rfl)) hP4 hPFS
+    (get_proc hpl "lhRunHostDoPeelA") hP4 hPFS
   have hDR := lhRunHostDoPeelR_meets
-    (hpl.get (n := "lhRunHostDoPeelR") (by simp [lhRunHostMod]; rfl)) hP2 hPFS
+    (get_proc hpl "lhRunHostDoPeelR") hP2 hPFS
   have hDN := lhRunHostDoPeelN_meets
-    (hpl.get (n := "lhRunHostDoPeelN") (by simp [lhRunHostMod]; rfl)) hPNr
+    (get_proc hpl "lhRunHostDoPeelN") hPNr
   have hDoPeels := lhRunHostDoPeels_meets
-    (hpl.get (n := "lhRunHostDoPeels") (by simp [lhRunHostMod]; rfl)) hDA hDR hDN
+    (get_proc hpl "lhRunHostDoPeels") hDA hDR hDN
   -- Paste.
   have hRange := lcRunRange_meets (w := w)
-    (hpl.get (n := "lcRunRange") (by simp [lhRunHostMod]; rfl))
+    (get_proc hpl "lcRunRange")
   have hInit := lhRunHostInitTrack_meets
-    (hpl.get (n := "lhRunHostInitTrack") (by simp [lhRunHostMod]; rfl)) hRange
+    (get_proc hpl "lhRunHostInitTrack") hRange
   have hRing := lhRunPasteRing_meets
-    (hpl.get (n := "lhRunPasteRing") (by simp [lhRunHostMod]; rfl)) hPer hSP hRemap
+    (get_proc hpl "lhRunPasteRing") hPer hSP hRemap
   have hPa := lhRunHostPaste_meets
-    (hpl.get (n := "lhRunHostPaste") (by simp [lhRunHostMod]; rfl)) hFlags hInit hRing
+    (get_proc hpl "lhRunHostPaste") hFlags hInit hRing
   have hPS := lhRunHostPasteSlice_meets
-    (hpl.get (n := "lhRunHostPasteSlice") (by simp [lhRunHostMod]; rfl)) hPa
+    (get_proc hpl "lhRunHostPasteSlice") hPa
   have hDoPaste := lhRunHostDoPaste_meets
-    (hpl.get (n := "lhRunHostDoPaste") (by simp [lhRunHostMod]; rfl)) hPS
+    (get_proc hpl "lhRunHostDoPaste") hPS
   -- Emit.
   have hE1 := lhRunHostEmitOne_meets
-    (hpl.get (n := "lhRunHostEmitOne") (by simp [lhRunHostMod]; rfl)) hEF
+    (get_proc hpl "lhRunHostEmitOne") hEF
   have hF3 := lhRunHostEmitFar3_meets
-    (hpl.get (n := "lhRunHostEmitFar3") (by simp [lhRunHostMod]; rfl)) hE1
+    (get_proc hpl "lhRunHostEmitFar3") hE1
   have hNear := lcRunHostEmitNear_meets
-    (hpl.get (n := "lcRunHostEmitNear") (by simp [lhRunHostMod]; rfl)) hFL hCopy hEF
+    (get_proc hpl "lcRunHostEmitNear") hFL hCopy hEF
   have hND := lhRunHostEmitNearD_meets
-    (hpl.get (n := "lhRunHostEmitNearD") (by simp [lhRunHostMod]; rfl)) hNear
+    (get_proc hpl "lhRunHostEmitNearD") hNear
   have hCells := lhRunHostEmitCells_meets
-    (hpl.get (n := "lhRunHostEmitCells") (by simp [lhRunHostMod]; rfl)) hND hF3
+    (get_proc hpl "lhRunHostEmitCells") hND hF3
   have hRend := lcRunHostEmitRend_meets
-    (hpl.get (n := "lcRunHostEmitRend") (by simp [lhRunHostMod]; rfl)) hBHR
+    (get_proc hpl "lcRunHostEmitRend") hBHR
   have hDoEmit := lhRunHostDoEmit_meets
-    (hpl.get (n := "lhRunHostDoEmit") (by simp [lhRunHostMod]; rfl)) hCells hRend
+    (get_proc hpl "lhRunHostDoEmit") hCells hRend
   exact ⟨hRS, hDoSkel, hDoPeels, hDoPaste, hDoEmit⟩
 
 /-- For `w` with `2 ^ w ≤ 2`, the pre of `lhRunMainHostSpec` never holds, since it asks for
@@ -411,7 +415,7 @@ public theorem lhRunHostMod_stage_meets (hEntry : LhRunHostEntryMeets) :
       Meets w p (idx "lhRunHost")
         ((lhRunMainHostSpec w).withCost fun x _ => lhRunHostCost x.1 x.2.1) := by
   intro w p idx idxBase hpl hbase hagree _
-  have hEntryP := hpl.get (n := "lhRunHost") (by simp [lhRunHostMod]; rfl)
+  have hEntryP := get_proc hpl "lhRunHost"
   by_cases hw2 : 2 < 2 ^ w
   · have hA : ∀ s, s ∉ lhRunHostModNames → idx s = idxBase s := fun s hs =>
       hagree s (by rwa [lhRunHostMod_names]) (by rintro rfl; exact hs (by decide))

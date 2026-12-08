@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.L107ChildPrepSpecs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Parts-Only Child Cylinder Core Specification (`L107ChildCylCoreSpec`)

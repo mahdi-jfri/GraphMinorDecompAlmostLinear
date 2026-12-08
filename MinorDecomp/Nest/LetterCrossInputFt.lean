@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.LetterCrossInputSrc
 import all MinorDecomp.Nest.Lemma107LetterOfChords
 import MinorDecomp.Nest.LetterCrossHostSeg
 import MinorDecomp.Nest.LetterCrossRaysUnpack
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Outside face, terminals, and top-cycle avoidance for the host input of a crosscap band

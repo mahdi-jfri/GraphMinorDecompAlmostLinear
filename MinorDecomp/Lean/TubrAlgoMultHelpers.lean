@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TubrAlgoRadix
 public import MinorDecomp.Lean.TubrAlgoTriv
 public import MinorDecomp.Lean.TubrAlgoMultMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Grouping helpers for Korhonen, Lemmas 13.10 and 13.7

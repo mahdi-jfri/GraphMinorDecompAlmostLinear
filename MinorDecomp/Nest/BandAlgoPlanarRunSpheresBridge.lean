@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresFacts
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresPost
 public import MinorDecomp.Nest.BandAlgoPlanarCertBand
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) of the Planar Picture Program: the Easy Facts (`BandAlgoPlanarRunSpheresBridge`)

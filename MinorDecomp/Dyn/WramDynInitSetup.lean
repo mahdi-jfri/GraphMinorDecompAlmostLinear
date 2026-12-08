@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramDynInitArrays
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Context, Array, and Automaton-Rebuild Setup Helpers for `dynInit`

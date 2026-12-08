@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunRefBandA1
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Stage (c) Skeleton Dispatch (`BandAlgoPlanarRunRefBandA2a`)

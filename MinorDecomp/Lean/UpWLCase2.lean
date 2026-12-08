@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UpWLCase2Fin
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of Main Lemma 4.4 as a program
@@ -191,7 +192,54 @@ store, and uses `tk` words of the tank. -/
     sbdAssn x.L S' * Assn.list psP ps' * Assn.list wdP x.wd.desc * x.wd.areas x.E *
     (x.wd.frP ↦ x.fr + x.wd.tk) * Assn.tank (x.fr + x.wd.tk) (x.R - x.wd.tk)
 
-set_option maxHeartbeats 8000000 in
+@[irreducible] private def c2Hold (A : Assn) : Assn := A
+private lemma c2Hold_eq (A : Assn) : c2Hold A = A := by unfold c2Hold; rfl
+
+private lemma SE.c2_repack {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs Hs' : List Assn} (heq : Hs.prod = Hs'.prod) {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : SE w p names l c Hs' s Q) : SE w p names l c Hs s Q := by
+  unfold SE at h ⊢; rwa [heq]
+
+private lemma c2_sbd_init (L : SBDLayout) (S : SBDState) :
+    sbdAssn L S = Assn.list L.descP L.descList * Assn.list L.hTorsoEP S.hTorsoE *
+      c2Hold (Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] * sbdNodeAssn L S *
+        Assn.list L.teActiveP S.teActive * Assn.list L.teAdhHeadP S.teAdhHead *
+        Assn.list L.teAdhLenP S.teAdhLen * Assn.list L.hNodeP S.hNode * Assn.list L.hOppP S.hOpp *
+        Assn.list L.hEdgeP S.hEdge * Assn.list L.hPrevP S.hPrev * Assn.list L.hNextP S.hNext *
+        sbdAdhAssn L S * sbdArenaAssn L S) := by
+  rw [sbdAssn_unfold, sbdEdgeAssn_unfold, c2Hold_eq]; ac_rfl
+
+private lemma c2_sbd_kp (L : SBDLayout) (S : SBDState) :
+    sbdAssn L S = hgAssn L.hgL S.hg * Assn.list L.eToHP S.eToH * Assn.list L.hNodeP S.hNode *
+      c2Hold (Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
+        sbdNodeAssn L S * Assn.list L.teActiveP S.teActive * Assn.list L.teAdhHeadP S.teAdhHead *
+        Assn.list L.teAdhLenP S.teAdhLen * Assn.list L.hOppP S.hOpp * Assn.list L.hEdgeP S.hEdge *
+        Assn.list L.hPrevP S.hPrev * Assn.list L.hNextP S.hNext * Assn.list L.hTorsoEP S.hTorsoE *
+        sbdAdhAssn L S * Assn.list L.vGlobP S.vGlob * Assn.list L.gMarkP S.gMark) := by
+  rw [sbdAssn_unfold, sbdEdgeAssn_unfold, sbdArenaAssn_unfold, c2Hold_eq]; ac_rfl
+
+private lemma c2_rot6 (a1 a2 a3 a4 a5 a6 : Assn) :
+    a1 * (a2 * (a3 * (a4 * (a5 * a6)))) = a3 * c2Hold (a1 * (a2 * (a4 * (a5 * a6)))) := by
+  rw [c2Hold_eq]; ac_rfl
+
+private lemma areasK_pack_kp (wd : UpWd) (E a0 : ℕ) (la lm : List ℕ) (o0 o1 : ℕ) (lf : List ℕ) :
+    wd.areasK E a0 la lm o0 o1 lf =
+      (wd.aP ↦ a0) * Assn.list (wd.aP + 1) la * Assn.list wd.mP lm * Assn.list (wd.offP + 2) lf *
+      wd.sharedBufs * wd.kpOnlyBufs E *
+      c2Hold ((wd.offP ↦ o0) * ((wd.offP + 1) ↦ o1) * wd.splitCommonBufs * wd.partOnlyBufs) := by
+  rw [wd.areasK_parts, c2Hold_eq]; ac_rfl
+
+private lemma wd_desc_len (wd : UpWd) : wd.desc.length = 43 := rfl
+private lemma sbd_desc_len (L : SBDLayout) : L.descList.length = 23 := rfl
+
+local macro "wd_load " v:ident ", " val:term : tactic =>
+  `(tactic| (
+    sep_step
+    rename_i hEq
+    change $v = $val at hEq
+    subst hEq))
+
+set_option maxHeartbeats 4000000 in
 theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
     (hp : pr.procs[f]? = some (upCase2 kpP finP))
     (hkp : Meets w pr kpP ((kpLemma101Spec w).withCost fun x _ =>
@@ -257,11 +305,50 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
   have hstW := hOk.stPW; have hhPW := hOk.hPW
   have hTe := hOk.T_eq; have hsIe := hOk.sI_eq; have hsQe := hOk.sQ_eq
   have hD := hAd.descP; have hTEP := hAd.hTorsoEP
+  have hDL : L.descList.length = 23 := sbd_desc_len L
+  have hWDL : wd.desc.length = 43 := wd_desc_len wd
+  -- Step 1: Read 4 words from `L.descList` + `et` with ONLY 8 atoms in `Hs`!
+  sep_apply (c2_sbd_init L S)
+  sep_step; change hgD = L.hgL.descP at hhgD; subst hhgD
+  sep_step; change hNodeP = L.hNodeP at hhNodeP; subst hhNodeP
+  sep_step; change hTP = L.hTorsoEP at hhTP; subst hhTP
+  sep_step; change eToHP = L.eToHP at heToHP; subst heToHP
+  sep_step; rw [het_g] at *; try subst et
+  sep_apply (c2_sbd_init L S).symm
+  -- Step 2: Put `wd.desc` at index 0 with 2-atom `Hs` for all 34 descriptor loads!
+  apply SE.c2_repack (Hs' :=
+    [Assn.list wdP wd.desc,
+     c2Hold (sbdAssn L S * (Assn.list psP ps * (wd.areas S.hg.capE * ((wd.frP ↦ fr) * Assn.tank fr R))))])
+    (by simp only [List.prod_cons, List.prod_nil, mul_one]; exact c2_rot6 _ _ _ _ _ _)
+  wd_load s1, wd.s1; wd_load k_1, wd.k; wd_load r, wd.r
+  sep_step; change tt = wd.T at htt; rw [hTe] at htt; subst htt
+  wd_load sI, wd.sI; wd_load sQ, wd.sQ
+  sep_step; change bsz = wd.bsz at hbsz; rw [hOk.bsz_eq] at hbsz; subst hbsz
+  wd_load tk, wd.tk
+  wd_load frP, wd.frP; wd_load aP, wd.aP; wd_load bdAP, wd.bdAP; wd_load dP, wd.dP
+  wd_load xsP, wd.xsP; wd_load zP, wd.zP; wd_load emAP, wd.emAP; wd_load iP, wd.iP
+  wd_load emP, wd.emP; wd_load vOutP, wd.vOutP; wd_load bdOutP, wd.bdOutP; wd_load hdrP, wd.hdrP
+  wd_load cP, wd.cP; wd_load cntP, wd.cntP; wd_load mP, wd.mP; wd_load qP, wd.qP
+  wd_load outP, wd.outP; wd_load posP, wd.posP; wd_load bestP, wd.bestP; wd_load resP, wd.resP
+  wd_load enP, wd.enP; wd_load offP, wd.offP; wd_load fP, wd.fP; wd_load tP, wd.tP
+  wd_load stP, wd.stP; wd_load hP, wd.hP
+  sep_step -- foP := offP + 2
+  apply SE.c2_repack (Hs' :=
+    [sbdAssn L S, Assn.list psP ps, Assn.list wdP wd.desc, wd.areas S.hg.capE, (wd.frP ↦ fr), Assn.tank fr R])
+    (by simp only [List.prod_cons, List.prod_nil, mul_one]; exact (c2_rot6 _ _ _ _ _ _).symm)
+  -- Step 3: Run `mem[aP] := et`, `blk := mem[frP]`, `nb := blk + tk`, `mem[frP] := nb` with ONLY 12 atoms!
   sep_apply (wd.areas_eq S.hg.capE)
   have hla : la.length = wd.L * wd.T + wd.T := by assumption
   have hlm : lm.length = 4 := by assumption
   have hlf : lf.length = wd.L * wd.T := by assumption
-  sep_apply (wd.areasK_eq S.hg.capE a0 la lm o0 o1 lf)
+  sep_apply (areasK_pack_kp wd S.hg.capE a0 la lm o0 o1 lf)
+  sep_step; sep_step; sep_step; sep_step
+  sep_apply (show (wd.aP ↦ S.hTorsoE.getD (S.parHalf t) 0) * Assn.list (wd.aP + 1) la =
+    Assn.list wd.aP ([S.hTorsoE.getD (S.parHalf t) 0] ++ la) from rfl)
+  sep_apply (tank_cut (h := fr) (R := R) hn htk)
+  -- Now unpack ONLY the `kp101` arrays!
+  sep_apply wd.sharedBufs_eq
+  sep_apply (wd.kpOnlyBufs_eq S.hg.capE)
   have l1 : wbdA.length = wd.nrS := by assumption
   have l2 : wdbuf.length = wd.nrS := by assumption
   have l3 : wxbuf.length = wd.nrS := by assumption
@@ -277,11 +364,6 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
   have l13 : wF.length = wd.T := by assumption
   have l14 : wTw.length = wd.T := by assumption
   have l15 : wstk.length = wd.T := by assumption
-  have l16 : wnodeOut.length = wd.L := by assumption
-  have l17 : wgb.length = wd.nvS := by assumption
-  have l18 : wtc.length = 2 * wd.nvS := by assumption
-  have l19 : wmo1.length = wd.AM := by assumption
-  have l20 : wmo2.length = wd.AM := by assumption
   obtain ⟨hTx, hL2, hBuf, hb1, hb2, hb3, hb4, hb5, hb6, hb7⟩ := hOk.kpBufs (x := ⟨L.hgL, S.hg,
     [S.hTorsoE.getD (S.parHalf t) 0], la, wbdA, wdbuf, wxbuf, wzbuf, wibuf, wvOut, wbdOut, wcb, lm,
     wqb, wout, wbest, wd.s1, wd.k, wd.r, 3⟩) hk1 rfl rfl rfl rfl rfl hlam l1 l2 l3 l4 l5 l6 l7 l8
@@ -311,29 +393,7 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
   have haW : wd.aP + ([S.hTorsoE.getD (S.parHalf t) 0].length + la.length) < 2 ^ w := by
     simp only [List.length_singleton]; wr_omega
   have hqW : wd.qP + (3 * wd.s1 ^ wd.r + 1) < 2 ^ w := by wr_omega
-  sep_apply (sbdAssn_unfold L S)
-  sep_apply (sbdEdgeAssn_unfold L S)
-  sep_apply (sbdArenaAssn_unfold L S)
-  sep_apply (sbd_list_23_eq L)
-  sep_step; sep_step; sep_step; sep_step
-  sep_apply (sbd_list_23_eq L).symm
-  sep_step; rw [het_g] at *; try subst et
-  sep_apply (wd.desc_eq wdP)
-  sep_apply (show (wdP + 3 ↦ wd.T) = (wdP + 3 ↦ 3 * wd.s1 ^ wd.r) by rw [hTe])
-  sep_apply (show (wdP + 6 ↦ wd.bsz) = (wdP + 6 ↦ 2 * 2 ^ (2 * k) * pwBlk wd.sI wd.sQ) by
-    rw [hOk.bsz_eq])
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_apply (show (wdP + 3 ↦ 3 * wd.s1 ^ wd.r) = (wdP + 3 ↦ wd.T) by rw [hTe])
-  sep_apply (show (wdP + 6 ↦ 2 * 2 ^ (2 * k) * pwBlk wd.sI wd.sQ) = (wdP + 6 ↦ wd.bsz) by
-    rw [hOk.bsz_eq])
-  sep_apply (wd.desc_eq wdP).symm
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_apply (show (wd.aP ↦ S.hTorsoE.getD (S.parHalf t) 0) * Assn.list (wd.aP + 1) la =
-    Assn.list wd.aP ([S.hTorsoE.getD (S.parHalf t) 0] ++ la) from rfl)
-  sep_apply (tank_cut (h := fr) (R := R) hn htk)
+  sep_apply (c2_sbd_kp L S)
   sep_step from (⟨⟨⟨⟨L.hgL, S.hg, [S.hTorsoE.getD (S.parHalf t) 0], la, wbdA, wdbuf, wxbuf, wzbuf,
     wibuf, wvOut, wbdOut, wcb, lm, wqb, wout, wbest, wd.s1, wd.k, wd.r, 3⟩, S.eToH, S.hNode,
     S.parNode t⟩, wen⟩, lf, wF, wTw, wstk, 2 * 2 ^ (2 * k)⟩ : Kp101In)
@@ -352,24 +412,20 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
     wr_omega
   sep_apply (show Assn.list wd.aP ([S.hTorsoE.getD (S.parHalf t) 0] ++ (Es.flatten ++ ar)) =
     (wd.aP ↦ S.hTorsoE.getD (S.parHalf t) 0) * Assn.list (wd.aP + 1) (Es.flatten ++ ar) from rfl)
-  sep_apply (sbdArenaAssn_unfold L S).symm
-  sep_apply (sbdEdgeAssn_unfold L S).symm
-  sep_apply (sbdAssn_unfold L S).symm
-  sep_apply (wd.le_areasK (E := S.hg.capE) (a0 := S.hTorsoE.getD (S.parHalf t) 0)
-    (la := Es.flatten ++ ar) (lm := mb') (o0 := o0) (o1 := o1) (lf := fo')
-    ⟨(by wr_omega : bdA'.length = wd.nrS), (by wr_omega : dbuf'.length = wd.nrS),
-      (by wr_omega : xbuf'.length = wd.nrS), (by wr_omega : zbuf'.length = wd.nrS),
-      (by wr_omega : ibuf'.length = wd.niS), (by wr_omega : vOut'.length = wd.nvS),
-      (by wr_omega : bdOut'.length = wd.nvS), (by wr_omega : cb'.length = wd.T + 1),
-      (by wr_omega : qb'.length = wd.T + 1), (by wr_omega : out'.length = wd.noS),
-      (by wr_omega : best'.length = wd.T), (by wr_omega : en'.length = wd.L),
-      (by wr_omega : F'.length = wd.T), (by wr_omega : Tw'.length = wd.T),
-      (by wr_omega : stk'.length = wd.T), l16, l17, l18, l19, l20⟩)
+  sep_apply (c2_sbd_kp L S).symm
+  sep_apply (wd.le_sharedBufs (wvOut := vOut') (wbdOut := bdOut') ⟨by wr_omega, by wr_omega⟩)
+  sep_apply (wd.le_kpOnlyBufs (E := S.hg.capE) (wbdA := bdA') (wdbuf := dbuf') (wxbuf := xbuf')
+    (wzbuf := zbuf') (wibuf := ibuf') (wcb := cb') (wqb := qb') (wout := out') (wbest := best')
+    (wen := en') (wF := F') (wTw := Tw') (wstk := stk')
+    ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+     by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩)
+  sep_apply (areasK_pack_kp wd S.hg.capE (S.hTorsoE.getD (S.parHalf t) 0) (Es.flatten ++ ar) mb' o0 o1 fo').symm
   sep_step from (⟨G, L, k, s, S0, q, i, S, ps, wd, S.hg.capE, M, v, Es, ar, mb', o0, o1, fo'⟩ :
     UpC2FIn)
   sep_run
-  try simp only [List.length_singleton, l11]
   unfold upC2Cost
+  simp only [List.length_singleton, l11]
+  clear * - hmono
   wr_omega
 
 end MinorDecomp

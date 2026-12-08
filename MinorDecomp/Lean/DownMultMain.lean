@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.DownMultLoop
 public import MinorDecomp.Lean.SmallAdhesionCost
 import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 9.4 as a program

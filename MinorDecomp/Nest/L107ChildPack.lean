@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildPackA
 public import MinorDecomp.Nest.L107ChildPackB
 public import MinorDecomp.Nest.L107ChildPackHdr
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The answer of the children step

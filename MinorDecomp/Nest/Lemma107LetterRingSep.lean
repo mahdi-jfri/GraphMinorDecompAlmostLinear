@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterRunColor
 public import MinorDecomp.Nest.Lemma107LetterArc
 import Mathlib.Data.List.GetD
 import all MinorDecomp.Nest.PlanarCyclesMixed
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sides of a cycle that runs around the cycle of pieces

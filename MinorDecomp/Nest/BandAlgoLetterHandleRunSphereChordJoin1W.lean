@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoGlueChordsArc
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1f-0: Single Extra-Level Chord Path Joiner (`lhRunSphChordJoin1W`)

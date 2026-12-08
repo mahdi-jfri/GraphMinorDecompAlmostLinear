@@ -6,6 +6,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Decomposed `extractLocalRow` (`extractLocalRow_meets`, Lemma 14.2)

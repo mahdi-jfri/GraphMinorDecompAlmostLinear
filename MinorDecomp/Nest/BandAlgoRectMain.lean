@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Nest.BandAlgoRectProcs
 public import MinorDecomp.Wall.Lemma131PeelAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Self-Contained Deterministic Word-RAM Module for Cell Refinement and Rectangle Cut (P2)
@@ -1122,11 +1124,11 @@ public theorem bandRectMod_refine_meets {w : ℕ} {p : Program} {idx : String �
     (hpl : bandRectMod.Placed p idx) :
     Meets w p (idx "bandRefineCells")
       ((rectRefineOrdCellsSpec w).withCost fun x _ => rectRefineOrdCellsCost x.M.F x.cells.length) := by
-  have hAdd := pcAddEdge_meets (w := w) (hpl.get (n := "br.pcAddEdge") (by simp [bandRectMod]; rfl))
-  have hStep := rectScanStep_meets (w := w) (hpl.get (n := "br.scanStep") (by simp [bandRectMod]; rfl))
-  have hScan := rectScanCell_meets (w := w) (hpl.get (n := "br.scanCell") (by simp [bandRectMod]; rfl)) hStep
-  have hRef := rectRefineCell_meets (w := w) (hpl.get (n := "br.refineCell") (by simp [bandRectMod]; rfl)) hScan hAdd
-  exact rectRefineOrdCells_meets (w := w) (hpl.get (n := "bandRefineCells") (by simp [bandRectMod]; rfl)) hRef
+  have hAdd := pcAddEdge_meets (w := w) (get_proc hpl "br.pcAddEdge")
+  have hStep := rectScanStep_meets (w := w) (get_proc hpl "br.scanStep")
+  have hScan := rectScanCell_meets (w := w) (get_proc hpl "br.scanCell") hStep
+  have hRef := rectRefineCell_meets (w := w) (get_proc hpl "br.refineCell") hScan hAdd
+  exact rectRefineOrdCells_meets (w := w) (get_proc hpl "bandRefineCells") hRef
 
 /-- **P2 deterministic Word-RAM theorem (path tracing):** whenever `bandRectMod` is placed in a
 program `p`, `"bandTraceRail"` traces any path `P` (`rails 1` or `rails (m - 2)`) into
@@ -1135,8 +1137,8 @@ public theorem bandRectMod_trace_meets {w : ℕ} {p : Program} {idx : String →
     (hpl : bandRectMod.Placed p idx) :
     Meets w p (idx "bandTraceRail")
       ((rectTraceRailSpec w).withCost fun x _ => rectTraceRailCost x.P.verts.length) := by
-  have hLk := rectLookupChord_meets (w := w) (hpl.get (n := "br.lookupChord") (by simp [bandRectMod]; rfl))
-  exact rectTraceRail_meets (w := w) (hpl.get (n := "bandTraceRail") (by simp [bandRectMod]; rfl)) hLk
+  have hLk := rectLookupChord_meets (w := w) (get_proc hpl "br.lookupChord")
+  exact rectTraceRail_meets (w := w) (get_proc hpl "bandTraceRail") hLk
 
 /-- **P2 deterministic Word-RAM theorem (boundary cycle and rectangle cut):** whenever `bandRectMod`
 is placed in a program `p`, `"bandCutRect"` carves the boundary cycle, assembles `Γ_rect`, peels
@@ -1146,28 +1148,28 @@ public theorem bandRectMod_cut_meets {w : ℕ} {p : Program} {idx : String → �
     Meets w p (idx "bandCutRect")
       ((bandRectCutSpec w).withCost fun x _ => bandRectCutCost x) := by
   have hw1 : 1 < 2 ^ w := by wr_omega
-  have hPer := pcPeriod_meets (w := w) (hpl.get (n := "br.pcPeriod") (by simp [bandRectMod]; rfl))
-  have hKey := pcKey_meets (w := w) (hpl.get (n := "br.pcKey") (by simp [bandRectMod]; rfl))
-  have hStp := pcStep_meets (w := w) (hpl.get (n := "br.pcStep") (by simp [bandRectMod]; rfl))
-  have hChn := pcChain_meets (w := w) (hpl.get (n := "br.pcChain") (by simp [bandRectMod]; rfl))
-  have hScn := pcScan_meets (w := w) (hpl.get (n := "br.pcScan") (by simp [bandRectMod]; rfl)) hKey hStp hChn
-  have hCor := pcCorners_meets (w := w) (hpl.get (n := "br.pcCorners") (by simp [bandRectMod]; rfl)) hPer hScn
-  have hAdd := pcAddEdge_meets (w := w) (hpl.get (n := "br.pcAddEdge") (by simp [bandRectMod]; rfl))
-  have hRim := pcRimFold_meets (w := w) (hpl.get (n := "br.pcRimFold") (by simp [bandRectMod]; rfl)) hAdd
-  have hWlk := rectWalkRimArc_meets (w := w) (hpl.get (n := "br.walkRimArc") (by simp [bandRectMod]; rfl))
-  have hUnp := rectUnpackPeelTables_meets (w := w) (hpl.get (n := "br.unpackPeel") (by simp [bandRectMod]; rfl))
-  have hRel := rectRelabelLab_meets (w := w) (hpl.get (n := "br.relabelLab") (by simp [bandRectMod]; rfl))
-  have hRelax := traceRelaxFlag_meets hw1 (hpl.get (n := "br.traceRelaxFlag") (by simp [bandRectMod]; rfl))
-  have hSide := traceSideScan_meets hw1 (hpl.get (n := "br.traceSideScan") (by simp [bandRectMod]; rfl)) hRelax
-  have hMark := markCycleFlags_meets hw2 (hpl.get (n := "br.markCycleFlags") (by simp [bandRectMod]; rfl))
-  have hAlgn := alignCycleBySide_meets hw2 (hpl.get (n := "br.alignCycleBySide") (by simp [bandRectMod]; rfl))
-  have hColl := collectKeptFlags_meets hw2 (hpl.get (n := "br.collectKeptFlags") (by simp [bandRectMod]; rfl))
-  have hCopy := copyPeeledTables_meets hw1 (hpl.get (n := "br.copyPeeledTables") (by simp [bandRectMod]; rfl))
-  have hRewr := rewirePeelT1_meets hw1 (hpl.get (n := "br.rewirePeelT1") (by simp [bandRectMod]; rfl))
-  have hPScn := peelMapScan_meets (hpl.get (n := "br.peelMapScan") (by simp [bandRectMod]; rfl)) hMark hSide hAlgn
-  have hPBld := peelMapBuild_meets hw2 (hpl.get (n := "br.peelMapBuild") (by simp [bandRectMod]; rfl)) hColl hCopy hRewr
-  have hPeel := peelMapSide_meets (hpl.get (n := "br.peelMapSide") (by simp [bandRectMod]; rfl)) hPScn hPBld
-  exact bandRectCutMain_meets (w := w) (hpl.get (n := "bandCutRect") (by simp [bandRectMod]; rfl))
+  have hPer := pcPeriod_meets (w := w) (get_proc hpl "br.pcPeriod")
+  have hKey := pcKey_meets (w := w) (get_proc hpl "br.pcKey")
+  have hStp := pcStep_meets (w := w) (get_proc hpl "br.pcStep")
+  have hChn := pcChain_meets (w := w) (get_proc hpl "br.pcChain")
+  have hScn := pcScan_meets (w := w) (get_proc hpl "br.pcScan") hKey hStp hChn
+  have hCor := pcCorners_meets (w := w) (get_proc hpl "br.pcCorners") hPer hScn
+  have hAdd := pcAddEdge_meets (w := w) (get_proc hpl "br.pcAddEdge")
+  have hRim := pcRimFold_meets (w := w) (get_proc hpl "br.pcRimFold") hAdd
+  have hWlk := rectWalkRimArc_meets (w := w) (get_proc hpl "br.walkRimArc")
+  have hUnp := rectUnpackPeelTables_meets (w := w) (get_proc hpl "br.unpackPeel")
+  have hRel := rectRelabelLab_meets (w := w) (get_proc hpl "br.relabelLab")
+  have hRelax := traceRelaxFlag_meets hw1 (get_proc hpl "br.traceRelaxFlag")
+  have hSide := traceSideScan_meets hw1 (get_proc hpl "br.traceSideScan") hRelax
+  have hMark := markCycleFlags_meets hw2 (get_proc hpl "br.markCycleFlags")
+  have hAlgn := alignCycleBySide_meets hw2 (get_proc hpl "br.alignCycleBySide")
+  have hColl := collectKeptFlags_meets hw2 (get_proc hpl "br.collectKeptFlags")
+  have hCopy := copyPeeledTables_meets hw1 (get_proc hpl "br.copyPeeledTables")
+  have hRewr := rewirePeelT1_meets hw1 (get_proc hpl "br.rewirePeelT1")
+  have hPScn := peelMapScan_meets (get_proc hpl "br.peelMapScan") hMark hSide hAlgn
+  have hPBld := peelMapBuild_meets hw2 (get_proc hpl "br.peelMapBuild") hColl hCopy hRewr
+  have hPeel := peelMapSide_meets (get_proc hpl "br.peelMapSide") hPScn hPBld
+  exact bandRectCutMain_meets (w := w) (get_proc hpl "bandCutRect")
     hCor hRim hWlk hUnp hPeel hRel
 
 end MinorDecomp

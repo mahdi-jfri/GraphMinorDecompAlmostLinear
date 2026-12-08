@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.StageSteps
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The hit step of Lemma 10.1 as a program
@@ -89,6 +90,26 @@ theorem Rendition.encode_getD_last (B : Rendition) :
 theorem Rendition.encode_length_pos (B : Rendition) : 1 ≤ B.encode.length := by
   simp [Rendition.encode]; wr_omega
 
+/-- First split of `lemma107Words` in memory: header, `Zl`, `B`, and combined tail `vE ++ eE ++ cy`. -/
+private theorem list_lemma107Words_part1 (o : ℕ) (Zl : List ℕ) (B : Rendition) (vE eE cy : List ℕ) :
+    Assn.list o (lemma107Words Zl B vE eE cy) =
+      Assn.list o [5, 7, 7 + Zl.length, 7 + Zl.length + B.encode.length,
+        7 + Zl.length + B.encode.length + vE.length,
+        7 + Zl.length + B.encode.length + vE.length + eE.length,
+        7 + Zl.length + B.encode.length + vE.length + eE.length + cy.length] *
+      Assn.list (o + 7) Zl * Assn.list (o + (7 + Zl.length)) B.encode *
+      Assn.list (o + (7 + Zl.length + B.encode.length)) (vE ++ (eE ++ cy)) := by
+  rw [lemma107Words_eq, Assn.list_append, Assn.list_append, Assn.list_append]
+  simp only [List.length_cons, List.length_nil, Nat.reduceAdd, Nat.add_assoc, mul_assoc]
+
+/-- Second split of `lemma107Words`: split the combined tail `vE ++ eE ++ cy` into its three parts. -/
+private theorem list_lemma107Words_part2 (o s : ℕ) (vE eE cy : List ℕ) :
+    Assn.list (o + s) (vE ++ (eE ++ cy)) =
+      Assn.list (o + s) vE * Assn.list (o + (s + vE.length)) eE *
+      Assn.list (o + (s + vE.length + eE.length)) cy := by
+  rw [Assn.list_append, Assn.list_append, mul_assoc]
+  simp only [Nat.add_assoc]
+
 /-- The words of Lemma 10.7 in memory, part by part. -/
 theorem list_lemma107Words (o : ℕ) (Zl : List ℕ) (B : Rendition) (vE eE cy : List ℕ) :
     Assn.list o (lemma107Words Zl B vE eE cy) =
@@ -158,37 +179,82 @@ wram_def stageAssemble (mapP copyP : ℕ)
   return v
 }
 
-/-- Spec of `stageAssemble`: the words of a stage from its parts, and its header at `hp`. -/
-def stageAssembleSpec (w : ℕ) :
-    Spec (List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ) where
-  pre := fun (A, Z, O, VS, VI, ES, EI, C) args =>
-    ⨆ (aP : ℕ) (zP : ℕ) (oP : ℕ) (vS : ℕ) (vI : ℕ) (eS : ℕ) (eI : ℕ) (cP : ℕ) (y : ℕ) (hp : ℕ)
-      (i1 : ℕ),
-    ⌜args = [aP, A.length, zP, Z.length, oP, O.length, vS, vI, VI.length, eS, eI, EI.length,
-        cP, C.length, y, hp, i1] ∧ (∀ x ∈ VI, x < VS.length) ∧ (∀ x ∈ EI, x < ES.length) ∧
-      1 < 2 ^ w ∧ hp + 7 ≤ y ∧
-      y + A.length + Z.length + O.length + VI.length + EI.length + C.length < 2 ^ w⌝ *
-    Assn.list aP A * Assn.list zP Z * Assn.list oP O * Assn.list vS VS * Assn.list vI VI *
-    Assn.list eS ES * Assn.list eI EI * Assn.list cP C *
-    (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) * (hp + 4 ↦ 0) * (hp + 5 ↦ 0) *
-    (hp + 6 ↦ 0) *
-    Assn.free y (A.length + Z.length + O.length + VI.length + EI.length + C.length)
-  post := fun (A, Z, O, VS, VI, ES, EI, C) args v =>
-    ⨆ (aP : ℕ) (zP : ℕ) (oP : ℕ) (vS : ℕ) (vI : ℕ) (eS : ℕ) (eI : ℕ) (cP : ℕ) (y : ℕ) (hp : ℕ)
-      (i1 : ℕ),
-    ⌜args = [aP, A.length, zP, Z.length, oP, O.length, vS, vI, VI.length, eS, eI, EI.length,
-        cP, C.length, y, hp, i1] ∧
-      v = y + A.length + Z.length + O.length + VI.length + EI.length + C.length⌝ *
-    Assn.list aP A * Assn.list zP Z * Assn.list oP O * Assn.list vS VS * Assn.list vI VI *
-    Assn.list eS ES * Assn.list eI EI * Assn.list cP C *
-    (hp ↦ y) * (hp + 1 ↦ (A ++ Z).length) * (hp + 2 ↦ O.length) * (hp + 3 ↦ i1) *
-    (hp + 4 ↦ VI.length) * (hp + 5 ↦ EI.length) * (hp + 6 ↦ C.length) *
-    Assn.list y (stageWords (A ++ Z) O (VI.map fun x => VS.getD x 0)
-      (EI.map fun x => ES.getD x 0) C)
+/-- Logical index of `stageAssembleSpec`: the eight input lists and their pointers. -/
+structure AsmIdx where
+  A : List ℕ
+  Z : List ℕ
+  O : List ℕ
+  VS : List ℕ
+  VI : List ℕ
+  ES : List ℕ
+  EI : List ℕ
+  C : List ℕ
+  aP : ℕ
+  zP : ℕ
+  oP : ℕ
+  vS : ℕ
+  vI : ℕ
+  eS : ℕ
+  eI : ℕ
+  cP : ℕ
+  y : ℕ
+  hp : ℕ
+  i1 : ℕ
 
-private theorem free_cut0 (h n r h' : ℕ) (e : h + n = h') :
+/-- Pure precondition of `stageAssemble`. -/
+def AsmIdx.Pre (w : ℕ) (x : AsmIdx) : Prop :=
+  (∀ u ∈ x.VI, u < x.VS.length) ∧ (∀ u ∈ x.EI, u < x.ES.length) ∧
+  1 < 2 ^ w ∧ x.hp + 7 ≤ x.y ∧
+  x.y + x.A.length + x.Z.length + x.O.length + x.VI.length + x.EI.length + x.C.length < 2 ^ w
+
+/-- Time of `stageAssemble`. -/
+def AsmIdx.cost (x : AsmIdx) : ℕ :=
+  17 * (x.A.length + x.Z.length + x.O.length + x.C.length) +
+    25 * (x.VI.length + x.EI.length) + 300
+
+/-- Spec of `stageAssemble`: the words of a stage from its parts, and its header at `hp`. -/
+def stageAssembleSpec (w : ℕ) : Spec AsmIdx where
+  pre := fun x args =>
+    ⌜args = [x.aP, x.A.length, x.zP, x.Z.length, x.oP, x.O.length, x.vS, x.vI, x.VI.length,
+        x.eS, x.eI, x.EI.length, x.cP, x.C.length, x.y, x.hp, x.i1] ∧ x.Pre w⌝ *
+    Assn.list x.aP x.A * Assn.list x.zP x.Z * Assn.list x.oP x.O * Assn.list x.vS x.VS *
+    Assn.list x.vI x.VI * Assn.list x.eS x.ES * Assn.list x.eI x.EI * Assn.list x.cP x.C *
+    Assn.free x.hp 7 *
+    Assn.free x.y (x.A.length + x.Z.length + x.O.length + x.VI.length + x.EI.length + x.C.length)
+  post := fun x args v =>
+    ⌜args = [x.aP, x.A.length, x.zP, x.Z.length, x.oP, x.O.length, x.vS, x.vI, x.VI.length,
+        x.eS, x.eI, x.EI.length, x.cP, x.C.length, x.y, x.hp, x.i1] ∧
+      v = x.y + x.A.length + x.Z.length + x.O.length + x.VI.length + x.EI.length + x.C.length⌝ *
+    Assn.list x.aP x.A * Assn.list x.vS x.VS * Assn.list x.eS x.ES *
+    Assn.list x.hp [x.y, (x.A ++ x.Z).length, x.O.length, x.i1, x.VI.length, x.EI.length,
+      x.C.length] *
+    Assn.list x.y (stageWords (x.A ++ x.Z) x.O (x.VI.map fun u => x.VS.getD u 0)
+      (x.EI.map fun u => x.ES.getD u 0) x.C) *
+    Assn.gc
+
+private def packBox (P : Assn) : Assn := P
+attribute [local irreducible] packBox
+
+private theorem packBox_mk (P : Assn) : ∃ F : Assn, P = packBox F :=
+  ⟨P, by unfold packBox; rfl⟩
+
+private theorem free_cut (h n r h' : ℕ) (e : h + n = h') :
     Assn.free h (n + r) = Assn.free h n * Assn.free h' r := by
   subst e; exact Assn.free_add' h n r
+
+private theorem drop_gc (A : Assn) [h : Affine A] : A ≤ (1 : Assn) * Assn.gc := by
+  rw [one_mul]; exact h.noDebt.le_gc
+
+private theorem list_seven (hp a0 a1 a2 a3 a4 a5 a6 : ℕ) :
+    Assn.list hp [a0, a1, a2, a3, a4, a5, a6] =
+      (hp ↦ a0) * (hp + 1 ↦ a1) * (hp + 2 ↦ a2) * (hp + 3 ↦ a3) *
+      (hp + 4 ↦ a4) * (hp + 5 ↦ a5) * (hp + 6 ↦ a6) := by
+  simp only [Assn.list, mul_one, mul_assoc, Nat.add_assoc]
+
+private theorem free_seven (hp : ℕ) :
+    Assn.free hp 7 =
+      (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) *
+      (hp + 4 ↦ 0) * (hp + 5 ↦ 0) * (hp + 6 ↦ 0) := list_seven hp 0 0 0 0 0 0 0
 
 set_option maxHeartbeats 1000000 in
 /-- `stageAssemble` meets `stageAssembleSpec` with time `17` per copied word and `25` per
@@ -197,47 +263,58 @@ theorem stageAssemble_meets {w : ℕ} {prog : Program} {f mapP copyP : ℕ}
     (hproc : prog.procs[f]? = some (stageAssemble mapP copyP))
     (hmap : Meets w prog mapP ((mapThroughSpec w).withCost fun x _ => 25 * x.2.1.length + 12))
     (hcopy : Meets w prog copyP ((copySpec w).withCost fun x _ => 17 * x.1.length + 10)) :
-    Meets w prog f ((stageAssembleSpec w).withCost fun x _ =>
-      17 * (x.1.length + x.2.1.length + x.2.2.1.length + x.2.2.2.2.2.2.2.length) +
-      25 * (x.2.2.2.2.1.length + x.2.2.2.2.2.2.1.length) + 300) := by
-  sep_enter ⟨A, Z, O, VS, VI, ES, EI, C⟩ with hVI hEI hw hhy hyw
-  have hfree : Assn.free y (A.length + Z.length + O.length + VI.length + EI.length + C.length) =
-      Assn.list y (List.replicate A.length 0) *
-      (Assn.list (y + A.length) (List.replicate Z.length 0) *
-      (Assn.list (y + A.length + Z.length) (List.replicate O.length 0) *
-      (Assn.list (y + A.length + Z.length + O.length) (List.replicate VI.length 0) *
-      (Assn.list (y + A.length + Z.length + O.length + VI.length) (List.replicate EI.length 0) *
-      Assn.list (y + A.length + Z.length + O.length + VI.length + EI.length)
-        (List.replicate C.length 0))))) := by
-    rw [show A.length + Z.length + O.length + VI.length + EI.length + C.length =
-      A.length + (Z.length + (O.length + (VI.length + (EI.length + (C.length + 0))))) by wr_omega,
-      free_cut0 _ A.length _ _ rfl, free_cut0 _ Z.length _ _ rfl, free_cut0 _ O.length _ _ rfl,
-      free_cut0 _ VI.length _ _ rfl, free_cut0 _ EI.length _ _ rfl,
-      free_cut0 _ C.length _ _ rfl, Assn.free_zero, mul_one]
+    Meets w prog f ((stageAssembleSpec w).withCost fun x _ => x.cost) := by
+  sep_enter x with hPre
+  rcases hPre with ⟨hVI, hEI, hw, hhy, hyw⟩
+  dsimp only [AsmIdx.cost] at *
+  have hfree : Assn.free x.y (x.A.length + x.Z.length + x.O.length + x.VI.length +
+      x.EI.length + x.C.length) =
+      Assn.list x.y (List.replicate x.A.length 0) *
+      (Assn.list (x.y + x.A.length) (List.replicate x.Z.length 0) *
+      (Assn.list (x.y + x.A.length + x.Z.length) (List.replicate x.O.length 0) *
+      (Assn.list (x.y + x.A.length + x.Z.length + x.O.length) (List.replicate x.VI.length 0) *
+      (Assn.list (x.y + x.A.length + x.Z.length + x.O.length + x.VI.length)
+        (List.replicate x.EI.length 0) *
+      Assn.list (x.y + x.A.length + x.Z.length + x.O.length + x.VI.length + x.EI.length)
+        (List.replicate x.C.length 0))))) := by
+    rw [show x.A.length + x.Z.length + x.O.length + x.VI.length + x.EI.length + x.C.length =
+      x.A.length + (x.Z.length + (x.O.length + (x.VI.length + (x.EI.length + (x.C.length + 0)))))
+        by wr_omega,
+      free_cut _ x.A.length _ _ rfl, free_cut _ x.Z.length _ _ rfl,
+      free_cut _ x.O.length _ _ rfl, free_cut _ x.VI.length _ _ rfl,
+      free_cut _ x.EI.length _ _ rfl, free_cut _ x.C.length _ _ rfl, Assn.free_zero, mul_one]
     rfl
   sep_apply hfree
-  have hr1 : (List.replicate A.length 0).length = A.length := List.length_replicate
-  have hr2 : (List.replicate Z.length 0).length = Z.length := List.length_replicate
-  have hr3 : (List.replicate O.length 0).length = O.length := List.length_replicate
-  have hr4 : (List.replicate VI.length 0).length = VI.length := List.length_replicate
-  have hr5 : (List.replicate EI.length 0).length = EI.length := List.length_replicate
-  have hr6 : (List.replicate C.length 0).length = C.length := List.length_replicate
-  sep_step from (A, List.replicate A.length 0)
-  sep_step from (Z, List.replicate Z.length 0)
-  sep_step from (O, List.replicate O.length 0)
-  sep_step from (VS, VI, List.replicate VI.length 0)
-  sep_step from (ES, EI, List.replicate EI.length 0)
-  sep_step from (C, List.replicate C.length 0)
-  sep_apply (show Assn.list y A * (Assn.list (y + A.length) Z *
-      (Assn.list (y + A.length + Z.length) O *
-      (Assn.list (y + A.length + Z.length + O.length) (VI.map fun x => VS.getD x 0) *
-      (Assn.list (y + A.length + Z.length + O.length + VI.length)
-        (EI.map fun x => ES.getD x 0) *
-      Assn.list (y + A.length + Z.length + O.length + VI.length + EI.length) C)))) =
-      Assn.list y (stageWords (A ++ Z) O (VI.map fun x => VS.getD x 0)
-        (EI.map fun x => ES.getD x 0) C) by
+  have hr1 : (List.replicate x.A.length 0).length = x.A.length := List.length_replicate
+  have hr2 : (List.replicate x.Z.length 0).length = x.Z.length := List.length_replicate
+  have hr3 : (List.replicate x.O.length 0).length = x.O.length := List.length_replicate
+  have hr4 : (List.replicate x.VI.length 0).length = x.VI.length := List.length_replicate
+  have hr5 : (List.replicate x.EI.length 0).length = x.EI.length := List.length_replicate
+  have hr6 : (List.replicate x.C.length 0).length = x.C.length := List.length_replicate
+  sep_step from (x.A, List.replicate x.A.length 0)
+  sep_step from (x.Z, List.replicate x.Z.length 0)
+  sep_step from (x.O, List.replicate x.O.length 0)
+  sep_step from (x.VS, x.VI, List.replicate x.VI.length 0)
+  sep_step from (x.ES, x.EI, List.replicate x.EI.length 0)
+  sep_step from (x.C, List.replicate x.C.length 0)
+  sep_apply drop_gc (Assn.list x.zP x.Z * Assn.list x.oP x.O *
+    Assn.list x.vI x.VI * Assn.list x.eI x.EI * Assn.list x.cP x.C)
+  sep_apply (show Assn.list x.y x.A * (Assn.list (x.y + x.A.length) x.Z *
+      (Assn.list (x.y + x.A.length + x.Z.length) x.O *
+      (Assn.list (x.y + x.A.length + x.Z.length + x.O.length) (x.VI.map fun u => x.VS.getD u 0) *
+      (Assn.list (x.y + x.A.length + x.Z.length + x.O.length + x.VI.length)
+        (x.EI.map fun u => x.ES.getD u 0) *
+      Assn.list (x.y + x.A.length + x.Z.length + x.O.length + x.VI.length + x.EI.length) x.C)))) =
+      Assn.list x.y (stageWords (x.A ++ x.Z) x.O (x.VI.map fun u => x.VS.getD u 0)
+        (x.EI.map fun u => x.ES.getD u 0) x.C) by
     simp only [stageWords, List.append_assoc, Assn.list_append, List.length_map, Nat.add_assoc])
-  have hAZ : A.length + Z.length = (A ++ Z).length := (List.length_append).symm
+  obtain ⟨F_arr, hF_arr⟩ := packBox_mk
+      (Assn.list x.aP x.A * Assn.list x.vS x.VS * Assn.list x.eS x.ES *
+      Assn.list x.y (stageWords (x.A ++ x.Z) x.O (x.VI.map fun u => x.VS.getD u 0)
+        (x.EI.map fun u => x.ES.getD u 0) x.C))
+  sep_apply hF_arr
+  sep_apply free_seven x.hp
+  have hAZ : x.A.length + x.Z.length = (x.A ++ x.Z).length := (List.length_append).symm
   sep_step
   sep_step
   sep_step
@@ -246,6 +323,9 @@ theorem stageAssemble_meets {w : ℕ} {prog : Program} {f mapP copyP : ℕ}
   sep_step
   sep_step
   sep_step
+  sep_apply (list_seven x.hp x.y (x.A.length + x.Z.length) x.O.length x.i1
+    x.VI.length x.EI.length x.C.length).symm
+  sep_apply hF_arr.symm
   rw [hAZ]
   sep_run
 
@@ -263,8 +343,8 @@ wram_def hitTail (restrP asmP : ℕ)
 }
 
 /-- Logical index of `tailSpec`: the cylinder `cd`, the number `n` of cycles and radial paths to
-keep, the lists `A`, `Z` and `O`, the lists `VS` and `ES` with the positions `VI` and `EI`, and the
-free memory `rem`. -/
+keep, the lists `A`, `Z` and `O`, the lists `VS` and `ES` with the positions `VI` and `EI`,
+their pointers, and the free memory `rem`. -/
 structure TailIdx where
   cd : CylData
   n : ℕ
@@ -275,6 +355,17 @@ structure TailIdx where
   VI : List ℕ
   ES : List ℕ
   EI : List ℕ
+  cyl : ℕ
+  aP : ℕ
+  zP : ℕ
+  oP : ℕ
+  vS : ℕ
+  vI : ℕ
+  eS : ℕ
+  eI : ℕ
+  vq : ℕ
+  hp : ℕ
+  i1 : ℕ
   rem : ℕ
 
 /-- The memory of `hitTail`: twice the cylinder for the cut, and the words of the next stage. -/
@@ -286,35 +377,34 @@ noncomputable def TailIdx.cost (x : TailIdx) : ℕ :=
   234 * x.cd.enc.length + 17 * (x.A.length + x.Z.length + x.O.length) +
     25 * (x.VI.length + x.EI.length) + 650
 
+/-- Pure precondition of `hitTail`. -/
+noncomputable def TailIdx.Pre (w : ℕ) (x : TailIdx) : Prop :=
+  x.n ≤ x.cd.s ∧ x.n ≤ x.cd.K ∧
+  (∀ u ∈ x.VI, u < x.VS.length) ∧ (∀ u ∈ x.EI, u < x.ES.length) ∧ 1 < 2 ^ w ∧
+  x.cyl + x.cd.enc.length < 2 ^ w ∧ x.hp + 7 ≤ x.vq ∧ x.vq + x.mem + x.rem < 2 ^ w
+
 /-- Spec of `hitTail`: the first `n` cycles and radial paths of the cylinder `cd`, then the words
 and the header of the next stage, at `vq + 2 |cd.enc|`. -/
 noncomputable def tailSpec (w : ℕ) : Spec TailIdx where
-  pre := fun x args => ⨆ (cyl : ℕ) (aP : ℕ) (zP : ℕ) (oP : ℕ) (vS : ℕ) (vI : ℕ) (eS : ℕ)
-      (eI : ℕ) (vq : ℕ) (hp : ℕ) (i1 : ℕ),
-    ⌜args = [cyl, x.cd.enc.length, x.n, aP, x.A.length, zP, x.Z.length, oP, x.O.length, vS, vI,
-        x.VI.length, eS, eI, x.EI.length, vq, hp, i1] ∧ x.n ≤ x.cd.s ∧ x.n ≤ x.cd.K ∧
-      (∀ u ∈ x.VI, u < x.VS.length) ∧ (∀ u ∈ x.EI, u < x.ES.length) ∧ 1 < 2 ^ w ∧
-      cyl + x.cd.enc.length < 2 ^ w ∧ hp + 7 ≤ vq ∧ vq + x.mem + x.rem < 2 ^ w⌝ *
-    Assn.list cyl x.cd.enc * Assn.list aP x.A * Assn.list zP x.Z * Assn.list oP x.O *
-    Assn.list vS x.VS * Assn.list vI x.VI * Assn.list eS x.ES * Assn.list eI x.EI *
-    (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) * (hp + 4 ↦ 0) * (hp + 5 ↦ 0) *
-    (hp + 6 ↦ 0) * Assn.free vq (x.mem + x.rem)
-  post := fun x args v => ⨆ (cyl : ℕ) (aP : ℕ) (zP : ℕ) (oP : ℕ) (vS : ℕ) (vI : ℕ) (eS : ℕ)
-      (eI : ℕ) (vq : ℕ) (hp : ℕ) (i1 : ℕ),
-    ⌜args = [cyl, x.cd.enc.length, x.n, aP, x.A.length, zP, x.Z.length, oP, x.O.length, vS, vI,
-        x.VI.length, eS, eI, x.EI.length, vq, hp, i1] ∧
-      v = vq + 2 * x.cd.enc.length + (stageWords (x.A ++ x.Z) x.O (x.VI.map fun u => x.VS.getD u 0)
+  pre := fun x args =>
+    ⌜args = [x.cyl, x.cd.enc.length, x.n, x.aP, x.A.length, x.zP, x.Z.length, x.oP, x.O.length,
+        x.vS, x.vI, x.VI.length, x.eS, x.eI, x.EI.length, x.vq, x.hp, x.i1] ∧ x.Pre w⌝ *
+    Assn.list x.cyl x.cd.enc * Assn.list x.aP x.A * Assn.list x.zP x.Z * Assn.list x.oP x.O *
+    Assn.list x.vS x.VS * Assn.list x.vI x.VI * Assn.list x.eS x.ES * Assn.list x.eI x.EI *
+    Assn.free x.hp 7 * Assn.free x.vq (x.mem + x.rem)
+  post := fun x args v =>
+    ⌜args = [x.cyl, x.cd.enc.length, x.n, x.aP, x.A.length, x.zP, x.Z.length, x.oP, x.O.length,
+        x.vS, x.vI, x.VI.length, x.eS, x.eI, x.EI.length, x.vq, x.hp, x.i1] ∧
+      v = x.vq + 2 * x.cd.enc.length + (stageWords (x.A ++ x.Z) x.O (x.VI.map fun u => x.VS.getD u 0)
         (x.EI.map fun u => x.ES.getD u 0) (x.cd.restrictWords x.n x.n)).length ∧
-      v ≤ vq + x.mem⌝ *
-    Assn.list cyl x.cd.enc * Assn.list aP x.A * Assn.list zP x.Z * Assn.list oP x.O *
-    Assn.list vS x.VS * Assn.list vI x.VI * Assn.list eS x.ES * Assn.list eI x.EI *
-    (hp ↦ vq + 2 * x.cd.enc.length) * (hp + 1 ↦ (x.A ++ x.Z).length) * (hp + 2 ↦ x.O.length) *
-    (hp + 3 ↦ i1) * (hp + 4 ↦ x.VI.length) * (hp + 5 ↦ x.EI.length) *
-    (hp + 6 ↦ (x.cd.restrictWords x.n x.n).length) *
-    Assn.list (vq + 2 * x.cd.enc.length) (stageWords (x.A ++ x.Z) x.O
+      v ≤ x.vq + x.mem⌝ *
+    Assn.list x.aP x.A * Assn.list x.vS x.VS * Assn.list x.eS x.ES *
+    Assn.list x.hp [x.vq + 2 * x.cd.enc.length, (x.A ++ x.Z).length, x.O.length, x.i1, x.VI.length,
+      x.EI.length, (x.cd.restrictWords x.n x.n).length] *
+    Assn.list (x.vq + 2 * x.cd.enc.length) (stageWords (x.A ++ x.Z) x.O
       (x.VI.map fun u => x.VS.getD u 0) (x.EI.map fun u => x.ES.getD u 0)
       (x.cd.restrictWords x.n x.n)) *
-    Assn.free v x.rem
+    Assn.free v x.rem * Assn.gc
 
 /-- Logical index of `hitSpec`: a stage `St` with its deletions `Al`, the numbers `p` and `n`, the
 first gap radial path `T₀`, the restriction cycle `c`, the letter `ℓ` with its linkage `L`, a bound
@@ -394,13 +484,6 @@ private theorem getElem_of_getD {l : List ℕ} {i v : ℕ} (h : l.getD i 0 = v) 
     l[i] = v := by
   rw [← List.getD_eq_getElem l 0 hi]; exact h
 
-private theorem free_cut (h n r h' : ℕ) (e : h + n = h') :
-    Assn.free h (n + r) = Assn.free h n * Assn.free h' r := by
-  subst e; exact Assn.free_add' h n r
-
-private theorem free_one (a : ℕ) : Assn.free a 1 = (a ↦ 0) := by
-  rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
-
 local instance {a n : ℕ} : Affine (Assn.block a n) := ⟨Assn.noDebt_block a n⟩
 
 set_option maxHeartbeats 2000000 in
@@ -409,55 +492,63 @@ theorem hitTail_meets {w : ℕ} {prog : Program} {f restrP asmP : ℕ}
     (hproc : prog.procs[f]? = some (hitTail restrP asmP))
     (hrestr : Meets w prog restrP ((restrictCylSpec w).withCost fun x _ =>
       200 * x.1.enc.length + 300))
-    (hasm : Meets w prog asmP ((stageAssembleSpec w).withCost fun x _ =>
-      17 * (x.1.length + x.2.1.length + x.2.2.1.length + x.2.2.2.2.2.2.2.length) +
-      25 * (x.2.2.2.2.1.length + x.2.2.2.2.2.2.1.length) + 300)) :
+    (hasm : Meets w prog asmP ((stageAssembleSpec w).withCost fun x _ => x.cost)) :
     Meets w prog f ((tailSpec w).withCost fun x _ => x.cost) := by
-  sep_enter ⟨cd, n, A, Z, O, VS, VI, ES, EI, rem⟩ with hns hnK hVI hEI hw hcyl hvq hfit
-  try dsimp only [TailIdx.mem, TailIdx.cost] at *
-  obtain ⟨R1, hR1⟩ : ∃ R1, R1 = 2 * cd.enc.length + A.length + Z.length + O.length +
-      VI.length + EI.length + rem := ⟨_, rfl⟩
-  sep_apply (show Assn.free vq (4 * cd.enc.length + A.length + Z.length + O.length + VI.length +
-      EI.length + rem) = Assn.free vq (2 * cd.enc.length + R1) by congr 1; wr_omega)
-  have hrw1 : vq + 2 * cd.enc.length + R1 < 2 ^ w := by wr_omega
-  sep_step from (cd, n, n, R1)
-  obtain ⟨ls', hls'⟩ : ∃ ls', cd.restrictWords n n = encParts ls' := ⟨_, rfl⟩
-  have hrw0 : (cd.restrictWords n n).getD 0 0 = ls'.length := by rw [hls', encParts_getD_zero]
-  have hrwL : (cd.restrictWords n n).getD (ls'.length + 1) 0 =
-      (cd.restrictWords n n).length := by
+  sep_enter x with hPre
+  rcases hPre with ⟨hns, hnK, hVI, hEI, hw, hcyl, hvq, hfit⟩
+  dsimp only [TailIdx.mem, TailIdx.cost] at *
+  obtain ⟨F_tail, hF_tail⟩ := packBox_mk
+      (Assn.list x.aP x.A * Assn.list x.zP x.Z * Assn.list x.oP x.O *
+      Assn.list x.vS x.VS * Assn.list x.vI x.VI * Assn.list x.eS x.ES * Assn.list x.eI x.EI *
+      Assn.free x.hp 7)
+  sep_apply hF_tail
+  obtain ⟨R1, hR1⟩ : ∃ R1, R1 = 2 * x.cd.enc.length + x.A.length + x.Z.length + x.O.length +
+      x.VI.length + x.EI.length + x.rem := ⟨_, rfl⟩
+  sep_apply (show Assn.free x.vq (4 * x.cd.enc.length + x.A.length + x.Z.length + x.O.length +
+      x.VI.length + x.EI.length + x.rem) = Assn.free x.vq (2 * x.cd.enc.length + R1) by
+    congr 1; wr_omega)
+  have hrw1 : x.vq + 2 * x.cd.enc.length + R1 < 2 ^ w := by wr_omega
+  sep_step from (x.cd, x.n, x.n, R1)
+  obtain ⟨ls', hls'⟩ : ∃ ls', x.cd.restrictWords x.n x.n = encParts ls' := ⟨_, rfl⟩
+  have hrw0 : (x.cd.restrictWords x.n x.n).getD 0 0 = ls'.length := by rw [hls', encParts_getD_zero]
+  have hrwL : (x.cd.restrictWords x.n x.n).getD (ls'.length + 1) 0 =
+      (x.cd.restrictWords x.n x.n).length := by
     rw [hls', encParts_getD_start ls' le_rfl, partStart_length]
-  have hrwlen : ls'.length + 2 ≤ (cd.restrictWords n n).length := by
+  have hrwlen : ls'.length + 2 ≤ (x.cd.restrictWords x.n x.n).length := by
     rw [hls', encParts_length]; wr_omega
   sep_step
   have e := hk2.trans (getElem_of_getD hrw0 (by wr_omega)); subst e
   sep_step
   have e := hcl.trans (getElem_of_getD hrwL (by wr_omega)); subst e
   sep_step
-  try subst hy
-  have hcl2 : (cd.restrictWords n n).length ≤ 2 * cd.enc.length := by wr_omega
-  sep_apply (show Assn.free (vq + 2 * cd.enc.length) R1 =
-      Assn.free (vq + 2 * cd.enc.length) (A.length + Z.length + O.length + VI.length +
-        EI.length + (cd.restrictWords n n).length) *
-      Assn.free (vq + 2 * cd.enc.length + (A.length + Z.length + O.length + VI.length +
-        EI.length + (cd.restrictWords n n).length)) (R1 - (A.length + Z.length + O.length +
-        VI.length + EI.length + (cd.restrictWords n n).length)) by
+  subst hy
+  have hcl2 : (x.cd.restrictWords x.n x.n).length ≤ 2 * x.cd.enc.length := by wr_omega
+  sep_apply (show Assn.free (x.vq + 2 * x.cd.enc.length) R1 =
+      Assn.free (x.vq + 2 * x.cd.enc.length) (x.A.length + x.Z.length + x.O.length + x.VI.length +
+        x.EI.length + (x.cd.restrictWords x.n x.n).length) *
+      Assn.free (x.vq + 2 * x.cd.enc.length + (x.A.length + x.Z.length + x.O.length + x.VI.length +
+        x.EI.length + (x.cd.restrictWords x.n x.n).length)) (R1 - (x.A.length + x.Z.length +
+        x.O.length + x.VI.length + x.EI.length + (x.cd.restrictWords x.n x.n).length)) by
     rw [← free_cut _ _ _ _ rfl]; congr 1; wr_omega)
-  sep_apply (show Assn.free (vq + 2 * cd.enc.length + (A.length + Z.length + O.length +
-      VI.length + EI.length + (cd.restrictWords n n).length)) (R1 - (A.length + Z.length +
-      O.length + VI.length + EI.length + (cd.restrictWords n n).length)) =
-      Assn.free (vq + 2 * cd.enc.length + A.length + Z.length + O.length + VI.length +
-        EI.length + (cd.restrictWords n n).length) rem *
-      Assn.free (vq + 2 * cd.enc.length + A.length + Z.length + O.length + VI.length +
-        EI.length + (cd.restrictWords n n).length + rem) (R1 - (A.length + Z.length +
-        O.length + VI.length + EI.length + (cd.restrictWords n n).length) - rem) by
+  sep_apply (show Assn.free (x.vq + 2 * x.cd.enc.length + (x.A.length + x.Z.length + x.O.length +
+      x.VI.length + x.EI.length + (x.cd.restrictWords x.n x.n).length)) (R1 - (x.A.length +
+      x.Z.length + x.O.length + x.VI.length + x.EI.length +
+      (x.cd.restrictWords x.n x.n).length)) =
+      Assn.free (x.vq + 2 * x.cd.enc.length + x.A.length + x.Z.length + x.O.length + x.VI.length +
+        x.EI.length + (x.cd.restrictWords x.n x.n).length) x.rem *
+      Assn.free (x.vq + 2 * x.cd.enc.length + x.A.length + x.Z.length + x.O.length + x.VI.length +
+        x.EI.length + (x.cd.restrictWords x.n x.n).length + x.rem) (R1 - (x.A.length + x.Z.length +
+        x.O.length + x.VI.length + x.EI.length + (x.cd.restrictWords x.n x.n).length) - x.rem) by
     rw [← free_cut _ _ _ _ rfl]; congr 1 <;> wr_omega)
-  have hyw : vq + 2 * cd.enc.length + A.length + Z.length + O.length + VI.length + EI.length +
-      (cd.restrictWords n n).length < 2 ^ w := by wr_omega
-  have hy7 : hp + 7 ≤ vq + 2 * cd.enc.length := by wr_omega
-  sep_step from (A, Z, O, VS, VI, ES, EI, cd.restrictWords n n)
+  sep_apply hF_tail.symm
+  let AIdx : AsmIdx := ⟨x.A, x.Z, x.O, x.VS, x.VI, x.ES, x.EI, x.cd.restrictWords x.n x.n,
+    x.aP, x.zP, x.oP, x.vS, x.vI, x.eS, x.eI, vr, x.vq + 2 * x.cd.enc.length, x.hp, x.i1⟩
+  have hAPre : AIdx.Pre w :=
+    ⟨hVI, hEI, hw, by dsimp only [AIdx]; wr_omega, by dsimp only [AIdx]; wr_omega⟩
+  sep_step from AIdx
+  dsimp only [AIdx, AsmIdx.cost] at *
   sep_step
   all_goals first
-    | wr_omega
     | (simp only [stageWords, List.length_append, List.length_map]; wr_omega)
     | (simp only [TailIdx.mem]; wr_omega)
 
@@ -472,65 +563,71 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
     (hpaste : Meets w prog pasteP (cellPasteSpec w cPaste))
     (htail : Meets w prog tailP ((tailSpec w).withCost fun x _ => x.cost)) :
     Meets w prog f (hitSpec w D c107 cPaste) := by
-  sep_enter ⟨G, σ, WD, t0, M, keep, j, s, a, St, Al, p, n, T₀, c, ℓ, L, N, rem⟩ with
+  sep_enter x with
     hLst hAnd hAeq hp5 hKp hn hMn hT₀ hT₀n hc hLex hsz hlk hsw haP hrP hvP heP hcyP hlkw hhp
+  generalize hQ : (fun (o : Outcome) (_ : Regs) => (hitSpec w D c107 cPaste).post x
+      [x.p, x.n, x.c, x.ℓ.code, surfaceD D x.p * x.n, x.T₀, aP, x.Al.length, rP,
+        x.St.R.words.length, x.St.i₀.1, vP, x.St.emb.vList.length, eP, x.St.emb.eList.length,
+        cyP, x.St.cylWords.length, lk, (Transaction.mk x.L).encode.length, hp] o.value) = Q_post
   obtain ⟨hcs, hL⟩ := hLex
-  obtain ⟨X, hX⟩ : ∃ X, hitX c107 p n N = X := ⟨_, rfl⟩
-  obtain ⟨bud, hbud⟩ : ∃ b, hitBud c107 cPaste p n N = b := ⟨_, rfl⟩
-  obtain ⟨Pb, hPb⟩ : ∃ P, cPaste * (2 * N + X + 1) = P := ⟨_, rfl⟩
-  have hbudX : bud = 400 * (N + n + X + Pb) + 1000 := by rw [← hbud, ← hPb, ← hX]; rfl
+  obtain ⟨X, hX⟩ : ∃ X, hitX c107 x.p x.n x.N = X := ⟨_, rfl⟩
+  obtain ⟨bud, hbud⟩ : ∃ b, hitBud c107 cPaste x.p x.n x.N = b := ⟨_, rfl⟩
+  obtain ⟨Pb, hPb⟩ : ∃ P, cPaste * (2 * x.N + X + 1) = P := ⟨_, rfl⟩
+  have hbudX : bud = 400 * (x.N + x.n + X + Pb) + 1000 := by rw [← hbud, ← hPb, ← hX]; rfl
   rw [hbud] at hhp ⊢
-  have hswl : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length =
-      Al.length + St.R.words.length + St.emb.vList.length + St.emb.eList.length +
-        St.cylWords.length := by simp [stageWords]; wr_omega
+  have hswl : (stageWords x.Al x.St.R.words x.St.emb.vList x.St.emb.eList x.St.cylWords).length =
+      x.Al.length + x.St.R.words.length + x.St.emb.vList.length + x.St.emb.eList.length +
+        x.St.cylWords.length := by simp [stageWords]; wr_omega
   rw [hswl] at hsz
-  obtain ⟨K107, hK107⟩ : ∃ K, c107 (p, n) * (St.cylWords.length +
-      (Transaction.mk L).encode.length + n + 1) = K := ⟨_, rfl⟩
+  obtain ⟨K107, hK107⟩ : ∃ K, c107 (x.p, x.n) * (x.St.cylWords.length +
+      (Transaction.mk x.L).encode.length + x.n + 1) = K := ⟨_, rfl⟩
   have hK107X : K107 ≤ X := by
     rw [← hK107, ← hX, hitX]
     exact Nat.mul_le_mul_left _ (by wr_omega)
-  obtain ⟨R1, hR1⟩ : ∃ R1, R1 = bud + rem - (7 + n + K107) := ⟨_, rfl⟩
-  have hfree : Assn.free hp (bud + rem) = (hp ↦ 0) * ((hp + 1 ↦ 0) * ((hp + 2 ↦ 0) *
-      ((hp + 3 ↦ 0) * ((hp + 4 ↦ 0) * ((hp + 5 ↦ 0) * ((hp + 6 ↦ 0) *
-      (Assn.free (hp + 7) n * Assn.free (hp + 7 + n) (K107 + R1)))))))) := by
-    conv_lhs => rw [show bud + rem = 1 + (1 + (1 + (1 + (1 + (1 + (1 + (n + (K107 + R1)))))))) by
-      wr_omega]
-    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by wr_omega),
-      free_cut (hp + 2) 1 _ (hp + 3) (by wr_omega), free_cut (hp + 3) 1 _ (hp + 4) (by wr_omega),
-      free_cut (hp + 4) 1 _ (hp + 5) (by wr_omega), free_cut (hp + 5) 1 _ (hp + 6) (by wr_omega),
-      free_cut (hp + 6) 1 _ (hp + 7) (by wr_omega), free_cut (hp + 7) n _ (hp + 7 + n) rfl,
-      free_one, free_one, free_one, free_one, free_one, free_one, free_one]
+  obtain ⟨F_ro1, hF_ro1⟩ := packBox_mk
+      (Assn.list aP x.Al * Assn.list rP x.St.R.words * Assn.list vP x.St.emb.vList *
+      Assn.list eP x.St.emb.eList)
+  sep_apply hF_ro1
+  obtain ⟨R1, hR1⟩ : ∃ R1, R1 = bud + x.rem - (7 + x.n + K107) := ⟨_, rfl⟩
+  have hfree : Assn.free hp (bud + x.rem) =
+      Assn.free hp 7 * (Assn.free (hp + 7) x.n * Assn.free (hp + 7 + x.n) (K107 + R1)) := by
+    conv_lhs => rw [show bud + x.rem = 7 + (x.n + (K107 + R1)) by wr_omega]
+    rw [free_cut hp 7 _ (hp + 7) rfl, free_cut (hp + 7) x.n _ (hp + 7 + x.n) rfl]
   sep_apply hfree
   sep_step
-  sep_step from (T₀, n)
+  sep_step from (x.T₀, x.n)
   sep_step
   subst hh8
-  have hgap : Assn.list (hp + 7) (List.range' T₀ n) = Assn.list (hp + 7)
-      (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).gapEnc := by
-    rw [range'_eq_ofFn]; rfl
-  sep_apply hgap
-  have hpre107 := Stage.idx107_pre (D := D) St hp5 hKp hn hT₀ hT₀n hc hL R1
-  have hcost107 : lemma107Cost c107 (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1) = K107 := hK107
-  sep_apply (show Assn.free (hp + 7 + n) (K107 + R1) = Assn.free (hp + 7 + n)
-      (lemma107Cost c107 (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1) +
-        (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).rem) by rw [hcost107]; rfl)
-  have hcylw : cyP + (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).cylEnc.length < 2 ^ w :=
-    hcyP
-  -- bounds for the link and gap arrays passed to Lemma 10.7
-  have hlinkw : lk + (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).linkEnc.length < 2 ^ w :=
-    hlkw
-  have hgapw : hp + 7 + (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).n < 2 ^ w := by
-    show hp + 7 + n < 2 ^ w; wr_omega
-  have hfit107 : hp + 7 + n + lemma107Cost c107 (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1) +
-      (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).rem < 2 ^ w := by
-    rw [hcost107]; show hp + 7 + n + K107 + R1 < 2 ^ w; wr_omega
-  sep_step from (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1)
-  rw [hcost107] at h_9
-  clear hpre107 hfit107 hcylw hgap hfree
+  obtain ⟨I107, hI107⟩ : ∃ y,
+      y = x.St.idx107 x.p x.n x.T₀ x.c hT₀n x.ℓ (surfaceD D x.p * x.n) x.L R1 := ⟨_, rfl⟩
+  have hI107_cyl : I107.cylEnc = x.St.cylWords := by rw [hI107]; rfl
+  have hI107_lk : I107.linkEnc = (Transaction.mk x.L).encode := by rw [hI107]; rfl
+  have hI107_gap : I107.gapEnc = List.range' x.T₀ x.n := by rw [hI107, range'_eq_ofFn]; rfl
+  have hI107_n : I107.n = x.n := by rw [hI107]; rfl
+  have hI107_rem : I107.rem = R1 := by rw [hI107]; rfl
+  have hI107_p : I107.p = x.p := by rw [hI107]; rfl
+  have hI107_c : I107.c = x.c := by rw [hI107]; rfl
+  have hI107_ℓ : I107.ℓ = x.ℓ := by rw [hI107]; rfl
+  have hI107_code : x.ℓ.code = I107.ℓ.code := by rw [hI107_ℓ]
+  have hI107_r : I107.r = surfaceD D x.p * x.n := by rw [hI107]; rfl
+  have hpre107 := hI107.symm ▸ Stage.idx107_pre (D := D) x.St hp5 hKp hn hT₀ hT₀n hc hL R1
+  have hcost107 : lemma107Cost c107 I107 = K107 := by rw [hI107]; exact hK107
+  rw [← hI107_cyl, ← hI107_lk, ← hI107_gap, ← hcost107, ← hI107_rem]
+  have hcylw : cyP + I107.cylEnc.length < 2 ^ w := by rw [hI107_cyl]; exact hcyP
+  have hlinkw : lk + I107.linkEnc.length < 2 ^ w := by rw [hI107_lk]; exact hlkw
+  have hgapw : hp + 7 + I107.n < 2 ^ w := by rw [hI107_n]; wr_omega
+  have hfit107 : hp + 7 + x.n + lemma107Cost c107 I107 + I107.rem < 2 ^ w := by
+    rw [hcost107, hI107_rem]; wr_omega
+  sep_step from I107 with _ _ _ _ _ h107_o h107_ov h107_v h107_ans
+  rw [hcost107] at h107_v
+  rw [hI107_cyl, hI107_lk, hI107_rem]
+  clear hpre107 hfit107 hcylw hlinkw hgapw hfree hI107_n hI107_p hI107_c hI107_ℓ hI107_r hI107_gap
+    hI107_cyl hI107_lk hI107_rem hI107_code hcyP hlkw hlk hsw hswl hK107 hX
   obtain ⟨Zl, B, vE, eE, cd, hout, hns, hnK, hZl, hvE, heE, hZnd, hpre, hans⟩ :=
-    Stage.hitStep St hLst hn hMn hT₀ hT₀n hc hL h_10
+    Stage.hitStep x.St hLst hn hMn hT₀ hT₀n hc hL (hI107 ▸ h107_ans)
+  clear hLst hp5 hKp hMn hT₀ hT₀n hc hcs hL h107_ans hI107
   subst hout
-  sep_apply list_lemma107Words outPtr Zl B vE eE cd.enc
+  sep_apply list_lemma107Words_part1 outPtr Zl B vE eE cd.enc
   have h107len := congrArg List.length (lemma107Words_eq Zl B vE eE cd.enc)
   simp only [List.length_append, List.length_cons, List.length_nil] at h107len
   sep_step
@@ -549,121 +646,143 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
   subst hbcB
   have e : zL = Zl.length := by wr_omega
   subst e
+  sep_apply drop_gc (Assn.list (hp + 7) I107.gapEnc * (hp + 7 + x.n ↦ outPtr) *
+    (hp + 7 + x.n + 1 ↦ (lemma107Words Zl B vE eE cd.enc).length) *
+    Assn.block (hp + 7 + x.n + 2) (outPtr - (hp + 7 + x.n + 2)) *
+    Assn.list outPtr [5, 7, 7 + Zl.length, 7 + Zl.length + B.encode.length,
+      7 + Zl.length + B.encode.length + vE.length,
+      7 + Zl.length + B.encode.length + vE.length + eE.length,
+      7 + Zl.length + B.encode.length + vE.length + eE.length + cd.enc.length] *
+    Assn.block (outPtr + (lemma107Words Zl B vE eE cd.enc).length)
+      (v8 - (outPtr + (lemma107Words Zl B vE eE cd.enc).length)))
   -- the deletions of Lemma 10.7, moved into `G`
   have hout107 : (lemma107Words Zl B vE eE cd.enc).length ≤ K107 := by wr_omega
-  obtain ⟨KP, hKP⟩ : ∃ k, (St.pasteIdx Zl B 0).cost cPaste = k := ⟨_, rfl⟩
-  have hKPeq : ∀ r, (St.pasteIdx Zl B r).cost cPaste = KP := fun r => hKP
+  obtain ⟨KP, hKP⟩ : ∃ k, (x.St.pasteIdx Zl B 0).cost cPaste = k := ⟨_, rfl⟩
+  have hKPeq : ∀ r, (x.St.pasteIdx Zl B r).cost cPaste = KP := fun r => hKP
   have hKPle : KP ≤ Pb := by
-    have hlb := St.pasteIdx_labBound_le Zl B 0 hAnd hAeq
+    have hlb := x.St.pasteIdx_labBound_le Zl B 0 hAnd hAeq
     rw [← hKP, ← hPb, CellPasteIdx.cost]
     apply Nat.mul_le_mul_left
     simp only [Stage.pasteIdx, List.length_map] at hlb ⊢
     wr_omega
+  clear hPb hKP
   obtain ⟨R2, hR2⟩ : ∃ R2, R2 = R1 - (Zl.length + KP) := ⟨_, rfl⟩
-  have hfree2 : Assn.free v8 (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).rem =
+  have hfree2 : Assn.free v8 R1 =
       Assn.list v8 (List.replicate Zl.length 0) * Assn.free (v8 + Zl.length) (KP + R2) := by
-    show Assn.free v8 R1 = _
     rw [show R1 = Zl.length + (KP + R2) by wr_omega, free_cut v8 Zl.length _ (v8 + Zl.length) rfl]
     rfl
   sep_apply hfree2
-  have hZlt : ∀ x ∈ Zl, x < St.emb.vList.length := fun x hx => by
-    rw [SocietyEmbed.vList_length]; exact (hZl x hx).1
-  sep_step from (St.emb.vList, Zl, List.replicate Zl.length 0)
+  sep_apply hF_ro1.symm
+  have hZlt : ∀ u ∈ Zl, u < x.St.emb.vList.length := fun u hu => by
+    rw [SocietyEmbed.vList_length]; exact (hZl u hu).1
+  sep_step from (x.St.emb.vList, Zl, List.replicate Zl.length 0)
   sep_step
   subst hhq
-  sep_apply (show Assn.free (v8 + Zl.length) (KP + R2) = Assn.free (v8 + Zl.length)
-      ((St.pasteIdx Zl B R2).cost cPaste + (St.pasteIdx Zl B R2).rem) by rw [hKPeq]; rfl)
-  have hzw : v8 + (St.pasteIdx Zl B R2).Z.length < 2 ^ w := by
-    simp only [Stage.pasteIdx, List.length_map]; wr_omega
-  have hbw : outPtr + (7 + Zl.length) + (St.pasteIdx Zl B R2).B.encode.length < 2 ^ w := by
-    show outPtr + (7 + Zl.length) + B.encode.length < 2 ^ w; wr_omega
-  have hpw : v8 + Zl.length + (St.pasteIdx Zl B R2).cost cPaste + (St.pasteIdx Zl B R2).rem <
-      2 ^ w := by
-    rw [hKPeq]; show v8 + Zl.length + KP + R2 < 2 ^ w; wr_omega
-  have hZlen : Zl.length = (St.pasteIdx Zl B R2).Z.length := by simp [Stage.pasteIdx]
-  have hBlen : 7 + Zl.length + B.encode.length - (7 + Zl.length) =
-      (St.pasteIdx Zl B R2).B.encode.length := by show _ = B.encode.length; wr_omega
-  have hpreP := hpre R2
-  have hrPw : rP + (St.pasteIdx Zl B R2).R.words.length < 2 ^ w := hrP
-  have hvPw : vP + (St.pasteIdx Zl B R2).vEmb.length < 2 ^ w := hvP
-  have hePw : eP + (St.pasteIdx Zl B R2).eEmb.length < 2 ^ w := heP
-  sep_step from (St.pasteIdx Zl B R2)
-  rw [hKPeq] at h_16
-  obtain ⟨St', hLst', hRw', hA', hvl', hel', hcw', hi0'⟩ := hans R2 out h_18
-  clear hpreP hrPw hvPw hePw hzw hbw hBlen hZlt
+  obtain ⟨PI, hPI⟩ : ∃ y, y = x.St.pasteIdx Zl B R2 := ⟨_, rfl⟩
+  have hPI_R : PI.R.words = x.St.R.words := by rw [hPI]; rfl
+  have hPI_i0 : PI.i₀ = x.St.i₀.1 := by rw [hPI]; rfl
+  have hPI_Z : PI.Z = Zl.map (fun u => x.St.emb.vList.getD u 0) := by rw [hPI]; rfl
+  have hPI_B : PI.B = B := by rw [hPI]; rfl
+  have hPI_vE : PI.vEmb = x.St.emb.vList := by rw [hPI]; rfl
+  have hPI_eE : PI.eEmb = x.St.emb.eList := by rw [hPI]; rfl
+  have hPI_rem : PI.rem = R2 := by rw [hPI]; rfl
+  have hPI_cost : PI.cost cPaste = KP := by rw [hPI]; exact hKPeq R2
+  have hZlen : Zl.length = PI.Z.length := by rw [hPI_Z, List.length_map]
+  have hBlen : 7 + Zl.length + B.encode.length - (7 + Zl.length) = PI.B.encode.length := by
+    rw [hPI_B]; wr_omega
+  have hzw : v8 + PI.Z.length < 2 ^ w := by rw [← hZlen]; wr_omega
+  have hbw : outPtr + (7 + Zl.length) + PI.B.encode.length < 2 ^ w := by rw [hPI_B]; wr_omega
+  have hpw : v8 + Zl.length + PI.cost cPaste + PI.rem < 2 ^ w := by
+    rw [hPI_cost, hPI_rem]; wr_omega
+  have hpreP := hPI.symm ▸ hpre R2
+  have hrPw : rP + PI.R.words.length < 2 ^ w := by rw [hPI_R]; exact hrP
+  have hvPw : vP + PI.vEmb.length < 2 ^ w := by rw [hPI_vE]; exact hvP
+  have hePw : eP + PI.eEmb.length < 2 ^ w := by rw [hPI_eE]; exact heP
+  rw [← hPI_Z, ← hPI_R, ← hPI_vE, ← hPI_eE, ← hPI_B, ← hPI_cost, ← hPI_rem]
+  sep_step from PI with _ _ _ hP_o hP_ov hP_v hP_ans
+  rw [hPI_cost] at hP_v
+  rw [hPI_R, hPI_vE, hPI_eE, hPI_B, hPI_rem]
+  obtain ⟨St', hLst', hRw', hA', hvl', hel', hcw', hi0'⟩ := hans R2 out (hPI ▸ hP_ans)
+  clear hpreP hrPw hvPw hePw hzw hbw hpw hBlen hZlt hPI_R hPI_i0 hPI_B hPI_vE hPI_eE hPI_rem
+    hpre hans hP_ans hfree2 hF_ro1 hKPeq haP hvP heP
   sep_step
   sep_step
+  sep_apply drop_gc (Assn.list (outPtr + 7) Zl *
+    Assn.list (outPtr + (7 + Zl.length)) B.encode *
+    (v8 + Zl.length ↦ outPtr_1) * (v8 + Zl.length + 1 ↦ out.length) *
+    Assn.block (v8 + Zl.length + 2) (outPtr_1 - (v8 + Zl.length + 2)) *
+    Assn.block (outPtr_1 + out.length) (vq - (outPtr_1 + out.length)))
   have hw1 : 1 < 2 ^ w := by wr_omega
   have hcylw : outPtr + (7 + Zl.length + B.encode.length + vE.length + eE.length) +
       cd.enc.length < 2 ^ w := by wr_omega
-  sep_apply (show Assn.list rP (St.pasteIdx Zl B R2).R.words = Assn.list rP St.R.words from rfl)
-  sep_apply (show Assn.list vP (St.pasteIdx Zl B R2).vEmb = Assn.list vP St.emb.vList from rfl)
-  sep_apply (show Assn.list eP (St.pasteIdx Zl B R2).eEmb = Assn.list eP St.emb.eList from rfl)
-  sep_apply (show Assn.list cyP (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).cylEnc =
-    Assn.list cyP St.cylWords from rfl)
-  sep_apply (show Assn.list lk (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).linkEnc =
-    Assn.list lk (Transaction.mk L).encode from rfl)
   have houtKP : out.length ≤ KP := by wr_omega
-  have hZm : (St.pasteIdx Zl B R2).Z.length = Zl.length := by simp [Stage.pasteIdx]
+  have hZm : PI.Z.length = Zl.length := hZlen.symm
   have hs32 : 7 + Zl.length + B.encode.length + vE.length - (7 + Zl.length + B.encode.length) =
       vE.length := by wr_omega
   have hs43 : 7 + Zl.length + B.encode.length + vE.length + eE.length -
       (7 + Zl.length + B.encode.length + vE.length) = eE.length := by wr_omega
   have hs54 : 7 + Zl.length + B.encode.length + vE.length + eE.length + cd.enc.length -
       (7 + Zl.length + B.encode.length + vE.length + eE.length) = cd.enc.length := by wr_omega
-  have hvEb : ∀ x ∈ vE, x < St.emb.vList.length := fun x hx => by
-    rw [SocietyEmbed.vList_length]; exact hvE x hx
-  have heEb : ∀ x ∈ eE, x < St.emb.eList.length := fun x hx => by
-    rw [SocietyEmbed.eList_length]; exact heE x hx
+  have hvEb : ∀ u ∈ vE, u < x.St.emb.vList.length := fun u hu => by
+    rw [SocietyEmbed.vList_length]; exact hvE u hu
+  have heEb : ∀ u ∈ eE, u < x.St.emb.eList.length := fun u hu => by
+    rw [SocietyEmbed.eList_length]; exact heE u hu
   -- the header of the next stage
-  have hRl := SurfaceRendition.words_length St.R
+  have hRl := SurfaceRendition.words_length x.St.R
   sep_step
-  have e := hfc.trans (getElem_of_getD (SurfaceRendition.words_getD_zero St.R) (by wr_omega))
+  have e := hfc.trans (getElem_of_getD (SurfaceRendition.words_getD_zero x.St.R) (by wr_omega))
   subst e
   sep_step
-  have e := hnc.trans (getElem_of_getD (SurfaceRendition.words_getD_cells St.R) (by wr_omega))
+  have e := hnc.trans (getElem_of_getD (SurfaceRendition.words_getD_cells x.St.R) (by wr_omega))
   subst e
-  have hi1 : St.R.cells.length - 1 + B.center < 2 ^ w := by
+  have hi1 : x.St.R.cells.length - 1 + B.center < 2 ^ w := by
     have h1 := St'.i₀.isLt
     have h2 := SurfaceRendition.cells_length_le St'.R
     rw [hRw'] at h2
     wr_omega
+  sep_apply list_lemma107Words_part2 outPtr (7 + Zl.length + B.encode.length) vE eE cd.enc
   -- the cut of the cylinder and the words of the next stage
-  obtain ⟨Tm, hTm⟩ : ∃ t, TailIdx.mem ⟨cd, n, Al, (St.pasteIdx Zl B R2).Z, out, St.emb.vList,
-      vE, St.emb.eList, eE, rem⟩ = t := ⟨_, rfl⟩
-  have hTmE : Tm = 4 * cd.enc.length + Al.length + Zl.length + out.length + vE.length +
+  let TIdx : TailIdx := ⟨cd, x.n, x.Al, PI.Z, out, x.St.emb.vList, vE, x.St.emb.eList, eE,
+    outPtr + (7 + Zl.length + B.encode.length + vE.length + eE.length), aP, v8, outPtr_1,
+    vP, outPtr + (7 + Zl.length + B.encode.length), eP,
+    outPtr + (7 + Zl.length + B.encode.length + vE.length), vq, hp,
+    x.St.R.cells.length - 1 + B.center, x.rem⟩
+  obtain ⟨Tm, hTm⟩ : ∃ t, TIdx.mem = t := ⟨_, rfl⟩
+  have hTmE : Tm = 4 * cd.enc.length + x.Al.length + Zl.length + out.length + vE.length +
       eE.length := by rw [← hTm, ← hZm]; rfl
-  obtain ⟨Tc, hTc⟩ : ∃ t, TailIdx.cost ⟨cd, n, Al, (St.pasteIdx Zl B R2).Z, out, St.emb.vList,
-      vE, St.emb.eList, eE, rem⟩ = t := ⟨_, rfl⟩
-  have hTcE : Tc = 234 * cd.enc.length + 17 * (Al.length + Zl.length + out.length) +
+  obtain ⟨Tc, hTc⟩ : ∃ t, TIdx.cost = t := ⟨_, rfl⟩
+  have hTcE : Tc = 234 * cd.enc.length + 17 * (x.Al.length + Zl.length + out.length) +
       25 * (vE.length + eE.length) + 650 := by rw [← hTc, ← hZm]; rfl
-  sep_apply (show Assn.free vq (St.pasteIdx Zl B R2).rem =
-      Assn.free vq (TailIdx.mem ⟨cd, n, Al, (St.pasteIdx Zl B R2).Z, out, St.emb.vList,
-        vE, St.emb.eList, eE, rem⟩ + rem) *
-      Assn.free (vq + (Tm + rem)) (R2 - (Tm + rem)) by
-    show Assn.free vq R2 = _
+  sep_apply (show Assn.free vq R2 =
+      Assn.free vq (TIdx.mem + x.rem) * Assn.free (vq + (Tm + x.rem)) (R2 - (Tm + x.rem)) by
     rw [hTm, ← free_cut _ _ _ _ rfl]; congr 1; wr_omega)
-  clear hpre hans h_10 h_18 hfree2 h h_1 h_2 h_3 h_4 h_6 h_8 h_13 h_15 h_17 h_19 h_21
-  have hc107i : ((lemma107Cost c107 (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1) : ℕ) : ℤ) =
-      K107 := by rw [hcost107]
-  have hcPi : ((CellPasteIdx.cost cPaste (St.pasteIdx Zl B R2) : ℕ) : ℤ) = KP := by rw [hKPeq]
-  sep_step from (⟨cd, n, Al, (St.pasteIdx Zl B R2).Z, out, St.emb.vList, vE, St.emb.eList, eE,
-    rem⟩ : TailIdx)
+  have hc107i : ((lemma107Cost c107 I107 : ℕ) : ℤ) = K107 := by rw [hcost107]
+  have hcPi : ((PI.cost cPaste : ℕ) : ℤ) = KP := by rw [hPI_cost]
+  have hTPre : TIdx.Pre w :=
+    ⟨hns, hnK, hvEb, heEb, hw1, hcylw, by dsimp only [TIdx]; wr_omega,
+      by dsimp only [TIdx]; rw [hTm]; wr_omega⟩
+  clear hRl hfc hnc hrP hvE heE hbc hB1 hns hnK
+  sep_step from TIdx
   rw [hTc]
+  dsimp only [TIdx] at *
   have hvle : v ≤ vq + Tm := by wr_omega
   clear hcylw hs32 hs43 hs54 hvEb heEb hi1
+  sep_apply list_seven hp (vq + 2 * cd.enc.length) (x.Al ++ PI.Z).length out.length
+    (x.St.R.cells.length - 1 + B.center) vE.length eE.length (cd.restrictWords x.n x.n).length
   have hvlen : St'.emb.vList.length = vE.length := by rw [hvl', List.length_map]
   have helen : St'.emb.eList.length = eE.length := by rw [hel', List.length_map]
-  have hnd : (Al ++ (St.pasteIdx Zl B R2).Z).Nodup := Stage.nodup_append_moved St hAnd hAeq hZnd hZl
-  have hfin : (Al ++ (St.pasteIdx Zl B R2).Z).toFinset = St'.A := by
-    rw [hA', ← hAeq, List.toFinset_append]; rfl
+  have hnd : (x.Al ++ PI.Z).Nodup := by
+    rw [hPI]; exact Stage.nodup_append_moved x.St hAnd hAeq hZnd hZl
+  have hfin : (x.Al ++ PI.Z).toFinset = St'.A := by
+    rw [hPI, hA', ← hAeq, List.toFinset_append]; rfl
   rw [← hRw', ← hvl', ← hel', ← hcw'] at hv
   rw [← hRw', ← hvl', ← hel', ← hcw', ← hi0', ← hvlen, ← helen]
   have hy7 : hp + 7 ≤ vq + 2 * cd.enc.length := by wr_omega
-  have hvb : v ≤ hp + hitBud c107 cPaste p n N := by rw [hbud]; wr_omega
+  have hvb : v ≤ hp + hitBud c107 cPaste x.p x.n x.N := by rw [hbud]; wr_omega
   have hob : outPtr + (7 + Zl.length + B.encode.length) < 2 ^ w := by wr_omega
-  have hcr : 16 * n + 12 + K107 + (25 * Zl.length + 12) + KP + Tc + 300 ≤ bud := by wr_omega
-  clear * - hLst' hnd hfin hv hy7 hvb hob hcr hc107i hcPi hbud
+  have hcr : 16 * x.n + 12 + K107 + (25 * Zl.length + 12) + KP + Tc + 300 ≤ bud := by wr_omega
+  clear * - hQ hLst' hnd hfin hv hy7 hvb hob hcr hc107i hcPi hbud
+  subst hQ
   sep_step
 
 end MinorDecomp

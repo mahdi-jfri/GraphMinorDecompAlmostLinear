@@ -9,6 +9,7 @@ public import MinorDecomp.Folio.FolioApexExpandAlgo
 public import MinorDecomp.Folio.FolioApexGlueAlgo
 public import MinorDecomp.Drivers.DecomposeContracts
 public import MinorDecomp.Mso.Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical Correctness of Apex-or-Folio Post-Sweep Exits

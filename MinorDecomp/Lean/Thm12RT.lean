@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Thm12Mid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the rate `RT(k)` of the step `𝒜`

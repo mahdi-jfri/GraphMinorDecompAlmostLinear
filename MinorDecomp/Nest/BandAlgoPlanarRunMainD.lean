@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunMainAux
 public import MinorDecomp.Nest.BandAlgoPlanarRunMainCyclesFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Picture Driver — Stage (d) (`BandAlgoPlanarRunMainD`)

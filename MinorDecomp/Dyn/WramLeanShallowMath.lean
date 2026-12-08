@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.LeanRefineMath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Combinatorial Bridge for `tdLeanToShallow` (`[BH98, Lemma 2.2]` + `[Lean]`)

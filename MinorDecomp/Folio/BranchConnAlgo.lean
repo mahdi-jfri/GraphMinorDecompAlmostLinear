@@ -7,6 +7,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM branch connectivity checker (`branchConnProg`)
@@ -200,7 +201,52 @@ def reachStepSpec (w : ℕ) : Spec (Graph × List ℕ × ℕ × List Bool) where
 def reachStepCost (hN : ℕ) : ℕ :=
   56 * hN * hN + 60 * hN + 40
 
-set_option maxHeartbeats 800000 in
+private lemma gridIdx_lt {n i j : ℕ} (hi : i < n) (hj : j < n) : i * n + j < n * n := by
+  calc i * n + j < i * n + n := Nat.add_lt_add_left hj _
+    _ = (i + 1) * n := by ring
+    _ ≤ n * n := Nat.mul_le_mul_right n hi
+
+private theorem se_of_seq_ex {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs : List Assn} {s t : Stmt} {α : Type} {l' : α → List ℕ} {P : α → Prop}
+    {c' : α → ℤ} {Hs' : α → List Assn} {Q : Outcome → Regs → Assn}
+    (h₁ : SE w p names l (c - 1) Hs s
+      (fun o ρ => ⨆ x : α, ⌜o = .normal ∧ P x ∧ ρ = argRegs (l' x)⌝ * $ (c' x) * (Hs' x).prod))
+    (h₂ : ∀ x, P x → SE w p names (l' x) (c' x) (Hs' x) t Q) :
+    SE w p names l c Hs (.seq s t) Q := by
+  refine (Tri.seq_normal (R := fun ρ => ⨆ x : α, ⌜P x⌝ * (⌜ρ = argRegs (l' x)⌝ * $ (c' x) * (Hs' x).prod))
+    (h₁.mono_post fun o ρ => ?_)
+    (Tri.exists_pre fun x => Tri.pure_pre fun hP => h₂ x hP)).mono_pre fun ρ => ?_
+  · refine Assn.iSup_le_iff'.mpr fun x => ?_
+    rw [Assn.pure_and, Assn.pure_and, mul_assoc, mul_assoc, mul_assoc]
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.le_iSup_of x (le_of_eq (by ac_rfl)))
+  · rw [Assn.pre_pay _ _ c 1]
+
+private def reachInnerRO (clsPtr vis1 : ℕ) (cls v1L : List ℕ) : Assn :=
+  Assn.list clsPtr cls * Assn.list vis1 v1L
+
+private lemma reachInnerRO_eq (clsPtr vis1 : ℕ) (cls v1L : List ℕ) :
+    reachInnerRO clsPtr vis1 cls v1L = Assn.list clsPtr cls * Assn.list vis1 v1L := rfl
+
+private lemma boolsToWords_eq_one_iff {bs : List Bool} {i : ℕ} (hi : i < bs.length) :
+    (boolsToWords bs)[i]'(by rw [boolsToWords_length]; exact hi) = 1 ↔ bs[i]'hi = true := by
+  rw [boolsToWords_getElem bs hi]; cases bs[i]'hi <;> simp
+
+private lemma reachStep_set_inv {nxtB : List Bool} {v1L : List ℕ} {hN y val : ℕ}
+    (hnxt : nxtB.length = hN) (hv1 : v1L.length = hN) (hy : y < hN)
+    (hprev : ∀ k (hk : k < hN), k < y →
+      v1L.getD k 0 = (boolsToWords nxtB)[k]'(by rw [boolsToWords_length, hnxt]; exact hk))
+    (hval : val = (boolsToWords nxtB)[y]'(by rw [boolsToWords_length, hnxt]; exact hy)) :
+    ∀ k (hk : k < hN), k < y + 1 →
+      (v1L.set y val).getD k 0 = (boolsToWords nxtB)[k]'(by rw [boolsToWords_length, hnxt]; exact hk) := by
+  intro k hk hky_lt
+  by_cases hky : k = y
+  · subst hky
+    rw [List.getD_eq_getElem _ _ (by simp [hv1]; exact hy),
+      List.getElem_set_self (by simp [hv1]; exact hy), hval]
+  · rw [List.getD_eq_getElem _ _ (by simp [hv1]; exact hk),
+      List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by rw [hv1]; exact hk)]
+    exact hprev k hk (by omega)
+
 theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some reachStepProg) :
     Meets w prog f ((reachStepSpec w).withCost fun x _ => reachStepCost x.1.n) := by
@@ -231,136 +277,124 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
   · have hy_lt : y < H.n := by wr_omega
     have hstep_iff := reachStep_prefix_eq H cls u curB hcur_len hcls hy_lt
     sep_step -- vy := mem[vis0 + y]
-    sep_step -- if vy == 1
-    · have hcy_t : curB[y]'(by wr_omega) = true := by
-        have h1 : (boolsToWords curB)[y]'(by wr_omega) = 1 := by wr_omega
-        rw [boolsToWords_getElem curB (by wr_omega)] at h1
-        cases hc : curB[y]'(by wr_omega)
-        · rw [hc] at h1; simp at h1
-        · rfl
-      have hny_t : nxtB[y]'(by wr_omega) = true := hstep_iff.mpr (Or.inl hcy_t)
-      sep_step -- mem[vis1 + y] := 1
-      sep_step -- y := y + 1
-      · intro k hk hky_lt
-        by_cases hky : k = y
-        · subst hky
-          rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hy_lt),
-            List.getElem_set_self (by simp [hinv_1]; exact hy_lt),
-            boolsToWords_getElem nxtB (by wr_omega), hny_t]; rfl
-        · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hk),
-            List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
-          exact hinv_2 k hk (by wr_omega)
-    · have hcy_f : curB[y]'(by wr_omega) = false := by
-        have h0 : (boolsToWords curB)[y]'(by wr_omega) ≠ 1 := by wr_omega
-        rw [boolsToWords_getElem curB (by wr_omega)] at h0
-        cases hc : curB[y]'(by wr_omega)
-        · rfl
-        · rw [hc] at h0; simp at h0
-      sep_step -- reassociate seq
-      sep_step -- cy := mem[cls + y]
-      sep_step -- if cy == u
-      · sep_step -- reassociate seq
-        sep_step -- found := 0
-        sep_step -- reassociate seq
-        sep_step -- w := 0
-        sep_step -- reassociate seq
-        sep_while
-          (fun (st3 : ℕ × ℕ × ℕ × ℕ) =>
-            let w := st3.1; let f3 := st3.2.1; let vw3 := st3.2.2.1; let adj3 := st3.2.2.2
-            ⟨[H.n, hMat, clsPtr, u, vis0, vis1, y,
-              (boolsToWords curB)[y]'(by wr_omega), cls[y]'(by wr_omega), f3, w, vw3, adj3],
-             w ≤ H.n ∧ (f3 = 0 ∨ f3 = 1) ∧
-               (f3 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < w ∧ curB[z]'(by wr_omega) = true ∧
-                 (flatAdjMat H)[z * H.n + y]'(by rw [flatAdjMat_length]; wr_nlinarith) = 1),
-             54 * (H.n - w) + 25 + (H.n - (y + 1)) * (56 * H.n + 60) + 25,
-             [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls,
-              Assn.list vis0 (boolsToWords curB), Assn.list vis1 v1L]⟩)
-          (fun st3 => H.n - st3.1)
-          from (0, 0, vw2, adj2)
-          with ⟨w, f3, vw3, adj3⟩
-        · have hw_lt : w < H.n := by wr_omega
-          have hidx_wy : w * H.n + y < H.n * H.n := by wr_nlinarith
-          sep_step -- vw := mem[vis0 + w]
-          sep_step -- if vw == 1
-          · have hcw_t : curB[w]'(by wr_omega) = true := by
-              have h1 : (boolsToWords curB)[w]'(by wr_omega) = 1 := by wr_omega
-              rw [boolsToWords_getElem curB (by wr_omega)] at h1
-              cases hc : curB[w]'(by wr_omega)
-              · rw [hc] at h1; simp at h1
-              · rfl
-            sep_step -- reassociate seq
-            sep_step -- adj := mem[hMat + w*hN + y]
-            sep_step -- if adj == 1
-            · sep_step -- found := 1
-              sep_step -- w := w + 1
-              · exact ⟨fun _ => ⟨w, hw_lt, by wr_omega, hcw_t, by wr_omega⟩, fun _ => rfl⟩
-            · sep_step -- skip
-              sep_step -- w := w + 1
-              · rw [‹f3 = 1 ↔ _›]
-                constructor
-                · rintro ⟨z, hz, hzw, h1, h2⟩; exact ⟨z, hz, by wr_omega, h1, h2⟩
-                · rintro ⟨z, hz, hzw, h1, h2⟩
-                  by_cases heq : z = w
-                  · subst heq; wr_omega
-                  · exact ⟨z, hz, by wr_omega, h1, h2⟩
-          · have hcw_f : curB[w]'(by wr_omega) = false := by
-              have h0 : (boolsToWords curB)[w]'(by wr_omega) ≠ 1 := by wr_omega
-              rw [boolsToWords_getElem curB (by wr_omega)] at h0
-              cases hc : curB[w]'(by wr_omega)
-              · rfl
-              · rw [hc] at h0; simp at h0
-            sep_step -- skip
-            sep_step -- w := w + 1
-            · rw [‹f3 = 1 ↔ _›]
-              constructor
-              · rintro ⟨z, hz, hzw, h1, h2⟩; exact ⟨z, hz, by wr_omega, h1, h2⟩
-              · rintro ⟨z, hz, hzw, h1, h2⟩
-                by_cases heq : z = w
-                · subst heq; rw [hcw_f] at h1; exact Bool.noConfusion h1
-                · exact ⟨z, hz, by wr_omega, h1, h2⟩
-        · have hweq : w = H.n := by wr_omega
-          subst hweq
-          have hf3_iff : f3 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < H.n ∧ curB[z]'(by wr_omega) = true ∧
-              (flatAdjMat H)[z * H.n + y]'(by rw [flatAdjMat_length]; wr_nlinarith) = 1 := ‹f3 = 1 ↔ _›
-          have hf_eq : f3 = (boolsToWords nxtB)[y]'(by rw [boolsToWords_length, hnxt_len]; exact hy_lt) := by
-            rw [boolsToWords_getElem nxtB (by wr_omega)]
-            cases hny : nxtB[y]'(by wr_omega)
-            · rcases ‹f3 = 0 ∨ f3 = 1› with hf3 | hf3
-              · exact hf3
-              · obtain ⟨z, hz, _, h1, h2⟩ := hf3_iff.mp hf3
-                have ht := hstep_iff.mpr (Or.inr ⟨by wr_omega, z, hz, h1, h2⟩)
-                rw [hny] at ht; exact Bool.noConfusion ht
-            · rcases ‹f3 = 0 ∨ f3 = 1› with hf3 | hf3
-              · rcases hstep_iff.mp hny with h1 | ⟨_, z, hz, h1, h2⟩
-                · rw [hcy_f] at h1; exact Bool.noConfusion h1
-                · have := hf3_iff.mpr ⟨z, hz, hz, h1, h2⟩; wr_omega
-              · exact hf3
-          sep_step -- mem[vis1 + y] := found
-          sep_step -- y := y + 1
-          · intro k hk hky_lt
-            by_cases hky : k = y
-            · subst hky
-              rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hy_lt),
-                List.getElem_set_self (by simp [hinv_1]; exact hy_lt)]; exact hf_eq
-            · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hk),
-                List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
-              exact hinv_2 k hk (by wr_omega)
-      · have hny_f : nxtB[y]'(by wr_omega) = false := by
-          rw [Bool.eq_false_iff]; intro ht
-          rcases hstep_iff.mp ht with h1 | ⟨hcu, _⟩
-          · rw [hcy_f] at h1; exact Bool.noConfusion h1
-          · wr_omega
-        sep_step -- mem[vis1 + y] := 0
-        sep_step -- y := y + 1
-        · intro k hk hky_lt
-          by_cases hky : k = y
-          · subst hky
-            rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hy_lt),
-              List.getElem_set_self (by simp [hinv_1]; exact hy_lt),
-              boolsToWords_getElem nxtB (by wr_omega), hny_f]; rfl
-          · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hk),
-              List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
-            exact hinv_2 k hk (by wr_omega)
+    -- Join all 3 branches of `if vy == 1 { ... } else { ... }` BEFORE `y := y + 1`!
+    wr_set nyVal := (boolsToWords nxtB)[y]'(by rw [boolsToWords_length, hnxt_len]; exact hy_lt)
+    refine se_of_seq_ex
+      (α := ℕ × ℕ × ℕ × ℕ × ℕ)
+      (l' := fun x => [H.n, hMat, clsPtr, u, vis0, vis1, y,
+        (boolsToWords curB)[y]'(by wr_omega), x.1, x.2.1, x.2.2.1, x.2.2.2.1, x.2.2.2.2])
+      (P := fun _ => True)
+      (c' := fun _ => (H.n - (y + 1)) * (56 * H.n + 60) + 33)
+      (Hs' := fun _ => [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls,
+        Assn.list vis0 (boolsToWords curB), Assn.list vis1 (v1L.set y nyVal)])
+      ?_ ?_
+    · sep_step -- if vy == 1
+      · have hcy_t : curB[y]'(by wr_omega) = true :=
+          (boolsToWords_eq_one_iff (bs := curB) (by wr_omega)).mp (by wr_omega)
+        have hny_eq : (1 : ℕ) = nyVal := by
+          dsimp only [nyVal]; rw [boolsToWords_getElem nxtB (by wr_omega), hstep_iff.mpr (Or.inl hcy_t)]; rfl
+        rw [hny_eq]
+        sep_step -- mem[vis1 + y] := 1
+      · have hcy_f : curB[y]'(by wr_omega) = false := by
+          by_contra h
+          exact absurd ((boolsToWords_eq_one_iff (bs := curB) (i := y) (by wr_omega)).mpr
+            (by cases hc : curB[y]'(by wr_omega) <;> simp_all)) (by wr_omega)
+        sep_step -- cy := mem[cls + y]
+        sep_step -- if cy == u
+        · sep_step -- found := 0
+          sep_step -- w := 0
+          -- Pack clsPtr * vis1 (2 atoms -> 1) across the entire inner while loop!
+          sep_apply (reachInnerRO_eq clsPtr vis1 cls v1L).symm
+          sep_while
+            (fun (st3 : ℕ × ℕ × ℕ × ℕ) =>
+              let w := st3.1; let f3 := st3.2.1; let vw3 := st3.2.2.1; let adj3 := st3.2.2.2
+              ⟨[H.n, hMat, clsPtr, u, vis0, vis1, y,
+                (boolsToWords curB)[y]'(by wr_omega), cls[y]'(by wr_omega), f3, w, vw3, adj3],
+               w ≤ H.n ∧ (f3 = 0 ∨ f3 = 1) ∧
+                 (f3 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < w ∧ curB[z]'(by wr_omega) = true ∧
+                   (flatAdjMat H)[z * H.n + y]'(by rw [hmat_len]; exact gridIdx_lt hz hy_lt) = 1),
+               54 * (H.n - w) + 9 + (H.n - (y + 1)) * (56 * H.n + 60) + 33,
+               [Assn.list hMat (flatAdjMat H), Assn.list vis0 (boolsToWords curB),
+                reachInnerRO clsPtr vis1 cls v1L]⟩)
+            (fun st3 => H.n - st3.1)
+            from (0, 0, vw2, adj2)
+            with ⟨w, f3, vw3, adj3⟩
+          · have hw_lt : w < H.n := by wr_omega
+            have hidx_wy : w * H.n + y < H.n * H.n := gridIdx_lt hw_lt hy_lt
+            sep_step -- vw := mem[vis0 + w]
+            -- Join all 3 branches of inner `if vw == 1 { ... } else { skip }` BEFORE `w := w + 1`!
+            refine se_of_seq_ex
+              (α := ℕ × ℕ)
+              (l' := fun p => [H.n, hMat, clsPtr, u, vis0, vis1, y,
+                (boolsToWords curB)[y]'(by wr_omega), cls[y]'(by wr_omega), p.1, w,
+                (boolsToWords curB)[w]'(by wr_omega), p.2])
+              (P := fun p => (p.1 = 0 ∨ p.1 = 1) ∧
+                (p.1 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < w + 1 ∧ curB[z]'(by wr_omega) = true ∧
+                  (flatAdjMat H)[z * H.n + y]'(by rw [hmat_len]; exact gridIdx_lt hz hy_lt) = 1))
+              (c' := fun _ => 54 * (H.n - (w + 1)) + 17 + (H.n - (y + 1)) * (56 * H.n + 60) + 33)
+              (Hs' := fun _ => [Assn.list hMat (flatAdjMat H), Assn.list vis0 (boolsToWords curB),
+                reachInnerRO clsPtr vis1 cls v1L])
+              ?_ ?_
+            · sep_step -- if vw == 1
+              · have hcw_t : curB[w]'(by wr_omega) = true :=
+                  (boolsToWords_eq_one_iff (bs := curB) (by wr_omega)).mp (by wr_omega)
+                sep_step -- adj := mem[hMat + w*hN + y]
+                sep_step -- if adj == 1
+                · sep_step -- found := 1
+                  exact ⟨fun _ => ⟨w, hw_lt, by wr_omega, hcw_t, by wr_omega⟩, fun _ => rfl⟩
+                · sep_step -- skip
+                  rw [‹f3 = 1 ↔ _›]
+                  exact ⟨fun ⟨z, hz, hzw, h1, h2⟩ => ⟨z, hz, by wr_omega, h1, h2⟩,
+                    fun ⟨z, hz, hzw, h1, h2⟩ => by
+                      by_cases heq : z = w
+                      · subst heq; wr_omega
+                      · exact ⟨z, hz, by wr_omega, h1, h2⟩⟩
+              · have hcw_f : curB[w]'(by wr_omega) = false := by
+                  by_contra h
+                  exact absurd ((boolsToWords_eq_one_iff (bs := curB) (i := w) (by wr_omega)).mpr
+                    (by cases hc : curB[w]'(by wr_omega) <;> simp_all)) (by wr_omega)
+                sep_step -- skip
+                rw [‹f3 = 1 ↔ _›]
+                exact ⟨fun ⟨z, hz, hzw, h1, h2⟩ => ⟨z, hz, by wr_omega, h1, h2⟩,
+                  fun ⟨z, hz, hzw, h1, h2⟩ => by
+                    by_cases heq : z = w
+                    · subst heq; rw [hcw_f] at h1; exact Bool.noConfusion h1
+                    · exact ⟨z, hz, by wr_omega, h1, h2⟩⟩
+            · intro ⟨f3', adj3'⟩ ⟨hf3_bin, hf3_iff⟩
+              sep_step -- w := w + 1 (runs ONCE with 3 atoms instead of 3×4!)
+          · -- Inner loop exit: `w = H.n`
+            sep_apply (reachInnerRO_eq clsPtr vis1 cls v1L)
+            have hweq : w = H.n := by wr_omega
+            subst hweq
+            have hf3_iff : f3 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < H.n ∧ curB[z]'(by wr_omega) = true ∧
+                (flatAdjMat H)[z * H.n + y]'(by rw [hmat_len]; exact gridIdx_lt hz hy_lt) = 1 := ‹f3 = 1 ↔ _›
+            have hf_eq : f3 = nyVal := by
+              dsimp only [nyVal]; rw [boolsToWords_getElem nxtB (by wr_omega)]
+              cases hny : nxtB[y]'(by wr_omega)
+              · rcases ‹f3 = 0 ∨ f3 = 1› with hf3 | hf3
+                · exact hf3
+                · obtain ⟨z, hz, _, h1, h2⟩ := hf3_iff.mp hf3
+                  have ht := hstep_iff.mpr (Or.inr ⟨by wr_omega, z, hz, h1, h2⟩)
+                  rw [hny] at ht; exact Bool.noConfusion ht
+              · rcases ‹f3 = 0 ∨ f3 = 1› with hf3 | hf3
+                · rcases hstep_iff.mp hny with h1 | ⟨_, z, hz, h1, h2⟩
+                  · rw [hcy_f] at h1; exact Bool.noConfusion h1
+                  · have := hf3_iff.mpr ⟨z, hz, hz, h1, h2⟩; wr_omega
+                · exact hf3
+            rw [hf_eq]
+            sep_step -- mem[vis1 + y] := found
+        · have hny_f : nxtB[y]'(by wr_omega) = false := by
+            rw [Bool.eq_false_iff]; intro ht
+            rcases hstep_iff.mp ht with h1 | ⟨hcu, _⟩
+            · rw [hcy_f] at h1; exact Bool.noConfusion h1
+            · wr_omega
+          have hny_eq : (0 : ℕ) = nyVal := by
+            dsimp only [nyVal]; rw [boolsToWords_getElem nxtB (by wr_omega), hny_f]; rfl
+          rw [hny_eq]
+          sep_step -- mem[vis1 + y] := 0
+    · intro ⟨cy', f', w', vw', adj'⟩ _
+      sep_step -- y := y + 1 (runs ONCE instead of 3 times!)
+      exact reachStep_set_inv hnxt_len hinv_1 hy_lt hinv_2 rfl
   · have hyeq : y = H.n := by wr_omega
     subst hyeq
     have hv1_eq : v1L = boolsToWords nxtB := by

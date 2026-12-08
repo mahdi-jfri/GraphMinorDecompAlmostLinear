@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Torso.Lemma61VortexMath
 public import MinorDecomp.Society.OrderedBagsAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Vortex sub-procedures for the Word-RAM algorithm of Lemma 6.1

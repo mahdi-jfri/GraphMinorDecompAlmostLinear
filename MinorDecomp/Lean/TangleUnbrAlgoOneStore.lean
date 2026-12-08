@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoOne
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading edge sizes for the small-parameter connchip test

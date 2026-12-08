@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHostCert
 public import MinorDecomp.Nest.BandAlgoLayersMaskMath
 import all MinorDecomp.Nest.BandAlgoLayersMaskMath
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tables of the child cylinder of a letter band (Lemma 10.7)

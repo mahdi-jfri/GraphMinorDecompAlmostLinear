@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131RunPhase3A
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-3B Glue Coordinators (`R_sph` Vertices and Encoding) for Lemma 13.1

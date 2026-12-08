@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoInterval
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading both contacts of a path with a cycle

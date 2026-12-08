@@ -6,6 +6,8 @@ import MinorDecomp.Dyn.WramDynOpsUnifShallow
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # End-to-End Shallow Binary Tree Decomposition Driver (`tdLeanToShallow`, `leanShallowMod`)
@@ -943,7 +945,7 @@ theorem leanShallowMod_meetsO :
       2 * kRcShallowLoop + 860) + 60,
     fun {ws prog idx leanName C C'} ha hadj hbfs hdb hdt hbin hli hs hsd hls hlean => ?_⟩
   have hp_top := hls "tdLeanToShallow" (fun i => tdLeanToShallow (i "tdLeanBinStage")
-    (i "tdLeanRcStage")) (by simp [leanShallowMod])
+    (i "tdLeanRcStage")) (by first | mem_step | simp [leanShallowMod])
   by_cases hw : 1 < 2 ^ ws
   · have hcopy := copy_meets_unif (ws := ws) ha
     have hfill := fill_meets_unif (ws := ws) ha
@@ -953,55 +955,55 @@ theorem leanShallowMod_meetsO :
     have hdupM : Meets ws prog (idx "tdDupEdges")
         ((tdDupEdgesSpec ws).withCost fun es _ => 90 * (es.length + 1)) :=
       (tdDupEdges_meets (hdt "tdDupEdges" (fun _ => tdDupEdges)
-        (by simp [tdDecodeTreeMod]))).withCost_mono fun es _ => by wr_omega
+        (by first | mem_step | simp [tdDecodeTreeMod]))).withCost_mono fun es _ => by wr_omega
     have hbinM := tdBinarizeTree_meets_unif (ws := ws) ha hdt hbin
     have hremM : Meets ws prog (idx "tdRemapSentinel")
         ((tdRemapSentinelSpec ws).withCost fun (m, _, _) _ => 60 * (m + 1)) :=
       (tdRemapSentinel_meets (hli "tdRemapSentinel" (fun _ => tdRemapSentinel)
-        (by simp [leanInitMod]))).withCost_mono fun (m, _, _) _ => by dsimp only; wr_omega
+        (by first | mem_step | simp [leanInitMod]))).withCost_mono fun (m, _, _) _ => by dsimp only; wr_omega
     have hrgM : Meets ws prog (idx "tdInitRange")
         ((tdInitRangeSpec ws).withCost fun m _ => 35 * (m + 1)) :=
       (tdInitRange_meets (hli "tdInitRange" (fun _ => tdInitRange)
-        (by simp [leanInitMod]))).withCost_mono fun m _ => by wr_omega
+        (by first | mem_step | simp [leanInitMod]))).withCost_mono fun m _ => by wr_omega
     have hwidM : Meets ws prog (idx "tdWidenBagRows")
         ((tdWidenBagRowsSpec ws).withCost fun (m, B0, _) _ => kTdWidenBagRows * (m * (B0 + 1) + 1)) :=
       tdWidenBagRows_meets (hli "tdWidenBagRows" (fun i => tdWidenBagRows (i "copy"))
-        (by simp [leanInitMod])) hcopy
+        (by first | mem_step | simp [leanInitMod])) hcopy
     have hrcM := rcShallowLoop_meets_unif (ws := ws) ha hs hsd
     have hw8 := tdWriteHdr8_meets (ws := ws)
-      (hls "tdWriteHdr8" (fun _ => tdWriteHdr8) (by simp [leanShallowMod]))
+      (hls "tdWriteHdr8" (fun _ => tdWriteHdr8) (by first | mem_step | simp [leanShallowMod]))
     have hs3 := tdInitSentinels3_meets
-      (hls "tdInitSentinels3" (fun i => tdInitSentinels3 (i "fill")) (by simp [leanShallowMod])) hfill
+      (hls "tdInitSentinels3" (fun i => tdInitSentinels3 (i "fill")) (by first | mem_step | simp [leanShallowMod])) hfill
     have hall := tdAllocBinArrays_meets
       (hls "tdAllocBinArrays" (fun i => tdAllocBinArrays (i "tdDecodeBags") (i "tdInitSentinels3")
-        (i "tdWriteHdr8")) (by simp [leanShallowMod])) hdecM hs3 hw8
+        (i "tdWriteHdr8")) (by first | mem_step | simp [leanShallowMod])) hdecM hs3 hw8
     have hcd := tdLeanCallDecode_meets
       (hls "tdLeanCallDecode" (fun i => tdLeanCallDecode (i leanName) (i "tdAllocBinArrays"))
-        (by simp [leanShallowMod])) hlean hall
+        (by first | mem_step | simp [leanShallowMod])) hlean hall
     have hbb := tdLeanBfsBin_meets
       (hls "tdLeanBfsBin" (fun i => tdLeanBfsBin (i "tdDupEdges") (i "adjBuild") (i "bfs")
-        (i "tdBinarizeTree") (i "tdWriteHdr8")) (by simp [leanShallowMod]))
+        (i "tdBinarizeTree") (i "tdWriteHdr8")) (by first | mem_step | simp [leanShallowMod]))
       hdupM hadjM hbfsM hbinM hw8
     have hbs := tdLeanBinStage_meets
       (hls "tdLeanBinStage" (fun i => tdLeanBinStage (i "tdLeanCallDecode") (i "tdLeanBfsBin"))
-        (by simp [leanShallowMod])) hcd hbb
+        (by first | mem_step | simp [leanShallowMod])) hcd hbb
     have hw9 := tdWriteHdr9_meets (ws := ws)
-      (hls "tdWriteHdr9" (fun _ => tdWriteHdr9) (by simp [leanShallowMod]))
+      (hls "tdWriteHdr9" (fun _ => tdWriteHdr9) (by first | mem_step | simp [leanShallowMod]))
     have hpA := tdLeanRcPrepA_meets
       (hls "tdLeanRcPrepA" (fun i => tdLeanRcPrepA (i "tdRemapSentinel") (i "tdInitRange")
-        (i "copy") (i "fill")) (by simp [leanShallowMod])) hremM hrgM hcopy hfill
+        (i "copy") (i "fill")) (by first | mem_step | simp [leanShallowMod])) hremM hrgM hcopy hfill
     have hpB := tdLeanRcPrepB_meets
       (hls "tdLeanRcPrepB" (fun i => tdLeanRcPrepB (i "copy") (i "fill") (i "tdWidenBagRows"))
-        (by simp [leanShallowMod])) hcopy hfill hwidM
+        (by first | mem_step | simp [leanShallowMod])) hcopy hfill hwidM
     have hpP := tdLeanRcPrep_meets
       (hls "tdLeanRcPrep" (fun i => tdLeanRcPrep (i "tdLeanRcPrepA") (i "tdLeanRcPrepB"))
-        (by simp [leanShallowMod])) hpA hpB
+        (by first | mem_step | simp [leanShallowMod])) hpA hpB
     have hrun := tdLeanRcRun_meets
       (hls "tdLeanRcRun" (fun i => tdLeanRcRun (i "rcShallowLoop") (i "tdWriteHdr9"))
-        (by simp [leanShallowMod])) hrcM hw9
+        (by first | mem_step | simp [leanShallowMod])) hrcM hw9
     have hrcS := tdLeanRcStage_meets
       (hls "tdLeanRcStage" (fun i => tdLeanRcStage (i "tdLeanRcPrep") (i "tdLeanRcRun"))
-        (by simp [leanShallowMod])) hpP hrun
+        (by first | mem_step | simp [leanShallowMod])) hpP hrun
     exact tdLeanToShallow_meets hp_top hbs hrcS
   · -- Vacuous case (`ws = 0`, where `pOutHdr + 9 < 2 ^ ws = 1` is impossible).
     refine ⟨_, hp_top, fun d args st ω h hf c hpre => ?_⟩

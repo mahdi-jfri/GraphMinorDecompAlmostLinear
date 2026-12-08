@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Statement.Society
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bounds for transaction search

@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.HGraphOpsBase
 public import MinorDecomp.Lean.SBDSplitHelpers
 import MinorDecomp.Lean.SBDContractHelpers
 import MinorDecomp.Lean.LocalChipPick
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Installing one initial star edge

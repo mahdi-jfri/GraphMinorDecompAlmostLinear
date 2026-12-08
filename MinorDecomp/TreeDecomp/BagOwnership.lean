@@ -3,6 +3,7 @@ module
 public import MinorDecomp.TreeDecomp.Basic
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Data.Finset.Max
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 11.2 (Bag ownership) — mathematical part

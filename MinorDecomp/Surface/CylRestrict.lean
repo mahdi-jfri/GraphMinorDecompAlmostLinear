@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.CylAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The first cycles and radial paths of a cylinder, as a program

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoContacts
 public import WordRAM.Sep.Layouts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading one connected contact interval

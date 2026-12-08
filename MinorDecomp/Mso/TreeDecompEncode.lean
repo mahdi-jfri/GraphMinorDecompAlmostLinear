@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Mso.GraphTree
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Fintype.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Encoding bounded-width tree decompositions as binary labelled trees

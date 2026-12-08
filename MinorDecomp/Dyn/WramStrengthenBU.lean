@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineDriverSpec
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bottom-Up Path-Prefix Builder and Strengthening Potential Bound (`WramStrengthenBU`)

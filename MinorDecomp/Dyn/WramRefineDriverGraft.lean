@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineDriverPrep
 
 import Mathlib.Tactic.Linarith
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The graft call of `refRefine` (`refGraftStage`)

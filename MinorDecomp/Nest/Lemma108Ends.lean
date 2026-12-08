@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma108ProgPrep
 public import MinorDecomp.Nest.Lemma108Sep
 public import MinorDecomp.Flow.Spec
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The marks of the blue ends (a step of `splitEntry`)

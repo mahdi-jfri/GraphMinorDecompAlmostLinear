@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Balance
 public import MinorDecomp.Society.OrderedBags
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The torso `J⟨K⟩` of a vertex set and components off a set

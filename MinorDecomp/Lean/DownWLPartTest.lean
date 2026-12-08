@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.DownWLPartState
 public import MinorDecomp.Lean.DownWLPartSplit
 import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One test of Lemma 9.6

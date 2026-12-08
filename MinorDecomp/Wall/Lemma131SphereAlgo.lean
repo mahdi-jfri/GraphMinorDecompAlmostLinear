@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131Marks
 public import MinorDecomp.Wall.Lemma131SphereMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Sphere-Rendition Assembly Procedures for Lemma 13.1

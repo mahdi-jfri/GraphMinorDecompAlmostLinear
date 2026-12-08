@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.ClosureQuery
 
 import Mathlib.Tactic.Linarith
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The depths of `W ∪ App(W)` (`refDepthStage`)

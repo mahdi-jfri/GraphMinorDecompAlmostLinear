@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma102
 public import MinorDecomp.Nest.Lemma105
 import Mathlib.Computability.Partrec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sizes of Lemma 10.1

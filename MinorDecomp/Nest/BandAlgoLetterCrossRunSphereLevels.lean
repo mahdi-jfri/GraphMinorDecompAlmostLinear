@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereSpecs
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts4
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Level Loop (`BandAlgoLetterCrossRunSphereLevels`)

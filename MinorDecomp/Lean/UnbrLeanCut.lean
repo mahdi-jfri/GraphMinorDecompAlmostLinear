@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanCutAux
 public import MinorDecomp.Flow.MainProof
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Lemma 15.18 as a program
@@ -432,67 +434,67 @@ theorem alCutMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 
     (hinc : Wram.incMod.Placed p idx) (hfl : Flow.flowMod.Placed p idx)
     (hp : alCutMod.Placed p idx) :
     Meets w p (idx "alCut") ((alCutSpec w).withCost alCutCost) := by
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
+  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (by first | mem_step | simp [arrayMod]))
   have hqnew := queueNew_meets (w := w)
-    (hstk.get (n := "queueNew") (b := fun _ => queueNew) (by simp [stackMod]))
+    (hstk.get (n := "queueNew") (b := fun _ => queueNew) (by first | mem_step | simp [stackMod]))
   have henq := enqueue_meets (w := w)
-    (hstk.get (n := "enqueue") (b := fun _ => enqueue) (by simp [stackMod]))
+    (hstk.get (n := "enqueue") (b := fun _ => enqueue) (by first | mem_step | simp [stackMod]))
   have hdeq := dequeue_meets (w := w)
-    (hstk.get (n := "dequeue") (b := fun _ => dequeue) (by simp [stackMod]))
+    (hstk.get (n := "dequeue") (b := fun _ => dequeue) (by first | mem_step | simp [stackMod]))
   have hqsz := queueSize_meets (w := w)
-    (hstk.get (n := "queueSize") (b := fun _ => queueSize) (by simp [stackMod]))
+    (hstk.get (n := "queueSize") (b := fun _ => queueSize) (by first | mem_step | simp [stackMod]))
   have hscan := Flow.flowBfsScanOut_meets (w := w)
     (hfl.get (n := "flowBfsScanOut") (b := fun idx => Flow.flowBfsScanOut (idx "enqueue"))
-      (by simp [Flow.flowMod])) henq
+      (by first | mem_step | simp [Flow.flowMod])) henq
   have hbfs := Flow.flowBfsRound_meets (w := w)
     (hfl.get (n := "flowBfsRound")
       (b := fun idx => Flow.flowBfsRound (idx "fill") (idx "enqueue") (idx "dequeue")
-        (idx "queueSize") (idx "flowBfsScanOut")) (by simp [Flow.flowMod]))
+        (idx "queueSize") (idx "flowBfsScanOut")) (by first | mem_step | simp [Flow.flowMod]))
     hfill henq hdeq hqsz hscan
   have hrem := Flow.flowAugRemove_meets (w := w)
-    (hfl.get (n := "flowAugRemove") (b := fun _ => Flow.flowAugRemove) (by simp [Flow.flowMod]))
+    (hfl.get (n := "flowAugRemove") (b := fun _ => Flow.flowAugRemove) (by first | mem_step | simp [Flow.flowMod]))
   have hadd := Flow.flowAugAdd_meets (w := w)
-    (hfl.get (n := "flowAugAdd") (b := fun _ => Flow.flowAugAdd) (by simp [Flow.flowMod]))
+    (hfl.get (n := "flowAugAdd") (b := fun _ => Flow.flowAugAdd) (by first | mem_step | simp [Flow.flowMod]))
   have hwo := Flow.flowWriteOnePath_meets (w := w)
     (hfl.get (n := "flowWriteOnePath") (b := fun _ => Flow.flowWriteOnePath)
-      (by simp [Flow.flowMod]))
+      (by first | mem_step | simp [Flow.flowMod]))
   have hwP := Flow.flowWritePaths_meets (w := w)
     (hfl.get (n := "flowWritePaths") (b := fun idx => Flow.flowWritePaths (idx "flowWriteOnePath"))
-      (by simp [Flow.flowMod])) hwo
+      (by first | mem_step | simp [Flow.flowMod])) hwo
   have hwS := Flow.flowWriteSep_meets (w := w)
-    (hfl.get (n := "flowWriteSep") (b := fun _ => Flow.flowWriteSep) (by simp [Flow.flowMod]))
+    (hfl.get (n := "flowWriteSep") (b := fun _ => Flow.flowWriteSep) (by first | mem_step | simp [Flow.flowMod]))
   have hdp := Flow.disjointPaths_meets
     (hfl.get (n := "disjointPaths")
       (b := fun idx => Flow.disjointPaths (idx "fill") (idx "queueNew") (idx "flowBfsRound")
         (idx "flowAugRemove") (idx "flowAugAdd") (idx "flowWritePaths") (idx "flowWriteSep"))
-      (by simp [Flow.flowMod]))
+      (by first | mem_step | simp [Flow.flowMod]))
     hfill hqnew hbfs hrem hadd hwP hwS
   have hcnt := Wram.incCount_meets hw
-    (hinc.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod]))
+    (hinc.get (n := "incCount") (b := fun _ => Wram.incCount) (by first | mem_step | simp [Wram.incMod]))
   have hifl := Wram.incFill_meets hw
-    (hinc.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod]))
+    (hinc.get (n := "incFill") (b := fun _ => Wram.incFill) (by first | mem_step | simp [Wram.incMod]))
   have hib := Wram.incBuild_meets hw
     (hinc.get (n := "incBuild")
       (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-      (by simp [Wram.incMod])) hcnt hpre hifl
+      (by first | mem_step | simp [Wram.incMod])) hcnt hpre hifl
   have hnn := alNumNbr_meets (w := w)
-    (hp.get (n := "alNumNbr") (b := fun _ => alNumNbr) (by simp [alCutMod]))
+    (hp.get (n := "alNumNbr") (b := fun _ => alNumNbr) (by first | mem_step | simp [alCutMod]))
   have hnum := alNum_meets
-    (hp.get (n := "alNum") (b := fun idx => alNum (idx "alNumNbr")) (by simp [alCutMod])) hnn
+    (hp.get (n := "alNum") (b := fun idx => alNum (idx "alNumNbr")) (by first | mem_step | simp [alCutMod])) hnn
   have hen := alEmitNbr_meets (w := w)
-    (hp.get (n := "alEmitNbr") (b := fun _ => alEmitNbr) (by simp [alCutMod]))
+    (hp.get (n := "alEmitNbr") (b := fun _ => alEmitNbr) (by first | mem_step | simp [alCutMod]))
   have hem := alEmit_meets
-    (hp.get (n := "alEmit") (b := fun idx => alEmit (idx "alEmitNbr")) (by simp [alCutMod])) hen
+    (hp.get (n := "alEmit") (b := fun idx => alEmit (idx "alEmitNbr")) (by first | mem_step | simp [alCutMod])) hen
   have hmk := alMarks_meets (w := w)
-    (hp.get (n := "alMarks") (b := fun _ => alMarks) (by simp [alCutMod]))
+    (hp.get (n := "alMarks") (b := fun _ => alMarks) (by first | mem_step | simp [alCutMod]))
   have hout := alOut_meets (w := w)
-    (hp.get (n := "alOut") (b := fun _ => alOut) (by simp [alCutMod]))
+    (hp.get (n := "alOut") (b := fun _ => alOut) (by first | mem_step | simp [alCutMod]))
   have hcl := alClear_meets (w := w)
-    (hp.get (n := "alClear") (b := fun _ => alClear) (by simp [alCutMod]))
+    (hp.get (n := "alClear") (b := fun _ => alClear) (by first | mem_step | simp [alCutMod]))
   exact alCut_meets
     (hp.get (n := "alCut") (b := fun idx => alCut (idx "alNum") (idx "alEmit") (idx "incBuild")
-      (idx "alMarks") (idx "disjointPaths") (idx "alOut") (idx "alClear")) (by simp [alCutMod]))
+      (idx "alMarks") (idx "disjointPaths") (idx "alOut") (idx "alClear")) (by first | mem_step | simp [alCutMod]))
     hnum hem hib hmk hdp hout hcl
 
 end MinorDecomp

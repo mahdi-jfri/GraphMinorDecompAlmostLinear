@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Crooked.CropLoopAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Helpers for Finalization of Lemma 12.1

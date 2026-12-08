@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropRing2
 public import MinorDecomp.Nest.BandAlgoLayersMain
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Cycle Part 3: Inner Vertex/Edge Masks and `mCI0Old` (`BandAlgoLetterHandleRunCropRing3`)

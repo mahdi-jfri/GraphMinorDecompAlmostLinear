@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.BKAutomaton
 public import MinorDecomp.Dyn.ClosureAutomaton
 public import MinorDecomp.Dyn.Exploration
 public import Mathlib.Order.Prod.Lex.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Computing Closures: Claim A.7 and Bottom-Up DP `ζ_x` (`[Dyn2023, §4.4 & App. A.3]`)

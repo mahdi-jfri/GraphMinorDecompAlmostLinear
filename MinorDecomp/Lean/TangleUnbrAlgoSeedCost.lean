@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoSeedDefs
 import MinorDecomp.Lean.TangleUnbrAlgoScanCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cost of the seed-edge search in Lemma 11.4

@@ -4,6 +4,7 @@ public import MinorDecomp.Society.CylStageC
 import WordRAM.Std.ListFacts
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure mathematical and budget lemmas for `cylMain` (Lemma 8.1)
@@ -86,13 +87,13 @@ lemma cylMain_miss_all_bounds {C'_lean C_disk u : ℕ}
   have hRel_le : cylRelabelSocSpace S.graph.n S.graph.m S.sites.length ≤ 4 * U := by
     unfold cylRelabelSocSpace; change S.graph.n + S.graph.m + 1 ≤ _ at hN_U; wr_omega
   have hA2_ov : (2 * C_disk + 20) * (M * M + 1) * (S.size + 1) ≤ 3 * (Lprod * U) := by
-    calc _ = (2 * C_disk + 20) * ((M * M + 1) * (S.size + 1)) := by ring
+    calc _ = (2 * C_disk + 20) * ((M * M + 1) * (S.size + 1)) := by first | (clear_value *; ring1) | ring
       _ ≤ (3 * Lprod) * U := Nat.mul_le_mul (by wr_omega) hMMN_U
-      _ = 3 * (Lprod * U) := by ring
+      _ = 3 * (Lprod * U) := by first | (clear_value *; ring1) | ring
   have hB1_le : spB1 ≤ Lprod * U := by
     unfold spB1 cylMissB1Space
     have h1 : 200 * (M * M + 1) * (S.size + 1) + 100 ≤ 300 * U := by
-      have : 200 * (M * M + 1) * (S.size + 1) = 200 * ((M * M + 1) * (S.size + 1)) := by ring
+      have : 200 * (M * M + 1) * (S.size + 1) = 200 * ((M * M + 1) * (S.size + 1)) := by first | (clear_value *; ring1) | ring
       wr_omega
     exact le_trans h1 (Nat.mul_le_mul_right U (by wr_omega))
   have hB2_le : spB2 ≤ Lprod * U := by
@@ -114,13 +115,13 @@ lemma cylMain_miss_all_bounds {C'_lean C_disk u : ℕ}
     le_trans (by wr_omega : 80 * k ≤ liftTimeConst C_disk k + 1)
       (le_trans (Nat.le_mul_of_pos_right _ (by wr_omega)) (Nat.le_mul_of_pos_right _ hU_ge1))
   have hA2c : (2 * C_disk + 300) * (M * M + 1) * (S.size + 1) ≤ 3 * (Lprod * U) := by
-    calc _ = (2 * C_disk + 300) * ((M * M + 1) * (S.size + 1)) := by ring
+    calc _ = (2 * C_disk + 300) * ((M * M + 1) * (S.size + 1)) := by first | (clear_value *; ring1) | ring
       _ ≤ (3 * Lprod) * U := Nat.mul_le_mul (by wr_omega) hMMN_U
-      _ = 3 * (Lprod * U) := by ring
+      _ = 3 * (Lprod * U) := by first | (clear_value *; ring1) | ring
   have hB1c : 10000 * (M * M + 1) * (S.size + 1) + 2500 ≤ Lprod * U := by
     have h1 : 10000 * (M * M + 1) * (S.size + 1) + 2500 ≤ 12500 * U := by
       have hmul : 10000 * (M * M + 1) * (S.size + 1) =
-          10000 * ((M * M + 1) * (S.size + 1)) := by ring
+          10000 * ((M * M + 1) * (S.size + 1)) := by first | (clear_value *; ring1) | ring
       wr_linarith only [hMMN_U, hU_ge1, hmul]
     exact le_trans h1 (Nat.mul_le_mul_right U (by wr_linarith only [hLprod_ge]))
   have hB2c : 400000 * U + 50000 ≤ Lprod * U :=

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoEscapeData
 public import MinorDecomp.Wall.FlatTransAlgoGrowValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Correctness of a successful graft search

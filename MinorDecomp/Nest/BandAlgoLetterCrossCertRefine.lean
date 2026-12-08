@@ -11,6 +11,7 @@ import MinorDecomp.Nest.BandAlgoPlanarCertBand
 import all MinorDecomp.Nest.BandAlgoLetterCrossDet
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 3 Certification for Crosscap Lemma 10.7 (`BandAlgoLetterCrossCertRefine`)

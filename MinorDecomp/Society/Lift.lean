@@ -7,6 +7,8 @@ import MinorDecomp.Society.Peel
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Lifting cylindrical renditions through terminal partitions (Lemma 8.7, Step 9 and main theorem)

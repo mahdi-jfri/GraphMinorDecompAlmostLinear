@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.Interface
 public import MinorDecomp.Drivers.Contracts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Layer-2 module contract of the dynamic bounded-treewidth MSO₂ structure

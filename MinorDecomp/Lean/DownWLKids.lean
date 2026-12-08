@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallAdhesionBfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The children of a node that are in `P_s` (Lemma 9.9, Case 2)

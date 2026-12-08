@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueHostLists
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: handle host skeleton lists and paste flags

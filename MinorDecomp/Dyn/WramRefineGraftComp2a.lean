@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineGraftComp1
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2b-1 of Refinement Grafting: Component Node Lists & Sorted Row Ops (`WramRefineGraftComp2a`)

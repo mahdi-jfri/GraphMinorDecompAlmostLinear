@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107PlanarCore
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Helpers for the Refined Planar Band Surface (`AA^R`, Lemma 10.7)

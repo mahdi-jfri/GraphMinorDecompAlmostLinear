@@ -6,6 +6,7 @@ public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.7 — Phases 2 & 3 Word-RAM procedures (`M_comp`, `ReachIn`, BFS 3, and `C_D`)

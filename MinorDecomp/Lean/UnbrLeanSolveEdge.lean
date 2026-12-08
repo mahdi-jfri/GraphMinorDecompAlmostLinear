@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanSolveBag
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing out the tree edges of Lemma 15.13

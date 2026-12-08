@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterRingCells
 public import MinorDecomp.Nest.Lemma107LetterLevelSep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sides of a trace in the child sphere, read from a source

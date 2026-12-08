@@ -12,6 +12,7 @@ public import WordRAM.Module
 public import WordRAM.Sep.Layouts
 public import WordRAM.Sep.Spec
 import Mathlib.Computability.Primrec.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rows-or-clique step of Lemma 14.1: parameters, `[KPS, Lemma 6.13]`, statement, and contract

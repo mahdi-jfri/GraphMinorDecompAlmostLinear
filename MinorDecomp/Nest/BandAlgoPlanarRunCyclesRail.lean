@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesFetch
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereArcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Copying One Path out of the Path Words (`lpRunCyclesRail`)

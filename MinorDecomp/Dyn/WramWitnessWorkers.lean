@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramWitnessPrep
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Witness Automaton Arity Workers (`witEvalOnePi0/1/2`)
@@ -182,6 +183,47 @@ lemma born_len_le_codes_len {ℓ numColors : ℕ} (vcol : ℕ → Fin (2 ^ numCo
       ((localAttachCodes ℓ numColors vcol B_bag X J colMap).map fun p => p.2.1).length := by
   rw [List.length_map, localAttachCodes, List.length_append, List.length_map]; wr_omega
 
+lemma witBorn_cost_le {ℓ numColors : ℕ} {vcol : ℕ → Fin (2 ^ numColors)}
+    {HB : FinGraph} (X : Finset ℕ) {J : Finset (Sym2 ℕ)} {colMap : ℕ → Fin (ℓ + 1)}
+    (hcan : HB.IsCanonical) (hBcard : HB.verts.card ≤ ℓ + 1) (hJ : J ⊆ HB.edges) :
+    let B := ℓ + 1
+    let born := (HB.verts \ X).sort (· ≤ ·)
+    let codes := (localAttachCodes ℓ numColors vcol HB.verts X J colMap).map fun p => p.2.1
+    born.length ≤ B ∧ codes.length ≤ B + B * B ∧
+      born.length * (80 * codes.length + 150) ≤ 80 * B * (B + B * B) + 150 * B := by
+  intro B born codes
+  have hborn : born.length ≤ B := by
+    simp only [born, Finset.length_sort]; exact le_trans (Finset.card_le_card Finset.sdiff_subset) hBcard
+  have hcodes : codes.length ≤ B + B * B := by
+    have h1 := sortedEdgePairs_sub_len_le hcan hBcard hJ
+    simp only [codes, localAttachCodes, List.length_map, List.length_append]
+    exact Nat.add_le_add hborn h1
+  refine ⟨hborn, hcodes, ?_⟩
+  have h1 : born.length * (80 * codes.length + 150) ≤ B * (80 * (B + B * B) + 150) :=
+    Nat.mul_le_mul hborn (by wr_omega)
+  have h2 : B * (80 * (B + B * B) + 150) = 80 * B * (B + B * B) + 150 * B := by ring
+  wr_omega
+
+lemma witState_child_bounds {ℓ n Q : ℕ} (q : WitnessStateOf ℓ Q) (π' : Fin (ℓ + 1) → Fin (ℓ + 1)) :
+    let P := localColCount ℓ
+    let bL := (hornerLocalCols ℓ).map fun p => (q.base p).1
+    let wFlat := (hornerLocalCols ℓ).flatMap fun p => (List.finRange Q).map fun s => encodeOptWit n (q.wit p s)
+    let idx := hornerEncodeLocalCol ℓ π'
+    bL.length = P ∧ wFlat.length = P * Q ∧ idx < P ∧
+      bL[idx]'(by simp [bL, hornerLocalCols]; exact hornerEncodeLocalCol_lt ℓ π') = (q.base π').1 ∧
+      flatRow wFlat Q idx = (List.finRange Q).map fun s => encodeOptWit n (q.wit π' s) := by
+  intro P bL wFlat idx
+  have hb : bL.length = P := by simp [bL, hornerLocalCols, P]
+  have hw : wFlat.length = P * Q := by
+    have hlen := encodeWitState_length ℓ n Q q
+    unfold encodeWitState at hlen; rw [List.length_append] at hlen
+    change bL.length + wFlat.length = P * (1 + Q) at hlen
+    rw [hb] at hlen; wr_nlinarith
+  have hidx : idx < P := hornerEncodeLocalCol_lt ℓ π'
+  refine ⟨hb, hw, hidx, ?_, ?_⟩
+  · simp only [bL, hornerLocalCols, List.getElem_map, List.getElem_range]; rw [hornerDecode_hornerEncode]
+  · simpa [wFlat, idx, hornerDecode_hornerEncode] using encodeWitState_witRow (n := n) q hidx
+
 /-! ### Arity-0 (leaf) worker `witEvalOnePi0` -/
 
 wram_def witEvalOnePi0 (updBornP : ℕ)
@@ -264,12 +306,8 @@ theorem witEvalOnePi0_meets {ws ℓ numColors : ℕ} {prog : Program} {f updBorn
   have hdel_lt : ∀ v ∈ encodeWitDelta d.A, v < Q := encodeWitDelta_lt d.A
   have hcodes_lt_σ : ∀ c ∈ codes, c < σ := fun c hc => by
     rw [List.mem_map] at hc; rcases hc with ⟨p, _, rfl⟩; exact p.2.2
-  have hborn_le_B : born.length ≤ B := by
-    simp only [born, Finset.length_sort]; exact le_trans (Finset.card_le_card Finset.sdiff_subset) hBcard
-  have hcodes_le_cap : codes.length ≤ B + B * B := by
-    have h1 := sortedEdgePairs_sub_len_le hcan hBcard (graphEdgesFinset_leafBG_sub d.HB d.X)
-    simp only [codes, items, localAttachCodes, List.length_map, List.length_append]
-    exact Nat.add_le_add hborn_le_B h1
+  obtain ⟨hborn_le_B, hcodes_le_cap, hcost_born⟩ :=
+    witBorn_cost_le (vcol := d.vcol) d.X (colMap := colMap) hcan hBcard (graphEdgesFinset_leafBG_sub d.HB d.X)
   have hpDelta_end : pDelta + σ * 2 * Q * Q ≤ 2 ^ ws := by
     have hpos : 0 < (encodeWitDelta d.A).length := by rw [hdel_len]; positivity
     have := hwords (List.ne_nil_of_length_pos hpos); rw [hdel_len] at this; exact this
@@ -311,11 +349,6 @@ theorem witEvalOnePi0_meets {ws ℓ numColors : ℕ} {prog : Program} {f updBorn
     simp only [witOrderedResult, har0, ↓reduceIte, witnessInitOf, hleaf_verts, hleaf_bnd,
       List.getElem_map, List.getElem_finRange]
     simpa [J_eff, born, items, codes, bagCodeFin, colMap, Q] using hrow
-  have hcost_born : born.length * (80 * codes.length + 150) ≤ 80 * B * (B + B * B) + 150 * B := by
-    have h1 : born.length * (80 * codes.length + 150) ≤ B * (80 * (B + B * B) + 150) :=
-      Nat.mul_le_mul hborn_le_B (by wr_omega)
-    have h2 : B * (80 * (B + B * B) + 150) = 80 * B * (B + B * B) + 150 * B := by ring
-    wr_omega
   rw [hbase_eq, hqOut_base]
   sep_apply (congrArg (Assn.list pOutWitRow) hqOut_row)
   sep_step -- return 0
@@ -409,7 +442,7 @@ theorem witEvalOnePi1_meets {ws ℓ numColors : ℕ} {prog : Program} {f restric
       50 * (d.ℓ + 1) * (d.ℓ + 1) + 180 * (d.ℓ + 1) + 100))
     (hborn : Meets ws prog updBornP ((witUpdateBornSpec ws).withCost fun d _ =>
       d.born.length * (80 * d.codes.length + 150) + 60))
-    (hc1 : Meets ws prog updC1P ((witUpdateChild1Spec ws).withCost fun d _ => 170 * d.Q + 60)) :
+    (hc1 : Meets ws prog updC1P ((witUpdateChild1Spec ws).withCost fun d _ => 165 * d.Q + 60)) :
     Meets ws prog f ((witEvalOnePi1Spec ws ℓ numColors).withCost fun d _ =>
       let B := ℓ + 1
       80 * B * (B + B * B) + 50 * B * B + 330 * B + 170 * d.A.numStates + 400) := by
@@ -440,12 +473,8 @@ theorem witEvalOnePi1_meets {ws ℓ numColors : ℕ} {prog : Program} {f restric
   have hdel_lt : ∀ v ∈ encodeWitDelta d.A, v < Q := encodeWitDelta_lt d.A
   have hcodes_lt_σ : ∀ c ∈ codes, c < σ := fun c hc => by
     rw [List.mem_map] at hc; rcases hc with ⟨p, _, rfl⟩; exact p.2.2
-  have hborn_le_B : born.length ≤ B := by
-    simp only [born, Finset.length_sort]; exact le_trans (Finset.card_le_card Finset.sdiff_subset) hBcard
-  have hcodes_le_cap : codes.length ≤ B + B * B := by
-    have h1 := sortedEdgePairs_sub_len_le hcan hBcard Finset.Subset.rfl
-    simp only [codes, items, localAttachCodes, List.length_map, List.length_append]
-    exact Nat.add_le_add hborn_le_B h1
+  obtain ⟨hborn_le_B, hcodes_le_cap, hcost_born⟩ :=
+    witBorn_cost_le (vcol := d.vcol) d.X (colMap := colMap) hcan hBcard Finset.Subset.rfl
   have hborn_le_codes : born.length ≤ codes.length :=
     born_len_le_codes_len d.vcol d.HB.verts d.X d.HB.edges colMap
   have hpS1_end : pState1 + S ≤ 2 ^ ws := by
@@ -460,21 +489,12 @@ theorem witEvalOnePi1_meets {ws ℓ numColors : ℕ} {prog : Program} {f restric
   sep_apply (encodeWitState_split_assn pState1 ℓ d.n Q d.q₁)
   wr_set b1L := (hornerLocalCols ℓ).map fun π' => (d.q₁.base π').1
   wr_set w1Flat := (hornerLocalCols ℓ).flatMap fun π' => (List.finRange Q).map fun s => encodeOptWit d.n (d.q₁.wit π' s)
-  have hb1_len : b1L.length = P := by simp [b1L, hornerLocalCols, P]
-  have hw1_len : w1Flat.length = P * Q := by
-    have hlen := encodeWitState_length ℓ d.n Q d.q₁
-    unfold encodeWitState at hlen; rw [List.length_append] at hlen
-    change b1L.length + w1Flat.length = P * (1 + Q) at hlen
-    rw [hb1_len] at hlen; wr_nlinarith
-  sep_step from (⟨ℓ, d.HB.verts, d.Y₁, colMap⟩ : WitRestrictIn)
-  subst hidx1
   let π₁ := restrictLocalCol ℓ d.Y₁ colMap
   let idx1V := hornerEncodeLocalCol ℓ π₁
-  have hidx1_lt : idx1V < P := hornerEncodeLocalCol_lt ℓ π₁
+  obtain ⟨hb1_len, hw1_len, hidx1_lt, hget_qB1, hrow1_eq⟩ := witState_child_bounds (n := d.n) d.q₁ π₁
+  sep_step from (⟨ℓ, d.HB.verts, d.Y₁, colMap⟩ : WitRestrictIn)
+  subst hidx1
   have hidx1_b1 : idx1V < b1L.length := by rw [hb1_len]; exact hidx1_lt
-  have hget_qB1 : b1L[idx1V]'hidx1_b1 = (d.q₁.base π₁).1 := by
-    simp only [b1L, hornerLocalCols, List.getElem_map, List.getElem_range]
-    rw [hornerDecode_hornerEncode]
   have hPQ_add : P + P * Q = S := by dsimp only [S]; ring
   have hidx1Q_lt : idx1V * Q < P * Q := Nat.mul_lt_mul_of_pos_right hidx1_lt hQ_pos
   have hidx1Q_ws : idx1V * Q < 2 ^ ws := by wr_omega
@@ -487,10 +507,6 @@ theorem witEvalOnePi1_meets {ws ℓ numColors : ℕ} {prog : Program} {f restric
   (try subst qB1)
   rw [hget_qB1]
   sep_apply (assn_flat_split_row (pState1 + P) hw1_len hidx1_lt)
-  have hrow1_eq : flatRow w1Flat Q idx1V =
-      (List.finRange Q).map fun s => encodeOptWit d.n (d.q₁.wit π₁ s) := by
-    have h := encodeWitState_witRow (n := d.n) d.q₁ hidx1_lt
-    simpa [w1Flat, idx1V, hornerDecode_hornerEncode] using h
   sep_apply (congrArg (Assn.list (pState1 + P + idx1V * Q)) hrow1_eq)
   obtain ⟨hb1, hb2, hb3, hb4, hb5, hbase_eq⟩ := bag_delta_bounds d.A bagCodeFin qL0Fin (d.q₁.base π₁)
   have hsig_lt_ws : treeAlphabetSize ℓ (2 ^ numColors) 1 * 2 * d.A.numStates * d.A.numStates < 2 ^ ws := by
@@ -510,7 +526,7 @@ theorem witEvalOnePi1_meets {ws ℓ numColors : ℕ} {prog : Program} {f restric
   have hqB1_lt : (d.q₁.base π₁).1 < Q := (d.q₁.base π₁).2
   have hqL0_lt : qL0Fin.1 < Q := qL0Fin.2
   have hws_ub : born.length + codes.length + σ * 2 * Q * Q + 32 < 2 ^ ws := by
-    dsimp only [B, σ, Q, witEvalScrWords] at hborn_le_B hcodes_le_cap hws_prep ⊢; wr_omega
+    dsimp only [B, σ, Q, born, codes, items, witEvalScrWords] at hborn_le_B hcodes_le_cap hws_prep ⊢; wr_omega
   sep_step from (⟨σ, Q, d.A.init.1, bagCodeFin.1, (d.q₁.base π₁).1, born, codes, encodeWitDelta d.A,
     List.replicate Q d.n⟩ : WitUpdBornIn)
   let bornFn : Fin Q → Option ℕ := fun s =>
@@ -556,11 +572,6 @@ theorem witEvalOnePi1_meets {ws ℓ numColors : ℕ} {prog : Program} {f restric
     simp only [witOrderedResult, har1, show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, witnessTransOrderedOf,
       List.getElem_map, List.getElem_finRange, optMinList_append, optMinList, optMin_none_right]
     simpa [bornFn, born, items, bagCodeFin, qL0Fin, colMap, π₁] using hc1_eq
-  have hcost_born : born.length * (80 * codes.length + 150) ≤ 80 * B * (B + B * B) + 150 * B := by
-    have h1 : born.length * (80 * codes.length + 150) ≤ B * (80 * (B + B * B) + 150) :=
-      Nat.mul_le_mul hborn_le_B (by wr_omega)
-    have h2 : B * (80 * (B + B * B) + 150) = 80 * B * (B + B * B) + 150 * B := by ring
-    wr_omega
   rw [hbase_eq, hqOut_base]
   sep_apply (congrArg (Assn.list pOutWitRow) hqOut_row)
   sep_apply (congrArg (Assn.list (pState1 + P + idx1V * Q)) hrow1_eq.symm)

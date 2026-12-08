@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesNeeds
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereFacts
 import MinorDecomp.Nest.BandAlgoLetterHandleCertFront
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: Structural, Boundary, Path, and Edge Fields of `LhRunChordPiecesNeeds`

@@ -5,6 +5,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.4 — Almost-linear-time word-RAM algorithm replacing components by bounded graphs

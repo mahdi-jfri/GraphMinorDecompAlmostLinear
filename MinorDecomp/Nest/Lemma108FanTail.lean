@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108ArmSet
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tails of a fan in Lemma 10.8

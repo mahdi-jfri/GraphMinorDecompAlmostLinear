@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.Dealternation
 import MinorDecomp.Dyn.DealternationProof
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Small Closure Lemma (`[Dyn2023, §4.1, Lemma 4.2]`)

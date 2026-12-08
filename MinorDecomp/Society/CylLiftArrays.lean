@@ -7,6 +7,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared `EdgeAssembly` construction and `LiftInputData` array builders for Lemma 8.1 (`Cylinder`)

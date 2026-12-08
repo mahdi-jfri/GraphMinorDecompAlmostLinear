@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107PlanarCrop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Restricting a band at a given cycle restriction

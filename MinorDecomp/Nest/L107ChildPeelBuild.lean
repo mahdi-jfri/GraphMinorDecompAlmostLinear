@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildPeelMath
 import MinorDecomp.Nest.L107ChildPeelStep1
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Construction of `BandSphere.L107PeelHost` (`L107ChildPeelBuild`)

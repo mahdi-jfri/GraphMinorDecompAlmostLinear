@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Superbranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closed sets of hyperedges

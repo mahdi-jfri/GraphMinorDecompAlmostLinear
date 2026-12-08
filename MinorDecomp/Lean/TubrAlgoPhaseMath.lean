@@ -9,6 +9,7 @@ public import MinorDecomp.Lean.SBDReplaceMath
 public import MinorDecomp.Lean.TubrAlgoMult
 public import MinorDecomp.Lean.TubrAlgoSmall
 public import MinorDecomp.Lean.TubrAlgoBigMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure sweep and invariant-transfer mathematics for Main Lemma 4.7

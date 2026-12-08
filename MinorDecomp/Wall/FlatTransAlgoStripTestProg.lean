@@ -7,6 +7,8 @@ public import MinorDecomp.Wram.Module
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time block isolation & flatness test (`findFlatTransaction`)
@@ -49,6 +51,11 @@ private theorem st_pt_le_block (a v : ℕ) : (a ↦ v) ≤ Assn.block a 1 := by
 private theorem st_block_merge {a b n m : ℕ} (h : a + n = b) :
     Assn.block a n * Assn.block b m = Assn.block a (n + m) := by
   subst h; exact (Assn.block_add a n m).symm
+
+private def stPack (A : Assn) : Assn := A
+private lemma stPack_in (A : Assn) : A = stPack A := rfl
+private lemma stPack_out (A : Assn) : stPack A = A := rfl
+attribute [local irreducible] stPack
 
 private lemma graph_encode_len_st (G : Graph) : G.encode.length = 2 + (G.m + G.m) := by
   have he : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
@@ -303,6 +310,47 @@ def flatBuildBlockMasksSpec (w : ℕ) : Spec BlockMasksInput where
       Assn.list (hp + 7 * x.n) (blockMaskTxE x.m x.P x.lo x.hi) *
       Assn.block (hp + 7 * x.n + x.m) 8
 
+private lemma st_masks_ws_split (hp n m : ℕ) :
+    Assn.free hp (flatBlockMasksSpace n m) ≤
+      Assn.list hp (List.replicate n 0) *
+      Assn.list (hp + n) (List.replicate n 0) *
+      Assn.list (hp + n + n + n + n + n + n + n) (List.replicate m 0) *
+      Assn.block (hp + n + n + n + n + n + n + n + m) 4 *
+      Assn.block (hp + n + n + n + n + n + n + n + m + 4) 4 *
+      stPack (Assn.list (hp + n + n) (List.replicate n 0) *
+        Assn.list (hp + n + n + n) (List.replicate n 0)) *
+      stPack (Assn.list (hp + n + n + n + n) (List.replicate n 0) *
+        Assn.list (hp + n + n + n + n + n) (List.replicate n 0) *
+        Assn.list (hp + n + n + n + n + n + n) (List.replicate n 0)) := by
+  have hsp_eq : flatBlockMasksSpace n m =
+      n + (n + (n + (n + (n + (n + (n + (m + (4 + 4)))))))) := by
+    simp only [flatBlockMasksSpace]; wr_omega
+  rw [hsp_eq, st_free_split, st_free_split, st_free_split, st_free_split, st_free_split,
+      st_free_split, st_free_split, st_free_split, st_free_split, stPack_out, stPack_out]
+  have hL : ∀ a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 : Assn,
+      a0 * (a1 * (a2 * (a3 * (a4 * (a5 * (a6 * (a7 * (a8 * a9)))))))) =
+      (a0 * a1 * a7) * (a8 * a9) * (a2 * a3) * (a4 * a5 * a6) := by
+    intro a0 a1 a2 a3 a4 a5 a6 a7 a8 a9; ac_rfl
+  rw [hL]
+  change (Assn.list hp (List.replicate n 0) * Assn.list (hp + n) (List.replicate n 0) *
+      Assn.list (hp + n + n + n + n + n + n + n) (List.replicate m 0)) *
+      (Assn.free (hp + n + n + n + n + n + n + n + m) 4 *
+       Assn.free (hp + n + n + n + n + n + n + n + m + 4) 4) *
+      (Assn.list (hp + n + n) (List.replicate n 0) *
+       Assn.list (hp + n + n + n) (List.replicate n 0)) *
+      (Assn.list (hp + n + n + n + n) (List.replicate n 0) *
+       Assn.list (hp + n + n + n + n + n) (List.replicate n 0) *
+       Assn.list (hp + n + n + n + n + n + n) (List.replicate n 0)) ≤ _
+  have hblk : Assn.free (hp + n + n + n + n + n + n + n + m) 4 *
+      Assn.free (hp + n + n + n + n + n + n + n + m + 4) 4 ≤
+      Assn.block (hp + n + n + n + n + n + n + n + m) 4 *
+      Assn.block (hp + n + n + n + n + n + n + n + m + 4) 4 :=
+    Assn.mul_le_mul_of_le (st_free_le_block _ _) (st_free_le_block _ _)
+  have hR : ∀ A B C D E F G : Assn, (A * B * C) * (D * E) * F * G = A * B * C * D * E * F * G := by
+    intro A B C D E F G; simp only [mul_assoc]
+  rw [← hR]
+  exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hblk) le_rfl) le_rfl
+
 set_option maxHeartbeats 1600000 in
 theorem flatBuildBlockMasks_meets {w : ℕ} {p : Program}
     {f fillP copyP markP markTxP extractBankP diffP unionP : ℕ}
@@ -319,6 +367,10 @@ theorem flatBuildBlockMasks_meets {w : ℕ} {p : Program}
   sep_enter ⟨n, m, sites, X, Y, P, lo, hi, M_Z, oldXQ, oldYQ⟩ with
     hlohi hhi hMZlen hsitesB hXB hYB hXnd hYnd hPloX hPhiX hXord hPhiY hPloY hYord
     holdXQ holdYQ hpaths hsp hxp hyp htx hzp hxqb hyqb hlo2 hhpfit hw
+  generalize hPost :
+    (fun (o : Outcome) (_ : Regs) =>
+      (flatBuildBlockMasksSpec w).post ⟨n, m, sites, X, Y, P, lo, hi, M_Z, oldXQ, oldYQ⟩
+        [n, m, sp, sites.length, xp, X.length, yp, Y.length, tx, lo, hi, zp, xqb, yqb, lo2, hp_1] o.value) = postFn
   wr_set Plo := P.paths.getD lo ⟨[], []⟩
   wr_set Phi := P.paths.getD (hi - 1) ⟨[], []⟩
   wr_set XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
@@ -327,31 +379,16 @@ theorem flatBuildBlockMasks_meets {w : ℕ} {p : Program}
   have hYQ_le : YQ.length ≤ Y.length := (subSlice_sublist Y _ _).length_le
   have hXQ_lt : ∀ v ∈ XQ, v < n := fun v hv => hXB v ((subSlice_sublist X _ _).subset hv)
   have hYQ_lt : ∀ v ∈ YQ, v < n := fun v hv => hYB v ((subSlice_sublist Y _ _).subset hv)
-  -- Split `hp_1` into 7*n + m + 8
-  have hsp_eq : flatBlockMasksSpace n m =
-      n + (n + (n + (n + (n + (n + (n + (m + (4 + 4)))))))) := by
-    simp only [flatBlockMasksSpace]; wr_omega
-  sep_apply (congrArg (Assn.free hp_1) hsp_eq)
-  sep_apply st_free_split hp_1 n _
-  sep_apply st_free_split (hp_1 + n) n _
-  sep_apply st_free_split (hp_1 + n + n) n _
-  sep_apply st_free_split (hp_1 + n + n + n) n _
-  sep_apply st_free_split (hp_1 + n + n + n + n) n _
-  sep_apply st_free_split (hp_1 + n + n + n + n + n) n _
-  sep_apply st_free_split (hp_1 + n + n + n + n + n + n) n _
-  sep_apply st_free_split (hp_1 + n + n + n + n + n + n + n) m _
-  sep_apply st_free_split (hp_1 + n + n + n + n + n + n + n + m) 4 4
-  sep_apply st_free_le_block (hp_1 + n + n + n + n + n + n + n + m) 4
-  sep_apply st_free_le_block (hp_1 + n + n + n + n + n + n + n + m + 4) 4
+  have hhpfit' : hp_1 + (7 * n + m + 8) < 2 ^ w := by
+    simp only [flatBlockMasksSpace] at hhpfit; wr_omega
+  -- Pack unused atoms during pointer arithmetic + fillP × 3 + markTxP
+  sep_apply (stPack_in (Assn.list sp sites * Assn.list zp M_Z))
+  sep_apply (stPack_in (Assn.list xp X * Assn.list yp Y * Assn.list xqb oldXQ * Assn.list yqb oldYQ * Assn.block lo2 2))
+  sep_apply (stPack_in (Assn.list tx P.encode * Assn.free hp_1 (flatBlockMasksSpace n m)))
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   subst hmH' hmH hmXoff hhdr
-  have hmTxV_init : Assn.free hp_1 n = Assn.list hp_1 (List.replicate n 0) := rfl
-  have hmBd_init : Assn.free (hp_1 + n) n = Assn.list (hp_1 + n) (List.replicate n 0) := rfl
-  have hmTxE_init : Assn.free (hp_1 + n + n + n + n + n + n + n) m =
-      Assn.list (hp_1 + n + n + n + n + n + n + n) (List.replicate m 0) := rfl
-  sep_apply hmTxV_init
-  sep_apply hmBd_init
-  sep_apply hmTxE_init
+  sep_apply (stPack_out (Assn.list tx P.encode * Assn.free hp_1 (flatBlockMasksSpace n m)))
+  sep_apply (st_masks_ws_split hp_1 n m)
   sep_step from (List.replicate n 0, 0) -- fillP mTxV
   sep_step from (List.replicate n 0, 0) -- fillP mBd
   sep_step from (List.replicate m 0, 0) -- fillP mTxE
@@ -367,56 +404,6 @@ theorem flatBuildBlockMasks_meets {w : ℕ} {p : Program}
     wr_omega
   sep_step from (P, lo, hi, List.replicate n 0, List.replicate m 0, List.replicate n 0) -- markTxP
   sep_step; sep_step; sep_step; sep_step -- xL, yL, xR, yR
-  sep_step from (X, Plo.first, Phi.first, oldXQ) -- extractBankP XQ
-  sep_step from (Y, Phi.last, Plo.last, oldYQ) -- extractBankP YQ
-  sep_apply (Assn.block_succ lo2 1)
-  sep_apply (Assn.block_succ (lo2 + 1) 0)
-  simp only [Assn.block_zero]
-  sep_step; sep_step -- mem[lensOut] := xqLen; mem[lensOut + 1] := yqLen
-  -- Split `xqb` and `yqb` lists into `XQ ++ drop` and `YQ ++ drop`
-  have hxq_sp : Assn.list xqb (XQ ++ oldXQ.drop XQ.length) =
-      Assn.list xqb XQ * Assn.list (xqb + XQ.length) (oldXQ.drop XQ.length) := Assn.list_append ..
-  have hyq_sp : Assn.list yqb (YQ ++ oldYQ.drop YQ.length) =
-      Assn.list yqb YQ * Assn.list (yqb + YQ.length) (oldYQ.drop YQ.length) := Assn.list_append ..
-  sep_apply hxq_sp
-  sep_apply hyq_sp
-  -- Build `mH'`
-  have hmH'_init : Assn.free (hp_1 + n + n) n = Assn.list (hp_1 + n + n) (List.replicate n 0) := rfl
-  sep_apply hmH'_init
-  have htxV_len : (blockMaskTxV n P lo hi).length = n := blockMaskTxV_length n P lo hi
-  have hbd_len : (blockMaskBd n P lo hi).length = n := blockMaskBd_length n P lo hi
-  sep_step from (blockMaskTxV n P lo hi, List.replicate n 0) -- copyP(mTxV, mH', n)
-  have hxq_gd : ∀ t < XQ.length, XQ.getD (0 + t) 0 < (blockMaskTxV n P lo hi).length := fun t ht => by
-    rw [Nat.zero_add, List.getD_eq_getElem _ _ ht, htxV_len]; exact hXQ_lt _ (List.getElem_mem ht)
-  sep_step from (XQ, blockMaskTxV n P lo hi, 0, XQ.length) -- markP(xqBuf, 0, xqLen, mH')
-  have hmH'1_len : (markSlicePrefix XQ (blockMaskTxV n P lo hi) 0 XQ.length).length = n := by
-    rw [length_markSlicePrefix, htxV_len]
-  have hyq_gd : ∀ t < YQ.length, YQ.getD (0 + t) 0 < (markSlicePrefix XQ (blockMaskTxV n P lo hi) 0 XQ.length).length :=
-    fun t ht => by rw [Nat.zero_add, List.getD_eq_getElem _ _ ht, hmH'1_len]; exact hYQ_lt _ (List.getElem_mem ht)
-  sep_step from (YQ, markSlicePrefix XQ (blockMaskTxV n P lo hi) 0 XQ.length, 0, YQ.length) -- markP(yqBuf, 0, yqLen, mH')
-  -- Build `mCore`
-  have hmCore_init : Assn.free (hp_1 + n + n + n) n = Assn.list (hp_1 + n + n + n) (List.replicate n 0) := rfl
-  sep_apply hmCore_init
-  have hmH'_len : (blockMaskH' n P lo hi XQ YQ).length = n := blockMaskH'_length n P lo hi XQ YQ
-  sep_step from (blockMaskH' n P lo hi XQ YQ, blockMaskBd n P lo hi, List.replicate n 0) -- diffP(mH', mBd, mCore, n)
-  -- Build `mH`
-  have hmH_init : Assn.free (hp_1 + n + n + n + n) n = Assn.list (hp_1 + n + n + n + n) (List.replicate n 0) := rfl
-  sep_apply hmH_init
-  sep_step from (blockMaskTxV n P lo hi, List.replicate n 0) -- copyP(mTxV, mH, n)
-  have hs_gd : ∀ t < sites.length, sites.getD (0 + t) 0 < (blockMaskTxV n P lo hi).length := fun t ht => by
-    rw [Nat.zero_add, List.getD_eq_getElem _ _ ht, htxV_len]; exact hsitesB _ (List.getElem_mem ht)
-  sep_step from (sites, blockMaskTxV n P lo hi, 0, sites.length) -- markP(sitesPtr, 0, sitesLen, mH)
-  -- Build `mHOut` and `mXoff`
-  have hmHOut_init : Assn.free (hp_1 + n + n + n + n + n) n = Assn.list (hp_1 + n + n + n + n + n) (List.replicate n 0) := rfl
-  have hmXoff_init : Assn.free (hp_1 + n + n + n + n + n + n) n = Assn.list (hp_1 + n + n + n + n + n + n) (List.replicate n 0) := rfl
-  sep_apply hmHOut_init
-  sep_apply hmXoff_init
-  have hmH_len : (blockMaskH n P lo hi sites).length = n := blockMaskH_length n P lo hi sites
-  sep_step from (blockMaskH n P lo hi sites, blockMaskH' n P lo hi XQ YQ, List.replicate n 0) -- diffP
-  sep_step from (blockMaskH n P lo hi sites, M_Z, List.replicate n 0) -- unionP
-  -- Collapse scratch atoms (`mTxV`, `mH`, `hdr`, `ends`) and normalize addresses
-  sep_apply (Assn.list_le_block htxV_len)
-  sep_apply (Assn.list_le_block hmH_len)
   have hends_blk : (hp_1 + n + n + n + n + n + n + n + m + 4 ↦ Plo.first) *
       (hp_1 + n + n + n + n + n + n + n + m + 4 + 1 ↦ Plo.last) *
       (hp_1 + n + n + n + n + n + n + n + m + 4 + 2 ↦ Phi.first) *
@@ -434,6 +421,79 @@ theorem flatBuildBlockMasks_meets {w : ℕ} {p : Program}
           rw [st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega), mul_comm]
       _ = Assn.block (hp_1 + 7 * n + m) 8 := st_block_merge rfl
   sep_apply hends_blk
+  -- Pack finished `tx`, `mTxE`, `ends/hdr` block; unpack bank extraction atoms
+  sep_apply (stPack_in (Assn.list tx P.encode *
+    Assn.list (hp_1 + n + n + n + n + n + n + n) (blockMaskTxE m P lo hi) *
+    Assn.block (hp_1 + 7 * n + m) 8))
+  sep_apply (stPack_in (Assn.list hp_1 (blockMaskTxV n P lo hi) * Assn.list (hp_1 + n) (blockMaskBd n P lo hi)))
+  sep_apply (stPack_out (Assn.list xp X * Assn.list yp Y * Assn.list xqb oldXQ * Assn.list yqb oldYQ * Assn.block lo2 2))
+  sep_step from (X, Plo.first, Phi.first, oldXQ) -- extractBankP XQ
+  sep_step from (Y, Phi.last, Plo.last, oldYQ) -- extractBankP YQ
+  sep_apply (Assn.block_succ lo2 1)
+  sep_apply (Assn.block_succ (lo2 + 1) 0)
+  simp only [Assn.block_zero]
+  sep_step; sep_step -- mem[lensOut] := xqLen; mem[lensOut + 1] := yqLen
+  -- Split `xqb` and `yqb` lists into `XQ ++ drop` and `YQ ++ drop`
+  have hxq_sp : Assn.list xqb (XQ ++ oldXQ.drop XQ.length) =
+      Assn.list xqb XQ * Assn.list (xqb + XQ.length) (oldXQ.drop XQ.length) := Assn.list_append ..
+  have hyq_sp : Assn.list yqb (YQ ++ oldYQ.drop YQ.length) =
+      Assn.list yqb YQ * Assn.list (yqb + YQ.length) (oldYQ.drop YQ.length) := Assn.list_append ..
+  sep_apply hxq_sp
+  sep_apply hyq_sp
+  -- Pack finished `xp, yp, xqb_tail, yqb_tail, lo2, lo2+1`; unpack `mTxV, mBd, mH', mCore`
+  sep_apply (stPack_in (Assn.list xp X * Assn.list yp Y *
+    Assn.list (xqb + XQ.length) (oldXQ.drop XQ.length) *
+    Assn.list (yqb + YQ.length) (oldYQ.drop YQ.length) *
+    (lo2 ↦ XQ.length) * (lo2 + 1 ↦ YQ.length)))
+  sep_apply (stPack_out (Assn.list hp_1 (blockMaskTxV n P lo hi) * Assn.list (hp_1 + n) (blockMaskBd n P lo hi)))
+  sep_apply (stPack_out (Assn.list (hp_1 + n + n) (List.replicate n 0) *
+    Assn.list (hp_1 + n + n + n) (List.replicate n 0)))
+  -- Build `mH'` and `mCore`
+  have htxV_len : (blockMaskTxV n P lo hi).length = n := blockMaskTxV_length n P lo hi
+  have hbd_len : (blockMaskBd n P lo hi).length = n := blockMaskBd_length n P lo hi
+  sep_step from (blockMaskTxV n P lo hi, List.replicate n 0) -- copyP(mTxV, mH', n)
+  have hxq_gd : ∀ t < XQ.length, XQ.getD (0 + t) 0 < (blockMaskTxV n P lo hi).length := fun t ht => by
+    rw [Nat.zero_add, List.getD_eq_getElem _ _ ht, htxV_len]; exact hXQ_lt _ (List.getElem_mem ht)
+  sep_step from (XQ, blockMaskTxV n P lo hi, 0, XQ.length) -- markP(xqBuf, 0, xqLen, mH')
+  have hmH'1_len : (markSlicePrefix XQ (blockMaskTxV n P lo hi) 0 XQ.length).length = n := by
+    rw [length_markSlicePrefix, htxV_len]
+  have hyq_gd : ∀ t < YQ.length, YQ.getD (0 + t) 0 < (markSlicePrefix XQ (blockMaskTxV n P lo hi) 0 XQ.length).length :=
+    fun t ht => by rw [Nat.zero_add, List.getD_eq_getElem _ _ ht, hmH'1_len]; exact hYQ_lt _ (List.getElem_mem ht)
+  sep_step from (YQ, markSlicePrefix XQ (blockMaskTxV n P lo hi) 0 XQ.length, 0, YQ.length) -- markP(yqBuf, 0, yqLen, mH')
+  have hmH'_len : (blockMaskH' n P lo hi XQ YQ).length = n := blockMaskH'_length n P lo hi XQ YQ
+  sep_step from (blockMaskH' n P lo hi XQ YQ, blockMaskBd n P lo hi, List.replicate n 0) -- diffP(mH', mBd, mCore, n)
+  sep_apply (congrArg (Assn.list (hp_1 + n + n + n))
+    (show flatDiffMask (blockMaskH' n P lo hi XQ YQ).length (blockMaskH' n P lo hi XQ YQ) (blockMaskBd n P lo hi) =
+        blockMaskCore n P lo hi XQ YQ by rw [hmH'_len]; rfl))
+  -- Pack finished `xqb XQ, yqb YQ, mBd, mCore`; unpack `sp, zp, mH, mHOut, mXoff`
+  sep_apply (stPack_in (Assn.list xqb XQ * Assn.list yqb YQ *
+    Assn.list (hp_1 + n) (blockMaskBd n P lo hi) *
+    Assn.list (hp_1 + n + n + n) (blockMaskCore n P lo hi XQ YQ)))
+  sep_apply (stPack_out (Assn.list sp sites * Assn.list zp M_Z))
+  sep_apply (stPack_out (Assn.list (hp_1 + n + n + n + n) (List.replicate n 0) *
+    Assn.list (hp_1 + n + n + n + n + n) (List.replicate n 0) *
+    Assn.list (hp_1 + n + n + n + n + n + n) (List.replicate n 0)))
+  -- Build `mH`, `mHOut`, `mXoff`
+  sep_step from (blockMaskTxV n P lo hi, List.replicate n 0) -- copyP(mTxV, mH, n)
+  have hs_gd : ∀ t < sites.length, sites.getD (0 + t) 0 < (blockMaskTxV n P lo hi).length := fun t ht => by
+    rw [Nat.zero_add, List.getD_eq_getElem _ _ ht, htxV_len]; exact hsitesB _ (List.getElem_mem ht)
+  sep_step from (sites, blockMaskTxV n P lo hi, 0, sites.length) -- markP(sitesPtr, 0, sitesLen, mH)
+  have hmH_len : (blockMaskH n P lo hi sites).length = n := blockMaskH_length n P lo hi sites
+  sep_step from (blockMaskH n P lo hi sites, blockMaskH' n P lo hi XQ YQ, List.replicate n 0) -- diffP
+  sep_step from (blockMaskH n P lo hi sites, M_Z, List.replicate n 0) -- unionP
+  -- Collapse scratch atoms (`mTxV`, `mH`), unpack finished boxes, and normalize addresses
+  sep_apply (Assn.list_le_block htxV_len)
+  sep_apply (Assn.list_le_block hmH_len)
+  sep_apply (stPack_out (Assn.list tx P.encode *
+    Assn.list (hp_1 + n + n + n + n + n + n + n) (blockMaskTxE m P lo hi) *
+    Assn.block (hp_1 + 7 * n + m) 8))
+  sep_apply (stPack_out (Assn.list xp X * Assn.list yp Y *
+    Assn.list (xqb + XQ.length) (oldXQ.drop XQ.length) *
+    Assn.list (yqb + YQ.length) (oldYQ.drop YQ.length) *
+    (lo2 ↦ XQ.length) * (lo2 + 1 ↦ YQ.length)))
+  sep_apply (stPack_out (Assn.list xqb XQ * Assn.list yqb YQ *
+    Assn.list (hp_1 + n) (blockMaskBd n P lo hi) *
+    Assn.list (hp_1 + n + n + n) (blockMaskCore n P lo hi XQ YQ)))
   have he7 : hp_1 + n + n + n + n + n + n + n = hp_1 + 7 * n := by wr_omega
   have he6 : hp_1 + n + n + n + n + n + n = hp_1 + 6 * n := by wr_omega
   have he5 : hp_1 + n + n + n + n + n = hp_1 + 5 * n := by wr_omega
@@ -441,8 +501,8 @@ theorem flatBuildBlockMasks_meets {w : ℕ} {p : Program}
   have he3 : hp_1 + n + n + n = hp_1 + 3 * n := by wr_omega
   have he2 : hp_1 + n + n = hp_1 + 2 * n := by wr_omega
   rw [he7, he6, he5, he4, he3, he2]
+  subst hPost
   sep_run
-  · rw [hmH'_len]; rfl
   · rw [hmH_len]; rfl
   · rw [hmH_len]; rfl
   · simp only [flatBlockMasksCost, htxV_len, hmH'_len, hmH_len, List.length_replicate]
@@ -1255,6 +1315,350 @@ private lemma st_drop_cred_right_le {c : ℤ} {A B B' F : Assn} (hF : Assn.NoDeb
       Assn.mul_le_mul_of_le hB (Assn.mul_le_mul_of_le (Assn.credits_le_gc hc) hF.le_gc)
     _ = B' * Assn.gc := by rw [Assn.gc_mul_gc]
 
+private lemma st_outBuf_split (outBuf n m sLen : ℕ) :
+    Assn.block outBuf (flatBlockOutSpace n m sLen) =
+      Assn.block outBuf 2 *
+      Assn.block (outBuf + 2) 6 *
+      Assn.block (outBuf + 8) sLen *
+      Assn.block (outBuf + 8 + sLen) sLen *
+      Assn.block (outBuf + 8 + sLen + sLen) n *
+      Assn.block (outBuf + 8 + sLen + sLen + n) m *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m) n *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m + n) m := by
+  have hout_eq : flatBlockOutSpace n m sLen = 2 + (6 + (sLen + (sLen + (n + (m + (n + m)))))) := by
+    simp only [flatBlockOutSpace]; wr_omega
+  rw [hout_eq, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add,
+      Assn.block_add, Assn.block_add, Assn.block_add]
+  simp only [← Nat.add_assoc, mul_assoc]
+
+private lemma st_masks_to_block {scr n m : ℕ} {M_Bd M_H' M_Core M_HOut M_Xoff M_TxE : List ℕ}
+    (hBd : M_Bd.length = n) (hH' : M_H'.length = n) (hCore : M_Core.length = n)
+    (hHOut : M_HOut.length = n) (hXoff : M_Xoff.length = n) (hTxE : M_TxE.length = m) :
+    Assn.block scr n *
+      Assn.list (scr + n) M_Bd * Assn.list (scr + 2 * n) M_H' * Assn.list (scr + 3 * n) M_Core *
+      Assn.block (scr + 4 * n) n * Assn.list (scr + 5 * n) M_HOut * Assn.list (scr + 6 * n) M_Xoff *
+      Assn.list (scr + 7 * n) M_TxE * Assn.block (scr + 7 * n + m) 8 ≤
+      Assn.block scr (flatBlockMasksSpace n m) := by
+  calc _ ≤ Assn.block scr n * Assn.block (scr + n) n * Assn.block (scr + 2 * n) n *
+        Assn.block (scr + 3 * n) n * Assn.block (scr + 4 * n) n * Assn.block (scr + 5 * n) n *
+        Assn.block (scr + 6 * n) n * Assn.block (scr + 7 * n) m * Assn.block (scr + 7 * n + m) 8 :=
+      Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+        (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+          le_rfl (Assn.list_le_block hBd)) (Assn.list_le_block hH')) (Assn.list_le_block hCore))
+          le_rfl) (Assn.list_le_block hHOut)) (Assn.list_le_block hXoff))
+          (Assn.list_le_block hTxE)) le_rfl
+    _ = Assn.block scr (flatBlockMasksSpace n m) := by
+      rw [st_block_merge rfl, st_block_merge (by wr_omega), st_block_merge (by wr_omega),
+        st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega),
+        st_block_merge (by wr_omega), st_block_merge (by wr_omega)]
+      congr 1; simp only [flatBlockMasksSpace]; wr_omega
+
+private lemma st_outBuf_miss_iso {outBuf n m sLen : ℕ}
+    {XQ YQ oldXQ oldYQ M_V M_E : List ℕ}
+    (hxle : XQ.length ≤ sLen) (hyle : YQ.length ≤ sLen)
+    (holdXQ : oldXQ.length = sLen) (holdYQ : oldYQ.length = sLen)
+    (hMV : M_V.length = n) (hME : M_E.length = m) :
+    (outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) *
+      Assn.block (outBuf + 3) 5 *
+      Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
+      Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) *
+      Assn.list (outBuf + 8 + sLen + sLen) M_V * Assn.list (outBuf + 8 + sLen + sLen + n) M_E *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m) n * Assn.block (outBuf + 8 + sLen + sLen + n + m + n) m ≤
+      Assn.block outBuf 2 * Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m) := by
+  have hl : (outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) ≤ Assn.block outBuf 2 :=
+    (Assn.mul_le_mul_of_le (st_pt_le_block _ _) (st_pt_le_block _ _)).trans (le_of_eq (st_block_merge rfl))
+  have hx : Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) ≤
+      Assn.block (outBuf + 8) sLen := by
+    calc _ ≤ Assn.block (outBuf + 8) XQ.length * Assn.block (outBuf + 8 + XQ.length) (sLen - XQ.length) :=
+        Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block (by simp; wr_omega))
+      _ = Assn.block (outBuf + 8) sLen := by rw [st_block_merge rfl]; congr 1; wr_omega
+  have hy : Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) ≤
+      Assn.block (outBuf + 8 + sLen) sLen := by
+    calc _ ≤ Assn.block (outBuf + 8 + sLen) YQ.length * Assn.block (outBuf + 8 + sLen + YQ.length) (sLen - YQ.length) :=
+        Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block (by simp; wr_omega))
+      _ = Assn.block (outBuf + 8 + sLen) sLen := by rw [st_block_merge rfl]; congr 1; wr_omega
+  have hre : ∀ a b c d e f g h i j k : Assn,
+      a * b * c * d * e * f * g * h * i * j * k = (a * b) * (c * (d * e) * (f * g) * h * i * j * k) := by
+    intro a b c d e f g h i j k; simp only [mul_assoc]
+  rw [hre]
+  refine Assn.mul_le_mul_of_le hl ?_
+  calc _ ≤ Assn.block (outBuf + 3) 5 * Assn.block (outBuf + 8) sLen * Assn.block (outBuf + 8 + sLen) sLen *
+        Assn.block (outBuf + 8 + sLen + sLen) n * Assn.block (outBuf + 8 + sLen + sLen + n) m *
+        Assn.block (outBuf + 8 + sLen + sLen + n + m) n * Assn.block (outBuf + 8 + sLen + sLen + n + m + n) m :=
+      Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+        (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hx) hy)
+        (Assn.list_le_block hMV)) (Assn.list_le_block hME)) le_rfl) le_rfl
+    _ = Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m) := by
+      rw [st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega),
+        st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega)]
+      congr 1; wr_omega
+
+private lemma st_outBuf_miss_draw {outBuf n m sLen a3 a4 a5 a6 a7 : ℕ}
+    {XQ YQ oldXQ oldYQ M_V M_E ov oe : List ℕ}
+    (hxle : XQ.length ≤ sLen) (hyle : YQ.length ≤ sLen)
+    (holdXQ : oldXQ.length = sLen) (holdYQ : oldYQ.length = sLen)
+    (hMV : M_V.length = n) (hME : M_E.length = m) (hov : ov.length ≤ n) (hoe : oe.length ≤ m) :
+    (outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) *
+      (outBuf + 2 + 1 ↦ a3) * (outBuf + 2 + 2 ↦ a4) * (outBuf + 2 + 3 ↦ a5) * (outBuf + 2 + 4 ↦ a6) * (outBuf + 2 + 5 ↦ a7) *
+      Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
+      Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) *
+      Assn.list (outBuf + 8 + sLen + sLen) M_V * Assn.list (outBuf + 8 + sLen + sLen + n) M_E *
+      Assn.list (outBuf + 8 + sLen + sLen + n + m) ov *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m + ov.length) (n - ov.length) *
+      Assn.list (outBuf + 8 + sLen + sLen + n + m + n) oe *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m + n + oe.length) (m - oe.length) ≤
+      Assn.block outBuf 2 * Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m) := by
+  have h5 : (outBuf + 2 + 1 ↦ a3) * (outBuf + 2 + 2 ↦ a4) * (outBuf + 2 + 3 ↦ a5) *
+      (outBuf + 2 + 4 ↦ a6) * (outBuf + 2 + 5 ↦ a7) ≤ Assn.block (outBuf + 3) 5 := by
+    calc _ ≤ Assn.block (outBuf + 3) 1 * Assn.block (outBuf + 4) 1 * Assn.block (outBuf + 5) 1 *
+          Assn.block (outBuf + 6) 1 * Assn.block (outBuf + 7) 1 :=
+        Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+          (Assn.mul_le_mul_of_le (st_pt_le_block _ _) (st_pt_le_block _ _)) (st_pt_le_block _ _))
+          (st_pt_le_block _ _)) (st_pt_le_block _ _)
+      _ = Assn.block (outBuf + 3) 5 := by
+        rw [st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega)]
+  have hov_b : Assn.list (outBuf + 8 + sLen + sLen + n + m) ov *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m + ov.length) (n - ov.length) ≤
+      Assn.block (outBuf + 8 + sLen + sLen + n + m) n := by
+    calc _ ≤ Assn.block (outBuf + 8 + sLen + sLen + n + m) ov.length *
+          Assn.block (outBuf + 8 + sLen + sLen + n + m + ov.length) (n - ov.length) :=
+        Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
+      _ = Assn.block (outBuf + 8 + sLen + sLen + n + m) n := by rw [st_block_merge rfl]; congr 1; wr_omega
+  have hoe_b : Assn.list (outBuf + 8 + sLen + sLen + n + m + n) oe *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m + n + oe.length) (m - oe.length) ≤
+      Assn.block (outBuf + 8 + sLen + sLen + n + m + n) m := by
+    calc _ ≤ Assn.block (outBuf + 8 + sLen + sLen + n + m + n) oe.length *
+          Assn.block (outBuf + 8 + sLen + sLen + n + m + n + oe.length) (m - oe.length) :=
+        Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
+      _ = Assn.block (outBuf + 8 + sLen + sLen + n + m + n) m := by rw [st_block_merge rfl]; congr 1; wr_omega
+  have hre : ∀ l1 l2 p3 p4 p5 p6 p7 x1 x2 y1 y2 mv me o1 o2 e1 e2 : Assn,
+      l1 * l2 * p3 * p4 * p5 * p6 * p7 * x1 * x2 * y1 * y2 * mv * me * o1 * o2 * e1 * e2 =
+      l1 * l2 * (p3 * p4 * p5 * p6 * p7) * x1 * x2 * y1 * y2 * mv * me * (o1 * o2) * (e1 * e2) := by
+    intro l1 l2 p3 p4 p5 p6 p7 x1 x2 y1 y2 mv me o1 o2 e1 e2; simp only [mul_assoc]
+  rw [hre]
+  refine le_trans ?_ (st_outBuf_miss_iso hxle hyle holdXQ holdYQ hMV hME)
+  refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+    (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl h5) le_rfl) le_rfl)
+      le_rfl) le_rfl) le_rfl) le_rfl) hov_b) hoe_b
+
+private lemma st_outBuf_hit {outBuf newHp rPtr : ℕ} {S : Society} {Z : Finset ℕ}
+    {Q : Transaction} {XQ YQ oldXQ oldYQ M_V M_E : List ℕ} {R_st : Rendition}
+    (holdXQ : oldXQ.length = S.sites.length) (holdYQ : oldYQ.length = S.sites.length)
+    (hMV_len : M_V.length = S.graph.n) (hME_len : M_E.length = S.graph.m)
+    (hMV_char : ∀ v < S.graph.n, M_V.getD v 0 ≠ 0 ↔ v ∈ (stripSubgraph (deleteVertsSociety S Z) Q XQ YQ).verts)
+    (hME_char : ∀ e < S.graph.m, M_E.getD e 0 ≠ 0 ↔
+      ∃ (_ : edgeMissesZ S.graph Z e = true),
+        delEdgeNewId S.graph Z e ∈ (stripSubgraph (deleteVertsSociety S Z) Q XQ YQ).edges)
+    (hRst : R_st.IsRendition (stripRenumberedSociety S.graph M_V M_E XQ YQ) ∧ R_st.IsOrdinary)
+    (hLiftR : (liftRendition (subOrigV S.graph.n (markPred M_V)) (maskOrigE S.graph M_E) R_st).IsRenditionOn
+      S.graph (stripSubgraph (deleteVertsSociety S Z) Q XQ YQ).verts
+      {e | e < S.graph.m ∧ M_E.getD e 0 ≠ 0} (XQ ++ YQ) ∧
+      (liftRendition (subOrigV S.graph.n (markPred M_V)) (maskOrigE S.graph M_E) R_st).IsOrdinary) :
+    let n := S.graph.n
+    let m := S.graph.m
+    let sLen := S.sites.length
+    (outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) *
+      (outBuf + 2 ↦ 1) * (outBuf + 2 + 1 ↦ (subOrigV n (markPred M_V)).length) *
+      (outBuf + 2 + 2 ↦ (maskOrigE S.graph M_E).length) *
+      (outBuf + 2 + 3 ↦ rPtr) * (outBuf + 2 + 4 ↦ R_st.encode.length) * (outBuf + 2 + 5 ↦ newHp) *
+      Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
+      Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) *
+      Assn.list (outBuf + 8 + sLen + sLen) M_V * Assn.list (outBuf + 8 + sLen + sLen + n) M_E *
+      Assn.list (outBuf + 8 + sLen + sLen + n + m) (subOrigV n (markPred M_V)) *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m + (subOrigV n (markPred M_V)).length)
+        (n - (subOrigV n (markPred M_V)).length) *
+      Assn.list (outBuf + 8 + sLen + sLen + n + m + n) (maskOrigE S.graph M_E) *
+      Assn.block (outBuf + 8 + sLen + sLen + n + m + n + (maskOrigE S.graph M_E).length)
+        (m - (maskOrigE S.graph M_E).length) *
+      Assn.list rPtr R_st.encode ≤
+      flatBlockHitOut outBuf newHp S Z Q XQ YQ := by
+  dsimp only
+  unfold flatBlockHitOut
+  refine le_trans ?_ (Assn.le_iSup_of M_V (Assn.le_iSup_of M_E (Assn.le_iSup_of R_st (Assn.le_iSup_of rPtr le_rfl))))
+  dsimp only
+  rw [Assn.pure_of_holds ⟨hMV_len, hME_len, hMV_char, hME_char, hRst.1, hRst.2, hLiftR.1, hLiftR.2⟩, one_mul]
+  have hx_blk : Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) ≤
+      Assn.block (outBuf + 8 + XQ.length) (S.sites.length - XQ.length) :=
+    Assn.list_le_block (by simp; wr_omega)
+  have hy_blk : Assn.list (outBuf + 8 + S.sites.length + YQ.length) (oldYQ.drop YQ.length) ≤
+      Assn.block (outBuf + 8 + S.sites.length + YQ.length) (S.sites.length - YQ.length) :=
+    Assn.list_le_block (by simp; wr_omega)
+  rw [show outBuf + 2 + 1 = outBuf + 3 by wr_omega, show outBuf + 2 + 2 = outBuf + 4 by wr_omega,
+      show outBuf + 2 + 3 = outBuf + 5 by wr_omega, show outBuf + 2 + 4 = outBuf + 6 by wr_omega,
+      show outBuf + 2 + 5 = outBuf + 7 by wr_omega,
+      show outBuf + 8 + S.sites.length + S.sites.length = outBuf + 8 + 2 * S.sites.length by wr_omega,
+      show outBuf + 8 + 2 * S.sites.length + S.graph.n + S.graph.m + S.graph.n =
+        outBuf + 8 + 2 * S.sites.length + 2 * S.graph.n + S.graph.m by wr_omega]
+  refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+    (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+    (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+    (Assn.mul_le_mul_of_le le_rfl hx_blk) le_rfl) hy_blk) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl
+
+private lemma st_test_masks_pure {S : Society} {Z : Finset ℕ} {P : Transaction}
+    {lo hi : ℕ} {M_Z XQ YQ : List ℕ}
+    (hS : S.IsValid) (hlohi : lo + 1 < hi) (hhi : hi ≤ P.paths.length)
+    (hMZlen : M_Z.length = S.graph.n) (hMZset : Wram.markSet M_Z = (Z : Set ℕ))
+    (hPpaths : ∀ q ∈ P.paths, q.verts ≠ [] ∧ (∀ v ∈ q.verts, v < S.graph.n) ∧ (∀ e ∈ q.edges, e < S.graph.m)) :
+    let n := S.graph.n
+    let SZ := deleteVertsSociety S Z
+    let Q_orig : Transaction := ⟨(P.paths.drop lo).take (hi - lo)⟩
+    let Q := canonicalLiftTx S.graph Z Q_orig
+    (∀ v < n, (blockMaskBd n P lo hi).getD v 0 ≠ 0 ↔ v ∈ boundaryPathsVerts Q) ∧
+    (∀ v < n, (blockMaskH' n P lo hi XQ YQ).getD v 0 ≠ 0 ↔ v ∈ (stripBaseH' Q XQ YQ).verts) ∧
+    (∀ v < n, (blockMaskCore n P lo hi XQ YQ).getD v 0 ≠ 0 ↔ v ∈ stripInnerCore Q XQ YQ) ∧
+    (∀ v < n, (blockMaskHOut n P lo hi S.sites XQ YQ).getD v 0 ≠ 0 ↔
+      v ∈ (stripBaseH SZ Q).verts ∧ v ∉ (stripBaseH' Q XQ YQ).verts) ∧
+    Wram.markSet (blockMaskXoff n P lo hi S.sites M_Z) = (stripBaseH SZ Q).verts ∪ (Z : Set ℕ) := by
+  intro n SZ Q_orig Q
+  have hBd_iff : ∀ v < n, (blockMaskBd n P lo hi).getD v 0 ≠ 0 ↔ v ∈ boundaryPathsVerts Q := by
+    intro v hv
+    rw [blockMaskBd_iff n P hlohi hhi hv]
+    simp only [Q, Q_orig, canonicalLiftTx, boundaryPathsVerts]
+    cases h1 : ((P.paths.drop lo).take (hi - lo)) with
+    | nil => simp
+    | cons a l =>
+      simp only [List.head?_cons, List.getLast?_map, Option.mem_def, Option.some.injEq,
+        exists_eq_left', Set.mem_ofPred_eq]
+      rw [List.map_cons, List.head?_cons]
+      simp only [Option.some.injEq, exists_eq_left', canonicalLiftPath]
+      cases hgl : (a :: l).getLast? with
+      | none => exact absurd hgl (by simp [List.getLast?_eq_some_getLast (List.cons_ne_nil a l)])
+      | some q => simp [canonicalLiftPath]
+  have hH'_iff : ∀ v < n, (blockMaskH' n P lo hi XQ YQ).getD v 0 ≠ 0 ↔ v ∈ (stripBaseH' Q XQ YQ).verts := by
+    intro v hv
+    simp only [blockMaskH', stripBaseH', Set.mem_union, Set.mem_ofPred_eq]
+    rw [markSlicePrefix_mem_iff YQ _ (by simp [length_markSlicePrefix, blockMaskTxV_length, hv]),
+      markSlicePrefix_mem_iff XQ _ (by simp [blockMaskTxV_length, hv]), blockMaskTxV_iff n P lo hi hv]
+    constructor
+    · rintro ((⟨q, hq, hvq⟩ | hx) | hy)
+      · exact Or.inl ⟨canonicalLiftPath S.graph Z q, List.mem_map.mpr ⟨q, hq, rfl⟩, hvq⟩
+      · exact Or.inr (Or.inl hx)
+      · exact Or.inr (Or.inr hy)
+    · rintro (⟨q, hq, hvq⟩ | (hx | hy))
+      · rcases List.mem_map.mp hq with ⟨q0, hq0, rfl⟩
+        exact Or.inl (Or.inl ⟨q0, hq0, hvq⟩)
+      · exact Or.inl (Or.inr hx)
+      · exact Or.inr hy
+  have hCore_iff : ∀ v < n, (blockMaskCore n P lo hi XQ YQ).getD v 0 ≠ 0 ↔ v ∈ stripInnerCore Q XQ YQ := by
+    intro v hv
+    simp only [blockMaskCore, stripInnerCore, Set.mem_sdiff]
+    rw [flatDiffMask_getD_ne_zero_iff n _ _ hv, hH'_iff v hv, ← hBd_iff v hv]; simp
+  have hH_iff : ∀ v < n, (blockMaskH n P lo hi S.sites).getD v 0 ≠ 0 ↔ v ∈ (stripBaseH SZ Q).verts := by
+    intro v hv
+    simp only [blockMaskH, stripBaseH, Set.mem_union, Set.mem_ofPred_eq]
+    rw [markSlicePrefix_mem_iff S.sites _ (by simp [blockMaskTxV_length, hv]), blockMaskTxV_iff n P lo hi hv]
+    constructor
+    · rintro (⟨q, hq, hvq⟩ | hs)
+      · exact Or.inl ⟨canonicalLiftPath S.graph Z q, List.mem_map.mpr ⟨q, hq, rfl⟩, hvq⟩
+      · exact Or.inr hs
+    · rintro (⟨q, hq, hvq⟩ | hs)
+      · rcases List.mem_map.mp hq with ⟨q0, hq0, rfl⟩; exact Or.inl ⟨q0, hq0, hvq⟩
+      · exact Or.inr hs
+  have hHOut_iff : ∀ v < n, (blockMaskHOut n P lo hi S.sites XQ YQ).getD v 0 ≠ 0 ↔
+      v ∈ (stripBaseH SZ Q).verts ∧ v ∉ (stripBaseH' Q XQ YQ).verts := by
+    intro v hv
+    simp only [blockMaskHOut]
+    rw [flatDiffMask_getD_ne_zero_iff n _ _ hv, hH_iff v hv, ← hH'_iff v hv]; simp
+  have hXoff_set : Wram.markSet (blockMaskXoff n P lo hi S.sites M_Z) = (stripBaseH SZ Q).verts ∪ (Z : Set ℕ) := by
+    ext v; simp only [Wram.markSet, Set.mem_ofPred_eq, Set.mem_union, blockMaskXoff_length]
+    constructor
+    · rintro ⟨hv, hnz⟩
+      rw [blockMaskXoff, flatUnionMask_getD_ne_zero_iff n _ _ hv] at hnz
+      rcases hnz with h1 | h2
+      · exact Or.inl ((hH_iff v hv).mp h1)
+      · exact Or.inr (hMZset ▸ ⟨hMZlen.symm ▸ hv, h2⟩)
+    · rintro (hH | hZ)
+      · have hv : v < n := by
+          rcases hH with ⟨q, hq, hvq⟩ | hs
+          · rcases List.mem_map.mp hq with ⟨q0, hq0, rfl⟩
+            exact (hPpaths q0 (List.mem_of_mem_drop (List.mem_of_mem_take hq0))).2.1 v hvq
+          · exact hS.2.2 v hs
+        refine ⟨hv, ?_⟩
+        rw [blockMaskXoff, flatUnionMask_getD_ne_zero_iff n _ _ hv]
+        exact Or.inl ((hH_iff v hv).mpr hH)
+      · have hmem : v ∈ Wram.markSet M_Z := hMZset.symm ▸ hZ
+        have hv : v < n := by change v < S.graph.n; rw [← hMZlen]; exact hmem.1
+        refine ⟨hv, ?_⟩
+        rw [blockMaskXoff, flatUnionMask_getD_ne_zero_iff n _ _ hv]
+        exact Or.inr hmem.2
+  exact ⟨hBd_iff, hH'_iff, hCore_iff, hHOut_iff, hXoff_set⟩
+
+private lemma st_test_post_entail_miss {w C_disk : ℕ} {S : Society} {Z : Finset ℕ}
+    {X Y : List ℕ} {P : Transaction} {lo hi : ℕ} {M_Z : List ℕ} {rem : ℕ}
+    {g o nb sp xp yp tx zp outBuf scr hp ret : ℕ} {c : ℤ} {A F : Assn}
+    (hF : Assn.NoDebt F) (hc : 0 ≤ c)
+    (hnot : ¬ (IsIsolatedTransaction (deleteVertsSociety S Z)
+      (canonicalLiftTx S.graph Z ⟨(P.paths.drop lo).take (hi - lo)⟩)
+      (subSlice X (X.idxOf (P.paths.getD lo ⟨[], []⟩).first) (X.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).first))
+      (subSlice Y (Y.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).last) (Y.idxOf (P.paths.getD lo ⟨[], []⟩).last)) ∧
+      IsFlatTransaction (deleteVertsSociety S Z)
+      (canonicalLiftTx S.graph Z ⟨(P.paths.drop lo).take (hi - lo)⟩)
+      (subSlice X (X.idxOf (P.paths.getD lo ⟨[], []⟩).first) (X.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).first))
+      (subSlice Y (Y.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).last) (Y.idxOf (P.paths.getD lo ⟨[], []⟩).last))))
+    (hret : ret ≤ hp + C_disk * (S.graph.n + S.graph.m + S.sites.length + 1))
+    (hperm : A = (stPack (Assn.list g S.graph.encode * Assn.adj o nb S.graph.n (incNbrList S.graph) *
+        Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y *
+        Assn.list tx P.encode * Assn.list zp M_Z) *
+        (Assn.block outBuf 2 * (outBuf + 2 ↦ 0) *
+         Assn.block (outBuf + 3) (5 + 2 * S.sites.length + 2 * S.graph.n + 2 * S.graph.m)) *
+        Assn.block scr (flatBlockScratchSpace S.graph.n S.graph.m S.sites.length) *
+        Assn.free ret rem) * F) :
+    $ c * A ≤
+      (flatTestBlockIsoAndFlatSpec w C_disk).post ⟨S, Z, X, Y, P, lo, hi, M_Z, rem⟩
+        [g, o, nb, sp, S.sites.length, xp, X.length, yp, Y.length,
+          tx, lo, hi, zp, outBuf, scr, hp] ret * Assn.gc := by
+  dsimp only [flatTestBlockIsoAndFlatSpec]
+  refine le_trans ?_ (Assn.mul_le_mul_of_le
+    (Assn.le_iSup_of g (Assn.le_iSup_of o (Assn.le_iSup_of nb (Assn.le_iSup_of sp
+      (Assn.le_iSup_of xp (Assn.le_iSup_of yp (Assn.le_iSup_of tx (Assn.le_iSup_of zp
+        (Assn.le_iSup_of outBuf (Assn.le_iSup_of scr (Assn.le_iSup_of hp (Assn.le_iSup_of 0 le_rfl)))))))))))) le_rfl)
+  rw [Assn.pure_of_holds ⟨rfl, Or.inl rfl, ⟨fun h => by wr_omega, fun h => (hnot h).elim⟩, hret⟩, one_mul]
+  simp only [Nat.zero_ne_one, ↓reduceIte]
+  refine st_drop_cred_right hF (hperm.trans ?_) hc
+  rw [stPack_out]
+
+private lemma st_test_post_entail_hit {w C_disk : ℕ} {S : Society} {Z : Finset ℕ}
+    {X Y : List ℕ} {P : Transaction} {lo hi : ℕ} {M_Z : List ℕ} {rem : ℕ}
+    {g o nb sp xp yp tx zp outBuf scr hp ret : ℕ} {c : ℤ} {A F : Assn}
+    (hF : Assn.NoDebt F) (hc : 0 ≤ c)
+    (hok : IsIsolatedTransaction (deleteVertsSociety S Z)
+      (canonicalLiftTx S.graph Z ⟨(P.paths.drop lo).take (hi - lo)⟩)
+      (subSlice X (X.idxOf (P.paths.getD lo ⟨[], []⟩).first) (X.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).first))
+      (subSlice Y (Y.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).last) (Y.idxOf (P.paths.getD lo ⟨[], []⟩).last)) ∧
+      IsFlatTransaction (deleteVertsSociety S Z)
+      (canonicalLiftTx S.graph Z ⟨(P.paths.drop lo).take (hi - lo)⟩)
+      (subSlice X (X.idxOf (P.paths.getD lo ⟨[], []⟩).first) (X.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).first))
+      (subSlice Y (Y.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).last) (Y.idxOf (P.paths.getD lo ⟨[], []⟩).last)))
+    (hret : ret ≤ hp + C_disk * (S.graph.n + S.graph.m + S.sites.length + 1))
+    (hperm : A = (stPack (Assn.list g S.graph.encode * Assn.adj o nb S.graph.n (incNbrList S.graph) *
+        Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y *
+        Assn.list tx P.encode * Assn.list zp M_Z) *
+        flatBlockHitOut outBuf ret S Z
+          (canonicalLiftTx S.graph Z ⟨(P.paths.drop lo).take (hi - lo)⟩)
+          (subSlice X (X.idxOf (P.paths.getD lo ⟨[], []⟩).first) (X.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).first))
+          (subSlice Y (Y.idxOf (P.paths.getD (hi - 1) ⟨[], []⟩).last) (Y.idxOf (P.paths.getD lo ⟨[], []⟩).last)) *
+        Assn.block scr (flatBlockScratchSpace S.graph.n S.graph.m S.sites.length) *
+        Assn.free ret rem) * F) :
+    $ c * A ≤
+      (flatTestBlockIsoAndFlatSpec w C_disk).post ⟨S, Z, X, Y, P, lo, hi, M_Z, rem⟩
+        [g, o, nb, sp, S.sites.length, xp, X.length, yp, Y.length,
+          tx, lo, hi, zp, outBuf, scr, hp] ret * Assn.gc := by
+  dsimp only [flatTestBlockIsoAndFlatSpec]
+  refine le_trans ?_ (Assn.mul_le_mul_of_le
+    (Assn.le_iSup_of g (Assn.le_iSup_of o (Assn.le_iSup_of nb (Assn.le_iSup_of sp
+      (Assn.le_iSup_of xp (Assn.le_iSup_of yp (Assn.le_iSup_of tx (Assn.le_iSup_of zp
+        (Assn.le_iSup_of outBuf (Assn.le_iSup_of scr (Assn.le_iSup_of hp (Assn.le_iSup_of 1 le_rfl)))))))))))) le_rfl)
+  rw [Assn.pure_of_holds ⟨rfl, Or.inr rfl, ⟨fun _ => hok, fun _ => rfl⟩, hret⟩, one_mul]
+  simp only [↓reduceIte]
+  refine st_drop_cred_right hF (hperm.trans ?_) hc
+  rw [stPack_out]
+
+private lemma se_generalize_post {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Q' : Outcome → Regs → Assn, Q = Q' → SE w p names l c Hs s Q') :
+    SE w p names l c Hs s Q := h Q rfl
+
 set_option maxHeartbeats 1600000 in
 theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
     {f fillP masksP isoP drawP : ℕ}
@@ -1272,6 +1676,7 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
     hS hZsites hlohi hhi hMZlen hMZset hXsub hYsub hXnd hYnd hXYnd hXle hYle
     hPloX hPhiX hXord hPhiY hPloY hYord hPpaths hQnoZ hQpaths hPl
     hgfit hofit hnbfit hspfit hxpfit hypfit htxfit hzpfit houtfit hscrfit hhpfit hw
+  refine se_generalize_post fun postFn hPost => ?_
   wr_set n := S.graph.n
   wr_set m := S.graph.m
   wr_set sLen := S.sites.length
@@ -1302,17 +1707,12 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
   have hG1 : S.graph.encode[1]'(by wr_omega) = m := rfl
   have hscr_len : flatBlockScratchSpace n m sLen = 13 * n + 7 * m + 2 * sLen + 17 := by
     simp only [flatBlockScratchSpace, flatBlockMasksSpace, flatIsoCheckSpace]; wr_omega
-  -- Split `outBuf` into `[2, 6, sLen, sLen, n, m, n, m]`
-  have hout_eq : flatBlockOutSpace n m sLen = 2 + (6 + (sLen + (sLen + (n + (m + (n + m)))))) := by
-    simp only [flatBlockOutSpace]; wr_omega
-  sep_apply (congrArg (Assn.block outBuf) hout_eq)
-  sep_apply Assn.block_add outBuf 2 _
-  sep_apply Assn.block_add (outBuf + 2) 6 _
-  sep_apply Assn.block_add (outBuf + 2 + 6) sLen _
-  sep_apply Assn.block_add (outBuf + 2 + 6 + sLen) sLen _
-  sep_apply Assn.block_add (outBuf + 2 + 6 + sLen + sLen) n _
-  sep_apply Assn.block_add (outBuf + 2 + 6 + sLen + sLen + n) m _
-  sep_apply Assn.block_add (outBuf + 2 + 6 + sLen + sLen + n + m) n m
+  have houtfit' : outBuf + (8 + 2 * sLen + 2 * n + 2 * m) < 2 ^ w := by
+    simp only [flatBlockOutSpace] at houtfit; wr_omega
+  -- Pack idle atoms during header loads + fillP + pointer arithmetic
+  sep_apply (stPack_in (Assn.adj o nb n (incNbrList S.graph)))
+  sep_apply (stPack_in (Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z))
+  sep_apply (stPack_in (Assn.block outBuf (flatBlockOutSpace n m sLen) * Assn.free hp_1 (C_disk * (n + m + sLen + 1) + rem)))
   sep_apply (show Assn.block scr (flatBlockScratchSpace n m sLen) =
       ⨆ oldScr : List ℕ, ⌜oldScr.length = flatBlockScratchSpace n m sLen⌝ * Assn.list scr oldScr from rfl)
   sep_step; rw [hG0] at hn_1; subst hn_1
@@ -1328,106 +1728,52 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
     change Assn.free scr _ = _
     rw [st_free_split, st_free_split, Nat.add_assoc]; ac_rfl
   sep_apply hscr_free
+  sep_apply (stPack_in (Assn.list g S.graph.encode *
+    Assn.free (scr + flatBlockMasksSpace n m) (flatIsoCheckSpace n m) *
+    Assn.free (scr + flatBlockMasksSpace n m + flatIsoCheckSpace n m) (n + 4 * m + 2 * sLen + 5)))
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step -- pointers
   subst hyqBuf hmeOut hoeOut
   wr_set mvOut := outBuf + 8 + sLen + sLen
   wr_set meOut := mvOut + n
   wr_set ovOut := meOut + m
   wr_set oeOut := ovOut + n
-  -- Unpack `xqBuf`, `yqBuf` blocks into lists for `masksP`
-  sep_apply (show Assn.block (outBuf + 2 + 6) sLen =
-      ⨆ oldXQ : List ℕ, ⌜oldXQ.length = sLen⌝ * Assn.list (outBuf + 2 + 6) oldXQ from rfl)
-  sep_apply (show Assn.block (outBuf + 2 + 6 + sLen) sLen =
-      ⨆ oldYQ : List ℕ, ⌜oldYQ.length = sLen⌝ * Assn.list (outBuf + 2 + 6 + sLen) oldYQ from rfl)
+  -- Unpack `outBuf` and `sp..zp` for `masksP`, packing `outBuf` parts not needed by `masksP`
+  sep_apply (stPack_out (Assn.block outBuf (flatBlockOutSpace n m sLen) * Assn.free hp_1 (C_disk * (n + m + sLen + 1) + rem)))
+  sep_apply (st_outBuf_split outBuf n m sLen)
+  sep_apply (stPack_in (Assn.block (outBuf + 2) 6 * Assn.block mvOut n * Assn.block meOut m *
+    Assn.block ovOut n * Assn.block oeOut m * Assn.free hp_1 (C_disk * (n + m + sLen + 1) + rem)))
+  sep_apply (stPack_out (Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z))
+  sep_apply (show Assn.block (outBuf + 8) sLen =
+      ⨆ oldXQ : List ℕ, ⌜oldXQ.length = sLen⌝ * Assn.list (outBuf + 8) oldXQ from rfl)
+  sep_apply (show Assn.block (outBuf + 8 + sLen) sLen =
+      ⨆ oldYQ : List ℕ, ⌜oldYQ.length = sLen⌝ * Assn.list (outBuf + 8 + sLen) oldYQ from rfl)
+  have holdXQ : oldXQ.length = sLen := by assumption
+  have holdYQ : oldYQ.length = sLen := by assumption
   have hsites_lt : ∀ v ∈ S.sites, v < n := fun v hv => hS.2.2 v hv
   have hX_lt : ∀ v ∈ X, v < n := fun v hv => hS.2.2 v (hXsub v hv)
   have hY_lt : ∀ v ∈ Y, v < n := fun v hv => hS.2.2 v (hYsub v hv)
-  have hxqb_eq : outBuf + 2 + 6 = outBuf + 8 := by wr_omega
-  have hyqb_eq : outBuf + 2 + 6 + sLen = outBuf + 8 + sLen := by wr_omega
   have hscr_m : scr + flatBlockMasksSpace n m < 2 ^ w := by
     simp only [flatBlockScratchSpace] at hscrfit; wr_omega
-  rw [hxqb_eq, hyqb_eq]
   sep_step from (⟨n, m, S.sites, X, Y, P, lo, hi, M_Z, oldXQ, oldYQ⟩ : BlockMasksInput) -- masksP
+  -- Pack finished `sp, xp, yp, tx` and idle `XQ/YQ` lists/tails/lens during `isoP`
+  sep_apply (stPack_in (Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode))
+  sep_apply (stPack_in ((outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) *
+    Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
+    Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length)))
+  sep_apply (stPack_out (Assn.adj o nb n (incNbrList S.graph)))
+  sep_apply (stPack_out (Assn.list g S.graph.encode *
+    Assn.free (scr + flatBlockMasksSpace n m) (flatIsoCheckSpace n m) *
+    Assn.free (scr + flatBlockMasksSpace n m + flatIsoCheckSpace n m) (n + 4 * m + 2 * sLen + 5)))
+  sep_apply (stPack_out (Assn.block (outBuf + 2) 6 * Assn.block mvOut n * Assn.block meOut m *
+    Assn.block ovOut n * Assn.block oeOut m * Assn.free hp_1 (C_disk * (n + m + sLen + 1) + rem)))
+  sep_apply (stPack_in (Assn.block (outBuf + 2) 6 * Assn.block ovOut n * Assn.block oeOut m *
+    Assn.free (scr + flatBlockMasksSpace n m + flatIsoCheckSpace n m) (n + 4 * m + 2 * sLen + 5) *
+    Assn.free hp_1 (C_disk * (n + m + sLen + 1) + rem)))
   -- Unpack `mvOut`, `meOut` blocks into lists for `isoP`
   sep_apply (show Assn.block mvOut n = ⨆ oldMV : List ℕ, ⌜oldMV.length = n⌝ * Assn.list mvOut oldMV from rfl)
   sep_apply (show Assn.block meOut m = ⨆ oldME : List ℕ, ⌜oldME.length = m⌝ * Assn.list meOut oldME from rfl)
-  -- Mask characterization proofs for `isoP`
-  have hQ_verts_eq : ∀ q ∈ Q.paths, q.verts = q.verts := fun _ _ => rfl
-  have hBd_iff : ∀ v < n, (blockMaskBd n P lo hi).getD v 0 ≠ 0 ↔ v ∈ boundaryPathsVerts Q := by
-    intro v hv
-    rw [blockMaskBd_iff n P hlohi hhi hv]
-    simp only [Q, Q_orig, canonicalLiftTx, boundaryPathsVerts]
-    cases h1 : ((P.paths.drop lo).take (hi - lo)) with
-    | nil => simp
-    | cons a l =>
-      simp only [List.head?_cons, List.getLast?_map, Option.mem_def, Option.some.injEq,
-        exists_eq_left', Set.mem_ofPred_eq]
-      rw [List.map_cons, List.head?_cons]
-      simp only [Option.some.injEq, exists_eq_left', canonicalLiftPath]
-      cases hgl : (a :: l).getLast? with
-      | none =>
-        have hne : (a :: l) ≠ [] := List.cons_ne_nil a l
-        exact absurd hgl (by simp [List.getLast?_eq_some_getLast hne])
-      | some q => simp [canonicalLiftPath]
-  have hH'_iff : ∀ v < n, (blockMaskH' n P lo hi XQ YQ).getD v 0 ≠ 0 ↔ v ∈ (stripBaseH' Q XQ YQ).verts := by
-    intro v hv
-    simp only [blockMaskH', stripBaseH', Set.mem_union, Set.mem_ofPred_eq, List.mem_append]
-    rw [markSlicePrefix_mem_iff YQ _ (by simp [length_markSlicePrefix, blockMaskTxV_length, hv]),
-      markSlicePrefix_mem_iff XQ _ (by simp [blockMaskTxV_length, hv]), blockMaskTxV_iff n P lo hi hv]
-    constructor
-    · rintro ((⟨q, hq, hvq⟩ | hx) | hy)
-      · exact Or.inl ⟨canonicalLiftPath S.graph Z q, List.mem_map.mpr ⟨q, hq, rfl⟩, hvq⟩
-      · exact Or.inr (Or.inl hx)
-      · exact Or.inr (Or.inr hy)
-    · rintro (⟨q, hq, hvq⟩ | (hx | hy))
-      · rcases List.mem_map.mp hq with ⟨q0, hq0, rfl⟩
-        exact Or.inl (Or.inl ⟨q0, hq0, hvq⟩)
-      · exact Or.inl (Or.inr hx)
-      · exact Or.inr hy
-  have hCore_iff : ∀ v < n, (blockMaskCore n P lo hi XQ YQ).getD v 0 ≠ 0 ↔ v ∈ stripInnerCore Q XQ YQ := by
-    intro v hv
-    simp only [blockMaskCore, stripInnerCore, Set.mem_sdiff]
-    rw [flatDiffMask_getD_ne_zero_iff n _ _ hv, hH'_iff v hv, ← hBd_iff v hv]
-    simp
-  have hH_iff : ∀ v < n, (blockMaskH n P lo hi S.sites).getD v 0 ≠ 0 ↔ v ∈ (stripBaseH SZ Q).verts := by
-    intro v hv
-    simp only [blockMaskH, stripBaseH, Set.mem_union, Set.mem_ofPred_eq]
-    rw [markSlicePrefix_mem_iff S.sites _ (by simp [blockMaskTxV_length, hv]), blockMaskTxV_iff n P lo hi hv]
-    constructor
-    · rintro (⟨q, hq, hvq⟩ | hs)
-      · exact Or.inl ⟨canonicalLiftPath S.graph Z q, List.mem_map.mpr ⟨q, hq, rfl⟩, hvq⟩
-      · exact Or.inr hs
-    · rintro (⟨q, hq, hvq⟩ | hs)
-      · rcases List.mem_map.mp hq with ⟨q0, hq0, rfl⟩; exact Or.inl ⟨q0, hq0, hvq⟩
-      · exact Or.inr hs
-  have hHOut_iff : ∀ v < n, (blockMaskHOut n P lo hi S.sites XQ YQ).getD v 0 ≠ 0 ↔
-      v ∈ (stripBaseH SZ Q).verts ∧ v ∉ (stripBaseH' Q XQ YQ).verts := by
-    intro v hv
-    simp only [blockMaskHOut]
-    rw [flatDiffMask_getD_ne_zero_iff n _ _ hv, hH_iff v hv, ← hH'_iff v hv]
-    simp
-  have hXoff_set : Wram.markSet (blockMaskXoff n P lo hi S.sites M_Z) = (stripBaseH SZ Q).verts ∪ (Z : Set ℕ) := by
-    ext v; simp only [Wram.markSet, Set.mem_ofPred_eq, Set.mem_union, blockMaskXoff_length]
-    constructor
-    · rintro ⟨hv, hnz⟩
-      rw [blockMaskXoff, flatUnionMask_getD_ne_zero_iff n _ _ hv] at hnz
-      rcases hnz with h1 | h2
-      · exact Or.inl ((hH_iff v hv).mp h1)
-      · exact Or.inr (hMZset ▸ ⟨hMZlen.symm ▸ hv, h2⟩)
-    · rintro (hH | hZ)
-      · have hv : v < n := by
-          rcases hH with ⟨q, hq, hvq⟩ | hs
-          · rcases List.mem_map.mp hq with ⟨q0, hq0, rfl⟩
-            exact (hPpaths q0 (List.mem_of_mem_drop (List.mem_of_mem_take hq0))).2.1 v hvq
-          · exact hS.2.2 v hs
-        refine ⟨hv, ?_⟩
-        rw [blockMaskXoff, flatUnionMask_getD_ne_zero_iff n _ _ hv]
-        exact Or.inl ((hH_iff v hv).mpr hH)
-      · have hmem : v ∈ Wram.markSet M_Z := hMZset.symm ▸ hZ
-        have hv : v < n := hMZlen ▸ hmem.1
-        refine ⟨hv, ?_⟩
-        rw [blockMaskXoff, flatUnionMask_getD_ne_zero_iff n _ _ hv]
-        exact Or.inr hmem.2
+  obtain ⟨hBd_iff, hH'_iff, hCore_iff, hHOut_iff, hXoff_set⟩ :=
+    st_test_masks_pure hS hlohi hhi hMZlen hMZset hPpaths
   have hTxE_iff : ∀ e < m, (blockMaskTxE m P lo hi).getD e 0 ≠ 0 ↔ ∃ q ∈ Q_orig.paths, e ∈ q.edges :=
     fun e he => blockMaskTxE_iff m P lo hi he
   have hBd_len := blockMaskBd_length n P lo hi
@@ -1445,33 +1791,14 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
     blockMaskXoff n P lo hi S.sites M_Z, blockMaskTxE m P lo hi, oldMV, oldME⟩ : IsoCheckInput)
     with hiso_01 hiso_iff hMV_len hME_len hIso_char -- isoOk := isoP(...)
   -- Collapse `pMasks` back to `Assn.block scr (flatBlockMasksSpace n m)` immediately
-  have hmasks_blk : Assn.block scr n *
-      Assn.list (scr + n) (blockMaskBd n P lo hi) *
-      Assn.list (scr + 2 * n) (blockMaskH' n P lo hi XQ YQ) *
-      Assn.list (scr + 3 * n) (blockMaskCore n P lo hi XQ YQ) *
-      Assn.block (scr + 4 * n) n *
-      Assn.list (scr + 5 * n) (blockMaskHOut n P lo hi S.sites XQ YQ) *
-      Assn.list (scr + 6 * n) (blockMaskXoff n P lo hi S.sites M_Z) *
-      Assn.list (scr + 7 * n) (blockMaskTxE m P lo hi) *
-      Assn.block (scr + 7 * n + m) 8 ≤
-      Assn.block scr (flatBlockMasksSpace n m) := by
-    calc _ ≤ Assn.block scr n * Assn.block (scr + n) n * Assn.block (scr + 2 * n) n *
-          Assn.block (scr + 3 * n) n * Assn.block (scr + 4 * n) n * Assn.block (scr + 5 * n) n *
-          Assn.block (scr + 6 * n) n * Assn.block (scr + 7 * n) m * Assn.block (scr + 7 * n + m) 8 :=
-        Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-            le_rfl (Assn.list_le_block (blockMaskBd_length ..)))
-            (Assn.list_le_block (blockMaskH'_length ..)))
-            (Assn.list_le_block (blockMaskCore_length ..)))
-            le_rfl) (Assn.list_le_block (blockMaskHOut_length ..)))
-            (Assn.list_le_block (blockMaskXoff_length ..)))
-            (Assn.list_le_block (blockMaskTxE_length ..))) le_rfl
-      _ = Assn.block scr (flatBlockMasksSpace n m) := by
-        rw [st_block_merge rfl, st_block_merge (by wr_omega), st_block_merge (by wr_omega),
-          st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega),
-          st_block_merge (by wr_omega), st_block_merge (by wr_omega)]
-        congr 1; simp only [flatBlockMasksSpace]; wr_omega
-  sep_apply hmasks_blk
+  sep_apply (st_masks_to_block hBd_len hH'_len hCore_len hHOut_len hXoff_len hTxE_len)
+  -- Unpack `outBuf+2`, `ovOut`, `oeOut`, `pSoc`, `hp_1` and `XQ/YQ`
+  sep_apply (stPack_out (Assn.block (outBuf + 2) 6 * Assn.block ovOut n * Assn.block oeOut m *
+    Assn.free (scr + flatBlockMasksSpace n m + flatIsoCheckSpace n m) (n + 4 * m + 2 * sLen + 5) *
+    Assn.free hp_1 (C_disk * (n + m + sLen + 1) + rem)))
+  sep_apply (stPack_out ((outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) *
+    Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
+    Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length)))
   -- Branch on `isoOk == 0`
   sep_step
   · -- Not isolated (`isoOk = 0`): write `mem[outBuf + 2] := 0`, collapse `outBuf`, return `curHp`
@@ -1480,7 +1807,6 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
     sep_apply (show Assn.block (outBuf + 2) 6 = (⨆ v, outBuf + 2 ↦ v) * Assn.block (outBuf + 3) 5 by
       rw [show (6 : ℕ) = 1 + 5 by rfl, Assn.block_add, Assn.block_succ, Assn.block_zero]; simp)
     sep_step -- mem[outBuf + 2] := 0
-    -- Collapse remaining scratch and `outBuf` parts
     have hscr_all : Assn.block scr (flatBlockMasksSpace n m) *
         Assn.block pIso (flatIsoCheckSpace n m) *
         Assn.free (scr + flatBlockMasksSpace n m + flatIsoCheckSpace n m) (n + 4 * m + 2 * sLen + 5) ≤
@@ -1488,60 +1814,29 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
       calc _ ≤ Assn.block scr (flatBlockMasksSpace n m) *
             Assn.block (scr + flatBlockMasksSpace n m) (flatIsoCheckSpace n m) *
             Assn.block (scr + flatBlockMasksSpace n m + flatIsoCheckSpace n m) (n + 4 * m + 2 * sLen + 5) := by
-            rw [← hpIso_eq]
-            exact Assn.mul_le_mul_of_le le_rfl (st_free_le_block _ _)
+            rw [← hpIso_eq]; exact Assn.mul_le_mul_of_le le_rfl (st_free_le_block _ _)
         _ = Assn.block scr (flatBlockScratchSpace n m sLen) := by
           rw [st_block_merge rfl, st_block_merge (by wr_omega)]; rfl
     sep_apply hscr_all
-    have hout_l : (outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) ≤ Assn.block outBuf 2 := by
-      calc _ ≤ Assn.block outBuf 1 * Assn.block (outBuf + 1) 1 :=
-          Assn.mul_le_mul_of_le (st_pt_le_block _ _) (st_pt_le_block _ _)
-        _ = Assn.block outBuf 2 := st_block_merge rfl
-    have hout_r : Assn.block (outBuf + 3) 5 *
-        (Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length)) *
-        (Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length)) *
-        Assn.list mvOut M_V * Assn.list meOut M_E * Assn.block ovOut n * Assn.block oeOut m ≤
-        Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m) := by
-      have hx_b : Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) ≤
-          Assn.block (outBuf + 8) sLen := by
-        calc _ ≤ Assn.block (outBuf + 8) XQ.length * Assn.block (outBuf + 8 + XQ.length) (sLen - XQ.length) :=
-            Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block (by simp; wr_omega))
-          _ = Assn.block (outBuf + 8) sLen := by rw [st_block_merge rfl]; congr 1; wr_omega
-      have hy_b : Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) ≤
-          Assn.block (outBuf + 8 + sLen) sLen := by
-        calc _ ≤ Assn.block (outBuf + 8 + sLen) YQ.length * Assn.block (outBuf + 8 + sLen + YQ.length) (sLen - YQ.length) :=
-            Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block (by simp; wr_omega))
-          _ = Assn.block (outBuf + 8 + sLen) sLen := by rw [st_block_merge rfl]; congr 1; wr_omega
-      calc _ ≤ Assn.block (outBuf + 3) 5 * Assn.block (outBuf + 8) sLen * Assn.block (outBuf + 8 + sLen) sLen *
-            Assn.block mvOut n * Assn.block meOut m * Assn.block ovOut n * Assn.block oeOut m :=
-          Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-            (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hx_b) hy_b)
-            (Assn.list_le_block hMV_len)) (Assn.list_le_block hME_len)) le_rfl) le_rfl
-        _ = Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m) := by
-          rw [st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega),
-            st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega)]
-          congr 1; wr_omega
-    sep_apply hout_l
-    sep_apply hout_r
-    -- Split `Assn.free hp_1 (slot + rem)` into `Assn.free hp_1 rem * Assn.free (hp_1 + rem) slot`
+    sep_apply (st_outBuf_miss_iso hXQ_le hYQ_le holdXQ holdYQ hMV_len hME_len)
     have hfree_drop : Assn.free hp_1 (C_disk * (n + m + sLen + 1) + rem) =
         Assn.free hp_1 rem * Assn.free (hp_1 + rem) (C_disk * (n + m + sLen + 1)) := by
       rw [Nat.add_comm, st_free_split]
     sep_apply hfree_drop
+    -- Pack all 7 read-only inputs into 1 box so `ac_rfl` only sees 6 atoms!
+    sep_apply (stPack_out (Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode))
+    sep_apply (stPack_in (Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
+      Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z))
     sep_run
-    refine le_trans ?_ (Assn.mul_le_mul_of_le
-      (Assn.le_iSup_of g (Assn.le_iSup_of o (Assn.le_iSup_of nb (Assn.le_iSup_of sp
-        (Assn.le_iSup_of xp (Assn.le_iSup_of yp (Assn.le_iSup_of tx (Assn.le_iSup_of zp
-          (Assn.le_iSup_of outBuf (Assn.le_iSup_of scr (Assn.le_iSup_of hp_1 (Assn.le_iSup_of 0 le_rfl)))))))))))) le_rfl)
-    rw [Assn.pure_of_holds ⟨rfl, Or.inl rfl, ⟨fun h => by wr_omega, fun h => (hnotIso h.1).elim⟩, by wr_omega⟩, one_mul]
-    simp only [Nat.zero_ne_one, ↓reduceIte]
-    refine st_drop_cred_right (Assn.noDebt_free (hp_1 + rem) (C_disk * (n + m + sLen + 1))) ?_ ?_
-    · simp only [List.prod_cons, List.prod_nil, mul_one]; dsimp only [n, m, sLen]; ac_rfl
+    rw [← hPost]; dsimp only
+    refine st_test_post_entail_miss (w := w) (Assn.noDebt_free (hp_1 + rem) (C_disk * (n + m + sLen + 1))) ?_
+      (fun h => hnotIso h.1) (Nat.le_add_right _ _) ?_
     · have hT : flatBlockTestCost C_disk S.graph.n S.graph.m S.sites.length P.encode.length =
           C_disk * (S.graph.n + S.graph.m + S.sites.length + P.encode.length + 1) +
           4500 * (S.graph.n + S.graph.m + S.sites.length + P.encode.length + 1) := by
         simp only [flatBlockTestCost]; ring
       simp only [hT, flatBlockMasksCost, flatIsoCheckCost, holdScr_len, n, m, sLen]; wr_omega
+    · dsimp only [n, m, sLen]; ac_rfl
   · -- Isolated (`isoOk = 1`): call `flatDrawStripSoc`
     have hIso : IsIsolatedTransaction SZ Q XQ YQ := hiso_iff.mp (by wr_omega)
     obtain ⟨hMV_char, hME_char⟩ := hIso_char (by wr_omega)
@@ -1574,7 +1869,6 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
       simp only [Society.size, Graph.size]; wr_omega
     have hflat_iff : S_st.HasOrdinaryRendition ↔ IsFlatTransaction SZ Q XQ YQ :=
       (stripRenumberedSociety_iff_flat hS hPl hMV_char hME_char).2.2
-    -- Split `pSoc` into `flatDrawStripSocSpace n m XQ.length YQ.length` + unused tail
     have hpSoc_eq : scr + flatBlockMasksSpace n m + flatIsoCheckSpace n m = pSoc := by
       simp only [flatBlockMasksSpace, flatIsoCheckSpace]; wr_omega
     have hsoc_sp_le : flatDrawStripSocSpace n m XQ.length YQ.length ≤ n + 4 * m + 2 * sLen + 5 := by
@@ -1585,7 +1879,6 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
           (n + 4 * m + 2 * sLen + 5 - flatDrawStripSocSpace n m XQ.length YQ.length) := by
       rw [hpSoc_eq, ← st_free_split, Nat.add_sub_cancel' hsoc_sp_le]
     sep_apply hpsoc_split
-    -- Split `Assn.free hp_1 (C_disk * (n + m + sLen + 1) + rem)` for `drawP` with extra tail in `rem_draw`
     wr_set extraHp := C_disk * (n + m + sLen + 1) - C_disk * (S_st.size + 1)
     have hC_le : C_disk * (S_st.size + 1) ≤ C_disk * (n + m + sLen + 1) :=
       Nat.mul_le_mul_left C_disk (Nat.add_le_add_right hSst_sz 1)
@@ -1595,11 +1888,24 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
       simp only [flatBlockScratchSpace, flatBlockMasksSpace, flatIsoCheckSpace, flatDrawStripSocSpace] at hscrfit ⊢; wr_omega
     have hhp_draw : hp_1 + C_disk * (S_st.size + 1) + (rem + extraHp) < 2 ^ w := by wr_omega
     sep_apply (congrArg (Assn.free hp_1) hhp_rew)
+    -- Pack idle atoms during `drawP`
+    sep_apply (stPack_in (Assn.adj o nb n (incNbrList S.graph) * Assn.list zp M_Z *
+      Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
+      Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) *
+      Assn.block scr (flatBlockMasksSpace n m) * Assn.block pIso (flatIsoCheckSpace n m) *
+      Assn.free (pSoc + flatDrawStripSocSpace n m XQ.length YQ.length)
+        (n + 4 * m + 2 * sLen + 5 - flatDrawStripSocSpace n m XQ.length YQ.length)))
     sep_step -- clear Stmt.nop from else branch
     sep_step -- xqLen := mem[outBuf]
     sep_step -- yqLen := mem[outBuf + 1]
     sep_step from (⟨S.graph, M_V, M_E, XQ, YQ, rem + extraHp⟩ : DrawStripInput)
-      with _ _ hnewHp_le hflag_ord hmatch -- newHp := drawP(...)
+      with hnewHp_le hflag_ord hmatch -- newHp := drawP(...)
+    sep_apply (stPack_out (Assn.adj o nb n (incNbrList S.graph) * Assn.list zp M_Z *
+      Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
+      Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) *
+      Assn.block scr (flatBlockMasksSpace n m) * Assn.block pIso (flatIsoCheckSpace n m) *
+      Assn.free (pSoc + flatDrawStripSocSpace n m XQ.length YQ.length)
+        (n + 4 * m + 2 * sLen + 5 - flatDrawStripSocSpace n m XQ.length YQ.length)))
     -- Collapse `scr` back to `Assn.block scr (flatBlockScratchSpace n m sLen)`
     have hscr_all : Assn.block scr (flatBlockMasksSpace n m) *
         Assn.block pIso (flatIsoCheckSpace n m) *
@@ -1623,10 +1929,12 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
         _ = Assn.block scr (flatBlockScratchSpace n m sLen) := by
           rw [← hpIso_eq, ← hpSoc_eq, st_block_merge rfl, st_block_merge (by wr_omega)]; rfl
     sep_apply hscr_all
-    -- Split `Assn.free newHp (rem + extraHp)` into `Assn.free newHp rem * Assn.free (newHp + rem) extraHp`
     sep_apply st_free_split newHp rem extraHp
-    sep_run
-    -- Case split on `res : Option Rendition`
+    -- Pack all 7 read-only inputs into 1 box
+    sep_apply (stPack_out (Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode))
+    sep_apply (stPack_in (Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
+      Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z))
+    -- Case split on `res : Option Rendition` BEFORE `sep_run` so `outBuf` collapses inside `SE`!
     cases res with
     | some R_st =>
       obtain ⟨hRst, hOrd, hLiftR, hLiftOrd⟩ := hmatch
@@ -1638,79 +1946,13 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
         exact ⟨fun hv => ⟨hVlt v hv, (hMV_char v (hVlt v hv)).mpr hv⟩,
           fun ⟨hv, hnz⟩ => (hMV_char v hv).mp hnz⟩
       rw [← hMV_V] at hLiftR
-      refine le_trans ?_ (Assn.mul_le_mul_of_le
-        (Assn.le_iSup_of g (Assn.le_iSup_of o (Assn.le_iSup_of nb (Assn.le_iSup_of sp
-          (Assn.le_iSup_of xp (Assn.le_iSup_of yp (Assn.le_iSup_of tx (Assn.le_iSup_of zp
-            (Assn.le_iSup_of outBuf (Assn.le_iSup_of scr (Assn.le_iSup_of hp_1 (Assn.le_iSup_of 1 le_rfl)))))))))))) le_rfl)
-      rw [Assn.pure_of_holds ⟨rfl, Or.inr rfl, ⟨fun _ => ⟨hIso, hFlat⟩, fun _ => rfl⟩,
-        le_trans hnewHp_le (Nat.add_le_add_left hC_le hp_1)⟩, one_mul]
-      simp only [↓reduceIte]
-      have hhit_le : (outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) *
-          (outBuf + 2 ↦ 1) * (outBuf + 3 ↦ (subOrigV n (markPred M_V)).length) *
-          (outBuf + 4 ↦ (maskOrigE S.graph M_E).length) *
-          (outBuf + 5 ↦ rPtr) * (outBuf + 6 ↦ R_st.encode.length) * (outBuf + 7 ↦ newHp) *
-          Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
-          Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) *
-          Assn.list mvOut M_V * Assn.list meOut M_E *
-          Assn.list ovOut (subOrigV n (markPred M_V)) *
-          Assn.block (ovOut + (subOrigV n (markPred M_V)).length) (n - (subOrigV n (markPred M_V)).length) *
-          Assn.list oeOut (maskOrigE S.graph M_E) *
-          Assn.block (oeOut + (maskOrigE S.graph M_E).length) (m - (maskOrigE S.graph M_E).length) *
-          Assn.list rPtr R_st.encode ≤ flatBlockHitOut outBuf newHp S Z Q XQ YQ := by
-        unfold flatBlockHitOut
-        refine le_trans ?_ (Assn.le_iSup_of M_V (Assn.le_iSup_of M_E (Assn.le_iSup_of R_st (Assn.le_iSup_of rPtr le_rfl))))
-        dsimp only
-        rw [Assn.pure_of_holds ⟨hMV_len, hME_len, hMV_char, hME_char, hRst, hOrd, hLiftR, hLiftOrd⟩, one_mul]
-        have hx_blk : Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) ≤
-            Assn.block (outBuf + 8 + XQ.length) (sLen - XQ.length) :=
-          Assn.list_le_block (by simp; wr_omega)
-        have hy_blk : Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) ≤
-            Assn.block (outBuf + 8 + sLen + YQ.length) (sLen - YQ.length) :=
-          Assn.list_le_block (by simp; wr_omega)
-        have haddr1 : mvOut = outBuf + 8 + 2 * sLen := by wr_omega
-        have haddr2 : meOut = outBuf + 8 + 2 * sLen + n := by wr_omega
-        have haddr3 : ovOut = outBuf + 8 + 2 * sLen + n + m := by wr_omega
-        have haddr4 : oeOut = outBuf + 8 + 2 * sLen + 2 * n + m := by wr_omega
-        rw [haddr1, haddr2, haddr3, haddr4]
-        refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le le_rfl hx_blk) le_rfl) hy_blk) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl
-      have hB_le : (Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
-            Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z) *
-            ((outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) *
-              (outBuf + 2 ↦ 1) * (outBuf + 3 ↦ (subOrigV n (markPred M_V)).length) *
-              (outBuf + 4 ↦ (maskOrigE S.graph M_E).length) *
-              (outBuf + 5 ↦ rPtr) * (outBuf + 6 ↦ R_st.encode.length) * (outBuf + 7 ↦ newHp) *
-              Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) *
-              Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) *
-              Assn.list mvOut M_V * Assn.list meOut M_E *
-              Assn.list ovOut (subOrigV n (markPred M_V)) *
-              Assn.block (ovOut + (subOrigV n (markPred M_V)).length) (n - (subOrigV n (markPred M_V)).length) *
-              Assn.list oeOut (maskOrigE S.graph M_E) *
-              Assn.block (oeOut + (maskOrigE S.graph M_E).length) (m - (maskOrigE S.graph M_E).length) *
-              Assn.list rPtr R_st.encode) *
-            (Assn.block scr (flatBlockScratchSpace n m sLen) * Assn.free newHp rem) ≤
-            Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
-            Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z *
-            flatBlockHitOut outBuf newHp S Z Q XQ YQ *
-            Assn.block scr (flatBlockScratchSpace n m sLen) * Assn.free newHp rem := by
-        have hre : Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
-            Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z *
-            flatBlockHitOut outBuf newHp S Z Q XQ YQ *
-            Assn.block scr (flatBlockScratchSpace n m sLen) * Assn.free newHp rem =
-            (Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
-            Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z) *
-            flatBlockHitOut outBuf newHp S Z Q XQ YQ *
-            (Assn.block scr (flatBlockScratchSpace n m sLen) * Assn.free newHp rem) := by ac_rfl
-        rw [hre]
-        exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hhit_le) le_rfl
-      refine st_drop_cred_right_le (Assn.noDebt_free (newHp + rem) extraHp) hB_le ?_ ?_
-      · simp only [diskFlag, diskWords, List.prod_cons, List.prod_nil, mul_one]
-        rw [show outBuf + 2 + 1 = outBuf + 3 by wr_omega, show outBuf + 2 + 2 = outBuf + 4 by wr_omega,
-            show outBuf + 2 + 3 = outBuf + 5 by wr_omega, show outBuf + 2 + 4 = outBuf + 6 by wr_omega,
-            show outBuf + 2 + 5 = outBuf + 7 by wr_omega]
-        dsimp only [n, m, sLen, XQ, YQ]; ac_rfl
+      dsimp only [diskFlag, diskWords]
+      sep_apply (st_outBuf_hit holdXQ holdYQ hMV_len hME_len hMV_char hME_char ⟨hRst, hOrd⟩ ⟨hLiftR, hLiftOrd⟩)
+      sep_run
+      rw [← hPost]; dsimp only
+      refine st_test_post_entail_hit (w := w) (Assn.noDebt_free (newHp + rem) extraHp) ?_
+        ⟨hIso, hFlat⟩
+        (le_trans hnewHp_le (Nat.add_le_add_left hC_le hp_1)) ?_
       · have hT : flatBlockTestCost C_disk S.graph.n S.graph.m S.sites.length P.encode.length =
             C_disk * (S.graph.n + S.graph.m + S.sites.length + P.encode.length + 1) +
             4500 * (S.graph.n + S.graph.m + S.sites.length + P.encode.length + 1) := by
@@ -1719,114 +1961,19 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
             C_disk * (S.graph.n + S.graph.m + S.sites.length + P.encode.length + 1) :=
           Nat.mul_le_mul_left C_disk (by wr_omega)
         simp only [hT, flatBlockMasksCost, flatIsoCheckCost, flatDrawStripSocCost, holdScr_len, n, m, sLen]; wr_omega
+      · dsimp only [n, m, sLen, XQ, YQ]; ac_rfl
     | none =>
       have hnotFlat : ¬ IsFlatTransaction SZ Q XQ YQ := fun h => by
         have := hflag_ord.mpr (hflat_iff.mpr h); simp [diskFlag] at this
-      refine le_trans ?_ (Assn.mul_le_mul_of_le
-        (Assn.le_iSup_of g (Assn.le_iSup_of o (Assn.le_iSup_of nb (Assn.le_iSup_of sp
-          (Assn.le_iSup_of xp (Assn.le_iSup_of yp (Assn.le_iSup_of tx (Assn.le_iSup_of zp
-            (Assn.le_iSup_of outBuf (Assn.le_iSup_of scr (Assn.le_iSup_of hp_1 (Assn.le_iSup_of 0 le_rfl)))))))))))) le_rfl)
-      rw [Assn.pure_of_holds ⟨rfl, Or.inl rfl, ⟨fun h => by wr_omega, fun h => (hnotFlat h.2).elim⟩,
-        le_trans hnewHp_le (Nat.add_le_add_left hC_le hp_1)⟩, one_mul]
-      simp only [Nat.zero_ne_one, ↓reduceIte]
-      have hout_l : (outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) ≤ Assn.block outBuf 2 := by
-        calc _ ≤ Assn.block outBuf 1 * Assn.block (outBuf + 1) 1 :=
-            Assn.mul_le_mul_of_le (st_pt_le_block _ _) (st_pt_le_block _ _)
-          _ = Assn.block outBuf 2 := st_block_merge rfl
-      have hout_r : (outBuf + 3 ↦ (subOrigV n (markPred M_V)).length) *
-          (outBuf + 4 ↦ (maskOrigE S.graph M_E).length) *
-          (outBuf + 5 ↦ rPtr) * (outBuf + 6 ↦ 0) * (outBuf + 7 ↦ newHp) *
-          (Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length)) *
-          (Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length)) *
-          Assn.list mvOut M_V * Assn.list meOut M_E *
-          (Assn.list ovOut (subOrigV n (markPred M_V)) *
-            Assn.block (ovOut + (subOrigV n (markPred M_V)).length) (n - (subOrigV n (markPred M_V)).length)) *
-          (Assn.list oeOut (maskOrigE S.graph M_E) *
-            Assn.block (oeOut + (maskOrigE S.graph M_E).length) (m - (maskOrigE S.graph M_E).length)) ≤
-          Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m) := by
-        have h5 : (outBuf + 3 ↦ (subOrigV n (markPred M_V)).length) *
-            (outBuf + 4 ↦ (maskOrigE S.graph M_E).length) *
-            (outBuf + 5 ↦ rPtr) * (outBuf + 6 ↦ 0) * (outBuf + 7 ↦ newHp) ≤ Assn.block (outBuf + 3) 5 := by
-          calc _ ≤ Assn.block (outBuf + 3) 1 * Assn.block (outBuf + 4) 1 * Assn.block (outBuf + 5) 1 *
-                Assn.block (outBuf + 6) 1 * Assn.block (outBuf + 7) 1 :=
-              Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-                (Assn.mul_le_mul_of_le (st_pt_le_block _ _) (st_pt_le_block _ _)) (st_pt_le_block _ _))
-                (st_pt_le_block _ _)) (st_pt_le_block _ _)
-            _ = Assn.block (outBuf + 3) 5 := by
-              rw [st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega)]
-        have hx_b : Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length) ≤
-            Assn.block (outBuf + 8) sLen := by
-          calc _ ≤ Assn.block (outBuf + 8) XQ.length * Assn.block (outBuf + 8 + XQ.length) (sLen - XQ.length) :=
-              Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block (by simp; wr_omega))
-            _ = Assn.block (outBuf + 8) sLen := by rw [st_block_merge rfl]; congr 1; wr_omega
-        have hy_b : Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length) ≤
-            Assn.block (outBuf + 8 + sLen) sLen := by
-          calc _ ≤ Assn.block (outBuf + 8 + sLen) YQ.length * Assn.block (outBuf + 8 + sLen + YQ.length) (sLen - YQ.length) :=
-              Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block (by simp; wr_omega))
-            _ = Assn.block (outBuf + 8 + sLen) sLen := by rw [st_block_merge rfl]; congr 1; wr_omega
-        have hov_b : Assn.list ovOut (subOrigV n (markPred M_V)) *
-            Assn.block (ovOut + (subOrigV n (markPred M_V)).length) (n - (subOrigV n (markPred M_V)).length) ≤
-            Assn.block ovOut n := by
-          have hle := subOrigV_length_le n (markPred M_V)
-          calc _ ≤ Assn.block ovOut (subOrigV n (markPred M_V)).length *
-                Assn.block (ovOut + (subOrigV n (markPred M_V)).length) (n - (subOrigV n (markPred M_V)).length) :=
-              Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-            _ = Assn.block ovOut n := by rw [st_block_merge rfl]; congr 1; wr_omega
-        have hoe_b : Assn.list oeOut (maskOrigE S.graph M_E) *
-            Assn.block (oeOut + (maskOrigE S.graph M_E).length) (m - (maskOrigE S.graph M_E).length) ≤
-            Assn.block oeOut m := by
-          have hle := maskOrigE_length_le S.graph M_E
-          calc _ ≤ Assn.block oeOut (maskOrigE S.graph M_E).length *
-                Assn.block (oeOut + (maskOrigE S.graph M_E).length) (m - (maskOrigE S.graph M_E).length) :=
-              Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-            _ = Assn.block oeOut m := by rw [st_block_merge rfl]; congr 1; wr_omega
-        calc _ ≤ Assn.block (outBuf + 3) 5 * Assn.block (outBuf + 8) sLen * Assn.block (outBuf + 8 + sLen) sLen *
-              Assn.block mvOut n * Assn.block meOut m * Assn.block ovOut n * Assn.block oeOut m :=
-            Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-              (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h5 hx_b) hy_b)
-              (Assn.list_le_block hMV_len)) (Assn.list_le_block hME_len)) hov_b) hoe_b
-          _ = Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m) := by
-            rw [st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega),
-              st_block_merge (by wr_omega), st_block_merge (by wr_omega), st_block_merge (by wr_omega)]
-            congr 1; wr_omega
-      have hB_le : (Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
-            Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z) *
-            (((outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length)) * (outBuf + 2 ↦ 0) *
-            ((outBuf + 3 ↦ (subOrigV n (markPred M_V)).length) *
-              (outBuf + 4 ↦ (maskOrigE S.graph M_E).length) *
-              (outBuf + 5 ↦ rPtr) * (outBuf + 6 ↦ 0) * (outBuf + 7 ↦ newHp) *
-              (Assn.list (outBuf + 8) XQ * Assn.list (outBuf + 8 + XQ.length) (oldXQ.drop XQ.length)) *
-              (Assn.list (outBuf + 8 + sLen) YQ * Assn.list (outBuf + 8 + sLen + YQ.length) (oldYQ.drop YQ.length)) *
-              Assn.list mvOut M_V * Assn.list meOut M_E *
-              (Assn.list ovOut (subOrigV n (markPred M_V)) *
-                Assn.block (ovOut + (subOrigV n (markPred M_V)).length) (n - (subOrigV n (markPred M_V)).length)) *
-              (Assn.list oeOut (maskOrigE S.graph M_E) *
-                Assn.block (oeOut + (maskOrigE S.graph M_E).length) (m - (maskOrigE S.graph M_E).length)))) *
-            (Assn.block scr (flatBlockScratchSpace n m sLen) * Assn.free newHp rem) ≤
-            Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
-            Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z *
-            (Assn.block outBuf 2 * (outBuf + 2 ↦ 0) *
-              Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m)) *
-            Assn.block scr (flatBlockScratchSpace n m sLen) * Assn.free newHp rem := by
-        have hre : Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
-            Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z *
-            (Assn.block outBuf 2 * (outBuf + 2 ↦ 0) *
-              Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m)) *
-            Assn.block scr (flatBlockScratchSpace n m sLen) * Assn.free newHp rem =
-            (Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
-            Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode * Assn.list zp M_Z) *
-            (Assn.block outBuf 2 * (outBuf + 2 ↦ 0) *
-              Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m)) *
-            (Assn.block scr (flatBlockScratchSpace n m sLen) * Assn.free newHp rem) := by ac_rfl
-        rw [hre]
-        exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hout_l le_rfl) hout_r)) le_rfl
-      refine st_drop_cred_right_le (Assn.noDebt_free (newHp + rem) extraHp) hB_le ?_ ?_
-      · simp only [diskFlag, diskWords, Assn.list_nil, List.length_nil, List.prod_cons, List.prod_nil, mul_one]
-        rw [show outBuf + 2 + 1 = outBuf + 3 by wr_omega, show outBuf + 2 + 2 = outBuf + 4 by wr_omega,
-            show outBuf + 2 + 3 = outBuf + 5 by wr_omega, show outBuf + 2 + 4 = outBuf + 6 by wr_omega,
-            show outBuf + 2 + 5 = outBuf + 7 by wr_omega]
-        dsimp only [n, m, sLen, XQ, YQ]; ac_rfl
+      dsimp only [diskFlag, diskWords]
+      sep_apply (show Assn.list rPtr [] = 1 from Assn.list_nil _)
+      sep_apply (st_outBuf_miss_draw hXQ_le hYQ_le holdXQ holdYQ hMV_len hME_len
+        (subOrigV_length_le n (markPred M_V)) (maskOrigE_length_le S.graph M_E))
+      sep_run
+      rw [← hPost]; dsimp only
+      refine st_test_post_entail_miss (w := w) (Assn.noDebt_free (newHp + rem) extraHp) ?_
+        (fun h => hnotFlat h.2)
+        (le_trans hnewHp_le (Nat.add_le_add_left hC_le hp_1)) ?_
       · have hT : flatBlockTestCost C_disk S.graph.n S.graph.m S.sites.length P.encode.length =
             C_disk * (S.graph.n + S.graph.m + S.sites.length + P.encode.length + 1) +
             4500 * (S.graph.n + S.graph.m + S.sites.length + P.encode.length + 1) := by
@@ -1835,6 +1982,7 @@ theorem flatTestBlockIsoAndFlat_meets {w C_disk : ℕ} {p : Program}
             C_disk * (S.graph.n + S.graph.m + S.sites.length + P.encode.length + 1) :=
           Nat.mul_le_mul_left C_disk (by wr_omega)
         simp only [hT, flatBlockMasksCost, flatIsoCheckCost, flatDrawStripSocCost, holdScr_len, n, m, sLen]; wr_omega
+      · dsimp only [n, m, sLen, XQ, YQ]; ac_rfl
 
 /-! ## 5. Bundled deterministic module `flatStripTestCoreMod` -/
 
@@ -1950,107 +2098,107 @@ theorem flatStripTestCoreMod_meets {w C_disk : ℕ} {prog : Program} {idx : Stri
     Meets w prog (idx "flat_test_block_iso_flat") ((flatTestBlockIsoAndFlatSpec w C_disk).withCost fun x _ =>
       flatBlockTestCost C_disk x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length) := by
   have hpTop : (flatStripTestTopMod diskEntry).Placed prog idx := fun n b hb =>
-    hpCore n b (by simp [flatStripTestCoreMod, hb])
+    hpCore n b (by first | mem_step | simp [flatStripTestCoreMod, hb])
   have hpSH : flatStripHelpersMod.Placed prog (idx ∘ fun s => "st_sh_" ++ s) :=
-    placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatStripTestCoreMod, stSHMod, hb]))
+    placed_of_renameModule (fun n b hb => hpCore n b (by first | mem_step | simp [flatStripTestCoreMod, stSHMod, hb]))
   have hpTX : flatTxSliceMod.Placed prog (idx ∘ fun s => "st_tx_" ++ s) :=
-    placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatStripTestCoreMod, stTXMod, hb]))
+    placed_of_renameModule (fun n b hb => hpCore n b (by first | mem_step | simp [flatStripTestCoreMod, stTXMod, hb]))
   have hpHP : flatJumpElimHelpersMod.Placed prog (idx ∘ fun s => "st_hp_" ++ s) :=
-    placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatStripTestCoreMod, stHPMod, hb]))
-  have hfill := fill_meets (w := w) (arrayMod_get hpArr (n := "fill") (s := fill) (by simp [arrayMod]))
-  have hcopy := copy_meets (w := w) (arrayMod_get hpArr (n := "copy") (s := copy) (by simp [arrayMod]))
+    placed_of_renameModule (fun n b hb => hpCore n b (by first | mem_step | simp [flatStripTestCoreMod, stHPMod, hb]))
+  have hfill := fill_meets (w := w) (arrayMod_get hpArr (n := "fill") (s := fill) (by first | mem_step | simp [arrayMod]))
+  have hcopy := copy_meets (w := w) (arrayMod_get hpArr (n := "copy") (s := copy) (by first | mem_step | simp [arrayMod]))
   have hsh_vm := flatBuildVertMap_meets (w := w)
-    (hpSH.get (n := "flat_sh_vert_map") (b := fun _ => flatBuildVertMap) (by simp [flatStripHelpersMod]))
+    (hpSH.get (n := "flat_sh_vert_map") (b := fun _ => flatBuildVertMap) (by first | mem_step | simp [flatStripHelpersMod]))
   have hsh_es := flatBuildEdgeSub_meets (w := w)
-    (hpSH.get (n := "flat_sh_edge_sub") (b := fun _ => flatBuildEdgeSub) (by simp [flatStripHelpersMod]))
+    (hpSH.get (n := "flat_sh_edge_sub") (b := fun _ => flatBuildEdgeSub) (by first | mem_step | simp [flatStripHelpersMod]))
   have hsh_cp := copy_meets (w := w)
-    (hpSH.get (n := "flat_sh_copy") (b := fun _ => copy) (by simp [flatStripHelpersMod]))
+    (hpSH.get (n := "flat_sh_copy") (b := fun _ => copy) (by first | mem_step | simp [flatStripHelpersMod]))
   have hsh_em := flatEmitMappedList_meets (w := w)
-    (hpSH.get (n := "flat_sh_emit_mapped") (b := fun _ => flatEmitMappedList) (by simp [flatStripHelpersMod]))
+    (hpSH.get (n := "flat_sh_emit_mapped") (b := fun _ => flatEmitMappedList) (by first | mem_step | simp [flatStripHelpersMod]))
   have hsoc := flatBuildStripSoc_meets (w := w)
     (hpSH.get (n := "flat_sh_build_soc")
       (b := fun idx => flatBuildStripSoc (idx "flat_sh_vert_map") (idx "flat_sh_edge_sub")
         (idx "flat_sh_copy") (idx "flat_sh_emit_mapped"))
-      (by simp [flatStripHelpersMod])) hsh_vm hsh_es hsh_cp hsh_em
+      (by first | mem_step | simp [flatStripHelpersMod])) hsh_vm hsh_es hsh_cp hsh_em
   have hdraw := flatDrawStripSoc_meets
     (hpTop.get (n := "flat_draw_strip_soc")
       (b := fun idx => flatDrawStripSoc (idx "fill") (idx "st_sh_flat_sh_build_soc") (idx diskEntry))
-      (by simp [flatStripTestTopMod])) hfill hsoc hdisk
+      (by first | mem_step | simp [flatStripTestTopMod])) hfill hsoc hdisk
   refine ⟨hdraw, ?_⟩
   by_cases hw1 : 1 < 2 ^ w
   · have htx_mark := markSlice_meets (w := w)
-      (hpTX.get (n := "flat_ts_mark_slice") (b := fun _ => markSlice) (by simp [flatTxSliceMod]))
+      (hpTX.get (n := "flat_ts_mark_slice") (b := fun _ => markSlice) (by first | mem_step | simp [flatTxSliceMod]))
     have htx_hdr := flatPathHeader_meets (w := w)
-      (hpTX.get (n := "flat_ts_path_header") (b := fun _ => flatPathHeader) (by simp [flatTxSliceMod]))
+      (hpTX.get (n := "flat_ts_path_header") (b := fun _ => flatPathHeader) (by first | mem_step | simp [flatTxSliceMod]))
     have htx_skip := flatSkipPaths_meets (w := w)
       (hpTX.get (n := "flat_ts_skip_paths") (b := fun idx => flatSkipPaths (idx "flat_ts_path_header"))
-        (by simp [flatTxSliceMod])) htx_hdr
+        (by first | mem_step | simp [flatTxSliceMod])) htx_hdr
     have htx_step := flatMarkPathStep_meets (w := w)
       (hpTX.get (n := "flat_ts_mark_path_step")
         (b := fun idx => flatMarkPathStep (idx "flat_ts_path_header") (idx "flat_ts_mark_slice"))
-        (by simp [flatTxSliceMod])) htx_hdr htx_mark
+        (by first | mem_step | simp [flatTxSliceMod])) htx_hdr htx_mark
     have htx_bd := flatMarkBoundaryPath_meets (w := w)
       (hpTX.get (n := "flat_ts_mark_bd_path")
         (b := fun idx => flatMarkBoundaryPath (idx "flat_ts_path_header") (idx "flat_ts_mark_slice"))
-        (by simp [flatTxSliceMod])) htx_hdr htx_mark
+        (by first | mem_step | simp [flatTxSliceMod])) htx_hdr htx_mark
     have htx_slice := flatMarkTxSlice_meets (w := w)
       (hpTX.get (n := "flat_ts_mark_slice_tx")
         (b := fun idx => flatMarkTxSlice (idx "flat_ts_skip_paths") (idx "flat_ts_mark_bd_path") (idx "flat_ts_mark_path_step"))
-        (by simp [flatTxSliceMod])) htx_skip htx_bd htx_step
+        (by first | mem_step | simp [flatTxSliceMod])) htx_skip htx_bd htx_step
     have hsh_find := flatFindPos_meets (w := w)
-      (hpSH.get (n := "flat_sh_find_pos") (b := fun _ => flatFindPos) (by simp [flatStripHelpersMod]))
+      (hpSH.get (n := "flat_sh_find_pos") (b := fun _ => flatFindPos) (by first | mem_step | simp [flatStripHelpersMod]))
     have hsh_cs := copySlice_meets (w := w)
-      (hpSH.get (n := "flat_sh_copy_slice") (b := fun _ => copySlice) (by simp [flatStripHelpersMod]))
+      (hpSH.get (n := "flat_sh_copy_slice") (b := fun _ => copySlice) (by first | mem_step | simp [flatStripHelpersMod]))
     have hsh_bank := flatExtractBankSlice_meets (w := w)
       (hpSH.get (n := "flat_sh_extract_bank")
         (b := fun idx => flatExtractBankSlice (idx "flat_sh_find_pos") (idx "flat_sh_copy_slice"))
-        (by simp [flatStripHelpersMod])) hsh_find hsh_cs
+        (by first | mem_step | simp [flatStripHelpersMod])) hsh_find hsh_cs
     have hdiff := flatDiffMaskProc_meets (w := w)
-      (hpHP.get (n := "flat_je_diff_mask") (b := fun _ => flatDiffMaskProc) (by simp [flatJumpElimHelpersMod]))
+      (hpHP.get (n := "flat_je_diff_mask") (b := fun _ => flatDiffMaskProc) (by first | mem_step | simp [flatJumpElimHelpersMod]))
     have hunion := flatUnionMaskProc_meets (w := w)
-      (hpHP.get (n := "flat_je_union_mask") (b := fun _ => flatUnionMaskProc) (by simp [flatJumpElimHelpersMod]))
+      (hpHP.get (n := "flat_je_union_mask") (b := fun _ => flatUnionMaskProc) (by first | mem_step | simp [flatJumpElimHelpersMod]))
     have hmasks := flatBuildBlockMasks_meets
       (hpTop.get (n := "flat_st_build_masks")
         (b := fun idx => flatBuildBlockMasks (idx "fill") (idx "copy") (idx "st_tx_flat_ts_mark_slice")
           (idx "st_tx_flat_ts_mark_slice_tx") (idx "st_sh_flat_sh_extract_bank")
           (idx "st_hp_flat_je_diff_mask") (idx "st_hp_flat_je_union_mask"))
-        (by simp [flatStripTestTopMod]))
+        (by first | mem_step | simp [flatStripTestTopMod]))
       hfill hcopy htx_mark htx_slice hsh_bank hdiff hunion
     have hpCO := wramGraphMod_placed_compOff hpWram
     have hco := compOff_meets hw1
-      (hpCO.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop")) (by simp [compOffMod]))
+      (hpCO.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop")) (by first | mem_step | simp [compOffMod]))
       (compOffLoop_meets hw1
-        (hpCO.get (n := "compOffLoop") (b := fun idx => compOffLoop (idx "compOffBfs")) (by simp [compOffMod]))
+        (hpCO.get (n := "compOffLoop") (b := fun idx => compOffLoop (idx "compOffBfs")) (by first | mem_step | simp [compOffMod]))
         (compOffBfs_meets hw1
-          (hpCO.get (n := "compOffBfs") (b := fun idx => compOffBfs (idx "compOffScan")) (by simp [compOffMod]))
+          (hpCO.get (n := "compOffBfs") (b := fun idx => compOffBfs (idx "compOffScan")) (by first | mem_step | simp [compOffMod]))
           (compOffScan_meets hw1
-            (hpCO.get (n := "compOffScan") (b := fun _ => compOffScan) (by simp [compOffMod])))))
+            (hpCO.get (n := "compOffScan") (b := fun _ => compOffScan) (by first | mem_step | simp [compOffMod])))))
     have hchords := flatCheckChords_meets (w := w)
-      (hpSH.get (n := "flat_sh_check_chords") (b := fun _ => flatCheckChords) (by simp [flatStripHelpersMod]))
+      (hpSH.get (n := "flat_sh_check_chords") (b := fun _ => flatCheckChords) (by first | mem_step | simp [flatStripHelpersMod]))
     have hrange := flatScanCompRange_meets (w := w)
-      (hpSH.get (n := "flat_sh_scan_comp_range") (b := fun _ => flatScanCompRange) (by simp [flatStripHelpersMod]))
+      (hpSH.get (n := "flat_sh_scan_comp_range") (b := fun _ => flatScanCompRange) (by first | mem_step | simp [flatStripHelpersMod]))
     have hcomps := flatCheckComps_meets (w := w)
       (hpSH.get (n := "flat_sh_check_comps") (b := fun idx => flatCheckComps (idx "flat_sh_scan_comp_range"))
-        (by simp [flatStripHelpersMod])) hrange
+        (by first | mem_step | simp [flatStripHelpersMod])) hrange
     have hvm := flatBuildStripVertMaskProc_meets (w := w)
-      (hpSH.get (n := "flat_sh_build_vert_mask") (b := fun _ => flatBuildStripVertMaskProc) (by simp [flatStripHelpersMod]))
+      (hpSH.get (n := "flat_sh_build_vert_mask") (b := fun _ => flatBuildStripVertMaskProc) (by first | mem_step | simp [flatStripHelpersMod]))
     have hem := flatBuildStripEdgeMaskProc_meets (w := w)
-      (hpSH.get (n := "flat_sh_build_edge_mask") (b := fun _ => flatBuildStripEdgeMaskProc) (by simp [flatStripHelpersMod]))
+      (hpSH.get (n := "flat_sh_build_edge_mask") (b := fun _ => flatBuildStripEdgeMaskProc) (by first | mem_step | simp [flatStripHelpersMod]))
     have hiso := flatRunIsoCheck_meets
       (hpTop.get (n := "flat_st_iso_check")
         (b := fun idx => flatRunIsoCheck (idx "st_sh_flat_sh_check_chords") (idx "compOff")
           (idx "st_sh_flat_sh_check_comps") (idx "st_sh_flat_sh_build_vert_mask")
           (idx "st_sh_flat_sh_build_edge_mask"))
-        (by simp [flatStripTestTopMod])) hchords hco hcomps hvm hem
+        (by first | mem_step | simp [flatStripTestTopMod])) hchords hco hcomps hvm hem
     exact flatTestBlockIsoAndFlat_meets
       (hpTop.get (n := "flat_test_block_iso_flat")
         (b := fun idx => flatTestBlockIsoAndFlat (idx "fill") (idx "flat_st_build_masks")
           (idx "flat_st_iso_check") (idx "flat_draw_strip_soc"))
-        (by simp [flatStripTestTopMod])) hfill hmasks hiso hdraw
+        (by first | mem_step | simp [flatStripTestTopMod])) hfill hmasks hiso hdraw
   · have hproc := hpTop.get (n := "flat_test_block_iso_flat")
       (b := fun idx => flatTestBlockIsoAndFlat (idx "fill") (idx "flat_st_build_masks")
         (idx "flat_st_iso_check") (idx "flat_draw_strip_soc"))
-      (by simp [flatStripTestTopMod])
+      (by first | mem_step | simp [flatStripTestTopMod])
     sep_enter _ with _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hw1'
     wr_omega
 

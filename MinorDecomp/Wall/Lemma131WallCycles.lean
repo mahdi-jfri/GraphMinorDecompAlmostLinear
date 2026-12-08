@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131WallRead
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wall Layer-Cycle Extraction Procedures for Lemma 13.1

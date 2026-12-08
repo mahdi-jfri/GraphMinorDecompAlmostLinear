@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunOutMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crosscap Stage (f) Helper 3a: Top-Level Cycle and Node Masks (`BandAlgoLetterCrossRunOutTop`)

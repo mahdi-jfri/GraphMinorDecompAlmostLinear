@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.UnbrLeanLeafMath
 public import MinorDecomp.Lean.UnbrLeanSolveEdge
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Building the graph of a leaf (Main Lemma 4.9)

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereCellsStep
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Sphere Cells, Node Mask, and Edge-Cell Table (`BandAlgoLetterCrossRunSphereCells`)

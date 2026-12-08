@@ -7,6 +7,7 @@ public import MinorDecomp.TreeDecomp.Basic
 public import MinorDecomp.Planar.Defs
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 9 definitions: augmented society, permitted pairs, and Wagner's theorem

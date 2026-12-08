@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.FlatTransAlgoForestLoop
 public import MinorDecomp.Wall.FlatTransAlgoForestCredits
 import MinorDecomp.Wall.FlatTransAlgoLeafCount
 import Mathlib.Tactic.ClearExcept
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Correctness and cost of the repeated Gallai forest search

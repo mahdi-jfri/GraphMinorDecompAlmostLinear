@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.Thm12Main
 public import MinorDecomp.Lean.Thm12Bound
 public import MinorDecomp.Lean.Reclaim
 public import MinorDecomp.Lean.Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The entry of `LeanContract`

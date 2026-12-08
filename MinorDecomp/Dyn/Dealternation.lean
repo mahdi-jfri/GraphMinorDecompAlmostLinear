@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.Closure
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Elimination forests, factors, and the Dealternation Lemma (`[Dyn2023, §4.1]` / `[BP22, §3]`)

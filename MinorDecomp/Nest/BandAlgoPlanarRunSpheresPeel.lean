@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresPtrs
 public import MinorDecomp.Nest.BandAlgoGluePlanar2
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Peeling One Opening Sphere (`lpRunSpheresPeel`)

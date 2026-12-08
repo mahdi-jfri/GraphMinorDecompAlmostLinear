@@ -7,6 +7,7 @@ public import MinorDecomp.Bridge.Menger
 public import MinorDecomp.Lean.Basic
 public import MinorDecomp.Grid.ApexGrid
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unconditional structural components of the rows-or-clique step of Lemma 14.1

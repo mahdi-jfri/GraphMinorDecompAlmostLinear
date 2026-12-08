@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108FanNetM
 public import MinorDecomp.Nest.Lemma108MinTop
 public import MinorDecomp.Nest.Lemma108SepTop
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cut of a side from an arm (a step of `splitEntry`, the arm case)

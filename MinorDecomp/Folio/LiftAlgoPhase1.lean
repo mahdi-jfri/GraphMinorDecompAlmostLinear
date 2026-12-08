@@ -6,6 +6,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Witness Lifting Phase 1 (`LiftAlgoPhase1`, Lemma 14.2)

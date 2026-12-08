@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandSides
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Walking out of the top closed inside (Lemma 10.7)

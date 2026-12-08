@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Flow.L108Closest
 public import MinorDecomp.Flow.Corollaries
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The growth of the fan cut, in graph terms (a step of `splitEntry`)

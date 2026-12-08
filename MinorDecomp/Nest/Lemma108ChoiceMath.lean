@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108Band
 public import MinorDecomp.Nest.Lemma108SplitPi
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The planar choice of Lemma 10.8 as a computation (a step of `splitEntry`)

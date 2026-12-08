@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.SmallSocietyTransactionCheck
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking a tagged transaction answer

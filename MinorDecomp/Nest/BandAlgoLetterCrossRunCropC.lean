@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropC1
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropC2
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Band Restriction Driver (`BandAlgoLetterCrossRunCropC`)

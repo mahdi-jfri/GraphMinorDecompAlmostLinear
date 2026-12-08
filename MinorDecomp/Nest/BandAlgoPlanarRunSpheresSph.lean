@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresMasks
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresSphFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One Opening Sphere of Stage (e) (`lpRunSpheresSph`)

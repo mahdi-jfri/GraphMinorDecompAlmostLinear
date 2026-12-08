@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108Legs
 public import MinorDecomp.Nest.Lemma108Scan
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The red legs of a gap and their targets (a step of `splitEntry`, the program)

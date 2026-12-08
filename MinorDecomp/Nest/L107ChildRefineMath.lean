@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.InnerCrop
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic 2-Terminal Boundary Cell Refinement (`L107ChildRefineMath`)

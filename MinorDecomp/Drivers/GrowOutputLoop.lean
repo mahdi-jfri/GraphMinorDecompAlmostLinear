@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.GrowOutputStreams
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flattening the saved Grow nodes

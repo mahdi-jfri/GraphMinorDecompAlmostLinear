@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.Lemma107BandCtr
 public import MinorDecomp.Nest.Lemma107BandWords
 public import MinorDecomp.Nest.Lemma108Contract
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Host-Fill Mathematics for Planar Lemma 10.7 (`L107ChildHostMath`)

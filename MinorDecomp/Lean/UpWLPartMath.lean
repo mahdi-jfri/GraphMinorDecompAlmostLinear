@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalKWL
 public import MinorDecomp.Lean.DownWLPartMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The process of Korhonen's Lemma 10.1

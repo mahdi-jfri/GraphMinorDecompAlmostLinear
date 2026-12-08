@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleCrop
 public import MinorDecomp.Nest.StripRect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two rectangles of a handle and the inputs of its level cycles

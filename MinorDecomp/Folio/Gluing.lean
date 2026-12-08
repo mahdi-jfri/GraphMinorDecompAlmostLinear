@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Gluing pieces to a context along named terminals

@@ -7,6 +7,7 @@ public import GraphMinor.GM06.Alg57CornerLabelExists
 public import GraphMinor.GM06.Alg57CuffRotation
 public import GraphMinor.GM06.Alg57SphereEuler
 public import GraphMinor.GM11.Rotation
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere drawings to all-positive signed rotations

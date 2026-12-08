@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramStrengthenSpec
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Arithmetic, Word-Size, and Heap-Splitting Helpers for `dynStrengthen` (`WramStrengthenDriverPre`)

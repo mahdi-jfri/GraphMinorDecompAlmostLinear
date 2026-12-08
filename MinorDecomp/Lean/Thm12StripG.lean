@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.Thm12Iso
 public import MinorDecomp.Lean.Thm12PipeMath
 public import MinorDecomp.Lean.BodlRecBuild
 public import MinorDecomp.Lean.BodlRecCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: removing the vertices without edges, as a program

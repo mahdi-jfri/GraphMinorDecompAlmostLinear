@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostTopEmit
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Crosscap Stage (e) Host Builder (`lcRunHost`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramLeanShallowRound
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flat Output Array Correspondence for `rcShallowLoop` (`rcLoopInv_final_flatTD`)

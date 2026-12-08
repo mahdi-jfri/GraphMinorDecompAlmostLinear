@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineDriverTopMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The pieces of the memory of `refRefine`

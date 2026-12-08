@@ -7,6 +7,7 @@ public import Mathlib.Computability.Partrec
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Colored graphs, MSO₂ formulas, and the time bound for Lemma 11.4

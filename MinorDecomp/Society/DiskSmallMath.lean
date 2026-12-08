@@ -5,6 +5,7 @@ public import MinorDecomp.Society.DiskContract
 public import MinorDecomp.Wram.Incidence
 public import MinorDecomp.Planarity.Spec
 import Mathlib.Tactic.IntervalCases
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Small-boundary renditions, incidence bridge, and batch `PosRot` expansion

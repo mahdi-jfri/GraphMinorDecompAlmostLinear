@@ -5,6 +5,7 @@ import MinorDecomp.Nest.Claim10A
 import MinorDecomp.Nest.Lemma103
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]` for crosscap transactions: flip-cylinder society and 16-cycle nest

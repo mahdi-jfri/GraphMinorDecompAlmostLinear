@@ -6,6 +6,7 @@ public import MinorDecomp.Wall.RestrictRendition
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]`: crossing pair from a non-flat isolated block

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Bridge.RotationRendition
 public import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.Data.Fintype.Option
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Face-cycle counting and bridge-gluing for all-positive signed rotations

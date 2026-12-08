@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131WorkDriver
 public import MinorDecomp.Wall.Lemma131RadialsAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-4B Working Rendition, Cycles, Radial paths, and Marked-Rows Drivers for Lemma 13.1

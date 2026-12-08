@@ -8,6 +8,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Large-bag Stage 1 for Lemma 5.1 (`SplitLargeStage1`)

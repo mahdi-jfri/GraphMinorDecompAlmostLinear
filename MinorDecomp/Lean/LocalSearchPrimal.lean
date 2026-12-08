@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalSearchPrimalMath
 public import MinorDecomp.Lean.HGraphOps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Building the primal graph of an edge set (Korhonen, Lemma 7.1, first step)

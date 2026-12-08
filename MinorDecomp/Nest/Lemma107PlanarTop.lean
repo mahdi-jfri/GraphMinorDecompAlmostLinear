@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.Lemma107PlanarMerge
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unconditional Planar Band Step (`AA^R`, Lemma 10.7)

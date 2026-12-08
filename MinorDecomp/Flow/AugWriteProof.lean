@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Flow.ProgramDefs
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Verification of augmentation and output-writing procedures

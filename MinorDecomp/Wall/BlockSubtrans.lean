@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.OrthTrans
 public import MinorDecomp.Wall.Substrip
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Block subtransactions and boundary sub-intervals for orthogonal planar transactions

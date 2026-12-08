@@ -9,6 +9,7 @@ public import GraphMinor.GM09.EarCompare
 public import GraphMinor.GM19.Section6Tri
 public import GraphMinor.Surface.SphereDisc
 public import GraphMinor.Surface.SurfaceGraph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rural presentation to cylindrical rendition and `RS9ImproperStatement` (Step C1 + assembly)
@@ -708,6 +709,44 @@ public theorem rs9Improper : RS9ImproperStatement := by
         exact isPathConnected_edge hline huv (hdiff_eq ▸ hc.1.mono hsub_c)
       exact hc.2.2.2 (closure c \ P.Γ.drawing.V) hsub_UV hpc hsub_c
     · exact (hnot_loop x (hcap ▸ mem_singleton x : x ∈ closure c ∩ P.Γ.drawing.V).2 hcap).elim
+  have hcl_sub_U : ∀ c ∈ P.Γ.drawing.E, closure c ⊆ P.Γ.drawing.U := fun c hc =>
+    closure_minimal (hc.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U
+  have hsubBd₀_sub : subBd Δ₀ ⊆ Δ₀ := (subBd_eq_discBd_plane hΔ₀) ▸ discBd_subset Δ₀
+  have hcl_inter_Vpl : ∀ c ∈ P.Γ.drawing.E, closure c ∩ V_pl = closure c ∩ P.Γ.drawing.V := by
+    intro c hc; ext x; constructor
+    · rintro ⟨hxcl, (hxV | ⟨i, rfl⟩) | ⟨j, rfl⟩⟩
+      · exact ⟨hxcl, hxV⟩
+      · obtain ⟨w, hw, hEq⟩ := hU_out_pts _ ⟨hcl_sub_U c hc hxcl, B_out.hv_mem i⟩
+        exact ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar_subset hw)⟩
+      · obtain ⟨w, hw, hEq⟩ := hU_in_pts _ ⟨hcl_sub_U c hc hxcl, B_in.hv_mem j⟩
+        exact ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar₀_subset hw)⟩
+    · rintro ⟨hxcl, hxV⟩; exact ⟨hxcl, Or.inl (Or.inl hxV)⟩
+  have hBout_inter_Vpl : ∀ i : Fin B_out.k,
+      B_out.e i ∩ V_pl =
+        {B_out.v i, B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩} := by
+    intro i; ext x; constructor
+    · rintro ⟨hxe, (hxV | hxBout) | ⟨j, rfl⟩⟩
+      · obtain ⟨w, hw, rfl⟩ := hU_out_pts x ⟨P.Γ.drawing.V_subset_U hxV, B_out.he_sub i hxe⟩
+        exact B_out.he_inter_V i ▸ ⟨hxe, hΩ_in_Bout w hw⟩
+      · exact B_out.he_inter_V i ▸ ⟨hxe, hxBout⟩
+      · obtain ⟨w, hw, hEq⟩ := hΔ₀_out_pts _ ⟨hsubBd₀_sub (B_in.hv_mem j), B_out.he_sub i hxe⟩
+        exact B_out.he_inter_V i ▸ ⟨hxe, hEq ▸ hΩ_in_Bout w hw⟩
+    · intro hx; have h' : x ∈ B_out.e i ∩ range B_out.v := (B_out.he_inter_V i).symm ▸ hx
+      exact ⟨h'.1, Or.inl (Or.inr h'.2)⟩
+  have hBin_inter_Vpl : ∀ j : Fin B_in.k,
+      B_in.e j ∩ V_pl =
+        {B_in.v j, B_in.v ⟨(j.1 + 1) % B_in.k, Nat.mod_lt _ (by have := B_in.hk; wr_omega)⟩} := by
+    intro j; ext x; constructor
+    · rintro ⟨hxe, (hxV | ⟨i, rfl⟩) | hxBin⟩
+      · obtain ⟨w, hw, rfl⟩ := hU_in_pts x ⟨P.Γ.drawing.V_subset_U hxV, B_in.he_sub j hxe⟩
+        exact B_in.he_inter_V j ▸ ⟨hxe, hΩ₀_in_Bin w hw⟩
+      · obtain ⟨w, hw, hEq⟩ := hΔ₀_out_pts _ ⟨hsubBd₀_sub (B_in.he_sub j hxe), B_out.hv_mem i⟩
+        have hwU : B_out.v i ∈ P.Γ.drawing.U := hEq ▸ vertexPt_mem_U P.Γ (N.bar_subset hw)
+        obtain ⟨w', hw', hEq'⟩ := hU_in_pts _ ⟨hwU, B_in.he_sub j hxe⟩
+        exact B_in.he_inter_V j ▸ ⟨hxe, hEq' ▸ hΩ₀_in_Bin w' hw'⟩
+      · exact B_in.he_inter_V j ▸ ⟨hxe, hxBin⟩
+    · intro hx; have h' : x ∈ B_in.e j ∩ range B_in.v := (B_in.he_inter_V j).symm ▸ hx
+      exact ⟨h'.1, Or.inr h'.2⟩
   have hG_pl : IsGraph V_pl E_pl := by
     have hBout_ne : ∀ i : Fin B_out.k,
         B_out.v i ≠ B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩ := by
@@ -727,51 +766,16 @@ public theorem rs9Improper : RS9ImproperStatement := by
       by_cases h1 : i.1 + 1 < B_in.k
       · rw [Nat.mod_eq_of_lt h1] at hval; wr_omega
       · rw [show i.1 + 1 = B_in.k by wr_omega, Nat.mod_self] at hval; wr_omega
-    have hcl_sub_U : ∀ c ∈ P.Γ.drawing.E, closure c ⊆ P.Γ.drawing.U := fun c hc =>
-      closure_minimal (hc.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U
-    have hsubBd₀_sub : subBd Δ₀ ⊆ Δ₀ := (subBd_eq_discBd_plane hΔ₀) ▸ discBd_subset Δ₀
     refine ⟨(P.Γ.drawing.finite_V.union (finite_range B_out.v)).union (finite_range B_in.v),
       ((P.Γ.drawing.finite_edges.image closure).union (finite_range B_out.e)).union
         (finite_range B_in.e), ?_, ?_⟩
     · rintro e ((⟨c, hc, rfl⟩ | ⟨i, rfl⟩) | ⟨j, rfl⟩)
       · obtain ⟨u, v, huv, hcap, hline, _⟩ := hEP_edge c hc
-        refine ⟨u, v, huv, hline, ?_⟩
-        ext x
-        constructor
-        · rintro ⟨hxcl, (hxV | ⟨i, rfl⟩) | ⟨j, rfl⟩⟩
-          · exact hcap ▸ ⟨hxcl, hxV⟩
-          · obtain ⟨w, hw, hEq⟩ := hU_out_pts _ ⟨hcl_sub_U c hc hxcl, B_out.hv_mem i⟩
-            exact hcap ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar_subset hw)⟩
-          · obtain ⟨w, hw, hEq⟩ := hU_in_pts _ ⟨hcl_sub_U c hc hxcl, B_in.hv_mem j⟩
-            exact hcap ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar₀_subset hw)⟩
-        · intro hx; have h' : x ∈ closure c ∩ P.Γ.drawing.V := hcap.symm ▸ hx
-          exact ⟨h'.1, Or.inl (Or.inl h'.2)⟩
-      · refine ⟨B_out.v i, B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩,
-          hBout_ne i, B_out.he_line i, ?_⟩
-        ext x
-        constructor
-        · rintro ⟨hxe, (hxV | hxBout) | ⟨j, rfl⟩⟩
-          · obtain ⟨w, hw, rfl⟩ := hU_out_pts x ⟨P.Γ.drawing.V_subset_U hxV, B_out.he_sub i hxe⟩
-            exact B_out.he_inter_V i ▸ ⟨hxe, hΩ_in_Bout w hw⟩
-          · exact B_out.he_inter_V i ▸ ⟨hxe, hxBout⟩
-          · obtain ⟨w, hw, hEq⟩ := hΔ₀_out_pts _ ⟨hsubBd₀_sub (B_in.hv_mem j), B_out.he_sub i hxe⟩
-            exact B_out.he_inter_V i ▸ ⟨hxe, hEq ▸ hΩ_in_Bout w hw⟩
-        · intro hx; have h' : x ∈ B_out.e i ∩ range B_out.v := (B_out.he_inter_V i).symm ▸ hx
-          exact ⟨h'.1, Or.inl (Or.inr h'.2)⟩
-      · refine ⟨B_in.v j, B_in.v ⟨(j.1 + 1) % B_in.k, Nat.mod_lt _ (by have := B_in.hk; wr_omega)⟩,
-          hBin_ne j, B_in.he_line j, ?_⟩
-        ext x
-        constructor
-        · rintro ⟨hxe, (hxV | ⟨i, rfl⟩) | hxBin⟩
-          · obtain ⟨w, hw, rfl⟩ := hU_in_pts x ⟨P.Γ.drawing.V_subset_U hxV, B_in.he_sub j hxe⟩
-            exact B_in.he_inter_V j ▸ ⟨hxe, hΩ₀_in_Bin w hw⟩
-          · obtain ⟨w, hw, hEq⟩ := hΔ₀_out_pts _ ⟨hsubBd₀_sub (B_in.he_sub j hxe), B_out.hv_mem i⟩
-            have hwU : B_out.v i ∈ P.Γ.drawing.U := hEq ▸ vertexPt_mem_U P.Γ (N.bar_subset hw)
-            obtain ⟨w', hw', hEq'⟩ := hU_in_pts _ ⟨hwU, B_in.he_sub j hxe⟩
-            exact B_in.he_inter_V j ▸ ⟨hxe, hEq' ▸ hΩ₀_in_Bin w' hw'⟩
-          · exact B_in.he_inter_V j ▸ ⟨hxe, hxBin⟩
-        · intro hx; have h' : x ∈ B_in.e j ∩ range B_in.v := (B_in.he_inter_V j).symm ▸ hx
-          exact ⟨h'.1, Or.inr h'.2⟩
+        exact ⟨u, v, huv, hline, (hcl_inter_Vpl c hc).trans hcap⟩
+      · exact ⟨B_out.v i, B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩,
+          hBout_ne i, B_out.he_line i, hBout_inter_Vpl i⟩
+      · exact ⟨B_in.v j, B_in.v ⟨(j.1 + 1) % B_in.k, Nat.mod_lt _ (by have := B_in.hk; wr_omega)⟩,
+          hBin_ne j, B_in.he_line j, hBin_inter_Vpl j⟩
     · -- `disj`
       rintro e₁ ((⟨c₁, hc₁, rfl⟩ | ⟨i₁, rfl⟩) | ⟨j₁, rfl⟩)
         e₂ ((⟨c₂, hc₂, rfl⟩ | ⟨i₂, rfl⟩) | ⟨j₂, rfl⟩) hne x ⟨hx1, hx2⟩
@@ -959,21 +963,8 @@ public theorem rs9Improper : RS9ImproperStatement := by
       change _ ∈ arcComponentsIn (gr V_sph E_sph \ V_sph)
       rw [GraphMinor.GM19.IsGraphD.arcComponents_eq hG_sph]
       exact ⟨_, he_sph, rfl⟩
-    have hcap_pl : closure e_c ∩ V_pl = {vertexPt P.Γ u, vertexPt P.Γ v} := by
-      ext x
-      constructor
-      · rintro ⟨hxcl, (hxV | ⟨i, rfl⟩) | ⟨k, rfl⟩⟩
-        · exact hcapD ▸ ⟨hxcl, hxV⟩
-        · have hxU : B_out.v i ∈ P.Γ.drawing.U :=
-            closure_minimal (he_c.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U hxcl
-          obtain ⟨w, hw, hEq⟩ := hU_out_pts _ ⟨hxU, B_out.hv_mem i⟩
-          exact hcapD ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar_subset hw)⟩
-        · have hxU : B_in.v k ∈ P.Γ.drawing.U :=
-            closure_minimal (he_c.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U hxcl
-          obtain ⟨w, hw, hEq⟩ := hU_in_pts _ ⟨hxU, B_in.hv_mem k⟩
-          exact hcapD ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar₀_subset hw)⟩
-      · intro hx; have h' := hcapD.symm ▸ hx
-        exact ⟨h'.1, Or.inl (Or.inl h'.2)⟩
+    have hcap_pl : closure e_c ∩ V_pl = {vertexPt P.Γ u, vertexPt P.Γ v} :=
+      (hcl_inter_Vpl e_c he_c).trans hcapD
     refine ⟨toSph '' closure e_c, he_sph, hc_E,
       ⟨_, Or.inl (Or.inl (hPt_mem_V u hlink.left_mem)), rfl⟩,
       ⟨_, Or.inl (Or.inl (hPt_mem_V v hlink.right_mem)), rfl⟩, ?_⟩
@@ -1068,6 +1059,22 @@ public theorem rs9Improper : RS9ImproperStatement := by
         ⟨B_out.v i, (B_out.he_line i).left_mem, rfl⟩⟩⟩
     · exact ⟨Or.inr (hBin_walk j), ⟨toSph '' B_in.e j, ⟨B_in.e j, Or.inr ⟨j, rfl⟩, rfl⟩,
         ⟨B_in.v j, (B_in.he_line j).left_mem, rfl⟩⟩⟩
+  -- Helper: for any subgraph `K` of `G_sph`, `e_s ∩ V' = e_s ∩ V_sph`.
+  have hsub_edge_cap_eq : ∀ {V' : Set (OnePoint EuclideanPlane)} {E' : Set (Set (OnePoint EuclideanPlane))}
+      (hK : IsGraph V' E'), V' ⊆ V_sph → E' ⊆ E_sph → ∀ e_s ∈ E', e_s ∩ V' = e_s ∩ V_sph := by
+    intro V' E' hK hV' hE' e_s he_s
+    obtain ⟨u, v, huv, -, hi'⟩ := hK.edge _ he_s
+    obtain ⟨u₀, v₀, -, -, hi₀⟩ := hG_sph.edge _ (hE' he_s)
+    have hsub_cap : ({u, v} : Set _) ⊆ {u₀, v₀} := by
+      rw [← hi', ← hi₀]; exact inter_subset_inter_right _ hV'
+    rw [hi', hi₀]
+    have ha := hsub_cap (mem_insert u {v})
+    have hb := hsub_cap (mem_insert_of_mem u rfl)
+    rcases ha with rfl | rfl <;> rcases hb with h1 | h2
+    · exact (huv h1.symm).elim
+    · rw [h2]
+    · rw [h1]; ext z; simp [or_comm]
+    · exact (huv h2.symm).elim
   -- Helper: check `e' ⊆ closure r_out ↔ e' ∈ C_out` and `e' ⊆ closure r_in ↔ e' ∈ C_in` for ANY subgraph `K`!
   have hcl_out_edge : ∀ {V' : Set (OnePoint EuclideanPlane)} {E' : Set (Set (OnePoint EuclideanPlane))}
       (hK : IsGraph V' E'), V' ⊆ V_sph → E' ⊆ E_sph →
@@ -1079,36 +1086,21 @@ public theorem rs9Improper : RS9ImproperStatement := by
     rw [GraphMinor.GM19.IsGraphD.arcComponents_eq hK] at hc'
     obtain ⟨e_s, he_s, rfl⟩ := hc'
     obtain ⟨e_p, he_p, rfl⟩ := hE' he_s
+    have he_cap_eq := hsub_edge_cap_eq hK hV' hE' _ he_s
     constructor
     · intro hsub
       rcases he_p with (⟨c_p, hc_p, rfl⟩ | ⟨i, rfl⟩) | ⟨j, rfl⟩
       · exfalso
         obtain ⟨x, hx_c, hx_notV'⟩ := GraphMinor.GM19.IsGraphD.inner_nonempty hK he_s
         obtain ⟨y, hy_cl, rfl⟩ := hx_c
-        have hy_notV : y ∉ P.Γ.drawing.V := by
-          intro hyV
-          obtain ⟨u, v, huv, -, hi'⟩ := hK.edge _ he_s
-          obtain ⟨u₀, v₀, -, -, hi₀⟩ := hG_sph.edge _ (hE' he_s)
-          have hsub_cap : ({u, v} : Set _) ⊆ {u₀, v₀} := by
-            rw [← hi', ← hi₀]; exact inter_subset_inter_right _ hV'
-          have heq_cap : ({u, v} : Set _) = {u₀, v₀} := by
-            have ha := hsub_cap (mem_insert u {v})
-            have hb := hsub_cap (mem_insert_of_mem u rfl)
-            rcases ha with rfl | rfl <;> rcases hb with h1 | h2
-            · exact (huv h1.symm).elim
-            · rw [h2]
-            · rw [h1]; ext z; simp [or_comm]
-            · exact (huv h2.symm).elim
+        have hy_notV : y ∉ P.Γ.drawing.V := fun hyV => hx_notV' (by
           have hcap_y : toSph y ∈ (toSph '' closure c_p) ∩ V' := by
-            rw [hi', heq_cap, ← hi₀]
-            exact ⟨⟨y, hy_cl, rfl⟩, ⟨y, Or.inl (Or.inl hyV), rfl⟩⟩
-          exact hx_notV' hcap_y.2
+            rw [he_cap_eq]; exact ⟨⟨y, hy_cl, rfl⟩, ⟨y, Or.inl (Or.inl hyV), rfl⟩⟩
+          exact hcap_y.2)
         have hy_int : y ∈ interior P.Δ := by
-          have hyU : y ∈ P.Γ.drawing.U :=
-            closure_minimal (hc_p.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U hy_cl
-          have hyΔ : y ∈ P.Δ := (hU_sub hyU).1
+          have hyU : y ∈ P.Γ.drawing.U := hcl_sub_U c_p hc_p hy_cl
           rw [interior_eq_discInt_plane P.isClosedDisc_Δ]
-          refine ⟨hyΔ, fun hybd => ?_⟩
+          refine ⟨(hU_sub hyU).1, fun hybd => ?_⟩
           rw [← subBd_eq_discBd_plane P.isClosedDisc_Δ] at hybd
           obtain ⟨w, hw, rfl⟩ := hU_out_pts y ⟨hyU, hybd⟩
           exact hy_notV (hPt_mem_V w (N.bar_subset hw))
@@ -1117,27 +1109,14 @@ public theorem rs9Improper : RS9ImproperStatement := by
       · exfalso
         obtain ⟨x, hx_c, hx_notV'⟩ := GraphMinor.GM19.IsGraphD.inner_nonempty hK he_s
         obtain ⟨y, hy_e, rfl⟩ := hx_c
-        -- `y ∈ B_in.e j ⊆ subBd Δ₀ ⊆ Δ₀ ⊆ P.Δ`; if `y ∈ subBd P.Δ`, then `y ∈ V(N.Ω) ⊆ range B_in.v`, contradicting `toSph y ∉ V'`!
         have hy_int : y ∈ interior P.Δ := by
           have hyΔ₀ : y ∈ Δ₀ := hsubBd₀_sub (B_in.he_sub j hy_e)
           rw [interior_eq_discInt_plane P.isClosedDisc_Δ]
           refine ⟨hΔ₀_sub hyΔ₀, fun hybd => ?_⟩
           rw [← subBd_eq_discBd_plane P.isClosedDisc_Δ] at hybd
           obtain ⟨w, hw, rfl⟩ := hΔ₀_out_pts y ⟨hyΔ₀, hybd⟩
-          obtain ⟨u, v, huv, -, hi'⟩ := hK.edge _ he_s
-          obtain ⟨u₀, v₀, -, -, hi₀⟩ := hG_sph.edge _ (hE' he_s)
-          have hsub_cap : ({u, v} : Set _) ⊆ {u₀, v₀} := by
-            rw [← hi', ← hi₀]; exact inter_subset_inter_right _ hV'
-          have heq_cap : ({u, v} : Set _) = {u₀, v₀} := by
-            have ha := hsub_cap (mem_insert u {v})
-            have hb := hsub_cap (mem_insert_of_mem u rfl)
-            rcases ha with rfl | rfl <;> rcases hb with h1 | h2
-            · exact (huv h1.symm).elim
-            · rw [h2]
-            · rw [h1]; ext z; simp [or_comm]
-            · exact (huv h2.symm).elim
           have hcap_w : toSph (vertexPt P.Γ w) ∈ (toSph '' B_in.e j) ∩ V' := by
-            rw [hi', heq_cap, ← hi₀]
+            rw [he_cap_eq]
             exact ⟨⟨_, hy_e, rfl⟩, ⟨_, Or.inl (Or.inl (hPt_mem_V w (N.bar_subset hw))), rfl⟩⟩
           exact hx_notV' hcap_w.2
         exact Set.disjoint_left.mp hro_disj_int ⟨y, hy_int, rfl⟩ (hsub ⟨⟨y, hy_e, rfl⟩, hx_notV'⟩)
@@ -1154,20 +1133,7 @@ public theorem rs9Improper : RS9ImproperStatement := by
     rw [GraphMinor.GM19.IsGraphD.arcComponents_eq hK] at hc'
     obtain ⟨e_s, he_s, rfl⟩ := hc'
     obtain ⟨e_p, he_p, rfl⟩ := hE' he_s
-    -- Helper: `e_s ∩ V' = e_s ∩ V_sph`
-    have he_cap_eq : (toSph '' e_p) ∩ V' = (toSph '' e_p) ∩ V_sph := by
-      obtain ⟨u, v, huv, -, hi'⟩ := hK.edge _ he_s
-      obtain ⟨u₀, v₀, -, -, hi₀⟩ := hG_sph.edge _ (hE' he_s)
-      have hsub_cap : ({u, v} : Set _) ⊆ {u₀, v₀} := by
-        rw [← hi', ← hi₀]; exact inter_subset_inter_right _ hV'
-      rw [hi', hi₀]
-      have ha := hsub_cap (mem_insert u {v})
-      have hb := hsub_cap (mem_insert_of_mem u rfl)
-      rcases ha with rfl | rfl <;> rcases hb with h1 | h2
-      · exact (huv h1.symm).elim
-      · rw [h2]
-      · rw [h1]; ext z; simp [or_comm]
-      · exact (huv h2.symm).elim
+    have he_cap_eq := hsub_edge_cap_eq hK hV' hE' _ he_s
     constructor
     · intro hsub
       rcases he_p with (⟨c_p, hc_p, rfl⟩ | ⟨i, rfl⟩) | ⟨j, rfl⟩
@@ -1319,19 +1285,8 @@ public theorem rs9Improper : RS9ImproperStatement := by
       · intro i
         have he_s : toSph '' B_out.e i ∈ E_sph := ⟨B_out.e i, Or.inl (Or.inr ⟨i, rfl⟩), rfl⟩
         change closure ((toSph '' B_out.e i) \ V_sph) ∩ V_sph = _
-        rw [GraphMinor.GM19.IsGraphD.closure_diff hG_sph he_s, ← image_inter toSph_injective]
-        have h1 : B_out.e i ∩ V_pl =
-            {B_out.v i, B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩} := by
-          ext x; constructor
-          · rintro ⟨hxe, (hxV | hxBout) | ⟨j, rfl⟩⟩
-            · obtain ⟨w, hw, rfl⟩ := hU_out_pts x ⟨P.Γ.drawing.V_subset_U hxV, B_out.he_sub i hxe⟩
-              exact B_out.he_inter_V i ▸ ⟨hxe, hΩ_in_Bout w hw⟩
-            · exact B_out.he_inter_V i ▸ ⟨hxe, hxBout⟩
-            · obtain ⟨w, hw, hEq⟩ := hΔ₀_out_pts _ ⟨hsubBd₀_sub (B_in.hv_mem j), B_out.he_sub i hxe⟩
-              exact B_out.he_inter_V i ▸ ⟨hxe, hEq ▸ hΩ_in_Bout w hw⟩
-          · intro hx; have h' := (B_out.he_inter_V i).symm ▸ hx
-            exact ⟨h'.1, Or.inl (Or.inr h'.2)⟩
-        rw [h1, image_pair]
+        rw [GraphMinor.GM19.IsGraphD.closure_diff hG_sph he_s, ← image_inter toSph_injective,
+          hBout_inter_Vpl i, image_pair]
       · intro e'
         have h1 := hcl_out_edge hG_sph Subset.rfl Subset.rfl
           (fun i => ⟨B_out.e i, Or.inl (Or.inr ⟨i, rfl⟩), rfl⟩) e'
@@ -1356,21 +1311,8 @@ public theorem rs9Improper : RS9ImproperStatement := by
       · intro j
         have he_s : toSph '' B_in.e j ∈ E_sph := ⟨B_in.e j, Or.inr ⟨j, rfl⟩, rfl⟩
         change closure ((toSph '' B_in.e j) \ V_sph) ∩ V_sph = _
-        rw [GraphMinor.GM19.IsGraphD.closure_diff hG_sph he_s, ← image_inter toSph_injective]
-        have h1 : B_in.e j ∩ V_pl =
-            {B_in.v j, B_in.v ⟨(j.1 + 1) % B_in.k, Nat.mod_lt _ (by have := B_in.hk; wr_omega)⟩} := by
-          ext x; constructor
-          · rintro ⟨hxe, (hxV | ⟨i, rfl⟩) | hxBin⟩
-            · obtain ⟨w, hw, rfl⟩ := hU_in_pts x ⟨P.Γ.drawing.V_subset_U hxV, B_in.he_sub j hxe⟩
-              exact B_in.he_inter_V j ▸ ⟨hxe, hΩ₀_in_Bin w hw⟩
-            · obtain ⟨w, hw, hEq⟩ := hΔ₀_out_pts _ ⟨hsubBd₀_sub (B_in.he_sub j hxe), B_out.hv_mem i⟩
-              have hwU : B_out.v i ∈ P.Γ.drawing.U := hEq ▸ vertexPt_mem_U P.Γ (N.bar_subset hw)
-              obtain ⟨w', hw', hEq'⟩ := hU_in_pts _ ⟨hwU, B_in.he_sub j hxe⟩
-              exact B_in.he_inter_V j ▸ ⟨hxe, hEq' ▸ hΩ₀_in_Bin w' hw'⟩
-            · exact B_in.he_inter_V j ▸ ⟨hxe, hxBin⟩
-          · intro hx; have h' := (B_in.he_inter_V j).symm ▸ hx
-            exact ⟨h'.1, Or.inr h'.2⟩
-        rw [h1, image_pair]
+        rw [GraphMinor.GM19.IsGraphD.closure_diff hG_sph he_s, ← image_inter toSph_injective,
+          hBin_inter_Vpl j, image_pair]
       · intro e'
         have h1 := hcl_in_edge hG_sph Subset.rfl Subset.rfl
           (fun j => ⟨B_in.e j, Or.inr ⟨j, rfl⟩, rfl⟩) e'
@@ -1442,20 +1384,8 @@ public theorem rs9Improper : RS9ImproperStatement := by
           ⟨e_pair.2, hlinkN.right_mem⟩).mp hlinkN
         have hcapD : closure e_c ∩ P.Γ.drawing.V = {vertexPt P.Γ e_pair.1, vertexPt P.Γ e_pair.2} := by
           simpa [e_c, vertexEquiv_eq_vertexPt] using hlinkD.2.2.2
-        have hcap_pl : closure e_c ∩ V_pl = {vertexPt P.Γ e_pair.1, vertexPt P.Γ e_pair.2} := by
-          ext x; constructor
-          · rintro ⟨hxcl, (hxV | ⟨i, rfl⟩) | ⟨k, rfl⟩⟩
-            · exact hcapD ▸ ⟨hxcl, hxV⟩
-            · have hxU : B_out.v i ∈ P.Γ.drawing.U :=
-                closure_minimal (he_c.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U hxcl
-              obtain ⟨w, hw, hEq⟩ := hU_out_pts _ ⟨hxU, B_out.hv_mem i⟩
-              exact hcapD ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar_subset hw)⟩
-            · have hxU : B_in.v k ∈ P.Γ.drawing.U :=
-                closure_minimal (he_c.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U hxcl
-              obtain ⟨w, hw, hEq⟩ := hU_in_pts _ ⟨hxU, B_in.hv_mem k⟩
-              exact hcapD ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar₀_subset hw)⟩
-          · intro hx; have h' := hcapD.symm ▸ hx
-            exact ⟨h'.1, Or.inl (Or.inl h'.2)⟩
+        have hcap_pl : closure e_c ∩ V_pl = {vertexPt P.Γ e_pair.1, vertexPt P.Γ e_pair.2} :=
+          (hcl_inter_Vpl e_c he_c).trans hcapD
         have hcap_sph : closure ((toSph '' closure e_c) \ V_sph) ∩ Γ₁.V =
             {toSph (vertexPt P.Γ e_pair.1), toSph (vertexPt P.Γ e_pair.2)} := by
           change closure ((toSph '' closure e_c) \ V_sph) ∩ V_sph = _
@@ -1830,20 +1760,8 @@ public theorem rs9Improper : RS9ImproperStatement := by
           ⟨e_pair.2, hlinkN.right_mem⟩).mp hlinkN
         have hcapD : closure e_c ∩ P.Γ.drawing.V = {vertexPt P.Γ e_pair.1, vertexPt P.Γ e_pair.2} := by
           simpa [e_c, vertexEquiv_eq_vertexPt] using hlinkD.2.2.2
-        have hcap_pl : closure e_c ∩ V_pl = {vertexPt P.Γ e_pair.1, vertexPt P.Γ e_pair.2} := by
-          ext x; constructor
-          · rintro ⟨hxcl, (hxV | ⟨i, rfl⟩) | ⟨k, rfl⟩⟩
-            · exact hcapD ▸ ⟨hxcl, hxV⟩
-            · have hxU : B_out.v i ∈ P.Γ.drawing.U :=
-                closure_minimal (he_c.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U hxcl
-              obtain ⟨w, hw, hEq⟩ := hU_out_pts _ ⟨hxU, B_out.hv_mem i⟩
-              exact hcapD ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar_subset hw)⟩
-            · have hxU : B_in.v k ∈ P.Γ.drawing.U :=
-                closure_minimal (he_c.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U hxcl
-              obtain ⟨w, hw, hEq⟩ := hU_in_pts _ ⟨hxU, B_in.hv_mem k⟩
-              exact hcapD ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar₀_subset hw)⟩
-          · intro hx; have h' := hcapD.symm ▸ hx
-            exact ⟨h'.1, Or.inl (Or.inl h'.2)⟩
+        have hcap_pl : closure e_c ∩ V_pl = {vertexPt P.Γ e_pair.1, vertexPt P.Γ e_pair.2} :=
+          (hcl_inter_Vpl e_c he_c).trans hcapD
         have hpt_ne : toSph (vertexPt P.Γ e_pair.1) ≠ toSph (vertexPt P.Γ e_pair.2) := fun h =>
           hne_pair (vertexPt_injOn P.Γ hlinkN.left_mem hlinkN.right_mem (toSph_injective h))
         refine ⟨hjm, ?_⟩

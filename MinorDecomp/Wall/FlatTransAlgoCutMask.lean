@@ -4,6 +4,8 @@ public import MinorDecomp.Wall.FlatTransAlgoDegree
 public import MinorDecomp.Wall.FlatTransAlgoMaskPrefix
 public import MinorDecomp.Wall.GallaiJumps
 public import MinorDecomp.Wram.ComponentsOff
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Marking the forest cut vertices
@@ -164,12 +166,12 @@ theorem flatCutMaskMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       ((flatPrepareCutMaskSpec w).withCost fun x _ => 150 * x.2.2.1.length + 50) := by
   apply flatPrepareCutMask_meets
   · exact hp.get (n := "flat_prepare_cut_mask")
-      (b := fun idx => flatPrepareCutMask (idx "flat_prepare_cut_vertex")) (by simp [flatCutMaskMod])
+      (b := fun idx => flatPrepareCutMask (idx "flat_prepare_cut_vertex")) (by first | mem_step | simp [flatCutMaskMod])
   · apply flatPrepareCutVertex_meets
     · exact hp.get (n := "flat_prepare_cut_vertex")
-        (b := fun idx => flatPrepareCutVertex (idx "flat_cut_degree")) (by simp [flatCutMaskMod])
+        (b := fun idx => flatPrepareCutVertex (idx "flat_cut_degree")) (by first | mem_step | simp [flatCutMaskMod])
     · exact flatReadForestDegree_meets (hp.get (n := "flat_cut_degree")
-        (b := fun _ => flatReadForestDegree) (by simp [flatCutMaskMod]))
+        (b := fun _ => flatReadForestDegree) (by first | mem_step | simp [flatCutMaskMod]))
 
 /-- Cut-mask preparation is deterministic and has distinct procedure names. -/
 theorem flatCutMaskMod_deterministic : flatCutMaskMod.NoRand ∧ flatCutMaskMod.names.Nodup := by

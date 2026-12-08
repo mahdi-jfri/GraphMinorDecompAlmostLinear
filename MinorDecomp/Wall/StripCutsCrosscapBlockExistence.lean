@@ -11,6 +11,7 @@ import MinorDecomp.Wall.CrosscapNonIsolated
 import MinorDecomp.Wall.CrosscapNonFlat
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Existence of a flat, isolated clean block for any crosscap jump-elimination output

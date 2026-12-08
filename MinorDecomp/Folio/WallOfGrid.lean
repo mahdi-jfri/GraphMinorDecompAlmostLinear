@@ -8,6 +8,7 @@ public import MinorDecomp.Planar.Main
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar forcing, walls from grid minors, and flat compasses away from `N_Q(y)`

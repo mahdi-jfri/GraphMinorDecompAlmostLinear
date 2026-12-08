@@ -11,6 +11,10 @@ public import MinorDecomp.Nest.BandAlgoPlanarPictureModRefBand
 public import MinorDecomp.Nest.BandAlgoPlanarPictureModCycles
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueHost
 import WordRAM.Std.Array
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Planar Picture Module (`bandPlanarPictureMod`)
@@ -141,72 +145,15 @@ private theorem lp_nodup_flatten {gs : List (List String)}
     obtain ⟨g', hg', hy'⟩ := List.mem_flatten.mp hy
     exact h2.1 g' hg' x hx y hy'
 
-private theorem lpFixed_nodup_each : ∀ g ∈ lpFixedNameGroups, g.Nodup := by
-  intro g hg
-  simp only [lpFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lpFixed_disj_g1 :
-    ∀ g ∈ [lpFixedNamesG2, lpFixedNamesG3, lpFixedNamesG4, lpFixedNamesG5,
-           lpFixedNamesG6, lpFixedNamesG7],
-      ∀ x ∈ lpFixedNamesG1, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lpFixed_disj_g2 :
-    ∀ g ∈ [lpFixedNamesG3, lpFixedNamesG4, lpFixedNamesG5, lpFixedNamesG6, lpFixedNamesG7],
-      ∀ x ∈ lpFixedNamesG2, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lpFixed_disj_g3 :
-    ∀ g ∈ [lpFixedNamesG4, lpFixedNamesG5, lpFixedNamesG6, lpFixedNamesG7],
-      ∀ x ∈ lpFixedNamesG3, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lpFixed_disj_g4 :
-    ∀ g ∈ [lpFixedNamesG5, lpFixedNamesG6, lpFixedNamesG7],
-      ∀ x ∈ lpFixedNamesG4, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lpFixed_disj_g5 :
-    ∀ g ∈ [lpFixedNamesG6, lpFixedNamesG7],
-      ∀ x ∈ lpFixedNamesG5, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lpFixed_disj_g6 :
-    ∀ x ∈ lpFixedNamesG6, ∀ y ∈ lpFixedNamesG7, x ≠ y := by
-  decide
-
 private theorem lpFixed_no_sp_prefix :
     ∀ g ∈ lpFixedNameGroups, ∀ x ∈ g, x.toList.take 3 ≠ "sp:".toList := by
-  intro g hg
-  simp only [lpFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  have hall : ∀ x ∈ lpFixedNameGroups.flatten, x.toList.take 3 ≠ "sp:".toList := by
+    fast_names_no_prefix
+  intro g hg x hx
+  exact hall x (List.mem_flatten.mpr ⟨g, hg, hx⟩)
 
-private theorem lpFixed_nodup : lpFixedNameGroups.flatten.Nodup :=
-  lp_nodup_flatten lpFixed_nodup_each (by
-    simp only [lpFixedNameGroups, List.pairwise_cons, List.Pairwise.nil, and_true]
-    refine ⟨lpFixed_disj_g1, lpFixed_disj_g2, lpFixed_disj_g3, lpFixed_disj_g4, lpFixed_disj_g5,
-      ?_, by simp⟩
-    intro g hg
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-    subst hg
-    exact lpFixed_disj_g6)
+private theorem lpFixed_nodup : lpFixedNameGroups.flatten.Nodup := by
+  fast_names_nodup
 
 private theorem lp_prefix_injective (pfx : String) : Function.Injective (pfx ++ ·) := by
   intro x y h
@@ -256,28 +203,27 @@ private theorem bandPlanarPictureMod_notMem_of {t : String}
       exact List.take_left' (by decide)
     exact hPfx (hs ▸ htake)
 
+private theorem lpFixed_avoids_ext_entries :
+    ∀ x ∈ lpFixedNameGroups.flatten,
+      x ≠ "lpRunCrop" ∧ x ≠ "lpRunSpheresHost" ∧ x ≠ "lpRunPack" := by
+  fast_names_avoids
+
 public theorem bandPlanarPictureMod_notMem_crop :
     "lpRunCrop" ∉ bandPlanarPictureMod.names :=
   bandPlanarPictureMod_notMem_of
-    (fun g hg => by
-      simp only [lpFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-      rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
+    (fun g hg hmem => (lpFixed_avoids_ext_entries _ (List.mem_flatten.mpr ⟨g, hg, hmem⟩)).1 rfl)
     (by decide)
 
 public theorem bandPlanarPictureMod_notMem_spheresHost :
     "lpRunSpheresHost" ∉ bandPlanarPictureMod.names :=
   bandPlanarPictureMod_notMem_of
-    (fun g hg => by
-      simp only [lpFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-      rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
+    (fun g hg hmem => (lpFixed_avoids_ext_entries _ (List.mem_flatten.mpr ⟨g, hg, hmem⟩)).2.1 rfl)
     (by decide)
 
 public theorem bandPlanarPictureMod_notMem_pack :
     "lpRunPack" ∉ bandPlanarPictureMod.names :=
   bandPlanarPictureMod_notMem_of
-    (fun g hg => by
-      simp only [lpFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-      rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
+    (fun g hg hmem => (lpFixed_avoids_ext_entries _ (List.mem_flatten.mpr ⟨g, hg, hmem⟩)).2.2 rfl)
     (by decide)
 
 private theorem lpRunMainMod_noRand : lpRunMainMod.NoRand :=
@@ -327,11 +273,11 @@ private theorem lpPic_cycleArcAvoiding_meets {w : ℕ} {p : Program} {idx : Stri
     Meets w p (idx "lcCycleArcAvoidingProc")
       ((lcCycleArcAvoidingSpec w).withCost fun x _ => lcCycleArcAvoidingCost x.C.verts.length) :=
   lcCycleArcAvoiding_meets
-    (hGC.get (n := "lcCycleArcAvoidingProc") (by simp [lcGlueChordsMod]; rfl))
-    (cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))
-    (lcCopyModFwd_meets (w := w) (hGC.get (n := "lcCopyModFwd") (by simp [lcGlueChordsMod]; rfl)))
-    (lcCopyModBwd_meets (w := w) (hGC.get (n := "lcCopyModBwd") (by simp [lcGlueChordsMod]; rfl)))
-    (lcHasEither_meets (w := w) (hGC.get (n := "lcHasEither") (by simp [lcGlueChordsMod]; rfl)))
+    (get_proc hGC "lcCycleArcAvoidingProc")
+    (cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx"))
+    (lcCopyModFwd_meets (w := w) (get_proc hGC "lcCopyModFwd"))
+    (lcCopyModBwd_meets (w := w) (get_proc hGC "lcCopyModBwd"))
+    (lcHasEither_meets (w := w) (get_proc hGC "lcHasEither"))
 
 private theorem lpPic_cyclesMod_meets_keep {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lpRunCyclesMod.Placed p idx)
@@ -344,9 +290,9 @@ private theorem lpPic_cyclesMod_meets_keep {w : ℕ} {p : Program} {idx : String
       lpRunCyclesCost x.1 x.2.1) := by
   by_cases hw1 : 1 < 2 ^ w
   · have hCopy := layerCopyOff_meets (w := w)
-      (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl))
+      (get_proc hBL "bl.copyOff")
     have hLast := cropLastInMask_meets hw1
-      (hBC.get (n := "bc.lastInMask") (by simp [bandCropMod]; rfl))
+      (get_proc hBC "bc.lastInMask")
     have hSet := lcGlueBaseMod_setSlice_meets (w := w) hGB
     have hNode := lcGlueBaseMod_nodeMask_meets (w := w) hGB
     have hEC := lcGlueBaseMod_edgeCellTab_meets (w := w) hGB
@@ -356,39 +302,39 @@ private theorem lpPic_cyclesMod_meets_keep {w : ℕ} {p : Program} {idx : String
     have hOffs := lpGlueMod_runTxOffs_meets (w := w) hGP
     have hTrace := bandLayersMod_traceCycle_meets (w := w) hBL
     have hFetch := lpRunCyclesFetch_meets
-      (hpl.get (n := "lpRunCyclesFetch") (by simp [lpRunCyclesMod]; rfl)) hCopy
+      (get_proc hpl "lpRunCyclesFetch") hCopy
     have hRing := lpRunCyclesRing_meets
-      (hpl.get (n := "lpRunCyclesRing") (by simp [lpRunCyclesMod]; rfl)) hFetch hSet
+      (get_proc hpl "lpRunCyclesRing") hFetch hSet
     have hRay := lpRunCyclesRay_meets
-      (hpl.get (n := "lpRunCyclesRay") (by simp [lpRunCyclesMod]; rfl)) hFetch hLast
+      (get_proc hpl "lpRunCyclesRay") hFetch hLast
     have hRail := lpRunCyclesRail_meets
-      (hpl.get (n := "lpRunCyclesRail") (by simp [lpRunCyclesMod]; rfl)) hCopy
+      (get_proc hpl "lpRunCyclesRail") hCopy
     have hRR := lpRunCyclesRailRays_meets
-      (hpl.get (n := "lpRunCyclesRailRays") (by simp [lpRunCyclesMod]; rfl)) hRay hRail
+      (get_proc hpl "lpRunCyclesRailRays") hRay hRail
     have hGather := lpRunCyclesGather_meets
-      (hpl.get (n := "lpRunCyclesGather") (by simp [lpRunCyclesMod]; rfl)) hRing hRR
+      (get_proc hpl "lpRunCyclesGather") hRing hRR
     have hSplice := lpRunCyclesSplice_meets
-      (hpl.get (n := "lpRunCyclesSplice") (by simp [lpRunCyclesMod]; rfl)) hRev
+      (get_proc hpl "lpRunCyclesSplice") hRev
     have hSide := lpRunCyclesSide_meets
-      (hpl.get (n := "lpRunCyclesSide") (by simp [lpRunCyclesMod]; rfl))
+      (get_proc hpl "lpRunCyclesSide")
       hArc hMid hSplice hTrace
     have hOpen := lpRunCyclesOpen_meets
-      (hpl.get (n := "lpRunCyclesOpen") (by simp [lpRunCyclesMod]; rfl)) hSide
+      (get_proc hpl "lpRunCyclesOpen") hSide
     have hPair := lpRunCyclesPair_meets
-      (hpl.get (n := "lpRunCyclesPair") (by simp [lpRunCyclesMod]; rfl)) hOpen
+      (get_proc hpl "lpRunCyclesPair") hOpen
     have hLevel := lpRunCyclesLevel_meets
-      (hpl.get (n := "lpRunCyclesLevel") (by simp [lpRunCyclesMod]; rfl)) hGather hPair
+      (get_proc hpl "lpRunCyclesLevel") hGather hPair
     have hLoop := lpRunCyclesLoop_meets
-      (hpl.get (n := "lpRunCyclesLoop") (by simp [lpRunCyclesMod]; rfl)) hLevel
+      (get_proc hpl "lpRunCyclesLoop") hLevel
     have hWD := lpRunCyclesWriteDesc_meets (w := w)
-      (hpl.get (n := "lpRunCyclesWriteDesc") (by simp [lpRunCyclesMod]; rfl))
+      (get_proc hpl "lpRunCyclesWriteDesc")
     have hRun := lpRunCyclesRun_meets
-      (hpl.get (n := "lpRunCyclesRun") (by simp [lpRunCyclesMod]; rfl)) hLoop hWD
+      (get_proc hpl "lpRunCyclesRun") hLoop hWD
     have hPrep := lpRunCyclesPrep_meets
-      (hpl.get (n := "lpRunCyclesPrep") (by simp [lpRunCyclesMod]; rfl)) hNode hEC hOffs
+      (get_proc hpl "lpRunCyclesPrep") hNode hEC hOffs
     exact lpRunCycles_meets_keep
-      (hpl.get (n := "lpRunCycles") (by simp [lpRunCyclesMod]; rfl)) hPrep hRun
-  · refine ⟨_, hpl.get (n := "lpRunCycles") (by simp [lpRunCyclesMod]; rfl), fun x args => ?_⟩
+      (get_proc hpl "lpRunCycles") hPrep hRun
+  · refine ⟨_, get_proc hpl "lpRunCycles", fun x args => ?_⟩
     rcases x with ⟨I, st, inPtr, ptCrop, ptRect, ptRef, surfCh⟩
     have hSp : 1 < lpRunCyclesSpace I st := by
       unfold lpRunCyclesSpace; wr_omega
@@ -428,35 +374,35 @@ public theorem bandPlanarPictureMod_meets_of_callees
   refine ⟨bandPlanarPictureRunC C_crop lpStripFactor C_sh,
     bandPlanarPictureRunC_computable hCcrop lpStripFactor_computable hCsh, ?_⟩
   intro w p idx hpl hCrop hSH hPack
-  have hMain := bandPlanarPictureMod_sub_placed hpl (m := lpRunMainMod) (by simp [lpFixedMods])
+  have hMain := bandPlanarPictureMod_sub_placed hpl (m := lpRunMainMod) (by mem_step)
   have hStripM := bandPlanarPictureMod_sub_placed hpl
-    (m := lpRunStripMod ("sp:" ++ lpStripEntry)) (by simp [lpFixedMods])
-  have hRectM := bandPlanarPictureMod_sub_placed hpl (m := lpRunRectMod) (by simp [lpFixedMods])
-  have hRefM := bandPlanarPictureMod_sub_placed hpl (m := lpRunRefBandMod) (by simp [lpFixedMods])
-  have hCycM := bandPlanarPictureMod_sub_placed hpl (m := lpRunCyclesMod) (by simp [lpFixedMods])
-  have hGP := bandPlanarPictureMod_sub_placed hpl (m := lpGlueMod) (by simp [lpFixedMods])
-  have hGB := bandPlanarPictureMod_sub_placed hpl (m := lcGlueBaseMod) (by simp [lpFixedMods])
-  have hGC := bandPlanarPictureMod_sub_placed hpl (m := lcGlueChordsMod) (by simp [lpFixedMods])
-  have hGSR := bandPlanarPictureMod_sub_placed hpl (m := lcGlueStripRectMod) (by simp [lpFixedMods])
-  have hBSR := bandPlanarPictureMod_sub_placed hpl (m := bandStripRectMod) (by simp [lpFixedMods])
-  have hBC := bandPlanarPictureMod_sub_placed hpl (m := bandCropMod) (by simp [lpFixedMods])
-  have hBL := bandPlanarPictureMod_sub_placed hpl (m := bandLayersMod) (by simp [lpFixedMods])
-  have hBR := bandPlanarPictureMod_sub_placed hpl (m := bandRectMod) (by simp [lpFixedMods])
-  have hBP := bandPlanarPictureMod_sub_placed hpl (m := bandPasteMod) (by simp [lpFixedMods])
-  have hLB := bandPlanarPictureMod_sub_placed hpl (m := bandLetterBuildMod) (by simp [lpFixedMods])
+    (m := lpRunStripMod ("sp:" ++ lpStripEntry)) (by mem_step)
+  have hRectM := bandPlanarPictureMod_sub_placed hpl (m := lpRunRectMod) (by mem_step)
+  have hRefM := bandPlanarPictureMod_sub_placed hpl (m := lpRunRefBandMod) (by mem_step)
+  have hCycM := bandPlanarPictureMod_sub_placed hpl (m := lpRunCyclesMod) (by mem_step)
+  have hGP := bandPlanarPictureMod_sub_placed hpl (m := lpGlueMod) (by mem_step)
+  have hGB := bandPlanarPictureMod_sub_placed hpl (m := lcGlueBaseMod) (by mem_step)
+  have hGC := bandPlanarPictureMod_sub_placed hpl (m := lcGlueChordsMod) (by mem_step)
+  have hGSR := bandPlanarPictureMod_sub_placed hpl (m := lcGlueStripRectMod) (by mem_step)
+  have hBSR := bandPlanarPictureMod_sub_placed hpl (m := bandStripRectMod) (by mem_step)
+  have hBC := bandPlanarPictureMod_sub_placed hpl (m := bandCropMod) (by mem_step)
+  have hBL := bandPlanarPictureMod_sub_placed hpl (m := bandLayersMod) (by mem_step)
+  have hBR := bandPlanarPictureMod_sub_placed hpl (m := bandRectMod) (by mem_step)
+  have hBP := bandPlanarPictureMod_sub_placed hpl (m := bandPasteMod) (by mem_step)
+  have hLB := bandPlanarPictureMod_sub_placed hpl (m := bandLetterBuildMod) (by mem_step)
   have hSP : lpStripMod.Placed p (idx ∘ ("sp:" ++ ·)) :=
     placed_of_renameModule (bandPlanarPictureMod_sub_placed hpl
-      (m := renameModule ("sp:" ++ ·) lpStripMod) (by simp [lpFixedMods]))
+      (m := renameModule ("sp:" ++ ·) lpStripMod) (by mem_step))
   have hStrip := lpRunStripMod_meets (w := w) hStripM (lpStripMod_meets (w := w) hSP)
   have hRect := lpRunRectMod_meets_placed (w := w) hRectM hBSR hGSR hGB hGC hBC hBL hBR
   have hRef := lpRunRefBandMod_meets (w := w) hRefM hGP hGB hGC hBC hBL hBR hBP hLB
   have hCyc := lpPic_cyclesMod_meets_keep (w := w) hCycM hGP hGB hGC hBC hBL
   exact bandPlanarPictureRun_meets_pictureSpec
-    (hMain.get (n := "bandPlanarPictureRun") (by simp [lpRunMainMod]; rfl))
-    (hMain.get (n := "lpRunMainStageAS") (by simp [lpRunMainMod]; rfl))
-    (hMain.get (n := "lpRunMainStageB") (by simp [lpRunMainMod]; rfl))
-    (hMain.get (n := "lpRunMainStageC") (by simp [lpRunMainMod]; rfl))
-    (hMain.get (n := "lpRunMainStageD") (by simp [lpRunMainMod]; rfl))
+    (get_proc hMain "bandPlanarPictureRun")
+    (get_proc hMain "lpRunMainStageAS")
+    (get_proc hMain "lpRunMainStageB")
+    (get_proc hMain "lpRunMainStageC")
+    (get_proc hMain "lpRunMainStageD")
     hCrop hStrip hRect hRef hCyc hSH hPack
 
 end MinorDecomp

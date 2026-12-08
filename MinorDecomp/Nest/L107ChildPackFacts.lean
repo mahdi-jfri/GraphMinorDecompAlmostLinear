@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.L107ChildMainFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the pack of the ten parts

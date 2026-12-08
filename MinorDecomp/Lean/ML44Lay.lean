@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.ML44Mod
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The work areas of Main Lemma 4.4 in the scratch area
@@ -331,12 +332,72 @@ def ml44LaySpec (w : ℕ) : Spec (ℕ × ℕ × ℕ × ℕ) where
   post := fun (k, s, E, sc) args r => ⌜args = [k, s, E, sc] ∧ r = sc + 44 + ml44AS k s E⌝ *
     Assn.list sc (ml44Wd k s E sc).desc
 
-/-- The 43 zero words as the descriptor of the bundle of zeros. -/
-lemma ml44_free_desc (sc : ℕ) :
-    Assn.free sc 43 = Assn.list sc (⟨0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-      0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩ : UpWd).desc := rfl
+private lemma ml44_free_10 (a : ℕ) :
+    Assn.free a 10 =
+      (a ↦ 0) * (a + 1 ↦ 0) * (a + 2 ↦ 0) * (a + 3 ↦ 0) * (a + 4 ↦ 0) *
+      (a + 5 ↦ 0) * (a + 6 ↦ 0) * (a + 7 ↦ 0) * (a + 8 ↦ 0) * (a + 9 ↦ 0) := by
+  simp [Assn.free, Assn.list, List.replicate, Nat.add_assoc, mul_assoc]
 
-set_option maxHeartbeats 2000000 in
+private lemma ml44_free_11 (sc off : ℕ) :
+    Assn.free (sc + off) 11 =
+      (sc + off ↦ 0) * (sc + (off + 1) ↦ 0) * (sc + (off + 2) ↦ 0) * (sc + (off + 3) ↦ 0) *
+      (sc + (off + 4) ↦ 0) * (sc + (off + 5) ↦ 0) * (sc + (off + 6) ↦ 0) * (sc + (off + 7) ↦ 0) *
+      (sc + (off + 8) ↦ 0) * (sc + (off + 9) ↦ 0) * (sc + (off + 10) ↦ 0) := by
+  simp [Assn.free, Assn.list, List.replicate, Nat.add_assoc, mul_assoc]
+
+private lemma ml44_pack_10 (a v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 : ℕ) :
+    (a ↦ v0) * (a + 1 ↦ v1) * (a + 2 ↦ v2) * (a + 3 ↦ v3) * (a + 4 ↦ v4) *
+    (a + 5 ↦ v5) * (a + 6 ↦ v6) * (a + 7 ↦ v7) * (a + 8 ↦ v8) * (a + 9 ↦ v9) =
+      Assn.list a [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9] := by
+  simp [Assn.list, Nat.add_assoc, mul_assoc]
+
+private lemma ml44_pack_11 (sc off v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 : ℕ) :
+    (sc + off ↦ v0) * (sc + (off + 1) ↦ v1) * (sc + (off + 2) ↦ v2) * (sc + (off + 3) ↦ v3) *
+    (sc + (off + 4) ↦ v4) * (sc + (off + 5) ↦ v5) * (sc + (off + 6) ↦ v6) * (sc + (off + 7) ↦ v7) *
+    (sc + (off + 8) ↦ v8) * (sc + (off + 9) ↦ v9) * (sc + (off + 10) ↦ v10) =
+      Assn.list (sc + off) [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10] := by
+  simp [Assn.list, Nat.add_assoc, mul_assoc]
+
+private lemma ml44_free_43_chunks (sc : ℕ) :
+    Assn.free sc 43 =
+      Assn.free sc 10 * Assn.free (sc + 10) 11 * Assn.free (sc + 21) 11 * Assn.free (sc + 32) 11 := by
+  have h1 := Assn.free_add' sc 10 33
+  have h2 : Assn.free (sc + 10) 33 = Assn.free (sc + 10) 11 * Assn.free (sc + 21) 22 := by
+    simpa [Nat.add_assoc] using Assn.free_add' (sc + 10) 11 22
+  have h3 : Assn.free (sc + 21) 22 = Assn.free (sc + 21) 11 * Assn.free (sc + 32) 11 := by
+    simpa [Nat.add_assoc] using Assn.free_add' (sc + 21) 11 11
+  rw [h1, h2, h3]; ac_rfl
+
+private lemma ml44_chunks_desc (wd : UpWd) (sc : ℕ) :
+    Assn.list sc [wd.s1, wd.k, wd.r, wd.T, wd.sI, wd.sQ, wd.bsz, wd.tk, wd.lim, wd.frP] *
+    Assn.list (sc + 10) [wd.aP, wd.bdAP, wd.dP, wd.xsP, wd.zP, wd.emAP, wd.iP, wd.emP, wd.vOutP, wd.bdOutP, wd.hdrP] *
+    Assn.list (sc + 21) [wd.cP, wd.cntP, wd.mP, wd.qP, wd.outP, wd.posP, wd.bestP, wd.resP, wd.enP, wd.offP, wd.fP] *
+    Assn.list (sc + 32) [wd.tP, wd.stP, wd.hP, wd.nodeOutP, wd.gbP, wd.tcP, wd.mo1P, wd.mo2P, wd.ohP, wd.o2P, wd.om2P] =
+      Assn.list sc wd.desc := by
+  have h1 := (Assn.list_append sc [wd.s1, wd.k, wd.r, wd.T, wd.sI, wd.sQ, wd.bsz, wd.tk, wd.lim, wd.frP]
+    [wd.aP, wd.bdAP, wd.dP, wd.xsP, wd.zP, wd.emAP, wd.iP, wd.emP, wd.vOutP, wd.bdOutP, wd.hdrP]).symm
+  have h2 := (Assn.list_append sc ([wd.s1, wd.k, wd.r, wd.T, wd.sI, wd.sQ, wd.bsz, wd.tk, wd.lim, wd.frP] ++
+    [wd.aP, wd.bdAP, wd.dP, wd.xsP, wd.zP, wd.emAP, wd.iP, wd.emP, wd.vOutP, wd.bdOutP, wd.hdrP])
+    [wd.cP, wd.cntP, wd.mP, wd.qP, wd.outP, wd.posP, wd.bestP, wd.resP, wd.enP, wd.offP, wd.fP]).symm
+  have h3 := (Assn.list_append sc (([wd.s1, wd.k, wd.r, wd.T, wd.sI, wd.sQ, wd.bsz, wd.tk, wd.lim, wd.frP] ++
+    [wd.aP, wd.bdAP, wd.dP, wd.xsP, wd.zP, wd.emAP, wd.iP, wd.emP, wd.vOutP, wd.bdOutP, wd.hdrP]) ++
+    [wd.cP, wd.cntP, wd.mP, wd.qP, wd.outP, wd.posP, wd.bestP, wd.resP, wd.enP, wd.offP, wd.fP])
+    [wd.tP, wd.stP, wd.hP, wd.nodeOutP, wd.gbP, wd.tcP, wd.mo1P, wd.mo2P, wd.ohP, wd.o2P, wd.om2P]).symm
+  exact (congrArg (· * _ * _) h1).trans ((congrArg (· * _) h2).trans h3)
+
+local macro "lay_step " e:ident ", " h:ident : tactic =>
+  `(tactic| (
+    sep_step
+    have htmp := Eq.subst (motive := fun x => x < 2 ^ _) (Eq.symm $e) $h
+    sep_step
+    first
+    | rw [$e:term]
+    | (rename_i v hv
+       rw [$e:term] at hv
+       subst hv)
+    clear htmp $e $h))
+
+set_option maxHeartbeats 800000 in
 theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
     (hp : p.procs[f]? = some (ml44Lay powP chooseP))
     (hpow : Meets w p powP ((lcPowSpec w).withCost fun x _ => 20 * x.2.2 + 20))
@@ -344,8 +405,6 @@ theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
     Meets w p f ((ml44LaySpec w).withCost fun x _ => 100 * x.1 + 700) := by
   sep_enter ⟨k, s, E, sc⟩ with hk hfit
   obtain ⟨hbig, htk, hch1, htop⟩ := hfit
-  sep_apply (ml44_free_desc sc).le
-  sep_apply (UpWd.desc_eq _ sc).le
   have dBig : ml44Big k s = ml44AM k s + ml44T k s + ml44nrS k s + ml44niS k s +
       2 * ml44nvS k s + ml44noS k s + ml44sI k s + ml44sQ k s + upBound s k + ml44L k + k +
       2 * k := rfl
@@ -361,7 +420,6 @@ theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
   have dtk : ml44tk k s = ml44L k * ml44bsz k s := rfl
   have dnoS : ml44noS k s = (2 * Nat.choose (upBound s k + k + 1) (k + 1) - 1) *
       (ml44T k s + 1) := rfl
-  have dAS := ml44Wd_end k s E sc
   have hL1 : 1 ≤ ml44L k := Nat.one_le_two_pow
   have hb1 : 23 * ml44sI k s + 6 * ml44sQ k s + 10 ≤ ml44bsz k s := by
     rw [dbsz]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
@@ -385,14 +443,13 @@ theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
   sep_step
   have eL : L = ml44L k := by rw [hL, Nat.shiftLeft_eq, one_mul]; rfl
   subst eL
-  sep_step
-  sep_step
-  sep_step
+  sep_step; sep_step; sep_step
   subst hs1
   rw [show s + 2 * k * (ml44L k + 1) = upBound s k from rfl]
   have hT0 : 3 * upBound s k ^ (2 * k) ≤ ml44Big k s := by
     rw [dBig, show 3 * upBound s k ^ (2 * k) = ml44T k s from rfl]; wr_omega
-  have hs0 : 1 ≤ upBound s k := by rw [dUp]; have := Nat.le_mul_of_pos_right (2 * k) (show 0 < ml44L k + 1 by wr_omega); wr_omega
+  have hs0 : 1 ≤ upBound s k := by
+    rw [dUp]; have := Nat.le_mul_of_pos_right (2 * k) (show 0 < ml44L k + 1 by wr_omega); wr_omega
   sep_step from ((3, upBound s k, 2 * k) : ℕ × ℕ × ℕ)
   have fT : 3 * upBound s k ^ (2 * k) = ml44T k s := rfl
   have fsI : 2 * k * ml44T k s = ml44sI k s := rfl
@@ -406,29 +463,163 @@ theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
   have fnvS : 2 * k * ml44niS k s = ml44nvS k s := rfl
   have fnoS : (2 * Nat.choose (upBound s k + k + 1) (k + 1) - 1) * (ml44T k s + 1) =
       ml44noS k s := rfl
-  subst_vars
-  simp only [fT]
+  subst_vars; simp only [fT]
   iterate 10 sep_step
-  subst_vars
-  simp only [fsI, fsQ, fbsz, ftk, fLT, fAM, fnrS, fniS, fnvS]
+  subst_vars; simp only [fsI, fsQ, fbsz, ftk, fLT, fAM, fnrS, fniS, fnvS]
   sep_step from ((upBound s k + k + 1, k + 1) : ℕ × ℕ)
   sep_step
-  subst_vars
-  simp only [fnoS]
-  have dAS' := dAS
-  simp only [ml44Wd] at dAS'
+  subst_vars; simp only [fnoS]
+  -- Abstract `wd := ml44Wd k s E sc` and prove all 33 pointer bounds in O(1) without omega
+  wr_set wd := ml44Wd k s E sc with hwd
   have hL2 : ml44L k + 2 < 2 ^ w := by wr_omega
+  have h1LT : 1 + ml44LT k s < 2 ^ w := by wr_omega
+  have h1LTT : (1 + ml44LT k s) + ml44T k s < 2 ^ w := by wr_omega
+  have hT1w : ml44T k s + 1 < 2 ^ w := by wr_omega
+  have hs11w : upBound s k + 1 < 2 ^ w := by wr_omega
+  have h2LTw : 2 + ml44LT k s < 2 ^ w := by wr_omega
+  have h2nvSw : 2 * ml44nvS k s < 2 ^ w := by wr_omega
+  have hEndEq : wd.om2P + 2 = sc + 44 + ml44AS k s E := ml44Wd_end k s E sc
+  have hEndW : wd.om2P + 2 < 2 ^ w := hEndEq.symm ▸ htop
+  have e_aP : sc + 44 = wd.aP := rfl
+  have e_bdAP : wd.aP + ((1 + ml44LT k s) + ml44T k s) = wd.bdAP := rfl
+  have e_dP : wd.bdAP + ml44nrS k s = wd.dP := rfl; have e_xsP : wd.dP + ml44nrS k s = wd.xsP := rfl
+  have e_zP : wd.xsP + ml44nrS k s = wd.zP := rfl; have e_emAP : wd.zP + ml44nrS k s = wd.emAP := rfl
+  have e_iP : wd.emAP + E = wd.iP := rfl; have e_emP : wd.iP + ml44niS k s = wd.emP := rfl
+  have e_vOutP : wd.emP + E = wd.vOutP := rfl; have e_bdOutP : wd.vOutP + ml44nvS k s = wd.bdOutP := rfl
+  have e_hdrP : wd.bdOutP + ml44nvS k s = wd.hdrP := rfl; have e_cP : wd.hdrP + 2 = wd.cP := rfl
+  have e_cntP : wd.cP + (ml44T k s + 1) = wd.cntP := rfl; have e_mP : wd.cntP + (upBound s k + 1) = wd.mP := rfl
+  have e_qP : wd.mP + 4 = wd.qP := rfl; have e_outP : wd.qP + (ml44T k s + 1) = wd.outP := rfl
+  have e_posP : wd.outP + ml44noS k s = wd.posP := rfl; have e_bestP : wd.posP + 1 = wd.bestP := rfl
+  have e_resP : wd.bestP + ml44T k s = wd.resP := rfl; have e_enP : wd.resP + 2 = wd.enP := rfl
+  have e_offP : wd.enP + ml44L k = wd.offP := rfl; have e_fP : wd.offP + (2 + ml44LT k s) = wd.fP := rfl
+  have e_tP : wd.fP + ml44T k s = wd.tP := rfl; have e_stP : wd.tP + ml44T k s = wd.stP := rfl
+  have e_hP : wd.stP + ml44T k s = wd.hP := rfl; have e_nodeOutP : wd.hP + 4 = wd.nodeOutP := rfl
+  have e_gbP : wd.nodeOutP + ml44L k = wd.gbP := rfl; have e_tcP : wd.gbP + ml44nvS k s = wd.tcP := rfl
+  have e_mo1P : wd.tcP + 2 * ml44nvS k s = wd.mo1P := rfl; have e_mo2P : wd.mo1P + ml44AM k s = wd.mo2P := rfl
+  have e_ohP : wd.mo2P + ml44AM k s = wd.ohP := rfl; have e_o2P : wd.ohP + 2 = wd.o2P := rfl
+  have e_om2P : wd.o2P + 2 = wd.om2P := rfl
+  have h_om2P : wd.om2P < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hEndW
+  have h_o2P : wd.o2P < 2 ^ w := Nat.lt_of_le_of_lt (e_om2P ▸ Nat.le_add_right _ _) h_om2P
+  have h_ohP : wd.ohP < 2 ^ w := Nat.lt_of_le_of_lt (e_o2P ▸ Nat.le_add_right _ _) h_o2P
+  have h_mo2P : wd.mo2P < 2 ^ w := Nat.lt_of_le_of_lt (e_ohP ▸ Nat.le_add_right _ _) h_ohP
+  have h_mo1P : wd.mo1P < 2 ^ w := Nat.lt_of_le_of_lt (e_mo2P ▸ Nat.le_add_right _ _) h_mo2P
+  have h_tcP : wd.tcP < 2 ^ w := Nat.lt_of_le_of_lt (e_mo1P ▸ Nat.le_add_right _ _) h_mo1P
+  have h_gbP : wd.gbP < 2 ^ w := Nat.lt_of_le_of_lt (e_tcP ▸ Nat.le_add_right _ _) h_tcP
+  have h_nodeOutP : wd.nodeOutP < 2 ^ w := Nat.lt_of_le_of_lt (e_gbP ▸ Nat.le_add_right _ _) h_gbP
+  have h_hP : wd.hP < 2 ^ w := Nat.lt_of_le_of_lt (e_nodeOutP ▸ Nat.le_add_right _ _) h_nodeOutP
+  have h_stP : wd.stP < 2 ^ w := Nat.lt_of_le_of_lt (e_hP ▸ Nat.le_add_right _ _) h_hP
+  have h_tP : wd.tP < 2 ^ w := Nat.lt_of_le_of_lt (e_stP ▸ Nat.le_add_right _ _) h_stP
+  have h_fP : wd.fP < 2 ^ w := Nat.lt_of_le_of_lt (e_tP ▸ Nat.le_add_right _ _) h_tP
+  have h_offP : wd.offP < 2 ^ w := Nat.lt_of_le_of_lt (e_fP ▸ Nat.le_add_right _ _) h_fP
+  have h_enP : wd.enP < 2 ^ w := Nat.lt_of_le_of_lt (e_offP ▸ Nat.le_add_right _ _) h_offP
+  have h_resP : wd.resP < 2 ^ w := Nat.lt_of_le_of_lt (e_enP ▸ Nat.le_add_right _ _) h_enP
+  have h_bestP : wd.bestP < 2 ^ w := Nat.lt_of_le_of_lt (e_resP ▸ Nat.le_add_right _ _) h_resP
+  have h_posP : wd.posP < 2 ^ w := Nat.lt_of_le_of_lt (e_bestP ▸ Nat.le_add_right _ _) h_bestP
+  have h_outP : wd.outP < 2 ^ w := Nat.lt_of_le_of_lt (e_posP ▸ Nat.le_add_right _ _) h_posP
+  have h_qP : wd.qP < 2 ^ w := Nat.lt_of_le_of_lt (e_outP ▸ Nat.le_add_right _ _) h_outP
+  have h_mP : wd.mP < 2 ^ w := Nat.lt_of_le_of_lt (e_qP ▸ Nat.le_add_right _ _) h_qP
+  have h_cntP : wd.cntP < 2 ^ w := Nat.lt_of_le_of_lt (e_mP ▸ Nat.le_add_right _ _) h_mP
+  have h_cP : wd.cP < 2 ^ w := Nat.lt_of_le_of_lt (e_cntP ▸ Nat.le_add_right _ _) h_cntP
+  have h_hdrP : wd.hdrP < 2 ^ w := Nat.lt_of_le_of_lt (e_cP ▸ Nat.le_add_right _ _) h_cP
+  have h_bdOutP : wd.bdOutP < 2 ^ w := Nat.lt_of_le_of_lt (e_hdrP ▸ Nat.le_add_right _ _) h_hdrP
+  have h_vOutP : wd.vOutP < 2 ^ w := Nat.lt_of_le_of_lt (e_bdOutP ▸ Nat.le_add_right _ _) h_bdOutP
+  have h_emP : wd.emP < 2 ^ w := Nat.lt_of_le_of_lt (e_vOutP ▸ Nat.le_add_right _ _) h_vOutP
+  have h_iP : wd.iP < 2 ^ w := Nat.lt_of_le_of_lt (e_emP ▸ Nat.le_add_right _ _) h_emP
+  have h_emAP : wd.emAP < 2 ^ w := Nat.lt_of_le_of_lt (e_iP ▸ Nat.le_add_right _ _) h_iP
+  have h_zP : wd.zP < 2 ^ w := Nat.lt_of_le_of_lt (e_emAP ▸ Nat.le_add_right _ _) h_emAP
+  have h_xsP : wd.xsP < 2 ^ w := Nat.lt_of_le_of_lt (e_zP ▸ Nat.le_add_right _ _) h_zP
+  have h_dP : wd.dP < 2 ^ w := Nat.lt_of_le_of_lt (e_xsP ▸ Nat.le_add_right _ _) h_xsP
+  have h_bdAP : wd.bdAP < 2 ^ w := Nat.lt_of_le_of_lt (e_dP ▸ Nat.le_add_right _ _) h_dP
+  have h_aP : wd.aP < 2 ^ w := Nat.lt_of_le_of_lt (e_bdAP ▸ Nat.le_add_right _ _) h_bdAP
+  have hsc44 : sc + 44 < 2 ^ w := e_aP ▸ h_aP
+  have h44w : 44 < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hsc44
+  have hsc_lt : ∀ j ≤ 44, sc + j < 2 ^ w := fun j hj =>
+    Nat.lt_of_le_of_lt (Nat.add_le_add_left hj sc) hsc44
+  have hj_lt : ∀ j ≤ 44, j < 2 ^ w := fun j hj => Nat.lt_of_le_of_lt hj h44w
+  have hsc0 : sc < 2 ^ w := hsc_lt 0 (by decide)
+  have h1w : 1 < 2 ^ w := hj_lt 1 (by decide)
+  have h2w : 2 < 2 ^ w := hj_lt 2 (by decide)
+  have h4w : 4 < 2 ^ w := hj_lt 4 (by decide)
   clear dBig dUp dAM dLT dnrS dniS dnvS dsI dsQ dbsz dtk dnoS hb1 hb2 hb3 hch0 hch2 hno1 hno2
-    fT fsI fsQ fbsz ftk fLT fAM fnrS fniS fnvS fnoS hT0 hs0 hL1 hL hpow hch hbig htk hch1 dAS
-    hLw hku
-  iterate 78 sep_step
-  · subst_vars
-    rw [UpWd.desc_eq]
-    simp only [ml44Wd]
-    refine le_trans (le_of_eq (mul_comm _ _)) ?_
-    refine le_trans (Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))) (le_of_eq ?_)
-    simp only [mul_assoc]
-  all_goals (try subst_vars); (try simp only [fsI, fsQ, fbsz, fLT, fAM, fnrS, fniS,
-    fnvS]); wr_omega
+    fT fsI fsQ fbsz ftk fLT fAM fnrS fniS fnvS fnoS hT0 hs0 hL1 hL hpow hch hbig htk hch1
+    hLw hku htop h44w
+  clear_value wd
+  sep_apply (ml44_free_43_chunks sc)
+  -- Chunk 1: slots 0..9
+  sep_apply (ml44_free_10 sc)
+  have c1 := hsc_lt 1 (by decide); have c2 := hsc_lt 2 (by decide); have c3 := hsc_lt 3 (by decide)
+  have c4 := hsc_lt 4 (by decide); have c5 := hsc_lt 5 (by decide); have c6 := hsc_lt 6 (by decide)
+  have c7 := hsc_lt 7 (by decide); have c8 := hsc_lt 8 (by decide); have c9 := hsc_lt 9 (by decide)
+  have c43 := hsc_lt 43 (by decide)
+  have j3 := hj_lt 3 (by decide); have j5 := hj_lt 5 (by decide); have j6 := hj_lt 6 (by decide)
+  have j7 := hj_lt 7 (by decide); have j8 := hj_lt 8 (by decide); have j9 := hj_lt 9 (by decide)
+  have j43 := hj_lt 43 (by decide); have j44 := hj_lt 44 (by decide)
+  iterate 10 sep_step
+  clear c1 c2 c3 c4 c5 c6 c7 c8 c9 c43 j3 j5 j6 j7 j8 j9 j43 hL2
+  sep_apply (ml44_pack_10 sc (upBound s k) k (2 * k) (ml44T k s) (ml44sI k s) (ml44sQ k s)
+    (ml44bsz k s) (ml44tk k s) (ml44L k + 2) (sc + 43))
+  sep_step; rw [e_aP]
+  clear j44 hsc44 e_aP h_aP
+  -- Chunk 2: slots 10..20
+  sep_apply (ml44_free_11 sc 10); simp only [Nat.reduceAdd]
+  have c0 := hsc_lt 10 (by decide); have c1 := hsc_lt 11 (by decide); have c2 := hsc_lt 12 (by decide); have c3 := hsc_lt 13 (by decide)
+  have c4 := hsc_lt 14 (by decide); have c5 := hsc_lt 15 (by decide); have c6 := hsc_lt 16 (by decide); have c7 := hsc_lt 17 (by decide)
+  have c8 := hsc_lt 18 (by decide); have c9 := hsc_lt 19 (by decide); have c10 := hsc_lt 20 (by decide); have j0 := hj_lt 10 (by decide)
+  have j1 := hj_lt 11 (by decide); have j2 := hj_lt 12 (by decide); have j3 := hj_lt 13 (by decide); have j4 := hj_lt 14 (by decide)
+  have j5 := hj_lt 15 (by decide); have j6 := hj_lt 16 (by decide); have j7 := hj_lt 17 (by decide); have j8 := hj_lt 18 (by decide)
+  have j9 := hj_lt 19 (by decide); have j10 := hj_lt 20 (by decide)
+  lay_step e_bdAP, h_bdAP; lay_step e_dP, h_dP; lay_step e_xsP, h_xsP; lay_step e_zP, h_zP
+  lay_step e_emAP, h_emAP; lay_step e_iP, h_iP; lay_step e_emP, h_emP; lay_step e_vOutP, h_vOutP
+  lay_step e_bdOutP, h_bdOutP; lay_step e_hdrP, h_hdrP; lay_step e_cP, h_cP
+  clear c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 j10 h1LT h1LTT
+  sep_apply (show (sc + 10 ↦ wd.aP) * (sc + 11 ↦ wd.bdAP) * (sc + 12 ↦ wd.dP) * (sc + 13 ↦ wd.xsP) *
+      (sc + 14 ↦ wd.zP) * (sc + 15 ↦ wd.emAP) * (sc + 16 ↦ wd.iP) * (sc + 17 ↦ wd.emP) *
+      (sc + 18 ↦ wd.vOutP) * (sc + 19 ↦ wd.bdOutP) * (sc + 20 ↦ wd.hdrP) =
+      Assn.list (sc + 10) [wd.aP, wd.bdAP, wd.dP, wd.xsP, wd.zP, wd.emAP, wd.iP, wd.emP,
+        wd.vOutP, wd.bdOutP, wd.hdrP] from ml44_pack_11 sc 10 _ _ _ _ _ _ _ _ _ _ _)
+  -- Chunk 3: slots 21..31
+  sep_apply (ml44_free_11 sc 21); simp only [Nat.reduceAdd]
+  have c0 := hsc_lt 21 (by decide); have c1 := hsc_lt 22 (by decide); have c2 := hsc_lt 23 (by decide); have c3 := hsc_lt 24 (by decide)
+  have c4 := hsc_lt 25 (by decide); have c5 := hsc_lt 26 (by decide); have c6 := hsc_lt 27 (by decide); have c7 := hsc_lt 28 (by decide)
+  have c8 := hsc_lt 29 (by decide); have c9 := hsc_lt 30 (by decide); have c10 := hsc_lt 31 (by decide); have j0 := hj_lt 21 (by decide)
+  have j1 := hj_lt 22 (by decide); have j2 := hj_lt 23 (by decide); have j3 := hj_lt 24 (by decide); have j4 := hj_lt 25 (by decide)
+  have j5 := hj_lt 26 (by decide); have j6 := hj_lt 27 (by decide); have j7 := hj_lt 28 (by decide); have j8 := hj_lt 29 (by decide)
+  have j9 := hj_lt 30 (by decide); have j10 := hj_lt 31 (by decide)
+  lay_step e_cntP, h_cntP; lay_step e_mP, h_mP; lay_step e_qP, h_qP; lay_step e_outP, h_outP
+  lay_step e_posP, h_posP; lay_step e_bestP, h_bestP; lay_step e_resP, h_resP; lay_step e_enP, h_enP
+  lay_step e_offP, h_offP; lay_step e_fP, h_fP; lay_step e_tP, h_tP
+  clear c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 j10 hT1w hs11w h2LTw
+  sep_apply (show (sc + 21 ↦ wd.cP) * (sc + 22 ↦ wd.cntP) * (sc + 23 ↦ wd.mP) * (sc + 24 ↦ wd.qP) *
+      (sc + 25 ↦ wd.outP) * (sc + 26 ↦ wd.posP) * (sc + 27 ↦ wd.bestP) * (sc + 28 ↦ wd.resP) *
+      (sc + 29 ↦ wd.enP) * (sc + 30 ↦ wd.offP) * (sc + 31 ↦ wd.fP) =
+      Assn.list (sc + 21) [wd.cP, wd.cntP, wd.mP, wd.qP, wd.outP, wd.posP, wd.bestP, wd.resP,
+        wd.enP, wd.offP, wd.fP] from ml44_pack_11 sc 21 _ _ _ _ _ _ _ _ _ _ _)
+  -- Chunk 4: slots 32..42
+  sep_apply (ml44_free_11 sc 32); simp only [Nat.reduceAdd]
+  have c0 := hsc_lt 32 (by decide); have c1 := hsc_lt 33 (by decide); have c2 := hsc_lt 34 (by decide); have c3 := hsc_lt 35 (by decide)
+  have c4 := hsc_lt 36 (by decide); have c5 := hsc_lt 37 (by decide); have c6 := hsc_lt 38 (by decide); have c7 := hsc_lt 39 (by decide)
+  have c8 := hsc_lt 40 (by decide); have c9 := hsc_lt 41 (by decide); have c10 := hsc_lt 42 (by decide); have j0 := hj_lt 32 (by decide)
+  have j1 := hj_lt 33 (by decide); have j2 := hj_lt 34 (by decide); have j3 := hj_lt 35 (by decide); have j4 := hj_lt 36 (by decide)
+  have j5 := hj_lt 37 (by decide); have j6 := hj_lt 38 (by decide); have j7 := hj_lt 39 (by decide); have j8 := hj_lt 40 (by decide)
+  have j9 := hj_lt 41 (by decide); have j10 := hj_lt 42 (by decide)
+  lay_step e_stP, h_stP; lay_step e_hP, h_hP; lay_step e_nodeOutP, h_nodeOutP; lay_step e_gbP, h_gbP
+  lay_step e_tcP, h_tcP; lay_step e_mo1P, h_mo1P; lay_step e_mo2P, h_mo2P; lay_step e_ohP, h_ohP
+  lay_step e_o2P, h_o2P; lay_step e_om2P, h_om2P
+  sep_step; sep_step
+  clear c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 j0 j1 j2 j3 j4 j5 j6 j7 j8 j9 j10 h2nvSw hEndW hsc_lt hj_lt hsc0 h1w h2w h4w
+  sep_apply (show (sc + 32 ↦ wd.tP) * (sc + 33 ↦ wd.stP) * (sc + 34 ↦ wd.hP) * (sc + 35 ↦ wd.nodeOutP) *
+      (sc + 36 ↦ wd.gbP) * (sc + 37 ↦ wd.tcP) * (sc + 38 ↦ wd.mo1P) * (sc + 39 ↦ wd.mo2P) *
+      (sc + 40 ↦ wd.ohP) * (sc + 41 ↦ wd.o2P) * (sc + 42 ↦ wd.om2P) =
+      Assn.list (sc + 32) [wd.tP, wd.stP, wd.hP, wd.nodeOutP, wd.gbP, wd.tcP, wd.mo1P, wd.mo2P,
+        wd.ohP, wd.o2P, wd.om2P] from ml44_pack_11 sc 32 _ _ _ _ _ _ _ _ _ _ _)
+  have h0eq : Assn.list sc [upBound s k, k, 2 * k, ml44T k s, ml44sI k s, ml44sQ k s,
+      ml44bsz k s, ml44tk k s, ml44L k + 2, sc + 43] =
+      Assn.list sc [wd.s1, wd.k, wd.r, wd.T, wd.sI, wd.sQ, wd.bsz, wd.tk, wd.lim, wd.frP] := by
+    rw [hwd]; rfl
+  sep_apply h0eq
+  sep_apply (ml44_chunks_desc wd sc)
+  subst hwd
+  sep_step
+  all_goals subst_vars; simp only [fsI, fsQ, fbsz, fLT, fAM, fnrS, fniS, fnvS]; wr_omega
 
 end MinorDecomp

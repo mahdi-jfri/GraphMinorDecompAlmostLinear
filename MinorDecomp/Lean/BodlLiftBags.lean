@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlLiftBag
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # All bags of Lemmas 5.4 and 5.5

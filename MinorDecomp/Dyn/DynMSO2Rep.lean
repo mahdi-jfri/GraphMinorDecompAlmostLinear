@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramDynLayout
 public import MinorDecomp.Dyn.WramDynInitMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The representation of a colored graph in memory

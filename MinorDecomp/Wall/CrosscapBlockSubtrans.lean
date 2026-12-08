@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.CrosscapOrthTrans
 public import MinorDecomp.Wall.BlockSubtrans
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Block Subtransactions and Boundary Sub-Intervals for Crosscap Transactions

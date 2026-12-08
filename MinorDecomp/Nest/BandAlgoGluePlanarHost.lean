@@ -5,8 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoGluePlanarHostEmit
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: planar two-hole host (`lpPeelHost`)
@@ -69,6 +71,7 @@ wram_def lpPeelHost (peelCycleP mapSliceP emitHostP : ℕ)
   return outLen
 }
 
+set_option genInjectivity false in
 /-- Input of `lpPeelHost`, together with the 39 table pointers stored in `pPeel1Ptrs`,
 `pPeel2Ptrs`, and `pHostPtrs`, so that `post` speaks of the same tables as `pre`. -/
 structure PeelHostInput where
@@ -290,7 +293,7 @@ private lemma lcPeelDet_bdry_lt {M : NodeMap} {C : List (Fin M.F)} {f_side : Fin
   rw [← hpe.2.2.2.2]
   exact lcPeelDet_otn_getD_lt hM hχ hC _
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 2000000 in
 /-- **`lpPeelHost`** meets `lpPeelHostSpec` in linear time `lpPeelHostCost`. -/
 public theorem lpPeelHost_meets {w : ℕ} {p : Program}
     {fn peelCycleP mapSliceP emitHostP : ℕ}
@@ -356,11 +359,24 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
   rcases hshF with ⟨hshHost, hshH0, hshH1, hshR0, hshR1⟩
   have hshMap : (planarSpheresHostDet I rc2 rb cyc).host.map = pl2.1 := by rw [hshHost]
   have hhf2Lt : pl2.2.2.2 < pl2.1.F := lcPeelDet_bdry_lt hM1 hχ1 hC2
+  -- Abstract postcondition `Q` into 1-node `Q'`.
+  refine se_abstract_post fun Q' hQ => ?_
+  -- Phase 1: Hide 42 atoms after `pPeel1Ptrs` in 1-node `R1` for the 17 loads (2 atoms total!).
+  refine se_hide_mask [true] fun R1 hR1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hR1 ⊢
   sep_step; subst pT0_1; sep_step; subst pT1_1; sep_step; subst pT2_1; sep_step; subst pLab_1
   sep_step; subst pG1_1; sep_step; subst pOnC1_1; sep_step; subst pTank1_1; sep_step; subst pCycA1_1
   sep_step; subst pKept1_1; sep_step; subst pOTN1_1; sep_step; subst pNT0_1_1; sep_step; subst pNT1_1_1
   sep_step; subst pNT2_1_1; sep_step; subst pNLab_1_1; sep_step; subst pBdry1_1
   sep_step; subst pG2_1; sep_step; subst pG2h1_1
+  -- Phase 2: Unpack `R1`, hide all 26 atoms not used by Calls 1 & 2 (`pPeel1Ptrs`, `pPeel2Ptrs`,
+  -- `pHostPtrs`, 10 Peel-2, 13 Host) in 1-node `R2` (18 atoms total instead of 43!).
+  refine se_unpack_idx 1 rfl hR1 ?_; clear hR1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  refine se_hide_mask [false, false, false,
+    true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true,
+    true] fun R2 hR2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hR2 ⊢
   sep_apply (show Assn.list pG1 Γ1Top = Assn.list pG1 (C1.map Fin.val) by rw [hC1val])
   sep_apply (show Assn.free pCycA1 Γ1Top.length = Assn.free pCycA1 C1.length by rw [hC1len])
   sep_step from (⟨M, C1, ⟨rb.outer_ref, hout⟩, rTank1⟩ : PeelMapInput)
@@ -386,10 +402,38 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
     rw [List.take_zero, List.drop_zero, List.take_length, Nat.zero_add,
       List.drop_of_length_le (by simp), List.nil_append, List.append_nil, hC2val]
   rw [hG2m]
+  -- Phase 3: Hide the 19 Peel-1 post atoms not needed by Call 3 into 1-node `P1Rest`, unpack `R2`
+  -- (at index 0), load `pPeel2Ptrs` over 2 atoms, then hide non-Call-3 atoms into 1-node `R3`!
+  -- Atoms now: [0:R2, 1..5:pT0..pG1, 6:pOnC1, 7:pTank1, 8:pTank1_b, 9:pTank1_t, 10:pCycA1,
+  --   11:pKept1, 12:pKept1_f, 13:pNT0_1, 14:pNT0_1_f, 15:pNT1_1, 16:pNT1_1_f, 17:pNT2_1,
+  --   18:pNT2_1_f, 19:pNLab_1, 20:pNLab_1_f, 21:pBdry1, 22:pG2, 23:pOTN1, 24:pG2h1]
+  refine se_hide_mask [true,
+    false, false, false, false, false, false, false, false, false, false, false, false,
+    true, false, true, false, true, false, true, false, false, false, false, true]
+    fun P1Rest hP1Rest => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hP1Rest ⊢
+  -- Now Hs = [0:R2, 1:pNT0_1, 2:pNT1_1, 3:pNT2_1, 4:pNLab_1, 5:pG2h1, 6:P1Rest]
+  refine se_unpack_idx 0 rfl hR2 ?_; clear hR2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Now Hs = [0:pPeel1Ptrs, 1:pPeel2Ptrs, 2:pHostPtrs, 3..12:10 Peel2, 13..25:13 Host,
+  --   26..30:5 Peel1 inputs, 31:P1Rest]
+  refine se_hide_mask [false, true] fun Ra hRa => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hRa ⊢
   sep_step; subst pOnC2_1; sep_step; subst pTank2_1; sep_step; subst pCycA2_1
   sep_step; subst pKept2_1; sep_step; subst pOTN2_1; sep_step; subst pNT0_2_1
   sep_step; subst pNT1_2_1; sep_step; subst pNT2_2_1; sep_step; subst pNLab_2_1
   sep_step; subst pBdry2_1
+  refine se_unpack_idx 1 rfl hRa ?_; clear hRa
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Now Hs = [0:pPeel2Ptrs, 1:pPeel1Ptrs, 2:pHostPtrs, 3..12:10 Peel2, 13..25:13 Host,
+  --   26..30:5 Peel1 inputs, 31:P1Rest]
+  -- Phase 4: Keep ONLY the 15 atoms for Call 3 (indices 3..12 and 26..30) + 1-node `R3`!
+  -- Call 3 runs over JUST 16 atoms instead of 38!
+  refine se_hide_mask [false, false, false,
+    true, true, true, true, true, true, true, true, true, true,
+    false, false, false, false, false, false, false, false, false, false, false, false, false,
+    true, true, true, true, true, false] fun R3 hR3 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hR3 ⊢
   sep_apply (show Assn.free pCycA2 Γ2Top.length = Assn.free pCycA2 C2.length by rw [hC2len])
   sep_step from (⟨pl1.1, C2, ⟨pl1.2.2.1.getD rb.outer_ref 0, hout1⟩, rTank2⟩ : PeelMapInput)
   have hF2eq : F2 = pl2.1.F := by assumption
@@ -407,6 +451,44 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
   sep_step
   have hhf2' : hf2 = pl2.2.2.2 := by assumption
   subst hhf2'
+  -- Phase 5: Hide all 14 dead Peel-2 post atoms into 1-node `D2` (keeping `R3`, `pTank2`, `pOTN2`,
+  -- `pNT0_2`, `pNT1_2`, `pNT2_2`, `pNLab_2`), unpack `R3` and `P1Rest`, hide dead Peel-1 atoms +
+  -- kept-for-post atoms into `D1` and `Keep`, so Call 4 runs over ONLY 24 atoms instead of 52!
+  -- After Call 3, Hs = [0:R3, 1..5:pNT0_1..pG2h1(dead), 6:pOnC2(dead), 7:pTank2, 8:pTank2_b,
+  --   9:pTank2_t, 10:pCycA2, 11:pKept2, 12:pKept2_f, 13:pOTN2, 14:pNT0_2, 15:pNT0_2_f,
+  --   16:pNT1_2, 17:pNT1_2_f, 18:pNT2_2, 19:pNT2_2_f, 20:pNLab_2, 21:pNLab_2_f, 22:pBdry2]
+  refine se_hide_mask [true,
+    false, false, false, false, false, false,
+    true, false, false, false, false, false,
+    true, true, false, true, false, true, false, true, false, false] fun D2 hD2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hD2 ⊢
+  -- Now Hs = [0:R3, 1:pTank2, 2:pOTN2, 3:pNT0_2, 4:pNT1_2, 5:pNT2_2, 6:pNLab_2, 7:D2]
+  refine se_unpack_idx 0 rfl hR3 ?_; clear hR3
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Now Hs = [0:pPeel2Ptrs, 1:pPeel1Ptrs, 2:pHostPtrs, 3..15:13 Host, 16:P1Rest,
+  --   17..22:6 Peel2 outputs, 23:D2]
+  refine se_unpack_idx 16 rfl hP1Rest ?_; clear hP1Rest
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Inside P1Rest (indices 16..34):
+  --   16..20: pT0..pG1 (KEEP for post), 21:pOnC1(dead), 22:pTank1(CALL 4!), 23..27:dead,
+  --   28..32:pNT0_1_f..pBdry1(dead), 33:pG2(KEEP for post), 34:pOTN1(CALL 4!)
+  --   35..40: 6 Peel2 outputs (CALL 4!), 41:D2 (dead)
+  -- First hide all 12 dead atoms (indices 21, 23..32, 41) into 1-node `DeadAll`!
+  refine se_hide_mask [true, true, true,
+    true, true, true, true, true, true, true, true, true, true, true, true, true,
+    true, true, true, true, true, false, true, false, false, false, false, false,
+    false, false, false, false, false, true, true,
+    true, true, true, true, true, true, false] fun DeadAll hDeadAll => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hDeadAll ⊢
+  -- Next hide the 8 post-only atoms (`pPeel2Ptrs`, `pPeel1Ptrs`, `pT0..pG1`, `pG2`) + `DeadAll`
+  -- into 1-node `PostKeep`, leaving ONLY the 22 Call-4 atoms + `PostKeep` = 23 atoms total!
+  -- Indices now: 0:pPeel2Ptrs, 1:pPeel1Ptrs, 2:pHostPtrs, 3..15:13 Host, 16..20:pT0..pG1,
+  --   21:pTank1, 22:pG2, 23:pOTN1, 24..29:6 Peel2 outputs, 30:DeadAll
+  refine se_hide_mask [false, false, true,
+    true, true, true, true, true, true, true, true, true, true, true, true, true,
+    false, false, false, false, false, true, false, true,
+    true, true, true, true, true, true, false] fun PostKeep hPostKeep => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hPostKeep ⊢
   have hfaF_pl : ∀ f ∈ rb.surfFaceAs, f < pl1.2.2.1.length := by simpa [hotn1L_pl] using hfaF
   have hot1_lt2 : ∀ f ∈ pl1.2.2.1, f < pl2.2.2.1.length := by
     intro f hf
@@ -429,6 +511,9 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
     (planarSpheresHostDet I rc2 rb cyc).sph0.topList,
     (planarSpheresHostDet I rc2 rb cyc).sph1.topList, mCellsOut,
     pFA, pPF, pPO, pVF, pVO, pEF, pEO, pTop0, pTop1, pCount, pHole, pRev⟩ : EmitHostRendInput)
+  -- Unpack `PostKeep` (at index 0), keeping `DeadAll` packed as 1 atom for `sep_run`!
+  refine se_unpack_idx 0 rfl hPostKeep ?_; clear hPostKeep
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   have hcost2 : lcPeelCycleCost pl1.1.F C2.length ≤ lcPeelCycleCost rb.M_ref.F Γ2Top.length := by
     rw [hC2len]; unfold lcPeelCycleCost
     have := peelMapSideCost_mono_F (len := Γ2Top.length) (show pl1.1.F ≤ rb.M_ref.F from hF1le)
@@ -438,14 +523,25 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
     rw [hshMap]; exact le_trans hF2le hF1le
   have houtLen' : outLen = (planarSpheresHostDet I rc2 rb cyc).host.encode.length := by
     rwa [hshHost]
+  rw [hQ]
   rw [← hshHost, ← hshH1, ← hshH0, ← hshMap]
   dsimp only [lpEmitHostRendCost]
   rw [hC1len]
   sep_run
+  have hD2ND : D2.NoDebt := assn_noDebt_of_eq hD2 fun a ha => by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
+    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+      rfl | rfl | rfl | rfl
+    all_goals first | exact Assn.noDebt_list _ _ | exact Assn.noDebt_block _ _ |
+      exact (Assn.noDebt_free _ _).mul (Assn.noDebt_credits (Int.natCast_nonneg _))
+  have hDeadND : DeadAll.NoDebt := assn_noDebt_of_eq hDeadAll fun a ha => by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
+    rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    all_goals first | exact hD2ND | exact Assn.noDebt_list _ _ | exact Assn.noDebt_block _ _ |
+      exact (Assn.noDebt_free _ _).mul (Assn.noDebt_credits (Int.natCast_nonneg _))
   refine (Assn.noDebt_credits (by wr_omega)).mul ?_
   repeat' apply Assn.NoDebt.mul
-  all_goals first | exact Assn.noDebt_list _ _ |
-    exact Assn.noDebt_block _ _ | exact Assn.noDebt_pointsTo _ _ |
-    exact Assn.noDebt_credits (Int.natCast_nonneg _)
+  all_goals first | exact hDeadND | exact Assn.noDebt_list _ _ |
+    exact Assn.noDebt_pointsTo _ _
 
 end MinorDecomp

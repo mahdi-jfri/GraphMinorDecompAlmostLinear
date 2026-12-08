@@ -9,6 +9,7 @@ import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereFacts
 import MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 import MinorDecomp.Nest.BandAlgoGlueRefineFilter
 import MinorDecomp.Surface.PasteScan
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: Space and Cost Budget Fields of `LhRunChordPiecesNeeds`

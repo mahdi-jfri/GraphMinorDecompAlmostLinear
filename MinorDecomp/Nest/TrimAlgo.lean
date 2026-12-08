@@ -3,6 +3,9 @@ module
 public import MinorDecomp.Nest.CropMath
 public import MinorDecomp.Wram.Incidence
 public import WordRAM.Std.Bfs
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Word-RAM subroutines for `par:crooked-fixed-banks` and `par:surface-crop`
@@ -3360,42 +3363,42 @@ theorem trimMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 6 < 2
   have h1 : 1 < 2 ^ w := by wr_omega
   have h2 : 2 < 2 ^ w := by wr_omega
   have hOne := encodeOneMatchingRow_meets h2
-    (ht.get (n := "encodeOneMatchingRow") (b := fun _ => encodeOneMatchingRow) (by simp [trimMod]))
+    (ht.get (n := "encodeOneMatchingRow") (b := fun _ => encodeOneMatchingRow) (by first | mem_step | simp [trimMod]))
   have hRows := encodeMatchingRows_meets h2
     (ht.get (n := "encodeMatchingRows") (b := fun idx => encodeMatchingRows (idx "encodeOneMatchingRow"))
-      (by simp [trimMod])) hOne
+      (by first | mem_step | simp [trimMod])) hOne
   have hSkip := skipEncLists_meets h1
-    (ht.get (n := "skipEncLists") (b := fun _ => skipEncLists) (by simp [trimMod]))
+    (ht.get (n := "skipEncLists") (b := fun _ => skipEncLists) (by first | mem_step | simp [trimMod]))
   have hBtg := buildTreeGraph_meets (w := w)
-    (ht.get (n := "buildTreeGraph") (b := fun _ => buildTreeGraph) (by simp [trimMod]))
+    (ht.get (n := "buildTreeGraph") (b := fun _ => buildTreeGraph) (by first | mem_step | simp [trimMod]))
   have hInc := incBuild_meets h1
     (hi.get (n := "incBuild") (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-      (by simp [incMod]))
-    (incCount_meets h1 (hi.get (n := "incCount") (b := fun _ => incCount) (by simp [incMod])))
-    (prefixSums_meets (w := w) (arrayMod_get ha (n := "prefixSums") (s := prefixSums) (by simp [arrayMod])))
-    (incFill_meets h1 (hi.get (n := "incFill") (b := fun _ => incFill) (by simp [incMod])))
+      (by first | mem_step | simp [incMod]))
+    (incCount_meets h1 (hi.get (n := "incCount") (b := fun _ => incCount) (by first | mem_step | simp [incMod])))
+    (prefixSums_meets (w := w) (arrayMod_get ha (n := "prefixSums") (s := prefixSums) (by first | mem_step | simp [arrayMod])))
+    (incFill_meets h1 (hi.get (n := "incFill") (b := fun _ => incFill) (by first | mem_step | simp [incMod])))
   have hScan := bfsParentScan_meets h1
-    (ht.get (n := "bfsParentScan") (b := fun _ => bfsParentScan) (by simp [trimMod]))
+    (ht.get (n := "bfsParentScan") (b := fun _ => bfsParentScan) (by first | mem_step | simp [trimMod]))
   have hBfs := bfsParent_meets h1
-    (ht.get (n := "bfsParent") (b := fun idx => bfsParent (idx "bfsParentScan")) (by simp [trimMod]))
+    (ht.get (n := "bfsParent") (b := fun idx => bfsParent (idx "bfsParentScan")) (by first | mem_step | simp [trimMod]))
     hScan
   have hBt := backtrackTreePath_meets (w := w)
-    (ht.get (n := "backtrackTreePath") (b := fun _ => backtrackTreePath) (by simp [trimMod]))
+    (ht.get (n := "backtrackTreePath") (b := fun _ => backtrackTreePath) (by first | mem_step | simp [trimMod]))
   have hExt := extractOneTreePath_meets h1
     (ht.get (n := "extractOneTreePath") (b := fun idx => extractOneTreePath
       (idx "buildTreeGraph") (idx "incBuild") (idx "bfsParent") (idx "backtrackTreePath"))
-      (by simp [trimMod])) hBtg hInc hBfs hBt
+      (by first | mem_step | simp [trimMod])) hBtg hInc hBfs hBt
   have hBr := trimOneBranch_meets h2
     (ht.get (n := "trimOneBranch") (b := fun idx => trimOneBranch (idx "extractOneTreePath"))
-      (by simp [trimMod])) hExt
+      (by first | mem_step | simp [trimMod])) hExt
   have hLoop := trimWitnessLoop_meets hw
     (ht.get (n := "trimWitnessLoop") (b := fun idx => trimWitnessLoop (idx "trimOneBranch"))
-      (by simp [trimMod])) hBr
+      (by first | mem_step | simp [trimMod])) hBr
   have hTrim := trimWitnessToPaths_meets hw
     (ht.get (n := "trimWitnessToPaths") (b := fun idx => trimWitnessToPaths
-      (idx "skipEncLists") (idx "trimWitnessLoop")) (by simp [trimMod])) hSkip hLoop
+      (idx "skipEncLists") (idx "trimWitnessLoop")) (by first | mem_step | simp [trimMod])) hSkip hLoop
   have hRemap := remapTxEdges_meets (w := w)
-    (ht.get (n := "remapTxEdges") (b := fun _ => remapTxEdges) (by simp [trimMod]))
+    (ht.get (n := "remapTxEdges") (b := fun _ => remapTxEdges) (by first | mem_step | simp [trimMod]))
   exact ⟨hRows, hTrim, hRemap⟩
 
 end MinorDecomp

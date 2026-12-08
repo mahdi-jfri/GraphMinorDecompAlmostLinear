@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunMainSpecs
 public import Mathlib.Computability.Partrec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Entry for the Planar Picture Program (`BandAlgoPlanarRunCropMain`)

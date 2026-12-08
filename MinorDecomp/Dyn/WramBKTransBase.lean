@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBKSet
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Math, Scratch Wrappers, and Cost Helpers for `WramBKTrans`

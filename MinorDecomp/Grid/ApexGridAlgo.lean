@@ -2,6 +2,11 @@ module
 
 public import MinorDecomp.Grid.ApexGridEmit
 public import MinorDecomp.Grid.ApexGridParams
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level driver and linked Word-RAM module for `[KPS, Lemma 5.7]`
@@ -144,126 +149,31 @@ private lemma ag_incAssn_le_block {o b e : ℕ} {G : Graph} (hG : G.IsValid)
     _ = Assn.block o (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by
         rw [ag_block_mul_block hb, ag_block_mul_block (by wr_omega)]
 
-private lemma ag_free_split_rest (n numY p4 q p2 base : ℕ) :
-    let a1 := base + n
-    let a2 := a1 + n
-    let a3 := a2 + n
-    let a4 := a3 + n
-    let a5 := a4 + n
-    let a6 := a5 + n
-    let a7 := a6 + n
-    let a8 := a7 + n
-    let a9 := a8 + n
-    let a10 := a9 + numY
-    let a11 := a10 + numY
-    let a12 := a11 + numY
-    let a13 := a12 + p4
-    let a14 := a13 + p4
-    let a15 := a14 + q
-    let a16 := a15 + q
-    let a17 := a16 + q
-    let a18 := a17 + p2
-    let a19 := a18 + p2
-    Assn.free base (9 * n + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20)) =
-      Assn.list base (List.replicate n 0) * Assn.list a1 (List.replicate n 0) *
-      Assn.list a2 (List.replicate n 0) * Assn.list a3 (List.replicate n 0) *
-      Assn.list a4 (List.replicate n 0) * Assn.list a5 (List.replicate n 0) *
-      Assn.list a6 (List.replicate n 0) * Assn.list a7 (List.replicate n 0) *
-      Assn.list a8 (List.replicate n 0) * Assn.list a9 (List.replicate numY 0) *
-      Assn.list a10 (List.replicate numY 0) * Assn.list a11 (List.replicate numY 0) *
-      Assn.list a12 (List.replicate p4 0) * Assn.list a13 (List.replicate p4 0) *
-      Assn.list a14 (List.replicate q 0) * Assn.list a15 (List.replicate q 0) *
-      Assn.list a16 (List.replicate q 0) * Assn.list a17 (List.replicate p2 0) *
-      Assn.list a18 (List.replicate p2 0) * Assn.free a19 20 := by
-  dsimp only
-  have hsum : 9 * n + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20) =
-      n + (n + (n + (n + (n + (n + (n + (n + (n + (numY + (numY + (numY + (p4 + (p4 + (q + (q + (q + (p2 + (p2 + 20)))))))))))))))))) := by
-    wr_omega
-  rw [hsum]
-  repeat rw [Assn.free_add]
-  simp only [Assn.free, Nat.add_assoc]
-  ac_rfl
+private lemma ag_free_peel_eq {a b k r : ℕ} (hb : b = a + k) :
+    Assn.free a (k + r) = Assn.list a (List.replicate k 0) * Assn.free b r := by
+  subst hb; exact Assn.free_add a k r
 
-private lemma ag_repack_le_block (q numY p4 p2 wsVal : ℕ) {G : Graph} (hG : G.IsValid)
-    (scratch base : ℕ) (hbase : base = scratch + G.n + 1 + (G.m + G.m) + (G.m + G.m))
-    (hws : wsVal = (10 * G.n + 4 * G.m + 1) + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20))
-    {l0 l1 l2 l3 l4 l5 l6 l7 l8 l9 l10 l11 l12 l13 l14 l15 l16 l17 l18 : List ℕ}
-    (hl0 : l0.length = G.n) (hl1 : l1.length = G.n) (hl2 : l2.length = G.n)
-    (hl3 : l3.length = G.n) (hl4 : l4.length = G.n) (hl5 : l5.length = G.n)
-    (hl6 : l6.length = G.n) (hl7 : l7.length = G.n) (hl8 : l8.length = G.n)
-    (hl9 : l9.length = numY) (hl10 : l10.length = numY) (hl11 : l11.length = numY)
-    (hl12 : l12.length = p4) (hl13 : l13.length = p4)
-    (hl14 : l14.length = q) (hl15 : l15.length = q)
-    (hl16 : l16.length = q) (hl17 : l17.length = p2) (hl18 : l18.length = p2) :
-    let n := G.n; let m := G.m
-    Wram.incAssn scratch (scratch + n + 1) (scratch + n + 1 + (m + m)) G *
-    Assn.list base l0 * Assn.list (base + n) l1 * Assn.list (base + n + n) l2 *
-    Assn.list (base + n + n + n) l3 * Assn.list (base + n + n + n + n) l4 *
-    Assn.list (base + n + n + n + n + n) l5 * Assn.list (base + n + n + n + n + n + n) l6 *
-    Assn.list (base + n + n + n + n + n + n + n) l7 * Assn.list (base + n + n + n + n + n + n + n + n) l8 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n) l9 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY) l10 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY + numY) l11 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY + numY + numY) l12 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4) l13 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4) l14 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q) l15 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q) l16 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q) l17 *
-    Assn.list (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2) l18 *
-    Assn.free (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2 + p2) 20 ≤
-      Assn.block scratch wsVal := by
-  dsimp only
-  wr_set n := G.n; wr_set m := G.m
-  wr_set incSz := n + 1 + (m + m) + (m + m)
-  have hinc := ag_incAssn_le_block hG (o := scratch) (b := scratch + n + 1)
-    (e := scratch + n + 1 + (m + m)) (by wr_omega) (by wr_omega)
-  have h0 := Assn.list_le_block (a := base) hl0
-  have h1 := Assn.list_le_block (a := base + n) hl1
-  have h2 := Assn.list_le_block (a := base + n + n) hl2
-  have h3 := Assn.list_le_block (a := base + n + n + n) hl3
-  have h4 := Assn.list_le_block (a := base + n + n + n + n) hl4
-  have h5 := Assn.list_le_block (a := base + n + n + n + n + n) hl5
-  have h6 := Assn.list_le_block (a := base + n + n + n + n + n + n) hl6
-  have h7 := Assn.list_le_block (a := base + n + n + n + n + n + n + n) hl7
-  have h8 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n) hl8
-  have h9 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n) hl9
-  have h10 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY) hl10
-  have h11 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY + numY) hl11
-  have h12 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY + numY + numY) hl12
-  have h13 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4) hl13
-  have h14 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4) hl14
-  have h15 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q) hl15
-  have h16 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q) hl16
-  have h17 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q) hl17
-  have h18 := Assn.list_le_block (a := base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2) hl18
-  have h19 := Assn.free_le_block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2 + p2) 20
-  calc _ ≤ Assn.block scratch incSz * Assn.block base n * Assn.block (base + n) n *
-        Assn.block (base + n + n) n * Assn.block (base + n + n + n) n *
-        Assn.block (base + n + n + n + n) n * Assn.block (base + n + n + n + n + n) n *
-        Assn.block (base + n + n + n + n + n + n) n * Assn.block (base + n + n + n + n + n + n + n) n *
-        Assn.block (base + n + n + n + n + n + n + n + n) n *
-        Assn.block (base + n + n + n + n + n + n + n + n + n) numY *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY) numY *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY) numY *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY) p4 *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4) p4 *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4) q *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q) q *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q) q *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q) p2 *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2) p2 *
-        Assn.block (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2 + p2) 20 := by
-          gcongr
-    _ = Assn.block scratch wsVal := by
-          have hsum : wsVal =
-              incSz + (n + (n + (n + (n + (n + (n + (n + (n + (n + (numY + (numY + (numY + (p4 + (p4 + (q + (q + (q + (p2 + (p2 + 20))))))))))))))))))) := by
-            rw [hws]; dsimp only [incSz]; wr_omega
-          rw [hsum]
-          repeat rw [Assn.block_add]
-          rw [hbase]
-          simp only [incSz, Nat.add_assoc]
-          ac_rfl
+private lemma ag_free_peel (a k r : ℕ) :
+    Assn.free a (k + r) = Assn.list a (List.replicate k 0) * Assn.free (a + k) r :=
+  Assn.free_add a k r
+
+private lemma ag_block_append_list {a n b k : ℕ} {l : List ℕ} (hb : b = a + n) (hl : l.length = k) :
+    Assn.block a n * Assn.list b l ≤ Assn.block a (n + k) := by
+  subst hb
+  exact (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block hl)).trans_eq (Assn.block_add a n k).symm
+
+private lemma ag_list_append_list {a k1 b k2 : ℕ} {l1 l2 : List ℕ} (hb : b = a + k1)
+    (h1 : l1.length = k1) (h2 : l2.length = k2) :
+    Assn.list a l1 * Assn.list b l2 ≤ Assn.block a (k1 + k2) := by
+  subst hb
+  exact (Assn.mul_le_mul_of_le (Assn.list_le_block h1) (Assn.list_le_block h2)).trans_eq
+    (Assn.block_add a k1 k2).symm
+
+private lemma ag_block_append_free {a n b k : ℕ} (hb : b = a + n) :
+    Assn.block a n * Assn.free b k ≤ Assn.block a (n + k) := by
+  subst hb
+  exact (Assn.mul_le_mul_of_le le_rfl (Assn.free_le_block (a + n) k)).trans_eq
+    (Assn.block_add a n k).symm
 
 private lemma ag_n_ge_q2_plus_one {q : ℕ} {G : Graph} {M : MinorModel}
     (hM : M.IsModel (apexGrid q) G) : q * q + 1 ≤ G.n := by
@@ -475,29 +385,8 @@ def agEntryMainSpecVars (w h p q mgn side spc numY gm d : ℕ) (ws : ℕ → ℕ
       Assn.list outAddr out *
       Assn.block (outAddr + out.length) (apexGridOutCap p G.n - out.length)
 
-private lemma ag_ptr_bounds {w base n numY p4 q p2 : ℕ}
-    (h : base + (9 * n + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20)) < 2 ^ w) :
-    base + n < 2 ^ w ∧
-    base + n + n < 2 ^ w ∧
-    base + n + n + n < 2 ^ w ∧
-    base + n + n + n + n < 2 ^ w ∧
-    base + n + n + n + n + n < 2 ^ w ∧
-    base + n + n + n + n + n + n < 2 ^ w ∧
-    base + n + n + n + n + n + n + n < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY + numY < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY + numY + numY < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q < 2 ^ w ∧
-    base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2 < 2 ^ w :=
-  ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
-   by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
-   by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
+private lemma ag_step_lt {a k r W : ℕ} (h : a + (k + r) < W) :
+    a + k < W ∧ (a + k) + r < W := ⟨by wr_omega, by wr_omega⟩
 
 private lemma ag_outCap_ge1 (p n : ℕ) : 1 ≤ apexGridOutCap p n := by
   unfold apexGridOutCap; wr_omega
@@ -671,38 +560,54 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
     dsimp only [base]; wr_omega
   clear hscrFit'
   clear_value base
-  obtain ⟨hp_1, hp_2, hp_3, hp_4, hp_5, hp_6, hp_7, hp_8, hp_9, hp_10, hp_11, hp_12,
-    hp_13, hp_14, hp_15, hp_16, hp_17, hp_18⟩ := ag_ptr_bounds hbase_fit
   have hprune_w : numY + G.n + d + 2 < 2 ^ w := by wr_omega
   have hstar_w : numY + G.n + p4 + 2 < 2 ^ w := by wr_omega
   have hsel_w : p ^ 4 + q + numY + 2 < 2 ^ w := by wr_omega
   have hemit_w : q * q + numY + p ^ 4 + G.n + 10 < 2 ^ w := by wr_omega
+  have hrem : base + (G.n + (G.n + (G.n + (G.n + (G.n + (G.n + (G.n + (G.n + (G.n +
+      (numY + (numY + (numY + (p4 + (p4 + (q + (q + (q + (p2 + (p2 + 20))))))))))))))))))) < 2 ^ w := by
+    wr_omega
   clear hbase_fit
-  sep_step; try subst bfsOrd
-  sep_step; try subst par
-  sep_step; try subst depth
-  sep_step; try subst vis
-  sep_step; try subst leafDeg
-  sep_step; try subst childHas
-  sep_step; try subst hasLeaf
-  sep_step; try subst repLeaf
-  sep_step; try subst attach
-  sep_step; try subst coordR
-  sep_step; try subst coordC
-  sep_step; try subst starLeaf
-  sep_step; try subst starChild
-  sep_step; try subst rowWho
-  sep_step; try subst rowCnt
-  sep_step; try subst colWho
-  sep_step; try subst selIdx
-  sep_step; try subst selRows
-  clear hp_2 hp_3 hp_4 hp_5 hp_6 hp_7 hp_8 hp_9 hp_10 hp_11 hp_12 hp_13 hp_14 hp_15 hp_16 hp_17 hp_18
-  sep_apply ag_free_split_rest G.n numY p4 q p2 base
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hbfsOrd] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hpar] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hdepth] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hvis] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hleafDeg] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hchildHas] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hhasLeaf] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hrepLeaf] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hattach] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hcoordC] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hstarChild] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hrowCnt] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; rw [← hselIdx] at hrem; clear hfit
+  obtain ⟨hfit, hrem⟩ := ag_step_lt hrem; sep_step; clear hfit hrem
+  have hpCR : attach + numY = attach + numY := rfl
+  have hpSLeaf : coordC + numY = coordC + numY := rfl
+  have hpRWho : starChild + p4 = starChild + p4 := rfl
+  have hpCWho : rowCnt + q = rowCnt + q := rfl
+  have hpSRows : selIdx + p2 = selIdx + p2 := rfl
+  wr_set tail3 := 2 * p4 + 3 * q + 2 * p2 + 20
+  wr_set tail5 := 3 * q + 2 * p2 + 20
+  -- Peel `inApex` only for Step 1 (`agMarkApex`)
+  rw [show 9 * G.n + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20) =
+      G.n + (8 * G.n + (3 * numY + tail3)) by dsimp only [tail3]; wr_omega]
+  sep_apply ag_free_peel_eq (r := 8 * G.n + (3 * numY + tail3)) hbfsOrd
   sep_apply hMM_unfold
   -- Step 1: `agMarkApex`
   have hMbrL : M.branch.length = q * q + 1 := hM.1
   have hap_nd : (M.branch.getD (q * q) []).Nodup := hMnd (q * q) (Nat.lt_succ_self _)
   sep_step from (G, q * q, M) with hinLen hinIff hin01 hr0_mem hr0_lt hr0_def
+  -- Peel `bfsOrd, par, depth, vis` for Step 2 (`agApexBfs`)
+  rw [show 8 * G.n + (3 * numY + tail3) = G.n + (G.n + (G.n + (G.n + (4 * G.n + (3 * numY + tail3))))) by wr_omega]
+  sep_apply ag_free_peel_eq hpar
+  sep_apply ag_free_peel_eq hdepth
+  sep_apply ag_free_peel_eq hvis
+  sep_apply ag_free_peel_eq hleafDeg
   -- Step 2: `agApexBfs`
   wr_set B_ap : Finset ℕ := (M.branch.getD (q * q) []).toFinset with hB_ap_def
   have hB_sub : B_ap ⊆ Finset.range G.n := fun v hv =>
@@ -716,28 +621,44 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
   clear_value B_ap
   sep_step from (G, B_ap, r0, arr, scratch + G.n + 1 + (G.m + G.m))
     with hQnd hQset hQ0 hparL hdepL hvisL hparR hdepR hparSpec hs_card hs_pos hmono
+  -- Fold dead `inc` and `depth * vis` immediately after Step 2
+  sep_apply ag_incAssn_le_block hG (o := scratch) (b := scratch + G.n + 1)
+    (e := scratch + G.n + 1 + (G.m + G.m)) (by wr_omega) (by wr_omega)
+  sep_apply ag_list_append_list (a := depth) (b := vis) hvis hdepL hvisL
   wr_set T₀ : RootedTree := {
     nodes := B_ap
     root := r0
-    par := fun v => par.getD v 0
-    depth := fun v => depth.getD v 0
+    par := fun v => par_1.getD v 0
+    depth := fun v => depth_1.getD v 0
     root_mem := hr0_B
     par_mem := fun v hv hne => (hparSpec v hv hne).1
     depth_par := fun v hv hne => by have := (hparSpec v hv hne).2.2; wr_omega
   } with hT₀_def
   have hT₀_nodes : T₀.nodes = B_ap := rfl
   have hT₀_root : r0 = T₀.root := rfl
-  have hpar_T : ∀ v ∈ T₀.nodes, par.getD v 0 = T₀.par v := fun _ _ => rfl
+  have hpar_T : ∀ v ∈ T₀.nodes, par_1.getD v 0 = T₀.par v := fun _ _ => rfl
   have hmono_T : ∀ a b, a < b → b < Q.length → T₀.depth (Q.getD a 0) ≤ T₀.depth (Q.getD b 0) := hmono
   have hQset_T : Q.toFinset = T₀.nodes := hQset
   have hT_sub : T₀.nodes ⊆ Finset.range G.n := hB_sub
   have hT₀_adj : ∀ v ∈ T₀.nodes, v ≠ T₀.root → G.adj.Adj v (T₀.par v) :=
     fun v hv hne => (hparSpec v hv hne).2.1
-  clear hT₀_def
+  clear hT₀_def hdepL hvisL hdepR
   clear_value T₀
   subst r0
+  -- Peel `leafDeg`, keep `(childHas+hasLeaf)` as 1 free, peel `repLeaf, attach, coordR, coordC` for Step 3 (`agAttach`)
+  rw [show 4 * G.n + (3 * numY + tail3) = G.n + ((G.n + G.n) + (G.n + (numY + (numY + (numY + tail3))))) by wr_omega]
+  sep_apply ag_free_peel_eq hchildHas
+  sep_apply Assn.free_add' childHas (G.n + G.n) _
+  rw [show childHas + (G.n + G.n) = repLeaf by rw [hrepLeaf, hhasLeaf, Nat.add_assoc]]
+  sep_apply ag_free_peel_eq hattach
+  sep_apply ag_free_peel_eq hpCR
+  sep_apply ag_free_peel_eq (show coordC = attach + numY + numY from hcoordC)
+  sep_apply ag_free_peel_eq hpSLeaf
   -- Step 3: `agAttach`
   sep_step from (G, M, arr) with hattInv
+  -- Fold dead `inApex` into `block scratch incSz` immediately after Step 3
+  have hbase_s : base = scratch + incSz := by rw [hbase_def]; dsimp only [incSz]; simp only [Nat.add_assoc]
+  sep_apply ag_block_append_list (a := scratch) (n := incSz) (b := base) hbase_s hinLen
   obtain ⟨hattL_raw, hrArrL_raw, hcArrL_raw, hlDegL, hrLeafL, hattEq, hlDegEq, hrLeafSpec⟩ := hattInv
   have hattL : attArr.length = numY := hattL_raw.trans (hdefs ()).2.2.1.symm
   have hrArrL : rArr.length = numY := hrArrL_raw.trans (hdefs ()).2.2.1.symm
@@ -763,9 +684,26 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
     fun v hv => hlDegEq v (Finset.mem_range.mp (hT_sub hv))
   have hrLeaf_T : ∀ v ∈ T₀.nodes, 0 < lDeg.getD v 0 → rLeaf.getD v 0 < numY ∧ attachFn (rLeaf.getD v 0) = v :=
     fun v hv => hrLeafSpec v (Finset.mem_range.mp (hT_sub hv))
+  -- Split `(childHas+hasLeaf)` for Step 4 (`agPruneAndFind`)
+  sep_apply ag_free_peel_eq (r := G.n) hhasLeaf
+  sep_apply (show Assn.free hasLeaf G.n = Assn.list hasLeaf (List.replicate G.n 0) from rfl)
   -- Step 4: `agPruneAndFind`
-  sep_step from (T₀, G.n, numY, d, Q, attachFn, lDeg, rLeaf, par)
+  sep_step from (T₀, G.n, numY, d, Q, attachFn, lDeg, rLeaf, par_1)
     with _ hcHasL hhLeafL hrLeaf2L htreeSpec huCases
+  have hQlen_n : (Q ++ List.replicate (G.n - Q.length) 0).length = G.n := by
+    have : Q.length ≤ G.n := by rw [← List.toFinset_card_of_nodup hQnd, hQset]; exact (Finset.card_le_card hB_sub).trans (by simp)
+    rw [List.length_append, List.length_replicate]; exact Nat.add_sub_of_le this
+  -- Fold dead `leafDeg` and `childHas` into `block depth (2n)` immediately after Step 4
+  have hpLDeg_eq : leafDeg = depth + (G.n + G.n) := by rw [hleafDeg, hvis, Nat.add_assoc]
+  have hpCHas_eq : childHas = depth + (G.n + G.n + G.n) := by rw [hchildHas, hpLDeg_eq, Nat.add_assoc]
+  sep_apply ag_block_append_list (a := depth) (n := G.n + G.n) (b := leafDeg) hpLDeg_eq hlDegL
+  sep_apply ag_block_append_list (a := depth) (n := G.n + G.n + G.n) (b := childHas) hpCHas_eq hcHasL
+  have hcur_bfs : bfsOrd = scratch + (incSz + G.n) := by rw [hbfsOrd, hbase_s, Nat.add_assoc]
+  have hcur_par : par = scratch + (incSz + G.n + G.n) := by rw [hpar, hcur_bfs, Nat.add_assoc]
+  have hcur_dep : depth = scratch + (incSz + G.n + G.n + G.n) := by rw [hdepth, hcur_par, Nat.add_assoc]
+  have hpHLeaf_d : hasLeaf = depth + (G.n + G.n + G.n + G.n) := by rw [hhasLeaf, hpCHas_eq, Nat.add_assoc]
+  have hpRLeaf_d : repLeaf = depth + (G.n + G.n + G.n + G.n + G.n) := by rw [hrepLeaf, hpHLeaf_d, Nat.add_assoc]
+  have hpAtt_d : attach = depth + (G.n + G.n + G.n + G.n + G.n + G.n) := by rw [hattach, hpRLeaf_d, Nat.add_assoc]
   sep_step -- if u == n
   · have hlow_raw : ∀ v ∈ T₀.nodes, lDeg.getD v 0 + cHas.getD v 0 < d := by
       rcases huCases with ⟨hlt, _, _⟩ | ⟨_, hlow⟩
@@ -785,14 +723,26 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
     sep_step -- mem[outAddr] := 0
     have hpt0 : (outAddr ↦ 0) = Assn.list outAddr [0] := (Assn.list_singleton outAddr 0).symm
     sep_apply hpt0
-    have hQlen_n : (Q ++ List.replicate (G.n - Q.length) 0).length = G.n := by
-      have : Q.length ≤ G.n := by rw [← List.toFinset_card_of_nodup hQnd, hQset]; exact (Finset.card_le_card hB_sub).trans (by simp)
-      rw [List.length_append, List.length_replicate]; exact Nat.add_sub_of_le this
-    have hrepack := ag_repack_le_block q numY p4 p2 (ws G.n G.m) hG scratch base hbase_def
-      (hws_def G.n G.m) hinLen hQlen_n hparL hdepL hvisL hlDegL hcHasL hhLeafL hrLeaf2L
-      hattL hrArrL hcArrL (List.length_replicate (a := 0)) (List.length_replicate (a := 0))
-      (List.length_replicate (a := 0)) (List.length_replicate (a := 0))
-      (List.length_replicate (a := 0)) (List.length_replicate (a := 0)) (List.length_replicate (a := 0))
+    -- Merge remaining scratch atoms directly into `Assn.block scratch (ws G.n G.m)` (zero `wr_omega`!)
+    sep_apply ag_block_append_list (a := scratch) (n := incSz + G.n) (b := bfsOrd) hcur_bfs hQlen_n
+    sep_apply ag_block_append_list (a := scratch) (n := incSz + G.n + G.n) (b := par) hcur_par hparL
+    sep_apply ag_block_mul_block (a := scratch) (n := incSz + G.n + G.n + G.n) (m := G.n + G.n + G.n + G.n) (a' := depth) hcur_dep
+    have h1 : hasLeaf = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n)) := by rw [hpHLeaf_d, hcur_dep, Nat.add_assoc]
+    have h2 : repLeaf = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n) + G.n) := by rw [hrepLeaf, h1, Nat.add_assoc]
+    have h3 : attach = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n) + G.n + G.n) := by rw [hattach, h2, Nat.add_assoc]
+    have h4 : attach + numY = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n) + G.n + G.n + numY) := by rw [h3, Nat.add_assoc]
+    have h5 : coordC = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n) + G.n + G.n + numY + numY) := by rw [hcoordC, h4, Nat.add_assoc]
+    have h6 : coordC + numY = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n) + G.n + G.n + numY + numY + numY) := by rw [h5, Nat.add_assoc]
+    sep_apply ag_block_append_list (b := hasLeaf) h1 hhLeafL
+    sep_apply ag_block_append_list (b := repLeaf) h2 hrLeaf2L
+    sep_apply ag_block_append_list (b := attach) h3 hattL
+    sep_apply ag_block_append_list (b := attach + numY) h4 hrArrL
+    sep_apply ag_block_append_list (b := coordC) h5 hcArrL
+    sep_apply ag_block_append_free (b := coordC + numY) (k := tail3) h6
+    have hws_b1 : Assn.block scratch (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n) + G.n + G.n + numY + numY + numY + tail3) =
+        Assn.block scratch (ws G.n G.m) := by
+      congr 1; rw [hws_def G.n G.m]; dsimp only [incSz, tail3, p4, p2]; wr_omega
+    sep_apply hws_b1
     refine SE.ret (EvalsTo.const (k := 1) hw1) (by rfl : (((Expr.const 1).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
     unfold agEntryMainSpecVars; dsimp only [Spec.withCost]
     simp only [Assn.iSup_mul]
@@ -800,16 +750,10 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
       (Assn.le_iSup_of scratch (Assn.le_iSup_of outAddr (Assn.le_iSup_of [0] ?_))))))
     simp only [mul_assoc]
     refine Assn.le_pure_mul ⟨rfl, rfl, by simp [apexGridOutCap], Or.inl ⟨rfl, hKh⟩⟩ ?_
-    wr_set kept := Assn.list gAddr G.encode *
-        (Assn.list brOff (offsets (q * q + 1) fun y => M.branch.getD y []) *
-         Assn.list brVerts (targets (q * q + 1) fun y => M.branch.getD y []) *
-         Assn.list clEdges M.edge) *
-        Assn.list outAddr [0] * Assn.block (outAddr + 1) (apexGridOutCap p G.n - 1)
-    refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_)
-        (le_trans ?_ (Assn.mul_le_mul_of_le (le_refl kept) hrepack))) ?_
+    refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_) le_rfl) ?_
     · dsimp only [incSz]; push_cast; wr_omega
-    · simp only [kept, List.prod_cons, List.prod_nil, mul_one]; sep_entail
-    · dsimp only [kept]; rw [hMM_unfold.symm]; simp only [List.length_cons, List.length_nil, Nat.zero_add]; sep_entail
+    · rw [hMM_unfold]; simp only [List.length_cons, List.length_nil, Nat.zero_add, List.prod_cons, List.prod_nil, mul_one]
+      sep_entail
   · obtain ⟨hu_lt, hu_mem, hdeg_u⟩ : u < G.n ∧ u ∈ T₀.nodes ∧ d ≤ lDeg.getD u 0 + cHas.getD u 0 := by
       rcases huCases with h1 | ⟨heq, _⟩
       · exact h1
@@ -835,18 +779,37 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
         exact ⟨fun ⟨hc, idx, hi, ha⟩ => ⟨hc, idx, hi, by rw [(hattEq idx hi).1]; exact ha⟩,
                fun ⟨hc, idx, hi, ha⟩ => ⟨hc, idx, hi, by rw [← (hattEq idx hi).1]; exact ha⟩⟩
       rw [← h1, ← h2]; exact le_trans hp4_le_d hdeg_u
-    sep_step from (T₀, G.n, numY, p4, u, Q, par, hLeaf, rLeaf_1, attArr) with _ hstarVal
+    -- Peel `starLeaf, starChild` for Step 5 (`agCollectStar`)
+    rw [show tail3 = p4 + (p4 + tail5) by dsimp only [tail3, tail5]; wr_omega]
+    sep_apply ag_free_peel_eq hstarChild
+    sep_apply ag_free_peel_eq hpRWho
+    sep_step from (T₀, G.n, numY, p4, u, Q, par_1, hLeaf, rLeaf_1, attArr) with _ hstarVal
+    -- Fold dead `bfsOrd`, `hasLeaf`, `repLeaf` immediately after Step 5
+    sep_apply ag_block_append_list (a := scratch) (n := incSz + G.n) (b := bfsOrd) hcur_bfs hQlen_n
+    sep_apply ag_block_append_list (a := depth) (n := G.n + G.n + G.n + G.n) (b := hasLeaf) hpHLeaf_d hhLeafL
+    sep_apply ag_block_append_list (a := depth) (n := G.n + G.n + G.n + G.n + G.n) (b := repLeaf) hpRLeaf_d hrLeaf2L
     have hsLeafL : sLeaf.length = p ^ 4 := hstarVal.1
     obtain ⟨hbox_star, hinj_star⟩ :=
       let ⟨hq_def, hmgn_def, hnumY_def, _⟩ := hdefs ()
       ag_star_box_inj (h := h) (p := p) (q := q) (mgn := mgn) (numY := numY)
         hq_def hmgn_def hnumY_def hattEq hstarVal
+    -- Peel `rowWho, rowCnt, colWho, selIdx, selRows` for Step 6 (`agSelectRows`)
+    rw [show tail5 = q + (q + (q + (p2 + (p2 + 20)))) by dsimp only [tail5]; wr_omega]
+    sep_apply ag_free_peel_eq (show rowCnt = starChild + p4 + q from hrowCnt)
+    sep_apply ag_free_peel_eq hpCWho
+    sep_apply ag_free_peel_eq (show selIdx = rowCnt + q + q from hselIdx)
+    sep_apply ag_free_peel_eq hpSRows
+    sep_apply ag_free_peel (selIdx + p2) p2 20
     sep_step from (p, q, mgn, numY, sLeaf, rArr, cArr)
       with htr01 hrWhoL hrCntL hcWhoL hselIdxL hvalidR hselOk hselInj
+    -- Fold dead `coordR * coordC` and `rowWho * rowCnt * colWho` immediately after Step 6
+    sep_apply ag_list_append_list (a := attach + numY) (b := coordC) hcoordC hrArrL hcArrL
+    sep_apply ag_list_append_list (a := starChild + p4) (b := rowCnt) hrowCnt hrWhoL hrCntL
+    sep_apply ag_block_append_list (a := starChild + p4) (n := q + q) (b := rowCnt + q) (by rw [hrowCnt, Nat.add_assoc]) hcWhoL
     let ctx : AgEmitCtx := {
       M := M, T₀ := T₀, n := G.n, numY := numY, p := p, q := q,
-      c1 := mgn, c2 := c2, tr := tr, par := par, attArr := attArr,
-      sLeaf := sLeaf, sChild := sChild, selIdx := selIdx, selRows := selRows
+      c1 := mgn, c2 := c2, tr := tr, par := par_1, attArr := attArr,
+      sLeaf := sLeaf, sChild := sChild, selIdx := selIdx_1, selRows := selRows
     }
     have hctx_val : ctx.Valid w := by
       refine ⟨htr01, hvalidR, hT_sub, hparL, hpar_T, hattL, hstarVal.1, hstarVal.2.1, hselIdxL, ?_, ?_, hw1⟩
@@ -860,7 +823,7 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
       · exact hemit_w
     obtain ⟨hTop, _, hflatV, hflatC⟩ :
         let Mgrid := explicitGridModel q p mgn c2 tr selRows
-        let star := agStarOf T₀ G.n p attArr sLeaf sChild selIdx
+        let star := agStarOf T₀ G.n p attArr sLeaf sChild selIdx_1
         let M' := explicitTopApexModel p M Mgrid star
         IsTopApexGrid G p u M' ∧
         (∀ x < p * p, (M'.branch.getD x []).Nodup) ∧
@@ -871,7 +834,7 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
         hh2 hp1 hq_def hmgn_def hnumY_def hattachFn_def hG hM hMnd
         hinLen hinIff (hT₀_nodes.trans hB_ap_def) hT₀_adj hu_mem hattEq hstarVal hvalidR hselOk hselInj
     wr_set Mgrid := explicitGridModel q p mgn c2 tr selRows
-    wr_set star := agStarOf T₀ G.n p attArr sLeaf sChild selIdx
+    wr_set star := agStarOf T₀ G.n p attArr sLeaf sChild selIdx_1
     wr_set M' := explicitTopApexModel p M Mgrid star
     have hmEdgeL : M.edge.length = (apexGrid q).m := hM.2.1
     have hout_len_le : (1 :: u :: M'.encode).length ≤ apexGridOutCap p G.n := by
@@ -894,12 +857,33 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
       rw [Assn.list_append]
       exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by simp))
     sep_apply hout_split
-    have hQlen_n : (Q ++ List.replicate (G.n - Q.length) 0).length = G.n := by
-      have : Q.length ≤ G.n := by rw [← List.toFinset_card_of_nodup hQnd, hQset]; exact (Finset.card_le_card hB_sub).trans (by simp)
-      rw [List.length_append, List.length_replicate]; exact Nat.add_sub_of_le this
-    have hrepack := ag_repack_le_block q numY p4 p2 (ws G.n G.m) hG scratch base hbase_def
-      (hws_def G.n G.m) hinLen hQlen_n hparL hdepL hvisL hlDegL hcHasL hhLeafL hrLeaf2L
-      hattL hrArrL hcArrL hstarVal.1 hstarVal.2.1 hrWhoL hrCntL hcWhoL hselIdxL hvalidR.2.2.2.2.1
+    -- Merge remaining 6 live scratch arrays + 4 blocks into `Assn.block scratch (ws G.n G.m)` (zero `wr_omega`!)
+    sep_apply ag_block_append_list (a := scratch) (n := incSz + G.n + G.n) (b := par) hcur_par hparL
+    sep_apply ag_block_mul_block (a := scratch) (n := incSz + G.n + G.n + G.n) (m := G.n + G.n + G.n + G.n + G.n + G.n) (a' := depth) hcur_dep
+    have hm1 : attach = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n)) := by rw [hpAtt_d, hcur_dep, Nat.add_assoc]
+    have hm2 : attach + numY = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n) + numY) := by rw [hm1, Nat.add_assoc]
+    have hm3 : coordC + numY = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n) + numY + (numY + numY)) := by
+      rw [hcoordC, hm2, Nat.add_assoc, Nat.add_assoc]
+    have hm4 : starChild = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n) + numY + (numY + numY) + p4) := by rw [hstarChild, hm3, Nat.add_assoc]
+    have hm5 : starChild + p4 = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n) + numY + (numY + numY) + p4 + p4) := by rw [hm4, Nat.add_assoc]
+    have hm6 : selIdx = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n) + numY + (numY + numY) + p4 + p4 + (q + q + q)) := by
+      rw [hselIdx, hrowCnt, hm5]; simp only [Nat.add_assoc]
+    have hm7 : selIdx + p2 = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n) + numY + (numY + numY) + p4 + p4 + (q + q + q) + p2) := by
+      rw [hm6, Nat.add_assoc]
+    have hm8 : selIdx + p2 + p2 = scratch + (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n) + numY + (numY + numY) + p4 + p4 + (q + q + q) + p2 + p2) := by
+      rw [hm7, Nat.add_assoc]
+    sep_apply ag_block_append_list (b := attach) hm1 hattL
+    sep_apply ag_block_mul_block (m := numY + numY) (a' := attach + numY) hm2
+    sep_apply ag_block_append_list (b := coordC + numY) hm3 hstarVal.1
+    sep_apply ag_block_append_list (b := starChild) hm4 hstarVal.2.1
+    sep_apply ag_block_mul_block (m := q + q + q) (a' := starChild + p4) hm5
+    sep_apply ag_block_append_list (b := selIdx) hm6 hselIdxL
+    sep_apply ag_block_append_list (b := selIdx + p2) hm7 hvalidR.2.2.2.2.1
+    sep_apply ag_block_append_free (b := selIdx + p2 + p2) (k := 20) hm8
+    have hws_b2 : Assn.block scratch (incSz + G.n + G.n + G.n + (G.n + G.n + G.n + G.n + G.n + G.n) + numY + (numY + numY) + p4 + p4 + (q + q + q) + p2 + p2 + 20) =
+        Assn.block scratch (ws G.n G.m) := by
+      congr 1; rw [hws_def G.n G.m]; dsimp only [incSz, p4, p2]; wr_omega
+    sep_apply hws_b2
     refine SE.ret (EvalsTo.reg 45) (by rfl : (((Expr.reg 45).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
     unfold agEntryMainSpecVars; dsimp only [Spec.withCost]
     simp only [Assn.iSup_mul]
@@ -907,16 +891,9 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
       (Assn.le_iSup_of scratch (Assn.le_iSup_of outAddr (Assn.le_iSup_of out ?_))))))
     simp only [mul_assoc]
     refine Assn.le_pure_mul ⟨rfl, by assumption, hout_len_le, Or.inr ⟨u, M', hTop, rfl⟩⟩ ?_
-    wr_set kept := Assn.list gAddr G.encode *
-        (Assn.list brOff (offsets (q * q + 1) fun y => M.branch.getD y []) *
-         Assn.list brVerts (targets (q * q + 1) fun y => M.branch.getD y []) *
-         Assn.list clEdges M.edge) *
-        Assn.list outAddr out * Assn.block (outAddr + out.length) (apexGridOutCap p G.n - out.length)
-    refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_)
-        (le_trans ?_ (Assn.mul_le_mul_of_le (le_refl kept) hrepack))) ?_
+    refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_) le_rfl) ?_
     · dsimp only [incSz, ctx]; push_cast; wr_omega
-    · simp only [kept, List.prod_cons, List.prod_nil, mul_one]; sep_entail
-    · dsimp only [kept]; rw [hMM_unfold.symm]; sep_entail
+    · rw [hMM_unfold]; simp only [List.prod_cons, List.prod_nil, mul_one]; sep_entail
 
 theorem agEntryMain_meets {w h p : ℕ} {prog : Program}
     {f incBuildP markApexP bfsP attachP pruneFindP collectStarP selectRowsP emitTopP : ℕ}
@@ -1276,16 +1253,7 @@ def apexGridMod : Module String :=
   ⟨linkProcs apexGridMods⟩
 
 theorem apexGridMod_names_nodup : apexGridMod.names.Nodup := by
-  have hEq : apexGridMod.names =
-      ["apexGrid", "agEntryMain",
-       "agMax", "agIntSqrt", "agComputeParams", "apexGridOrder",
-       "agAppendCell", "agEmitHorizSeg", "agEmitVertSeg", "agEmitStem", "agEmitUTurn",
-       "agAppendStarPath", "agEmitOneBranch", "agEmitEdges", "agEmitTopApex",
-       "agMarkApex", "agApexBfs", "agAttach", "agPruneAndFind", "agCollectStar", "agSelectRows",
-       "incCount", "incFill", "incBuild",
-       "copy", "copyDown", "fill", "equal", "reverse", "sum", "argmax", "prefixSums", "copySlice"] := rfl
-  rw [hEq]
-  exact nodup_of_check (by decide)
+  fast_names_nodup
 
 theorem apexGridMod_noRand : apexGridMod.NoRand := by
   have hMain : agMainMod.NoRand := by unfold agMainMod; wram_no_rand
@@ -1316,14 +1284,10 @@ theorem apexGridMod_order_meets {w : ℕ} {prog : Program} {idx : String → ℕ
     Meets w prog (idx "apexGridOrder") (apexGridOrderSpec w fun x => apexGridOrderCost x.1 x.2) := by
   have hP_params : agParamsMod.Placed prog idx :=
     placed_of_mem_apexGridMods hP (by simp [apexGridMods])
-  have hmax := agMax_meets (w := w) (hP_params.get (n := "agMax") (b := fun _ => agMax) (by simp [agParamsMod]))
-  have hsqrt := agIntSqrt_meets (w := w) (hP_params.get (n := "agIntSqrt") (b := fun _ => agIntSqrt) (by simp [agParamsMod]))
-  have hcomp := agComputeParams_meets (w := w)
-    (hP_params.get (n := "agComputeParams") (b := fun idx => agComputeParams (idx "agMax") (idx "agIntSqrt")) (by simp [agParamsMod]))
-    hmax hsqrt
-  exact agOrderEntry_meets
-    (hP_params.get (n := "apexGridOrder") (b := fun idx => agOrderEntry (idx "agComputeParams")) (by simp [agParamsMod]))
-    hcomp
+  have hmax := agMax_meets (w := w) (get_proc hP_params "agMax")
+  have hsqrt := agIntSqrt_meets (w := w) (get_proc hP_params "agIntSqrt")
+  have hcomp := agComputeParams_meets (w := w) (get_proc hP_params "agComputeParams") hmax hsqrt
+  exact agOrderEntry_meets (get_proc hP_params "apexGridOrder") hcomp
 
 /-- **Module placement theorem for `"apexGrid"` (`[KPS, Lemma 5.7]`):** in any program placing
 `apexGridMod` and at any word size `w`, `"apexGrid"` takes `(h, p)` at run time together with a
@@ -1334,67 +1298,36 @@ explicit top-apex grid `IsTopApexGrid G p u M'`, in time and space
 theorem apexGridMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
     (hP : apexGridMod.Placed prog idx) :
     Meets w prog (idx "apexGrid") (apexGridSpec w fun x => apexGridTimeConst x.1 x.2) := by
-  have hP_main : agMainMod.Placed prog idx :=
-    placed_of_mem_apexGridMods hP (by simp [apexGridMods])
-  have hP_params : agParamsMod.Placed prog idx :=
-    placed_of_mem_apexGridMods hP (by simp [apexGridMods])
-  have hP_emit : agEmitMod.Placed prog idx :=
-    placed_of_mem_apexGridMods hP (by simp [apexGridMods])
-  have hP_tree : agTreeMod.Placed prog idx :=
-    placed_of_mem_apexGridMods hP (by simp [apexGridMods])
-  have hP_inc : Wram.incMod.Placed prog idx :=
-    placed_of_mem_apexGridMods hP (by simp [apexGridMods])
-  have hP_arr : arrayMod.Placed prog idx :=
-    placed_of_mem_apexGridMods hP (by simp [apexGridMods])
-  have hEntry := hP_main.get (n := "apexGrid")
-    (b := fun idx => agEntry (idx "agComputeParams") (idx "agEntryMain")) (by simp [agMainMod])
+  have hP_main : agMainMod.Placed prog idx := placed_of_mem_apexGridMods hP (by simp [apexGridMods])
+  have hP_params : agParamsMod.Placed prog idx := placed_of_mem_apexGridMods hP (by simp [apexGridMods])
+  have hP_emit : agEmitMod.Placed prog idx := placed_of_mem_apexGridMods hP (by simp [apexGridMods])
+  have hP_tree : agTreeMod.Placed prog idx := placed_of_mem_apexGridMods hP (by simp [apexGridMods])
+  have hP_inc : Wram.incMod.Placed prog idx := placed_of_mem_apexGridMods hP (by simp [apexGridMods])
+  have hP_arr : arrayMod.Placed prog idx := placed_of_mem_apexGridMods hP (by simp [apexGridMods])
+  have hEntry := get_proc hP_main "apexGrid"
   by_cases hw1 : 1 < 2 ^ w
-  · have hmax := agMax_meets (w := w) (hP_params.get (n := "agMax") (b := fun _ => agMax) (by simp [agParamsMod]))
-    have hsqrt := agIntSqrt_meets (w := w) (hP_params.get (n := "agIntSqrt") (b := fun _ => agIntSqrt) (by simp [agParamsMod]))
-    have hcomp := agComputeParams_meets (w := w)
-      (hP_params.get (n := "agComputeParams") (b := fun idx => agComputeParams (idx "agMax") (idx "agIntSqrt")) (by simp [agParamsMod]))
-      hmax hsqrt
-    have hcopy := copySlice_meets (w := w) (arrayMod_get hP_arr (n := "copySlice") (by simp [arrayMod]))
-    have hpre := prefixSums_meets (w := w) (arrayMod_get hP_arr (n := "prefixSums") (by simp [arrayMod]))
-    have hincCnt := Wram.incCount_meets hw1 (hP_inc.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod]))
-    have hincFill := Wram.incFill_meets hw1 (hP_inc.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod]))
-    have hinc := Wram.incBuild_meets hw1
-      (hP_inc.get (n := "incBuild") (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill")) (by simp [Wram.incMod]))
-      hincCnt hpre hincFill
-    have hmark := agMarkApex_meets (w := w) (hP_tree.get (n := "agMarkApex") (b := fun _ => agMarkApex) (by simp [agTreeMod]))
-    have hbfs := agApexBfs_meets (w := w) (hP_tree.get (n := "agApexBfs") (b := fun _ => agApexBfs) (by simp [agTreeMod]))
-    have hprune := agPruneAndFind_meets (w := w) (hP_tree.get (n := "agPruneAndFind") (b := fun _ => agPruneAndFind) (by simp [agTreeMod]))
-    have hstar := agCollectStar_meets (w := w) (hP_tree.get (n := "agCollectStar") (b := fun _ => agCollectStar) (by simp [agTreeMod]))
-    have hsel := agSelectRows_meets (w := w) (hP_tree.get (n := "agSelectRows") (b := fun _ => agSelectRows) (by simp [agTreeMod]))
-    have happ := agAppendCell_meets (w := w)
-      (hP_emit.get (n := "agAppendCell") (b := fun idx => agAppendCell (idx "copySlice")) (by simp [agEmitMod])) hcopy
-    have hhSeg := agEmitHorizSeg_meets (w := w)
-      (hP_emit.get (n := "agEmitHorizSeg") (b := fun idx => agEmitHorizSeg (idx "agAppendCell")) (by simp [agEmitMod])) happ
-    have hvSeg := agEmitVertSeg_meets (w := w)
-      (hP_emit.get (n := "agEmitVertSeg") (b := fun idx => agEmitVertSeg (idx "agAppendCell")) (by simp [agEmitMod])) happ
-    have hstem := agEmitStem_meets (w := w)
-      (hP_emit.get (n := "agEmitStem") (b := fun idx => agEmitStem (idx "agEmitVertSeg")) (by simp [agEmitMod])) hvSeg
-    have huturn := agEmitUTurn_meets (w := w)
-      (hP_emit.get (n := "agEmitUTurn") (b := fun idx => agEmitUTurn (idx "agEmitHorizSeg") (idx "agEmitVertSeg")) (by simp [agEmitMod]))
-      hhSeg hvSeg
-    have hstarP := agAppendStarPath_meets (w := w)
-      (hP_emit.get (n := "agAppendStarPath") (b := fun _ => agAppendStarPath) (by simp [agEmitMod]))
-    have hbr := agEmitOneBranch_meets (w := w)
-      (hP_emit.get (n := "agEmitOneBranch") (b := fun idx => agEmitOneBranch (idx "agEmitHorizSeg") (idx "agEmitStem")
-        (idx "agEmitUTurn") (idx "agAppendStarPath")) (by simp [agEmitMod]))
-      hhSeg hstem huturn hstarP
-    have hed := agEmitEdges_meets (w := w)
-      (hP_emit.get (n := "agEmitEdges") (b := fun _ => agEmitEdges) (by simp [agEmitMod]))
-    have hemit := agEmitTopApex_meets (w := w)
-      (hP_emit.get (n := "agEmitTopApex") (b := fun idx => agEmitTopApex (idx "agEmitOneBranch") (idx "agEmitEdges")) (by simp [agEmitMod]))
-      hbr hed
-    have hmainP := hP_main.get (n := "agEntryMain")
-      (b := fun idx => agEntryMain (idx "incBuild") (idx "agMarkApex") (idx "agApexBfs")
-        (idx "agAttach") (idx "agPruneAndFind") (idx "agCollectStar") (idx "agSelectRows")
-        (idx "agEmitTopApex")) (by simp [agMainMod])
+  · have hmax := agMax_meets (w := w) (get_proc hP_params "agMax")
+    have hsqrt := agIntSqrt_meets (w := w) (get_proc hP_params "agIntSqrt")
+    have hcomp := agComputeParams_meets (w := w) (get_proc hP_params "agComputeParams") hmax hsqrt
+    have hcopy := Wram.arrayMod_copySlice_meets (w := w) hP_arr
+    have hinc := Wram.incMod_incBuild_meets hw1 hP_arr hP_inc
+    have hmark := agMarkApex_meets (w := w) (get_proc hP_tree "agMarkApex")
+    have hbfs := agApexBfs_meets (w := w) (get_proc hP_tree "agApexBfs")
+    have hprune := agPruneAndFind_meets (w := w) (get_proc hP_tree "agPruneAndFind")
+    have hstar := agCollectStar_meets (w := w) (get_proc hP_tree "agCollectStar")
+    have hsel := agSelectRows_meets (w := w) (get_proc hP_tree "agSelectRows")
+    have happ := agAppendCell_meets (w := w) (get_proc hP_emit "agAppendCell") hcopy
+    have hhSeg := agEmitHorizSeg_meets (w := w) (get_proc hP_emit "agEmitHorizSeg") happ
+    have hvSeg := agEmitVertSeg_meets (w := w) (get_proc hP_emit "agEmitVertSeg") happ
+    have hstem := agEmitStem_meets (w := w) (get_proc hP_emit "agEmitStem") hvSeg
+    have huturn := agEmitUTurn_meets (w := w) (get_proc hP_emit "agEmitUTurn") hhSeg hvSeg
+    have hstarP := agAppendStarPath_meets (w := w) (get_proc hP_emit "agAppendStarPath")
+    have hbr := agEmitOneBranch_meets (w := w) (get_proc hP_emit "agEmitOneBranch") hhSeg hstem huturn hstarP
+    have hed := agEmitEdges_meets (w := w) (get_proc hP_emit "agEmitEdges")
+    have hemit := agEmitTopApex_meets (w := w) (get_proc hP_emit "agEmitTopApex") hbr hed
+    have hmainP := get_proc hP_main "agEntryMain"
     have hatt_all : ∀ h p, Meets w prog (idx "agAttach") ((agAttachSpec w h p).withCost fun _ _ => agAttachCost h p) :=
-      fun h p => agAttach_meets (w := w) (h := h) (p := p)
-        (hP_tree.get (n := "agAttach") (b := fun _ => agAttach) (by simp [agTreeMod]))
+      fun h p => agAttach_meets (w := w) (h := h) (p := p) (get_proc hP_tree "agAttach")
     exact agEntry_meets hEntry hcomp fun h p hh2 hp1 =>
       agEntryMain_meets hh2 hp1 hmainP hinc hmark hbfs (hatt_all h p) hprune hstar hsel hemit
   · sep_enter inp with _ _ _ _ _ _ _ hhpFit

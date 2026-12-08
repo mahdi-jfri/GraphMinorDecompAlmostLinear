@@ -6,6 +6,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (A vortex-free disk test) — Record-sorting, expansion, and rendition emission

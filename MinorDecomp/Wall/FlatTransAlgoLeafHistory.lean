@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoLeafMarks
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Leaf history with a fixed column index type

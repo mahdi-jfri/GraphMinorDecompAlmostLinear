@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.UpWLRefineMath
 public import MinorDecomp.Lean.UpWLShift
 import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of Korhonen's Lemma 10.1 on one class

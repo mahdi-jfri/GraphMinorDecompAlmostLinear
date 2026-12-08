@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.DownSicKey
 public import MinorDecomp.Lean.DownWLPartState
 public import WordRAM.Std.Adjacency
 public import MinorDecomp.Lean.TangleUnbr
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Grouping the internal components by their boundaries (for Lemma 9.2)

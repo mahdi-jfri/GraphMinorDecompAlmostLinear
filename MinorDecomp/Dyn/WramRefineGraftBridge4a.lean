@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftBridge3k
 public import MinorDecomp.Dyn.WramRefineGraftInstall2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Graft — Phase 4a Semantic Bridge (Global Geometry Installation & Retirement)

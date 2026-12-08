@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 public import MinorDecomp.Nest.BandAlgoLetterCrossCertChords
 public import MinorDecomp.Nest.Lemma107LetterHandleRing
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The eight chords of the handle program
@@ -178,6 +179,8 @@ variable {idx : Lemma107Idx} {H : LetterHandlePre idx} {cc : LetterHandleCropCer
   {run : LetterHandleRun idx.T idx.hR idx.arcChoice H.hn H.hs idx.hN H.hc_room (lhPaths idx)
     (lhRadX idx H.hK) (lhRadY idx H.hK) (lhRadG idx)}
 
+private lemma abstract_goal {P : Prop} (h : ∀ G : Prop, G = P → G) : P := h P rfl
+
 /-- **The chords of the handle program**. For the run read from the programs,
 there are chords of the pieces `lhSetup` such that each of the eight pieces of the program is
 the piece `lcBuildChordPiece` of its chord. Each chord is the trace of its path
@@ -188,6 +191,7 @@ theorem lhChords_cert (hrun : LetterHandleRunHit cc st run) :
       lhPc8 (lhSpD idx st) i = lcBuildChordPiece ((lhSetup hrun).Ms8 i)
         ((lhSetup hrun).fs8 i).1 ((lhSetup hrun).Ωs8 i)
         ((ch.handleCh i).Φ.map Fin.val) (ch.handleCh i).nds := by
+  refine abstract_goal fun Goal hGoal => ?_
   wr_set su := lhSetup hrun
   have hchA := fun k => ((lhRfA_meta hrun).2 k).2.2
   have hchR := fun φ k => ((lhRfR_meta hrun φ).2 k).2.2
@@ -238,17 +242,20 @@ theorem lhChords_cert (hrun : LetterHandleRunHit cc st run) :
     (hΩ (Or.inl mX0a)) (hΩ (Or.inr mY1a)) (by rw [letterSteps_of_gt (by wr_omega) (by wr_omega)]; wr_omega)
   choose S1 t5 u5 e1 e2 e3 e4 e5 using fun φ => su.chordS1_trace φ (hchR φ)
   choose S2 t6 u6 f1 f2 f3 f4 f5 using fun φ => su.chordS2_trace φ (hchR φ)
+  rw [hGoal]
   refine ⟨⟨W1, W2, W3, W4, S1, S2, a1, a2, b1, b2, c1, c2, d1, d2, e1, e2, f1, f2, a3, b3, c3,
-    d3, e3, f3, a4, b4, c4, d4, e4, f4, a5, b5, c5, d5, e5, f5⟩, fun i => ?_⟩
-  fin_cases i
-  · exact (lhSpD_W1 hrun).trans (congrArg₂ _ t1.symm u1.symm)
-  · exact (lhSpD_S1 hrun 1).trans (congrArg₂ _ (t5 1).symm (u5 1).symm)
-  · exact (lhSpD_W4 hrun).trans (congrArg₂ _ t4.symm u4.symm)
-  · exact (lhSpD_S1 hrun 0).trans (congrArg₂ _ (t5 0).symm (u5 0).symm)
-  · exact (lhSpD_W3 hrun).trans (congrArg₂ _ t3.symm u3.symm)
-  · exact (lhSpD_S2 hrun 1).trans (congrArg₂ _ (t6 1).symm (u6 1).symm)
-  · exact (lhSpD_W2 hrun).trans (congrArg₂ _ t2.symm u2.symm)
-  · exact (lhSpD_S2 hrun 0).trans (congrArg₂ _ (t6 0).symm (u6 0).symm)
+    d3, e3, f3, a4, b4, c4, d4, e4, f4, a5, b5, c5, d5, e5, f5⟩, ?_⟩
+  rintro ⟨i, hi⟩
+  match i with
+  | 0 => exact (lhSpD_W1 hrun).trans (congrArg₂ _ t1.symm u1.symm)
+  | 1 => exact (lhSpD_S1 hrun 1).trans (congrArg₂ _ (t5 1).symm (u5 1).symm)
+  | 2 => exact (lhSpD_W4 hrun).trans (congrArg₂ _ t4.symm u4.symm)
+  | 3 => exact (lhSpD_S1 hrun 0).trans (congrArg₂ _ (t5 0).symm (u5 0).symm)
+  | 4 => exact (lhSpD_W3 hrun).trans (congrArg₂ _ t3.symm u3.symm)
+  | 5 => exact (lhSpD_S2 hrun 1).trans (congrArg₂ _ (t6 1).symm (u6 1).symm)
+  | 6 => exact (lhSpD_W2 hrun).trans (congrArg₂ _ t2.symm u2.symm)
+  | 7 => exact (lhSpD_S2 hrun 0).trans (congrArg₂ _ (t6 0).symm (u6 0).symm)
+  | k + 8 => exact absurd hi (Nat.not_lt_of_le (Nat.le_add_left 8 k))
 
 end
 

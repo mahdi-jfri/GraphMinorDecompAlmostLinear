@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRootTraceDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Root-tracing context-record writers (`RocRootTraceCtx`)

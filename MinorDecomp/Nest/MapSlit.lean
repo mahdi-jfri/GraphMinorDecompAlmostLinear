@@ -7,6 +7,7 @@ public import MinorDecomp.Planar.Statement
 public import MinorDecomp.Grid.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Logic.Equiv.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Underlying graphs of closed maps and slitting along a cut-graph

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.InnerCrop
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Fintype.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Map cycle-equivalence and piece-path chord-match lemmas (`ChildMapLemmas`)

@@ -13,12 +13,16 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleModGlue
 public import MinorDecomp.Nest.BandAlgoLetterChildEntryHandle
 public import MinorDecomp.Nest.BandAlgoPasteMain
 public import MinorDecomp.Nest.BandAlgoLetterBuildMain
+import MinorDecomp.Wram.FastNames
 import MinorDecomp.Nest.BandAlgoLetterChildEntryMeets
 import MinorDecomp.Nest.BandAlgoLetterHandleRunOutFootprint
 import MinorDecomp.Nest.BandAlgoLetterHandleRunHostMainFacts
 import MinorDecomp.Wall.StripCutsContract
 import MinorDecomp.Society.DiskAlgo
 import MinorDecomp.Lean.TubrAlgoLeanContract
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Handle Letter Module (`bandLetterHandleMod`)
@@ -196,72 +200,15 @@ private theorem lh_nodup_flatten {gs : List (List String)}
     obtain ⟨g', hg', hy'⟩ := List.mem_flatten.mp hy
     exact h2.1 g' hg' x hx y hy'
 
-private theorem lhFixed_nodup_each : ∀ g ∈ lhFixedNameGroups, g.Nodup := by
-  intro g hg
-  simp only [lhFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lhFixed_disj_g1 :
-    ∀ g ∈ [lhFixedNamesG2, lhFixedNamesG3, lhFixedNamesG4,
-           lhFixedNamesG5, lhFixedNamesG6, lhFixedNamesG7],
-      ∀ x ∈ lhFixedNamesG1, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lhFixed_disj_g2 :
-    ∀ g ∈ [lhFixedNamesG3, lhFixedNamesG4, lhFixedNamesG5, lhFixedNamesG6, lhFixedNamesG7],
-      ∀ x ∈ lhFixedNamesG2, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lhFixed_disj_g3 :
-    ∀ g ∈ [lhFixedNamesG4, lhFixedNamesG5, lhFixedNamesG6, lhFixedNamesG7],
-      ∀ x ∈ lhFixedNamesG3, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lhFixed_disj_g4 :
-    ∀ g ∈ [lhFixedNamesG5, lhFixedNamesG6, lhFixedNamesG7],
-      ∀ x ∈ lhFixedNamesG4, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lhFixed_disj_g5 :
-    ∀ g ∈ [lhFixedNamesG6, lhFixedNamesG7],
-      ∀ x ∈ lhFixedNamesG5, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem lhFixed_disj_g6 :
-    ∀ x ∈ lhFixedNamesG6, ∀ y ∈ lhFixedNamesG7, x ≠ y := by
-  decide
-
 private theorem lhFixed_no_sh_prefix :
     ∀ g ∈ lhFixedNameGroups, ∀ x ∈ g, x.toList.take 3 ≠ "sh:".toList := by
-  intro g hg
-  simp only [lhFixedNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  have hall : ∀ x ∈ lhFixedNameGroups.flatten, x.toList.take 3 ≠ "sh:".toList := by
+    fast_names_no_prefix
+  intro g hg x hx
+  exact hall x (List.mem_flatten.mpr ⟨g, hg, hx⟩)
 
-private theorem lhFixed_nodup : lhFixedNameGroups.flatten.Nodup :=
-  lh_nodup_flatten lhFixed_nodup_each (by
-    simp only [lhFixedNameGroups, List.pairwise_cons, List.Pairwise.nil, and_true]
-    refine ⟨lhFixed_disj_g1, lhFixed_disj_g2, lhFixed_disj_g3, lhFixed_disj_g4, lhFixed_disj_g5,
-      ?_, by simp⟩
-    intro g hg
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-    subst hg
-    exact lhFixed_disj_g6)
+private theorem lhFixed_nodup : lhFixedNameGroups.flatten.Nodup := by
+  fast_names_nodup
 
 private theorem lh_prefix_injective (pfx : String) : Function.Injective (pfx ++ ·) := by
   intro x y h
@@ -347,23 +294,23 @@ public theorem bandLetterHandleMod_childCyl_meets {w : ℕ} {p : Program} {idx :
     (hCore : Meets w p (idx "l107ChildCylCore") (l107ChildCylCoreSpec w)) :
     Meets w p (idx "letterChildCylHandle")
       ((lhRunChildCylSpec w).withCost fun x _ => letterChildCylHandleCost x) := by
-  have hCC := bandLetterHandleMod_sub_placed hpl (m := lhChildCylMod) (by simp [lhFixedMods])
-  have hGB := bandLetterHandleMod_sub_placed hpl (m := lcGlueBaseMod) (by simp [lhFixedMods])
-  have hBL := bandLetterHandleMod_sub_placed hpl (m := bandLayersMod) (by simp [lhFixedMods])
-  have hArr := bandLetterHandleMod_sub_placed hpl (m := arrayMod) (by simp [lhFixedMods])
-  have hCopy := copy_meets (w := w) (hArr.get (n := "copy") (by simp [arrayMod]; rfl))
-  have hFill := fill_meets (w := w) (hArr.get (n := "fill") (by simp [arrayMod]; rfl))
+  have hCC := bandLetterHandleMod_sub_placed hpl (m := lhChildCylMod) (by mem_step)
+  have hGB := bandLetterHandleMod_sub_placed hpl (m := lcGlueBaseMod) (by mem_step)
+  have hBL := bandLetterHandleMod_sub_placed hpl (m := bandLayersMod) (by mem_step)
+  have hArr := bandLetterHandleMod_sub_placed hpl (m := arrayMod) (by mem_step)
+  have hCopy := copy_meets (w := w) (get_proc hArr "copy")
+  have hFill := fill_meets (w := w) (get_proc hArr "fill")
   have hMapW := letterChildCylMapW_meets
-    (hCC.get (n := "letterChildCylMapW") (by simp [lhChildCylMod]; rfl)) hCopy
+    (get_proc hCC "letterChildCylMapW") hCopy
   have hSphW := letterChildCylSphW_meets
-    (hCC.get (n := "letterChildCylSphW") (by simp [lhChildCylMod]; rfl))
+    (get_proc hCC "letterChildCylSphW")
     hMapW (lcGlueBaseMod_packSphereWords_meets hGB hBL)
   have hPack := letterChildCylPack_meets
-    (hCC.get (n := "letterChildCylPack") (by simp [lhChildCylMod]; rfl)) hSphW hFill
+    (get_proc hCC "letterChildCylPack") hSphW hFill
   have hChild := letterChildCyl_meets
-    (hCC.get (n := "letterChildCyl") (by simp [lhChildCylMod]; rfl)) hPack hCore
+    (get_proc hCC "letterChildCyl") hPack hCore
   exact letterChildCylHandle_meets
-    (hCC.get (n := "letterChildCylHandle") (by simp [lhChildCylMod]; rfl)) hChild
+    (get_proc hCC "letterChildCylHandle") hChild
 
 private theorem bandLetterHandleRunC_computable
     {C_strip : ℕ → ℕ} (hCstrip : Computable C_strip) :
@@ -406,31 +353,31 @@ public theorem bandLetterHandleMod_meets_of_callees :
     bandLetterHandleRunC_computable lhStripSpec.1, ?_⟩
   intro w p idx hpl hSphere hHost hOut hCore
   have _hChildCyl := bandLetterHandleMod_childCyl_meets hpl hCore
-  have hMain := bandLetterHandleMod_sub_placed hpl (m := lhRunMainMod) (by simp [lhFixedMods])
-  have hCropM := bandLetterHandleMod_sub_placed hpl (m := lhRunCropMod) (by simp [lhFixedMods])
+  have hMain := bandLetterHandleMod_sub_placed hpl (m := lhRunMainMod) (by mem_step)
+  have hCropM := bandLetterHandleMod_sub_placed hpl (m := lhRunCropMod) (by mem_step)
   have hStripM := bandLetterHandleMod_sub_placed hpl
-    (m := lhRunStripMod ("sh:" ++ lhStripTwoEntry)) (by simp [lhFixedMods])
-  have hRectM := bandLetterHandleMod_sub_placed hpl (m := lhRunRectMod) (by simp [lhFixedMods])
-  have hRefM := bandLetterHandleMod_sub_placed hpl (m := lhRunRefineMod) (by simp [lhFixedMods])
-  have hGB := bandLetterHandleMod_sub_placed hpl (m := lcGlueBaseMod) (by simp [lhFixedMods])
-  have hGC := bandLetterHandleMod_sub_placed hpl (m := lcGlueChordsMod) (by simp [lhFixedMods])
-  have hGSR := bandLetterHandleMod_sub_placed hpl (m := lcGlueStripRectMod) (by simp [lhFixedMods])
-  have hBSR := bandLetterHandleMod_sub_placed hpl (m := bandStripRectMod) (by simp [lhFixedMods])
-  have hBC := bandLetterHandleMod_sub_placed hpl (m := bandCropMod) (by simp [lhFixedMods])
-  have hBL := bandLetterHandleMod_sub_placed hpl (m := bandLayersMod) (by simp [lhFixedMods])
-  have hBR := bandLetterHandleMod_sub_placed hpl (m := bandRectMod) (by simp [lhFixedMods])
+    (m := lhRunStripMod ("sh:" ++ lhStripTwoEntry)) (by mem_step)
+  have hRectM := bandLetterHandleMod_sub_placed hpl (m := lhRunRectMod) (by mem_step)
+  have hRefM := bandLetterHandleMod_sub_placed hpl (m := lhRunRefineMod) (by mem_step)
+  have hGB := bandLetterHandleMod_sub_placed hpl (m := lcGlueBaseMod) (by mem_step)
+  have hGC := bandLetterHandleMod_sub_placed hpl (m := lcGlueChordsMod) (by mem_step)
+  have hGSR := bandLetterHandleMod_sub_placed hpl (m := lcGlueStripRectMod) (by mem_step)
+  have hBSR := bandLetterHandleMod_sub_placed hpl (m := bandStripRectMod) (by mem_step)
+  have hBC := bandLetterHandleMod_sub_placed hpl (m := bandCropMod) (by mem_step)
+  have hBL := bandLetterHandleMod_sub_placed hpl (m := bandLayersMod) (by mem_step)
+  have hBR := bandLetterHandleMod_sub_placed hpl (m := bandRectMod) (by mem_step)
   have hSH : lhStripMod.Placed p (idx ∘ ("sh:" ++ ·)) :=
     placed_of_renameModule (bandLetterHandleMod_sub_placed hpl
-      (m := renameModule ("sh:" ++ ·) lhStripMod) (by simp [lhFixedMods]))
+      (m := renameModule ("sh:" ++ ·) lhStripMod) (by mem_step))
   have hCrop := lhRunCropMod_meets (w := w) hCropM hGB hBC hBL hBR
   have hStrip := lhRunStripMod_meets hStripM (lhStripSpec.2.2.2.2.2 w p _ hSH).2
   have hRect := lhRunRectMod_meets (w := w) hRectM hBSR hGSR hGB hGC hBC hBL hBR
   have hRefine := lhRunRefineMod_meets (w := w) hRefM hGB hBL hBR
   exact bandLetterHandleRun_meets_letterSpec
-    (hMain.get (n := "bandLetterHandleRun") (by simp [lhRunMainMod]; rfl))
-    (hMain.get (n := "lhRunMainStageAB") (by simp [lhRunMainMod]; rfl))
-    (hMain.get (n := "lhRunMainStageB") (by simp [lhRunMainMod]; rfl))
-    (hMain.get (n := "lhRunMainStageC") (by simp [lhRunMainMod]; rfl))
+    (get_proc hMain "bandLetterHandleRun")
+    (get_proc hMain "lhRunMainStageAB")
+    (get_proc hMain "lhRunMainStageB")
+    (get_proc hMain "lhRunMainStageC")
     hCrop hStrip hRect hRefine hSphere hHost hOut
 
 end MinorDecomp

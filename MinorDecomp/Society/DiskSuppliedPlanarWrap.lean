@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.DiskSuppliedPlanar
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`, supplied `B`) — Planar branch wrapper

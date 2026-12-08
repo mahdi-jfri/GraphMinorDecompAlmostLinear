@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131AlgoSpec
 public import MinorDecomp.Wall.L131CollapseAlgo
 public import MinorDecomp.Surface.Lemma101Contracts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The answer of the program of Lemma 13.1

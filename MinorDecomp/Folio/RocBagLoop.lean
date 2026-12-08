@@ -4,6 +4,10 @@ public import MinorDecomp.Folio.RocBagApex
 public import MinorDecomp.Folio.RocRowQueryFolio
 public import MinorDecomp.Grid.ApexGridAlgo
 import Mathlib.Computability.Primrec.List
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Per-bag `Y`-peeling loop for the rows-or-clique step of Lemma 14.1 (`RocBagLoop`)
@@ -1695,44 +1699,25 @@ theorem rocProcessBag_of_contracts (hFA : FolioApexContract) (hBQ : Mso.BagQuery
     have hfa_all := hfaMeets w prog (idx ∘ ("fa." ++ ·)) hpl_fa
     have hrq_m := hrqMeets w prog (idx ∘ ("rq." ++ ·)) hpl_rq
     have hag_m := (hagMeets w prog (idx ∘ ("ag." ++ ·)) hpl_ag).1
-    have hcopy_m : Meets w prog (idx "copy") ((copySpec w).withCost fun x _ => 17 * x.1.length + 10) :=
-      copy_meets (WordRAM.Std.arrayMod_get hpl_arr (n := "copy") (s := WordRAM.Std.copy) (by simp [WordRAM.Std.arrayMod]))
+    have hcopy_m := Wram.arrayMod_copy_meets (w := w) hpl_arr
     have hfill_m : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 20 * x.1.length + 20) :=
-      (fill_meets (WordRAM.Std.arrayMod_get hpl_arr (n := "fill") (s := WordRAM.Std.fill) (by simp [WordRAM.Std.arrayMod]))).withCost_mono
-        (fun x _ => by wr_omega)
-    have hmark_m := rocMarkVal_meets (w := w) (hpl_rp.get (n := "rocMarkVal") (b := fun _ => rocMarkVal) (by simp [rocRowPrepMod]))
-    have hmap_m := rocMapCopy_meets (w := w) (hpl_rp.get (n := "rocMapCopy") (b := fun _ => rocMapCopy) (by simp [rocRowPrepMod]))
-    have hnid_m := rocBuildNewId_meets (w := w) (hpl_rp.get (n := "rocBuildNewId") (b := fun _ => rocBuildNewId) (by simp [rocRowPrepMod]))
-    have hneid_m := rocBuildNewEid_meets (w := w) (hpl_bp.get (n := "rocBuildNewEid") (b := fun _ => rocBuildNewEid) (by simp [rocBagPrepMod]))
-    have hdedup_m := rocMapDedupBranch_meets (w := w) (hpl_bp.get (n := "rocMapDedupBranch") (b := fun _ => rocMapDedupBranch) (by simp [rocBagPrepMod]))
-    have hunpack_m := rocUnpackMapModel_meets (w := w)
-      (hpl_bp.get (n := "rocUnpackMapModel") (b := fun i => rocUnpackMapModel (i "rocMapDedupBranch") (i "rocMapCopy")) (by simp [rocBagPrepMod]))
-      hdedup_m hmap_m
+      (Wram.arrayMod_fill_meets (w := w) hpl_arr).withCost_mono (fun x _ => by wr_omega)
+    have hmark_m := rocMarkVal_meets (w := w) (get_proc hpl_rp "rocMarkVal")
+    have hmap_m := rocMapCopy_meets (w := w) (get_proc hpl_rp "rocMapCopy")
+    have hnid_m := rocBuildNewId_meets (w := w) (get_proc hpl_rp "rocBuildNewId")
+    have hneid_m := rocBuildNewEid_meets (w := w) (get_proc hpl_bp "rocBuildNewEid")
+    have hdedup_m := rocMapDedupBranch_meets (w := w) (get_proc hpl_bp "rocMapDedupBranch")
+    have hunpack_m := rocUnpackMapModel_meets (w := w) (get_proc hpl_bp "rocUnpackMapModel") hdedup_m hmap_m
     have hind_m : 1 < 2 ^ w → Meets w prog (idx "inducedSubgraph")
         ((Wram.inducedSubgraphSpec w).withCost fun x _ => Wram.inducedSubgraphCost x.1.n x.1.m) := fun hw1 =>
-      Wram.inducedSubgraph_meets hw1
-        (hpl_ind.get (n := "inducedSubgraph") (b := fun _ => Wram.inducedSubgraph) (by simp [Wram.inducedMod]))
-    have hoff_m := rocBagBuildOffGraph_meets (w := w)
-      (hpl_apex.get (n := "rocBagBuildOffGraph") (b := fun i => rocBagBuildOffGraph (i "fill") (i "rocMarkVal") (i "inducedSubgraph")) (by simp [rocBagApexMod]))
-      hfill_m hmark_m hind_m
-    have hmapMod_m := rocBagMapOffModel_meets (w := w)
-      (hpl_apex.get (n := "rocBagMapOffModel") (b := fun i => rocBagMapOffModel (i "rocBuildNewId") (i "rocBuildNewEid") (i "rocUnpackMapModel")) (by simp [rocBagApexMod]))
-      hnid_m hneid_m hunpack_m
-    have hsetup_m := rocBagTryApexSetup_meets (w := w)
-      (hpl_apex.get (n := "rocBagTryApexSetup") (b := fun i => rocBagTryApexSetup (i "rocBagBuildOffGraph") (i "rocBagMapOffModel")) (by simp [rocBagApexMod]))
-      hoff_m hmapMod_m
-    have hta_m := rocBagTryApex_meets (w := w)
-      (hpl_apex.get (n := "rocBagTryApex") (b := fun i => rocBagTryApex (i "rocBagTryApexSetup") (i ("ag." ++ agEntry))) (by simp [rocBagApexMod]))
-      hsetup_m hag_m
-    have hstep_m := rocBagStep_meets (w := w)
-      (hpl_top.get (n := "rocBagStep") (b := fun i => rocBagStep (i ("fa." ++ faMain)) (i ("fa." ++ faBound)) (i ("rq." ++ rqEntry)) (i "rocBagTryApex")) (by simp [rocBagLoopTopMod]))
-      hfa_all.1 hfa_all.2.1 hrq_m hta_m
-    have hiter_m := rocProcessBagIter_meets (w := w)
-      (hpl_top.get (n := "rocProcessBagIter") (b := fun i => rocProcessBagIter (i "rocBagStep")) (by simp [rocBagLoopTopMod]))
-      hstep_m
-    have hproc_m := rocProcessBag_meets (w := w)
-      (hpl_top.get (n := "rocProcessBag") (b := fun i => rocProcessBag (i "copy") (i "rocProcessBagIter")) (by simp [rocBagLoopTopMod]))
-      hcopy_m hiter_m
+      Wram.inducedMod_inducedSubgraph_meets hw1 hpl_ind
+    have hoff_m := rocBagBuildOffGraph_meets (w := w) (get_proc hpl_apex "rocBagBuildOffGraph") hfill_m hmark_m hind_m
+    have hmapMod_m := rocBagMapOffModel_meets (w := w) (get_proc hpl_apex "rocBagMapOffModel") hnid_m hneid_m hunpack_m
+    have hsetup_m := rocBagTryApexSetup_meets (w := w) (get_proc hpl_apex "rocBagTryApexSetup") hoff_m hmapMod_m
+    have hta_m := rocBagTryApex_meets (w := w) (get_proc hpl_apex "rocBagTryApex") hsetup_m hag_m
+    have hstep_m := rocBagStep_meets (w := w) (get_proc hpl_top "rocBagStep") hfa_all.1 hfa_all.2.1 hrq_m hta_m
+    have hiter_m := rocProcessBagIter_meets (w := w) (get_proc hpl_top "rocProcessBagIter") hstep_m
+    have hproc_m := rocProcessBag_meets (w := w) (get_proc hpl_top "rocProcessBag") hcopy_m hiter_m
     simpa [rocProcessBagBudOp_eq] using hproc_m
 
 end MinorDecomp

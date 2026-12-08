@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.BandSurface
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]` for crosscap transactions: assembling the flip-cylinder map `M_flip`
@@ -964,6 +965,436 @@ public lemma cc_bdryXY_nodup {S : Society} {R : Rendition} {T : TracedMap S R}
       (fun e => hne (Fin.ext (by have := congrArg Fin.val e; dsimp only at this; exact this))) hsv
   exact ⟨hfrom ctx.hΓX_cycle ctx.hΓX_labs, hfrom ctx.hΓY_cycle ctx.hΓY_labs⟩
 
+/-- Position bounds and lookup on an 8-piece rectangle boundary
+`[a] ++ in1 ++ [b] ++ inG ++ [c] ++ in2.reverse ++ [d] ++ inRim.reverse`. -/
+private lemma cc_bdry_pos_bounds {a b c d u1 u2 : ℕ} {in1 inG in2 inRim : List ℕ}
+    (hu1 : u1 ∈ in1) (hu2 : u2 ∈ in2) :
+    let bdry := [a] ++ in1 ++ [b] ++ inG ++ [c] ++ in2.reverse ++ [d] ++ inRim.reverse
+    let pos1 := 1 + in1.idxOf u1
+    let pos2 := 3 + in1.length + inG.length + (in2.length - 1 - in2.idxOf u2)
+    pos1 < pos2 ∧ pos2 < bdry.length ∧
+    pos1 + 1 < pos2 ∧ pos2 + 1 < bdry.length ∧
+    bdry[pos1]'(by dsimp only [pos1, bdry]; have := List.idxOf_lt_length_iff.mpr hu1; simp only [List.length_append, List.length_singleton, List.length_reverse]; omega) = u1 ∧
+    bdry[pos2]'(by dsimp only [pos2, bdry]; have := List.idxOf_lt_length_iff.mpr hu2; simp only [List.length_append, List.length_singleton, List.length_reverse]; omega) = u2 := by
+  intro bdry pos1 pos2
+  have h1 : in1.idxOf u1 < in1.length := List.idxOf_lt_length_iff.mpr hu1
+  have h2 : in2.idxOf u2 < in2.length := List.idxOf_lt_length_iff.mpr hu2
+  refine ⟨by dsimp only [pos1, pos2]; omega, by dsimp only [pos2, bdry]; simp; omega,
+    by dsimp only [pos1, pos2]; omega, by dsimp only [pos2, bdry]; simp; omega, ?_, ?_⟩
+  · dsimp only [pos1, bdry]
+    rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+        List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+        List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+        List.getElem_append_right (by simp)]
+    simp [List.getElem_idxOf h1]
+  · dsimp only [pos2, bdry]
+    rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+        List.getElem_append_right (by simp; omega), List.getElem_reverse]
+    simp only [List.length_append, List.length_singleton]
+    have hidx : in2.length - 1 - (3 + in1.length + inG.length +
+        (in2.length - 1 - in2.idxOf u2) - (1 + in1.length + 1 + inG.length + 1)) =
+        in2.idxOf u2 := by omega
+    simp only [hidx, List.getElem_idxOf h2]
+
+/-- Shared builder for `RingArcPkg` on either the X- or Y-rectangle split map. -/
+private lemma build_ringArcPkg_core {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    {D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w}
+    {colCutL colCutR : Fin w}
+    (ctx : FlipRectsCtx T hR arcChoice hs hN D colCutL colCutR)
+    {Γ_Rec : List (Fin ctx.rim.M_rim.F)} (hΓ_cyc : ctx.rim.M_rim.IsCycle Γ_Rec)
+    {side : Fin ctx.rim.M_rim.F} {bdry : List ℕ}
+    (hΓ_labs : Γ_Rec.map ctx.rim.M_rim.lab = bdry.map some)
+    (hΓ_step : ∀ q : Fin Γ_Rec.length,
+      (∃ h1 : q.1 < bdry.length, ctx.rim.M_rim.lab (Γ_Rec[q.1]'q.2) = some (bdry[q.1]'h1)) ∧
+      (∃ h2 : (q.1 + 1) % Γ_Rec.length < bdry.length,
+        ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 (Γ_Rec[q.1]'q.2)) = some (bdry[(q.1 + 1) % Γ_Rec.length]'h2)))
+    (hnd_bdry : bdry.Nodup)
+    {inRec : Fin R.cells.length → Prop}
+    (hinRec_side : ∀ i, inRec i →
+      onChosenSide ctx.rim.M_rim.toMap Γ_Rec side (ctx.rim.embR (T.shrunkFace arcChoice i)))
+    {r : Fin s} {uStart uEnd : ℕ} {vertsList : List ℕ}
+    {pos1 pos2 : ℕ} (hpos1_lt : pos1 < pos2) (hpos2_lt : pos2 < bdry.length)
+    (hgap : pos1 + 1 < pos2 ∧ pos2 + 1 < bdry.length)
+    (hgb1 : bdry[pos1]'(lt_trans hpos1_lt hpos2_lt) = uStart)
+    (hgb2 : bdry[pos2]'hpos2_lt = uEnd)
+    {A : Path} (hAp : A.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m})
+    (hAv : A.verts = vertsList) (hAf : A.first = uStart) (hAl : A.last = uEnd)
+    (hA_len2 : 2 ≤ A.verts.length) (hfirst_nd : R.map.IsNode A.first) (hlast_nd : R.map.IsNode A.last)
+    (hAv_C : ∀ v ∈ A.verts, v ∈ (C r).verts) (hAeC : ∀ e ∈ A.edges, e ∈ (C r).edges)
+    (hAeIn : ∀ e (he : e < S.graph.m), e ∈ A.edges → inRec (Rendition.cellOfEdge hR he))
+    (hnds_off0 : ∀ v ∈ A.verts, R.map.IsNode v → v ∈ bdry → v = uStart ∨ v = uEnd) :
+    let M_R := NodeMap.splitSide ctx.rim.M_rim ctx.rim.hMr_val ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+    let b := ctx.rim.M_rim.toMap.splitBdryFlag ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+    Nonempty (RingArcPkg ctx M_R b bdry
+      (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side)
+      inRec r uStart uEnd vertsList) := by
+  intro M_R b
+  have hno_ctr : ∀ e ∈ A.edges, e ∉ (R.cells[R.center]'hCyl.1).edges := fun e he =>
+    hN.avoids_center r hCyl.1 e (hAeC e he)
+  obtain ⟨Φ_T, nds, hΦT_pos, hnds_len_T, hnds_nd, hnds_sub, hnds_head, hnds_last, hnds_iff, hΦT_st⟩ :=
+    cc_tracePathInTracedMap T hR hCyl hAp hA_len2 hfirst_nd hlast_nd hno_ctr
+  have hnds_off : ∀ v ∈ nds, v ∈ bdry → v = uStart ∨ v = uEnd := fun v hv hvb => by
+    obtain ⟨hvA, hvnd⟩ := (hnds_iff v).mp hv; exact hnds_off0 v hvA hvnd hvb
+  have hΦT_not_on : ∀ k (hk : k < Φ_T.length), ¬ ctx.rim.M_rim.OnCycle Γ_Rec (ctx.rim.embR (Φ_T[k]'hk)) := by
+    intro k hk ⟨c, hc, hse⟩
+    obtain ⟨q, hq, rfl⟩ := List.mem_iff_getElem.mp hc
+    obtain ⟨⟨h1, hl1⟩, ⟨h2, hl2⟩⟩ := hΓ_step ⟨q, hq⟩
+    obtain ⟨hsk1, hsk2, _⟩ := hΦT_st ⟨k, hk⟩
+    have hlb1 : ctx.rim.M_rim.lab (ctx.rim.embR (Φ_T[k]'hk)) = some (nds[k]'(by omega)) :=
+      (ctx.rim.hMr_lab _).trans hsk1
+    have hlb2 : ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 (ctx.rim.embR (Φ_T[k]'hk))) = some (nds[k + 1]'(by omega)) := by
+      rw [ctx.rim.hMr_t0, ctx.rim.hMr_lab]; exact hsk2
+    have hlen_Γ : Γ_Rec.length = bdry.length := by
+      have := congrArg List.length hΓ_labs; simpa using this
+    have hpair : (nds[k]'(by omega) = bdry[q]'(hlen_Γ ▸ hq) ∧
+        nds[k + 1]'(by omega) = bdry[(q + 1) % bdry.length]'(Nat.mod_lt _ (by omega))) ∨
+        (nds[k]'(by omega) = bdry[(q + 1) % bdry.length]'(Nat.mod_lt _ (by omega)) ∧
+        nds[k + 1]'(by omega) = bdry[q]'(hlen_Γ ▸ hq)) := by
+      have hmod_eq : (q + 1) % Γ_Rec.length = (q + 1) % bdry.length := by rw [hlen_Γ]
+      rcases (ctx.rim.M_rim.toMap.sameEdge_iff ctx.rim.hMr_val.1).mp hse with h | h | h | h
+      · left
+        have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans hl1))
+        have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans hl2))
+        exact ⟨e1, by simpa only [hmod_eq] using e2⟩
+      · right
+        have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans hl2))
+        have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
+          (by rw [ctx.rim.hMr_val.1.t0_t0]; exact hl1)))
+        exact ⟨by simpa only [hmod_eq] using e1, e2⟩
+      · left
+        have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans ((ctx.rim.hMr_val.2.1 _).2.trans hl1)))
+        have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
+          (by rw [ctx.rim.hMr_val.1.t0_t2]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl2)))
+        exact ⟨e1, by simpa only [hmod_eq] using e2⟩
+      · right
+        have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans
+          (by rw [ctx.rim.hMr_val.1.t0_t2]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl2)))
+        have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
+          (by rw [ctx.rim.hMr_val.1.t0_t0]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl1)))
+        exact ⟨by simpa only [hmod_eq] using e1, e2⟩
+    have hne_kn : nds[k]'(by omega) ≠ nds[k + 1]'(by omega) := fun h => by
+      have := (hnds_nd.getElem_inj_iff).mp h; omega
+    have hmem1 : nds[k]'(by omega) ∈ bdry := by
+      rcases hpair with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> exact List.getElem_mem _
+    have hmem2 : nds[k + 1]'(by omega) ∈ bdry := by
+      rcases hpair with ⟨_, h⟩ | ⟨_, h⟩ <;> rw [h] <;> exact List.getElem_mem _
+    have hq_adj : (q = pos1 ∧ (q + 1) % bdry.length = pos2) ∨
+        (q = pos2 ∧ (q + 1) % bdry.length = pos1) := by
+      rcases hnds_off _ (List.getElem_mem _) hmem1 with h1 | h1 <;>
+      rcases hnds_off _ (List.getElem_mem _) hmem2 with h2 | h2
+      · exact (hne_kn (h1.trans h2.symm)).elim
+      · rcases hpair with ⟨pa, pb⟩ | ⟨pa, pb⟩
+        · left; exact ⟨(hnd_bdry.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgb1.symm)),
+            (hnd_bdry.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgb2.symm))⟩
+        · right; exact ⟨(hnd_bdry.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgb2.symm)),
+            (hnd_bdry.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgb1.symm))⟩
+      · rcases hpair with ⟨pa, pb⟩ | ⟨pa, pb⟩
+        · right; exact ⟨(hnd_bdry.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgb2.symm)),
+            (hnd_bdry.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgb1.symm))⟩
+        · left; exact ⟨(hnd_bdry.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgb1.symm)),
+            (hnd_bdry.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgb2.symm))⟩
+      · exact (hne_kn (h1.trans h2.symm)).elim
+    rcases hq_adj with ⟨rfl, hmod⟩ | ⟨rfl, hmod⟩
+    · rw [Nat.mod_eq_of_lt (by omega)] at hmod; omega
+    · rw [Nat.mod_eq_of_lt (by omega)] at hmod; omega
+  have hΦT_inSide : ∀ k (hk : k < Φ_T.length),
+      onChosenSide ctx.rim.M_rim.toMap Γ_Rec side (ctx.rim.embR (Φ_T[k]'hk)) ∧
+      onChosenSide ctx.rim.M_rim.toMap Γ_Rec side (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
+    intro k hk
+    obtain ⟨_, _, i, hi, _, ⟨e, heA, he_i⟩, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
+    have he_lt : e < S.graph.m := (hR.edge_ends_in_cell (List.getElem_mem i.2) he_i).1
+    have hi_eq : i = Rendition.cellOfEdge hR he_lt := by
+      obtain ⟨_, _, huniq⟩ := hR.2.2.2.2.2.2.2.2.1 e he_lt
+      exact (huniq i he_i).trans (huniq _ (Rendition.cellOfEdge_mem hR he_lt)).symm
+    have hi_side := hinRec_side i (hi_eq ▸ hAeIn e he_lt heA)
+    have hne_kn : nds[k]'(by omega) ≠ nds[k + 1]'(by omega) := fun h => by
+      have := (hnds_nd.getElem_inj_iff).mp h; omega
+    have hnot_out : ¬ T.map.SameFace T.outerFlag (T.shrunkFace arcChoice i) :=
+      fun h => cc_shrunkFace_ne_outer T arcChoice i h.symm
+    have ht2_side : ctx.rim.M_rim.SameFaceSide Γ_Rec (ctx.rim.embR (Φ_T[k]'hk))
+        (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) :=
+      Relation.EqvGen.rel _ _ (Or.inr ⟨rfl, hΦT_not_on k hk⟩)
+    have hone : onChosenSide ctx.rim.M_rim.toMap Γ_Rec side (ctx.rim.embR (Φ_T[k]'hk)) ∨
+        onChosenSide ctx.rim.M_rim.toMap Γ_Rec side (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
+      by_cases harc : arcChoice i = false
+      · left
+        have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (Φ_T[k]'hk) := by
+          simp only [TracedMap.shrunkFace, dite_eq_right hi, harc, Bool.false_eq_true, ↓reduceIte]
+          exact (hch_eq ▸ (T.cellData i hi).chord_sameFace_faceA _ hp1 _ hp2 hne_kn).symm
+        have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.embR (Φ_T[k]'hk)) :=
+          ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
+        exact Relation.EqvGen.trans _ _ _
+          ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_side
+      · have harcT : arcChoice i = true := Bool.eq_true_of_not_eq_false harc
+        by_cases hlen2 : R.cells[i].ports.length = 2
+        · right
+          have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (T.map.t2 (Φ_T[k]'hk)) := by
+            simp only [TracedMap.shrunkFace, dite_eq_right hi, harcT, ↓reduceIte]
+            exact (hch_eq ▸ (T.cellData i hi).chord_t2_faceB_of_two hlen2 _ hp1 _ hp2 hne_kn).symm
+          have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
+            rw [ctx.rim.hMr_t2]; exact ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
+          exact Relation.EqvGen.trans _ _ _
+            ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_side
+        · left
+          have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (Φ_T[k]'hk) := by
+            simp only [TracedMap.shrunkFace, dite_eq_right hi, harcT, ↓reduceIte,
+              (T.cellData i hi).faceB_eq_of_ne_two hlen2]
+            exact (hch_eq ▸ (T.cellData i hi).chord_sameFace_faceA _ hp1 _ hp2 hne_kn).symm
+          have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.embR (Φ_T[k]'hk)) :=
+            ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
+          exact Relation.EqvGen.trans _ _ _
+            ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_side
+    rcases hone with h | h
+    · exact ⟨h, Relation.EqvGen.trans _ _ _ (Relation.EqvGen.symm _ _ ht2_side) h⟩
+    · exact ⟨Relation.EqvGen.trans _ _ _ ht2_side h, h⟩
+  let Φ : List (Fin M_R.F) := List.ofFn fun k : Fin Φ_T.length =>
+    ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+      (ctx.rim.embR (Φ_T[k.1]'k.2)) (Or.inl (hΦT_inSide k.1 k.2).1)
+  have hΦ_len : Φ.length = Φ_T.length := List.length_ofFn
+  have hΦ_out : ∀ k (hk : k < Φ.length),
+      ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side (Φ[k]'hk) =
+        ctx.rim.embR (Φ_T[k]'(hΦ_len ▸ hk)) := fun k hk => by
+    have hge : Φ[k]'hk = ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+        (ctx.rim.embR (Φ_T[k]'(hΦ_len ▸ hk))) (Or.inl (hΦT_inSide k (hΦ_len ▸ hk)).1) := List.getElem_ofFn hk
+    rw [hge]; exact Map.splitOut_splitIn _ _ _ _ _
+  have hΦT_on_Γ : ∀ k (hk : k < Φ_T.length),
+      T.map.OnCycle (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (Φ_T[k]'hk) := by
+    intro k hk
+    obtain ⟨_, _, i, hi, ⟨ka, hka_e, hka_v, hka_eq, he_i⟩, _, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
+    obtain ⟨kb, hkb_v, hkb_eq⟩ := List.mem_iff_getElem.mp (hnds_sub.subset (List.getElem_mem (by omega : k + 1 < nds.length)))
+    have hkab : ka < kb := by
+      by_contra hge
+      rcases lt_or_eq_of_le (Nat.le_of_not_lt hge) with hba | rfl
+      · have h1 := sublist_idxOf_lt hnds_sub hAp.2.1 (by omega : k < nds.length) (by omega : k + 1 < nds.length) (Nat.lt_succ_self k)
+        rw [← hka_eq, ← hkb_eq, List.Nodup.idxOf_getElem hAp.2.1 ka hka_v, List.Nodup.idxOf_getElem hAp.2.1 kb hkb_v] at h1
+        omega
+      · have hkeq : k = k + 1 := (hnds_nd.getElem_inj_iff).mp (hka_eq.symm.trans hkb_eq); omega
+    have hno_mid : ∀ t (ht : t < A.verts.length), ka < t → t < kb → ¬ R.map.IsNode (A.verts[t]'ht) := by
+      intro t ht h1 h2 hnd_t
+      have ht_mem : A.verts[t]'ht ∈ nds := (hnds_iff _).mpr ⟨List.getElem_mem ht, hnd_t⟩
+      obtain ⟨q, hq, hgq⟩ := List.mem_iff_getElem.mp ht_mem
+      by_cases hqk : q ≤ k
+      · rcases lt_or_eq_of_le hqk with hlt | rfl
+        · have hord := sublist_idxOf_lt hnds_sub hAp.2.1 hq (by omega : k < nds.length) hlt
+          rw [hgq, ← hka_eq, List.Nodup.idxOf_getElem hAp.2.1 t ht, List.Nodup.idxOf_getElem hAp.2.1 ka hka_v] at hord; omega
+        · have := (hAp.2.1.getElem_inj_iff).mp (hgq.symm.trans hka_eq.symm); omega
+      · have hkq : k + 1 ≤ q := by omega
+        rcases lt_or_eq_of_le hkq with hlt | rfl
+        · have hord := sublist_idxOf_lt hnds_sub hAp.2.1 (by omega : k + 1 < nds.length) hq hlt
+          rw [hgq, ← hkb_eq, List.Nodup.idxOf_getElem hAp.2.1 t ht, List.Nodup.idxOf_getElem hAp.2.1 kb hkb_v] at hord; omega
+        · have := (hAp.2.1.getElem_inj_iff).mp (hgq.symm.trans hkb_eq.symm); omega
+    have hon := cc_chord_on_fullTrace_of_subpath T hR (hN.grounded r) (hN.avoids_center r) hAp
+      hkab hkb_v ((hnds_iff _).mp (hka_eq ▸ List.getElem_mem (by omega))).2
+      ((hnds_iff _).mp (hkb_eq ▸ List.getElem_mem (by omega))).2
+      hno_mid (fun t ht _ _ => hAv_C _ (List.getElem_mem ht))
+      (fun t ht _ _ => hAeC _ (List.getElem_mem ht)) hi he_i (hka_eq ▸ hp1) (hkb_eq ▸ hp2)
+    rwa [hka_eq, hkb_eq, ← hch_eq] at hon
+  refine ⟨⟨A, Φ_T, nds, Φ, by omega, hΦ_len, by omega, hAp, ⟨hAf, hAl⟩, hAv, hAv_C, hAeC, hAeIn,
+    hnds_nd, hnds_sub, ⟨hnds_head.trans (congrArg some hAf), hnds_last.trans (congrArg some hAl)⟩,
+    hnds_iff, hnds_off,
+    fun k hk _ => hΦ_out k hk, ?_, ?_, ?_, ?_⟩⟩
+  · intro k hk _ _
+    have hst := hΦT_st ⟨k, hΦ_len ▸ hk⟩
+    have hout := hΦ_out k hk
+    refine ⟨?_, ?_⟩
+    · change ctx.rim.M_rim.lab _ = _
+      rw [hout, ctx.rim.hMr_lab]; exact hst.1
+    · change ctx.rim.M_rim.lab (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side (M_R.t0 (Φ[k]'hk))) = _
+      rw [show ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side (M_R.t0 (Φ[k]'hk)) =
+        ctx.rim.M_rim.t0 (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side (Φ[k]'hk))
+        from Map.splitSide_t0_out ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc (Φ[k]'hk),
+        hout, ctx.rim.hMr_t0, ctx.rim.hMr_lab]; exact hst.2.1
+  · intro k hk _ _
+    obtain ⟨_, _, i, hi, ⟨ka, hka_e, hka_v, hka_eq, he_i_ka⟩, ⟨e, heA, he_i⟩, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
+    have he_lt : e < S.graph.m := (hR.edge_ends_in_cell (List.getElem_mem i.2) he_i).1
+    have hi_eq : i = Rendition.cellOfEdge hR he_lt := by
+      obtain ⟨_, _, huniq⟩ := hR.2.2.2.2.2.2.2.2.1 e he_lt
+      exact (huniq i he_i).trans (huniq _ (Rendition.cellOfEdge_mem hR he_lt)).symm
+    exact ⟨i, hi, hi_eq ▸ hAeIn e he_lt heA, ⟨ka, hka_e, hka_v, hka_eq, he_i_ka⟩, hp1, hp2, hch_eq⟩
+  · intro c hc
+    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc
+    have hin := hΦT_inSide k (hΦ_len ▸ hk)
+    refine ⟨fun h => ?_, fun h => ?_⟩
+    · have hnot := (Map.splitSide_bdryFace_iff ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc _).mp h
+      rw [hΦ_out k hk] at hnot; exact hnot hin.1
+    · have hnot := (Map.splitSide_bdryFace_iff ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc _).mp h
+      rw [show ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side (M_R.t2 (Φ[k]'hk)) =
+        ctx.rim.M_rim.t2 (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side (Φ[k]'hk))
+        from Map.splitSide_t2_out ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc (Φ[k]'hk),
+        hΦ_out k hk] at hnot; exact hnot hin.2
+  · intro c hc
+    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc
+    rw [hΦ_out k hk]
+    obtain ⟨g, hg, hse⟩ := hΦT_on_Γ k (hΦ_len ▸ hk)
+    exact ⟨ctx.rim.embR g, List.mem_map_of_mem hg, (ctx.rim.hMr_se _ _).mpr hse⟩
+
+/-- Shared exit-walk lifting proof for `hInDisk_exit14` on either the X- or Y-rectangle. -/
+private lemma cc_recDiv_exit14_core {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} (hs18 : 18 ≤ s) {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    {D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w}
+    {colCutL colCutR : Fin w}
+    (ctx : FlipRectsCtx T hR arcChoice hs hN D colCutL colCutR)
+    {Γ_Rec : List (Fin ctx.rim.M_rim.F)} (hΓ_cyc : ctx.rim.M_rim.IsCycle Γ_Rec)
+    {side : Fin ctx.rim.M_rim.F}
+    {a b c d u1 u2 : ℕ} {in1 inG in2 inRim : List ℕ}
+    {Φ1 G0 Φ2 : List (Fin T.map.F)} {rimArc : List (Fin ctx.rim.M_rim.F)}
+    (hΓ_eq : Γ_Rec = Φ1.map ctx.rim.embR ++ G0.map ctx.rim.embR ++ (Φ2.map ctx.rim.embR).reverse.map ctx.rim.M_rim.t0 ++ rimArc)
+    (hΓ_labs : Γ_Rec.map ctx.rim.M_rim.lab =
+      ([a] ++ in1 ++ [b] ++ inG ++ [c] ++ in2.reverse ++ [d] ++ inRim.reverse).map some)
+    (hnd_bdry : ([a] ++ in1 ++ [b] ++ inG ++ [c] ++ in2.reverse ++ [d] ++ inRim.reverse).Nodup)
+    (hΦ1_len : Φ1.length = in1.length + 1) (hΦ2_len : Φ2.length = in2.length + 1)
+    (hrim_len : rimArc.length = inRim.length + 1)
+    (hu1 : u1 ∈ in1) (hu2 : u2 ∈ in2)
+    {Φ14 : List (Fin (NodeMap.splitSide ctx.rim.M_rim ctx.rim.hMr_val ctx.rim.hMr_chi Γ_Rec hΓ_cyc side).F)}
+    (hΦ14_on_Γ : ∀ z ∈ Φ14, ctx.rim.M_rim.OnCycle
+      ((T.fullTrace hR (hN.grounded ⟨15, by omega⟩) (hN.avoids_center ⟨15, by omega⟩)).map ctx.rim.embR)
+      (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side z))
+    (hdiv_exit :
+      let M_R := NodeMap.splitSide ctx.rim.M_rim ctx.rim.hMr_val ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+      let b0 := ctx.rim.M_rim.toMap.splitBdryFlag ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+      let pos1 := 1 + in1.idxOf u1
+      let pos2 := 3 + in1.length + inG.length + (in2.length - 1 - in2.idxOf u2)
+      let Δ := List.ofFn (fun j : Fin (pos2 - pos1) => M_R.faceStep^[pos1 + j.1] b0) ++ Φ14.reverse.map M_R.t0
+      ∀ {x' z' : Fin M_R.F},
+        Relation.ReflTransGen
+          (fun p q => M_R.fStep p q ∨ q = M_R.t2 p ∧ ¬M_R.SameFace b0 p ∧ ¬M_R.SameFace b0 (M_R.t2 p) ∧ ¬M_R.OnCycle Φ14 p)
+          x' z' →
+        (∃ (j : ℕ) (_ : j < ([a] ++ in1 ++ [b] ++ inG ++ [c] ++ in2.reverse ++ [d] ++ inRim.reverse).length),
+          ¬ (pos1 ≤ j ∧ j < pos2) ∧ M_R.SameEdge z' (M_R.faceStep^[j] b0)) →
+        ¬ (¬ M_R.SameFaceSide Δ x' b0))
+    {i : Fin R.cells.length}
+    (hi_side : onChosenSide ctx.rim.M_rim.toMap Γ_Rec side (ctx.rim.embR (T.shrunkFace arcChoice i)))
+    {x z_exit : Fin ctx.rim.M_rim.F}
+    (hsf_x : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) x)
+    (hER : ExitReach ctx.rim.M_rim.toMap Γ_Rec side
+      ((T.fullTrace hR (hN.grounded ⟨15, by omega⟩) (hN.avoids_center ⟨15, by omega⟩)).map ctx.rim.embR) x z_exit)
+    (hexit :
+      (∃ r ∈ rimArc, ctx.rim.M_rim.SameEdge z_exit r) ∨
+      (∃ (j : ℕ) (hj : j < Φ1.length), j < ([a] ++ in1 ++ [b]).idxOf u1 ∧ ctx.rim.M_rim.SameEdge z_exit (ctx.rim.embR (Φ1[j]'hj))) ∨
+      (∃ (j : ℕ) (hj : j < Φ2.length), j < ([d] ++ in2 ++ [c]).idxOf u2 ∧ ctx.rim.M_rim.SameEdge z_exit (ctx.rim.embR (Φ2[j]'hj)))) :
+    let M_R := NodeMap.splitSide ctx.rim.M_rim ctx.rim.hMr_val ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+    let b0 := ctx.rim.M_rim.toMap.splitBdryFlag ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+    let pos1 := 1 + in1.idxOf u1
+    let pos2 := 3 + in1.length + inG.length + (in2.length - 1 - in2.idxOf u2)
+    let Δ := List.ofFn (fun j : Fin (pos2 - pos1) => M_R.faceStep^[pos1 + j.1] b0) ++ Φ14.reverse.map M_R.t0
+    M_R.SameFaceSide Δ
+      (ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+        (ctx.rim.embR (T.shrunkFace arcChoice i)) (Or.inl hi_side)) b0 := by
+  intro M_R b0 pos1 pos2 Δ
+  let bdry := [a] ++ in1 ++ [b] ++ inG ++ [c] ++ in2.reverse ++ [d] ++ inRim.reverse
+  have hpb := cc_bdry_pos_bounds (a := a) (b := b) (c := c) (d := d) (inG := inG) (inRim := inRim) hu1 hu2
+  have hx_in : onChosenSide ctx.rim.M_rim.toMap Γ_Rec side x :=
+    Relation.EqvGen.trans _ _ _ ((Map.sameFace_iff_eqvGen.mp hsf_x.symm).mono fun _ _ f => Or.inl f) hi_side
+  obtain ⟨hz_mem, hwalk⟩ := cc_exitReach_lift_splitSide ctx.rim.hMr_val ctx.rim.hMr_chi hΓ_cyc hΦ14_on_Γ hx_in hER
+  let x' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side x (Or.inl hx_in)
+  let f' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+    (ctx.rim.embR (T.shrunkFace arcChoice i)) (Or.inl hi_side)
+  let ze' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side z_exit hz_mem
+  have hsf_fx : M_R.SameFace f' x' :=
+    (Map.splitSide_sameFace_inSide ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc
+      (by rw [Map.splitOut_splitIn]; exact hi_side)).mpr (by rw [Map.splitOut_splitIn, Map.splitOut_splitIn]; exact hsf_x)
+  have hse_pos : ∀ (pos : ℕ) (hpos : pos < Γ_Rec.length),
+      ctx.rim.M_rim.SameEdge z_exit (Γ_Rec[pos]'hpos) →
+      M_R.SameEdge ze' (M_R.faceStep^[pos] b0) := by
+    intro pos hpos hse
+    have hstep_out : ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side
+        (M_R.faceStep^[pos] b0) = ctx.rim.M_rim.t2 (normCycleFlag ctx.rim.M_rim.toMap Γ_Rec side ⟨pos, hpos⟩) := by
+      change ctx.rim.M_rim.toMap.splitOut _ _ _ _ _ ((ctx.rim.M_rim.toMap.splitSide _ _ _ _ _).faceStep^[pos] (ctx.rim.M_rim.toMap.splitBdryFlag _ _ _ _ _)) = _
+      rw [Map.splitSide_bdryFace_iterate]; congr 2; exact Fin.ext (Nat.mod_eq_of_lt hpos)
+    have hnorm_se : ctx.rim.M_rim.SameEdge (Γ_Rec[pos]'hpos)
+        (ctx.rim.M_rim.t2 (normCycleFlag ctx.rim.M_rim.toMap Γ_Rec side ⟨pos, hpos⟩)) := by
+      have h1 : ctx.rim.M_rim.SameEdge (Γ_Rec[pos]'hpos) (normCycleFlag ctx.rim.M_rim.toMap Γ_Rec side ⟨pos, hpos⟩) := by
+        unfold normCycleFlag; split_ifs
+        · exact ctx.rim.M_rim.toMap.sameEdge_refl _
+        · exact ctx.rim.M_rim.toMap.sameEdge_t2 _
+      exact h1.trans (ctx.rim.M_rim.toMap.sameEdge_t2 _)
+    have hse_out : ctx.rim.M_rim.SameEdge
+        (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side ze')
+        (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi Γ_Rec hΓ_cyc side (M_R.faceStep^[pos] b0)) := by
+      rw [Map.splitOut_splitIn, hstep_out]; exact hse.trans hnorm_se
+    rcases (ctx.rim.M_rim.toMap.sameEdge_iff ctx.rim.hMr_val.1).mp hse_out with h | h | h | h
+    · exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc h) ▸ M_R.toMap.sameEdge_refl _
+    · rw [← Map.splitSide_t0_out] at h
+      exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc h) ▸ M_R.toMap.sameEdge_t0 _
+    · rw [← Map.splitSide_t2_out] at h
+      exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc h) ▸ M_R.toMap.sameEdge_t2 _
+    · rw [← Map.splitSide_t2_out, ← Map.splitSide_t0_out] at h
+      exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi hΓ_cyc h) ▸
+        (M_R.toMap.sameEdge_t2 _).trans (M_R.toMap.sameEdge_t0 _)
+  have hlen_Γ : Γ_Rec.length = bdry.length := by
+    have := congrArg List.length hΓ_labs; simpa [bdry] using this
+  have hG0_len : G0.length = inG.length + 1 := by
+    have h1 := congrArg List.length hΓ_labs
+    rw [hΓ_eq] at h1
+    simp only [List.length_map, List.length_append, List.length_reverse, List.length_singleton,
+      hΦ1_len, hΦ2_len, hrim_len] at h1
+    omega
+  have h1_lt : in1.idxOf u1 < in1.length := List.idxOf_lt_length_iff.mpr hu1
+  have h2_lt : in2.idxOf u2 < in2.length := List.idxOf_lt_length_iff.mpr hu2
+  have hx'_b0 : M_R.SameFaceSide Δ x' b0 := by
+    by_contra hnot
+    refine hdiv_exit hwalk ?_ hnot
+    rcases hexit with ⟨r, hr, hse⟩ | ⟨j, hj, hj_lt, hse⟩ | ⟨j, hj, hj_lt, hse⟩
+    · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hr
+      let pos := Φ1.length + G0.length + Φ2.length + k
+      have hpos_lt : pos < Γ_Rec.length := by
+        rw [hΓ_eq]; simp only [List.length_append, List.length_map, List.length_reverse]; dsimp only [pos]; omega
+      have hge : Γ_Rec[pos]'hpos_lt = rimArc[k]'hk := by
+        simp only [hΓ_eq, pos]
+        rw [List.getElem_append_right (by simp only [List.length_append, List.length_map, List.length_reverse]; omega)]
+        simp only [List.length_append, List.length_map, List.length_reverse, Nat.add_sub_cancel_left]
+      refine ⟨pos, hlen_Γ ▸ hpos_lt, by dsimp only [pos, pos2]; rw [hΦ1_len, hG0_len, hΦ2_len]; omega,
+        hse_pos pos hpos_lt (hge ▸ hse)⟩
+    · have hpos_lt : j < Γ_Rec.length := by
+        rw [hΓ_eq]; simp only [List.length_append, List.length_map]; omega
+      have hge : Γ_Rec[j]'hpos_lt = ctx.rim.embR (Φ1[j]'hj) := by
+        simp only [hΓ_eq]
+        rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+            List.getElem_append_left (by simp; omega), List.getElem_map]
+      have hne_a : a ≠ u1 := fun h => by
+        have hnd1 : ([a] ++ in1).Nodup :=
+          hnd_bdry.sublist (by simp only [List.append_assoc]; exact List.sublist_append_left _ _)
+        exact (List.nodup_cons.mp (by simpa using hnd1)).1 (h ▸ hu1)
+      have hidx_eq : ([a] ++ in1 ++ [b]).idxOf u1 = pos1 := by
+        dsimp only [pos1]; simp only [List.cons_append, List.nil_append, List.idxOf_cons_ne _ hne_a]
+        rw [List.idxOf_append_of_mem hu1]; omega
+      rw [hidx_eq] at hj_lt
+      exact ⟨j, hlen_Γ ▸ hpos_lt, by omega, hse_pos j hpos_lt (hge ▸ hse)⟩
+    · let pos := Φ1.length + G0.length + (Φ2.length - 1 - j)
+      have hpos_lt : pos < Γ_Rec.length := by
+        rw [hΓ_eq]; simp only [List.length_append, List.length_map, List.length_reverse]; dsimp only [pos]; omega
+      have hge : Γ_Rec[pos]'hpos_lt = ctx.rim.M_rim.t0 (ctx.rim.embR (Φ2[j]'hj)) := by
+        simp only [hΓ_eq, pos]
+        rw [List.getElem_append_left (by simp only [List.length_append, List.length_map, List.length_reverse]; omega),
+            List.getElem_append_right (by simp only [List.length_append, List.length_map, List.length_reverse]; omega)]
+        simp only [List.length_append, List.length_map, List.length_reverse, List.getElem_map,
+          List.getElem_reverse, Nat.add_sub_cancel_left]
+        congr 3; omega
+      have hne_d : d ≠ u2 := fun h => by
+        have hd_pos : bdry[3 + in1.length + inG.length + in2.length]'(by dsimp only [bdry]; simp; omega) = d := by
+          dsimp only [bdry]
+          rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
+          simp only [List.length_append, List.length_singleton, List.length_reverse]
+          have : 3 + in1.length + inG.length + in2.length -
+              (1 + in1.length + 1 + inG.length + 1 + in2.length) = 0 := by omega
+          simp [this]
+        have heq_idx := (hnd_bdry.getElem_inj_iff).mp (hd_pos.trans (h.trans hpb.2.2.2.2.2.symm))
+        omega
+      have hidx_eq : ([d] ++ in2 ++ [c]).idxOf u2 = 1 + in2.idxOf u2 := by
+        simp only [List.cons_append, List.nil_append, List.idxOf_cons_ne _ hne_d]
+        rw [List.idxOf_append_of_mem hu2]; omega
+      rw [hidx_eq] at hj_lt
+      exact ⟨pos, hlen_Γ ▸ hpos_lt,
+        by dsimp only [pos, pos2]; rw [hΦ1_len, hG0_len, hΦ2_len]; omega,
+        hse_pos pos hpos_lt (hge ▸ hse.trans (ctx.rim.M_rim.toMap.sameEdge_t0 _))⟩
+  exact Relation.EqvGen.trans _ _ _ ((Map.sameFace_iff_eqvGen.mp hsf_fx).mono fun _ _ f => Or.inl f) hx'_b0
+
 /-- Build `RecDivDataX` for all 16 cycles in `ccMRecX ctx`. -/
 public theorem cc_build_recDivData_X {S : Society} {R : Rendition} {T : TracedMap S R}
     (hS : S.IsValid) {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
@@ -1000,29 +1431,9 @@ public theorem cc_build_recDivData_X {S : Society} {R : Rendition} {T : TracedMa
       (cc_minNodeIdx_X_spec hS hCyl hw2 hP D r colCutR).2.2.1.choose)
   let posL (m : Fin 16) : ℕ := 1 + ctx.inXL.idxOf (uL m)
   let posR (m : Fin 16) : ℕ := 3 + ctx.inXL.length + ctx.inG0X.length + (ctx.inXR.length - 1 - ctx.inXR.idxOf (uR m))
-  have hpos_bounds : ∀ m : Fin 16,
-      posL m < posR m ∧ posR m < bdryX.length ∧
-      bdryX[posL m]'(by dsimp only [posL, bdryX]; have : ctx.inXL.idxOf (uL m) < ctx.inXL.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).1; simp only [List.length_append, List.length_singleton, List.length_reverse]; omega) = uL m ∧
-      bdryX[posR m]'(by dsimp only [posR, bdryX]; have : ctx.inXR.idxOf (uR m) < ctx.inXR.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.1; simp only [List.length_append, List.length_singleton, List.length_reverse]; omega) = uR m := by
-    intro m
-    have hL_lt : ctx.inXL.idxOf (uL m) < ctx.inXL.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).1
-    have hR_lt : ctx.inXR.idxOf (uR m) < ctx.inXR.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.1
-    refine ⟨by dsimp only [posL, posR]; omega, by dsimp only [posR, bdryX]; simp; omega, ?_, ?_⟩
-    · dsimp only [posL, bdryX]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_right (by simp)]
-      simp [List.getElem_idxOf hL_lt]
-    · dsimp only [posR, bdryX]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_right (by simp; omega), List.getElem_reverse]
-      simp only [List.length_append, List.length_singleton]
-      have hidx : ctx.inXR.length - 1 - (3 + ctx.inXL.length + ctx.inG0X.length +
-          (ctx.inXR.length - 1 - ctx.inXR.idxOf (uR m)) - (1 + ctx.inXL.length + 1 + ctx.inG0X.length + 1)) =
-          ctx.inXR.idxOf (uR m) := by omega
-      simp only [hidx, List.getElem_idxOf hR_lt]
-  -- Per-cycle trace + dividing-cycle package:
+  have hpos_bounds := fun m : Fin 16 => cc_bdry_pos_bounds
+    (a := ctx.xXL) (b := ctx.vXL) (c := ctx.vXR) (d := ctx.xXR) (inG := ctx.inG0X) (inRim := ctx.inX)
+    (hrung_mem m).1 (hrung_mem m).2.1
   have htLR_X : ∀ m : Fin 16,
       tLX m < tRX m ∧ tRX m < ((D.ringCyc ⟨m.1 + 1, by omega⟩).verts.rotate (D.rot ⟨m.1 + 1, by omega⟩)).length := fun m => by
     obtain ⟨h1, h2, _⟩ := cc_ringArcX_inRecX hS hCyl hs18 hw2 hP hCL_gap ctx m
@@ -1040,291 +1451,73 @@ public theorem cc_build_recDivData_X {S : Society} {R : Rendition} {T : TracedMa
     let r : Fin s := ⟨m.1 + 1, by omega⟩
     obtain ⟨htLR, htR_lt, A, hAp, hAv, hAf, hAl, hAeC, hAeIn⟩ :=
       cc_ringArcX_inRecX hS hCyl hs18 hw2 hP hCL_gap ctx m
-    have hA_len2 : 2 ≤ A.verts.length := by rw [hAv]; simp; omega
-    have hfirst_nd : R.map.IsNode A.first := by
-      rw [hAf]; exact (cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r colCutL).2.2.1.choose_spec
-    have hlast_nd : R.map.IsNode A.last := by
-      rw [hAl]; exact (cc_minNodeIdx_X_spec hS hCyl hw2 hP D r colCutR).2.2.1.choose_spec
-    have hno_ctr : ∀ e ∈ A.edges, e ∉ (R.cells[R.center]'hCyl.1).edges := fun e he =>
-      hN.avoids_center r hCyl.1 e (hAeC e he)
-    obtain ⟨Φ_T, nds, hΦT_pos, hnds_len_T, hnds_nd, hnds_sub, hnds_head, hnds_last, hnds_iff, hΦT_st⟩ :=
-      cc_tracePathInTracedMap T hR hCyl hAp hA_len2 hfirst_nd hlast_nd hno_ctr
-    have hnds0 : nds[0]'(by omega) = uL m := by
-      have := hnds_head; rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at this
-      exact (Option.some.inj this).trans hAf
-    have hndslast : nds[Φ_T.length]'(by omega) = uR m := by
-      have := hnds_last; rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at this
-      have h1 : nds[nds.length - 1]'(by omega) = nds[Φ_T.length]'(by omega) := by congr 1; omega
-      exact h1.symm.trans ((Option.some.inj this).trans hAl)
     have hAv_C : ∀ v ∈ A.verts, v ∈ (C r).verts := fun v hv => by
-      rw [hAv] at hv; simp only [List.mem_ofFn] at hv
-      obtain ⟨d, rfl⟩ := hv
+      rw [hAv] at hv; simp only [List.mem_ofFn] at hv; obtain ⟨d, rfl⟩ := hv
       exact (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem _))
-    have hnds_off : ∀ v ∈ nds, v ∈ bdryX → v = uL m ∨ v = uR m := by
-      intro v hv hvb
-      obtain ⟨hvA, hvnd⟩ := (hnds_iff v).mp hv
-      have hvC : v ∈ (C r).verts := hAv_C v hvA
-      have hnot_site : v ∉ S.sites := cc_ring_avoids_sites hCyl arcChoice hN r (by dsimp only [r]; have := m.2; omega) v hvC
-      have hnot_C0 : v ∉ (C ⟨0, hs⟩).verts := fun h0 =>
-        Set.disjoint_left.mp (hN.disjoint r ⟨0, hs⟩ (fun h => by have := congrArg Fin.val h; dsimp only [r] at this; omega)) hvC h0
-      rw [hAv] at hvA; simp only [List.mem_ofFn] at hvA
-      obtain ⟨d, hgd⟩ := hvA
-      have hnd_ov : ((D.ringCyc r).verts.rotate (D.rot r)).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
-      have hordXY1 := D.hc_strict r (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from
-        Fin.mk_lt_mk.mpr (by have := colCutL.2; omega))
-      have hordXY2 := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from
-        Fin.mk_lt_mk.mpr (by have := colCutR.2; omega))
-      have hordXY3 := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from
-        Fin.mk_lt_mk.mpr (by have := colCutR.2; omega))
-      obtain ⟨htL1, htL2, ⟨htL_lt, _⟩, htL_max⟩ := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r colCutL
-      obtain ⟨htR1, htR2, ⟨htR_lt0, _⟩, htR_min⟩ := cc_minNodeIdx_X_spec hS hCyl hw2 hP D r colCutR
-      simp only [bdryX, List.mem_append, List.mem_reverse, List.mem_singleton] at hvb
-      rcases hvb with ((((((h | h) | h) | h) | h) | h) | h) | h
-      · exact (hnot_site (h ▸ ctx.hxXL ▸ isSegmentList_subset hP.2.2.1 _ (D.xs_mem_X colCutL))).elim
-      · obtain ⟨hPXL, _⟩ := (ctx.hnds_XL_iff v).mp (by simp [h])
-        rw [ctx.hPXL_eq] at hPXL
-        obtain ⟨j, _, _, hj, hgj⟩ := (pathSlice_verts_mem _ _ v).mp hPXL
-        rcases (D.hxy_mem_C colCutL r j hj).mp (hgj ▸ hvC) with hX | hY
-        · obtain ⟨t', ht'1, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_X r colCutL v).mp ⟨j, hX.1, hX.2, hj, hgj⟩
-          have heq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = t' :=
-            (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
-          have hle := htL_max t' ht'_lt ht'1 ht'2 (hgt'.symm ▸ hvnd)
-          left; rw [← hgd]; congr 1; dsimp only [tLX]; omega
-        · obtain ⟨t', ht'1, _, ht'_lt, hgt'⟩ := (D.hc_mem_Y r colCutL v).mp ⟨j, hY.1, hY.2, hj, hgj⟩
-          have heq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = t' :=
-            (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
-          have hd_lt : d.1 < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR - cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + 1 := d.2
-          have htLR' : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR := htLR
-          have h1 : cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR ≤ D.cHi r ⟨colCutR.1, by omega⟩ := htR2
-          have h2 : D.cHi r ⟨colCutR.1, by omega⟩ < D.cLo r ⟨w + colCutL.1, by omega⟩ := hordXY2
-          omega
-      · exact (hnot_C0 (h ▸ ctx.hvXL_eq ▸ (D.hxy_mem_C colCutL ⟨0, hs⟩ ctx.kXL ctx.hkXL_lt).mpr (Or.inl ⟨ctx.hkXL_lo, ctx.hkXL_hi⟩))).elim
-      · obtain ⟨t, ht, _, _, rfl, _⟩ := (ctx.hG0X_iff v).mp (by simp [h])
-        exact (hnot_C0 ((D.hringCyc_verts ⟨0, hs⟩ _).mp (List.mem_rotate.mp (List.getElem_mem ht)))).elim
-      · exact (hnot_C0 (h ▸ ctx.hvXR_eq ▸ (D.hxy_mem_C colCutR ⟨0, hs⟩ ctx.kXR ctx.hkXR_lt).mpr (Or.inl ⟨ctx.hkXR_lo, ctx.hkXR_hi⟩))).elim
-      · obtain ⟨hPXR, _⟩ := (ctx.hnds_XR_iff v).mp (by simp [h])
-        rw [ctx.hPXR_eq] at hPXR
-        obtain ⟨j, _, _, hj, hgj⟩ := (pathSlice_verts_mem _ _ v).mp hPXR
-        rcases (D.hxy_mem_C colCutR r j hj).mp (hgj ▸ hvC) with hX | hY
-        · obtain ⟨t', ht'1, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_X r colCutR v).mp ⟨j, hX.1, hX.2, hj, hgj⟩
-          have heq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = t' :=
-            (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
-          have hle := htR_min t' ht'_lt ht'1 ht'2 (hgt'.symm ▸ hvnd)
-          have hd_lt : d.1 < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR - cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + 1 := d.2
-          have htLR' : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR := htLR
-          have hdeq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR := by omega
-          right; dsimp only [uR]; rw [← hgd]; congr 1
-        · obtain ⟨t', ht'1, _, ht'_lt, hgt'⟩ := (D.hc_mem_Y r colCutR v).mp ⟨j, hY.1, hY.2, hj, hgj⟩
-          have heq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = t' :=
-            (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
-          have hd_lt : d.1 < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR - cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + 1 := d.2
-          have htLR' : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR := htLR
-          have h1 : cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR ≤ D.cHi r ⟨colCutR.1, by omega⟩ := htR2
-          have h2 : D.cHi r ⟨colCutR.1, by omega⟩ < D.cLo r ⟨w + colCutR.1, by omega⟩ := hordXY3
-          omega
-      · exact (hnot_site (h ▸ ctx.hxXR ▸ isSegmentList_subset hP.2.2.1 _ (D.xs_mem_X colCutR))).elim
-      · have hXcut : v ∈ D.subBankX colCutL colCutR := by rw [← ctx.hX_cut]; simp [h]
-        exact (hnot_site (isSegmentList_subset hP.2.2.1 _ ((subSlice_sublist X _ _).subset hXcut))).elim
-    -- Every chord `Φ_T[k]` is strictly off `ctx.Γ_RecX` and has BOTH sides on `onChosenSide Γ_RecX side_X`!
-    have hΦT_not_on : ∀ k (hk : k < Φ_T.length), ¬ ctx.rim.M_rim.OnCycle ctx.Γ_RecX (ctx.rim.embR (Φ_T[k]'hk)) := by
-      intro k hk ⟨c, hc, hse⟩
-      obtain ⟨q, hq, rfl⟩ := List.mem_iff_getElem.mp hc
-      obtain ⟨⟨h1, hl1⟩, ⟨h2, hl2⟩⟩ := ctx.hΓX_step_labs ⟨q, hq⟩
-      obtain ⟨hsk1, hsk2, _⟩ := hΦT_st ⟨k, hk⟩
-      have hlb1 : ctx.rim.M_rim.lab (ctx.rim.embR (Φ_T[k]'hk)) = some (nds[k]'(by omega)) :=
-        (ctx.rim.hMr_lab _).trans hsk1
-      have hlb2 : ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 (ctx.rim.embR (Φ_T[k]'hk))) = some (nds[k + 1]'(by omega)) := by
-        rw [ctx.rim.hMr_t0, ctx.rim.hMr_lab]; exact hsk2
-      have hlen_Γ : ctx.Γ_RecX.length = bdryX.length := by
-        have := congrArg List.length ctx.hΓX_labs; simpa [bdryX] using this
-      have hpair : (nds[k]'(by omega) = bdryX[q]'(hlen_Γ ▸ hq) ∧
-          nds[k + 1]'(by omega) = bdryX[(q + 1) % bdryX.length]'(Nat.mod_lt _ (by omega))) ∨
-          (nds[k]'(by omega) = bdryX[(q + 1) % bdryX.length]'(Nat.mod_lt _ (by omega)) ∧
-          nds[k + 1]'(by omega) = bdryX[q]'(hlen_Γ ▸ hq)) := by
-        have hmod_eq : (q + 1) % ctx.Γ_RecX.length = (q + 1) % bdryX.length := by rw [hlen_Γ]
-        rcases (ctx.rim.M_rim.toMap.sameEdge_iff ctx.rim.hMr_val.1).mp hse with h | h | h | h
-        · left
-          have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans hl1))
-          have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans hl2))
-          exact ⟨e1, by simpa only [hmod_eq] using e2⟩
-        · right
-          have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans hl2))
-          have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
-            (by rw [ctx.rim.hMr_val.1.t0_t0]; exact hl1)))
-          exact ⟨by simpa only [hmod_eq] using e1, e2⟩
-        · left
-          have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans ((ctx.rim.hMr_val.2.1 _).2.trans hl1)))
-          have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
-            (by rw [ctx.rim.hMr_val.1.t0_t2]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl2)))
-          exact ⟨e1, by simpa only [hmod_eq] using e2⟩
-        · right
-          have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans
-            (by rw [ctx.rim.hMr_val.1.t0_t2]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl2)))
-          have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
-            (by rw [ctx.rim.hMr_val.1.t0_t0]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl1)))
-          exact ⟨by simpa only [hmod_eq] using e1, e2⟩
-      have hne_kn : nds[k]'(by omega) ≠ nds[k + 1]'(by omega) := fun h => by
-        have := (hnds_nd.getElem_inj_iff).mp h; omega
-      have hmem1 : nds[k]'(by omega) ∈ bdryX := by
-        rcases hpair with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> exact List.getElem_mem _
-      have hmem2 : nds[k + 1]'(by omega) ∈ bdryX := by
-        rcases hpair with ⟨_, h⟩ | ⟨_, h⟩ <;> rw [h] <;> exact List.getElem_mem _
-      obtain ⟨hpb1, hpb2, hgbL, hgbR⟩ := hpos_bounds m
-      have hL_lt : ctx.inXL.idxOf (uL m) < ctx.inXL.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).1
-      have hR_lt : ctx.inXR.idxOf (uR m) < ctx.inXR.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.1
-      have hgap_pos : posL m + 1 < posR m ∧ posR m + 1 < bdryX.length := by
-        dsimp only [posL, posR, bdryX]; simp; omega
-      have hq_adj : (q = posL m ∧ (q + 1) % bdryX.length = posR m) ∨
-          (q = posR m ∧ (q + 1) % bdryX.length = posL m) := by
-        rcases hnds_off _ (List.getElem_mem _) hmem1 with h1 | h1 <;>
-        rcases hnds_off _ (List.getElem_mem _) hmem2 with h2 | h2
-        · exact (hne_kn (h1.trans h2.symm)).elim
-        · rcases hpair with ⟨pa, pb⟩ | ⟨pa, pb⟩
-          · left; exact ⟨(hnd_bX.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgbL.symm)),
-              (hnd_bX.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgbR.symm))⟩
-          · right; exact ⟨(hnd_bX.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgbR.symm)),
-              (hnd_bX.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgbL.symm))⟩
-        · rcases hpair with ⟨pa, pb⟩ | ⟨pa, pb⟩
-          · right; exact ⟨(hnd_bX.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgbR.symm)),
-              (hnd_bX.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgbL.symm))⟩
-          · left; exact ⟨(hnd_bX.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgbL.symm)),
-              (hnd_bX.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgbR.symm))⟩
-        · exact (hne_kn (h1.trans h2.symm)).elim
-      rcases hq_adj with ⟨rfl, hmod⟩ | ⟨rfl, hmod⟩
-      · rw [Nat.mod_eq_of_lt (by omega)] at hmod; omega
-      · rw [Nat.mod_eq_of_lt (by omega)] at hmod; omega
-    have hΦT_inSide : ∀ k (hk : k < Φ_T.length),
-        onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecX ctx.side_X (ctx.rim.embR (Φ_T[k]'hk)) ∧
-        onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecX ctx.side_X (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
-      intro k hk
-      obtain ⟨_, _, i, hi, _, ⟨e, heA, he_i⟩, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
-      have he_lt : e < S.graph.m := (hR.edge_ends_in_cell (List.getElem_mem i.2) he_i).1
-      have hi_eq : i = Rendition.cellOfEdge hR he_lt := by
-        obtain ⟨_, _, huniq⟩ := hR.2.2.2.2.2.2.2.2.1 e he_lt
-        exact (huniq i he_i).trans (huniq _ (Rendition.cellOfEdge_mem hR he_lt)).symm
-      have hi_inX : inRecX ctx i := hi_eq ▸ hAeIn e he_lt heA
-      have hne_kn : nds[k]'(by omega) ≠ nds[k + 1]'(by omega) := fun h => by
-        have := (hnds_nd.getElem_inj_iff).mp h; omega
-      have hnot_on := hΦT_not_on k hk
-      have hnot_out : ¬ T.map.SameFace T.outerFlag (T.shrunkFace arcChoice i) :=
-        fun h => cc_shrunkFace_ne_outer T arcChoice i h.symm
-      have ht2_side : ctx.rim.M_rim.SameFaceSide ctx.Γ_RecX (ctx.rim.embR (Φ_T[k]'hk))
-          (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) :=
-        Relation.EqvGen.rel _ _ (Or.inr ⟨rfl, hnot_on⟩)
-      have hone : onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecX ctx.side_X (ctx.rim.embR (Φ_T[k]'hk)) ∨
-          onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecX ctx.side_X (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
-        by_cases harc : arcChoice i = false
-        · left
-          have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (Φ_T[k]'hk) := by
-            simp only [TracedMap.shrunkFace, dite_eq_right hi, harc, Bool.false_eq_true, ↓reduceIte]
-            exact (hch_eq ▸ (T.cellData i hi).chord_sameFace_faceA _ hp1 _ hp2 hne_kn).symm
-          have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.embR (Φ_T[k]'hk)) :=
-            ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
-          exact Relation.EqvGen.trans _ _ _
-            ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_inX.2
-        · have harcT : arcChoice i = true := Bool.eq_true_of_not_eq_false harc
-          by_cases hlen2 : R.cells[i].ports.length = 2
-          · right
-            have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (T.map.t2 (Φ_T[k]'hk)) := by
-              simp only [TracedMap.shrunkFace, dite_eq_right hi, harcT, ↓reduceIte]
-              exact (hch_eq ▸ (T.cellData i hi).chord_t2_faceB_of_two hlen2 _ hp1 _ hp2 hne_kn).symm
-            have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
-              rw [ctx.rim.hMr_t2]; exact ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
-            exact Relation.EqvGen.trans _ _ _
-              ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_inX.2
-          · left
-            have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (Φ_T[k]'hk) := by
-              simp only [TracedMap.shrunkFace, dite_eq_right hi, harcT, ↓reduceIte,
-                (T.cellData i hi).faceB_eq_of_ne_two hlen2]
-              exact (hch_eq ▸ (T.cellData i hi).chord_sameFace_faceA _ hp1 _ hp2 hne_kn).symm
-            have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.embR (Φ_T[k]'hk)) :=
-              ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
-            exact Relation.EqvGen.trans _ _ _
-              ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_inX.2
-      rcases hone with h | h
-      · exact ⟨h, Relation.EqvGen.trans _ _ _ (Relation.EqvGen.symm _ _ ht2_side) h⟩
-      · exact ⟨Relation.EqvGen.trans _ _ _ ht2_side h, h⟩
-    let Φ : List (Fin M_R.F) := List.ofFn fun k : Fin Φ_T.length =>
-      ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X
-        (ctx.rim.embR (Φ_T[k.1]'k.2)) (Or.inl (hΦT_inSide k.1 k.2).1)
-    have hΦ_len : Φ.length = Φ_T.length := List.length_ofFn
-    have hΦ_out : ∀ k (hk : k < Φ.length),
-        ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X (Φ[k]'hk) =
-          ctx.rim.embR (Φ_T[k]'(hΦ_len ▸ hk)) := fun k hk => by
-      have hge : Φ[k]'hk = ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X
-          (ctx.rim.embR (Φ_T[k]'(hΦ_len ▸ hk))) (Or.inl (hΦT_inSide k (hΦ_len ▸ hk)).1) := List.getElem_ofFn hk
-      rw [hge]; exact Map.splitOut_splitIn _ _ _ _ _
-    -- Every chord `Φ_T[k]` lies on `T.fullTrace hR (hN.grounded r) (hN.avoids_center r)`:
-    have hΦT_on_Γ : ∀ k (hk : k < Φ_T.length),
-        T.map.OnCycle (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (Φ_T[k]'hk) := by
-      intro k hk
-      obtain ⟨_, _, i, hi, ⟨ka, hka_e, hka_v, hka_eq, he_i⟩, _, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
-      obtain ⟨kb, hkb_v, hkb_eq⟩ := List.mem_iff_getElem.mp (hnds_sub.subset (List.getElem_mem (by omega : k + 1 < nds.length)))
-      have hkab : ka < kb := by
-        by_contra hge
-        rcases lt_or_eq_of_le (Nat.le_of_not_lt hge) with hba | rfl
-        · have h1 := sublist_idxOf_lt hnds_sub hAp.2.1 (by omega : k < nds.length) (by omega : k + 1 < nds.length) (Nat.lt_succ_self k)
-          rw [← hka_eq, ← hkb_eq, List.Nodup.idxOf_getElem hAp.2.1 ka hka_v, List.Nodup.idxOf_getElem hAp.2.1 kb hkb_v] at h1
-          omega
-        · have hkeq : k = k + 1 := (hnds_nd.getElem_inj_iff).mp (hka_eq.symm.trans hkb_eq); omega
-      have hno_mid : ∀ t (ht : t < A.verts.length), ka < t → t < kb → ¬ R.map.IsNode (A.verts[t]'ht) := by
-        intro t ht h1 h2 hnd_t
-        have ht_mem : A.verts[t]'ht ∈ nds := (hnds_iff _).mpr ⟨List.getElem_mem ht, hnd_t⟩
-        obtain ⟨q, hq, hgq⟩ := List.mem_iff_getElem.mp ht_mem
-        by_cases hqk : q ≤ k
-        · rcases lt_or_eq_of_le hqk with hlt | rfl
-          · have hord := sublist_idxOf_lt hnds_sub hAp.2.1 hq (by omega : k < nds.length) hlt
-            rw [hgq, ← hka_eq, List.Nodup.idxOf_getElem hAp.2.1 t ht, List.Nodup.idxOf_getElem hAp.2.1 ka hka_v] at hord; omega
-          · have := (hAp.2.1.getElem_inj_iff).mp (hgq.symm.trans hka_eq.symm); omega
-        · have hkq : k + 1 ≤ q := by omega
-          rcases lt_or_eq_of_le hkq with hlt | rfl
-          · have hord := sublist_idxOf_lt hnds_sub hAp.2.1 (by omega : k + 1 < nds.length) hq hlt
-            rw [hgq, ← hkb_eq, List.Nodup.idxOf_getElem hAp.2.1 t ht, List.Nodup.idxOf_getElem hAp.2.1 kb hkb_v] at hord; omega
-          · have := (hAp.2.1.getElem_inj_iff).mp (hgq.symm.trans hkb_eq.symm); omega
-      have hon := cc_chord_on_fullTrace_of_subpath T hR (hN.grounded r) (hN.avoids_center r) hAp
-        hkab hkb_v ((hnds_iff _).mp (hka_eq ▸ List.getElem_mem (by omega))).2
-        ((hnds_iff _).mp (hkb_eq ▸ List.getElem_mem (by omega))).2
-        hno_mid (fun t ht _ _ => hAv_C _ (List.getElem_mem ht))
-        (fun t ht _ _ => hAeC _ (List.getElem_mem ht)) hi he_i (hka_eq ▸ hp1) (hkb_eq ▸ hp2)
-      rwa [hka_eq, hkb_eq, ← hch_eq] at hon
-    refine ⟨⟨A, Φ_T, nds, Φ, by omega, hΦ_len, by omega, hAp, ⟨hAf, hAl⟩, hAv, hAv_C, hAeC, hAeIn,
-      hnds_nd, hnds_sub, ⟨hnds_head.trans (congrArg some hAf), hnds_last.trans (congrArg some hAl)⟩,
-      hnds_iff, hnds_off,
-      fun k hk hkT => hΦ_out k hk, ?_, ?_, ?_, ?_⟩⟩
-    · intro k hk hk1 hk2
-      have hst := hΦT_st ⟨k, hΦ_len ▸ hk⟩
-      have hout := hΦ_out k hk
-      refine ⟨?_, ?_⟩
-      · change ctx.rim.M_rim.lab _ = _
-        rw [hout, ctx.rim.hMr_lab]; exact hst.1
-      · change ctx.rim.M_rim.lab (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X (M_R.t0 (Φ[k]'hk))) = _
-        rw [show ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X (M_R.t0 (Φ[k]'hk)) =
-          ctx.rim.M_rim.t0 (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X (Φ[k]'hk))
-          from Map.splitSide_t0_out ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle (Φ[k]'hk),
-          hout, ctx.rim.hMr_t0, ctx.rim.hMr_lab]; exact hst.2.1
-    · intro k hk hk1 hk2
-      obtain ⟨_, _, i, hi, ⟨ka, hka_e, hka_v, hka_eq, he_i_ka⟩, ⟨e, heA, he_i⟩, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
-      have he_lt : e < S.graph.m := (hR.edge_ends_in_cell (List.getElem_mem i.2) he_i).1
-      have hi_eq : i = Rendition.cellOfEdge hR he_lt := by
-        obtain ⟨_, _, huniq⟩ := hR.2.2.2.2.2.2.2.2.1 e he_lt
-        exact (huniq i he_i).trans (huniq _ (Rendition.cellOfEdge_mem hR he_lt)).symm
-      exact ⟨i, hi, hi_eq ▸ hAeIn e he_lt heA, ⟨ka, hka_e, hka_v, hka_eq, he_i_ka⟩, hp1, hp2, hch_eq⟩
-    · intro c hc
-      obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc
-      have hin := hΦT_inSide k (hΦ_len ▸ hk)
-      refine ⟨fun h => ?_, fun h => ?_⟩
-      · have hnot := (Map.splitSide_bdryFace_iff ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle _).mp h
-        rw [hΦ_out k hk] at hnot; exact hnot hin.1
-      · have hnot := (Map.splitSide_bdryFace_iff ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle _).mp h
-        rw [show ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X (M_R.t2 (Φ[k]'hk)) =
-          ctx.rim.M_rim.t2 (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X (Φ[k]'hk))
-          from Map.splitSide_t2_out ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle (Φ[k]'hk),
-          hΦ_out k hk] at hnot; exact hnot hin.2
-    · intro c hc
-      obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc
-      rw [hΦ_out k hk]
-      obtain ⟨g, hg, hse⟩ := hΦT_on_Γ k (hΦ_len ▸ hk)
-      exact ⟨ctx.rim.embR g, List.mem_map_of_mem hg, (ctx.rim.hMr_se _ _).mpr hse⟩
+    refine build_ringArcPkg_core hCyl ctx ctx.hΓX_cycle ctx.hΓX_labs ctx.hΓX_step_labs hnd_bX
+      (fun _ hi => hi.2) (hpos_bounds m).1 (hpos_bounds m).2.1
+      ⟨(hpos_bounds m).2.2.1, (hpos_bounds m).2.2.2.1⟩
+      (hpos_bounds m).2.2.2.2.1 (hpos_bounds m).2.2.2.2.2
+      hAp hAv hAf hAl (by rw [hAv]; simp; omega)
+      (by rw [hAf]; exact (cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r colCutL).2.2.1.choose_spec)
+      (by rw [hAl]; exact (cc_minNodeIdx_X_spec hS hCyl hw2 hP D r colCutR).2.2.1.choose_spec)
+      hAv_C hAeC hAeIn ?_
+    intro v hvA hvnd hvb
+    have hvC : v ∈ (C r).verts := hAv_C v hvA
+    have hnot_site : v ∉ S.sites := cc_ring_avoids_sites hCyl arcChoice hN r (by dsimp only [r]; have := m.2; omega) v hvC
+    have hnot_C0 : v ∉ (C ⟨0, hs⟩).verts := fun h0 =>
+      Set.disjoint_left.mp (hN.disjoint r ⟨0, hs⟩ (fun h => by have := congrArg Fin.val h; dsimp only [r] at this; omega)) hvC h0
+    rw [hAv] at hvA; simp only [List.mem_ofFn] at hvA; obtain ⟨d, hgd⟩ := hvA
+    have hnd_ov : ((D.ringCyc r).verts.rotate (D.rot r)).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
+    have hordXY2 := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from
+      Fin.mk_lt_mk.mpr (by have := colCutR.2; omega))
+    have hordXY3 := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from
+      Fin.mk_lt_mk.mpr (by have := colCutR.2; omega))
+    obtain ⟨htL1, htL2, ⟨htL_lt, _⟩, htL_max⟩ := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r colCutL
+    obtain ⟨htR1, htR2, ⟨htR_lt0, _⟩, htR_min⟩ := cc_minNodeIdx_X_spec hS hCyl hw2 hP D r colCutR
+    simp only [bdryX, List.mem_append, List.mem_reverse, List.mem_singleton] at hvb
+    rcases hvb with ((((((h | h) | h) | h) | h) | h) | h) | h
+    · exact (hnot_site (h ▸ ctx.hxXL ▸ isSegmentList_subset hP.2.2.1 _ (D.xs_mem_X colCutL))).elim
+    · obtain ⟨hPXL, _⟩ := (ctx.hnds_XL_iff v).mp (by simp [h])
+      rw [ctx.hPXL_eq] at hPXL
+      obtain ⟨j, _, _, hj, hgj⟩ := (pathSlice_verts_mem _ _ v).mp hPXL
+      rcases (D.hxy_mem_C colCutL r j hj).mp (hgj ▸ hvC) with hX | hY
+      · obtain ⟨t', ht'1, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_X r colCutL v).mp ⟨j, hX.1, hX.2, hj, hgj⟩
+        have heq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = t' := (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
+        have hle := htL_max t' ht'_lt ht'1 ht'2 (hgt'.symm ▸ hvnd)
+        left; rw [← hgd]; congr 1; dsimp only [tLX]; omega
+      · obtain ⟨t', ht'1, _, ht'_lt, hgt'⟩ := (D.hc_mem_Y r colCutL v).mp ⟨j, hY.1, hY.2, hj, hgj⟩
+        have heq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = t' := (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
+        have hd_lt : d.1 < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR - cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + 1 := d.2
+        have htLR' : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR := htLR
+        have h1 : cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR ≤ D.cHi r ⟨colCutR.1, by omega⟩ := htR2
+        have h2 : D.cHi r ⟨colCutR.1, by omega⟩ < D.cLo r ⟨w + colCutL.1, by omega⟩ := hordXY2
+        omega
+    · exact (hnot_C0 (h ▸ ctx.hvXL_eq ▸ (D.hxy_mem_C colCutL ⟨0, hs⟩ ctx.kXL ctx.hkXL_lt).mpr (Or.inl ⟨ctx.hkXL_lo, ctx.hkXL_hi⟩))).elim
+    · obtain ⟨t, ht, _, _, rfl, _⟩ := (ctx.hG0X_iff v).mp (by simp [h])
+      exact (hnot_C0 ((D.hringCyc_verts ⟨0, hs⟩ _).mp (List.mem_rotate.mp (List.getElem_mem ht)))).elim
+    · exact (hnot_C0 (h ▸ ctx.hvXR_eq ▸ (D.hxy_mem_C colCutR ⟨0, hs⟩ ctx.kXR ctx.hkXR_lt).mpr (Or.inl ⟨ctx.hkXR_lo, ctx.hkXR_hi⟩))).elim
+    · obtain ⟨hPXR, _⟩ := (ctx.hnds_XR_iff v).mp (by simp [h])
+      rw [ctx.hPXR_eq] at hPXR
+      obtain ⟨j, _, _, hj, hgj⟩ := (pathSlice_verts_mem _ _ v).mp hPXR
+      rcases (D.hxy_mem_C colCutR r j hj).mp (hgj ▸ hvC) with hX | hY
+      · obtain ⟨t', ht'1, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_X r colCutR v).mp ⟨j, hX.1, hX.2, hj, hgj⟩
+        have heq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = t' := (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
+        have hle := htR_min t' ht'_lt ht'1 ht'2 (hgt'.symm ▸ hvnd)
+        have hd_lt : d.1 < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR - cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + 1 := d.2
+        have htLR' : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR := htLR
+        have hdeq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR := by omega
+        right; dsimp only [uR]; rw [← hgd]; congr 1
+      · obtain ⟨t', ht'1, _, ht'_lt, hgt'⟩ := (D.hc_mem_Y r colCutR v).mp ⟨j, hY.1, hY.2, hj, hgj⟩
+        have heq : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + d.1 = t' := (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
+        have hd_lt : d.1 < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR - cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL + 1 := d.2
+        have htLR' : cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL < cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR := htLR
+        have h1 : cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR ≤ D.cHi r ⟨colCutR.1, by omega⟩ := htR2
+        have h2 : D.cHi r ⟨colCutR.1, by omega⟩ < D.cLo r ⟨w + colCutR.1, by omega⟩ := hordXY3
+        omega
+    · exact (hnot_site (h ▸ ctx.hxXR ▸ isSegmentList_subset hP.2.2.1 _ (D.xs_mem_X colCutR))).elim
+    · have hXcut : v ∈ D.subBankX colCutL colCutR := by rw [← ctx.hX_cut]; simp [h]
+      exact (hnot_site (isSegmentList_subset hP.2.2.1 _ ((subSlice_sublist X _ _).subset hXcut))).elim
   let pkg := fun m : Fin 16 => Classical.choice (hper_m m)
   have hnds0_pkg : ∀ m : Fin 16, (pkg m).nds[0]'(by have := (pkg m).hnds_len; omega) = uL m := fun m => by
     have h := (pkg m).hnds_ends.1
@@ -1338,12 +1531,12 @@ public theorem cc_build_recDivData_X {S : Society} {R : Rendition} {T : TracedMa
     exact h1.symm.trans (Option.some.inj h)
   have hdiv := fun m : Fin 16 => cc_splitRect_divCycle hMR_val hMR_chi hSbX hlabs_bX hnd_bX hL3_bX
     (hpos_bounds m).1 (hpos_bounds m).2.1 (pkg m).hΦ_pos (pkg m).hnds_len (pkg m).hnds_nd
-    ((hnds0_pkg m).trans (hpos_bounds m).2.2.1.symm)
-    ((hndslast_pkg m).trans (hpos_bounds m).2.2.2.symm)
+    ((hnds0_pkg m).trans (hpos_bounds m).2.2.2.2.1.symm)
+    ((hndslast_pkg m).trans (hpos_bounds m).2.2.2.2.2.symm)
     (fun v hv hvb => by
       rcases (pkg m).hnds_off v hv hvb with h | h
-      · exact Or.inl (h.trans (hpos_bounds m).2.2.1.symm)
-      · exact Or.inr (h.trans (hpos_bounds m).2.2.2.symm))
+      · exact Or.inl (h.trans (hpos_bounds m).2.2.2.2.1.symm)
+      · exact Or.inr (h.trans (hpos_bounds m).2.2.2.2.2.symm))
     (fun k hk => (pkg m).hΦ_st k hk (by have := (pkg m).hnds_len; omega) (by have := (pkg m).hnds_len; omega))
     (pkg m).hΦ_off_b
   let Δ (m : Fin 16) : List (Fin M_R.F) :=
@@ -1369,17 +1562,13 @@ public theorem cc_build_recDivData_X {S : Society} {R : Rendition} {T : TracedMa
     fun m => (pkg m).hΦ_cell, fun m => (pkg m).hΦ_off_b,
     InDiskX, fun m => (hdiv m).2.1, fun m => (hdiv m).2.2.1, fun m => (hdiv m).2.2.2.1,
     fun m => (hdiv m).2.2.2.2.1, ?_, ?_⟩⟩
-  · -- `hInDisk_nested`: `m₁ < m₂`
-    intro m₁ m₂ h12
+  · intro m₁ m₂ h12
     have hp1 : posL m₂ < posL m₁ := by
-      dsimp only [posL]
-      have h1 : ctx.inXL.idxOf (uL m₂) < ctx.inXL.idxOf (uL m₁) := (hrung_ord m₁ m₂ h12).1
-      omega
+      dsimp only [posL]; have h1 : ctx.inXL.idxOf (uL m₂) < ctx.inXL.idxOf (uL m₁) := (hrung_ord m₁ m₂ h12).1; omega
     have hp2 : posR m₁ < posR m₂ := by
       dsimp only [posR]
       have h1 : ctx.inXR.idxOf (uR m₂) < ctx.inXR.idxOf (uR m₁) := (hrung_ord m₁ m₂ h12).2.1
-      have h2 : ctx.inXR.idxOf (uR m₁) < ctx.inXR.length := List.idxOf_lt_length_iff.mpr (hrung_mem m₁).2.1
-      omega
+      have h2 : ctx.inXR.idxOf (uR m₁) < ctx.inXR.length := List.idxOf_lt_length_iff.mpr (hrung_mem m₁).2.1; omega
     have hdisj : ∀ v ∈ (pkg m₁).nds, v ∉ (pkg m₂).nds := fun v hv1 hv2 =>
       Set.disjoint_left.mp (hN.disjoint ⟨m₁.1 + 1, by omega⟩ ⟨m₂.1 + 1, by omega⟩
         (fun h => by have := congrArg Fin.val h; dsimp only at this; omega))
@@ -1387,141 +1576,27 @@ public theorem cc_build_recDivData_X {S : Society} {R : Rendition} {T : TracedMa
         ((pkg m₂).hA_verts_C v ((pkg m₂).hnds_sub.subset hv2))
     exact (hdiv m₂).2.2.2.2.2.1 hp1 (hpos_bounds m₁).1 hp2
       (pkg m₁).hΦ_pos (pkg m₁).hnds_len (pkg m₁).hnds_nd
-      ((hnds0_pkg m₁).trans (hpos_bounds m₁).2.2.1.symm)
-      ((hndslast_pkg m₁).trans (hpos_bounds m₁).2.2.2.symm)
+      ((hnds0_pkg m₁).trans (hpos_bounds m₁).2.2.2.2.1.symm)
+      ((hndslast_pkg m₁).trans (hpos_bounds m₁).2.2.2.2.2.symm)
       (fun v hv hvb => by
         rcases (pkg m₁).hnds_off v hv hvb with h | h
-        · exact Or.inl (h.trans (hpos_bounds m₁).2.2.1.symm)
-        · exact Or.inr (h.trans (hpos_bounds m₁).2.2.2.symm))
+        · exact Or.inl (h.trans (hpos_bounds m₁).2.2.2.2.1.symm)
+        · exact Or.inr (h.trans (hpos_bounds m₁).2.2.2.2.2.symm))
       hdisj
       (fun k hk => (pkg m₁).hΦ_st k hk (by have := (pkg m₁).hnds_len; omega) (by have := (pkg m₁).hnds_len; omega))
       (pkg m₁).hΦ_off_b
-  · -- `hInDisk_exit14`: `cc_outerΓ15_exit_X` → `¬ InDiskX 14`
-    intro i hi_X hi_out
+  · intro i hi_X hi_out hf_in
     obtain ⟨x, z_exit, hsf_x, _, hER, _, _, hexit_cases⟩ :=
       cc_outerΓ15_exit_X hS hCyl hs18 hw2 hP ctx hi_X hi_out
-    have hx_in : onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecX ctx.side_X x :=
-      Relation.EqvGen.trans _ _ _ ((Map.sameFace_iff_eqvGen.mp hsf_x.symm).mono fun _ _ f => Or.inl f) hi_X.2
-    obtain ⟨hz_mem, hwalk⟩ := cc_exitReach_lift_splitSide ctx.rim.hMr_val ctx.rim.hMr_chi ctx.hΓX_cycle
-      (pkg ⟨14, by decide⟩).hΦ_on_Γ hx_in hER
-    let x' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X x (Or.inl hx_in)
-    let f' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X
-      (ctx.rim.embR (T.shrunkFace arcChoice i)) (Or.inl hi_X.2)
-    let ze' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X z_exit hz_mem
-    have hsf_fx : M_R.SameFace f' x' :=
-      (Map.splitSide_sameFace_inSide ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle
-        (by rw [Map.splitOut_splitIn]; exact hi_X.2)).mpr (by rw [Map.splitOut_splitIn, Map.splitOut_splitIn]; exact hsf_x)
-    have hnot_x' : ¬ InDiskX ⟨14, by decide⟩ x' := by
-      refine (hdiv ⟨14, by decide⟩).2.2.2.2.2.2 hwalk ?_
-      -- Helper: if `z_exit` is `SameEdge` with `ctx.Γ_RecX[pos]`, then `ze'` is `SameEdge` with `M_R.faceStep^[pos] bX`!
-      have hse_pos : ∀ (pos : ℕ) (hpos : pos < ctx.Γ_RecX.length),
-          ctx.rim.M_rim.SameEdge z_exit (ctx.Γ_RecX[pos]'hpos) →
-          M_R.SameEdge ze' (M_R.faceStep^[pos] bX) := by
-        intro pos hpos hse
-        have hstep_out : ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X
-            (M_R.faceStep^[pos] bX) = ctx.rim.M_rim.t2 (normCycleFlag ctx.rim.M_rim.toMap ctx.Γ_RecX ctx.side_X ⟨pos, hpos⟩) := by
-          change ctx.rim.M_rim.toMap.splitOut _ _ _ _ _ ((ctx.rim.M_rim.toMap.splitSide _ _ _ _ _).faceStep^[pos] (ctx.rim.M_rim.toMap.splitBdryFlag _ _ _ _ _)) = _
-          rw [Map.splitSide_bdryFace_iterate]
-          congr 2; exact Fin.ext (Nat.mod_eq_of_lt hpos)
-        have hnorm_se : ctx.rim.M_rim.SameEdge (ctx.Γ_RecX[pos]'hpos)
-            (ctx.rim.M_rim.t2 (normCycleFlag ctx.rim.M_rim.toMap ctx.Γ_RecX ctx.side_X ⟨pos, hpos⟩)) := by
-          have h1 : ctx.rim.M_rim.SameEdge (ctx.Γ_RecX[pos]'hpos)
-              (normCycleFlag ctx.rim.M_rim.toMap ctx.Γ_RecX ctx.side_X ⟨pos, hpos⟩) := by
-            unfold normCycleFlag; split_ifs
-            · exact ctx.rim.M_rim.toMap.sameEdge_refl _
-            · exact ctx.rim.M_rim.toMap.sameEdge_t2 _
-          exact h1.trans (ctx.rim.M_rim.toMap.sameEdge_t2 _)
-        have hse_out : ctx.rim.M_rim.SameEdge
-            (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X ze')
-            (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecX ctx.hΓX_cycle ctx.side_X (M_R.faceStep^[pos] bX)) := by
-          rw [Map.splitOut_splitIn, hstep_out]; exact hse.trans hnorm_se
-        rcases (ctx.rim.M_rim.toMap.sameEdge_iff ctx.rim.hMr_val.1).mp hse_out with h | h | h | h
-        · exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle h) ▸ M_R.toMap.sameEdge_refl _
-        · rw [← Map.splitSide_t0_out] at h
-          exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle h) ▸ M_R.toMap.sameEdge_t0 _
-        · rw [← Map.splitSide_t2_out] at h
-          exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle h) ▸ M_R.toMap.sameEdge_t2 _
-        · rw [← Map.splitSide_t2_out, ← Map.splitSide_t0_out] at h
-          exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓX_cycle h) ▸
-            (M_R.toMap.sameEdge_t2 _).trans (M_R.toMap.sameEdge_t0 _)
-      have hlen_Γ : ctx.Γ_RecX.length = bdryX.length := by
-        have := congrArg List.length ctx.hΓX_labs; simpa [bdryX] using this
-      have hG0X_len : ctx.G0_X.length = ctx.inG0X.length + 1 := by
-        have h1 := congrArg List.length ctx.hΓX_labs
-        rw [ctx.hΓX_eq] at h1
-        simp only [List.length_map, List.length_append, List.length_reverse, List.length_singleton,
-          ctx.hΦXL_len, ctx.hΦXR_len, ctx.hrimX_len] at h1
-        omega
-      have hL14 : ctx.inXL.idxOf (uL ⟨14, by decide⟩) < ctx.inXL.length := List.idxOf_lt_length_iff.mpr (hrung_mem ⟨14, by decide⟩).1
-      have hR14 : ctx.inXR.idxOf (uR ⟨14, by decide⟩) < ctx.inXR.length := List.idxOf_lt_length_iff.mpr (hrung_mem ⟨14, by decide⟩).2.1
-      rcases hexit_cases with ⟨c, hc, hse⟩ | ⟨j, hj, hj_lt, hse⟩ | ⟨j, hj, hj_lt, hse⟩
-      · -- `c ∈ ctx.rimX` → position in the `rimX.reverse.map t0` tail (`≥ posR 14`)!
-        obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc
-        let pos := ctx.Φ_XL.length + ctx.G0_X.length + ctx.Φ_XR.length + (ctx.rimX.length - 1 - k)
-        have hpos_lt : pos < ctx.Γ_RecX.length := by
-          rw [ctx.hΓX_eq]; simp only [List.length_append, List.length_map, List.length_reverse]; dsimp only [pos]; omega
-        have hge : ctx.Γ_RecX[pos]'hpos_lt = ctx.rim.M_rim.t0 (ctx.rimX[k]'hk) := by
-          simp only [ctx.hΓX_eq, pos]
-          rw [List.getElem_append_right (by simp only [List.length_append, List.length_map, List.length_reverse]; omega)]
-          simp only [List.length_append, List.length_map, List.length_reverse, List.getElem_map,
-            List.getElem_reverse, Nat.add_sub_cancel_left]
-          congr 2; omega
-        refine ⟨pos, hlen_Γ ▸ hpos_lt, ?_, hse_pos pos hpos_lt (hge ▸ hse.trans (ctx.rim.M_rim.toMap.sameEdge_t0 _))⟩
-        dsimp only [pos, posL, posR]
-        rw [ctx.hΦXL_len, hG0X_len, ctx.hΦXR_len]; omega
-      · -- `Φ_XL[j]` with `j < ([xXL] ++ inXL ++ [vXL]).idxOf (uL 14) = 1 + inXL.idxOf (uL 14) = posL 14`!
-        have hpos_lt : j < ctx.Γ_RecX.length := by
-          rw [ctx.hΓX_eq]; simp only [List.length_append, List.length_map]; omega
-        have hge : ctx.Γ_RecX[j]'hpos_lt = ctx.rim.embR (ctx.Φ_XL[j]'hj) := by
-          simp only [ctx.hΓX_eq]
-          rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-              List.getElem_append_left (by simp; omega), List.getElem_map]
-        have hidx_eq : ([ctx.xXL] ++ ctx.inXL ++ [ctx.vXL]).idxOf (uL ⟨14, by decide⟩) = posL ⟨14, by decide⟩ := by
-          have hne_x : ctx.xXL ≠ uL ⟨14, by decide⟩ := fun h => by
-            have h1 : ctx.xXL ∈ ctx.inXL := h ▸ (hrung_mem ⟨14, by decide⟩).1
-            have hnd1 : ([ctx.xXL] ++ ctx.inXL).Nodup :=
-              hnd_bX.sublist (by simp only [bdryX, List.append_assoc]; exact List.sublist_append_left _ _)
-            exact (List.nodup_cons.mp (by simpa using hnd1)).1 h1
-          dsimp only [posL]; simp only [List.cons_append, List.nil_append, List.idxOf_cons_ne _ hne_x]
-          have hmem : uL ⟨14, by decide⟩ ∈ ctx.inXL := (hrung_mem ⟨14, by decide⟩).1
-          rw [List.idxOf_append_of_mem hmem]; omega
-        change j < ([ctx.xXL] ++ ctx.inXL ++ [ctx.vXL]).idxOf (uL ⟨14, by decide⟩) at hj_lt
-        refine ⟨j, hlen_Γ ▸ hpos_lt, ?_, hse_pos j hpos_lt (hge ▸ hse)⟩
-        rw [hidx_eq] at hj_lt; omega
-      · -- `Φ_XR[j]` with `j < ([xXR] ++ inXR ++ [vXR]).idxOf (uR 14) = 1 + inXR.idxOf (uR 14)`!
-        let pos := ctx.Φ_XL.length + ctx.G0_X.length + (ctx.Φ_XR.length - 1 - j)
-        have hpos_lt : pos < ctx.Γ_RecX.length := by
-          rw [ctx.hΓX_eq]; simp only [List.length_append, List.length_map, List.length_reverse]; dsimp only [pos]; omega
-        have hge : ctx.Γ_RecX[pos]'hpos_lt = ctx.rim.M_rim.t0 (ctx.rim.embR (ctx.Φ_XR[j]'hj)) := by
-          simp only [ctx.hΓX_eq, pos]
-          rw [List.getElem_append_left (by simp only [List.length_append, List.length_map, List.length_reverse]; omega),
-              List.getElem_append_right (by simp only [List.length_append, List.length_map, List.length_reverse]; omega)]
-          simp only [List.length_append, List.length_map, List.length_reverse, List.getElem_map,
-            List.getElem_reverse, Nat.add_sub_cancel_left]
-          congr 3; omega
-        have hidx_eq : ([ctx.xXR] ++ ctx.inXR ++ [ctx.vXR]).idxOf (uR ⟨14, by decide⟩) = 1 + ctx.inXR.idxOf (uR ⟨14, by decide⟩) := by
-          have hne_x : ctx.xXR ≠ uR ⟨14, by decide⟩ := fun h => by
-            have hx_pos : bdryX[3 + ctx.inXL.length + ctx.inG0X.length + ctx.inXR.length]'(by dsimp only [bdryX]; simp; omega) = ctx.xXR := by
-              dsimp only [bdryX]
-              rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
-              simp only [List.length_append, List.length_singleton, List.length_reverse]
-              have : 3 + ctx.inXL.length + ctx.inG0X.length + ctx.inXR.length -
-                  (1 + ctx.inXL.length + 1 + ctx.inG0X.length + 1 + ctx.inXR.length) = 0 := by omega
-              simp [this]
-            have heq_idx := (hnd_bX.getElem_inj_iff).mp (hx_pos.trans (h.trans (hpos_bounds ⟨14, by decide⟩).2.2.2.symm))
-            dsimp only [posR] at heq_idx
-            omega
-          simp only [List.cons_append, List.nil_append, List.idxOf_cons_ne _ hne_x]
-          have hmem : uR ⟨14, by decide⟩ ∈ ctx.inXR := (hrung_mem ⟨14, by decide⟩).2.1
-          rw [List.idxOf_append_of_mem hmem]; omega
-        change j < ([ctx.xXR] ++ ctx.inXR ++ [ctx.vXR]).idxOf (uR ⟨14, by decide⟩) at hj_lt
-        refine ⟨pos, hlen_Γ ▸ hpos_lt, ?_, hse_pos pos hpos_lt (hge ▸ hse.trans (ctx.rim.M_rim.toMap.sameEdge_t0 _))⟩
-        rw [hidx_eq] at hj_lt
-        dsimp only [pos, posR]
-        rw [ctx.hΦXL_len, hG0X_len, ctx.hΦXR_len]; omega
-    intro hf_in
-    exact hnot_x' (fun h => hf_in (Relation.EqvGen.trans _ _ _
-      ((Map.sameFace_iff_eqvGen.mp hsf_fx).mono fun _ _ f => Or.inl f) h))
+    exact hf_in (cc_recDiv_exit14_core hs18 ctx ctx.hΓX_cycle ctx.hΓX_eq ctx.hΓX_labs hnd_bX
+      ctx.hΦXL_len ctx.hΦXR_len (by simp [ctx.hrimX_len])
+      (hrung_mem ⟨14, by decide⟩).1 (hrung_mem ⟨14, by decide⟩).2.1
+      (pkg ⟨14, by decide⟩).hΦ_on_Γ (hdiv ⟨14, by decide⟩).2.2.2.2.2.2
+      hi_X.2 hsf_x hER
+      (hexit_cases.elim
+        (fun ⟨c, hc, hse⟩ => Or.inl ⟨ctx.rim.M_rim.t0 c, List.mem_map_of_mem (List.mem_reverse.mpr hc),
+          hse.trans (ctx.rim.M_rim.toMap.sameEdge_t0 c)⟩)
+        (fun h => Or.inr h)))
 
 /-- Build `RecDivDataY` for all 16 cycles in `ccMRecY ctx` (oriented `vR m → vL m`). -/
 public theorem cc_build_recDivData_Y {S : Society} {R : Rendition} {T : TracedMap S R}
@@ -1559,28 +1634,9 @@ public theorem cc_build_recDivData_Y {S : Society} {R : Rendition} {T : TracedMa
       (cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r colCutR).2.2.1.choose)
   let posR (m : Fin 16) : ℕ := 1 + ctx.inYR.idxOf (vR m)
   let posL (m : Fin 16) : ℕ := 3 + ctx.inYR.length + ctx.inG0Y.length + (ctx.inYL.length - 1 - ctx.inYL.idxOf (vL m))
-  have hpos_bounds : ∀ m : Fin 16,
-      posR m < posL m ∧ posL m < bdryY.length ∧
-      bdryY[posR m]'(by dsimp only [posR, bdryY]; have : ctx.inYR.idxOf (vR m) < ctx.inYR.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.2.2; simp only [List.length_append, List.length_singleton, List.length_reverse]; omega) = vR m ∧
-      bdryY[posL m]'(by dsimp only [posL, bdryY]; have : ctx.inYL.idxOf (vL m) < ctx.inYL.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.2.1; simp only [List.length_append, List.length_singleton, List.length_reverse]; omega) = vL m := by
-    intro m
-    have hR_lt : ctx.inYR.idxOf (vR m) < ctx.inYR.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.2.2
-    have hL_lt : ctx.inYL.idxOf (vL m) < ctx.inYL.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.2.1
-    refine ⟨by dsimp only [posR, posL]; omega, by dsimp only [posL, bdryY]; simp; omega, ?_, ?_⟩
-    · dsimp only [posR, bdryY]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_right (by simp)]
-      simp [List.getElem_idxOf hR_lt]
-    · dsimp only [posL, bdryY]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_right (by simp; omega), List.getElem_reverse]
-      simp only [List.length_append, List.length_singleton]
-      have hidx : ctx.inYL.length - 1 - (3 + ctx.inYR.length + ctx.inG0Y.length +
-          (ctx.inYL.length - 1 - ctx.inYL.idxOf (vL m)) - (1 + ctx.inYR.length + 1 + ctx.inG0Y.length + 1)) =
-          ctx.inYL.idxOf (vL m) := by omega
-      simp only [hidx, List.getElem_idxOf hL_lt]
+  have hpos_bounds := fun m : Fin 16 => cc_bdry_pos_bounds
+    (a := ctx.yYR) (b := ctx.vYR) (c := ctx.vYL) (d := ctx.yYL) (inG := ctx.inG0Y) (inRim := ctx.inY)
+    (hrung_mem m).2.2.2 (hrung_mem m).2.2.1
   have htLR_Y : ∀ m : Fin 16,
       tLY m < tRY m ∧ tRY m < ((D.ringCyc ⟨m.1 + 1, by omega⟩).verts.rotate (D.rot ⟨m.1 + 1, by omega⟩)).length := fun m => by
     obtain ⟨h1, h2, _⟩ := cc_ringArcY_inRecY hS hCyl hs18 hw2 hP hCL_gap ctx m
@@ -1602,294 +1658,78 @@ public theorem cc_build_recDivData_Y {S : Society} {R : Rendition} {T : TracedMa
     have hAp : A.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} := Path.reverse_isPathIn hA0p
     have hAf : A.first = vR m := (Path.reverse_first hA0p.1).trans hA0l
     have hAl : A.last = vL m := (Path.reverse_last hA0p.1).trans hA0f
-    have hA_len2 : 2 ≤ A.verts.length := by simp only [A, Path.reverse, List.length_reverse, hA0v]; simp; omega
-    have hfirst_nd : R.map.IsNode A.first := by
-      rw [hAf]; exact (cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r colCutR).2.2.1.choose_spec
-    have hlast_nd : R.map.IsNode A.last := by
-      rw [hAl]; exact (cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r colCutL).2.2.1.choose_spec
-    have hAeC : ∀ e ∈ A.edges, e ∈ (C r).edges := fun e he => hA0eC e (by simpa [A, Path.reverse] using he)
-    have hAeIn : ∀ e (he : e < S.graph.m), e ∈ A.edges → inRecY ctx (Rendition.cellOfEdge hR he) :=
-      fun e he h => hA0eIn e he (by simpa [A, Path.reverse] using h)
-    have hno_ctr : ∀ e ∈ A.edges, e ∉ (R.cells[R.center]'hCyl.1).edges := fun e he =>
-      hN.avoids_center r hCyl.1 e (hAeC e he)
-    obtain ⟨Φ_T, nds, hΦT_pos, hnds_len_T, hnds_nd, hnds_sub, hnds_head, hnds_last, hnds_iff, hΦT_st⟩ :=
-      cc_tracePathInTracedMap T hR hCyl hAp hA_len2 hfirst_nd hlast_nd hno_ctr
-    have hnds0 : nds[0]'(by omega) = vR m := by
-      have := hnds_head; rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at this
-      exact (Option.some.inj this).trans hAf
-    have hndslast : nds[Φ_T.length]'(by omega) = vL m := by
-      have := hnds_last; rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at this
-      have h1 : nds[nds.length - 1]'(by omega) = nds[Φ_T.length]'(by omega) := by congr 1; omega
-      exact h1.symm.trans ((Option.some.inj this).trans hAl)
     have hAv_C : ∀ v ∈ A.verts, v ∈ (C r).verts := fun v hv => by
       have hv0 : v ∈ A0.verts := by simpa [A, Path.reverse] using hv
-      rw [hA0v] at hv0; simp only [List.mem_ofFn] at hv0
-      obtain ⟨d, rfl⟩ := hv0
+      rw [hA0v] at hv0; simp only [List.mem_ofFn] at hv0; obtain ⟨d, rfl⟩ := hv0
       exact (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem _))
-    have hnds_off : ∀ v ∈ nds, v ∈ bdryY → v = vR m ∨ v = vL m := by
-      intro v hv hvb
-      obtain ⟨hvA, hvnd⟩ := (hnds_iff v).mp hv
-      have hvC : v ∈ (C r).verts := hAv_C v hvA
-      have hnot_site : v ∉ S.sites := cc_ring_avoids_sites hCyl arcChoice hN r (by dsimp only [r]; have := m.2; omega) v hvC
-      have hnot_C0 : v ∉ (C ⟨0, hs⟩).verts := fun h0 =>
-        Set.disjoint_left.mp (hN.disjoint r ⟨0, hs⟩ (fun h => by have := congrArg Fin.val h; dsimp only [r] at this; omega)) hvC h0
-      have hv0 : v ∈ A0.verts := by simpa [A, Path.reverse] using hvA
-      rw [hA0v] at hv0; simp only [List.mem_ofFn] at hv0
-      obtain ⟨d, hgd⟩ := hv0
-      have hnd_ov : ((D.ringCyc r).verts.rotate (D.rot r)).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
-      have hordXY1 := D.hc_strict r (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from
-        Fin.mk_lt_mk.mpr (by have := colCutL.2; omega))
-      have hordXY2 := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from
-        Fin.mk_lt_mk.mpr (by have := colCutR.2; omega))
-      obtain ⟨htL1, htL2, ⟨htL_lt, _⟩, htL_max⟩ := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r colCutL
-      obtain ⟨htR1, htR2, ⟨htR_lt0, _⟩, htR_min⟩ := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r colCutR
-      simp only [bdryY, List.mem_append, List.mem_reverse, List.mem_singleton] at hvb
-      rcases hvb with ((((((h | h) | h) | h) | h) | h) | h) | h
-      · exact (hnot_site (h ▸ ctx.hyYR ▸ isSegmentList_subset hP.2.2.2.1 _ (D.ys_mem_Y colCutR))).elim
-      · obtain ⟨hPYR, _⟩ := (ctx.hnds_YR_iff v).mp (by simp [h])
-        rw [ctx.hPYR_eq] at hPYR
-        have hraw : v ∈ (pathSlice (D.pO colCutR) ctx.kYR ((D.pO colCutR).verts.length - 1)
-            (Nat.le_sub_one_of_lt ctx.hkYR_lt) (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) ctx.hkYR_lt) Nat.zero_lt_one)).verts := by
-          simpa [Path.reverse] using hPYR
-        obtain ⟨j, _, _, hj, hgj⟩ := (pathSlice_verts_mem _ _ v).mp hraw
-        rcases (D.hxy_mem_C colCutR r j hj).mp (hgj ▸ hvC) with hX | hY
-        · obtain ⟨t', _, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_X r colCutR v).mp ⟨j, hX.1, hX.2, hj, hgj⟩
-          have heq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = t' :=
-            (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
-          omega
-        · obtain ⟨t', ht'1, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_Y r colCutR v).mp ⟨j, hY.1, hY.2, hj, hgj⟩
-          have heq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = t' :=
-            (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
-          have hle := htR_min t' ht'_lt ht'1 ht'2 (hgt'.symm ▸ hvnd)
-          have hd_lt : d.1 < cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR - cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + 1 := d.2
-          have htLR' : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL < cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR := htLR
-          have hdeq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR := by omega
-          left; rw [← hgd]; congr 1
-      · exact (hnot_C0 (h ▸ ctx.hvYR_eq ▸ (D.hxy_mem_C colCutR ⟨0, hs⟩ ctx.kYR ctx.hkYR_lt).mpr (Or.inr ⟨ctx.hkYR_lo, ctx.hkYR_hi⟩))).elim
-      · obtain ⟨t, ht, _, _, rfl, _⟩ := (ctx.hG0Y_iff v).mp (by simp [h])
-        exact (hnot_C0 ((D.hringCyc_verts ⟨0, hs⟩ _).mp (List.mem_rotate.mp (List.getElem_mem ht)))).elim
-      · exact (hnot_C0 (h ▸ ctx.hvYL_eq ▸ (D.hxy_mem_C colCutL ⟨0, hs⟩ ctx.kYL ctx.hkYL_lt).mpr (Or.inr ⟨ctx.hkYL_lo, ctx.hkYL_hi⟩))).elim
-      · obtain ⟨hPYL, _⟩ := (ctx.hnds_YL_iff v).mp (by simp [h])
-        rw [ctx.hPYL_eq] at hPYL
-        have hraw : v ∈ (pathSlice (D.pO colCutL) ctx.kYL ((D.pO colCutL).verts.length - 1)
-            (Nat.le_sub_one_of_lt ctx.hkYL_lt) (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) ctx.hkYL_lt) Nat.zero_lt_one)).verts := by
-          simpa [Path.reverse] using hPYL
-        obtain ⟨j, _, _, hj, hgj⟩ := (pathSlice_verts_mem _ _ v).mp hraw
-        rcases (D.hxy_mem_C colCutL r j hj).mp (hgj ▸ hvC) with hX | hY
-        · obtain ⟨t', _, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_X r colCutL v).mp ⟨j, hX.1, hX.2, hj, hgj⟩
-          have heq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = t' :=
-            (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
-          omega
-        · obtain ⟨t', ht'1, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_Y r colCutL v).mp ⟨j, hY.1, hY.2, hj, hgj⟩
-          have heq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = t' :=
-            (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
-          have hle := htL_max t' ht'_lt ht'1 ht'2 (hgt'.symm ▸ hvnd)
-          have hd0 : d.1 = 0 := by omega
-          right; rw [← hgd]; congr 1; dsimp only [tLY]; omega
-      · exact (hnot_site (h ▸ ctx.hyYL ▸ isSegmentList_subset hP.2.2.2.1 _ (D.ys_mem_Y colCutL))).elim
-      · have hYcut : v ∈ D.subBankY colCutL colCutR := by
-          have : v ∈ (D.subBankY colCutL colCutR).reverse := by rw [← ctx.hY_cut]; simp [h]
-          exact List.mem_reverse.mp this
-        exact (hnot_site (isSegmentList_subset hP.2.2.2.1 _ ((subSlice_sublist Y _ _).subset hYcut))).elim
-    have hΦT_not_on : ∀ k (hk : k < Φ_T.length), ¬ ctx.rim.M_rim.OnCycle ctx.Γ_RecY (ctx.rim.embR (Φ_T[k]'hk)) := by
-      intro k hk ⟨c, hc, hse⟩
-      obtain ⟨q, hq, rfl⟩ := List.mem_iff_getElem.mp hc
-      obtain ⟨⟨h1, hl1⟩, ⟨h2, hl2⟩⟩ := ctx.hΓY_step_labs ⟨q, hq⟩
-      obtain ⟨hsk1, hsk2, _⟩ := hΦT_st ⟨k, hk⟩
-      have hlb1 : ctx.rim.M_rim.lab (ctx.rim.embR (Φ_T[k]'hk)) = some (nds[k]'(by omega)) :=
-        (ctx.rim.hMr_lab _).trans hsk1
-      have hlb2 : ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 (ctx.rim.embR (Φ_T[k]'hk))) = some (nds[k + 1]'(by omega)) := by
-        rw [ctx.rim.hMr_t0, ctx.rim.hMr_lab]; exact hsk2
-      have hlen_Γ : ctx.Γ_RecY.length = bdryY.length := by
-        have := congrArg List.length ctx.hΓY_labs; simpa [bdryY] using this
-      have hpair : (nds[k]'(by omega) = bdryY[q]'(hlen_Γ ▸ hq) ∧
-          nds[k + 1]'(by omega) = bdryY[(q + 1) % bdryY.length]'(Nat.mod_lt _ (by omega))) ∨
-          (nds[k]'(by omega) = bdryY[(q + 1) % bdryY.length]'(Nat.mod_lt _ (by omega)) ∧
-          nds[k + 1]'(by omega) = bdryY[q]'(hlen_Γ ▸ hq)) := by
-        have hmod_eq : (q + 1) % ctx.Γ_RecY.length = (q + 1) % bdryY.length := by rw [hlen_Γ]
-        rcases (ctx.rim.M_rim.toMap.sameEdge_iff ctx.rim.hMr_val.1).mp hse with h | h | h | h
-        · left
-          have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans hl1))
-          have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans hl2))
-          exact ⟨e1, by simpa only [hmod_eq] using e2⟩
-        · right
-          have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans hl2))
-          have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
-            (by rw [ctx.rim.hMr_val.1.t0_t0]; exact hl1)))
-          exact ⟨by simpa only [hmod_eq] using e1, e2⟩
-        · left
-          have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans ((ctx.rim.hMr_val.2.1 _).2.trans hl1)))
-          have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
-            (by rw [ctx.rim.hMr_val.1.t0_t2]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl2)))
-          exact ⟨e1, by simpa only [hmod_eq] using e2⟩
-        · right
-          have e1 := Option.some.inj (hlb1.symm.trans ((congrArg ctx.rim.M_rim.lab h).trans
-            (by rw [ctx.rim.hMr_val.1.t0_t2]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl2)))
-          have e2 := Option.some.inj (hlb2.symm.trans ((congrArg (fun x => ctx.rim.M_rim.lab (ctx.rim.M_rim.t0 x)) h).trans
-            (by rw [ctx.rim.hMr_val.1.t0_t0]; exact (ctx.rim.hMr_val.2.1 _).2.trans hl1)))
-          exact ⟨by simpa only [hmod_eq] using e1, e2⟩
-      have hne_kn : nds[k]'(by omega) ≠ nds[k + 1]'(by omega) := fun h => by
-        have := (hnds_nd.getElem_inj_iff).mp h; omega
-      have hmem1 : nds[k]'(by omega) ∈ bdryY := by
-        rcases hpair with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> exact List.getElem_mem _
-      have hmem2 : nds[k + 1]'(by omega) ∈ bdryY := by
-        rcases hpair with ⟨_, h⟩ | ⟨_, h⟩ <;> rw [h] <;> exact List.getElem_mem _
-      obtain ⟨hpb1, hpb2, hgbR, hgbL⟩ := hpos_bounds m
-      have hR_lt : ctx.inYR.idxOf (vR m) < ctx.inYR.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.2.2
-      have hL_lt : ctx.inYL.idxOf (vL m) < ctx.inYL.length := List.idxOf_lt_length_iff.mpr (hrung_mem m).2.2.1
-      have hgap_pos : posR m + 1 < posL m ∧ posL m + 1 < bdryY.length := by
-        dsimp only [posR, posL, bdryY]; simp; omega
-      have hq_adj : (q = posR m ∧ (q + 1) % bdryY.length = posL m) ∨
-          (q = posL m ∧ (q + 1) % bdryY.length = posR m) := by
-        rcases hnds_off _ (List.getElem_mem _) hmem1 with h1 | h1 <;>
-        rcases hnds_off _ (List.getElem_mem _) hmem2 with h2 | h2
-        · exact (hne_kn (h1.trans h2.symm)).elim
-        · rcases hpair with ⟨pa, pb⟩ | ⟨pa, pb⟩
-          · left; exact ⟨(hnd_bY.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgbR.symm)),
-              (hnd_bY.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgbL.symm))⟩
-          · right; exact ⟨(hnd_bY.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgbL.symm)),
-              (hnd_bY.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgbR.symm))⟩
-        · rcases hpair with ⟨pa, pb⟩ | ⟨pa, pb⟩
-          · right; exact ⟨(hnd_bY.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgbL.symm)),
-              (hnd_bY.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgbR.symm))⟩
-          · left; exact ⟨(hnd_bY.getElem_inj_iff).mp (pb.symm.trans (h2.trans hgbR.symm)),
-              (hnd_bY.getElem_inj_iff).mp (pa.symm.trans (h1.trans hgbL.symm))⟩
-        · exact (hne_kn (h1.trans h2.symm)).elim
-      rcases hq_adj with ⟨rfl, hmod⟩ | ⟨rfl, hmod⟩
-      · rw [Nat.mod_eq_of_lt (by omega)] at hmod; omega
-      · rw [Nat.mod_eq_of_lt (by omega)] at hmod; omega
-    have hΦT_inSide : ∀ k (hk : k < Φ_T.length),
-        onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecY ctx.side_Y (ctx.rim.embR (Φ_T[k]'hk)) ∧
-        onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecY ctx.side_Y (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
-      intro k hk
-      obtain ⟨_, _, i, hi, _, ⟨e, heA, he_i⟩, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
-      have he_lt : e < S.graph.m := (hR.edge_ends_in_cell (List.getElem_mem i.2) he_i).1
-      have hi_eq : i = Rendition.cellOfEdge hR he_lt := by
-        obtain ⟨_, _, huniq⟩ := hR.2.2.2.2.2.2.2.2.1 e he_lt
-        exact (huniq i he_i).trans (huniq _ (Rendition.cellOfEdge_mem hR he_lt)).symm
-      have hi_inY : inRecY ctx i := hi_eq ▸ hAeIn e he_lt heA
-      have hne_kn : nds[k]'(by omega) ≠ nds[k + 1]'(by omega) := fun h => by
-        have := (hnds_nd.getElem_inj_iff).mp h; omega
-      have hnot_on := hΦT_not_on k hk
-      have hnot_out : ¬ T.map.SameFace T.outerFlag (T.shrunkFace arcChoice i) :=
-        fun h => cc_shrunkFace_ne_outer T arcChoice i h.symm
-      have ht2_side : ctx.rim.M_rim.SameFaceSide ctx.Γ_RecY (ctx.rim.embR (Φ_T[k]'hk))
-          (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) :=
-        Relation.EqvGen.rel _ _ (Or.inr ⟨rfl, hnot_on⟩)
-      have hone : onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecY ctx.side_Y (ctx.rim.embR (Φ_T[k]'hk)) ∨
-          onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecY ctx.side_Y (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
-        by_cases harc : arcChoice i = false
-        · left
-          have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (Φ_T[k]'hk) := by
-            simp only [TracedMap.shrunkFace, dite_eq_right hi, harc, Bool.false_eq_true, ↓reduceIte]
-            exact (hch_eq ▸ (T.cellData i hi).chord_sameFace_faceA _ hp1 _ hp2 hne_kn).symm
-          have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.embR (Φ_T[k]'hk)) :=
-            ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
-          exact Relation.EqvGen.trans _ _ _
-            ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_inY.2
-        · have harcT : arcChoice i = true := Bool.eq_true_of_not_eq_false harc
-          by_cases hlen2 : R.cells[i].ports.length = 2
-          · right
-            have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (T.map.t2 (Φ_T[k]'hk)) := by
-              simp only [TracedMap.shrunkFace, dite_eq_right hi, harcT, ↓reduceIte]
-              exact (hch_eq ▸ (T.cellData i hi).chord_t2_faceB_of_two hlen2 _ hp1 _ hp2 hne_kn).symm
-            have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.M_rim.t2 (ctx.rim.embR (Φ_T[k]'hk))) := by
-              rw [ctx.rim.hMr_t2]; exact ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
-            exact Relation.EqvGen.trans _ _ _
-              ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_inY.2
-          · left
-            have hsf_T : T.map.SameFace (T.shrunkFace arcChoice i) (Φ_T[k]'hk) := by
-              simp only [TracedMap.shrunkFace, dite_eq_right hi, harcT, ↓reduceIte,
-                (T.cellData i hi).faceB_eq_of_ne_two hlen2]
-              exact (hch_eq ▸ (T.cellData i hi).chord_sameFace_faceA _ hp1 _ hp2 hne_kn).symm
-            have hsf_R : ctx.rim.M_rim.SameFace (ctx.rim.embR (T.shrunkFace arcChoice i)) (ctx.rim.embR (Φ_T[k]'hk)) :=
-              ((ctx.rim.hMr_unt _ hnot_out).2.2.1 _).mpr hsf_T
-            exact Relation.EqvGen.trans _ _ _
-              ((Map.sameFace_iff_eqvGen.mp hsf_R.symm).mono fun _ _ f => Or.inl f) hi_inY.2
-      rcases hone with h | h
-      · exact ⟨h, Relation.EqvGen.trans _ _ _ (Relation.EqvGen.symm _ _ ht2_side) h⟩
-      · exact ⟨Relation.EqvGen.trans _ _ _ ht2_side h, h⟩
-    let Φ : List (Fin M_R.F) := List.ofFn fun k : Fin Φ_T.length =>
-      ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y
-        (ctx.rim.embR (Φ_T[k.1]'k.2)) (Or.inl (hΦT_inSide k.1 k.2).1)
-    have hΦ_len : Φ.length = Φ_T.length := List.length_ofFn
-    have hΦ_out : ∀ k (hk : k < Φ.length),
-        ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y (Φ[k]'hk) =
-          ctx.rim.embR (Φ_T[k]'(hΦ_len ▸ hk)) := fun k hk => by
-      have hge : Φ[k]'hk = ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y
-          (ctx.rim.embR (Φ_T[k]'(hΦ_len ▸ hk))) (Or.inl (hΦT_inSide k (hΦ_len ▸ hk)).1) := List.getElem_ofFn hk
-      rw [hge]; exact Map.splitOut_splitIn _ _ _ _ _
-    have hΦT_on_Γ : ∀ k (hk : k < Φ_T.length),
-        T.map.OnCycle (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (Φ_T[k]'hk) := by
-      intro k hk
-      obtain ⟨_, _, i, hi, ⟨ka, hka_e, hka_v, hka_eq, he_i⟩, _, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
-      obtain ⟨kb, hkb_v, hkb_eq⟩ := List.mem_iff_getElem.mp (hnds_sub.subset (List.getElem_mem (by omega : k + 1 < nds.length)))
-      have hkab : ka < kb := by
-        by_contra hge
-        rcases lt_or_eq_of_le (Nat.le_of_not_lt hge) with hba | rfl
-        · have h1 := sublist_idxOf_lt hnds_sub hAp.2.1 (by omega : k < nds.length) (by omega : k + 1 < nds.length) (Nat.lt_succ_self k)
-          rw [← hka_eq, ← hkb_eq, List.Nodup.idxOf_getElem hAp.2.1 ka hka_v, List.Nodup.idxOf_getElem hAp.2.1 kb hkb_v] at h1
-          omega
-        · have hkeq : k = k + 1 := (hnds_nd.getElem_inj_iff).mp (hka_eq.symm.trans hkb_eq); omega
-      have hno_mid : ∀ t (ht : t < A.verts.length), ka < t → t < kb → ¬ R.map.IsNode (A.verts[t]'ht) := by
-        intro t ht h1 h2 hnd_t
-        have ht_mem : A.verts[t]'ht ∈ nds := (hnds_iff _).mpr ⟨List.getElem_mem ht, hnd_t⟩
-        obtain ⟨q, hq, hgq⟩ := List.mem_iff_getElem.mp ht_mem
-        by_cases hqk : q ≤ k
-        · rcases lt_or_eq_of_le hqk with hlt | rfl
-          · have hord := sublist_idxOf_lt hnds_sub hAp.2.1 hq (by omega : k < nds.length) hlt
-            rw [hgq, ← hka_eq, List.Nodup.idxOf_getElem hAp.2.1 t ht, List.Nodup.idxOf_getElem hAp.2.1 ka hka_v] at hord; omega
-          · have := (hAp.2.1.getElem_inj_iff).mp (hgq.symm.trans hka_eq.symm); omega
-        · have hkq : k + 1 ≤ q := by omega
-          rcases lt_or_eq_of_le hkq with hlt | rfl
-          · have hord := sublist_idxOf_lt hnds_sub hAp.2.1 (by omega : k + 1 < nds.length) hq hlt
-            rw [hgq, ← hkb_eq, List.Nodup.idxOf_getElem hAp.2.1 t ht, List.Nodup.idxOf_getElem hAp.2.1 kb hkb_v] at hord; omega
-          · have := (hAp.2.1.getElem_inj_iff).mp (hgq.symm.trans hkb_eq.symm); omega
-      have hon := cc_chord_on_fullTrace_of_subpath T hR (hN.grounded r) (hN.avoids_center r) hAp
-        hkab hkb_v ((hnds_iff _).mp (hka_eq ▸ List.getElem_mem (by omega))).2
-        ((hnds_iff _).mp (hkb_eq ▸ List.getElem_mem (by omega))).2
-        hno_mid (fun t ht _ _ => hAv_C _ (List.getElem_mem ht))
-        (fun t ht _ _ => hAeC _ (List.getElem_mem ht)) hi he_i (hka_eq ▸ hp1) (hkb_eq ▸ hp2)
-      rwa [hka_eq, hkb_eq, ← hch_eq] at hon
-    refine ⟨⟨A, Φ_T, nds, Φ, by omega, hΦ_len, by omega, hAp, ⟨hAf, hAl⟩,
-      by simp only [A, Path.reverse, hA0v]; rfl, hAv_C, hAeC, hAeIn,
-      hnds_nd, hnds_sub, ⟨hnds_head.trans (congrArg some hAf), hnds_last.trans (congrArg some hAl)⟩,
-      hnds_iff, hnds_off,
-      fun k hk hkT => hΦ_out k hk, ?_, ?_, ?_, ?_⟩⟩
-    · intro k hk hk1 hk2
-      have hst := hΦT_st ⟨k, hΦ_len ▸ hk⟩
-      have hout := hΦ_out k hk
-      refine ⟨?_, ?_⟩
-      · change ctx.rim.M_rim.lab _ = _
-        rw [hout, ctx.rim.hMr_lab]; exact hst.1
-      · change ctx.rim.M_rim.lab (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y (M_R.t0 (Φ[k]'hk))) = _
-        rw [show ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y (M_R.t0 (Φ[k]'hk)) =
-          ctx.rim.M_rim.t0 (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y (Φ[k]'hk))
-          from Map.splitSide_t0_out ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle (Φ[k]'hk),
-          hout, ctx.rim.hMr_t0, ctx.rim.hMr_lab]; exact hst.2.1
-    · intro k hk hk1 hk2
-      obtain ⟨_, _, i, hi, ⟨ka, hka_e, hka_v, hka_eq, he_i_ka⟩, ⟨e, heA, he_i⟩, hp1, hp2, hch_eq⟩ := hΦT_st ⟨k, hk⟩
-      have he_lt : e < S.graph.m := (hR.edge_ends_in_cell (List.getElem_mem i.2) he_i).1
-      have hi_eq : i = Rendition.cellOfEdge hR he_lt := by
-        obtain ⟨_, _, huniq⟩ := hR.2.2.2.2.2.2.2.2.1 e he_lt
-        exact (huniq i he_i).trans (huniq _ (Rendition.cellOfEdge_mem hR he_lt)).symm
-      exact ⟨i, hi, hi_eq ▸ hAeIn e he_lt heA, ⟨ka, hka_e, hka_v, hka_eq, he_i_ka⟩, hp1, hp2, hch_eq⟩
-    · intro c hc
-      obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc
-      have hin := hΦT_inSide k (hΦ_len ▸ hk)
-      refine ⟨fun h => ?_, fun h => ?_⟩
-      · have hnot := (Map.splitSide_bdryFace_iff ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle _).mp h
-        rw [hΦ_out k hk] at hnot; exact hnot hin.1
-      · have hnot := (Map.splitSide_bdryFace_iff ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle _).mp h
-        rw [show ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y (M_R.t2 (Φ[k]'hk)) =
-          ctx.rim.M_rim.t2 (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y (Φ[k]'hk))
-          from Map.splitSide_t2_out ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle (Φ[k]'hk),
-          hΦ_out k hk] at hnot; exact hnot hin.2
-    · intro c hc
-      obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc
-      rw [hΦ_out k hk]
-      obtain ⟨g, hg, hse⟩ := hΦT_on_Γ k (hΦ_len ▸ hk)
-      exact ⟨ctx.rim.embR g, List.mem_map_of_mem hg, (ctx.rim.hMr_se _ _).mpr hse⟩
+    refine build_ringArcPkg_core hCyl ctx ctx.hΓY_cycle ctx.hΓY_labs ctx.hΓY_step_labs hnd_bY
+      (fun _ hi => hi.2) (hpos_bounds m).1 (hpos_bounds m).2.1
+      ⟨(hpos_bounds m).2.2.1, (hpos_bounds m).2.2.2.1⟩
+      (hpos_bounds m).2.2.2.2.1 (hpos_bounds m).2.2.2.2.2
+      hAp (by simp only [A, Path.reverse, hA0v]; rfl) hAf hAl
+      (by simp only [A, Path.reverse, List.length_reverse, hA0v]; simp; omega)
+      (by rw [hAf]; exact (cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r colCutR).2.2.1.choose_spec)
+      (by rw [hAl]; exact (cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r colCutL).2.2.1.choose_spec)
+      hAv_C (fun e he => hA0eC e (by simpa [A, Path.reverse] using he))
+      (fun e he h => hA0eIn e he (by simpa [A, Path.reverse] using h)) ?_
+    intro v hvA hvnd hvb
+    have hvC : v ∈ (C r).verts := hAv_C v hvA
+    have hnot_site : v ∉ S.sites := cc_ring_avoids_sites hCyl arcChoice hN r (by dsimp only [r]; have := m.2; omega) v hvC
+    have hnot_C0 : v ∉ (C ⟨0, hs⟩).verts := fun h0 =>
+      Set.disjoint_left.mp (hN.disjoint r ⟨0, hs⟩ (fun h => by have := congrArg Fin.val h; dsimp only [r] at this; omega)) hvC h0
+    have hv0 : v ∈ A0.verts := by simpa [A, Path.reverse] using hvA
+    rw [hA0v] at hv0; simp only [List.mem_ofFn] at hv0; obtain ⟨d, hgd⟩ := hv0
+    have hnd_ov : ((D.ringCyc r).verts.rotate (D.rot r)).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
+    have hordXY1 := D.hc_strict r (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from
+      Fin.mk_lt_mk.mpr (by have := colCutL.2; omega))
+    have hordXY2 := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from
+      Fin.mk_lt_mk.mpr (by have := colCutR.2; omega))
+    obtain ⟨htL1, htL2, ⟨htL_lt, _⟩, htL_max⟩ := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r colCutL
+    obtain ⟨htR1, htR2, ⟨htR_lt0, _⟩, htR_min⟩ := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r colCutR
+    simp only [bdryY, List.mem_append, List.mem_reverse, List.mem_singleton] at hvb
+    rcases hvb with ((((((h | h) | h) | h) | h) | h) | h) | h
+    · exact (hnot_site (h ▸ ctx.hyYR ▸ isSegmentList_subset hP.2.2.2.1 _ (D.ys_mem_Y colCutR))).elim
+    · obtain ⟨hPYR, _⟩ := (ctx.hnds_YR_iff v).mp (by simp [h])
+      rw [ctx.hPYR_eq] at hPYR
+      have hraw : v ∈ (pathSlice (D.pO colCutR) ctx.kYR ((D.pO colCutR).verts.length - 1)
+          (Nat.le_sub_one_of_lt ctx.hkYR_lt) (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) ctx.hkYR_lt) Nat.zero_lt_one)).verts := by
+        simpa [Path.reverse] using hPYR
+      obtain ⟨j, _, _, hj, hgj⟩ := (pathSlice_verts_mem _ _ v).mp hraw
+      rcases (D.hxy_mem_C colCutR r j hj).mp (hgj ▸ hvC) with hX | hY
+      · obtain ⟨t', _, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_X r colCutR v).mp ⟨j, hX.1, hX.2, hj, hgj⟩
+        have heq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = t' := (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
+        omega
+      · obtain ⟨t', ht'1, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_Y r colCutR v).mp ⟨j, hY.1, hY.2, hj, hgj⟩
+        have heq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = t' := (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
+        have hle := htR_min t' ht'_lt ht'1 ht'2 (hgt'.symm ▸ hvnd)
+        have hd_lt : d.1 < cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR - cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + 1 := d.2
+        have htLR' : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL < cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR := htLR
+        have hdeq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR := by omega
+        left; rw [← hgd]; congr 1
+    · exact (hnot_C0 (h ▸ ctx.hvYR_eq ▸ (D.hxy_mem_C colCutR ⟨0, hs⟩ ctx.kYR ctx.hkYR_lt).mpr (Or.inr ⟨ctx.hkYR_lo, ctx.hkYR_hi⟩))).elim
+    · obtain ⟨t, ht, _, _, rfl, _⟩ := (ctx.hG0Y_iff v).mp (by simp [h])
+      exact (hnot_C0 ((D.hringCyc_verts ⟨0, hs⟩ _).mp (List.mem_rotate.mp (List.getElem_mem ht)))).elim
+    · exact (hnot_C0 (h ▸ ctx.hvYL_eq ▸ (D.hxy_mem_C colCutL ⟨0, hs⟩ ctx.kYL ctx.hkYL_lt).mpr (Or.inr ⟨ctx.hkYL_lo, ctx.hkYL_hi⟩))).elim
+    · obtain ⟨hPYL, _⟩ := (ctx.hnds_YL_iff v).mp (by simp [h])
+      rw [ctx.hPYL_eq] at hPYL
+      have hraw : v ∈ (pathSlice (D.pO colCutL) ctx.kYL ((D.pO colCutL).verts.length - 1)
+          (Nat.le_sub_one_of_lt ctx.hkYL_lt) (Nat.sub_lt (Nat.lt_of_le_of_lt (Nat.zero_le _) ctx.hkYL_lt) Nat.zero_lt_one)).verts := by
+        simpa [Path.reverse] using hPYL
+      obtain ⟨j, _, _, hj, hgj⟩ := (pathSlice_verts_mem _ _ v).mp hraw
+      rcases (D.hxy_mem_C colCutL r j hj).mp (hgj ▸ hvC) with hX | hY
+      · obtain ⟨t', _, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_X r colCutL v).mp ⟨j, hX.1, hX.2, hj, hgj⟩
+        have heq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = t' := (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
+        omega
+      · obtain ⟨t', ht'1, ht'2, ht'_lt, hgt'⟩ := (D.hc_mem_Y r colCutL v).mp ⟨j, hY.1, hY.2, hj, hgj⟩
+        have heq : cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL + d.1 = t' := (hnd_ov.getElem_inj_iff).mp (hgd.trans hgt'.symm)
+        have hle := htL_max t' ht'_lt ht'1 ht'2 (hgt'.symm ▸ hvnd)
+        have hd0 : d.1 = 0 := by omega
+        right; rw [← hgd]; congr 1; dsimp only [tLY]; omega
+    · exact (hnot_site (h ▸ ctx.hyYL ▸ isSegmentList_subset hP.2.2.2.1 _ (D.ys_mem_Y colCutL))).elim
+    · have hYcut : v ∈ D.subBankY colCutL colCutR := by
+        have : v ∈ (D.subBankY colCutL colCutR).reverse := by rw [← ctx.hY_cut]; simp [h]
+        exact List.mem_reverse.mp this
+      exact (hnot_site (isSegmentList_subset hP.2.2.2.1 _ ((subSlice_sublist Y _ _).subset hYcut))).elim
   let pkg := fun m : Fin 16 => Classical.choice (hper_m m)
   have hnds0_pkg : ∀ m : Fin 16, (pkg m).nds[0]'(by have := (pkg m).hnds_len; omega) = vR m := fun m => by
     have h := (pkg m).hnds_ends.1
@@ -1903,12 +1743,12 @@ public theorem cc_build_recDivData_Y {S : Society} {R : Rendition} {T : TracedMa
     exact h1.symm.trans (Option.some.inj h)
   have hdiv := fun m : Fin 16 => cc_splitRect_divCycle hMR_val hMR_chi hSbY hlabs_bY hnd_bY hL3_bY
     (hpos_bounds m).1 (hpos_bounds m).2.1 (pkg m).hΦ_pos (pkg m).hnds_len (pkg m).hnds_nd
-    ((hnds0_pkg m).trans (hpos_bounds m).2.2.1.symm)
-    ((hndslast_pkg m).trans (hpos_bounds m).2.2.2.symm)
+    ((hnds0_pkg m).trans (hpos_bounds m).2.2.2.2.1.symm)
+    ((hndslast_pkg m).trans (hpos_bounds m).2.2.2.2.2.symm)
     (fun v hv hvb => by
       rcases (pkg m).hnds_off v hv hvb with h | h
-      · exact Or.inl (h.trans (hpos_bounds m).2.2.1.symm)
-      · exact Or.inr (h.trans (hpos_bounds m).2.2.2.symm))
+      · exact Or.inl (h.trans (hpos_bounds m).2.2.2.2.1.symm)
+      · exact Or.inr (h.trans (hpos_bounds m).2.2.2.2.2.symm))
     (fun k hk => (pkg m).hΦ_st k hk (by have := (pkg m).hnds_len; omega) (by have := (pkg m).hnds_len; omega))
     (pkg m).hΦ_off_b
   let Δ (m : Fin 16) : List (Fin M_R.F) :=
@@ -1936,14 +1776,11 @@ public theorem cc_build_recDivData_Y {S : Society} {R : Rendition} {T : TracedMa
     fun m => (hdiv m).2.2.2.2.1, ?_, ?_⟩⟩
   · intro m₁ m₂ h12
     have hp1 : posR m₂ < posR m₁ := by
-      dsimp only [posR]
-      have h1 : ctx.inYR.idxOf (vR m₂) < ctx.inYR.idxOf (vR m₁) := (hrung_ord m₁ m₂ h12).2.2.2
-      omega
+      dsimp only [posR]; have h1 : ctx.inYR.idxOf (vR m₂) < ctx.inYR.idxOf (vR m₁) := (hrung_ord m₁ m₂ h12).2.2.2; omega
     have hp2 : posL m₁ < posL m₂ := by
       dsimp only [posL]
       have h1 : ctx.inYL.idxOf (vL m₂) < ctx.inYL.idxOf (vL m₁) := (hrung_ord m₁ m₂ h12).2.2.1
-      have h2 : ctx.inYL.idxOf (vL m₁) < ctx.inYL.length := List.idxOf_lt_length_iff.mpr (hrung_mem m₁).2.2.1
-      omega
+      have h2 : ctx.inYL.idxOf (vL m₁) < ctx.inYL.length := List.idxOf_lt_length_iff.mpr (hrung_mem m₁).2.2.1; omega
     have hdisj : ∀ v ∈ (pkg m₁).nds, v ∉ (pkg m₂).nds := fun v hv1 hv2 =>
       Set.disjoint_left.mp (hN.disjoint ⟨m₁.1 + 1, by omega⟩ ⟨m₂.1 + 1, by omega⟩
         (fun h => by have := congrArg Fin.val h; dsimp only at this; omega))
@@ -1951,137 +1788,25 @@ public theorem cc_build_recDivData_Y {S : Society} {R : Rendition} {T : TracedMa
         ((pkg m₂).hA_verts_C v ((pkg m₂).hnds_sub.subset hv2))
     exact (hdiv m₂).2.2.2.2.2.1 hp1 (hpos_bounds m₁).1 hp2
       (pkg m₁).hΦ_pos (pkg m₁).hnds_len (pkg m₁).hnds_nd
-      ((hnds0_pkg m₁).trans (hpos_bounds m₁).2.2.1.symm)
-      ((hndslast_pkg m₁).trans (hpos_bounds m₁).2.2.2.symm)
+      ((hnds0_pkg m₁).trans (hpos_bounds m₁).2.2.2.2.1.symm)
+      ((hndslast_pkg m₁).trans (hpos_bounds m₁).2.2.2.2.2.symm)
       (fun v hv hvb => by
         rcases (pkg m₁).hnds_off v hv hvb with h | h
-        · exact Or.inl (h.trans (hpos_bounds m₁).2.2.1.symm)
-        · exact Or.inr (h.trans (hpos_bounds m₁).2.2.2.symm))
+        · exact Or.inl (h.trans (hpos_bounds m₁).2.2.2.2.1.symm)
+        · exact Or.inr (h.trans (hpos_bounds m₁).2.2.2.2.2.symm))
       hdisj
       (fun k hk => (pkg m₁).hΦ_st k hk (by have := (pkg m₁).hnds_len; omega) (by have := (pkg m₁).hnds_len; omega))
       (pkg m₁).hΦ_off_b
-  · intro i hi_Y hi_out
+  · intro i hi_Y hi_out hf_in
     obtain ⟨x, z_exit, hsf_x, _, hER, _, _, hexit_cases⟩ :=
       cc_outerΓ15_exit_Y hS hCyl hs18 hw2 hP ctx hi_Y hi_out
-    have hx_in : onChosenSide ctx.rim.M_rim.toMap ctx.Γ_RecY ctx.side_Y x :=
-      Relation.EqvGen.trans _ _ _ ((Map.sameFace_iff_eqvGen.mp hsf_x.symm).mono fun _ _ f => Or.inl f) hi_Y.2
-    obtain ⟨hz_mem, hwalk⟩ := cc_exitReach_lift_splitSide ctx.rim.hMr_val ctx.rim.hMr_chi ctx.hΓY_cycle
-      (pkg ⟨14, by decide⟩).hΦ_on_Γ hx_in hER
-    let x' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y x (Or.inl hx_in)
-    let f' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y
-      (ctx.rim.embR (T.shrunkFace arcChoice i)) (Or.inl hi_Y.2)
-    let ze' : Fin M_R.F := ctx.rim.M_rim.toMap.splitIn ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y z_exit hz_mem
-    have hsf_fx : M_R.SameFace f' x' :=
-      (Map.splitSide_sameFace_inSide ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle
-        (by rw [Map.splitOut_splitIn]; exact hi_Y.2)).mpr (by rw [Map.splitOut_splitIn, Map.splitOut_splitIn]; exact hsf_x)
-    have hnot_x' : ¬ InDiskY ⟨14, by decide⟩ x' := by
-      refine (hdiv ⟨14, by decide⟩).2.2.2.2.2.2 hwalk ?_
-      have hse_pos : ∀ (pos : ℕ) (hpos : pos < ctx.Γ_RecY.length),
-          ctx.rim.M_rim.SameEdge z_exit (ctx.Γ_RecY[pos]'hpos) →
-          M_R.SameEdge ze' (M_R.faceStep^[pos] bY) := by
-        intro pos hpos hse
-        have hstep_out : ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y
-            (M_R.faceStep^[pos] bY) = ctx.rim.M_rim.t2 (normCycleFlag ctx.rim.M_rim.toMap ctx.Γ_RecY ctx.side_Y ⟨pos, hpos⟩) := by
-          change ctx.rim.M_rim.toMap.splitOut _ _ _ _ _ ((ctx.rim.M_rim.toMap.splitSide _ _ _ _ _).faceStep^[pos] (ctx.rim.M_rim.toMap.splitBdryFlag _ _ _ _ _)) = _
-          rw [Map.splitSide_bdryFace_iterate]
-          congr 2; exact Fin.ext (Nat.mod_eq_of_lt hpos)
-        have hnorm_se : ctx.rim.M_rim.SameEdge (ctx.Γ_RecY[pos]'hpos)
-            (ctx.rim.M_rim.t2 (normCycleFlag ctx.rim.M_rim.toMap ctx.Γ_RecY ctx.side_Y ⟨pos, hpos⟩)) := by
-          have h1 : ctx.rim.M_rim.SameEdge (ctx.Γ_RecY[pos]'hpos)
-              (normCycleFlag ctx.rim.M_rim.toMap ctx.Γ_RecY ctx.side_Y ⟨pos, hpos⟩) := by
-            unfold normCycleFlag; split_ifs
-            · exact ctx.rim.M_rim.toMap.sameEdge_refl _
-            · exact ctx.rim.M_rim.toMap.sameEdge_t2 _
-          exact h1.trans (ctx.rim.M_rim.toMap.sameEdge_t2 _)
-        have hse_out : ctx.rim.M_rim.SameEdge
-            (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y ze')
-            (ctx.rim.M_rim.toMap.splitOut ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.Γ_RecY ctx.hΓY_cycle ctx.side_Y (M_R.faceStep^[pos] bY)) := by
-          rw [Map.splitOut_splitIn, hstep_out]; exact hse.trans hnorm_se
-        rcases (ctx.rim.M_rim.toMap.sameEdge_iff ctx.rim.hMr_val.1).mp hse_out with h | h | h | h
-        · exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle h) ▸ M_R.toMap.sameEdge_refl _
-        · rw [← Map.splitSide_t0_out] at h
-          exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle h) ▸ M_R.toMap.sameEdge_t0 _
-        · rw [← Map.splitSide_t2_out] at h
-          exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle h) ▸ M_R.toMap.sameEdge_t2 _
-        · rw [← Map.splitSide_t2_out, ← Map.splitSide_t0_out] at h
-          exact (Map.splitOut_injective ctx.rim.hMr_val.1 ctx.rim.hMr_chi ctx.hΓY_cycle h) ▸
-            (M_R.toMap.sameEdge_t2 _).trans (M_R.toMap.sameEdge_t0 _)
-      have hlen_Γ : ctx.Γ_RecY.length = bdryY.length := by
-        have := congrArg List.length ctx.hΓY_labs; simpa [bdryY] using this
-      have hG0Y_len : ctx.G0_Y.length = ctx.inG0Y.length + 1 := by
-        have h1 := congrArg List.length ctx.hΓY_labs
-        rw [ctx.hΓY_eq] at h1
-        simp only [List.length_map, List.length_append, List.length_reverse, List.length_singleton,
-          ctx.hΦYR_len, ctx.hΦYL_len, ctx.hrimY_len] at h1
-        omega
-      have hR14 : ctx.inYR.idxOf (vR ⟨14, by decide⟩) < ctx.inYR.length := List.idxOf_lt_length_iff.mpr (hrung_mem ⟨14, by decide⟩).2.2.2
-      have hL14 : ctx.inYL.idxOf (vL ⟨14, by decide⟩) < ctx.inYL.length := List.idxOf_lt_length_iff.mpr (hrung_mem ⟨14, by decide⟩).2.2.1
-      rcases hexit_cases with ⟨c, hc, hse⟩ | ⟨j, hj, hj_lt, hse⟩ | ⟨j, hj, hj_lt, hse⟩
-      · -- `c ∈ ctx.rimY_fwd` → tail (`≥ posL 14`)!
-        obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc
-        let pos := ctx.Φ_YR.length + ctx.G0_Y.length + ctx.Φ_YL.length + k
-        have hpos_lt : pos < ctx.Γ_RecY.length := by
-          rw [ctx.hΓY_eq]; simp only [List.length_append, List.length_map, List.length_reverse]; dsimp only [pos]; omega
-        have hge : ctx.Γ_RecY[pos]'hpos_lt = ctx.rimY_fwd[k]'hk := by
-          simp only [ctx.hΓY_eq, pos]
-          rw [List.getElem_append_right (by simp only [List.length_append, List.length_map, List.length_reverse]; omega)]
-          simp only [List.length_append, List.length_map, List.length_reverse, Nat.add_sub_cancel_left]
-        refine ⟨pos, hlen_Γ ▸ hpos_lt, ?_, hse_pos pos hpos_lt (hge ▸ hse)⟩
-        dsimp only [pos, posL]
-        rw [ctx.hΦYR_len, hG0Y_len, ctx.hΦYL_len]; omega
-      · -- `Φ_YL[j]` with `j < ([yYL] ++ inYL ++ [vYL]).idxOf (vL 14)`!
-        let pos := ctx.Φ_YR.length + ctx.G0_Y.length + (ctx.Φ_YL.length - 1 - j)
-        have hpos_lt : pos < ctx.Γ_RecY.length := by
-          rw [ctx.hΓY_eq]; simp only [List.length_append, List.length_map, List.length_reverse]; dsimp only [pos]; omega
-        have hge : ctx.Γ_RecY[pos]'hpos_lt = ctx.rim.M_rim.t0 (ctx.rim.embR (ctx.Φ_YL[j]'hj)) := by
-          simp only [ctx.hΓY_eq, pos]
-          rw [List.getElem_append_left (by simp only [List.length_append, List.length_map, List.length_reverse]; omega),
-              List.getElem_append_right (by simp only [List.length_append, List.length_map, List.length_reverse]; omega)]
-          simp only [List.length_append, List.length_map, List.length_reverse, List.getElem_map,
-            List.getElem_reverse, Nat.add_sub_cancel_left]
-          congr 3; omega
-        have hidx_eq : ([ctx.yYL] ++ ctx.inYL ++ [ctx.vYL]).idxOf (vL ⟨14, by decide⟩) = 1 + ctx.inYL.idxOf (vL ⟨14, by decide⟩) := by
-          have hne_y : ctx.yYL ≠ vL ⟨14, by decide⟩ := fun h => by
-            have hy_pos : bdryY[3 + ctx.inYR.length + ctx.inG0Y.length + ctx.inYL.length]'(by dsimp only [bdryY]; simp; omega) = ctx.yYL := by
-              dsimp only [bdryY]
-              rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
-              simp only [List.length_append, List.length_singleton, List.length_reverse]
-              have : 3 + ctx.inYR.length + ctx.inG0Y.length + ctx.inYL.length -
-                  (1 + ctx.inYR.length + 1 + ctx.inG0Y.length + 1 + ctx.inYL.length) = 0 := by omega
-              simp [this]
-            have heq_idx := (hnd_bY.getElem_inj_iff).mp (hy_pos.trans (h.trans (hpos_bounds ⟨14, by decide⟩).2.2.2.symm))
-            dsimp only [posL] at heq_idx
-            omega
-          simp only [List.cons_append, List.nil_append, List.idxOf_cons_ne _ hne_y]
-          have hmem : vL ⟨14, by decide⟩ ∈ ctx.inYL := (hrung_mem ⟨14, by decide⟩).2.2.1
-          rw [List.idxOf_append_of_mem hmem]; omega
-        change j < ([ctx.yYL] ++ ctx.inYL ++ [ctx.vYL]).idxOf (vL ⟨14, by decide⟩) at hj_lt
-        refine ⟨pos, hlen_Γ ▸ hpos_lt, ?_, hse_pos pos hpos_lt (hge ▸ hse.trans (ctx.rim.M_rim.toMap.sameEdge_t0 _))⟩
-        rw [hidx_eq] at hj_lt
-        dsimp only [pos, posL]
-        rw [ctx.hΦYR_len, hG0Y_len, ctx.hΦYL_len]; omega
-      · -- `Φ_YR[j]` with `j < ([yYR] ++ inYR ++ [vYR]).idxOf (vR 14) = posR 14`!
-        have hpos_lt : j < ctx.Γ_RecY.length := by
-          rw [ctx.hΓY_eq]; simp only [List.length_append, List.length_map]; omega
-        have hge : ctx.Γ_RecY[j]'hpos_lt = ctx.rim.embR (ctx.Φ_YR[j]'hj) := by
-          simp only [ctx.hΓY_eq]
-          rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-              List.getElem_append_left (by simp; omega), List.getElem_map]
-        have hidx_eq : ([ctx.yYR] ++ ctx.inYR ++ [ctx.vYR]).idxOf (vR ⟨14, by decide⟩) = posR ⟨14, by decide⟩ := by
-          have hne_y : ctx.yYR ≠ vR ⟨14, by decide⟩ := fun h => by
-            have h1 : ctx.yYR ∈ ctx.inYR := h ▸ (hrung_mem ⟨14, by decide⟩).2.2.2
-            have hnd1 : ([ctx.yYR] ++ ctx.inYR).Nodup :=
-              hnd_bY.sublist (by simp only [bdryY, List.append_assoc]; exact List.sublist_append_left _ _)
-            exact (List.nodup_cons.mp (by simpa using hnd1)).1 h1
-          dsimp only [posR]; simp only [List.cons_append, List.nil_append, List.idxOf_cons_ne _ hne_y]
-          have hmem : vR ⟨14, by decide⟩ ∈ ctx.inYR := (hrung_mem ⟨14, by decide⟩).2.2.2
-          rw [List.idxOf_append_of_mem hmem]; omega
-        change j < ([ctx.yYR] ++ ctx.inYR ++ [ctx.vYR]).idxOf (vR ⟨14, by decide⟩) at hj_lt
-        refine ⟨j, hlen_Γ ▸ hpos_lt, ?_, hse_pos j hpos_lt (hge ▸ hse)⟩
-        rw [hidx_eq] at hj_lt; omega
-    intro hf_in
-    exact hnot_x' (fun h => hf_in (Relation.EqvGen.trans _ _ _
-      ((Map.sameFace_iff_eqvGen.mp hsf_fx).mono fun _ _ f => Or.inl f) h))
+    exact hf_in (cc_recDiv_exit14_core hs18 ctx ctx.hΓY_cycle ctx.hΓY_eq ctx.hΓY_labs hnd_bY
+      ctx.hΦYR_len ctx.hΦYL_len ctx.hrimY_len
+      (hrung_mem ⟨14, by decide⟩).2.2.2 (hrung_mem ⟨14, by decide⟩).2.2.1
+      (pkg ⟨14, by decide⟩).hΦ_on_Γ (hdiv ⟨14, by decide⟩).2.2.2.2.2.2
+      hi_Y.2 hsf_x hER
+      (hexit_cases.elim (fun h => Or.inl h)
+        (fun h => Or.inr (h.elim (fun hL => Or.inr hL) (fun hR => Or.inl hR)))))
 
 end RecDivDataSection
 

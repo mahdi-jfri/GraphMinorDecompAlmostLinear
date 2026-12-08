@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.Defs
 public import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Lattice.Fold
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Hypergraphs, separations, contractions and submodularity

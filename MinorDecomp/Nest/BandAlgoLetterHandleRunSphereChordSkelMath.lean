@@ -10,6 +10,7 @@ import MinorDecomp.Nest.BandAlgoLetterHandleRunHostFacts
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereFacts
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertSkel
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Leaf `lhRunSphChordSkel`: Pure Facts, Input Bridge, and Budget Bounds

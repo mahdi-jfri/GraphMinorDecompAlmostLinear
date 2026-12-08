@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramZetaTrace0
 public import MinorDecomp.Dyn.WramPrefixList
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Clearing the closure marks at the end of `refRefine`

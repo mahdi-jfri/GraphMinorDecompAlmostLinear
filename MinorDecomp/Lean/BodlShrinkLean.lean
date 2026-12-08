@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlShrinkMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.11: the new decomposition is lean and small

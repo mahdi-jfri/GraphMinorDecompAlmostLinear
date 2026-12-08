@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.FlatTransAlgoEmptyForest
 public import MinorDecomp.Wall.FlatTransAlgoSearchMarks
 public import MinorDecomp.Wall.FlatTransAlgoGrowForest
 public import MinorDecomp.Statement.Graph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Data and word bounds for the repeated forest search

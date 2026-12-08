@@ -5,6 +5,7 @@ import MinorDecomp.Society.Stars
 import MinorDecomp.Torso.AddChords
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The annulus split of Lemma 8.7, Step 7

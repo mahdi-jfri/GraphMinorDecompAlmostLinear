@@ -10,6 +10,7 @@ import all MinorDecomp.Nest.BandAlgoRectCutMath
 import all MinorDecomp.Nest.StripRect
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The boundary of the rectangle of a strip is a cycle (`bandRect_cycle`)

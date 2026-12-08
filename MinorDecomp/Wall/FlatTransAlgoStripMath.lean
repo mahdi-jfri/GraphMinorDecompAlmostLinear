@@ -8,6 +8,7 @@ public import MinorDecomp.Wram.Induced
 import MinorDecomp.Society.Disk
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical bridge for strip isolation testing, flatness testing, and substrip extraction

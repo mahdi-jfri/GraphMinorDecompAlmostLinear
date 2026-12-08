@@ -17,6 +17,7 @@ import all MinorDecomp.Nest.BandAlgoLetterCrossCertSphere
 import MinorDecomp.Nest.BandAlgoLetterHostCertCrossMap
 import MinorDecomp.Nest.BandAlgoLetterCrossCertOut
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Pure Mathematical Facts Derivation (`BandAlgoLetterCrossRunHostFacts`)

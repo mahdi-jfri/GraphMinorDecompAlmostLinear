@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Maps.KeepSurface
 import Mathlib.Logic.Equiv.Option
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Surface-changing map operations: handles, crosscaps, and bridge joins

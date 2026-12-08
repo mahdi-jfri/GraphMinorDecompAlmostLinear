@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131Stage2
 public import MinorDecomp.Wall.Lemma131WorkDriver
 public import MinorDecomp.Wall.Lemma131RadialsAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Output-Array and Encoding-Length Bridges for Lemma 13.1

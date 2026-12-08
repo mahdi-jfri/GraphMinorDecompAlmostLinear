@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma102Contract
 public import MinorDecomp.Nest.Lemma108ToDiskSplit
 import WordRAM.Entry
 import WordRAM.Sep.Bridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The split of Lemma 10.8 in the form the program of Lemma 10.2 reads

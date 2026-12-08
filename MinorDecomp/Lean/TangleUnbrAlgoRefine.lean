@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.SBDRefine
 public import MinorDecomp.Lean.TangleUnbrAlgoRefineMath
 public import MinorDecomp.Lean.TangleUnbrAlgoSharedMark
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.5 refinement pass using `sbdRefineBySet` and Lemma 8.5

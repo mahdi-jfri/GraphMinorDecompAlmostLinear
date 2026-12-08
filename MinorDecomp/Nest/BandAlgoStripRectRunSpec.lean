@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunTabs
 public import MinorDecomp.Nest.Lemma106Hyp
 public import MinorDecomp.Wall.StripCutsTrim
 public import MinorDecomp.Wall.FlatTransAlgoStripMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rectangle of one strip: the spec of `bandStripRect`

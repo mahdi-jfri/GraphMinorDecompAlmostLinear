@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TangleUnbrAlgoStarArrays
 public import MinorDecomp.Lean.TangleUnbrAlgoStarStored
 public import MinorDecomp.Lean.TangleUnbrAlgoStarFinish
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Specification of the composed initial-star builder

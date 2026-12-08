@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131Bucket
 public import MinorDecomp.Wall.Lemma131EdgeMaps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reusable Word-RAM Lookup, Filtering, and Marking Loops for Lemma 13.1

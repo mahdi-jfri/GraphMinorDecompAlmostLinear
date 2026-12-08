@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueCells
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: the chords and the shrunk faces of a cylinder

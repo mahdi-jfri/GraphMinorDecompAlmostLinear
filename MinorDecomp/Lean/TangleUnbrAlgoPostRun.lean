@@ -1,7 +1,8 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoPostLayout
-import MinorDecomp.Lean.TangleUnbrAlgoStarTree
+import MinorDecomp.Lean.TangleUnbrAlgoStarValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Post-star setup, loop-and-clamp run, and `connChipRunFromStar` for Korhonen, Lemma 11.4

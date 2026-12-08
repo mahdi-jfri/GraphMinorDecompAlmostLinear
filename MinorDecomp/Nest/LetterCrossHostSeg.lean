@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.LetterCrossHostFarMap
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Segment and rotation combinatorics for the crosscap host (Lemma 10.7)

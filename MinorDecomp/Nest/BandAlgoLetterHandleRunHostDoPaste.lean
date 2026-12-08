@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostPaste
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Peels Driver & Slice 6 Paste Wrapper (`BandAlgoLetterHandleRunHostDoPaste`)

@@ -7,6 +7,7 @@ import Mathlib.Data.List.Rotate
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Sym.Sym2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crooked transaction exchange lemmas (`[KTW, Lemmas 3.2, 3.4, 3.5]`)

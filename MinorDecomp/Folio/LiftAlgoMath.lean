@@ -4,6 +4,7 @@ public import MinorDecomp.Folio.LiftLocalAlgo
 public import MinorDecomp.Folio.TableOpsMath
 public import MinorDecomp.Folio.TrimTreeMath
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Bridges for Algorithmic Lifting (Lemma 14.2, `LiftAlgo`)

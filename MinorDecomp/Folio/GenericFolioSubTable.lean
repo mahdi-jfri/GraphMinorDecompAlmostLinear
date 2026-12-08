@@ -6,6 +6,7 @@ public import WordRAM.Module
 public import Mathlib.Computability.Partrec
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime table generators for `[KPS, Lemma 8.1]`

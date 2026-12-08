@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramShrinkMath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Geometry Agreement & Credit Bounds for `dynStrengthen` (`WramStrengthenGeom`)

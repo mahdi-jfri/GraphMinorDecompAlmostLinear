@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandPaths
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The extended child linkages

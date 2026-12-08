@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftTree2d
 public import MinorDecomp.Dyn.WramRefineGraftBridge3g
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Component Grafting — Phase 3b-5 (Single-Leaf Unary-Wrapped Weighted Tree)

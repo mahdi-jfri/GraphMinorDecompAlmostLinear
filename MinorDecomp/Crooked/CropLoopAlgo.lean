@@ -4,6 +4,7 @@ public import MinorDecomp.Crooked.CheckAlgo
 public import MinorDecomp.Crooked.SegAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Cap-Restricting and Visit-Restricting Loops (Lemma 12.1)

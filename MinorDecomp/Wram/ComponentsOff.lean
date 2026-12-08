@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wram.Components
 public import MinorDecomp.Wram.Induced
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Components off a marked set

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Side
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The separator from a cut of the flow (a step of `splitEntry`)

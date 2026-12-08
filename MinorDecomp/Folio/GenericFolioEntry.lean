@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioBounds
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Entry-point verification for `[KPS, Lemma 8.1]` (`gfEntry_meets`)

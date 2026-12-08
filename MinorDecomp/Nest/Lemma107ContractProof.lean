@@ -11,6 +11,7 @@ import MinorDecomp.Nest.Lemma107ContractCrossClosed
 import MinorDecomp.Nest.BandAlgoLetterHandleRunHost
 import MinorDecomp.Nest.BandAlgoLetterHandleRunHostMod
 import MinorDecomp.Nest.BandAlgoLetterHandleRunOutMod
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Contract of Lemma 10.7 (`lemma107Contract`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.Improper
 public import Mathlib.Data.Set.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Target statement of Graph Minors IX (6.1) in our types

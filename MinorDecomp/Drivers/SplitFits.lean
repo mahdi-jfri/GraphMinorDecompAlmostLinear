@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.Contract
 public import MinorDecomp.Folio.Contract
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Capped threshold tester for Lemma 5.1 (`SplitFits`)

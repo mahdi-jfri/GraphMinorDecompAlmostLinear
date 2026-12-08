@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanRefine
 public import MinorDecomp.Lean.SmallLeanMinMarks
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The bags of the pre-refinement, as a program (Lemma 15.13)

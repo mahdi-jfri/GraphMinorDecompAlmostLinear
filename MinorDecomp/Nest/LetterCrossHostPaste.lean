@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.LetterCrossHostExcl
 public import MinorDecomp.Nest.BandSurface
 import MinorDecomp.Nest.Lemma107LetterRev
 import all MinorDecomp.Nest.CycleSplit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Near split and three-way paste for the crosscap host (Lemma 10.7)
@@ -68,7 +69,7 @@ private theorem pasteSimpleFace_appearsAround_R {M₁ M₂ : NodeMap} {x₁ : Fi
     simp [P, inR, hR_eq]
   rw [hlabR, hlab i]
 
-private theorem pasteSimpleFace_ex {M₁ M₂ : NodeMap} {x₁ : Fin M₁.F} {x₂ : Fin M₂.F}
+theorem pasteSimpleFace_ex {M₁ M₂ : NodeMap} {x₁ : Fin M₁.F} {x₂ : Fin M₂.F}
     (h1 : M₁.IsValid) (h2 : M₂.IsValid)
     (hS₁ : M₁.IsSimpleFace x₁) (hS₂ : M₂.IsSimpleFace x₂)
     (hlabs : M₁.faceLabs x₁ = M₂.faceLabs x₂)
@@ -100,7 +101,7 @@ private theorem pasteSimpleFace_ex {M₁ M₂ : NodeMap} {x₁ : Fin M₁.F} {x�
       fun _ ha => pasteSimpleFace_appearsAround_R h1 h2 hS₂ hL hf ha⟩,
     hSFL, hSFR, hSFLR⟩
 
-private theorem list_rotate_reverse {α : Type*} (L : List α) (k : ℕ) :
+theorem list_rotate_reverse {α : Type*} (L : List α) (k : ℕ) :
     (L.rotate k).reverse = L.reverse.rotate (L.length - k % L.length) := by
   by_cases hL : L.length = 0
   · rw [List.length_eq_zero_iff.mp hL]; simp
@@ -122,41 +123,38 @@ private theorem list_rotate_reverse {α : Type*} (L : List α) (k : ℕ) :
     rw [← hB_len, hAB, List.reverse_append]
     exact (List.rotate_append_length_eq B.reverse A.reverse).symm
 
-private theorem list_rotate_mod_eq {α : Type*} (L : List α) {a b : ℕ}
+theorem list_rotate_mod_eq {α : Type*} (L : List α) {a b : ℕ}
     (hab : a % L.length = b % L.length) : L.rotate a = L.rotate b := by
   rw [← List.rotate_mod L a, ← List.rotate_mod L b, hab]
 
-namespace LetterCrossHostInput
+/-! ## Shared near-split lemmas for any `BandSphere` -/
 
-variable {S : Society} {n : ℕ} {Z : Finset ℕ} {Vout Eout : Set ℕ} {sph : BandSphere S.graph n}
-  (I : LetterCrossHostInput S Z Vout Eout sph)
-
-/-! ## Step 1: the near split `M_near` of `sph` along `sph.Γ (top n)` -/
-
-/-- The near piece cut from `sph` along the top trace `Γ (top n)` on the `fOut` side. -/
-noncomputable abbrev nearMap (_I : LetterCrossHostInput S Z Vout Eout sph) : NodeMap :=
+noncomputable abbrev bandSphere_nearMap {G : Graph} {n : ℕ} (sph : BandSphere G n) : NodeMap :=
   sph.M.splitSide sph.valid sph.sphere (sph.Γ (BandSphere.top n))
     (sph.Γ_cyc (BandSphere.top n)) sph.fOut
 
-/-- The sealing face of `nearMap` (bound to `sph.topList`). -/
-noncomputable abbrev nearBdry (I : LetterCrossHostInput S Z Vout Eout sph) : Fin I.nearMap.F :=
+noncomputable abbrev bandSphere_nearBdry {G : Graph} {n : ℕ} (sph : BandSphere G n) :
+    Fin (bandSphere_nearMap sph).F :=
   sph.M.toMap.splitBdryFlag sph.valid.1 sph.sphere (sph.Γ (BandSphere.top n))
     (sph.Γ_cyc (BandSphere.top n)) sph.fOut
 
-theorem nearMap_valid : I.nearMap.IsValid :=
+theorem bandSphere_nearMap_valid {G : Graph} {n : ℕ} (sph : BandSphere G n) :
+    (bandSphere_nearMap sph).IsValid :=
   NodeMap.splitSide_isValid sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n))
 
-theorem nearMap_euler : I.nearMap.eulerChar = 2 :=
+theorem bandSphere_nearMap_euler {G : Graph} {n : ℕ} (sph : BandSphere G n) :
+    (bandSphere_nearMap sph).eulerChar = 2 :=
   NodeMap.splitSide_eulerChar_eq_two sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n))
 
-theorem nearMap_isNode_imp {v : ℕ} (hv : I.nearMap.IsNode v) : sph.M.IsNode v := by
+theorem bandSphere_nearMap_isNode_imp {G : Graph} {n : ℕ} (sph : BandSphere G n)
+    {v : ℕ} (hv : (bandSphere_nearMap sph).IsNode v) : sph.M.IsNode v := by
   obtain ⟨z, _, hlz⟩ := (NodeMap.splitSide_isNode_iff sph.valid sph.sphere
     (sph.Γ_cyc (BandSphere.top n)) v).mp hv
   exact ⟨z, hlz⟩
 
-theorem nearMap_isNode_not_ports {v : ℕ} (hv : I.nearMap.IsNode v) : v ∉ sph.ports := by
+theorem bandSphere_nearMap_isNode_not_ports {G : Graph} {n : ℕ} (sph : BandSphere G n)
+    {v : ℕ} (hv : (bandSphere_nearMap sph).IsNode v) : v ∉ sph.ports := by
   intro hp
-  have hin := sph.insideV_mono (BandSphere.le_top ⟨0, by wr_omega⟩) (sph.ports_insideV hp)
   have hoff := sph.ports_off_D hp (BandSphere.top n)
   obtain ⟨z, hz, hlz⟩ := (NodeMap.splitSide_isNode_iff sph.valid sph.sphere
     (sph.Γ_cyc (BandSphere.top n)) v).mp hv
@@ -171,7 +169,8 @@ theorem nearMap_isNode_not_ports {v : ℕ} (hv : I.nearMap.IsNode v) : v ∉ sph
     exact sph.not_both (BandSphere.top n) hw_in (bs_trans (sph.side_of_lab hlw hlz hoff) hout)
   · exact sph.not_onCycle_of_lab hlz hoff hon
 
-theorem nearMap_isNode_coreV_imp_topList {v : ℕ} (hv : I.nearMap.IsNode v)
+theorem bandSphere_nearMap_isNode_coreV_imp_topList {G : Graph} {n : ℕ} (sph : BandSphere G n)
+    {v : ℕ} (hv : (bandSphere_nearMap sph).IsNode v)
     (hcore : v ∈ sph.coreV) : v ∈ sph.topList := by
   obtain ⟨z, hz, hlz⟩ := (NodeMap.splitSide_isNode_iff sph.valid sph.sphere
     (sph.Γ_cyc (BandSphere.top n)) v).mp hv
@@ -189,7 +188,7 @@ theorem nearMap_isNode_coreV_imp_topList {v : ℕ} (hv : I.nearMap.IsNode v)
         (fun h => sph.not_both (BandSphere.top n) (bs_trans (bs_symm (bs_of_sameFace hw)) hk_in) h)
     · exact absurd hD hvD
 
-theorem topList_nodup (_I : LetterCrossHostInput S Z Vout Eout sph) : sph.topList.Nodup := by
+theorem bandSphere_topList_nodup {G : Graph} {n : ℕ} (sph : BandSphere G n) : sph.topList.Nodup := by
   unfold BandSphere.topList
   rw [List.nodup_iff_injective_getElem]
   intro i j hij
@@ -208,26 +207,32 @@ theorem topList_nodup (_I : LetterCrossHostInput S Z Vout Eout sph) : sph.topLis
     exact hcyc.2.1 ⟨i.1, hi⟩ ⟨j.1, hj⟩ hne hsv
   exact Fin.ext (Fin.mk.inj heq)
 
-theorem nearBdry_appearsAround : I.nearMap.AppearsAround I.nearBdry sph.topList := by
+theorem bandSphere_nearBdry_appearsAround {G : Graph} {n : ℕ} (sph : BandSphere G n) :
+    (bandSphere_nearMap sph).AppearsAround (bandSphere_nearBdry sph) sph.topList := by
   refine NodeMap.splitSide_appearsAround_bdry sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n))
     sph.topList (by simp [BandSphere.topList]) fun i => ?_
   obtain ⟨v, _, hlv⟩ := sph.lab_of_trace (List.getElem_mem i.2)
   simp only [BandSphere.topList, List.getElem_map, Fin.getElem_fin, hlv, Option.getD_some]
 
-theorem mem_topList_isNode_nearMap {v : ℕ} (hv : v ∈ sph.topList) : I.nearMap.IsNode v := by
-  obtain ⟨z, _, hlz⟩ := bs_flag_of_appearsAround I.nearBdry_appearsAround hv
+theorem bandSphere_mem_topList_isNode_nearMap {G : Graph} {n : ℕ} (sph : BandSphere G n)
+    {v : ℕ} (hv : v ∈ sph.topList) : (bandSphere_nearMap sph).IsNode v := by
+  obtain ⟨z, _, hlz⟩ := bs_flag_of_appearsAround (bandSphere_nearBdry_appearsAround sph) hv
   exact ⟨z, hlz⟩
 
-/-- There is a simple flag `fOut_aligned` in `I.nearMap` in the same face as `splitIn sph.fOut`
-whose `faceLabs` match `I.fOpenLabs.map some`. -/
-theorem exists_fOut_aligned :
-    ∃ fOut_aligned : Fin I.nearMap.F,
-      I.nearMap.SameFace
+theorem bandSphere_exists_fOut_aligned {G : Graph} {n : ℕ} (sph : BandSphere G n)
+    {ft fOpenLabs : List ℕ}
+    (hS : sph.M.IsSimpleFace sph.fOut)
+    (hft_labs : ∃ r, sph.M.faceLabs sph.fOut = (ft.rotate r).map some ∨
+      sph.M.faceLabs sph.fOut = (ft.rotate r).reverse.map some)
+    (hopen : ∃ r0, fOpenLabs = ft.reverse.rotate r0)
+    (hpos_ft : 0 < ft.length) :
+    ∃ fOut_aligned : Fin (bandSphere_nearMap sph).F,
+      (bandSphere_nearMap sph).SameFace
         (sph.M.toMap.splitIn sph.valid.1 sph.sphere (sph.Γ (BandSphere.top n))
           (sph.Γ_cyc (BandSphere.top n)) sph.fOut sph.fOut (Or.inl (Relation.EqvGen.refl _)))
         fOut_aligned ∧
-      I.nearMap.IsSimpleFace fOut_aligned ∧
-      I.nearMap.faceLabs fOut_aligned = I.fOpenLabs.map some := by
+      (bandSphere_nearMap sph).IsSimpleFace fOut_aligned ∧
+      (bandSphere_nearMap sph).faceLabs fOut_aligned = fOpenLabs.map some := by
   let e := letterSplitLift sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n)) sph.fOut
   have hOut_in : onChosenSide sph.M.toMap (sph.Γ (BandSphere.top n)) sph.fOut sph.fOut :=
     Relation.EqvGen.refl _
@@ -246,11 +251,11 @@ theorem exists_fOut_aligned :
       unfold Map.faceFlags
       exact List.mem_ofFn.mpr ⟨⟨m % sph.M.faceLength sph.fOut, Nat.mod_lt _ hfl⟩, rfl⟩
     rw [sph.M.toMap.faceStep_iterate_mod_faceLength] at hmem
-    obtain ⟨r, hr | hr⟩ := I.ft_labs
+    obtain ⟨r, hr | hr⟩ := hft_labs
     · rw [hr] at hmem; obtain ⟨v, _, hv⟩ := List.mem_map.mp hmem; exact ⟨v, hv.symm⟩
     · rw [hr] at hmem; obtain ⟨v, _, hv⟩ := List.mem_map.mp hmem; exact ⟨v, hv.symm⟩
-  have hfOut_simple : I.nearMap.IsSimpleFace (e.f sph.fOut) := by
-    refine e.isSimpleFace sph.valid I.nearMap_valid (not_not.mpr hOut_in) I.sph_fOut_simple hlab_all ?_
+  have hfOut_simple : (bandSphere_nearMap sph).IsSimpleFace (e.f sph.fOut) := by
+    refine e.isSimpleFace sph.valid (bandSphere_nearMap_valid sph) (not_not.mpr hOut_in) hS hlab_all ?_
     intro b hab hU hsf
     have hb_in : onChosenSide sph.M.toMap (sph.Γ (BandSphere.top n)) sph.fOut b :=
       (Map.onChosenSide_of_sameFace hab).mp hOut_in
@@ -258,50 +263,93 @@ theorem exists_fOut_aligned :
       sph.fOut hb_in hU
     exact letterSplitLift_not_bdry sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n)) sph.fOut
       hOut_in (hbdry.trans hsf.symm)
-  have hfOut_labs : I.nearMap.faceLabs (e.f sph.fOut) = sph.M.faceLabs sph.fOut :=
+  have hfOut_labs : (bandSphere_nearMap sph).faceLabs (e.f sph.fOut) = sph.M.faceLabs sph.fOut :=
     e.faceLabs_eq (not_not.mpr hOut_in)
-  obtain ⟨r0, hr0⟩ := I.open_face_eq_ft_reverse
-  have hpos_ft : 0 < I.ft.length := by
-    unfold ft letterCrossFt
-    simp only [List.length_append, List.length_dropLast, List.length_reverse, I.W1.hlen]
-    have := I.W1.hΦ; wr_omega
-  have halign_from_rev : ∀ (f1 : Fin I.nearMap.F),
-      I.nearMap.SameFace (e.f sph.fOut) f1 →
-      I.nearMap.IsSimpleFace f1 →
-      ∀ m1, I.nearMap.faceLabs f1 = (I.ft.reverse.rotate m1).map some →
-      ∃ f2, I.nearMap.SameFace (e.f sph.fOut) f2 ∧ I.nearMap.IsSimpleFace f2 ∧
-        I.nearMap.faceLabs f2 = I.fOpenLabs.map some := fun f1 hsf1 hS1 m1 hl1 => by
-    let s := (I.ft.length - m1 % I.ft.length) + r0
-    refine ⟨I.nearMap.faceStep^[s] f1,
-      hsf1.trans (I.nearMap.toMap.sameFace_faceStep_iterate f1 s),
-      isSimpleFace_rotate' I.nearMap_valid hS1 s, ?_⟩
-    rw [faceLabs_rotate' I.nearMap_valid f1 s, hl1, ← List.map_rotate, List.rotate_rotate]
-    congr 1
-    change _ = [I.c1] ++ I.sR ++ [I.c3] ++ I.sG2 ++ [I.c0] ++ I.sL.reverse ++ [I.c2] ++ I.sG1.reverse
+  obtain ⟨r0, hr0⟩ := hopen
+  have halign_from_rev : ∀ (f1 : Fin (bandSphere_nearMap sph).F),
+      (bandSphere_nearMap sph).SameFace (e.f sph.fOut) f1 →
+      (bandSphere_nearMap sph).IsSimpleFace f1 →
+      ∀ m1, (bandSphere_nearMap sph).faceLabs f1 = (ft.reverse.rotate m1).map some →
+      ∃ f2, (bandSphere_nearMap sph).SameFace (e.f sph.fOut) f2 ∧
+        (bandSphere_nearMap sph).IsSimpleFace f2 ∧
+        (bandSphere_nearMap sph).faceLabs f2 = fOpenLabs.map some := fun f1 hsf1 hS1 m1 hl1 => by
+    let s := (ft.length - m1 % ft.length) + r0
+    refine ⟨(bandSphere_nearMap sph).faceStep^[s] f1,
+      hsf1.trans ((bandSphere_nearMap sph).toMap.sameFace_faceStep_iterate f1 s),
+      isSimpleFace_rotate' (bandSphere_nearMap_valid sph) hS1 s, ?_⟩
+    rw [faceLabs_rotate' (bandSphere_nearMap_valid sph) f1 s, hl1, ← List.map_rotate, List.rotate_rotate]
+    refine congrArg (List.map some) ?_
     rw [hr0]
-    refine list_rotate_mod_eq I.ft.reverse ?_
+    refine list_rotate_mod_eq ft.reverse ?_
     rw [List.length_reverse]
     have hlt := Nat.mod_lt m1 hpos_ft
-    have hdiv := Nat.mod_add_div m1 I.ft.length
-    have heq : m1 + s = (I.ft.length * (m1 / I.ft.length + 1)) + r0 := by
+    have hdiv := Nat.mod_add_div m1 ft.length
+    have heq : m1 + s = (ft.length * (m1 / ft.length + 1)) + r0 := by
       dsimp only [s]; rw [Nat.mul_add, Nat.mul_one]; wr_omega
     rw [heq, Nat.mul_add_mod]
-  obtain ⟨r1, hr1 | hr1⟩ := I.ft_labs
-  · let f1 := I.nearMap.t1 (e.f sph.fOut)
-    have hsf1 : I.nearMap.SameFace (e.f sph.fOut) f1 := I.nearMap.toMap.sameFace_t1 _
-    have hS1 : I.nearMap.IsSimpleFace f1 := letterSimpleFace_t1 I.nearMap_valid hfOut_simple
-    have hl1 : I.nearMap.faceLabs f1 =
-        (I.ft.reverse.rotate (I.ft.length - (r1 + 1) % I.ft.length)).map some := by
-      rw [letterFaceLabs_t1 I.nearMap_valid, hfOut_labs, hr1, ← List.map_rotate,
-        ← List.map_reverse, List.rotate_rotate, list_rotate_reverse]; rfl
+  obtain ⟨r1, hr1 | hr1⟩ := hft_labs
+  · let f1 := (bandSphere_nearMap sph).t1 (e.f sph.fOut)
+    have hsf1 : (bandSphere_nearMap sph).SameFace (e.f sph.fOut) f1 :=
+      (bandSphere_nearMap sph).toMap.sameFace_t1 _
+    have hS1 : (bandSphere_nearMap sph).IsSimpleFace f1 :=
+      letterSimpleFace_t1 (bandSphere_nearMap_valid sph) hfOut_simple
+    have hl1 : (bandSphere_nearMap sph).faceLabs f1 =
+        (ft.reverse.rotate (ft.length - (r1 + 1) % ft.length)).map some := by
+      rw [letterFaceLabs_t1 (bandSphere_nearMap_valid sph), hfOut_labs, hr1, ← List.map_rotate,
+        ← List.map_reverse, List.rotate_rotate, list_rotate_reverse]
     obtain ⟨f2, hsf2, hS2, hl2⟩ := halign_from_rev f1 hsf1 hS1 _ hl1
     exact ⟨f2, hf_eq ▸ hsf2, hS2, hl2⟩
-  · have hl1 : I.nearMap.faceLabs (e.f sph.fOut) =
-        (I.ft.reverse.rotate (I.ft.length - r1 % I.ft.length)).map some := by
-      rw [hfOut_labs, hr1, list_rotate_reverse]; rfl
-    obtain ⟨f2, hsf2, hS2, hl2⟩ := halign_from_rev (e.f sph.fOut) (I.nearMap.sameFace_refl _)
-      hfOut_simple _ hl1
+  · have hl1 : (bandSphere_nearMap sph).faceLabs (e.f sph.fOut) =
+        (ft.reverse.rotate (ft.length - r1 % ft.length)).map some := by
+      rw [hfOut_labs, hr1, list_rotate_reverse]
+    obtain ⟨f2, hsf2, hS2, hl2⟩ := halign_from_rev (e.f sph.fOut)
+      ((bandSphere_nearMap sph).sameFace_refl _) hfOut_simple _ hl1
     exact ⟨f2, hf_eq ▸ hsf2, hS2, hl2⟩
+
+namespace LetterCrossHostInput
+
+variable {S : Society} {n : ℕ} {Z : Finset ℕ} {Vout Eout : Set ℕ} {sph : BandSphere S.graph n}
+  (I : LetterCrossHostInput S Z Vout Eout sph)
+
+/-! ## Step 1: the near split `M_near` of `sph` along `sph.Γ (top n)` -/
+
+/-- The near piece cut from `sph` along the top trace `Γ (top n)` on the `fOut` side. -/
+noncomputable abbrev nearMap (_I : LetterCrossHostInput S Z Vout Eout sph) : NodeMap :=
+  bandSphere_nearMap sph
+
+/-- The sealing face of `nearMap` (bound to `sph.topList`). -/
+noncomputable abbrev nearBdry (_I : LetterCrossHostInput S Z Vout Eout sph) : Fin (bandSphere_nearMap sph).F :=
+  bandSphere_nearBdry sph
+
+theorem nearMap_valid : I.nearMap.IsValid := bandSphere_nearMap_valid sph
+theorem nearMap_euler : I.nearMap.eulerChar = 2 := bandSphere_nearMap_euler sph
+theorem nearMap_isNode_imp {v : ℕ} (hv : I.nearMap.IsNode v) : sph.M.IsNode v :=
+  bandSphere_nearMap_isNode_imp sph hv
+theorem nearMap_isNode_not_ports {v : ℕ} (hv : I.nearMap.IsNode v) : v ∉ sph.ports :=
+  bandSphere_nearMap_isNode_not_ports sph hv
+theorem nearMap_isNode_coreV_imp_topList {v : ℕ} (hv : I.nearMap.IsNode v)
+    (hcore : v ∈ sph.coreV) : v ∈ sph.topList :=
+  bandSphere_nearMap_isNode_coreV_imp_topList sph hv hcore
+theorem topList_nodup (_I : LetterCrossHostInput S Z Vout Eout sph) : sph.topList.Nodup :=
+  bandSphere_topList_nodup sph
+theorem nearBdry_appearsAround : I.nearMap.AppearsAround I.nearBdry sph.topList :=
+  bandSphere_nearBdry_appearsAround sph
+theorem mem_topList_isNode_nearMap {v : ℕ} (hv : v ∈ sph.topList) : I.nearMap.IsNode v :=
+  bandSphere_mem_topList_isNode_nearMap sph hv
+
+/-- There is a simple flag `fOut_aligned` in `I.nearMap` in the same face as `splitIn sph.fOut`
+whose `faceLabs` match `I.fOpenLabs.map some`. -/
+theorem exists_fOut_aligned :
+    ∃ fOut_aligned : Fin I.nearMap.F,
+      I.nearMap.SameFace
+        (sph.M.toMap.splitIn sph.valid.1 sph.sphere (sph.Γ (BandSphere.top n))
+          (sph.Γ_cyc (BandSphere.top n)) sph.fOut sph.fOut (Or.inl (Relation.EqvGen.refl _)))
+        fOut_aligned ∧
+      I.nearMap.IsSimpleFace fOut_aligned ∧
+      I.nearMap.faceLabs fOut_aligned = I.fOpenLabs.map some :=
+  bandSphere_exists_fOut_aligned sph I.sph_fOut_simple I.ft_labs I.open_face_eq_ft_reverse <| by
+    simp only [letterCrossFt, List.length_append, List.length_dropLast, List.length_reverse, I.W1.hlen]
+    have := I.W1.hΦ; wr_omega
 
 /-! ## Step 4: the three-way paste packaging `CrossHostMapData` -/
 

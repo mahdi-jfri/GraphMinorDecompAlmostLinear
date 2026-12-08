@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalKWLCheck
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One listed set (for Korhonen's Lemma 7.4)

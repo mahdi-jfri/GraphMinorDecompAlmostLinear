@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterHandleNodup
 public import MinorDecomp.Nest.Lemma107LetterHandleRing
 public import MinorDecomp.Nest.Lemma107LetterCrossRing
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cycle of the eight pieces of a handle band exists

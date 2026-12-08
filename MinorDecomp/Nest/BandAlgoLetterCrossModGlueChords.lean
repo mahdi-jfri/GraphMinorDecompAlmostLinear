@@ -8,6 +8,8 @@ public import MinorDecomp.Nest.BandAlgoGlueChordsMain
 public import MinorDecomp.Nest.BandAlgoGluePiece2
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueBase
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Chords and Piece Glue Sub-Module for the Crosscap Letter Program (`lcGlueChordsMod`)
@@ -142,22 +144,18 @@ private theorem bc_peelMapSide_labN_meets {w : ℕ} {p : Program} {idx : String 
       peelMapSideCost s.M.F s.C.length) := by
   have hw1 : 1 < 2 ^ w := by wr_omega
   have hScan := peelMapScan_meets
-    (hBC.get (n := "bc.peelMapScan") (by simp [bandCropMod]; rfl))
-    (markCycleFlags_meets hw2 (hBC.get (n := "bc.markCycleFlags") (by simp [bandCropMod]; rfl)))
-    (traceSideScan_meets hw1 (hBC.get (n := "bc.traceSideScan") (by simp [bandCropMod]; rfl))
-      (traceRelaxFlag_meets hw1 (hBC.get (n := "bc.traceRelaxFlag")
-        (by simp [bandCropMod]; rfl))))
-    (alignCycleBySide_meets hw2 (hBC.get (n := "bc.alignCycleBySide")
-      (by simp [bandCropMod]; rfl)))
+    (get_proc hBC "bc.peelMapScan")
+    (markCycleFlags_meets hw2 (get_proc hBC "bc.markCycleFlags"))
+    (traceSideScan_meets hw1 (get_proc hBC "bc.traceSideScan")
+      (traceRelaxFlag_meets hw1 (get_proc hBC "bc.traceRelaxFlag")))
+    (alignCycleBySide_meets hw2 (get_proc hBC "bc.alignCycleBySide"))
   have hBuild := peelMapBuild_labN_meets
-    (hBC.get (n := "bc.peelMapBuild") (by simp [bandCropMod]; rfl))
-    (collectKeptFlags_meets hw2 (hBC.get (n := "bc.collectKeptFlags")
-      (by simp [bandCropMod]; rfl)))
-    (copyPeeledTables_labN_meets hw1 (hBC.get (n := "bc.copyPeeledTables")
-      (by simp [bandCropMod]; rfl)))
-    (rewirePeelT1_meets hw1 (hBC.get (n := "bc.rewirePeelT1") (by simp [bandCropMod]; rfl)))
+    (get_proc hBC "bc.peelMapBuild")
+    (collectKeptFlags_meets hw2 (get_proc hBC "bc.collectKeptFlags"))
+    (copyPeeledTables_labN_meets hw1 (get_proc hBC "bc.copyPeeledTables"))
+    (rewirePeelT1_meets hw1 (get_proc hBC "bc.rewirePeelT1"))
   exact peelMapSide_labN_meets
-    (hBC.get (n := "bc.peelMapSide") (by simp [bandCropMod]; rfl)) hScan hBuild
+    (get_proc hBC "bc.peelMapSide") hScan hBuild
 
 /-! ## Entry Verification Theorems for `lcGlueChordsMod` -/
 
@@ -167,32 +165,32 @@ theorem lcGlueChordsMod_copyRevSlice_meets {w : ℕ} {p : Program} {idx : String
     (hpl : lcGlueChordsMod.Placed p idx) :
     Meets w p (idx "lcCopyRevSlice") ((lcCopyRevSliceSpec w).withCost fun x _ =>
       lcCopyRevSliceCost x.len) :=
-  lcCopyRevSlice_meets (hpl.get (n := "lcCopyRevSlice") (by simp [lcGlueChordsMod]; rfl))
+  lcCopyRevSlice_meets (get_proc hpl "lcCopyRevSlice")
 
 theorem lcGlueChordsMod_walkFace_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueChordsMod.Placed p idx) :
     Meets w p (idx "lcWalkFace") ((lcWalkFaceSpec w).withCost fun x _ =>
       lcWalkFaceCost x.2.2.2) :=
-  lcWalkFace_meets (hpl.get (n := "lcWalkFace") (by simp [lcGlueChordsMod]; rfl))
+  lcWalkFace_meets (get_proc hpl "lcWalkFace")
 
 theorem lcGlueChordsMod_glueFlag_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lcGlueChordsMod.Placed p idx) :
     Meets w p (idx "lcGlueFlag") ((lcGlueFlagSpec w).withCost fun x _ =>
       lcGlueFlagCost x.2.2.2.1) :=
-  lcGlueFlag_meets (hpl.get (n := "lcGlueFlag") (by simp [lcGlueChordsMod]; rfl))
+  lcGlueFlag_meets (get_proc hpl "lcGlueFlag")
 
 theorem lcGlueChordsMod_peelCycle_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw2 : 2 < 2 ^ w) (hpl : lcGlueChordsMod.Placed p idx) (hBC : bandCropMod.Placed p idx) :
     Meets w p (idx "lcPeelCycle") ((lcPeelCycleSpec w).withCost fun s _ =>
       lcPeelCycleCost s.M.F s.C.length) :=
-  lcPeelCycle_meets (hpl.get (n := "lcPeelCycle") (by simp [lcGlueChordsMod]; rfl))
+  lcPeelCycle_meets (get_proc hpl "lcPeelCycle")
     (bc_peelMapSide_labN_meets hw2 hBC)
 
 theorem lcGlueChordsMod_peelNearMap_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw2 : 2 < 2 ^ w) (hpl : lcGlueChordsMod.Placed p idx) (hBC : bandCropMod.Placed p idx) :
     Meets w p (idx "lcPeelNearMap") ((lcPeelNearMapSpec w).withCost fun x _ =>
       lcPeelNearMapCost x.A_sph.F x.Γ_top.length) :=
-  lcPeelNearMap_meets (hpl.get (n := "lcPeelNearMap") (by simp [lcGlueChordsMod]; rfl))
+  lcPeelNearMap_meets (get_proc hpl "lcPeelNearMap")
     (lcGlueChordsMod_peelCycle_meets hw2 hpl hBC)
 
 theorem lcGlueChordsMod_pieceCells_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -200,9 +198,9 @@ theorem lcGlueChordsMod_pieceCells_meets {w : ℕ} {p : Program} {idx : String �
     (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lcPieceCells") ((lcPieceCellsSpec w).withCost fun x _ =>
       lcPieceCellsCost x) :=
-  lcPieceCells_meets (hpl.get (n := "lcPieceCells") (by simp [lcGlueChordsMod]; rfl))
+  lcPieceCells_meets (get_proc hpl "lcPieceCells")
     (lcGlueBaseMod_copyCsrItem_meets hGB hBL)
-    (lcMapChordRow10_meets (hpl.get (n := "lcMapChordRow10") (by simp [lcGlueChordsMod]; rfl))
+    (lcMapChordRow10_meets (get_proc hpl "lcMapChordRow10")
       (lcGlueBaseMod_write10_meets hGB))
 
 theorem lcGlueChordsMod_buildChordPieces_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -212,70 +210,70 @@ theorem lcGlueChordsMod_buildChordPieces_meets {w : ℕ} {p : Program} {idx : St
     Meets w p (idx "lcBuildChordPieces") ((lcBuildChordPiecesSpec w).withCost fun x _ =>
       lcBuildChordPiecesCost x.1) := by
   have hw1 : 1 < 2 ^ w := by wr_omega
-  have hfi := cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl))
+  have hfi := cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx")
   have hrc := cropRotateCopy_meets hw1
-    (hBC.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl))
+    (get_proc hBC "bc.rotateCopy")
   have hlm := cropLastInMask_meets hw1
-    (hBC.get (n := "bc.lastInMask") (by simp [bandCropMod]; rfl))
+    (get_proc hBC "bc.lastInMask")
   have hcr := lcGlueChordsMod_copyRevSlice_meets (w := w) hpl
-  have hcs := lcCopySlice_meets (hpl.get (n := "lcCopySlice") (by simp [lcGlueChordsMod]; rfl)) hcr
-  have hmm := lcMinMax_meets (w := w) (hpl.get (n := "lcMinMax") (by simp [lcGlueChordsMod]; rfl))
-  have hbb := lcBuildBank_meets (hpl.get (n := "lcBuildBank") (by simp [lcGlueChordsMod]; rfl)) hcr
-  have hc4 := lcConcat4_meets (hpl.get (n := "lcConcat4") (by simp [lcGlueChordsMod]; rfl)) hcr
+  have hcs := lcCopySlice_meets (get_proc hpl "lcCopySlice") hcr
+  have hmm := lcMinMax_meets (w := w) (get_proc hpl "lcMinMax")
+  have hbb := lcBuildBank_meets (get_proc hpl "lcBuildBank") hcr
+  have hc4 := lcConcat4_meets (get_proc hpl "lcConcat4") hcr
   have hwf := lcGlueChordsMod_walkFace_meets (w := w) hpl
   have hcb := lcCrossBanks_meets
-    (hpl.get (n := "lcCrossBanks") (by simp [lcGlueChordsMod]; rfl)) hfi hrc hcr hbb hc4 hwf
+    (get_proc hpl "lcCrossBanks") hfi hrc hcr hbb hc4 hwf
   have hrcb := lcRunCrossBanks_meets
-    (hpl.get (n := "lcRunCrossBanks") (by simp [lcGlueChordsMod]; rfl)) hcb
+    (get_proc hpl "lcRunCrossBanks") hcb
   have hss := lcSetSlice_meets_40 (w := w)
-    (hGB.get (n := "lcSetSlice") (by simp [lcGlueBaseMod]; rfl))
+    (get_proc hGB "lcSetSlice")
   have hca := lcCycleArcAvoiding_meets
-    (hpl.get (n := "lcCycleArcAvoidingProc") (by simp [lcGlueChordsMod]; rfl))
+    (get_proc hpl "lcCycleArcAvoidingProc")
     hfi
-    (lcCopyModFwd_meets (w := w) (hpl.get (n := "lcCopyModFwd") (by simp [lcGlueChordsMod]; rfl)))
-    (lcCopyModBwd_meets (w := w) (hpl.get (n := "lcCopyModBwd") (by simp [lcGlueChordsMod]; rfl)))
-    (lcHasEither_meets (w := w) (hpl.get (n := "lcHasEither") (by simp [lcGlueChordsMod]; rfl)))
+    (lcCopyModFwd_meets (w := w) (get_proc hpl "lcCopyModFwd"))
+    (lcCopyModBwd_meets (w := w) (get_proc hpl "lcCopyModBwd"))
+    (lcHasEither_meets (w := w) (get_proc hpl "lcHasEither"))
   have hjp := lcChordPathJoin_meets
-    (hpl.get (n := "lcChordPathJoin") (by simp [lcGlueChordsMod]; rfl)) hcr
+    (get_proc hpl "lcChordPathJoin") hcr
   have hcp := lcCrossChordPaths_meets
-    (hpl.get (n := "lcCrossChordPaths") (by simp [lcGlueChordsMod]; rfl))
+    (get_proc hpl "lcCrossChordPaths")
     hss hlm (bandLayersMod_cut_meets (w := w) hBL) hca hjp
   have hrcp := lcRunCrossPaths_meets
-    (hpl.get (n := "lcRunCrossPaths") (by simp [lcGlueChordsMod]; rfl)) hcp
-  have hrrb := lcRevRailB_meets (hpl.get (n := "lcRevRailB") (by simp [lcGlueChordsMod]; rfl)) hcr
+    (get_proc hpl "lcRunCrossPaths") hcp
+  have hrrb := lcRevRailB_meets (get_proc hpl "lcRevRailB") hcr
   have hPartA := lcBuildChordPiecesA_meets
-    (hpl.get (n := "lcBuildChordPiecesA") (by simp [lcGlueChordsMod]; rfl)) hrcb hrcp hrrb
+    (get_proc hpl "lcBuildChordPiecesA") hrcb hrcp hrrb
   have hchP := lcChordPiece_meets
-    (hpl.get (n := "lcChordPiece") (by simp [lcGlueChordsMod]; rfl)) hfi
-    (lcChordCycle_meets (w := w) (hpl.get (n := "lcChordCycle") (by simp [lcGlueChordsMod]; rfl)))
+    (get_proc hpl "lcChordPiece") hfi
+    (lcChordCycle_meets (w := w) (get_proc hpl "lcChordCycle"))
     (lcGlueChordsMod_peelCycle_meets hw2 hpl hBC)
   have htp := lcTraceAndPeelChord_meets
-    (hpl.get (n := "lcTraceAndPeelChord") (by simp [lcGlueChordsMod]; rfl))
+    (get_proc hpl "lcTraceAndPeelChord")
     (bandRectMod_trace_meets (w := w) hBR) hchP (lcGlueChordsMod_glueFlag_meets (w := w) hpl)
   have hrop := lcRunOnePiece_meets
-    (hpl.get (n := "lcRunOnePiece") (by simp [lcGlueChordsMod]; rfl)) htp
+    (get_proc hpl "lcRunOnePiece") htp
   have htA := lcRunTwoPiecesA_meets
-    (hpl.get (n := "lcRunTwoPiecesA") (by simp [lcGlueChordsMod]; rfl)) hrop
+    (get_proc hpl "lcRunTwoPiecesA") hrop
   have htR := lcRunTwoPiecesR_meets
-    (hpl.get (n := "lcRunTwoPiecesR") (by simp [lcGlueChordsMod]; rfl)) hrop
+    (get_proc hpl "lcRunTwoPiecesR") hrop
   have hr4f := lcRing4FindIdx_meets
-    (hpl.get (n := "lcRing4FindIdx") (by simp [lcGlueChordsMod]; rfl)) hfi
+    (get_proc hpl "lcRing4FindIdx") hfi
   have hr4c := lcRing4MinMaxCorners_meets
-    (hpl.get (n := "lcRing4MinMaxCorners") (by simp [lcGlueChordsMod]; rfl)) hmm
+    (get_proc hpl "lcRing4MinMaxCorners") hmm
   have hr4e := lcRing4Edges_meets
-    (hpl.get (n := "lcRing4Edges") (by simp [lcGlueChordsMod]; rfl))
+    (get_proc hpl "lcRing4Edges")
     (lcCopy4SimpleEdges_meets
-      (hpl.get (n := "lcCopy4SimpleEdges") (by simp [lcGlueChordsMod]; rfl)) hcr)
-    (lcCopySlice3_meets (hpl.get (n := "lcCopySlice3") (by simp [lcGlueChordsMod]; rfl)) hcs)
-    (lcCopy4Spokes_meets (hpl.get (n := "lcCopy4Spokes") (by simp [lcGlueChordsMod]; rfl)) hcs)
+      (get_proc hpl "lcCopy4SimpleEdges") hcr)
+    (lcCopySlice3_meets (get_proc hpl "lcCopySlice3") hcs)
+    (lcCopy4Spokes_meets (get_proc hpl "lcCopy4Spokes") hcs)
   have hr4l := lcCrossRing4Lists_meets
-    (hpl.get (n := "lcCrossRing4Lists") (by simp [lcGlueChordsMod]; rfl)) hr4f hr4c hr4e
+    (get_proc hpl "lcCrossRing4Lists") hr4f hr4c hr4e
   have hro := lcRunRing4Out_meets
-    (hpl.get (n := "lcRunRing4Out") (by simp [lcGlueChordsMod]; rfl)) hr4l
+    (get_proc hpl "lcRunRing4Out") hr4l
   have hPartB := lcBuildChordPiecesB_meets
-    (hpl.get (n := "lcBuildChordPiecesB") (by simp [lcGlueChordsMod]; rfl)) htA htR hro
+    (get_proc hpl "lcBuildChordPiecesB") htA htR hro
   exact lcBuildChordPieces_meets
-    (hpl.get (n := "lcBuildChordPieces") (by simp [lcGlueChordsMod]; rfl)) hPartA hPartB
+    (get_proc hpl "lcBuildChordPieces") hPartA hPartB
 
 end
 

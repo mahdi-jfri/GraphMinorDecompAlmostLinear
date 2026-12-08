@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UpWLLemma101
 public import MinorDecomp.Lean.UpWLInv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The work areas of the loop of Main Lemma 4.4
@@ -131,37 +132,150 @@ lemma desc_eq (wdP : ℕ) :
       (wdP + 40 ↦ wd.ohP) * (wdP + 41 ↦ wd.o2P) * (wdP + 42 ↦ wd.om2P) := by
   simp only [desc, Assn.list, mul_one, mul_assoc, Nat.add_assoc]
 
+/-- The two vertex/boundary output buffers shared by Lemma 10.1 and both splits. -/
+@[expose, irreducible] def sharedBufs : Assn :=
+  ⨆ (wvOut : List ℕ) (wbdOut : List ℕ),
+    ⌜wvOut.length = wd.nvS ∧ wbdOut.length = wd.nvS⌝ *
+    Assn.list wd.vOutP wvOut * Assn.list wd.bdOutP wbdOut
+
+lemma sharedBufs_eq :
+    wd.sharedBufs =
+      ⨆ (wvOut : List ℕ) (wbdOut : List ℕ),
+        ⌜wvOut.length = wd.nvS ∧ wbdOut.length = wd.nvS⌝ *
+        Assn.list wd.vOutP wvOut * Assn.list wd.bdOutP wbdOut := by
+  unfold sharedBufs; rfl
+
+lemma le_sharedBufs {wvOut wbdOut : List ℕ}
+    (h : wvOut.length = wd.nvS ∧ wbdOut.length = wd.nvS) :
+    Assn.list wd.vOutP wvOut * Assn.list wd.bdOutP wbdOut ≤ wd.sharedBufs := by
+  rw [sharedBufs_eq]
+  exact Assn.le_iSup_of wvOut (Assn.le_iSup_of wbdOut (by simpa only [mul_assoc] using Assn.le_pure_mul h le_rfl))
+
+/-- The scratch buffers touched only by the splits (`sbdSplit` and `sbdSplitPartitionImplicit`). -/
+@[expose, irreducible] def splitCommonBufs : Assn :=
+  ⨆ (wgb : List ℕ) (wtc : List ℕ) (wmo1 : List ℕ)
+    (wc0 : ℕ) (wc1 : ℕ) (wd0 : ℕ) (wd1 : ℕ) (wg0 : ℕ) (wg1 : ℕ),
+    ⌜wgb.length = wd.nvS ∧ wtc.length = 2 * wd.nvS ∧ wmo1.length = wd.AM⌝ *
+    Assn.list wd.gbP wgb * Assn.list wd.tcP wtc * Assn.list wd.mo1P wmo1 *
+    (wd.ohP ↦ wc0) * ((wd.ohP + 1) ↦ wc1) * (wd.o2P ↦ wd0) * ((wd.o2P + 1) ↦ wd1) *
+    (wd.om2P ↦ wg0) * ((wd.om2P + 1) ↦ wg1)
+
+lemma splitCommonBufs_eq :
+    wd.splitCommonBufs =
+      ⨆ (wgb : List ℕ) (wtc : List ℕ) (wmo1 : List ℕ)
+        (wc0 : ℕ) (wc1 : ℕ) (wd0 : ℕ) (wd1 : ℕ) (wg0 : ℕ) (wg1 : ℕ),
+        ⌜wgb.length = wd.nvS ∧ wtc.length = 2 * wd.nvS ∧ wmo1.length = wd.AM⌝ *
+        Assn.list wd.gbP wgb * Assn.list wd.tcP wtc * Assn.list wd.mo1P wmo1 *
+        (wd.ohP ↦ wc0) * ((wd.ohP + 1) ↦ wc1) * (wd.o2P ↦ wd0) * ((wd.o2P + 1) ↦ wd1) *
+        (wd.om2P ↦ wg0) * ((wd.om2P + 1) ↦ wg1) := by
+  unfold splitCommonBufs; rfl
+
+lemma le_splitCommonBufs {wgb wtc wmo1 : List ℕ} {wc0 wc1 wd0 wd1 wg0 wg1 : ℕ}
+    (h : wgb.length = wd.nvS ∧ wtc.length = 2 * wd.nvS ∧ wmo1.length = wd.AM) :
+    Assn.list wd.gbP wgb * Assn.list wd.tcP wtc * Assn.list wd.mo1P wmo1 *
+    (wd.ohP ↦ wc0) * ((wd.ohP + 1) ↦ wc1) * (wd.o2P ↦ wd0) * ((wd.o2P + 1) ↦ wd1) *
+    (wd.om2P ↦ wg0) * ((wd.om2P + 1) ↦ wg1) ≤ wd.splitCommonBufs := by
+  rw [splitCommonBufs_eq]
+  exact Assn.le_iSup_of wgb (Assn.le_iSup_of wtc (Assn.le_iSup_of wmo1 (Assn.le_iSup_of wc0
+    (Assn.le_iSup_of wc1 (Assn.le_iSup_of wd0 (Assn.le_iSup_of wd1 (Assn.le_iSup_of wg0
+    (Assn.le_iSup_of wg1 (by simpa only [mul_assoc] using Assn.le_pure_mul h le_rfl)))))))))
+
+/-- The two scratch buffers touched only by the partition split (`sbdSplitPartitionImplicit`). -/
+@[expose, irreducible] def partOnlyBufs : Assn :=
+  ⨆ (wnodeOut : List ℕ) (wmo2 : List ℕ),
+    ⌜wnodeOut.length = wd.L ∧ wmo2.length = wd.AM⌝ *
+    Assn.list wd.nodeOutP wnodeOut * Assn.list wd.mo2P wmo2
+
+lemma partOnlyBufs_eq :
+    wd.partOnlyBufs =
+      ⨆ (wnodeOut : List ℕ) (wmo2 : List ℕ),
+        ⌜wnodeOut.length = wd.L ∧ wmo2.length = wd.AM⌝ *
+        Assn.list wd.nodeOutP wnodeOut * Assn.list wd.mo2P wmo2 := by
+  unfold partOnlyBufs; rfl
+
+lemma le_partOnlyBufs {wnodeOut wmo2 : List ℕ}
+    (h : wnodeOut.length = wd.L ∧ wmo2.length = wd.AM) :
+    Assn.list wd.nodeOutP wnodeOut * Assn.list wd.mo2P wmo2 ≤ wd.partOnlyBufs := by
+  rw [partOnlyBufs_eq]
+  exact Assn.le_iSup_of wnodeOut (Assn.le_iSup_of wmo2 (by simpa only [mul_assoc] using Assn.le_pure_mul h le_rfl))
+
+/-- The scratch buffers touched only by Lemma 10.1 (`kpLemma101`). -/
+@[expose, irreducible] def kpOnlyBufs (E : ℕ) : Assn :=
+  ⨆ (wbdA : List ℕ) (wdbuf : List ℕ) (wxbuf : List ℕ) (wzbuf : List ℕ) (wibuf : List ℕ)
+    (wcb : List ℕ) (wqb : List ℕ) (wout : List ℕ) (wbest : List ℕ) (wen : List ℕ)
+    (wF : List ℕ) (wTw : List ℕ) (wstk : List ℕ)
+    (wh0 : ℕ) (wh1 : ℕ) (wz0 : ℕ) (wb0 : ℕ) (wb1 : ℕ)
+    (ws0 : ℕ) (ws1 : ℕ) (ws2 : ℕ) (ws3 : ℕ),
+    ⌜wbdA.length = wd.nrS ∧ wdbuf.length = wd.nrS ∧ wxbuf.length = wd.nrS ∧
+      wzbuf.length = wd.nrS ∧ wibuf.length = wd.niS ∧ wcb.length = wd.T + 1 ∧
+      wqb.length = wd.T + 1 ∧ wout.length = wd.noS ∧ wbest.length = wd.T ∧
+      wen.length = wd.L ∧ wF.length = wd.T ∧ wTw.length = wd.T ∧ wstk.length = wd.T⌝ *
+    Assn.list wd.bdAP wbdA * Assn.list wd.dP wdbuf * Assn.list wd.xsP wxbuf *
+    Assn.list wd.zP wzbuf * Assn.list wd.emAP (List.replicate E 0) * Assn.list wd.iP wibuf *
+    Assn.list wd.emP (List.replicate E 0) * (wd.hdrP ↦ wh0) * ((wd.hdrP + 1) ↦ wh1) *
+    Assn.list wd.cP wcb * Assn.list wd.cntP (List.replicate (wd.s1 + 1) 0) *
+    Assn.list wd.qP wqb * Assn.list wd.outP wout * (wd.posP ↦ wz0) *
+    Assn.list wd.bestP wbest * (wd.resP ↦ wb0) * ((wd.resP + 1) ↦ wb1) *
+    Assn.list wd.enP wen * Assn.list wd.fP wF * Assn.list wd.tP wTw *
+    Assn.list wd.stP wstk * (wd.hP ↦ ws0) * ((wd.hP + 1) ↦ ws1) *
+    ((wd.hP + 2) ↦ ws2) * ((wd.hP + 3) ↦ ws3)
+
+lemma kpOnlyBufs_eq (E : ℕ) :
+    wd.kpOnlyBufs E =
+      ⨆ (wbdA : List ℕ) (wdbuf : List ℕ) (wxbuf : List ℕ) (wzbuf : List ℕ) (wibuf : List ℕ)
+        (wcb : List ℕ) (wqb : List ℕ) (wout : List ℕ) (wbest : List ℕ) (wen : List ℕ)
+        (wF : List ℕ) (wTw : List ℕ) (wstk : List ℕ)
+        (wh0 : ℕ) (wh1 : ℕ) (wz0 : ℕ) (wb0 : ℕ) (wb1 : ℕ)
+        (ws0 : ℕ) (ws1 : ℕ) (ws2 : ℕ) (ws3 : ℕ),
+        ⌜wbdA.length = wd.nrS ∧ wdbuf.length = wd.nrS ∧ wxbuf.length = wd.nrS ∧
+          wzbuf.length = wd.nrS ∧ wibuf.length = wd.niS ∧ wcb.length = wd.T + 1 ∧
+          wqb.length = wd.T + 1 ∧ wout.length = wd.noS ∧ wbest.length = wd.T ∧
+          wen.length = wd.L ∧ wF.length = wd.T ∧ wTw.length = wd.T ∧ wstk.length = wd.T⌝ *
+        Assn.list wd.bdAP wbdA * Assn.list wd.dP wdbuf * Assn.list wd.xsP wxbuf *
+        Assn.list wd.zP wzbuf * Assn.list wd.emAP (List.replicate E 0) * Assn.list wd.iP wibuf *
+        Assn.list wd.emP (List.replicate E 0) * (wd.hdrP ↦ wh0) * ((wd.hdrP + 1) ↦ wh1) *
+        Assn.list wd.cP wcb * Assn.list wd.cntP (List.replicate (wd.s1 + 1) 0) *
+        Assn.list wd.qP wqb * Assn.list wd.outP wout * (wd.posP ↦ wz0) *
+        Assn.list wd.bestP wbest * (wd.resP ↦ wb0) * ((wd.resP + 1) ↦ wb1) *
+        Assn.list wd.enP wen * Assn.list wd.fP wF * Assn.list wd.tP wTw *
+        Assn.list wd.stP wstk * (wd.hP ↦ ws0) * ((wd.hP + 1) ↦ ws1) *
+        ((wd.hP + 2) ↦ ws2) * ((wd.hP + 3) ↦ ws3) := by
+  unfold kpOnlyBufs; rfl
+
+lemma le_kpOnlyBufs {E : ℕ}
+    {wbdA wdbuf wxbuf wzbuf wibuf wcb wqb wout wbest wen wF wTw wstk : List ℕ}
+    {wh0 wh1 wz0 wb0 wb1 ws0 ws1 ws2 ws3 : ℕ}
+    (h : wbdA.length = wd.nrS ∧ wdbuf.length = wd.nrS ∧ wxbuf.length = wd.nrS ∧
+      wzbuf.length = wd.nrS ∧ wibuf.length = wd.niS ∧ wcb.length = wd.T + 1 ∧
+      wqb.length = wd.T + 1 ∧ wout.length = wd.noS ∧ wbest.length = wd.T ∧
+      wen.length = wd.L ∧ wF.length = wd.T ∧ wTw.length = wd.T ∧ wstk.length = wd.T) :
+    Assn.list wd.bdAP wbdA * Assn.list wd.dP wdbuf * Assn.list wd.xsP wxbuf *
+    Assn.list wd.zP wzbuf * Assn.list wd.emAP (List.replicate E 0) * Assn.list wd.iP wibuf *
+    Assn.list wd.emP (List.replicate E 0) * (wd.hdrP ↦ wh0) * ((wd.hdrP + 1) ↦ wh1) *
+    Assn.list wd.cP wcb * Assn.list wd.cntP (List.replicate (wd.s1 + 1) 0) *
+    Assn.list wd.qP wqb * Assn.list wd.outP wout * (wd.posP ↦ wz0) *
+    Assn.list wd.bestP wbest * (wd.resP ↦ wb0) * ((wd.resP + 1) ↦ wb1) *
+    Assn.list wd.enP wen * Assn.list wd.fP wF * Assn.list wd.tP wTw *
+    Assn.list wd.stP wstk * (wd.hP ↦ ws0) * ((wd.hP + 1) ↦ ws1) *
+    ((wd.hP + 2) ↦ ws2) * ((wd.hP + 3) ↦ ws3) ≤ wd.kpOnlyBufs E := by
+  rw [kpOnlyBufs_eq]
+  exact Assn.le_iSup_of wbdA (Assn.le_iSup_of wdbuf (Assn.le_iSup_of wxbuf (Assn.le_iSup_of wzbuf
+    (Assn.le_iSup_of wibuf (Assn.le_iSup_of wcb (Assn.le_iSup_of wqb (Assn.le_iSup_of wout
+    (Assn.le_iSup_of wbest (Assn.le_iSup_of wen (Assn.le_iSup_of wF (Assn.le_iSup_of wTw
+    (Assn.le_iSup_of wstk (Assn.le_iSup_of wh0 (Assn.le_iSup_of wh1 (Assn.le_iSup_of wz0
+    (Assn.le_iSup_of wb0 (Assn.le_iSup_of wb1 (Assn.le_iSup_of ws0 (Assn.le_iSup_of ws1
+    (Assn.le_iSup_of ws2 (Assn.le_iSup_of ws3
+      (by simpa only [mul_assoc] using Assn.le_pure_mul h le_rfl))))))))))))))))))))))
+
 /-- The arrays, with the contents `a0`, `la`, `lm`, `o0`, `o1` and `lf` of the arrays of `A`,
 of the violator and of the ends named. -/
-@[expose] def areasK (E a0 : ℕ) (la lm : List ℕ) (o0 o1 : ℕ) (lf : List ℕ) : Assn :=
-    ⨆ (wbdA : List ℕ) (wdbuf : List ℕ) (wxbuf : List ℕ) (wzbuf : List ℕ) (wibuf : List ℕ)
-    (wvOut : List ℕ) (wbdOut : List ℕ) (wcb : List ℕ) (wqb : List ℕ) (wout : List ℕ)
-    (wbest : List ℕ) (wen : List ℕ) (wF : List ℕ) (wTw : List ℕ) (wstk : List ℕ)
-    (wnodeOut : List ℕ) (wgb : List ℕ) (wtc : List ℕ) (wmo1 : List ℕ) (wmo2 : List ℕ) (wh0 : ℕ)
-    (wh1 : ℕ) (wz0 : ℕ) (wb0 : ℕ) (wb1 : ℕ) (ws0 : ℕ) (ws1 : ℕ) (ws2 : ℕ) (ws3 : ℕ) (wc0 : ℕ)
-    (wc1 : ℕ) (wd0 : ℕ) (wd1 : ℕ) (wg0 : ℕ) (wg1 : ℕ),
-    ⌜wbdA.length = wd.nrS ∧ wdbuf.length = wd.nrS ∧ wxbuf.length = wd.nrS ∧
-    wzbuf.length = wd.nrS ∧ wibuf.length = wd.niS ∧ wvOut.length = wd.nvS ∧
-    wbdOut.length = wd.nvS ∧ wcb.length = wd.T + 1 ∧ wqb.length = wd.T + 1 ∧
-    wout.length = wd.noS ∧ wbest.length = wd.T ∧ wen.length = wd.L ∧ wF.length = wd.T ∧
-    wTw.length = wd.T ∧ wstk.length = wd.T ∧ wnodeOut.length = wd.L ∧ wgb.length = wd.nvS ∧
-    wtc.length = 2 * wd.nvS ∧ wmo1.length = wd.AM ∧ wmo2.length = wd.AM⌝ *
-    (wd.aP ↦ a0) * Assn.list (wd.aP + 1) la * Assn.list wd.bdAP wbdA * Assn.list wd.dP wdbuf *
-    Assn.list wd.xsP wxbuf * Assn.list wd.zP wzbuf * Assn.list wd.emAP (List.replicate E 0) *
-    Assn.list wd.iP wibuf * Assn.list wd.emP (List.replicate E 0) * Assn.list wd.vOutP wvOut *
-    Assn.list wd.bdOutP wbdOut * (wd.hdrP ↦ wh0) * ((wd.hdrP + 1) ↦ wh1) * Assn.list wd.cP wcb *
-    Assn.list wd.cntP (List.replicate (wd.s1 + 1) 0) * Assn.list wd.mP lm * Assn.list wd.qP wqb *
-    Assn.list wd.outP wout * (wd.posP ↦ wz0) * Assn.list wd.bestP wbest * (wd.resP ↦ wb0) *
-    ((wd.resP + 1) ↦ wb1) * Assn.list wd.enP wen * (wd.offP ↦ o0) * ((wd.offP + 1) ↦ o1) *
-    Assn.list (wd.offP + 2) lf * Assn.list wd.fP wF * Assn.list wd.tP wTw *
-    Assn.list wd.stP wstk * (wd.hP ↦ ws0) * ((wd.hP + 1) ↦ ws1) * ((wd.hP + 2) ↦ ws2) *
-    ((wd.hP + 3) ↦ ws3) * Assn.list wd.nodeOutP wnodeOut * Assn.list wd.gbP wgb *
-    Assn.list wd.tcP wtc * Assn.list wd.mo1P wmo1 * Assn.list wd.mo2P wmo2 * (wd.ohP ↦ wc0) *
-    ((wd.ohP + 1) ↦ wc1) * (wd.o2P ↦ wd0) * ((wd.o2P + 1) ↦ wd1) * (wd.om2P ↦ wg0) *
-    ((wd.om2P + 1) ↦ wg1)
+@[expose, irreducible] def areasK (E a0 : ℕ) (la lm : List ℕ) (o0 o1 : ℕ) (lf : List ℕ) : Assn :=
+  (wd.aP ↦ a0) * Assn.list (wd.aP + 1) la * Assn.list wd.mP lm *
+  (wd.offP ↦ o0) * ((wd.offP + 1) ↦ o1) * Assn.list (wd.offP + 2) lf *
+  wd.sharedBufs * wd.kpOnlyBufs E * wd.splitCommonBufs * wd.partOnlyBufs
 
 /-- The arrays, with their sizes. -/
-@[expose] def areas (E : ℕ) : Assn :=
+@[expose, irreducible] def areas (E : ℕ) : Assn :=
   ⨆ (a0 : ℕ) (la : List ℕ) (lm : List ℕ) (o0 : ℕ) (o1 : ℕ) (lf : List ℕ),
     ⌜la.length = wd.L * wd.T + wd.T ∧ lm.length = 4 ∧ lf.length = wd.L * wd.T⌝ *
     wd.areasK E a0 la lm o0 o1 lf
@@ -169,35 +283,15 @@ of the violator and of the ends named. -/
 lemma areas_eq (E : ℕ) : wd.areas E =
     ⨆ (a0 : ℕ) (la : List ℕ) (lm : List ℕ) (o0 : ℕ) (o1 : ℕ) (lf : List ℕ),
       ⌜la.length = wd.L * wd.T + wd.T ∧ lm.length = 4 ∧ lf.length = wd.L * wd.T⌝ *
-      wd.areasK E a0 la lm o0 o1 lf := rfl
+      wd.areasK E a0 la lm o0 o1 lf := by
+  unfold areas; rfl
 
-lemma areasK_eq (E a0 : ℕ) (la lm : List ℕ) (o0 o1 : ℕ) (lf : List ℕ) :
+lemma areasK_parts (E a0 : ℕ) (la lm : List ℕ) (o0 o1 : ℕ) (lf : List ℕ) :
     wd.areasK E a0 la lm o0 o1 lf =
-      ⨆ (wbdA : List ℕ) (wdbuf : List ℕ) (wxbuf : List ℕ) (wzbuf : List ℕ) (wibuf : List ℕ)
-      (wvOut : List ℕ) (wbdOut : List ℕ) (wcb : List ℕ) (wqb : List ℕ) (wout : List ℕ)
-      (wbest : List ℕ) (wen : List ℕ) (wF : List ℕ) (wTw : List ℕ) (wstk : List ℕ)
-      (wnodeOut : List ℕ) (wgb : List ℕ) (wtc : List ℕ) (wmo1 : List ℕ) (wmo2 : List ℕ) (wh0 : ℕ)
-      (wh1 : ℕ) (wz0 : ℕ) (wb0 : ℕ) (wb1 : ℕ) (ws0 : ℕ) (ws1 : ℕ) (ws2 : ℕ) (ws3 : ℕ) (wc0 : ℕ)
-      (wc1 : ℕ) (wd0 : ℕ) (wd1 : ℕ) (wg0 : ℕ) (wg1 : ℕ),
-      ⌜wbdA.length = wd.nrS ∧ wdbuf.length = wd.nrS ∧ wxbuf.length = wd.nrS ∧
-      wzbuf.length = wd.nrS ∧ wibuf.length = wd.niS ∧ wvOut.length = wd.nvS ∧
-      wbdOut.length = wd.nvS ∧ wcb.length = wd.T + 1 ∧ wqb.length = wd.T + 1 ∧
-      wout.length = wd.noS ∧ wbest.length = wd.T ∧ wen.length = wd.L ∧ wF.length = wd.T ∧
-      wTw.length = wd.T ∧ wstk.length = wd.T ∧ wnodeOut.length = wd.L ∧ wgb.length = wd.nvS ∧
-      wtc.length = 2 * wd.nvS ∧ wmo1.length = wd.AM ∧ wmo2.length = wd.AM⌝ *
-      (wd.aP ↦ a0) * Assn.list (wd.aP + 1) la * Assn.list wd.bdAP wbdA * Assn.list wd.dP wdbuf *
-      Assn.list wd.xsP wxbuf * Assn.list wd.zP wzbuf * Assn.list wd.emAP (List.replicate E 0) *
-      Assn.list wd.iP wibuf * Assn.list wd.emP (List.replicate E 0) * Assn.list wd.vOutP wvOut *
-      Assn.list wd.bdOutP wbdOut * (wd.hdrP ↦ wh0) * ((wd.hdrP + 1) ↦ wh1) * Assn.list wd.cP wcb *
-      Assn.list wd.cntP (List.replicate (wd.s1 + 1) 0) * Assn.list wd.mP lm *
-      Assn.list wd.qP wqb * Assn.list wd.outP wout * (wd.posP ↦ wz0) * Assn.list wd.bestP wbest *
-      (wd.resP ↦ wb0) * ((wd.resP + 1) ↦ wb1) * Assn.list wd.enP wen * (wd.offP ↦ o0) *
-      ((wd.offP + 1) ↦ o1) * Assn.list (wd.offP + 2) lf * Assn.list wd.fP wF *
-      Assn.list wd.tP wTw * Assn.list wd.stP wstk * (wd.hP ↦ ws0) * ((wd.hP + 1) ↦ ws1) *
-      ((wd.hP + 2) ↦ ws2) * ((wd.hP + 3) ↦ ws3) * Assn.list wd.nodeOutP wnodeOut *
-      Assn.list wd.gbP wgb * Assn.list wd.tcP wtc * Assn.list wd.mo1P wmo1 *
-      Assn.list wd.mo2P wmo2 * (wd.ohP ↦ wc0) * ((wd.ohP + 1) ↦ wc1) * (wd.o2P ↦ wd0) *
-      ((wd.o2P + 1) ↦ wd1) * (wd.om2P ↦ wg0) * ((wd.om2P + 1) ↦ wg1) := rfl
+      (wd.aP ↦ a0) * Assn.list (wd.aP + 1) la * Assn.list wd.mP lm *
+      (wd.offP ↦ o0) * ((wd.offP + 1) ↦ o1) * Assn.list (wd.offP + 2) lf *
+      wd.sharedBufs * wd.kpOnlyBufs E * wd.splitCommonBufs * wd.partOnlyBufs := by
+  unfold areasK; rfl
 
 /-- Close the arrays, from their contents and their sizes. -/
 lemma le_areasK {E a0 : ℕ} {la lm : List ℕ} {o0 o1 : ℕ} {lf : List ℕ}
@@ -227,26 +321,50 @@ lemma le_areasK {E a0 : ℕ} {la lm : List ℕ} {o0 o1 : ℕ} {lf : List ℕ}
     ((wd.ohP + 1) ↦ wc1) * (wd.o2P ↦ wd0) * ((wd.o2P + 1) ↦ wd1) * (wd.om2P ↦ wg0) *
     ((wd.om2P + 1) ↦ wg1) ≤
       wd.areasK E a0 la lm o0 o1 lf := by
-  rw [areasK_eq]
-  refine Assn.le_iSup_of wbdA (Assn.le_iSup_of wdbuf (Assn.le_iSup_of wxbuf (
-    Assn.le_iSup_of wzbuf (Assn.le_iSup_of wibuf (Assn.le_iSup_of wvOut (Assn.le_iSup_of wbdOut (
-    Assn.le_iSup_of wcb (Assn.le_iSup_of wqb (Assn.le_iSup_of wout (Assn.le_iSup_of wbest (
-    Assn.le_iSup_of wen (Assn.le_iSup_of wF (Assn.le_iSup_of wTw (Assn.le_iSup_of wstk (
-    Assn.le_iSup_of wnodeOut (Assn.le_iSup_of wgb (Assn.le_iSup_of wtc (Assn.le_iSup_of wmo1 (
-    Assn.le_iSup_of wmo2 (Assn.le_iSup_of wh0 (Assn.le_iSup_of wh1 (Assn.le_iSup_of wz0 (
-    Assn.le_iSup_of wb0 (Assn.le_iSup_of wb1 (Assn.le_iSup_of ws0 (Assn.le_iSup_of ws1 (
-    Assn.le_iSup_of ws2 (Assn.le_iSup_of ws3 (Assn.le_iSup_of wc0 (Assn.le_iSup_of wc1 (
-    Assn.le_iSup_of wd0 (Assn.le_iSup_of wd1 (Assn.le_iSup_of wg0 (Assn.le_iSup_of wg1 (?_))))
-    ))))))))))))
-    )))))))))))))))))))
-  simp only [mul_assoc]
-  exact Assn.le_pure_mul h le_rfl
+  rcases h with ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19, l20⟩
+  have hperm : ∀ (A K1 Sh K2 M K3 Off K4 N1 SC1 N2 SC2 : Assn),
+      A * K1 * Sh * K2 * M * K3 * Off * K4 * N1 * SC1 * N2 * SC2 =
+        (A * M * Off) * Sh * (K1 * K2 * K3 * K4) * (SC1 * SC2) * (N1 * N2) := by
+    intro _ _ _ _ _ _ _ _ _ _ _ _; ac_rfl
+  rw [areasK_parts]
+  have heq := hperm
+    ((wd.aP ↦ a0) * Assn.list (wd.aP + 1) la)
+    (Assn.list wd.bdAP wbdA * Assn.list wd.dP wdbuf * Assn.list wd.xsP wxbuf *
+      Assn.list wd.zP wzbuf * Assn.list wd.emAP (List.replicate E 0) * Assn.list wd.iP wibuf *
+      Assn.list wd.emP (List.replicate E 0))
+    (Assn.list wd.vOutP wvOut * Assn.list wd.bdOutP wbdOut)
+    ((wd.hdrP ↦ wh0) * ((wd.hdrP + 1) ↦ wh1) * Assn.list wd.cP wcb *
+      Assn.list wd.cntP (List.replicate (wd.s1 + 1) 0))
+    (Assn.list wd.mP lm)
+    (Assn.list wd.qP wqb * Assn.list wd.outP wout * (wd.posP ↦ wz0) * Assn.list wd.bestP wbest *
+      (wd.resP ↦ wb0) * ((wd.resP + 1) ↦ wb1) * Assn.list wd.enP wen)
+    ((wd.offP ↦ o0) * ((wd.offP + 1) ↦ o1) * Assn.list (wd.offP + 2) lf)
+    (Assn.list wd.fP wF * Assn.list wd.tP wTw * Assn.list wd.stP wstk *
+      (wd.hP ↦ ws0) * ((wd.hP + 1) ↦ ws1) * ((wd.hP + 2) ↦ ws2) * ((wd.hP + 3) ↦ ws3))
+    (Assn.list wd.nodeOutP wnodeOut)
+    (Assn.list wd.gbP wgb * Assn.list wd.tcP wtc * Assn.list wd.mo1P wmo1)
+    (Assn.list wd.mo2P wmo2)
+    ((wd.ohP ↦ wc0) * ((wd.ohP + 1) ↦ wc1) * (wd.o2P ↦ wd0) * ((wd.o2P + 1) ↦ wd1) *
+      (wd.om2P ↦ wg0) * ((wd.om2P + 1) ↦ wg1))
+  have hSh := wd.le_sharedBufs ⟨l6, l7⟩
+  have hKp := wd.le_kpOnlyBufs (E := E) (wh0 := wh0) (wh1 := wh1) (wz0 := wz0) (wb0 := wb0)
+    (wb1 := wb1) (ws0 := ws0) (ws1 := ws1) (ws2 := ws2) (ws3 := ws3)
+    ⟨l1, l2, l3, l4, l5, l8, l9, l10, l11, l12, l13, l14, l15⟩
+  have hSC := wd.le_splitCommonBufs (wc0 := wc0) (wc1 := wc1) (wd0 := wd0) (wd1 := wd1)
+    (wg0 := wg0) (wg1 := wg1) ⟨l17, l18, l19⟩
+  have hPt := wd.le_partOnlyBufs ⟨l16, l20⟩
+  have hR := Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+    (Assn.mul_le_mul_of_le (le_refl ((wd.aP ↦ a0) * Assn.list (wd.aP + 1) la * Assn.list wd.mP lm *
+      ((wd.offP ↦ o0) * ((wd.offP + 1) ↦ o1) * Assn.list (wd.offP + 2) lf))) hSh) hKp) hSC) hPt
+  simp only [mul_assoc] at heq hR ⊢
+  rw [heq]; exact hR
 
 /-- Close the arrays, from the sizes of the named lists. -/
 lemma le_areas {E a0 : ℕ} {la lm : List ℕ} {o0 o1 : ℕ} {lf : List ℕ}
     (h : la.length = wd.L * wd.T + wd.T ∧ lm.length = 4 ∧ lf.length = wd.L * wd.T) :
-    wd.areasK E a0 la lm o0 o1 lf ≤ wd.areas E :=
-  Assn.le_iSup_of a0 (Assn.le_iSup_of la (Assn.le_iSup_of lm (Assn.le_iSup_of o0
+    wd.areasK E a0 la lm o0 o1 lf ≤ wd.areas E := by
+  rw [areas_eq]
+  exact Assn.le_iSup_of a0 (Assn.le_iSup_of la (Assn.le_iSup_of lm (Assn.le_iSup_of o0
     (Assn.le_iSup_of o1 (Assn.le_iSup_of lf (Assn.le_pure_mul h le_rfl))))))
 
 /-- The facts about the work areas: the parameters, and the areas below `2 ^ w`. -/

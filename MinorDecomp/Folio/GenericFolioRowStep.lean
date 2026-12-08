@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.GenericFolioEdgeSub
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime row-table single-assignment step (`gfGenRowTableStep`)

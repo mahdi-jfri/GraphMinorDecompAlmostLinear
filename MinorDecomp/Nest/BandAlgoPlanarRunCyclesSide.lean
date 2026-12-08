@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoGlueChordsArc
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereHelpers
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One Level Cycle and its Trace (`lpRunCyclesSide`)

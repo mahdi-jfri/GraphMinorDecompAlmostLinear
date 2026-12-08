@@ -6,6 +6,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Constants, Nested Face Cycles in the Original Graph, and Trimmed Gap Radial Paths for Lemma 10.7

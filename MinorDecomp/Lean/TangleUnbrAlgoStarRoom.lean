@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoStarAlloc
 import MinorDecomp.Lean.TangleUnbrAlgoStarCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Space and buffer bounds for the initial star

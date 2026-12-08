@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma103
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Orienting a path towards the first boundary

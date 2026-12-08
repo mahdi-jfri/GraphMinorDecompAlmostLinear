@@ -11,6 +11,7 @@ import all MinorDecomp.Nest.Claim10A
 import all MinorDecomp.Nest.BandAlgoLetterBuildMath
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The outer annulus of the restriction at `C_g`, as the letter programs compute it

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.OrderedBagsMath
 public import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Low-level Word-RAM helper procedures for Lemma 11.1

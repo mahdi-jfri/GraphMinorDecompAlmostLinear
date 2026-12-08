@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalKWLWalk
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Collecting `inc(X) \ A` (for Korhonen's Lemma 7.4)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDReplaceSteps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Leaf-rewiring and subtree parent-reorientation phases for Korhonen, Lemma 8.5

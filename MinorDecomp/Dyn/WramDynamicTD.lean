@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.DynamicTD
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Deterministic Word-RAM Dynamic Tree Decomposition Operations (E2)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108MinStep
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The growth of the fan cut, the program (a step of `splitEntry`)

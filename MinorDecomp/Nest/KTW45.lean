@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.KTW44
 public import MinorDecomp.Nest.CrookedExchange
 import MinorDecomp.Nest.ResidualMenger
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[KTW, Lemma 4.5]`: Redirecting a crooked transaction onto orthogonal radial paths

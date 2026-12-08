@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.RocBagPrep
 public import MinorDecomp.Folio.RocRowQueryDefs
 public import MinorDecomp.Grid.ApexGridSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Single apex-peeling attempt via `[KPS, Lemma 5.7]` (`RocBagApex`)

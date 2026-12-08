@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostMainFacts
 import MinorDecomp.Nest.BandAlgoLetterCrossRunMainFootprintBase
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Emitter Sequence (`lcRunHostEmitAll`)

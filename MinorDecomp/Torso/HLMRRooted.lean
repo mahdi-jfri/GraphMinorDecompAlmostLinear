@@ -7,6 +7,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[HLMR, Lemma 28]` and Claim 5.D (`HLMRRooted`)

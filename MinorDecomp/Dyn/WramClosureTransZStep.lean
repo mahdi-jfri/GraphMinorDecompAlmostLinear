@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureEnum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Single-`qz` Step (`clTransZStep`) for `clTransZLoop`

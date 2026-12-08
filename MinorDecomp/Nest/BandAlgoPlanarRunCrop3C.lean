@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCrop3B2
 import MinorDecomp.Wall.L131CylEmitMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 3C: Restricted Transactions and Cycle `r0` Vertices (`BandAlgoPlanarRunCrop3C`)

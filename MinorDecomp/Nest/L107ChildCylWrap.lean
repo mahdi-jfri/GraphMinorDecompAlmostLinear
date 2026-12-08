@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildCylWrapFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Sep.Bridge
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child cylinder from the words of the drawing: `l107ChildCylWords`

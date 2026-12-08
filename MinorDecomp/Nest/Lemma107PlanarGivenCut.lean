@@ -4,6 +4,8 @@ public import MinorDecomp.Nest.Lemma107PlanarGiven
 public import MinorDecomp.Nest.Lemma107PlanarSphere
 import all MinorDecomp.Nest.Lemma107PlanarSphere
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Explicit Cut Spheres and Two-Hole Host from `M_ref` (`Lemma107PlanarGivenCut`)

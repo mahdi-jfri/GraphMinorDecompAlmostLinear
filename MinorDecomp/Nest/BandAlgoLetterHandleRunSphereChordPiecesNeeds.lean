@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesEightSpec
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordBanks
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordCopyRails
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: The Pure Facts of `lhRunBuildChordPieces`

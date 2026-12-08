@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownSicMain
 public import MinorDecomp.Lean.SBDReplaceRewire
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The root of Main Lemma 4.3

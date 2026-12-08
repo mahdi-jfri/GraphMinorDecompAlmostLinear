@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.PathOps
 import MinorDecomp.Nest.KTW46Grid
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[KTW, Lemma 4.6]` / Claim 10.B: Rotate specified ends

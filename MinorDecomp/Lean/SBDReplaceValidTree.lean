@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDReplaceMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Validity after replacing a node: node lists and the tree (Korhonen, Lemma 8.5)
@@ -16,7 +17,7 @@ the leaves of `St` and the neighbours of `t`, and proves `IsReplacedGraph` for t
 
 namespace MinorDecomp
 
-private lemma validDLL_of_eq {head : ℕ} {p1 n1 p2 n2 : List ℕ} {cap : ℕ} {slots : List ℕ}
+lemma validDLL_of_eq {head : ℕ} {p1 n1 p2 n2 : List ℕ} {cap : ℕ} {slots : List ℕ}
     (h : ValidDLL head p1 n1 cap slots)
     (heq : ∀ s ∈ slots, p2.getD s 0 = p1.getD s 0 ∧ n2.getD s 0 = n1.getD s 0) :
     ValidDLL head p2 n2 cap slots :=
@@ -26,16 +27,16 @@ private lemma validDLL_of_eq {head : ℕ} {p1 n1 p2 n2 : List ℕ} {cap : ℕ} {
    fun hne => by rw [(heq _ (List.head_mem hne)).1]; exact h.first_prv hne,
    fun j hj => by rw [(heq _ (List.getElem_mem hj)).1]; exact h.step_prv j hj⟩
 
-private lemma ValidSLL.weaken {head : ℕ} {nxt : List ℕ} {c₁ c₂ : ℕ} {slots : List ℕ}
+lemma ValidSLL.weaken {head : ℕ} {nxt : List ℕ} {c₁ c₂ : ℕ} {slots : List ℕ}
     (h : ValidSLL head nxt c₁ slots) (hle : c₁ ≤ c₂) : ValidSLL head nxt c₂ slots :=
   ⟨h.nodup, fun s hs => ⟨(h.bounds s hs).1, lt_of_lt_of_le (h.bounds s hs).2 hle⟩,
    h.head_eq, h.step, h.last_zero⟩
 
-private lemma validDLL_weaken_bound {head : ℕ} {prv nxt : List ℕ} {c₁ c₂ : ℕ} {slots : List ℕ}
+lemma validDLL_weaken_bound {head : ℕ} {prv nxt : List ℕ} {c₁ c₂ : ℕ} {slots : List ℕ}
     (h : ValidDLL head prv nxt c₁ slots) (hle : c₁ ≤ c₂) : ValidDLL head prv nxt c₂ slots :=
   ⟨h.toValidSLL.weaken hle, h.first_prv, h.step_prv⟩
 
-private lemma validSLL_eq_slotWalk {hd : ℕ} {nxt : List ℕ} {cap fuel : ℕ} {slots : List ℕ}
+lemma validSLL_eq_slotWalk {hd : ℕ} {nxt : List ℕ} {cap fuel : ℕ} {slots : List ℕ}
     (hsll : ValidSLL hd nxt cap slots) (hcap : cap ≤ fuel) :
     slots = slotWalk nxt fuel hd :=
   slotWalk_eq_of_validSLL hsll hcap
@@ -165,15 +166,8 @@ theorem replacedValid_rewired_iff {G : HGraph ℕ ℕ} {S St S' : SBDState} {t :
     ∀ h < 2 * S.teNext,
       (∃ l < St.nodeNext, isLeafNode St l ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = h) ↔
       h ∈ S.nodeHalfEdges t := by
-  have hleaf_to_hU : ∀ l < St.nodeNext, isLeafNode St l →
-      let eU := St.nLeafEdge.getD l 0
-      let hU := S.eToH.getD eU 0
-      eU ∈ S.torsoEdgeSet t ∧ hU ∈ S.nodeHalfEdges t ∧ S.hTorsoE.getD hU 0 = eU :=
-    replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
-  have hhU_to_leaf : ∀ hU ∈ S.nodeHalfEdges t,
-      ∃ l < St.nodeNext, isLeafNode St l ∧
-        St.nLeafEdge.getD l 0 = S.hTorsoE.getD hU 0 ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = hU :=
-    replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
+  have hleaf_to_hU := replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
+  have hhU_to_leaf := replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
   intro h _
   constructor
   · rintro ⟨l, hl, hlf, rfl⟩; exact (hleaf_to_hU l hl hlf).2.1
@@ -198,18 +192,9 @@ theorem replacedValid_te_valid {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
   have hVt := hVAt.valid
   have hintEx := exists_int_of_refinement hV ht_cap ht_act ht_deg hVt
   have hdll_t := hV.node_dll t ht_cap ht_act
-  have hhU_to_leaf : ∀ hU ∈ S.nodeHalfEdges t,
-      ∃ l < St.nodeNext, isLeafNode St l ∧
-        St.nLeafEdge.getD l 0 = S.hTorsoE.getD hU 0 ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = hU :=
-    replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
-  have hte_class : ∀ te, S'.isActiveTE te →
-      (te < S.teNext ∧ S.isActiveTE te) ∨
-      (∃ te_t < St.teNext, isIntTE St te_t ∧ te = S.teNext + countIntEdges St te_t) :=
-    replacedValid_te_class hVA ht_cap ht_act ht_deg hVAt hR
-  have hrew_iff : ∀ h < 2 * S.teNext,
-      (∃ l < St.nodeNext, isLeafNode St l ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = h) ↔
-      h ∈ S.nodeHalfEdges t :=
-    replacedValid_rewired_iff hVA ht_cap ht_act ht_deg hVAt hR
+  have hhU_to_leaf := replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
+  have hte_class := replacedValid_te_class hVA ht_cap ht_act ht_deg hVAt hR
+  have hrew_iff := replacedValid_rewired_iff hVA ht_cap ht_act ht_deg hVAt hR
   intro te hte
   rcases hte_class te hte with ⟨hlt, hactS⟩ | ⟨te_t, hte_t, hint, rfl⟩
   · have hv := hV.te_valid te hactS
@@ -298,28 +283,11 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
   have hVt := hVAt.valid
   have hintEx := exists_int_of_refinement hV ht_cap ht_act ht_deg hVt
   have hdll_t := hV.node_dll t ht_cap ht_act
-  have hact_class : ∀ y : S'.ActiveNode,
-      (y.1 < S.nodeNext ∧ y.1 ≠ t ∧ S.nActive.getD y.1 0 = 1) ∨
-      (∃ x < St.nodeNext, St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0 ∧
-        y.1 = nodeMap.getD x 0 ∧ y.1 = S.nodeNext + countIntNodes St x) :=
-    replacedValid_act_class hVA ht_cap ht_act ht_deg hVAt hR
-  have hleaf_to_hU : ∀ l < St.nodeNext, isLeafNode St l →
-      let eU := St.nLeafEdge.getD l 0
-      let hU := S.eToH.getD eU 0
-      eU ∈ S.torsoEdgeSet t ∧ hU ∈ S.nodeHalfEdges t ∧ S.hTorsoE.getD hU 0 = eU :=
-    replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
-  have hhU_to_leaf : ∀ hU ∈ S.nodeHalfEdges t,
-      ∃ l < St.nodeNext, isLeafNode St l ∧
-        St.nLeafEdge.getD l 0 = S.hTorsoE.getD hU 0 ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = hU :=
-    replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
-  have hte_class : ∀ te, S'.isActiveTE te →
-      (te < S.teNext ∧ S.isActiveTE te) ∨
-      (∃ te_t < St.teNext, isIntTE St te_t ∧ te = S.teNext + countIntEdges St te_t) :=
-    replacedValid_te_class hVA ht_cap ht_act ht_deg hVAt hR
-  have hrew_iff : ∀ h < 2 * S.teNext,
-      (∃ l < St.nodeNext, isLeafNode St l ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = h) ↔
-      h ∈ S.nodeHalfEdges t :=
-    replacedValid_rewired_iff hVA ht_cap ht_act ht_deg hVAt hR
+  have hact_class := replacedValid_act_class hVA ht_cap ht_act ht_deg hVAt hR
+  have hleaf_to_hU := replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
+  have hhU_to_leaf := replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
+  have hte_class := replacedValid_te_class hVA ht_cap ht_act ht_deg hVAt hR
+  have hrew_iff := replacedValid_rewired_iff hVA ht_cap ht_act ht_deg hVAt hR
   intro y hy ha
   rcases hact_class ⟨y, hy, ha⟩ with ⟨hylt, hyne, haS⟩ | ⟨x, hx, haX, hlX, rfl, hxeq⟩
   · -- Old node `y < S.nodeNext`, `y ≠ t`: its DLL is unchanged!
@@ -858,11 +826,7 @@ theorem replacedValid_phi_fwd {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : ℕ
   have hV := hVA.valid
   have hVt := hVAt.valid
   have hdll_t := hV.node_dll t ht_cap ht_act
-  have hleaf_to_hU : ∀ l < St.nodeNext, isLeafNode St l →
-      let eU := St.nLeafEdge.getD l 0
-      let hU := S.eToH.getD eU 0
-      eU ∈ S.torsoEdgeSet t ∧ hU ∈ S.nodeHalfEdges t ∧ S.hTorsoE.getD hU 0 = eU :=
-    replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
+  have hleaf_to_hU := replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
   intro ℓ
   have hlt := hVt.active_lt ℓ.1.1 ℓ.1.2.1 ℓ.1.2.2
   have hlf : isLeafNode St ℓ.1.1 := ⟨hlt, ℓ.1.2.2, (hVt.leaf_flag ℓ.1).1.mpr ℓ.2⟩
@@ -900,15 +864,8 @@ theorem replacedValid_phi_bij {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : ℕ
   have hV := hVA.valid
   have hVt := hVAt.valid
   have hdll_t := hV.node_dll t ht_cap ht_act
-  have hleaf_to_hU : ∀ l < St.nodeNext, isLeafNode St l →
-      let eU := St.nLeafEdge.getD l 0
-      let hU := S.eToH.getD eU 0
-      eU ∈ S.torsoEdgeSet t ∧ hU ∈ S.nodeHalfEdges t ∧ S.hTorsoE.getD hU 0 = eU :=
-    replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
-  have hhU_to_leaf : ∀ hU ∈ S.nodeHalfEdges t,
-      ∃ l < St.nodeNext, isLeafNode St l ∧
-        St.nLeafEdge.getD l 0 = S.hTorsoE.getD hU 0 ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = hU :=
-    replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
+  have hleaf_to_hU := replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
+  have hhU_to_leaf := replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
   have hphi_fwd : ∀ ℓ : {ℓ : St.ActiveNode // St.activeTree.degree ℓ ≤ 1},
       let hU := S.eToH.getD (St.nLeafEdge.getD ℓ.1.1 0) 0
       ∃ u : S.ActiveNode, S.activeTree.Adj tNode u ∧ u.1 = S.hNode.getD (S.hOpp.getD hU 0) 0 :=
@@ -978,28 +935,11 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
     (hV.supercubic ⟨t, ht_cap, ht_act⟩).resolve_left (by wr_omega)
   have hintEx := exists_int_of_refinement hV ht_cap ht_act ht_deg hVt
   have hdll_t := hV.node_dll t ht_cap ht_act
-  have hact_class : ∀ y : S'.ActiveNode,
-      (y.1 < S.nodeNext ∧ y.1 ≠ t ∧ S.nActive.getD y.1 0 = 1) ∨
-      (∃ x < St.nodeNext, St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0 ∧
-        y.1 = nodeMap.getD x 0 ∧ y.1 = S.nodeNext + countIntNodes St x) :=
-    replacedValid_act_class hVA ht_cap ht_act ht_deg hVAt hR
-  have hleaf_to_hU : ∀ l < St.nodeNext, isLeafNode St l →
-      let eU := St.nLeafEdge.getD l 0
-      let hU := S.eToH.getD eU 0
-      eU ∈ S.torsoEdgeSet t ∧ hU ∈ S.nodeHalfEdges t ∧ S.hTorsoE.getD hU 0 = eU :=
-    replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
-  have hhU_to_leaf : ∀ hU ∈ S.nodeHalfEdges t,
-      ∃ l < St.nodeNext, isLeafNode St l ∧
-        St.nLeafEdge.getD l 0 = S.hTorsoE.getD hU 0 ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = hU :=
-    replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
-  have hte_class : ∀ te, S'.isActiveTE te →
-      (te < S.teNext ∧ S.isActiveTE te) ∨
-      (∃ te_t < St.teNext, isIntTE St te_t ∧ te = S.teNext + countIntEdges St te_t) :=
-    replacedValid_te_class hVA ht_cap ht_act ht_deg hVAt hR
-  have hrew_iff : ∀ h < 2 * S.teNext,
-      (∃ l < St.nodeNext, isLeafNode St l ∧ S.eToH.getD (St.nLeafEdge.getD l 0) 0 = h) ↔
-      h ∈ S.nodeHalfEdges t :=
-    replacedValid_rewired_iff hVA ht_cap ht_act ht_deg hVAt hR
+  have hact_class := replacedValid_act_class hVA ht_cap ht_act ht_deg hVAt hR
+  have hleaf_to_hU := replacedValid_leaf_to_half hVA ht_cap ht_act ht_deg hVAt hR
+  have hhU_to_leaf := replacedValid_half_to_leaf hVA ht_cap ht_act ht_deg hVAt hR
+  have hte_class := replacedValid_te_class hVA ht_cap ht_act ht_deg hVAt hR
+  have hrew_iff := replacedValid_rewired_iff hVA ht_cap ht_act ht_deg hVAt hR
   have hphi_fwd : ∀ ℓ : {ℓ : St.ActiveNode // St.activeTree.degree ℓ ≤ 1},
       let hU := S.eToH.getD (St.nLeafEdge.getD ℓ.1.1 0) 0
       ∃ u : S.ActiveNode, S.activeTree.Adj tNode u ∧ u.1 = S.hNode.getD (S.hOpp.getD hU 0) 0 :=
@@ -1572,5 +1512,43 @@ theorem replacedValid_active_bin {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : 
       right; rw [hy_eq]; exact hnm.2.1
     · rw [hR.node_hi y (by wr_omega) hy']; exact hV.active_bin y hy'
 
+
+
+set_option hygiene false in
+/-- Local setup macro introducing `tNode` and `inl` for `replacedValid_*` proofs. -/
+macro "rv_mk_inl" tNode:ident inl:ident : tactic => `(tactic| (
+  let $tNode : S.ActiveNode := ⟨t, ht_cap, ht_act⟩
+  let $inl : {u : S.ActiveNode // u ≠ $tNode} → S'.ActiveNode := fun u =>
+    have hlt : u.1.1 < S.nodeNext := hVA.valid.active_lt u.1.1 u.1.2.1 u.1.2.2
+    have hne : u.1.1 ≠ t := fun h => u.2 (Subtype.ext h)
+    ⟨u.1.1, hR.caps.1.symm ▸ u.1.2.1, (hR.node_old u.1.1 hlt hne).1.trans u.1.2.2⟩))
+
+set_option hygiene false in
+/-- Local setup macro introducing `inr` for `replacedValid_*` proofs. -/
+macro "rv_mk_inr" inr:ident : tactic => `(tactic| (
+  let $inr : {x : St.ActiveNode // 2 ≤ St.activeTree.degree x} → S'.ActiveNode := fun x =>
+    have hlt : x.1.1 < St.nodeNext := hVAt.valid.active_lt x.1.1 x.1.2.1 x.1.2.2
+    have hl0 : St.nIsLeaf.getD x.1.1 0 = 0 := by
+      have h01 := (hVAt.valid.leaf_flag x.1).2; have hne1 : St.nIsLeaf.getD x.1.1 0 ≠ 1 := fun h => by
+        have := (hVAt.valid.leaf_flag x.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
+    have hnm := hR.node_new x.1.1 hlt x.1.2.2 hl0
+    have hclt := countIntNodes_lt_of_int St hlt ⟨x.1.2.2, hl0⟩
+    ⟨nodeMap.getD x.1.1 0,
+     lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; wr_omega) hR.structV.nodeNext_le,
+     by rw [hnm.1]; exact hnm.2.1⟩))
+
+set_option hygiene false in
+/-- Local setup macro introducing `hphi_fwd`, `φ_to`, `hphi_bij`, `φ`, and `hRepG`. -/
+macro "rv_mk_rep" tNode:ident inl:ident inr:ident hphi_fwd:ident φ_to:ident hphi_bij:ident φ:ident hRepG:ident : tactic => `(tactic| (
+  have $hphi_fwd := replacedValid_phi_fwd hVA ht_cap ht_act ht_deg hVAt hR
+  let $φ_to : {ℓ : St.ActiveNode // St.activeTree.degree ℓ ≤ 1} → {u : S.ActiveNode // S.activeTree.Adj $tNode u} :=
+    fun ℓ => ⟨($hphi_fwd ℓ).choose, ($hphi_fwd ℓ).choose_spec.1⟩
+  have $hphi_bij : Function.Bijective $φ_to :=
+    replacedValid_phi_bij hVA ht_cap ht_act ht_deg hVAt hR
+  let $φ : {ℓ : St.ActiveNode // St.activeTree.degree ℓ ≤ 1} ≃ {u : S.ActiveNode // S.activeTree.Adj $tNode u} :=
+    Equiv.ofBijective $φ_to $hphi_bij
+  have $hRepG : IsReplacedGraph S.activeTree St.activeTree S'.activeTree $tNode $inl $inr $φ :=
+    replacedValid_isReplacedGraph hVA ht_cap ht_act ht_deg hVAt hR))
 
 end MinorDecomp

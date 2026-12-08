@@ -6,8 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoGlueChordsRing
 public import MinorDecomp.Nest.BandAlgoGlueHandle2Prims
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: handle cycle-8 skeleton corners
@@ -413,7 +415,7 @@ private lemma list24_merge (p : ℕ) (a0 a1 a2 b0 b1 b2 c0 c1 c2 d0 d1 d2
       ([e0, e1, e2] ++ ([f0, f1, f2] ++ ([g0, g1, g2] ++ [h0, h1, h2])))))) from rfl]
   simp only [Assn.list_append, List.length_cons, List.length_nil, Nat.add_assoc, mul_assoc]
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 2000000 in
 public theorem lhRing8CornersProc_meets {w : ℕ} {p : Program} {fn findMM : ℕ}
     (hp : p.procs[fn]? = some (lhRing8CornersProc findMM))
     (hmm : Meets w p findMM ((lhFindMinMaxSpec w).withCost fun x _ =>
@@ -422,15 +424,33 @@ public theorem lhRing8CornersProc_meets {w : ℕ} {p : Program} {fn findMM : ℕ
   sep_enter inp with hends hW1 hW2 hW3 hW4 hS10 hS11 hS20 hS21
     hpA8 hpNP hpNL hpXb0 hpXb1 hpYb0 hpYb1 hpW1 hpW2 hpW3 hpW4 hpS10 hpS11 hpS20 hpS21
     hpI24 hpC hw
+  -- Abstract postcondition into 1-node `Q'` BEFORE destructuring `inp`, `x`, `hends`!
+  refine se_abstract_post fun Q' hQ => ?_
   rcases inp with ⟨x, pW1, pW2, pW3, pW4, pS10, pS11, pS20, pS21⟩
   rcases x with ⟨rc, Xb, Yb, inG1, inG2, inG3, inG4, W1, W2, W3, W4, S1, S2, capFlat⟩
   dsimp only [lhRing8CornersProcCost] at *
-  rcases hends with ⟨heW1, heS20, hsW1, hsS11, heW4, heS11, hsW4, hsS10,
-    heW3, heS10, hsW3, hsS21, heW2, heS21, hsW2, hsS20⟩
+  have he4 := hends.2.2.2.2; have he8 := he4.2.2.2.2; have he12 := he8.2.2.2.2
+  have heW1 := hends.1; have heS20 := hends.2.1; have hsW1 := hends.2.2.1; have hsS11 := hends.2.2.2.1
+  have heW4 := he4.1; have heS11 := he4.2.1; have hsW4 := he4.2.2.1; have hsS10 := he4.2.2.2.1
+  have heW3 := he8.1; have heS10 := he8.2.1; have hsW3 := he8.2.2.1; have hsS21 := he8.2.2.2.1
+  have heW2 := he12.1; have heS21 := he12.2.1; have hsW2 := he12.2.2.1; have hsS20 := he12.2.2.2
+  clear he12 he8 he4 hends
+  -- Hs = [0:pA8, 1:Xb0, 2:Xb1, 3:Yb0, 4:Yb1, 5:pNdsPtrs, 6:pNdsLens,
+  --       7:W1, 8:W2, 9:W3, 10:W4, 11:S10, 12:S11, 13:S20, 14:S21, 15:free24, 16:free16]
+  -- Phase 1: 16 steps copying `pA8` into `pCorners` over ONLY 3 atoms (`[pA8, pCorners, H1]`)!
+  refine se_hide_mask [true, false, false, false, false, false, false,
+    false, false, false, false, false, false, false, false, false, true] fun H1 hH1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH1 ⊢
   sep_apply (show Assn.free pCorners 16 = Assn.list pCorners (List.replicate 16 0) from rfl)
   dsimp only [letterHandleCornersDet]
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  iterate 16 sep_step
+  -- Phase 2: unpack `H1` (index 2), load `pNdsPtrs` & `pNdsLens` over ONLY 3 atoms!
+  refine se_unpack_idx 2 rfl hH1 ?_; clear hH1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pA8, 1:pCorners, 2:Xb0, 3:Xb1, 4:Yb0, 5:Yb1, 6:pNdsPtrs, 7:pNdsLens,
+  --       8:W1, 9:W2, 10:W3, 11:W4, 12:S10, 13:S11, 14:S20, 15:S21, 16:free24]
+  refine se_hide_mask [false, false, false, false, false, false, true, true] fun H2 hH2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH2 ⊢
   sep_step; subst pW1_1; sep_step; subst lW1
   sep_step; subst pW2_1; sep_step; subst lW2
   sep_step; subst pW3_1; sep_step; subst lW3
@@ -439,66 +459,145 @@ public theorem lhRing8CornersProc_meets {w : ℕ} {p : Program} {fn findMM : ℕ
   sep_step; subst pS11_1; sep_step; subst lS11
   sep_step; subst pS20_1; sep_step; subst lS20
   sep_step; subst pS21_1; sep_step; subst lS21
+  -- Unpack `H2` (index 2), then hide dead `[pNdsPtrs, pNdsLens, pA8]` once into `Hdead`!
+  refine se_unpack_idx 2 rfl hH2 ?_; clear hH2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pNdsPtrs, 1:pNdsLens, 2:pA8, 3:pCorners, 4:Xb0, 5:Xb1, 6:Yb0, 7:Yb1,
+  --       8:W1, 9:W2, 10:W3, 11:W4, 12:S10, 13:S11, 14:S20, 15:S21, 16:free24]
+  refine se_hide_mask [false, false, false, true, true, true, true, true,
+    true, true, true, true, true, true, true, true, true] fun Hdead hHdead => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHdead ⊢
+  -- Hs = [0:pCorners, 1:Xb0, 2:Xb1, 3:Yb0, 4:Yb1, 5:W1, 6:W2, 7:W3, 8:W4,
+  --       9:S10, 10:S11, 11:S20, 12:S21, 13:free24, 14:Hdead]
   sep_apply (free24_split pIdx24)
-  -- k = 0
+  -- Hs = [0:pCorners, 1:Xb0, 2:Xb1, 3:Yb0, 4:Yb1, 5:W1, 6:W2, 7:W3, 8:W4,
+  --       9:S10, 10:S11, 11:S20, 12:S21, 13:i0..20:i7, 21:Hdead]
+  -- k = 0: needs [0:pCorners, 1:Xb0, 5:W1, 11:S20, 13:i0] (6 atoms!)
+  refine se_hide_mask [true, true, false, false, false, true, false, false, false,
+    false, false, true, false, true] fun Hk0 hHk0 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHk0 ⊢
   sep_step; sep_step
   have hv1_0 : v1 = lhEnd W1 := by rw [hv1]; exact glue_getLast_eq W1.nds hW1
   have hv2_0 : v2 = lhEnd (S2 0) := by rw [hv2]; exact glue_getLast_eq (S2 0).nds hS20
   subst hv1_0; subst hv2_0; clear hv1 hv2
   sep_step from (⟨Xb 0, lhEnd W1, lhEnd (S2 0), 1⟩ : FindMinMaxInput)
   sep_step
-  -- k = 1
+  -- Post k=0: Hs = [0:pCorners, 1:W1, 2:S20, 3:Hk0, 4:Xb0, 5:i0]
+  refine se_unpack_idx 3 rfl hHk0 ?_; clear hHk0
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pCorners, 1:W1, 2:S20, 3:Xb1, 4:Yb0, 5:Yb1, 6:W2, 7:W3, 8:W4,
+  --       9:S10, 10:S11, 11:S21, 12:i1, 13:i2, 14:i3, 15:i4, 16:i5, 17:i6, 18:i7, 19:Hdead, 20:Xb0, 21:i0]
+  -- k = 1: needs [0:pCorners, 1:W1, 3:Xb1, 10:S11, 12:i1]
+  refine se_hide_mask [true, true, false, true, false, false, false, false, false,
+    false, true, false, true] fun Hk1 hHk1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHk1 ⊢
   sep_step; sep_step
   have hv1_1 : v1 = lhStart W1 := by rw [hv1, lhStart, List.getD_eq_getElem _ _ hW1]
   have hv2_1 : v2 = lhStart (S1 1) := by rw [hv2, lhStart, List.getD_eq_getElem _ _ hS11]
   subst hv1_1; subst hv2_1; clear hv1 hv2
   sep_step from (⟨Xb 1, lhStart W1, lhStart (S1 1), 0⟩ : FindMinMaxInput)
   sep_step
-  -- k = 2
+  -- Post k=1: Hs = [0:pCorners, 1:W1, 2:S11, 3:Hk1, 4:Xb1, 5:i1]
+  refine se_unpack_idx 3 rfl hHk1 ?_; clear hHk1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pCorners, 1:W1, 2:S11, 3:S20, 4:Yb0, 5:Yb1, 6:W2, 7:W3, 8:W4,
+  --       9:S10, 10:S21, 11:i2, 12:i3, 13:i4, 14:i5, 15:i6, 16:i7, 17:Hdead, 18:Xb0, 19:i0, 20:Xb1, 21:i1]
+  -- k = 2: needs [0:pCorners, 2:S11, 5:Yb1, 8:W4, 11:i2]
+  refine se_hide_mask [true, false, true, false, false, true, false, false, true,
+    false, false, true] fun Hk2 hHk2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHk2 ⊢
   sep_step; sep_step
   have hv1_2 : v1 = lhEnd W4 := by rw [hv1]; exact glue_getLast_eq W4.nds hW4
   have hv2_2 : v2 = lhEnd (S1 1) := by rw [hv2]; exact glue_getLast_eq (S1 1).nds hS11
   subst hv1_2; subst hv2_2; clear hv1 hv2
   sep_step from (⟨Yb 1, lhEnd W4, lhEnd (S1 1), 1⟩ : FindMinMaxInput)
   sep_step
-  -- k = 3
+  -- Post k=2: Hs = [0:pCorners, 1:S11, 2:W4, 3:Hk2, 4:Yb1, 5:i2]
+  refine se_unpack_idx 3 rfl hHk2 ?_; clear hHk2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pCorners, 1:S11, 2:W4, 3:W1, 4:S20, 5:Yb0, 6:W2, 7:W3, 8:S10, 9:S21,
+  --       10:i3, 11:i4, 12:i5, 13:i6, 14:i7, 15:Hdead, 16:Xb0, 17:i0, 18:Xb1, 19:i1, 20:Yb1, 21:i2]
+  -- k = 3: needs [0:pCorners, 2:W4, 8:S10, 10:i3, 16:Xb0]
+  refine se_hide_mask [true, false, true, false, false, false, false, false, true, false,
+    true, false, false, false, false, false, true] fun Hk3 hHk3 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHk3 ⊢
   sep_step; sep_step
   have hv1_3 : v1 = lhStart W4 := by rw [hv1, lhStart, List.getD_eq_getElem _ _ hW4]
   have hv2_3 : v2 = lhStart (S1 0) := by rw [hv2, lhStart, List.getD_eq_getElem _ _ hS10]
   subst hv1_3; subst hv2_3; clear hv1 hv2
   sep_step from (⟨Xb 0, lhStart W4, lhStart (S1 0), 0⟩ : FindMinMaxInput)
   sep_step
-  -- k = 4
+  -- Post k=3: Hs = [0:pCorners, 1:W4, 2:S10, 3:Hk3, 4:Xb0, 5:i3]
+  refine se_unpack_idx 3 rfl hHk3 ?_; clear hHk3
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pCorners, 1:W4, 2:S10, 3:S11, 4:W1, 5:S20, 6:Yb0, 7:W2, 8:W3, 9:S21,
+  --       10:i4, 11:i5, 12:i6, 13:i7, 14:Hdead, 15:i0, 16:Xb1, 17:i1, 18:Yb1, 19:i2, 20:Xb0, 21:i3]
+  -- k = 4: needs [0:pCorners, 2:S10, 6:Yb0, 8:W3, 10:i4]
+  refine se_hide_mask [true, false, true, false, false, false, true, false, true, false,
+    true] fun Hk4 hHk4 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHk4 ⊢
   sep_step; sep_step
   have hv1_4 : v1 = lhEnd W3 := by rw [hv1]; exact glue_getLast_eq W3.nds hW3
   have hv2_4 : v2 = lhEnd (S1 0) := by rw [hv2]; exact glue_getLast_eq (S1 0).nds hS10
   subst hv1_4; subst hv2_4; clear hv1 hv2
   sep_step from (⟨Yb 0, lhEnd W3, lhEnd (S1 0), 1⟩ : FindMinMaxInput)
   sep_step
-  -- k = 5
+  -- Post k=4: Hs = [0:pCorners, 1:S10, 2:W3, 3:Hk4, 4:Yb0, 5:i4]
+  refine se_unpack_idx 3 rfl hHk4 ?_; clear hHk4
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pCorners, 1:S10, 2:W3, 3:W4, 4:S11, 5:W1, 6:S20, 7:W2, 8:S21,
+  --       9:i5, 10:i6, 11:i7, 12:Hdead, 13:i0, 14:Xb1, 15:i1, 16:Yb1, 17:i2, 18:Xb0, 19:i3, 20:Yb0, 21:i4]
+  -- k = 5: needs [0:pCorners, 2:W3, 8:S21, 9:i5, 16:Yb1]
+  refine se_hide_mask [true, false, true, false, false, false, false, false, true, true,
+    false, false, false, false, false, false, true] fun Hk5 hHk5 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHk5 ⊢
   sep_step; sep_step
   have hv1_5 : v1 = lhStart W3 := by rw [hv1, lhStart, List.getD_eq_getElem _ _ hW3]
   have hv2_5 : v2 = lhStart (S2 1) := by rw [hv2, lhStart, List.getD_eq_getElem _ _ hS21]
   subst hv1_5; subst hv2_5; clear hv1 hv2
   sep_step from (⟨Yb 1, lhStart W3, lhStart (S2 1), 0⟩ : FindMinMaxInput)
   sep_step
-  -- k = 6
+  -- Post k=5: Hs = [0:pCorners, 1:W3, 2:S21, 3:Hk5, 4:Yb1, 5:i5]
+  refine se_unpack_idx 3 rfl hHk5 ?_; clear hHk5
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pCorners, 1:W3, 2:S21, 3:S10, 4:W4, 5:S11, 6:W1, 7:S20, 8:W2,
+  --       9:i6, 10:i7, 11:Hdead, 12:i0, 13:Xb1, 14:i1, 15:i2, 16:Xb0, 17:i3, 18:Yb0, 19:i4, 20:Yb1, 21:i5]
+  -- k = 6: needs [0:pCorners, 2:S21, 8:W2, 9:i6, 13:Xb1]
+  refine se_hide_mask [true, false, true, false, false, false, false, false, true, true,
+    false, false, false, true] fun Hk6 hHk6 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHk6 ⊢
   sep_step; sep_step
   have hv1_6 : v1 = lhEnd W2 := by rw [hv1]; exact glue_getLast_eq W2.nds hW2
   have hv2_6 : v2 = lhEnd (S2 1) := by rw [hv2]; exact glue_getLast_eq (S2 1).nds hS21
   subst hv1_6; subst hv2_6; clear hv1 hv2
   sep_step from (⟨Xb 1, lhEnd W2, lhEnd (S2 1), 1⟩ : FindMinMaxInput)
   sep_step
-  -- k = 7
+  -- Post k=6: Hs = [0:pCorners, 1:S21, 2:W2, 3:Hk6, 4:Xb1, 5:i6]
+  refine se_unpack_idx 3 rfl hHk6 ?_; clear hHk6
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:pCorners, 1:S21, 2:W2, 3:W3, 4:S10, 5:W4, 6:S11, 7:W1, 8:S20,
+  --       9:i7, 10:Hdead, 11:i0, 12:i1, 13:i2, 14:Xb0, 15:i3, 16:Yb0, 17:i4, 18:Yb1, 19:i5, 20:Xb1, 21:i6]
+  -- k = 7: needs [0:pCorners, 2:W2, 8:S20, 9:i7, 16:Yb0]
+  refine se_hide_mask [true, false, true, false, false, false, false, false, true, true,
+    false, false, false, false, false, false, true] fun Hk7 hHk7 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHk7 ⊢
   sep_step; sep_step
   have hv1_7 : v1 = lhStart W2 := by rw [hv1, lhStart, List.getD_eq_getElem _ _ hW2]
   have hv2_7 : v2 = lhStart (S2 0) := by rw [hv2, lhStart, List.getD_eq_getElem _ _ hS20]
   subst hv1_7; subst hv2_7; clear hv1 hv2
   sep_step from (⟨Yb 0, lhStart W2, lhStart (S2 0), 0⟩ : FindMinMaxInput)
   sep_step
+  -- Unpack `Hk7` (index 3), merge `i0..i7` while `Hdead` stays packed, then unpack `Hdead`!
+  refine se_unpack_idx 3 rfl hHk7 ?_; clear hHk7
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   rw [list_set16_eq]
   simp only [Nat.one_ne_zero, ↓reduceIte]
   sep_apply (list24_merge pIdx24 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _)
+  -- `Hdead` was at index 9 before `list24_merge` (after 0:pCorners, 1:W2, 2:S20, 3:S21, 4:W3, 5:S10, 6:W4, 7:S11, 8:W1),
+  -- and `list24_merge` only matched indices ≥ 10, so `Hdead` stays at index 9!
+  refine se_unpack_idx 9 rfl hHdead ?_; clear hHdead
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  rw [hQ]
   sep_run
   simp only [ha0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, hc, hc_1, hc_2, hc_3, hc_4, hc_5, hc_6, hc_7,
     lhRing8Corners, Nat.one_ne_zero, ↓reduceIte]

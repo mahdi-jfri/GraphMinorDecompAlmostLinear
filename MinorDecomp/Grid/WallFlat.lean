@@ -5,6 +5,7 @@ public import MinorDecomp.Society.Disk
 public import MinorDecomp.Planar.Linkage
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wall corners, bricks, proper and dividing subwalls, compasses, and flatness
@@ -910,6 +911,17 @@ lemma path_of_compassGraph {G : Graph} {h r : ℕ} (W : Wall G h r) {Q : Path}
     rw [hed]
     exact hef_joins ⟨i, hi'⟩
 
+private lemma crosses_fin4 : ∀ i₁ i₂ j₁ j₂ : Fin 4, i₁ ≠ i₂ → j₁ ≠ j₂ →
+    ((((if i₁.1 < i₂.1 then i₁.1 < j₁.1 ∧ j₁.1 < i₂.1 else i₁.1 < j₁.1 ∨ j₁.1 < i₂.1) ∧
+       (if i₂.1 < i₁.1 then i₂.1 < j₂.1 ∧ j₂.1 < i₁.1 else i₂.1 < j₂.1 ∨ j₂.1 < i₁.1)) ∨
+      ((if i₁.1 < i₂.1 then i₁.1 < j₂.1 ∧ j₂.1 < i₂.1 else i₁.1 < j₂.1 ∨ j₂.1 < i₂.1) ∧
+       (if i₂.1 < i₁.1 then i₂.1 < j₁.1 ∧ j₁.1 < i₁.1 else i₂.1 < j₁.1 ∨ j₁.1 < i₁.1))) ↔
+     (((i₁.1 = 0 ∧ i₂.1 = 2) ∨ (i₁.1 = 2 ∧ i₂.1 = 0)) ∧
+      ((j₁.1 = 1 ∧ j₂.1 = 3) ∨ (j₁.1 = 3 ∧ j₂.1 = 1))) ∨
+     (((i₁.1 = 1 ∧ i₂.1 = 3) ∨ (i₁.1 = 3 ∧ i₂.1 = 1)) ∧
+      ((j₁.1 = 0 ∧ j₂.1 = 2) ∨ (j₁.1 = 2 ∧ j₂.1 = 0)))) := by
+  decide
+
 /-- For a 4-society vertex list `[a, b, c, d]` of distinct elements and `u₁ ≠ u₂`, `v₁ ≠ v₂`,
 `Crosses [a, b, c, d] u₁ u₂ v₁ v₂` holds iff `{u₁, u₂}` and `{v₁, v₂}` are the two opposite pairs
 `{a, c}` and `{b, d}` (in either order). -/
@@ -921,22 +933,39 @@ private lemma crosses_four_iff {a b c d u₁ u₂ v₁ v₂ : ℕ}
     Crosses [a, b, c, d] u₁ u₂ v₁ v₂ ↔
       (((u₁ = a ∧ u₂ = c) ∨ (u₁ = c ∧ u₂ = a)) ∧ ((v₁ = b ∧ v₂ = d) ∨ (v₁ = d ∧ v₂ = b))) ∨
       (((u₁ = b ∧ u₂ = d) ∨ (u₁ = d ∧ u₂ = b)) ∧ ((v₁ = a ∧ v₂ = c) ∨ (v₁ = c ∧ v₂ = a))) := by
+  let L : List ℕ := [a, b, c, d]
+  have hnd' := hnd
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil,
-    not_false_eq_true, and_true, not_or] at hnd
-  obtain ⟨⟨hab, hac, had⟩, ⟨hbc, hbd⟩, hcd⟩ := hnd
-  have hi_a : ([a, b, c, d] : List ℕ).idxOf a = 0 := List.idxOf_cons_self
-  have hi_b : ([a, b, c, d] : List ℕ).idxOf b = 1 := by
-    rw [List.idxOf_cons_ne _ hab, List.idxOf_cons_self]
-  have hi_c : ([a, b, c, d] : List ℕ).idxOf c = 2 := by
+    not_false_eq_true, and_true, not_or] at hnd'
+  obtain ⟨⟨hab, hac, had⟩, ⟨hbc, hbd⟩, hcd⟩ := hnd'
+  have h0 : L.idxOf a = 0 := List.idxOf_cons_self
+  have h1 : L.idxOf b = 1 := by rw [List.idxOf_cons_ne _ hab, List.idxOf_cons_self]
+  have h2 : L.idxOf c = 2 := by
     rw [List.idxOf_cons_ne _ hac, List.idxOf_cons_ne _ hbc, List.idxOf_cons_self]
-  have hi_d : ([a, b, c, d] : List ℕ).idxOf d = 3 := by
-    rw [List.idxOf_cons_ne _ had, List.idxOf_cons_ne _ hbd, List.idxOf_cons_ne _ hcd, List.idxOf_cons_self]
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hu₁ hu₂ hv₁ hv₂
-  rcases hu₁ with rfl | rfl | rfl | rfl <;> rcases hu₂ with rfl | rfl | rfl | rfl <;>
-  rcases hv₁ with rfl | rfl | rfl | rfl <;> rcases hv₂ with rfl | rfl | rfl | rfl <;>
-  (try exact (hu rfl).elim) <;> (try exact (hv rfl).elim) <;>
-  simp [Crosses, CyclicBetween, hi_a, hi_b, hi_c, hi_d, hab, hac, had, hbc, hbd, hcd,
-    Ne.symm hab, Ne.symm hac, Ne.symm had, Ne.symm hbc, Ne.symm hbd, Ne.symm hcd]
+  have h3 : L.idxOf d = 3 := by
+    rw [List.idxOf_cons_ne _ had, List.idxOf_cons_ne _ hbd, List.idxOf_cons_ne _ hcd,
+      List.idxOf_cons_self]
+  have hlt : ∀ {x}, x ∈ L → L.idxOf x < 4 := fun hx => List.idxOf_lt_length_iff.mpr hx
+  have hinj : ∀ {x y}, x ∈ L → y ∈ L → (x = y ↔ L.idxOf x = L.idxOf y) := fun hx hy =>
+    ⟨congrArg L.idxOf, fun heq => by
+      have hx' := List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hx)
+      have hy' := List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hy)
+      rw [← hx', ← hy']; simp only [heq]⟩
+  have ha : a ∈ L := by simp [L]
+  have hb : b ∈ L := by simp [L]
+  have hc : c ∈ L := by simp [L]
+  have hd : d ∈ L := by simp [L]
+  have hu' : L.idxOf u₁ ≠ L.idxOf u₂ := mt (hinj hu₁ hu₂).mpr hu
+  have hv' : L.idxOf v₁ ≠ L.idxOf v₂ := mt (hinj hv₁ hv₂).mpr hv
+  change Crosses L u₁ u₂ v₁ v₂ ↔ _
+  rw [hinj hu₁ ha, hinj hu₂ hc, hinj hu₁ hc, hinj hu₂ ha,
+      hinj hv₁ hb, hinj hv₂ hd, hinj hv₁ hd, hinj hv₂ hb,
+      hinj hu₁ hb, hinj hu₂ hd, hinj hu₁ hd, hinj hu₂ hb,
+      hinj hv₁ ha, hinj hv₂ hc, hinj hv₁ hc, hinj hv₂ ha,
+      h0, h1, h2, h3]
+  exact crosses_fin4 ⟨L.idxOf u₁, hlt hu₁⟩ ⟨L.idxOf u₂, hlt hu₂⟩
+    ⟨L.idxOf v₁, hlt hv₁⟩ ⟨L.idxOf v₂, hlt hv₂⟩
+    (fun h => hu' (congrArg Fin.val h)) (fun h => hv' (congrArg Fin.val h))
 
 /-- **Flatness characterization:** A wall `W` in a valid graph `G` (`2 ≤ h, 2 ≤ r`) is flat
 (its compass society has an vortex-free disk rendition) if and only if its compass contains no cross

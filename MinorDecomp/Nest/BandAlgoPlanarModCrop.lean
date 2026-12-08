@@ -6,6 +6,8 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunCropMain
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueBase
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Sub-Module for the Planar Picture Program (`lpRunCropMod`)
@@ -78,7 +80,7 @@ end
 public theorem lpRunCropMod_names : lpRunCropMod.names = lpRunCropModNames := rfl
 
 public theorem lpRunCropMod_names_nodup : lpRunCropMod.names.Nodup := by
-  rw [lpRunCropMod_names]; decide
+  rw [lpRunCropMod_names]; fast_names_nodup
 
 public theorem lpRunCropMod_noRand : lpRunCropMod.NoRand :=
   Module.noRand_of_check fun _ => rfl

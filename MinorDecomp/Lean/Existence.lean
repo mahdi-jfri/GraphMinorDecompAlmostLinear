@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Existence of `h`-lean tree decompositions (`exists_isLean`)

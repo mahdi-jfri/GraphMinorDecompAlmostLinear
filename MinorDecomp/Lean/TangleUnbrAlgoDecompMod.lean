@@ -14,6 +14,8 @@ import all MinorDecomp.Lean.TDToSBDStarArr
 import all MinorDecomp.Lean.TangleUnbrAlgoCurrent
 import all MinorDecomp.Lean.TangleUnbrAlgoPrepareStar
 import all MinorDecomp.Lean.TangleUnbrAlgoSplitStep
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linked deterministic module for Korhonen, Lemma 11.4 (`connChipDecompMod`)
@@ -179,7 +181,7 @@ private lemma decomp_prepareStar_placed {prog : Program} {idx : String → ℕ}
   · exact hp.get (n := "tdsStarNodes") (by unfold connChipDecompMod; wram_module_mem)
   · exact hp.get (n := "tdsStarHalves") (by unfold connChipDecompMod; wram_module_mem)
   · exact hp.get (n := "affWrite") (by unfold connChipDecompMod; wram_module_mem)
-  · exact arrayMod_get harr (n := "copySlice") (by simp [arrayMod])
+  · exact arrayMod_get harr (n := "copySlice") (by first | mem_step | simp [arrayMod])
   · exact hp.get (n := "connChipStarBoundary") (by unfold connChipDecompMod; wram_module_mem)
   · exact hp.get (n := "connChipStarInstall") (by unfold connChipDecompMod; wram_module_mem)
   · exact hhg.get (n := "hgAddIncList") (by unfold hgOpsMod; wram_module_mem)
@@ -191,6 +193,35 @@ private lemma decomp_prepareStar_placed {prog : Program} {idx : String → ℕ}
   · exact hp.get (n := "connChipStarAlloc") (by unfold connChipDecompMod; wram_module_mem)
   · exact hp.get (n := "sbdInit") (by unfold connChipDecompMod; wram_module_mem)
 
+local macro "lmod" h:ident m:ident n:str : term =>
+  `(($h).get (n := $n) (by unfold $m; wram_module_mem))
+
+/-- Linked `sbdSplit` (reused by `ML44Mod` and `Thm12Link`). -/
+lemma decomp_sbdSplit_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
+    (hhg : hgOpsMod.Placed prog idx) (hp : connChipDecompMod.Placed prog idx) :
+    Meets w prog (idx "sbdSplit") ((sbdSplitSpec w).withCost fun x _ =>
+      1700 * edgeSetWork x.2.2.1.hg.toHGraph x.2.2.2.2.1 + 2200) := by
+  have hI := hgAddInc_meets (w := w) (lmod hhg hgOpsMod "hgAddInc")
+  have hE := hgAddEdge_meets (w := w) (lmod hhg hgOpsMod "hgAddEdge")
+  have hL := hgAddIncList_meets (lmod hhg hgOpsMod "hgAddIncList") hI
+  have hBd := hgComputeBd_meets (lmod hhg hgOpsMod "hgComputeBd")
+    (hgMarkEdge_meets (w := w) (lmod hhg hgOpsMod "hgMarkEdge"))
+    (hgCollectBd_meets (w := w) (lmod hhg hgOpsMod "hgCollectBd"))
+  have hDel := hgDelEdge_meets (lmod hhg hgOpsMod "hgDelEdge")
+    (hgUnlinkSlot_meets (w := w) (lmod hhg hgOpsMod "hgUnlinkSlot"))
+  have hLink := sbdLinkHalf_meets (w := w) (lmod hp connChipDecompMod "sbdLinkHalf")
+  have hCopy := sbdCopyEdgeGlob_meets (lmod hp connChipDecompMod "sbdCopyEdgeGlob") hI
+  have hSetup := sbdSplitSetup_meets (lmod hp connChipDecompMod "sbdSplitSetup") hBd
+    (sbdMapGlobList_meets (w := w) (lmod hp connChipDecompMod "sbdMapGlobList"))
+    (sbdAddAdhList_meets (w := w) (lmod hp connChipDecompMod "sbdAddAdhList")) hLink
+    (sbdSplitSetupArena_meets (lmod hp connChipDecompMod "sbdSplitSetupArena") hE hL hCopy)
+  have hLoop := sbdSplitMoveLoop_meets (lmod hp connChipDecompMod "sbdSplitMoveLoop")
+    (sbdCheckParMoved_meets (w := w) (lmod hp connChipDecompMod "sbdCheckParMoved")) hE hCopy
+    (sbdUnlinkHalf_meets (w := w) (lmod hp connChipDecompMod "sbdUnlinkHalf")) hLink hDel
+  exact sbdSplit_meets (lmod hp connChipDecompMod "sbdSplit") hSetup hLoop
+    (sbdClearGlobMarks_meets (w := w) (lmod hp connChipDecompMod "sbdClearGlobMarks"))
+    (sbdSplitFinalize_meets (w := w) (lmod hp connChipDecompMod "sbdSplitFinalize"))
+
 private lemma decomp_split_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
     (harr : arrayMod.Placed prog idx) (hhg : hgOpsMod.Placed prog idx)
     (hp : connChipDecompMod.Placed prog idx) :
@@ -200,64 +231,29 @@ private lemma decomp_split_meets {w : ℕ} {prog : Program} {idx : String → �
       700 * edgeSetWork x.S.toHGraph x.C + 500) ∧
     Meets w prog (idx "connChipSplitStep") ((connChipSplitStepSpec w).withCost fun x _ =>
       1700 * edgeSetWork x.S.hg.toHGraph x.C + 100 * x.C.length + 3200) := by
-  have hps := decomp_prepareStar_placed harr hhg hp
-  have hI := hgAddInc_meets (w := w) (hhg.get (n := "hgAddInc") (by unfold hgOpsMod; wram_module_mem))
-  have hE := hgAddEdge_meets (w := w) (hhg.get (n := "hgAddEdge") (by unfold hgOpsMod; wram_module_mem))
-  have hL := hgAddIncList_meets (hhg.get (n := "hgAddIncList") (by unfold hgOpsMod; wram_module_mem)) hI
-  have hMark := hgMarkEdge_meets (w := w) (hhg.get (n := "hgMarkEdge") (by unfold hgOpsMod; wram_module_mem))
-  have hCol := hgCollectBd_meets (w := w) (hhg.get (n := "hgCollectBd") (by unfold hgOpsMod; wram_module_mem))
-  have hBd := hgComputeBd_meets (hhg.get (n := "hgComputeBd") (by unfold hgOpsMod; wram_module_mem)) hMark hCol
-  have hUnl := hgUnlinkSlot_meets (w := w) (hhg.get (n := "hgUnlinkSlot") (by unfold hgOpsMod; wram_module_mem))
-  have hDel := hgDelEdge_meets (hhg.get (n := "hgDelEdge") (by unfold hgOpsMod; wram_module_mem)) hUnl
-  have hMc := hgMarkCompact_meets (w := w) (hhg.get (n := "hgMarkCompact") (by unfold hgOpsMod; wram_module_mem))
-  have hInit := hgInit_meets (w := w) (hhg.get (n := "hgInit") (by unfold hgOpsMod; wram_module_mem))
-  have hCem := hgCopyEdgeMapped_meets (hhg.get (n := "hgCopyEdgeMapped") (by unfold hgOpsMod; wram_module_mem)) hI
-  have hAml := hgAddMappedList_meets (hhg.get (n := "hgAddMappedList") (by unfold hgOpsMod; wram_module_mem)) hI
-  have hClr := hgClearMarks_meets (w := w) (hhg.get (n := "hgClearMarks") (by unfold hgOpsMod; wram_module_mem))
-  have hCompl := connChipContractCompl_meets
-    (hp.get (n := "connChipContractCompl") (by unfold connChipDecompMod; wram_module_mem))
-    hBd hMc hInit hE hCem hAml hClr
-  have hEnd := connChipHGEnd_store_meets (w := w)
-    (hp.get (n := "connChipHGEnd") (by unfold connChipDecompMod; wram_module_mem))
-  have hChild := connChipChild_meets
-    (hp.get (n := "connChipChild") (by unfold connChipDecompMod; wram_module_mem)) hCompl hEnd
-  have hKeep := connChipContractKeep_meets
-    (hhg.get (n := "hgContractInPlace") (by unfold hgOpsMod; wram_module_mem)) hBd hDel hE hL
-  have hContr := connChipContractLocal_meets
-    (hp.get (n := "connChipContractLocal") (by unfold connChipDecompMod; wram_module_mem)) hKeep
-  have hMap := sbdMapGlobList_meets (w := w)
-    (hp.get (n := "sbdMapGlobList") (by unfold connChipDecompMod; wram_module_mem))
-  have hAdh := sbdAddAdhList_meets (w := w)
-    (hp.get (n := "sbdAddAdhList") (by unfold connChipDecompMod; wram_module_mem))
-  have hLink := sbdLinkHalf_meets (w := w)
-    (hp.get (n := "sbdLinkHalf") (by unfold connChipDecompMod; wram_module_mem))
-  have hUnlink := sbdUnlinkHalf_meets (w := w)
-    (hp.get (n := "sbdUnlinkHalf") (by unfold connChipDecompMod; wram_module_mem))
-  have hCopy := sbdCopyEdgeGlob_meets
-    (hp.get (n := "sbdCopyEdgeGlob") (by unfold connChipDecompMod; wram_module_mem)) hI
-  have hArena := sbdSplitSetupArena_meets
-    (hp.get (n := "sbdSplitSetupArena") (by unfold connChipDecompMod; wram_module_mem)) hE hL hCopy
-  have hSetup := sbdSplitSetup_meets
-    (hp.get (n := "sbdSplitSetup") (by unfold connChipDecompMod; wram_module_mem)) hBd hMap hAdh hLink hArena
-  have hCheck := sbdCheckParMoved_meets (w := w)
-    (hp.get (n := "sbdCheckParMoved") (by unfold connChipDecompMod; wram_module_mem))
-  have hLoop := sbdSplitMoveLoop_meets
-    (hp.get (n := "sbdSplitMoveLoop") (by unfold connChipDecompMod; wram_module_mem))
-    hCheck hE hCopy hUnlink hLink hDel
-  have hClear := sbdClearGlobMarks_meets (w := w)
-    (hp.get (n := "sbdClearGlobMarks") (by unfold connChipDecompMod; wram_module_mem))
-  have hFinish := sbdSplitFinalize_meets (w := w)
-    (hp.get (n := "sbdSplitFinalize") (by unfold connChipDecompMod; wram_module_mem))
-  have hSplit := sbdSplit_meets
-    (hp.get (n := "sbdSplit") (by unfold connChipDecompMod; wram_module_mem)) hSetup hLoop hClear hFinish
-  have hCS := copySlice_meets (w := w) (arrayMod_get harr (n := "copySlice") (by simp [arrayMod]))
-  have hInv := connChipSplitInverse_meets (w := w)
-    (hp.get (n := "connChipSplitInverse") (by unfold connChipDecompMod; wram_module_mem))
-  have hLab := connChipSplitLabels_meets
-    (hp.get (n := "connChipSplitLabels") (by unfold connChipDecompMod; wram_module_mem)) hCS hInv
-  have hStep := connChipSplitStep_meets
-    (hp.get (n := "connChipSplitStep") (by unfold connChipDecompMod; wram_module_mem)) hSplit hLab
-  exact ⟨hChild, hContr, hStep⟩
+  have hI := hgAddInc_meets (w := w) (lmod hhg hgOpsMod "hgAddInc")
+  have hE := hgAddEdge_meets (w := w) (lmod hhg hgOpsMod "hgAddEdge")
+  have hL := hgAddIncList_meets (lmod hhg hgOpsMod "hgAddIncList") hI
+  have hBd := hgComputeBd_meets (lmod hhg hgOpsMod "hgComputeBd")
+    (hgMarkEdge_meets (w := w) (lmod hhg hgOpsMod "hgMarkEdge"))
+    (hgCollectBd_meets (w := w) (lmod hhg hgOpsMod "hgCollectBd"))
+  have hDel := hgDelEdge_meets (lmod hhg hgOpsMod "hgDelEdge")
+    (hgUnlinkSlot_meets (w := w) (lmod hhg hgOpsMod "hgUnlinkSlot"))
+  have hCompl := connChipContractCompl_meets (lmod hp connChipDecompMod "connChipContractCompl")
+    hBd (hgMarkCompact_meets (w := w) (lmod hhg hgOpsMod "hgMarkCompact"))
+    (hgInit_meets (w := w) (lmod hhg hgOpsMod "hgInit")) hE
+    (hgCopyEdgeMapped_meets (lmod hhg hgOpsMod "hgCopyEdgeMapped") hI)
+    (hgAddMappedList_meets (lmod hhg hgOpsMod "hgAddMappedList") hI)
+    (hgClearMarks_meets (w := w) (lmod hhg hgOpsMod "hgClearMarks"))
+  have hChild := connChipChild_meets (lmod hp connChipDecompMod "connChipChild") hCompl
+    (connChipHGEnd_store_meets (w := w) (lmod hp connChipDecompMod "connChipHGEnd"))
+  have hContr := connChipContractLocal_meets (lmod hp connChipDecompMod "connChipContractLocal")
+    (connChipContractKeep_meets (lmod hhg hgOpsMod "hgContractInPlace") hBd hDel hE hL)
+  have hLab := connChipSplitLabels_meets (lmod hp connChipDecompMod "connChipSplitLabels")
+    (copySlice_meets (w := w) (arrayMod_get harr (n := "copySlice") (by first | mem_step | simp [arrayMod])))
+    (connChipSplitInverse_meets (w := w) (lmod hp connChipDecompMod "connChipSplitInverse"))
+  exact ⟨hChild, hContr, connChipSplitStep_meets (lmod hp connChipDecompMod "connChipSplitStep")
+    (decomp_sbdSplit_meets hhg hp) hLab⟩
 
 private lemma decomp_parts_meets {w : ℕ} {prog : Program} {idx : String → ℕ} (hw : 1 < 2 ^ w)
     (harr : arrayMod.Placed prog idx) (hstk : stackMod.Placed prog idx)
@@ -270,81 +266,44 @@ private lemma decomp_parts_meets {w : ℕ} {prog : Program} {idx : String → �
       4000 * x.1.S_src.nSize.getD x.1.t 0 + 7700) ∧
     Meets w prog (idx "connChipRunFromStar") ((connChipRunFromStarSpec w).withCost fun x _ =>
       connChipRunFromStarCost x.s x.kB x.r x.x.prep.init.C.length x.x.capV) := by
-  have hps := decomp_prepareStar_placed harr hhg hp
-  have hPrepStar := connChipPrepareStarMod_meets (w := w) hps
-  have hEnd := connChipHGEnd_store_meets (w := w)
-    (hp.get (n := "connChipHGEnd") (by unfold connChipDecompMod; wram_module_mem))
-  have hPrep := connChipDecompPrep_meets
-    (hp.get (n := "connChipDecompPrep") (by unfold connChipDecompMod; wram_module_mem)) hPrepStar hEnd
-  have hPow := lcPow_meets (w := w) (hseed.get (n := "lcPow") (by unfold connChipSeedMod; wram_module_mem))
-  have hChoose := connChipChoose_meets (w := w)
-    (hp.get (n := "connChipChoose") (by unfold connChipDecompMod; wram_module_mem))
-  have hGeom := connChipCalcGeom_meets
-    (hp.get (n := "connChipCalcGeom") (by unfold connChipDecompMod; wram_module_mem)) hPow hChoose
-  have hMeta := connChipDecompMeta_meets
-    (hp.get (n := "connChipDecompMeta") (by unfold connChipDecompMod; wram_module_mem)) hGeom
-  have hqNew := queueNew_meets (w := w)
-    (hstk.get (n := "queueNew") (b := fun _ => queueNew) (by simp [stackMod]))
-  have hqSize := queueSize_meets (w := w)
-    (hstk.get (n := "queueSize") (b := fun _ => queueSize) (by simp [stackMod]))
-  have hEnq := enqueue_meets (w := w)
-    (hstk.get (n := "enqueue") (b := fun _ => enqueue) (by simp [stackMod]))
-  have hDeq := dequeue_meets (w := w)
-    (hstk.get (n := "dequeue") (b := fun _ => dequeue) (by simp [stackMod]))
-  have hLayA := connChipPostLayoutA_meets
-    (hp.get (n := "connChipPostLayoutA") (by unfold connChipDecompMod; wram_module_mem)) hqNew
-  have hLayB := connChipPostLayoutB_meets (w := w)
-    (hp.get (n := "connChipPostLayoutB") (by unfold connChipDecompMod; wram_module_mem))
-  have hLay := connChipPostLayout_meets
-    (hp.get (n := "connChipPostLayout") (by unfold connChipDecompMod; wram_module_mem)) hLayA hLayB
-  have hAff := affWrite_meets (w := w)
-    (hp.get (n := "affWrite") (by unfold connChipDecompMod; wram_module_mem))
-  have hInitLab := connChipInitLabels_meets
-    (hp.get (n := "connChipInitLabels") (by unfold connChipDecompMod; wram_module_mem)) hAff
-  have hCCEnq := connChipEnqueue_meets
-    (hp.get (n := "connChipEnqueue") (by unfold connChipDecompMod; wram_module_mem)) hEnq
-  have hCCDeq := connChipDequeue_meets
-    (hp.get (n := "connChipDequeue") (by unfold connChipDecompMod; wram_module_mem)) hDeq
-  have hEnqEdges := connChipEnqueueEdges_meets
-    (hp.get (n := "connChipEnqueueEdges") (by unfold connChipDecompMod; wram_module_mem)) hCCEnq
-  have hSetup := connChipPostSetup_meets
-    (hp.get (n := "connChipPostSetup") (by unfold connChipDecompMod; wram_module_mem)) hInitLab hEnqEdges
-  have hFront := connChipFront_meets (w := w)
-    (hp.get (n := "connChipFront") (by unfold connChipDecompMod; wram_module_mem))
-  have hCurr := connChipCurrent_meets (w := w)
-    (hp.get (n := "connChipCurrent") (by unfold connChipDecompMod; wram_module_mem))
-  have hFC := connChipFrontCurrent_meets
-    (hp.get (n := "connChipFrontCurrent") (by unfold connChipDecompMod; wram_module_mem)) hFront hCurr
-  have hFW := connChipFrontWrap_meets
-    (hp.get (n := "connChipFrontWrap") (by unfold connChipDecompMod; wram_module_mem)) hFC
-  have hSeed := connChipSeedMod_meets hw harr hstk hinc hcomp hfl hhg hseed
-  have hSW := connChipSeedWrap_meets
-    (hp.get (n := "connChipSeedWrap") (by unfold connChipDecompMod; wram_module_mem)) hSeed
-  have hCL := connChipCopyList_meets (w := w)
-    (hp.get (n := "connChipCopyList") (by unfold connChipDecompMod; wram_module_mem))
-  have hCap := connChipCopyIncCapacity_meets (w := w)
-    (hp.get (n := "connChipCopyIncCapacity") (by unfold connChipDecompMod; wram_module_mem))
-  have hMapGlob := sbdMapGlobList_meets (w := w)
-    (hp.get (n := "sbdMapGlobList") (by unfold connChipDecompMod; wram_module_mem))
-  have hMapE := connChipMapEdges_meets
-    (hp.get (n := "connChipMapEdges") (by unfold connChipDecompMod; wram_module_mem)) hMapGlob
+  have hPrep := connChipDecompPrep_meets (lmod hp connChipDecompMod "connChipDecompPrep")
+    (connChipPrepareStarMod_meets (w := w) (decomp_prepareStar_placed harr hhg hp))
+    (connChipHGEnd_store_meets (w := w) (lmod hp connChipDecompMod "connChipHGEnd"))
+  have hMeta := connChipDecompMeta_meets (lmod hp connChipDecompMod "connChipDecompMeta")
+    (connChipCalcGeom_meets (lmod hp connChipDecompMod "connChipCalcGeom")
+      (lcPow_meets (w := w) (lmod hseed connChipSeedMod "lcPow"))
+      (connChipChoose_meets (w := w) (lmod hp connChipDecompMod "connChipChoose")))
+  have hLay := connChipPostLayout_meets (lmod hp connChipDecompMod "connChipPostLayout")
+    (connChipPostLayoutA_meets (lmod hp connChipDecompMod "connChipPostLayoutA")
+      (queueNew_meets (w := w) (lmod hstk stackMod "queueNew")))
+    (connChipPostLayoutB_meets (w := w) (lmod hp connChipDecompMod "connChipPostLayoutB"))
+  have hCCEnq := connChipEnqueue_meets (lmod hp connChipDecompMod "connChipEnqueue")
+    (enqueue_meets (w := w) (lmod hstk stackMod "enqueue"))
+  have hEnqEdges := connChipEnqueueEdges_meets (lmod hp connChipDecompMod "connChipEnqueueEdges") hCCEnq
+  have hSetup := connChipPostSetup_meets (lmod hp connChipDecompMod "connChipPostSetup")
+    (connChipInitLabels_meets (lmod hp connChipDecompMod "connChipInitLabels")
+      (affWrite_meets (w := w) (lmod hp connChipDecompMod "affWrite"))) hEnqEdges
+  have hFW := connChipFrontWrap_meets (lmod hp connChipDecompMod "connChipFrontWrap")
+    (connChipFrontCurrent_meets (lmod hp connChipDecompMod "connChipFrontCurrent")
+      (connChipFront_meets (w := w) (lmod hp connChipDecompMod "connChipFront"))
+      (connChipCurrent_meets (w := w) (lmod hp connChipDecompMod "connChipCurrent")))
   have ⟨hChild, hContr, hSplit⟩ := decomp_split_meets (w := w) harr hhg hp
-  have hDoSplit := connChipDoSplit_meets
-    (hp.get (n := "connChipDoSplit") (by unfold connChipDecompMod; wram_module_mem))
-    hCL hCap hMapE hChild hContr hSplit hCCEnq hEnqEdges
-  have hLStep := connChipLoopStep_meets
-    (hp.get (n := "connChipLoopStep") (by unfold connChipDecompMod; wram_module_mem))
-    hqSize hFW hCCDeq hSW hDoSplit
-  have hLoop := connChipLoop_meets
-    (hp.get (n := "connChipLoop") (by unfold connChipDecompMod; wram_module_mem)) hLStep
-  have hClamp := connChipClampVGlob_meets (w := w)
-    (hp.get (n := "connChipClampVGlob") (by unfold connChipDecompMod; wram_module_mem))
-  have hPRun := connChipPostRun_meets
-    (hp.get (n := "connChipPostRun") (by unfold connChipDecompMod; wram_module_mem)) hLoop hClamp
-  have hRunStar := connChipRunFromStar_meets
-    (hp.get (n := "connChipRunFromStar") (by unfold connChipDecompMod; wram_module_mem))
-    hLay hSetup hPRun
-  exact ⟨hMeta, hPrep, hRunStar⟩
+  have hDoSplit := connChipDoSplit_meets (lmod hp connChipDecompMod "connChipDoSplit")
+    (connChipCopyList_meets (w := w) (lmod hp connChipDecompMod "connChipCopyList"))
+    (connChipCopyIncCapacity_meets (w := w) (lmod hp connChipDecompMod "connChipCopyIncCapacity"))
+    (connChipMapEdges_meets (lmod hp connChipDecompMod "connChipMapEdges")
+      (sbdMapGlobList_meets (w := w) (lmod hp connChipDecompMod "sbdMapGlobList")))
+    hChild hContr hSplit hCCEnq hEnqEdges
+  have hLStep := connChipLoopStep_meets (lmod hp connChipDecompMod "connChipLoopStep")
+    (queueSize_meets (w := w) (lmod hstk stackMod "queueSize")) hFW
+    (connChipDequeue_meets (lmod hp connChipDecompMod "connChipDequeue")
+      (dequeue_meets (w := w) (lmod hstk stackMod "dequeue")))
+    (connChipSeedWrap_meets (lmod hp connChipDecompMod "connChipSeedWrap")
+      (connChipSeedMod_meets hw harr hstk hinc hcomp hfl hhg hseed)) hDoSplit
+  have hPRun := connChipPostRun_meets (lmod hp connChipDecompMod "connChipPostRun")
+    (connChipLoop_meets (lmod hp connChipDecompMod "connChipLoop") hLStep)
+    (connChipClampVGlob_meets (w := w) (lmod hp connChipDecompMod "connChipClampVGlob"))
+  exact ⟨hMeta, hPrep, connChipRunFromStar_meets (lmod hp connChipDecompMod "connChipRunFromStar") hLay hSetup hPRun⟩
 
 /-- **Korhonen, Lemma 11.4 (`lem:algfromunbrtotangunbr`)**, fully linked in every program placing
 `connChipDecompMod` with its 7 dependency modules. -/
@@ -356,9 +315,7 @@ theorem connChipDecompMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ
     Meets w prog (idx "connChipDecomp") ((connChipDecompSpec w).withCost fun I _ =>
       connChipDecompCost I.s I.kB I.r (I.S_src.nDeg.getD I.t 0) (I.S_src.nSize.getD I.t 0)) := by
   have ⟨hMeta, hPrep, hRunStar⟩ := decomp_parts_meets hw harr hstk hinc hcomp hfl hhg hseed hp
-  exact connChipDecomp_meets
-    (hp.get (n := "connChipDecomp") (by unfold connChipDecompMod; wram_module_mem))
-    hMeta hPrep hRunStar
+  exact connChipDecomp_meets (lmod hp connChipDecompMod "connChipDecomp") hMeta hPrep hRunStar
 
 /-! ## Concrete linked deterministic Word-RAM program for Lemma 11.4 -/
 

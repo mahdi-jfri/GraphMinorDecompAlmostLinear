@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Folio.RocBagAssembleMath
 public import MinorDecomp.Folio.RocBagHelpers
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Bag assembly Word-RAM program for the rows-or-clique step of Lemma 14.1 (`RocBagAssembleAlgo`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131BudgetProof
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Stage-2 Executor (`l131Stage2`) and Affine Bundle Instances for Lemma 13.1

@@ -6,6 +6,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Per-Used-Piece Lifting Phase 2 Helpers (`LiftAlgoPieceP2Helpers`, Lemma 14.2)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TDToSBDStarArr
 public import MinorDecomp.Lean.TDToSBDAtt
 import MinorDecomp.Lean.HGraphOpsBase
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The adhesions and the arena of the star

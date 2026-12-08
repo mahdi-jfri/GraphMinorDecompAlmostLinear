@@ -4,6 +4,7 @@ public import GraphMinor.GM09.RuralClean
 public import GraphMinor.GM09.Section2e
 public import GraphMinor.Surface.ArcTools
 public import MinorDecomp.Bridge.Society
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Boundary cycle subdivision of an `O`-arc (Step C1 helper)

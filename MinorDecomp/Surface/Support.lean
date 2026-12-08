@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Surface.Linkage
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Support of a linkage at a cycle, and parts of a linkage

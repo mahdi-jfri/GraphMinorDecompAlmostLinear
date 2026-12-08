@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.StageHit
 public import MinorDecomp.Surface.LetterAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage `0` of Lemma 10.1 as a program

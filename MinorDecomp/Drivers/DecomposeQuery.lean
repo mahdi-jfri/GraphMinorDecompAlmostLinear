@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.UnrootedTest
 import MinorDecomp.Drivers.Contracts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the target and graph from the driver input

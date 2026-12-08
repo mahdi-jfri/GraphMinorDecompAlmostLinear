@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramDynInitRebPre
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verification of `dynInitRunRebuilds`

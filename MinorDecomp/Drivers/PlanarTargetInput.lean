@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.PlanarTarget
 public import MinorDecomp.Drivers.PlanarIncidenceBuild
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planarity of the encoded target

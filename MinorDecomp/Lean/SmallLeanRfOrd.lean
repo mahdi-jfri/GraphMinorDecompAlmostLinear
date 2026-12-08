@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallLeanRfPar
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The kept nodes and their order, as programs (Lemma 15.13)

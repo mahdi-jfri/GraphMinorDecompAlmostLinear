@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLayersMain
 public import MinorDecomp.Nest.BandAlgoGlueHost
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (f) Preparation Part 1: Opening, Rectangle Union, and Outstanding Masks (`lhRunOutPart1`)

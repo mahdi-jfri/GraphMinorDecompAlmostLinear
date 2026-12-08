@@ -8,6 +8,7 @@ import MinorDecomp.Maps.Faces
 import MinorDecomp.Plane.EdgeOps
 import MinorDecomp.Plane.NonAlternating
 import MinorDecomp.Torso.AddChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere map primitives for Claim 8.A and Lemma 8.3

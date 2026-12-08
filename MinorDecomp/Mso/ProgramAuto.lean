@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Mso.ProgramBounds
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Automaton execution stage of `BagQuery` (`bagQueryExecAuto`)

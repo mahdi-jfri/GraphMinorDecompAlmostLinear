@@ -8,6 +8,7 @@ public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Tauto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Typical sequences and colored-word dealternation (`[BP22, §7.1]` / `[BK96]`)

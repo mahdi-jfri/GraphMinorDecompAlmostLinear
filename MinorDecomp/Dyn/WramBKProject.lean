@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBKChecks
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Trunk Projection for the Bodlaender–Kloks Automaton (`[Dyn2023, Lemma A.3]`)

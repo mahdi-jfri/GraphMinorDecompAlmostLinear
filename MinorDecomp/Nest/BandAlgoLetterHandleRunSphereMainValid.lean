@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereMainValidA
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import MinorDecomp.Nest.BandAlgoLetterHandleRunMainAux
 import MinorDecomp.Nest.BandAlgoPlanarRunSpheresDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Handle Main Pure Lemmas — Part 4b: Levels Validity, Output Fits, and `LhRunSphereNeeds`

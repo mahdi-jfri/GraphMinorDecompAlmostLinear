@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueHandle2Far
 public import MinorDecomp.Nest.BandAlgoGlueHandle2EdgesB
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: handle chord pieces (`lhBuildChordPieces`)

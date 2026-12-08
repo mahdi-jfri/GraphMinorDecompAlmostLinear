@@ -11,6 +11,7 @@ public import MinorDecomp.Wall.PeelSide
 public import WordRAM.Module
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Small helpers for the rectangle of a strip

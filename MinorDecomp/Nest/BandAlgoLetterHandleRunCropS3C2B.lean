@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropS3C2A
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Assembly Part 3C2B: Descriptor Pointers (`BandAlgoLetterHandleRunCropS3C2B`)

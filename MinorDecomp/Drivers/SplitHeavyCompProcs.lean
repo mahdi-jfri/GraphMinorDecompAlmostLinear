@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.SplitSmallBag
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Heavy-component sub-procedures for Lemma 5.1 (`SplitHeavyCompProcs`)

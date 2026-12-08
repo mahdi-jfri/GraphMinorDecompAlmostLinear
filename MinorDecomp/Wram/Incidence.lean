@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Statement.Graph
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the input and building incidence arrays

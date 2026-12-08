@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.UpWLStepMath
 public import MinorDecomp.Lean.UpWLLemma101
 public import MinorDecomp.Lean.LocalChipLeaf
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of Main Lemma 4.4 from the output of Lemma 10.1

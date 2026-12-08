@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueChordsMid
 public import MinorDecomp.Nest.BandAlgoGlueAlign
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue Procedures for Chord Pieces: Cycle-4 Corners and Slice Helpers

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLhRunRefine
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueBase
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (c) Sub-Module for the Handle Letter Program (`lhRunRefineMod`)

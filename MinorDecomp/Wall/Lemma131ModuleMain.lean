@@ -5,6 +5,8 @@ public import MinorDecomp.Wall.Lemma131Module
 public import MinorDecomp.Wall.Lemma131ModuleHeight
 public import MinorDecomp.Wall.L131CollapseAlgo
 public import MinorDecomp.Drivers.Contracts
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The contract of Lemma 13.1
@@ -33,7 +35,7 @@ The entry meets `lemma131Spec` by `c1eMain_meets` and `c1eEntry_meets`. The main
 
 namespace MinorDecomp.Wall
 
-open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.FolioApexCodeEval
+open WordRAM WordRAM.Sep WordRAM.Std
 
 @[expose] public section
 
@@ -178,42 +180,42 @@ public theorem c1eAllMod_meets {w C_disk : ℕ} {T_D : ℕ → ℕ} {p : Program
     (hK : ∀ idx, mK.Placed p idx → Meets w p (idx eK) (bandConstSpec w c1eConstOf T_D))
     (hY : ∀ idx, mY.Placed p idx → Meets w p (idx eY) (l131CylSpec w)) :
     Meets w p (idx "C1e.main") (MinorDecomp.lemma131Spec w (c1eC C_disk T_D)) := by
-  have hpE : (c1eOwnMod eT eK eY).Placed p idx := fun n b hq => hpl n b (by simp [c1eAllMod, hq])
+  have hpE : (c1eOwnMod eT eK eY).Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [c1eAllMod, hq])
   have hpT : (renameModule ("C1t." ++ ·) mT).Placed p idx :=
-    fun n b hq => hpl n b (by simp [c1eAllMod, hq])
+    fun n b hq => hpl n b (by first | mem_step | simp [c1eAllMod, hq])
   have hpK : (renameModule ("C1k." ++ ·) mK).Placed p idx :=
-    fun n b hq => hpl n b (by simp [c1eAllMod, hq])
+    fun n b hq => hpl n b (by first | mem_step | simp [c1eAllMod, hq])
   have hpO : (renameModule ("C1o." ++ ·) l131CollapseMod).Placed p idx :=
-    fun n b hq => hpl n b (by simp [c1eAllMod, hq])
+    fun n b hq => hpl n b (by first | mem_step | simp [c1eAllMod, hq])
   have hpY : (renameModule ("C1y." ++ ·) mY).Placed p idx :=
-    fun n b hq => hpl n b (by simp [c1eAllMod, hq])
+    fun n b hq => hpl n b (by first | mem_step | simp [c1eAllMod, hq])
   have hcopy := WordRAM.Std.copySlice_meets (w := w) (hpE.get (n := "C1e.copy")
-    (b := fun _ => WordRAM.Std.copySlice) (by simp [c1eOwnMod]))
+    (b := fun _ => WordRAM.Std.copySlice) (by first | mem_step | simp [c1eOwnMod]))
   have hconsts := c1eConsts_meets (w := w) (hpE.get (n := "C1e.consts")
-    (b := fun idx => c1eConsts (idx "C1e.pair") (idx ("C1k." ++ eK))) (by simp [c1eOwnMod]))
-    (wramPair_meets (hpE.get (n := "C1e.pair") (b := fun _ => wramPair) (by simp [c1eOwnMod])))
+    (b := fun idx => c1eConsts (idx "C1e.pair") (idx ("C1k." ++ eK))) (by first | mem_step | simp [c1eOwnMod]))
+    (wramPair_meets (hpE.get (n := "C1e.pair") (b := fun _ => wramPair) (by first | mem_step | simp [c1eOwnMod])))
     (hK _ (placed_of_renameModule hpK))
   have hread := c1rRead_meets (w := w) (hpE.get (n := "C1e.read")
     (b := fun idx => c1rRead (idx "C1e.first") (idx "C1e.second") (idx "C1e.gather"))
-      (by simp [c1eOwnMod]))
-    (c1rFirst_meets (hpE.get (n := "C1e.first") (b := fun _ => c1rFirst) (by simp [c1eOwnMod])))
+      (by first | mem_step | simp [c1eOwnMod]))
+    (c1rFirst_meets (hpE.get (n := "C1e.first") (b := fun _ => c1rFirst) (by first | mem_step | simp [c1eOwnMod])))
     (c1rSecond_meets (hpE.get (n := "C1e.second") (b := fun idx => c1rSecond (idx "C1e.slot"))
-      (by simp [c1eOwnMod]))
-      (c1rSlot_meets (hpE.get (n := "C1e.slot") (b := fun _ => c1rSlot) (by simp [c1eOwnMod]))))
+      (by first | mem_step | simp [c1eOwnMod]))
+      (c1rSlot_meets (hpE.get (n := "C1e.slot") (b := fun _ => c1rSlot) (by first | mem_step | simp [c1eOwnMod]))))
     (c1rGather_meets (hpE.get (n := "C1e.gather") (b := fun idx => c1rGather (idx "C1e.copy"))
-      (by simp [c1eOwnMod])) hcopy)
+      (by first | mem_step | simp [c1eOwnMod])) hcopy)
   have hemit := c1eEmit_meets (w := w) (hpE.get (n := "C1e.emit")
-    (b := fun idx => c1eEmit (idx "C1e.starts") (idx "C1e.copy")) (by simp [c1eOwnMod]))
+    (b := fun idx => c1eEmit (idx "C1e.starts") (idx "C1e.copy")) (by first | mem_step | simp [c1eOwnMod]))
     (c1eStarts_meets (hpE.get (n := "C1e.starts") (b := fun _ => c1eStarts)
-      (by simp [c1eOwnMod]))) hcopy
+      (by first | mem_step | simp [c1eOwnMod]))) hcopy
   have hout := c1eOut_meets (w := w) (hpE.get (n := "C1e.out")
     (b := fun idx => c1eOut (idx ("C1o." ++ "l131Collapse")) (idx ("C1y." ++ eY))
-      (idx "C1e.emit")) (by simp [c1eOwnMod]))
+      (idx "C1e.emit")) (by first | mem_step | simp [c1eOwnMod]))
     (l131CollapseMod_meets (placed_of_renameModule hpO)) (hY _ (placed_of_renameModule hpY)) hemit
   have htop := l131TopB_of_meets (hT _ (placed_of_renameModule hpT))
   exact c1eEntry_meets (c1eMain_meets (hpE.get (n := "C1e.main")
     (b := fun idx => c1eMain (idx "C1e.consts") (idx "C1e.read") (idx ("C1t." ++ eT))
-      (idx "C1e.out")) (by simp [c1eOwnMod])) hconsts hread htop hout)
+      (idx "C1e.out")) (by first | mem_step | simp [c1eOwnMod])) hconsts hread htop hout)
 
 /-! ## The contract -/
 
@@ -244,7 +246,7 @@ public theorem lemma131Contract_of (hDisk : DiskContract)
     rw [renameModule_names]
     exact List.mem_map_of_mem heH
   · have hpH : (renameModule ("C1h." ++ ·) mH).Placed p idx :=
-      fun n b hq => hpl n b (by simp [c1eAllMod, hq])
+      fun n b hq => hpl n b (by first | mem_step | simp [c1eAllMod, hq])
     exact hHM w p _ (placed_of_renameModule hpH)
 
 end MinorDecomp.Wall

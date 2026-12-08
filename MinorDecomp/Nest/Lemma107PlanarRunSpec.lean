@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107PlanarContractAsm
 public import MinorDecomp.Nest.BandAlgoPlanarCertMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # From the Planar Picture Run Specification to `planarPictureSpec`

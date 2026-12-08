@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropB
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Cycle `C_g` Trace, Orientation, Masks, and Trace Driver (`BandAlgoLetterCrossRunCropB2`)

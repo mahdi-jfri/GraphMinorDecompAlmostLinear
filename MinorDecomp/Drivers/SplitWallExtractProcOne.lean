@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SplitWallExtractProcDeg23
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Per-branch wall extraction (`SplitWallExtractProcOne`)

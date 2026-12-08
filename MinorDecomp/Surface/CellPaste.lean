@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.PasteOne
 public import MinorDecomp.Surface.Relabel
 public import MinorDecomp.Rendition.Surface
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pasting a rendition into a cell of a surface rendition

@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.Closure
 public import MinorDecomp.Statement.Graph
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Metric
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Boundaried graphs, tree decomposition automata, Lemma A.1, and `RootedTD ↔ TreeDecomp` bridge

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Defs
 import GraphMinor.Menger.SimpleGraph
 import Mathlib.Data.Set.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Menger's theorem for `Graph`

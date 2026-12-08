@@ -4,6 +4,7 @@ public import MinorDecomp.Flow.Spec
 public import MinorDecomp.Bridge.Menger
 public import MinorDecomp.Society.Depth
 public import MinorDecomp.Society.Uncrossing
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Minimum-separator and cut-split corollaries of `disjointPaths`

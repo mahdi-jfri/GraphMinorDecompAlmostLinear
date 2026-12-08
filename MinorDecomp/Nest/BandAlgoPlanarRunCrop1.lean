@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCrop1B
 public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 1B: Cycle Traces and Combined Restriction Setup (`BandAlgoPlanarRunCrop1`)

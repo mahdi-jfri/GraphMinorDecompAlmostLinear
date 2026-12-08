@@ -8,6 +8,8 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossMod
 public import MinorDecomp.Nest.BandAlgoLetterHandleMod
 public import MinorDecomp.Nest.Lemma107ContractAsm
 import MinorDecomp.Nest.L107ChildCylCoreMod
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closing the External Stage Callees of the Lemma 10.7 Letter Modules
@@ -223,9 +225,13 @@ private theorem lcCloseFixed_avoids_targets_and_prefixes :
       x ≠ "lcRunSphere" ∧ x ≠ "lcRunHost" ∧ x ≠ "lcRunOut" ∧ x ≠ "l107ChildCylCore" ∧
       x.toList.take 3 ≠ "xd:".toList ∧ x.toList.take 3 ≠ "xe:".toList ∧
       x.toList.take 3 ≠ "xf:".toList ∧ x.toList.take 3 ≠ "xc:".toList := by
-  intro g hg
-  simp only [lcCloseFixedGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  have hall : ∀ x ∈ lcCloseFixedGroups.flatten,
+      x ≠ "lcRunSphere" ∧ x ≠ "lcRunHost" ∧ x ≠ "lcRunOut" ∧ x ≠ "l107ChildCylCore" ∧
+      x.toList.take 3 ≠ "xd:".toList ∧ x.toList.take 3 ≠ "xe:".toList ∧
+      x.toList.take 3 ≠ "xf:".toList ∧ x.toList.take 3 ≠ "xc:".toList := by
+    fast_names_avoids
+  intro g hg x hx
+  exact hall x (List.mem_flatten.mpr ⟨g, hg, hx⟩)
 
 private theorem lcClose_cross_avoids (x : String) (hx : x ∈ bandLetterCrossMod.names) :
     x ≠ "lcRunSphere" ∧ x ≠ "lcRunHost" ∧ x ≠ "lcRunOut" ∧ x ≠ "l107ChildCylCore" ∧
@@ -455,9 +461,13 @@ private theorem lhCloseFixed_avoids_targets_and_prefixes :
       x ≠ "lhRunSphere" ∧ x ≠ "lhRunHost" ∧ x ≠ "lhRunOut" ∧ x ≠ "l107ChildCylCore" ∧
       x.toList.take 3 ≠ "xd:".toList ∧ x.toList.take 3 ≠ "xe:".toList ∧
       x.toList.take 3 ≠ "xf:".toList ∧ x.toList.take 3 ≠ "xc:".toList := by
-  intro g hg
-  simp only [lhCloseFixedGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
+  have hall : ∀ x ∈ lhCloseFixedGroups.flatten,
+      x ≠ "lhRunSphere" ∧ x ≠ "lhRunHost" ∧ x ≠ "lhRunOut" ∧ x ≠ "l107ChildCylCore" ∧
+      x.toList.take 3 ≠ "xd:".toList ∧ x.toList.take 3 ≠ "xe:".toList ∧
+      x.toList.take 3 ≠ "xf:".toList ∧ x.toList.take 3 ≠ "xc:".toList := by
+    fast_names_avoids
+  intro g hg x hx
+  exact hall x (List.mem_flatten.mpr ⟨g, hg, hx⟩)
 
 private theorem lhClose_handle_avoids (x : String) (hx : x ∈ bandLetterHandleMod.names) :
     x ≠ "lhRunSphere" ∧ x ≠ "lhRunHost" ∧ x ≠ "lhRunOut" ∧ x ≠ "l107ChildCylCore" ∧

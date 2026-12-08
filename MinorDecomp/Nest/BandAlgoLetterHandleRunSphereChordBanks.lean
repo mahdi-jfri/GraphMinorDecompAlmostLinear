@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordBanksOne
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordOmega
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1d: Boundaries, Λ, Rotated Ωc, and Four Gaps (`lhRunSphChordBanks`)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108Legs
 public import MinorDecomp.Nest.Lemma108SepMask
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The masks of the network (for `splitEntry`)

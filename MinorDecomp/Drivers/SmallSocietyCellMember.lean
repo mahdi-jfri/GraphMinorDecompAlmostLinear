@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.SmallSocietyCells
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Membership in a cell record

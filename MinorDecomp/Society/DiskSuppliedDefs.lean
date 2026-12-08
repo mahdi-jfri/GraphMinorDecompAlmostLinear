@@ -4,6 +4,7 @@ public import MinorDecomp.Society.DiskAlgoEmit
 public import MinorDecomp.Society.CompactAlgo
 import WordRAM.Std.ListFacts
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`, supplied `B`) — Shared assertions, space formulas, and block lemmas

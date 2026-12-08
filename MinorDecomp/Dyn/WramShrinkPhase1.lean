@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramShrinkReclaim
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shrinking Driver Phase 1 (`dynShrinkPhase1`, `[Dyn2023, Lemma 3.9]`)
@@ -290,6 +291,125 @@ private lemma phase1_credit_bound {M k numColors n cap llen bud Kex Kfill Klean 
       Kex * X + Kfill * X + Klean * X + Kinst * X + 400 * X := by ring
   wr_omega
 
+private structure Sp1Eq {α : Sort*} (a b : α) : Prop where
+  eq : a = b
+
+private lemma sp1_se_hide_Q {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Qpost : Outcome → Regs → Assn, Sp1Eq Qpost Q → SE ws p names l c Hs s Qpost) :
+    SE ws p names l c Hs s Q :=
+  h Q ⟨rfl⟩
+
+private lemma sp1_se_focus1 {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {A : Assn} {rest : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ F : Assn, Sp1Eq F rest.prod → SE ws p names l c [A, F] s Q) :
+    SE ws p names l c (A :: rest) s Q :=
+  (h rest.prod ⟨rfl⟩).tri.mono_pre fun _ => by simp only [List.prod_cons, List.prod_nil, mul_one]; exact le_rfl
+
+private lemma sp1_se_unfocus1 {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {A F : Assn} {rest : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hF : Sp1Eq F rest.prod) (h : SE ws p names l c (A :: rest) s Q) :
+    SE ws p names l c [A, F] s Q :=
+  h.tri.mono_pre fun _ => by simp only [List.prod_cons, List.prod_nil, mul_one, hF.eq]; exact le_rfl
+
+private lemma phase1_reclaim_blocks {pOutHdr hp pOutPar capOut w9 hpEnd r S need : ℕ}
+    {outPar outLeft outRight outBL outBag hdr9 : List ℕ}
+    (h1 : outPar.length = capOut) (h2 : outLeft.length = capOut)
+    (h3 : outRight.length = capOut) (h4 : outBL.length = capOut)
+    (h5 : outBag.length = capOut * w9) (h9 : hdr9.length = 9)
+    (h_hp : hp = pOutHdr + 9)
+    (h_p1 : hp ≤ pOutPar)
+    (h_p2 : pOutPar + 4 * capOut + capOut * w9 ≤ hpEnd)
+    (h_p3 : hpEnd ≤ hp + S)
+    (h_need : S + r = need) :
+    Assn.list pOutHdr hdr9 *
+      Assn.block hp (pOutPar - hp) *
+      Assn.list pOutPar outPar *
+      Assn.list (pOutPar + capOut) outLeft *
+      Assn.list (pOutPar + capOut + capOut) outRight *
+      Assn.list (pOutPar + capOut + capOut + capOut) outBL *
+      Assn.list (pOutPar + capOut + capOut + capOut + capOut) outBag *
+      Assn.block (pOutPar + 4 * capOut + capOut * w9) (hpEnd - (pOutPar + 4 * capOut + capOut * w9)) *
+      Assn.free hpEnd r *
+      Assn.block (hpEnd + r) (hp + S - hpEnd) ≤
+    Assn.block pOutHdr (9 + need) := by
+  have hb0 : Assn.list pOutHdr hdr9 ≤ Assn.block pOutHdr 9 := Assn.list_le_block h9
+  have hb1 : Assn.list pOutPar outPar ≤ Assn.block pOutPar capOut := Assn.list_le_block h1
+  have hb2 : Assn.list (pOutPar + capOut) outLeft ≤ Assn.block (pOutPar + capOut) capOut := Assn.list_le_block h2
+  have hb3 : Assn.list (pOutPar + capOut + capOut) outRight ≤ Assn.block (pOutPar + capOut + capOut) capOut :=
+    Assn.list_le_block h3
+  have hb4 : Assn.list (pOutPar + capOut + capOut + capOut) outBL ≤
+      Assn.block (pOutPar + capOut + capOut + capOut) capOut := Assn.list_le_block h4
+  have hb5 : Assn.list (pOutPar + capOut + capOut + capOut + capOut) outBag ≤
+      Assn.block (pOutPar + capOut + capOut + capOut + capOut) (capOut * w9) := Assn.list_le_block h5
+  have hfr : Assn.free hpEnd r ≤ Assn.block hpEnd r := free_le_block_lb hpEnd r
+  have hm12 : Assn.block pOutPar capOut * Assn.block (pOutPar + capOut) capOut =
+      Assn.block pOutPar (2 * capOut) := by
+    rw [← Assn.block_add, show capOut + capOut = 2 * capOut by omega]
+  have hm123 : Assn.block pOutPar (2 * capOut) * Assn.block (pOutPar + capOut + capOut) capOut =
+      Assn.block pOutPar (3 * capOut) := by
+    rw [show pOutPar + capOut + capOut = pOutPar + 2 * capOut by omega, ← Assn.block_add,
+      show 2 * capOut + capOut = 3 * capOut by omega]
+  have hm1234 : Assn.block pOutPar (3 * capOut) * Assn.block (pOutPar + capOut + capOut + capOut) capOut =
+      Assn.block pOutPar (4 * capOut) := by
+    rw [show pOutPar + capOut + capOut + capOut = pOutPar + 3 * capOut by omega, ← Assn.block_add,
+      show 3 * capOut + capOut = 4 * capOut by omega]
+  have hm_out : Assn.block pOutPar (4 * capOut) *
+      Assn.block (pOutPar + capOut + capOut + capOut + capOut) (capOut * w9) =
+      Assn.block pOutPar (4 * capOut + capOut * w9) := by
+    rw [show pOutPar + capOut + capOut + capOut + capOut = pOutPar + 4 * capOut by omega, ← Assn.block_add]
+  have hm_pre : Assn.block hp (pOutPar - hp) * Assn.block pOutPar (4 * capOut + capOut * w9) =
+      Assn.block hp (pOutPar - hp + (4 * capOut + capOut * w9)) := by
+    have heq : pOutPar = hp + (pOutPar - hp) := by omega
+    conv_lhs => arg 2; rw [heq]
+    rw [← Assn.block_add]
+  have hm_end : Assn.block hp (pOutPar - hp + (4 * capOut + capOut * w9)) *
+      Assn.block (pOutPar + 4 * capOut + capOut * w9) (hpEnd - (pOutPar + 4 * capOut + capOut * w9)) =
+      Assn.block hp (hpEnd - hp) := by
+    have heq : pOutPar + 4 * capOut + capOut * w9 = hp + (pOutPar - hp + (4 * capOut + capOut * w9)) := by omega
+    conv_lhs => arg 2; rw [heq]
+    rw [← Assn.block_add]; exact congrArg (Assn.block hp) (by omega)
+  have hm_r : Assn.block hp (hpEnd - hp) * Assn.block hpEnd r = Assn.block hp (hpEnd - hp + r) := by
+    have heq : hpEnd = hp + (hpEnd - hp) := by omega
+    conv_lhs => arg 2; rw [heq]
+    rw [← Assn.block_add]
+  have hm_all : Assn.block hp (hpEnd - hp + r) * Assn.block (hpEnd + r) (hp + S - hpEnd) =
+      Assn.block hp need := by
+    have heq : hpEnd + r = hp + (hpEnd - hp + r) := by omega
+    conv_lhs => arg 2; rw [heq]
+    rw [← Assn.block_add]; exact congrArg (Assn.block hp) (by omega)
+  have hm_fin : Assn.block pOutHdr 9 * Assn.block hp need = Assn.block pOutHdr (9 + need) := by
+    rw [h_hp, ← Assn.block_add]
+  have hle : Assn.list pOutHdr hdr9 *
+      Assn.block hp (pOutPar - hp) *
+      Assn.list pOutPar outPar *
+      Assn.list (pOutPar + capOut) outLeft *
+      Assn.list (pOutPar + capOut + capOut) outRight *
+      Assn.list (pOutPar + capOut + capOut + capOut) outBL *
+      Assn.list (pOutPar + capOut + capOut + capOut + capOut) outBag *
+      Assn.block (pOutPar + 4 * capOut + capOut * w9) (hpEnd - (pOutPar + 4 * capOut + capOut * w9)) *
+      Assn.free hpEnd r *
+      Assn.block (hpEnd + r) (hp + S - hpEnd) ≤
+      Assn.block pOutHdr 9 *
+        Assn.block hp (pOutPar - hp) *
+        Assn.block pOutPar capOut *
+        Assn.block (pOutPar + capOut) capOut *
+        Assn.block (pOutPar + capOut + capOut) capOut *
+        Assn.block (pOutPar + capOut + capOut + capOut) capOut *
+        Assn.block (pOutPar + capOut + capOut + capOut + capOut) (capOut * w9) *
+        Assn.block (pOutPar + 4 * capOut + capOut * w9) (hpEnd - (pOutPar + 4 * capOut + capOut * w9)) *
+        Assn.block hpEnd r *
+        Assn.block (hpEnd + r) (hp + S - hpEnd) :=
+    Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+        (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hb0 le_rfl) hb1) hb2) hb3) hb4) hb5) le_rfl) hfr) le_rfl
+  refine le_trans hle (le_of_eq ?_)
+  have hre : ∀ (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 : Assn),
+      a0 * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * a9 =
+      a0 * ((((a1 * ((((a2 * a3) * a4) * a5) * a6)) * a7) * a8) * a9) := by
+    intros; ac_rfl
+  rw [hre, hm12, hm123, hm1234, hm_out, hm_pre, hm_end, hm_r, hm_all, hm_fin]
+
 set_option maxHeartbeats 800000 in
 theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP leanP installP : ℕ}
     {C : ℕ → ℕ} {C' Kex Kfill Klean Kinst : ℕ}
@@ -303,6 +423,7 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
     Meets ws prog f ((dynShrinkPhase1Spec ws C C').withCost fun d _ =>
       (Kex + Kfill + Klean + Kinst + 400) * ((d.s.n + 1) * dynShrinkCostConst d.M d.k d.numColors d.φ)) := by
   sep_enter d with hv htw hCM hpHdr_ws hpScr_ws hws
+  refine sp1_se_hide_Q fun Qpost hQpost => ?_
   have hlen36 : d.h.toList.length = 36 := d.h.toList_length
   have hM1 : 1 ≤ d.M := hv.one_le_M
   have hp := hv.params
@@ -351,7 +472,8 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
       rw [(hv.retired_zero x hx hlive).1]; wr_omega
   -- Drop heavy hypotheses (any mentioning `dynShrinkScrWords`/`dynCap`/`witnessDTA`) BEFORE `sep_step`:
   clear hv hp htw hCM hws hpScr_ws hG0_bud
-  -- Read `DynHdr` fields (keeping `d.h.toList` folded):
+  -- Read `DynHdr` fields (focusing `d.h.toList`, only 2 live atoms and hidden Q):
+  refine sp1_se_focus1 fun Fhdr hFhdr => ?_
   sep_step -- n := mem[pActiveHdr]
   sep_step -- k := mem[pActiveHdr + 1]
   sep_step -- B := mem[pActiveHdr + 4]
@@ -381,6 +503,7 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
   sep_step -- leanNeed := ...
   subst_vars
   clear hln_unfold
+  refine sp1_se_unfocus1 hFhdr ?_
   sep_words
   -- Split `Assn.block pScr scr1` in 2-atom steps:
   sep_apply (show Assn.block pScr ((2 + 2 * (d.k * d.s.n + 1)) + 9 + dynShrinkLeanNeed d.M d.k d.s.n) =
@@ -449,71 +572,16 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
   have hroot_par' : out.outPar.getD D_out.tree.root.1 capOut = capOut := by rw [hD_root]; assumption
   sep_step from (ShrinkInstallIn.mk ms capOut d.h.cap (9 * d.k + 9) (dynBagCap d.k)
     D_out out d.a.par d.a.left d.a.right d.a.bagLen d.a.bag d.a.edges d.a.freeStack)
-  -- Reclaim the 5 output arrays + `pOutHdr` + `hp[0..leanNeed)` in 1- and 2-atom steps:
+  -- Reclaim the 5 output arrays + `pOutHdr` + `hp[0..leanNeed)` in ONE step:
   wr_set S := leanShallowSpace (C (d.k + 2)) C' d.k G0
   wr_set r := dynShrinkLeanNeed d.M d.k d.s.n - S
   wr_set hp := pScr + 2 + 2 * (d.k * d.s.n + 1) + 9
-  sep_apply (show Assn.list pOutPar out.outPar ≤ Assn.block pOutPar capOut by
-    rw [← hD_flat.2.1]; exact list_le_block_lb _ _)
-  sep_apply (show Assn.list (pOutPar + capOut) out.outLeft ≤ Assn.block (pOutPar + capOut) capOut by
-    rw [← hD_flat.2.2.1]; exact list_le_block_lb _ _)
-  sep_apply (show Assn.block pOutPar capOut * Assn.block (pOutPar + capOut) capOut =
-      Assn.block pOutPar (capOut + capOut) by rw [← Assn.block_add])
-  sep_apply (show Assn.list (pOutPar + capOut + capOut) out.outRight ≤
-      Assn.block (pOutPar + capOut + capOut) capOut by
-    rw [← hD_flat.2.2.2.1]; exact list_le_block_lb _ _)
-  sep_apply (show Assn.block pOutPar (capOut + capOut) * Assn.block (pOutPar + capOut + capOut) capOut =
-      Assn.block pOutPar (capOut + capOut + capOut) by
-    rw [show pOutPar + capOut + capOut = pOutPar + (capOut + capOut) by wr_omega, ← Assn.block_add])
-  sep_apply (show Assn.list (pOutPar + capOut + capOut + capOut) out.outBL ≤
-      Assn.block (pOutPar + capOut + capOut + capOut) capOut by
-    rw [← hD_flat.2.2.2.2.1]; exact list_le_block_lb _ _)
-  sep_apply (show Assn.block pOutPar (capOut + capOut + capOut) *
-      Assn.block (pOutPar + capOut + capOut + capOut) capOut =
-      Assn.block pOutPar (4 * capOut) by
-    rw [show pOutPar + capOut + capOut + capOut = pOutPar + (capOut + capOut + capOut) by wr_omega,
-      ← Assn.block_add]; exact congrArg (Assn.block pOutPar) (by wr_omega))
-  sep_apply (show Assn.list (pOutPar + capOut + capOut + capOut + capOut) out.outBag ≤
-      Assn.block (pOutPar + capOut + capOut + capOut + capOut) (capOut * (9 * d.k + 9)) by
-    rw [← hD_flat.2.2.2.2.2.1]; exact list_le_block_lb _ _)
-  sep_apply (show Assn.block pOutPar (4 * capOut) *
-      Assn.block (pOutPar + capOut + capOut + capOut + capOut) (capOut * (9 * d.k + 9)) =
-      Assn.block pOutPar (4 * capOut + capOut * (9 * d.k + 9)) by
-    rw [show pOutPar + capOut + capOut + capOut + capOut = pOutPar + 4 * capOut by wr_omega,
-      ← Assn.block_add])
-  sep_apply (show Assn.block hp (pOutPar - hp) * Assn.block pOutPar (4 * capOut + capOut * (9 * d.k + 9)) =
-      Assn.block hp (pOutPar - hp + (4 * capOut + capOut * (9 * d.k + 9))) by
-    have heq : pOutPar = hp + (pOutPar - hp) := by wr_omega
-    conv_lhs => arg 2; rw [heq]
-    rw [← Assn.block_add])
-  sep_apply (show Assn.block hp (pOutPar - hp + (4 * capOut + capOut * (9 * d.k + 9))) *
-      Assn.block (pOutPar + 4 * capOut + capOut * (9 * d.k + 9))
-        (hpEnd - (pOutPar + 4 * capOut + capOut * (9 * d.k + 9))) =
-      Assn.block hp (hpEnd - hp) by
-    have heq : pOutPar + 4 * capOut + capOut * (9 * d.k + 9) =
-        hp + (pOutPar - hp + (4 * capOut + capOut * (9 * d.k + 9))) := by wr_omega
-    conv_lhs => arg 2; rw [heq]
-    rw [← Assn.block_add]; exact congrArg (Assn.block hp) (by wr_omega))
-  sep_apply (free_le_block_lb hpEnd r)
-  sep_apply (show Assn.block hp (hpEnd - hp) * Assn.block hpEnd r = Assn.block hp (hpEnd - hp + r) by
-    have heq : hpEnd = hp + (hpEnd - hp) := by wr_omega
-    conv_lhs => arg 2; rw [heq]
-    rw [← Assn.block_add])
-  sep_apply (show Assn.block hp (hpEnd - hp + r) * Assn.block (hpEnd + r) (hp + S - hpEnd) =
-      Assn.block hp (dynShrinkLeanNeed d.M d.k d.s.n) by
-    have heq : hpEnd + r = hp + (hpEnd - hp + r) := by wr_omega
-    conv_lhs => arg 2; rw [heq]
-    rw [← Assn.block_add]; exact congrArg (Assn.block hp) (by wr_omega))
-  sep_apply (show Assn.list (pScr + 2 + 2 * (d.k * d.s.n + 1))
-      [rootOut, ms, capOut, pOutPar, pOutPar + capOut,
+  sep_apply (phase1_reclaim_blocks (need := dynShrinkLeanNeed d.M d.k d.s.n)
+    hD_flat.2.1 hD_flat.2.2.1 hD_flat.2.2.2.1 hD_flat.2.2.2.2.1
+    hD_flat.2.2.2.2.2.1 (by simp : ([rootOut, ms, capOut, pOutPar, pOutPar + capOut,
         pOutPar + capOut + capOut, pOutPar + capOut + capOut + capOut,
-        pOutPar + capOut + capOut + capOut + capOut, hpEnd] ≤
-      Assn.block (pScr + 2 + 2 * (d.k * d.s.n + 1)) 9 from
-    list_le_block_lb _ _)
-  sep_apply (show Assn.block (pScr + 2 + 2 * (d.k * d.s.n + 1)) 9 *
-      Assn.block hp (dynShrinkLeanNeed d.M d.k d.s.n) =
-      Assn.block (pScr + 2 + 2 * (d.k * d.s.n + 1)) (9 + dynShrinkLeanNeed d.M d.k d.s.n) by
-    rw [← Assn.block_add])
+        pOutPar + capOut + capOut + capOut + capOut, hpEnd] : List ℕ).length = 9)
+    rfl (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega))
   -- Update `mLive`, `root`, `nFree` in `DynHdr`:
   sep_step -- mem[pActiveHdr + 7] := ms
   sep_step -- mem[pActiveHdr + 8] := rootOut
@@ -549,6 +617,7 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
     hM1 hcap_eq (by assumption : l.length = dynShrinkLeanNeed d.M d.k d.s.n) hG0_b_le
   sep_apply (show Assn.list d.h.pEdges (List.replicate (d.h.cap * (dynBagCap d.k * dynBagCap d.k)) 0) =
       Assn.list d.h.pEdges (List.replicate (d.h.cap * (d.h.B * d.h.B)) 0) by rw [hB_eq])
+  rw [hQpost.eq]
   sep_step -- return mG
 
 end MinorDecomp.Dyn

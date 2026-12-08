@@ -1,9 +1,10 @@
 module
 
-public import MinorDecomp.Drivers.GrowFrame
-public import MinorDecomp.Drivers.GrowOutputAppend
+public import MinorDecomp.Drivers.GrowScan
+public import MinorDecomp.Drivers.GrowOutputStreams
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Emitting a node before visiting its children

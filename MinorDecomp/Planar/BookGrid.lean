@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Grid.Basic
 public import MinorDecomp.Planar.Statement
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Two-page book graphs are minors of square grids

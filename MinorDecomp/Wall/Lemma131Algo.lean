@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131AlgoFin
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The top of the program of Lemma 13.1

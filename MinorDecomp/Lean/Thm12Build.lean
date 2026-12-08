@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDBuild
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.2 with the room it leaves

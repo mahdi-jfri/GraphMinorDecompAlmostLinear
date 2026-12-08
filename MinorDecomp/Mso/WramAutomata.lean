@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Mso.WramAutomataRecover
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Witness decoding for Word-RAM tree-automaton evaluation (`decodeOneSet`, `decodeSets`)

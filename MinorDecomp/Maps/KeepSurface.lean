@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Maps.Faces
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Surface-preserving map operations
@@ -118,6 +119,107 @@ private theorem fRel_t0 {A : Map} {a b : Fin A.F} (h : A.t0 a = b) : Relation.Eq
 
 private theorem fRel_t1 {A : Map} {a b : Fin A.F} (h : A.t1 a = b) : Relation.EqvGen A.fStep a b :=
   Relation.EqvGen.rel _ _ (Or.inr h.symm)
+
+private theorem ext4_isOrientable_mp {M : Map} {t1' : Fin (M.F + 4) → Fin (M.F + 4)}
+    {c : Fin (M.F + 4) → Bool}
+    (hc : ∀ z, c (M.extT0 z) ≠ c z ∧ c (t1' z) ≠ c z ∧ c (M.extT2 z) ≠ c z)
+    (ht1 : ∀ u : Fin M.F, c (M.oldFlag (M.t1 u)) ≠ c (M.oldFlag u)) : M.IsOrientable :=
+  ⟨fun u => c (M.oldFlag u), fun u =>
+    ⟨by have h := (hc (M.oldFlag u)).1; rwa [M.extT0_old u] at h,
+     ht1 u,
+     by have h := (hc (M.oldFlag u)).2.2; rwa [M.extT2_old u] at h⟩⟩
+
+private theorem ext4_isOrientable_mpr {M : Map} {t1' : Fin (M.F + 4) → Fin (M.F + 4)}
+    {c : Fin M.F → Bool} (hc : ∀ u, c (M.t0 u) ≠ c u ∧ c (M.t1 u) ≠ c u ∧ c (M.t2 u) ≠ c u)
+    (c0 : Bool)
+    (ht1 : ∀ (c' : Fin (M.F + 4) → Bool),
+      (∀ u : Fin M.F, c' (M.oldFlag u) = c u) →
+      c' M.newFlag0 = !c0 → c' M.newFlag1 = c0 → c' M.newFlag2 = c0 → c' M.newFlag3 = !c0 →
+      (∀ u : Fin M.F, c' (t1' (M.oldFlag u)) ≠ c u) ∧
+      c' (t1' M.newFlag0) ≠ !c0 ∧ c' (t1' M.newFlag1) ≠ c0 ∧
+      c' (t1' M.newFlag2) ≠ c0 ∧ c' (t1' M.newFlag3) ≠ !c0) :
+    (⟨M.F + 4, M.extT0, t1', M.extT2⟩ : Map).IsOrientable := by
+  let c' : Fin (M.F + 4) → Bool := fun z =>
+    if h : z.1 < M.F then c ⟨z.1, h⟩
+    else if z.1 = M.F ∨ z.1 = M.F + 3 then !c0 else c0
+  have hc'_old : ∀ u : Fin M.F, c' (M.oldFlag u) = c u := fun u => by simp [c', oldFlag, u.2]
+  have hc'0 : c' M.newFlag0 = !c0 := by simp [c', newFlag0]
+  have hc'1 : c' M.newFlag1 = c0 := by simp [c', newFlag1]
+  have hc'2 : c' M.newFlag2 = c0 := by simp [c', newFlag2]
+  have hc'3 : c' M.newFlag3 = !c0 := by simp [c', newFlag3]
+  have ht1' := ht1 c' hc'_old hc'0 hc'1 hc'2 hc'3
+  refine ⟨c', fun z => ?_⟩
+  rcases M.cases_add4 z with ⟨u, rfl⟩ | rfl | rfl | rfl | rfl
+  · exact ⟨by change c' (M.extT0 (M.oldFlag u)) ≠ _; rw [extT0_old, hc'_old, hc'_old]; exact (hc u).1,
+      by rw [hc'_old]; exact ht1'.1 u,
+      by change c' (M.extT2 (M.oldFlag u)) ≠ _; rw [extT2_old, hc'_old, hc'_old]; exact (hc u).2.2⟩
+  · exact ⟨by change c' (M.extT0 M.newFlag0) ≠ _; rw [extT0_new0, hc'0, hc'1]; cases c0 <;> decide,
+      by rw [hc'0]; exact ht1'.2.1,
+      by change c' (M.extT2 M.newFlag0) ≠ _; rw [extT2_new0, hc'0, hc'2]; cases c0 <;> decide⟩
+  · exact ⟨by change c' (M.extT0 M.newFlag1) ≠ _; rw [extT0_new1, hc'0, hc'1]; cases c0 <;> decide,
+      by rw [hc'1]; exact ht1'.2.2.1,
+      by change c' (M.extT2 M.newFlag1) ≠ _; rw [extT2_new1, hc'1, hc'3]; cases c0 <;> decide⟩
+  · exact ⟨by change c' (M.extT0 M.newFlag2) ≠ _; rw [extT0_new2, hc'2, hc'3]; cases c0 <;> decide,
+      by rw [hc'2]; exact ht1'.2.2.2.1,
+      by change c' (M.extT2 M.newFlag2) ≠ _; rw [extT2_new2, hc'0, hc'2]; cases c0 <;> decide⟩
+  · exact ⟨by change c' (M.extT0 M.newFlag3) ≠ _; rw [extT0_new3, hc'2, hc'3]; cases c0 <;> decide,
+      by rw [hc'3]; exact ht1'.2.2.2.2,
+      by change c' (M.extT2 M.newFlag3) ≠ _; rw [extT2_new3, hc'1, hc'3]; cases c0 <;> decide⟩
+
+private theorem ext4_faceStep_untouched {M : Map} {t1' : Fin (M.F + 4) → Fin (M.F + 4)}
+    (x : Fin M.F) (hother : ∀ w, w ≠ x → w ≠ M.t1 x → t1' (M.oldFlag w) = M.oldFlag (M.t1 w))
+    {u : Fin M.F} (hu : ¬ M.SameFace x u) :
+    (⟨M.F + 4, M.extT0, t1', M.extT2⟩ : Map).faceStep (M.oldFlag u) = M.oldFlag (M.faceStep u) := by
+  change t1' (M.extT0 (M.oldFlag u)) = M.oldFlag (M.t1 (M.t0 u))
+  rw [extT0_old]
+  exact hother (M.t0 u)
+    (fun h => hu ((M.sameFace_t0 u).trans (by rw [h]) |>.symm))
+    (fun h => hu ((M.sameFace_t1 x).trans (by rw [← h]; exact (M.sameFace_t0 u).symm)))
+
+private theorem ext4_faceLength_untouched {M : Map} {t1' : Fin (M.F + 4) → Fin (M.F + 4)}
+    (x : Fin M.F) (hother : ∀ w, w ≠ x → w ≠ M.t1 x → t1' (M.oldFlag w) = M.oldFlag (M.t1 w))
+    {u : Fin M.F} (hu : ¬ M.SameFace x u) :
+    (⟨M.F + 4, M.extT0, t1', M.extT2⟩ : Map).faceLength (M.oldFlag u) = M.faceLength u := by
+  have hiter : ∀ n, (⟨M.F + 4, M.extT0, t1', M.extT2⟩ : Map).faceStep^[n] (M.oldFlag u) =
+      M.oldFlag (M.faceStep^[n] u) := by
+    intro n; induction n with
+    | zero => rfl
+    | succ n ih =>
+      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
+      exact ext4_faceStep_untouched x hother (fun h => hu (h.trans (M.sameFace_faceStep_iterate u n).symm))
+  unfold faceLength
+  rw [Function.minimalPeriod_eq_minimalPeriod_iff]
+  intro n
+  change (⟨M.F + 4, M.extT0, t1', M.extT2⟩ : Map).faceStep^[n] (M.oldFlag u) = M.oldFlag u ↔ M.faceStep^[n] u = u
+  rw [hiter n, oldFlag_inj]
+
+private theorem ext4_faceStep_prefix_one {M : Map} (hM : M.IsClosed)
+    {t1' : Fin (M.F + 4) → Fin (M.F + 4)} (x : Fin M.F)
+    (hother : ∀ w, w ≠ x → w ≠ M.t1 x → t1' (M.oldFlag w) = M.oldFlag (M.t1 w)) :
+    (∀ j ≤ M.faceLength x - 1,
+      (⟨M.F + 4, M.extT0, t1', M.extT2⟩ : Map).faceStep^[j] (M.oldFlag x) = M.oldFlag (M.faceStep^[j] x)) ∧
+    M.t0 (M.faceStep^[M.faceLength x - 1] x) = M.t1 x := by
+  let L := M.faceLength x
+  have hLpos : 0 < L := hM.faceLength_pos x
+  refine ⟨fun j hj => ?_, ?_⟩
+  · induction j with
+    | zero => rfl
+    | succ j ih =>
+      rw [Function.iterate_succ_apply', ih (by omega)]
+      change t1' (M.extT0 (M.oldFlag (M.faceStep^[j] x))) = M.oldFlag (M.faceStep^[j + 1] x)
+      rw [extT0_old]
+      have hne1 : M.t0 (M.faceStep^[j] x) ≠ x := fun h =>
+        hM.not_sameFaceOrbit_t0 x ⟨j, hM.t0_injective (by rw [h, hM.t0_t0])⟩
+      have hne2 : M.t0 (M.faceStep^[j] x) ≠ M.t1 x := fun h => by
+        have h1 : M.faceStep^[j + 1] x = x := by
+          rw [Function.iterate_succ_apply']; change M.t1 (M.t0 _) = x; rw [h, hM.t1_t1]
+        have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega : j + 1 < L) hLpos).mp h1
+        omega
+      rw [hother _ hne1 hne2, Function.iterate_succ_apply']; rfl
+  · have hL1 : L = (L - 1) + 1 := by omega
+    have hper : M.faceStep^[L - 1 + 1] x = x := by rw [← hL1]; exact M.faceStep_iterate_faceLength x
+    rw [Function.iterate_succ_apply'] at hper
+    exact hM.t1_injective (by rw [hM.t1_t1]; exact hper)
 
 private theorem sRel_t0 {A : Map} {a b : Fin A.F} (h : A.t0 a = b) : Relation.EqvGen A.step a b :=
   Relation.EqvGen.rel _ _ (Or.inl h.symm)
@@ -861,36 +963,26 @@ theorem isOrientable_addEdge_iff (hM : M.IsClosed) (hxy : M.SameFaceOrbit x y) (
     (M.addEdge x y).IsOrientable ↔ M.IsOrientable := by
   constructor
   · rintro ⟨c, hc⟩
-    refine ⟨fun u => c (M.oldFlag u), fun u => ?_⟩
-    refine ⟨?_, ?_, ?_⟩
-    · have h := (hc (M.oldFlag u)).1; rwa [show (M.addEdge x y).t0 (M.oldFlag u) = M.oldFlag (M.t0 u) from M.extT0_old u] at h
-    · by_cases h1 : u = x
-      · subst h1
-        have ha := (hc (M.oldFlag u)).2.1; rw [addEdge_t1_x] at ha
-        have hb := (hc M.newFlag0).2.2; rw [show (M.addEdge u y).t2 M.newFlag0 = M.newFlag2 from M.extT2_new0] at hb
-        have hd := (hc M.newFlag2).2.1; rw [addEdge_t1_new2] at hd
-        exact bool_ne3 ha hb hd
-      · by_cases h2 : u = M.t1 x
-        · subst h2; rw [hM.t1_t1]
-          have ha := (hc (M.oldFlag x)).2.1; rw [addEdge_t1_x] at ha
-          have hb := (hc M.newFlag0).2.2; rw [show (M.addEdge x y).t2 M.newFlag0 = M.newFlag2 from M.extT2_new0] at hb
-          have hd := (hc M.newFlag2).2.1; rw [addEdge_t1_new2] at hd
-          exact (bool_ne3 ha hb hd).symm
-        · by_cases h3 : u = y
-          · subst h3
-            have ha := (hc (M.oldFlag u)).2.1; rw [addEdge_t1_y hM hxy hne] at ha
-            have hb := (hc M.newFlag3).2.2; rw [show (M.addEdge x u).t2 M.newFlag3 = M.newFlag1 from M.extT2_new3] at hb
-            have hd := (hc M.newFlag1).2.1; rw [addEdge_t1_new1] at hd
-            exact bool_ne3 ha hb hd
-          · by_cases h4 : u = M.t1 y
-            · subst h4; rw [hM.t1_t1]
-              have ha := (hc (M.oldFlag y)).2.1; rw [addEdge_t1_y hM hxy hne] at ha
-              have hb := (hc M.newFlag3).2.2; rw [show (M.addEdge x y).t2 M.newFlag3 = M.newFlag1 from M.extT2_new3] at hb
-              have hd := (hc M.newFlag1).2.1; rw [addEdge_t1_new1] at hd
-              exact (bool_ne3 ha hb hd).symm
-            · have h := (hc (M.oldFlag u)).2.1
-              rwa [addEdge_t1_other M x y u h1 h2 h3 h4] at h
-    · have h := (hc (M.oldFlag u)).2.2; rwa [show (M.addEdge x y).t2 (M.oldFlag u) = M.oldFlag (M.t2 u) from M.extT2_old u] at h
+    refine ext4_isOrientable_mp hc fun u => ?_
+    have htx : c (M.oldFlag (M.t1 x)) ≠ c (M.oldFlag x) := by
+      have ha := (hc (M.oldFlag x)).2.1; rw [addEdge_t1_x] at ha
+      have hb := (hc M.newFlag0).2.2; rw [show (M.addEdge x y).t2 M.newFlag0 = M.newFlag2 from M.extT2_new0] at hb
+      have hd := (hc M.newFlag2).2.1; rw [addEdge_t1_new2] at hd
+      exact bool_ne3 ha hb hd
+    have hty : c (M.oldFlag (M.t1 y)) ≠ c (M.oldFlag y) := by
+      have ha := (hc (M.oldFlag y)).2.1; rw [addEdge_t1_y hM hxy hne] at ha
+      have hb := (hc M.newFlag3).2.2; rw [show (M.addEdge x y).t2 M.newFlag3 = M.newFlag1 from M.extT2_new3] at hb
+      have hd := (hc M.newFlag1).2.1; rw [addEdge_t1_new1] at hd
+      exact bool_ne3 ha hb hd
+    by_cases h1 : u = x
+    · exact h1 ▸ htx
+    · by_cases h2 : u = M.t1 x
+      · subst h2; rw [hM.t1_t1]; exact htx.symm
+      · by_cases h3 : u = y
+        · exact h3 ▸ hty
+        · by_cases h4 : u = M.t1 y
+          · subst h4; rw [hM.t1_t1]; exact hty.symm
+          · have h := (hc (M.oldFlag u)).2.1; rwa [addEdge_t1_other M x y u h1 h2 h3 h4] at h
   · rintro ⟨c, hc⟩
     have hcy : c y = c x := by
       have hiter : ∀ k, c (M.faceStep^[k] x) = c x := fun k => by
@@ -899,45 +991,22 @@ theorem isOrientable_addEdge_iff (hM : M.IsClosed) (hxy : M.SameFaceOrbit x y) (
         | succ k ih =>
           rw [Function.iterate_succ_apply']
           exact (bool_ne2 (hc (M.faceStep^[k] x)).1 (hc (M.t0 (M.faceStep^[k] x))).2.1).trans ih
-      obtain ⟨k, rfl⟩ := hxy
-      exact hiter k
-    let c' : Fin (M.addEdge x y).F → Bool := fun z =>
-      if h : z.1 < M.F then c ⟨z.1, h⟩
-      else if z.1 = M.F ∨ z.1 = M.F + 3 then !c x
-      else c x
-    have hc'_old : ∀ u : Fin M.F, c' (M.oldFlag u) = c u := fun u => by simp [c', oldFlag, u.2]
-    refine ⟨c', fun z => ?_⟩
-    rcases M.cases_add4 z with ⟨u, rfl⟩ | rfl | rfl | rfl | rfl
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 (M.oldFlag u)) ≠ _; rw [extT0_old, hc'_old, hc'_old]; exact (hc u).1
-      · by_cases h1 : u = x
-        · subst h1; rw [addEdge_t1_x, hc'_old]; simp [c', newFlag0]
+      obtain ⟨k, rfl⟩ := hxy; exact hiter k
+    exact ext4_isOrientable_mpr hc (c x) fun c' hc'_old hc'0 hc'1 hc'2 hc'3 =>
+      ⟨fun u => by
+        by_cases h1 : u = x
+        · subst h1; change c' ((M.addEdge u y).t1 _) ≠ _; rw [addEdge_t1_x, hc'0]; cases c u <;> decide
         · by_cases h2 : u = M.t1 x
-          · subst h2; rw [addEdge_t1_t1x hM, hc'_old]
-            have := (hc x).2.1; simp [c', newFlag2]; exact this.symm
+          · subst h2; change c' ((M.addEdge x y).t1 _) ≠ _; rw [addEdge_t1_t1x hM, hc'2]; exact (hc x).2.1.symm
           · by_cases h3 : u = y
-            · subst h3; rw [addEdge_t1_y hM hxy hne, hc'_old]; simp [c', newFlag3, hcy]
+            · subst h3; change c' ((M.addEdge x u).t1 _) ≠ _; rw [addEdge_t1_y hM hxy hne, hc'3, hcy]; cases c x <;> decide
             · by_cases h4 : u = M.t1 y
-              · subst h4; rw [addEdge_t1_t1y hM hxy hne, hc'_old]
-                have := (hc y).2.1; simp [c', newFlag1, ← hcy]; exact this.symm
-              · rw [addEdge_t1_other M x y u h1 h2 h3 h4, hc'_old, hc'_old]; exact (hc u).2.1
-      · change c' (M.extT2 (M.oldFlag u)) ≠ _; rw [extT2_old, hc'_old, hc'_old]; exact (hc u).2.2
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag0) ≠ _; rw [extT0_new0]; simp [c', newFlag0, newFlag1]
-      · rw [addEdge_t1_new0, hc'_old]; simp [c', newFlag0]
-      · change c' (M.extT2 M.newFlag0) ≠ _; rw [extT2_new0]; simp [c', newFlag0, newFlag2]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag1) ≠ _; rw [extT0_new1]; simp [c', newFlag0, newFlag1]
-      · rw [addEdge_t1_new1, hc'_old]; simp [c', newFlag1]; rw [← hcy]; exact (hc y).2.1
-      · change c' (M.extT2 M.newFlag1) ≠ _; rw [extT2_new1]; simp [c', newFlag1, newFlag3]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag2) ≠ _; rw [extT0_new2]; simp [c', newFlag2, newFlag3]
-      · rw [addEdge_t1_new2, hc'_old]; simp [c', newFlag2]; exact (hc x).2.1
-      · change c' (M.extT2 M.newFlag2) ≠ _; rw [extT2_new2]; simp [c', newFlag0, newFlag2]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag3) ≠ _; rw [extT0_new3]; simp [c', newFlag2, newFlag3]
-      · rw [addEdge_t1_new3, hc'_old]; simp [c', newFlag3, hcy]
-      · change c' (M.extT2 M.newFlag3) ≠ _; rw [extT2_new3]; simp [c', newFlag1, newFlag3]
+              · subst h4; change c' ((M.addEdge x y).t1 _) ≠ _; rw [addEdge_t1_t1y hM hxy hne, hc'1, ← hcy]; exact (hc y).2.1.symm
+              · change c' ((M.addEdge x y).t1 _) ≠ _; rw [addEdge_t1_other M x y u h1 h2 h3 h4, hc'_old]; exact (hc u).2.1,
+       by change c' ((M.addEdge x y).t1 _) ≠ _; rw [addEdge_t1_new0, hc'_old]; cases c x <;> decide,
+       by change c' ((M.addEdge x y).t1 _) ≠ _; rw [addEdge_t1_new1, hc'_old, ← hcy]; exact (hc y).2.1,
+       by change c' ((M.addEdge x y).t1 _) ≠ _; rw [addEdge_t1_new2, hc'_old]; exact (hc x).2.1,
+       by change c' ((M.addEdge x y).t1 _) ≠ _; rw [addEdge_t1_new3, hc'_old, hcy]; cases c x <;> decide⟩
 
 /-- Face lengths of the two faces produced by `addEdge`. -/
 theorem faceLength_addEdge (hM : M.IsClosed) (hxy : M.SameFaceOrbit x y) (hne : x ≠ y)
@@ -1802,55 +1871,29 @@ theorem isOrientable_addLeaf_iff (hM : M.IsClosed) (x : Fin M.F) :
     (M.addLeaf x).IsOrientable ↔ M.IsOrientable := by
   constructor
   · rintro ⟨c, hc⟩
-    refine ⟨fun u => c (M.oldFlag u), fun u => ?_⟩
-    refine ⟨?_, ?_, ?_⟩
-    · have h := (hc (M.oldFlag u)).1; rwa [show (M.addLeaf x).t0 (M.oldFlag u) = M.oldFlag (M.t0 u) from M.extT0_old u] at h
-    · by_cases h1 : u = x
-      · subst h1
-        have ha := (hc (M.oldFlag u)).2.1; rw [leaf_t1_x] at ha
-        have hb := (hc M.newFlag0).2.2; rw [show (M.addLeaf u).t2 M.newFlag0 = M.newFlag2 from M.extT2_new0] at hb
-        have hd := (hc M.newFlag2).2.1; rw [leaf_t1_new2] at hd
-        exact bool_ne3 ha hb hd
-      · by_cases h2 : u = M.t1 x
-        · subst h2; rw [hM.t1_t1]
-          have ha := (hc (M.oldFlag x)).2.1; rw [leaf_t1_x] at ha
-          have hb := (hc M.newFlag0).2.2; rw [show (M.addLeaf x).t2 M.newFlag0 = M.newFlag2 from M.extT2_new0] at hb
-          have hd := (hc M.newFlag2).2.1; rw [leaf_t1_new2] at hd
-          exact (bool_ne3 ha hb hd).symm
-        · have h := (hc (M.oldFlag u)).2.1; rwa [leaf_t1_other M x u h1 h2] at h
-    · have h := (hc (M.oldFlag u)).2.2; rwa [show (M.addLeaf x).t2 (M.oldFlag u) = M.oldFlag (M.t2 u) from M.extT2_old u] at h
+    refine ext4_isOrientable_mp hc fun u => ?_
+    have htx : c (M.oldFlag (M.t1 x)) ≠ c (M.oldFlag x) := by
+      have ha := (hc (M.oldFlag x)).2.1; rw [leaf_t1_x] at ha
+      have hb := (hc M.newFlag0).2.2; rw [show (M.addLeaf x).t2 M.newFlag0 = M.newFlag2 from M.extT2_new0] at hb
+      have hd := (hc M.newFlag2).2.1; rw [leaf_t1_new2] at hd
+      exact bool_ne3 ha hb hd
+    by_cases h1 : u = x
+    · exact h1 ▸ htx
+    · by_cases h2 : u = M.t1 x
+      · subst h2; rw [hM.t1_t1]; exact htx.symm
+      · have h := (hc (M.oldFlag u)).2.1; rwa [leaf_t1_other M x u h1 h2] at h
   · rintro ⟨c, hc⟩
-    let c' : Fin (M.addLeaf x).F → Bool := fun z =>
-      if h : z.1 < M.F then c ⟨z.1, h⟩
-      else if z.1 = M.F ∨ z.1 = M.F + 3 then !c x
-      else c x
-    have hc'_old : ∀ u : Fin M.F, c' (M.oldFlag u) = c u := fun u => by simp [c', oldFlag, u.2]
-    refine ⟨c', fun z => ?_⟩
-    rcases M.cases_add4 z with ⟨u, rfl⟩ | rfl | rfl | rfl | rfl
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 (M.oldFlag u)) ≠ _; rw [extT0_old, hc'_old, hc'_old]; exact (hc u).1
-      · by_cases h1 : u = x
-        · subst h1; rw [leaf_t1_x, hc'_old]; simp [c', newFlag0]
+    exact ext4_isOrientable_mpr hc (c x) fun c' hc'_old hc'0 hc'1 hc'2 hc'3 =>
+      ⟨fun u => by
+        by_cases h1 : u = x
+        · subst h1; change c' ((M.addLeaf u).t1 _) ≠ _; rw [leaf_t1_x, hc'0]; cases c u <;> decide
         · by_cases h2 : u = M.t1 x
-          · subst h2; rw [leaf_t1_t1x hM, hc'_old]; simp [c', newFlag2]; exact (hc x).2.1.symm
-          · rw [leaf_t1_other M x u h1 h2, hc'_old, hc'_old]; exact (hc u).2.1
-      · change c' (M.extT2 (M.oldFlag u)) ≠ _; rw [extT2_old, hc'_old, hc'_old]; exact (hc u).2.2
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag0) ≠ _; rw [extT0_new0]; simp [c', newFlag0, newFlag1]
-      · rw [leaf_t1_new0, hc'_old]; simp [c', newFlag0]
-      · change c' (M.extT2 M.newFlag0) ≠ _; rw [extT2_new0]; simp [c', newFlag0, newFlag2]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag1) ≠ _; rw [extT0_new1]; simp [c', newFlag0, newFlag1]
-      · rw [leaf_t1_new1]; simp [c', newFlag1, newFlag3]
-      · change c' (M.extT2 M.newFlag1) ≠ _; rw [extT2_new1]; simp [c', newFlag1, newFlag3]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag2) ≠ _; rw [extT0_new2]; simp [c', newFlag2, newFlag3]
-      · rw [leaf_t1_new2, hc'_old]; simp [c', newFlag2]; exact (hc x).2.1
-      · change c' (M.extT2 M.newFlag2) ≠ _; rw [extT2_new2]; simp [c', newFlag0, newFlag2]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag3) ≠ _; rw [extT0_new3]; simp [c', newFlag2, newFlag3]
-      · rw [leaf_t1_new3]; simp [c', newFlag1, newFlag3]
-      · change c' (M.extT2 M.newFlag3) ≠ _; rw [extT2_new3]; simp [c', newFlag1, newFlag3]
+          · subst h2; change c' ((M.addLeaf x).t1 _) ≠ _; rw [leaf_t1_t1x hM, hc'2]; exact (hc x).2.1.symm
+          · change c' ((M.addLeaf x).t1 _) ≠ _; rw [leaf_t1_other M x u h1 h2, hc'_old]; exact (hc u).2.1,
+       by change c' ((M.addLeaf x).t1 _) ≠ _; rw [leaf_t1_new0, hc'_old]; cases c x <;> decide,
+       by change c' ((M.addLeaf x).t1 _) ≠ _; rw [leaf_t1_new1, hc'3]; cases c x <;> decide,
+       by change c' ((M.addLeaf x).t1 _) ≠ _; rw [leaf_t1_new2, hc'_old]; exact (hc x).2.1,
+       by change c' ((M.addLeaf x).t1 _) ≠ _; rw [leaf_t1_new3, hc'1]; cases c x <;> decide⟩
 
 theorem sameVertex_addLeaf_old_iff (hM : M.IsClosed) (x : Fin M.F) {u v : Fin M.F} :
     (M.addLeaf x).SameVertex (M.oldFlag u) (M.oldFlag v) ↔ M.SameVertex u v := by
@@ -1930,27 +1973,12 @@ theorem sameFace_addLeaf_old_iff (hM : M.IsClosed) (x : Fin M.F) {u v : Fin M.F}
       · exact leaf_fStep_old_t1 hM x a) (sameFace_iff_eqvGen.mp h)
 
 theorem addLeaf_faceStep_untouched (M : Map) (x : Fin M.F) {u : Fin M.F} (hu : ¬ M.SameFace x u) :
-    (M.addLeaf x).faceStep (M.oldFlag u) = M.oldFlag (M.faceStep u) := by
-  change (M.addLeaf x).t1 (M.extT0 (M.oldFlag u)) = M.oldFlag (M.t1 (M.t0 u))
-  rw [extT0_old]
-  refine leaf_t1_other M x (M.t0 u) ?_ ?_
-  · intro h; exact hu ((M.sameFace_t0 u).trans (by rw [h]) |>.symm)
-  · intro h; exact hu ((M.sameFace_t1 x).trans (by rw [← h]; exact (M.sameFace_t0 u).symm))
+    (M.addLeaf x).faceStep (M.oldFlag u) = M.oldFlag (M.faceStep u) :=
+  ext4_faceStep_untouched x (leaf_t1_other M x) hu
 
 theorem addLeaf_faceLength_untouched (M : Map) (x : Fin M.F) {u : Fin M.F} (hu : ¬ M.SameFace x u) :
-    (M.addLeaf x).faceLength (M.oldFlag u) = M.faceLength u := by
-  have hiter : ∀ n, (M.addLeaf x).faceStep^[n] (M.oldFlag u) = M.oldFlag (M.faceStep^[n] u) := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-      exact addLeaf_faceStep_untouched M x (fun h => hu (h.trans (M.sameFace_faceStep_iterate u n).symm))
-  unfold faceLength
-  rw [Function.minimalPeriod_eq_minimalPeriod_iff]
-  intro n
-  change (M.addLeaf x).faceStep^[n] (M.oldFlag u) = M.oldFlag u ↔ M.faceStep^[n] u = u
-  rw [hiter n, oldFlag_inj]
+    (M.addLeaf x).faceLength (M.oldFlag u) = M.faceLength u :=
+  ext4_faceLength_untouched x (leaf_t1_other M x) hu
 
 /-- Adding a leaf increases the length of the face of `x` by `2`. -/
 theorem faceLength_addLeaf (hM : M.IsClosed) (x : Fin M.F) :
@@ -1958,34 +1986,13 @@ theorem faceLength_addLeaf (hM : M.IsClosed) (x : Fin M.F) :
   have hM' := addLeaf_isClosed hM x
   let L := M.faceLength x
   have hLpos : 0 < L := hM.faceLength_pos x
-  have hpref : ∀ j ≤ L - 1, (M.addLeaf x).faceStep^[j] (M.oldFlag x) = M.oldFlag (M.faceStep^[j] x) := by
-    intro j hj
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', ih (by omega)]
-      change (M.addLeaf x).t1 (M.extT0 (M.oldFlag (M.faceStep^[j] x))) = M.oldFlag (M.faceStep^[j + 1] x)
-      rw [extT0_old]
-      have hne1 : M.t0 (M.faceStep^[j] x) ≠ x := by
-        intro h; exact hM.not_sameFaceOrbit_t0 x ⟨j, hM.t0_injective (by rw [h, hM.t0_t0])⟩
-      have hne2 : M.t0 (M.faceStep^[j] x) ≠ M.t1 x := by
-        intro h
-        have h1 : M.faceStep^[j + 1] x = x := by
-          rw [Function.iterate_succ_apply']; change M.t1 (M.t0 _) = x; rw [h, hM.t1_t1]
-        have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega : j + 1 < L) hLpos).mp h1
-        omega
-      rw [leaf_t1_other M x _ hne1 hne2, Function.iterate_succ_apply']; rfl
+  obtain ⟨hpref, ht0⟩ := ext4_faceStep_prefix_one hM x (leaf_t1_other M x)
   have hL0 : (M.addLeaf x).faceStep^[L] (M.oldFlag x) = M.newFlag2 := by
     have hL1 : L = (L - 1) + 1 := by omega
     conv_lhs => rw [hL1]
     rw [Function.iterate_succ_apply', hpref (L - 1) (le_refl _)]
     change (M.addLeaf x).t1 (M.extT0 (M.oldFlag (M.faceStep^[L - 1] x))) = M.newFlag2
-    rw [extT0_old]
-    have ht0 : M.t0 (M.faceStep^[L - 1] x) = M.t1 x := by
-      have hper : M.faceStep^[L - 1 + 1] x = x := by rw [← hL1]; exact M.faceStep_iterate_faceLength x
-      rw [Function.iterate_succ_apply'] at hper
-      exact hM.t1_injective (by rw [hM.t1_t1]; exact hper)
-    rw [ht0, leaf_t1_t1x hM]
+    rw [extT0_old, ht0, leaf_t1_t1x hM]
   have hL1 : (M.addLeaf x).faceStep^[L + 1] (M.oldFlag x) = M.newFlag1 := by
     rw [Function.iterate_succ_apply', hL0]
     change (M.addLeaf x).t1 (M.extT0 M.newFlag2) = M.newFlag1
@@ -2260,55 +2267,29 @@ theorem isOrientable_addLoop_iff (hM : M.IsClosed) (x : Fin M.F) :
     (M.addLoop x).IsOrientable ↔ M.IsOrientable := by
   constructor
   · rintro ⟨c, hc⟩
-    refine ⟨fun u => c (M.oldFlag u), fun u => ?_⟩
-    refine ⟨?_, ?_, ?_⟩
-    · have h := (hc (M.oldFlag u)).1; rwa [show (M.addLoop x).t0 (M.oldFlag u) = M.oldFlag (M.t0 u) from M.extT0_old u] at h
-    · by_cases h1 : u = x
-      · subst h1
-        have ha := (hc (M.oldFlag u)).2.1; rw [loop_t1_x] at ha
-        have hb := (hc M.newFlag0).1; rw [show (M.addLoop u).t0 M.newFlag0 = M.newFlag1 from M.extT0_new0] at hb
-        have hd := (hc M.newFlag1).2.1; rw [loop_t1_new1] at hd
-        exact bool_ne3 ha hb hd
-      · by_cases h2 : u = M.t1 x
-        · subst h2; rw [hM.t1_t1]
-          have ha := (hc (M.oldFlag x)).2.1; rw [loop_t1_x] at ha
-          have hb := (hc M.newFlag0).1; rw [show (M.addLoop x).t0 M.newFlag0 = M.newFlag1 from M.extT0_new0] at hb
-          have hd := (hc M.newFlag1).2.1; rw [loop_t1_new1] at hd
-          exact (bool_ne3 ha hb hd).symm
-        · have h := (hc (M.oldFlag u)).2.1; rwa [loop_t1_other M x u h1 h2] at h
-    · have h := (hc (M.oldFlag u)).2.2; rwa [show (M.addLoop x).t2 (M.oldFlag u) = M.oldFlag (M.t2 u) from M.extT2_old u] at h
+    refine ext4_isOrientable_mp hc fun u => ?_
+    have htx : c (M.oldFlag (M.t1 x)) ≠ c (M.oldFlag x) := by
+      have ha := (hc (M.oldFlag x)).2.1; rw [loop_t1_x] at ha
+      have hb := (hc M.newFlag0).1; rw [show (M.addLoop x).t0 M.newFlag0 = M.newFlag1 from M.extT0_new0] at hb
+      have hd := (hc M.newFlag1).2.1; rw [loop_t1_new1] at hd
+      exact bool_ne3 ha hb hd
+    by_cases h1 : u = x
+    · exact h1 ▸ htx
+    · by_cases h2 : u = M.t1 x
+      · subst h2; rw [hM.t1_t1]; exact htx.symm
+      · have h := (hc (M.oldFlag u)).2.1; rwa [loop_t1_other M x u h1 h2] at h
   · rintro ⟨c, hc⟩
-    let c' : Fin (M.addLoop x).F → Bool := fun z =>
-      if h : z.1 < M.F then c ⟨z.1, h⟩
-      else if z.1 = M.F ∨ z.1 = M.F + 3 then !c x
-      else c x
-    have hc'_old : ∀ u : Fin M.F, c' (M.oldFlag u) = c u := fun u => by simp [c', oldFlag, u.2]
-    refine ⟨c', fun z => ?_⟩
-    rcases M.cases_add4 z with ⟨u, rfl⟩ | rfl | rfl | rfl | rfl
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 (M.oldFlag u)) ≠ _; rw [extT0_old, hc'_old, hc'_old]; exact (hc u).1
-      · by_cases h1 : u = x
-        · subst h1; rw [loop_t1_x, hc'_old]; simp [c', newFlag0]
+    exact ext4_isOrientable_mpr hc (c x) fun c' hc'_old hc'0 hc'1 hc'2 hc'3 =>
+      ⟨fun u => by
+        by_cases h1 : u = x
+        · subst h1; change c' ((M.addLoop u).t1 _) ≠ _; rw [loop_t1_x, hc'0]; cases c u <;> decide
         · by_cases h2 : u = M.t1 x
-          · subst h2; rw [loop_t1_t1x hM, hc'_old]; simp [c', newFlag1]; exact (hc x).2.1.symm
-          · rw [loop_t1_other M x u h1 h2, hc'_old, hc'_old]; exact (hc u).2.1
-      · change c' (M.extT2 (M.oldFlag u)) ≠ _; rw [extT2_old, hc'_old, hc'_old]; exact (hc u).2.2
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag0) ≠ _; rw [extT0_new0]; simp [c', newFlag0, newFlag1]
-      · rw [loop_t1_new0, hc'_old]; simp [c', newFlag0]
-      · change c' (M.extT2 M.newFlag0) ≠ _; rw [extT2_new0]; simp [c', newFlag0, newFlag2]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag1) ≠ _; rw [extT0_new1]; simp [c', newFlag0, newFlag1]
-      · rw [loop_t1_new1, hc'_old]; simp [c', newFlag1]; exact (hc x).2.1
-      · change c' (M.extT2 M.newFlag1) ≠ _; rw [extT2_new1]; simp [c', newFlag1, newFlag3]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag2) ≠ _; rw [extT0_new2]; simp [c', newFlag2, newFlag3]
-      · rw [loop_t1_new2]; simp [c', newFlag2, newFlag3]
-      · change c' (M.extT2 M.newFlag2) ≠ _; rw [extT2_new2]; simp [c', newFlag0, newFlag2]
-    · refine ⟨?_, ?_, ?_⟩
-      · change c' (M.extT0 M.newFlag3) ≠ _; rw [extT0_new3]; simp [c', newFlag2, newFlag3]
-      · rw [loop_t1_new3]; simp [c', newFlag2, newFlag3]
-      · change c' (M.extT2 M.newFlag3) ≠ _; rw [extT2_new3]; simp [c', newFlag1, newFlag3]
+          · subst h2; change c' ((M.addLoop x).t1 _) ≠ _; rw [loop_t1_t1x hM, hc'1]; exact (hc x).2.1.symm
+          · change c' ((M.addLoop x).t1 _) ≠ _; rw [loop_t1_other M x u h1 h2, hc'_old]; exact (hc u).2.1,
+       by change c' ((M.addLoop x).t1 _) ≠ _; rw [loop_t1_new0, hc'_old]; cases c x <;> decide,
+       by change c' ((M.addLoop x).t1 _) ≠ _; rw [loop_t1_new1, hc'_old]; exact (hc x).2.1,
+       by change c' ((M.addLoop x).t1 _) ≠ _; rw [loop_t1_new2, hc'3]; cases c x <;> decide,
+       by change c' ((M.addLoop x).t1 _) ≠ _; rw [loop_t1_new3, hc'2]; cases c x <;> decide⟩
 
 /-- The new face `{newFlag2, newFlag3}` cut off by `addLoop` is a monogon of length `1`. -/
 theorem faceLength_addLoop_monogon (M : Map) (x : Fin M.F) :
@@ -2324,34 +2305,13 @@ theorem faceLength_addLoop (hM : M.IsClosed) (x : Fin M.F) :
   have hM' := addLoop_isClosed hM x
   let L := M.faceLength x
   have hLpos : 0 < L := hM.faceLength_pos x
-  have hpref : ∀ j ≤ L - 1, (M.addLoop x).faceStep^[j] (M.oldFlag x) = M.oldFlag (M.faceStep^[j] x) := by
-    intro j hj
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', ih (by omega)]
-      change (M.addLoop x).t1 (M.extT0 (M.oldFlag (M.faceStep^[j] x))) = M.oldFlag (M.faceStep^[j + 1] x)
-      rw [extT0_old]
-      have hne1 : M.t0 (M.faceStep^[j] x) ≠ x := by
-        intro h; exact hM.not_sameFaceOrbit_t0 x ⟨j, hM.t0_injective (by rw [h, hM.t0_t0])⟩
-      have hne2 : M.t0 (M.faceStep^[j] x) ≠ M.t1 x := by
-        intro h
-        have h1 : M.faceStep^[j + 1] x = x := by
-          rw [Function.iterate_succ_apply']; change M.t1 (M.t0 _) = x; rw [h, hM.t1_t1]
-        have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega : j + 1 < L) hLpos).mp h1
-        omega
-      rw [loop_t1_other M x _ hne1 hne2, Function.iterate_succ_apply']; rfl
+  obtain ⟨hpref, ht0⟩ := ext4_faceStep_prefix_one hM x (loop_t1_other M x)
   have hL0 : (M.addLoop x).faceStep^[L] (M.oldFlag x) = M.newFlag1 := by
     have hL1 : L = (L - 1) + 1 := by omega
     conv_lhs => rw [hL1]
     rw [Function.iterate_succ_apply', hpref (L - 1) (le_refl _)]
     change (M.addLoop x).t1 (M.extT0 (M.oldFlag (M.faceStep^[L - 1] x))) = M.newFlag1
-    rw [extT0_old]
-    have ht0 : M.t0 (M.faceStep^[L - 1] x) = M.t1 x := by
-      have hper : M.faceStep^[L - 1 + 1] x = x := by rw [← hL1]; exact M.faceStep_iterate_faceLength x
-      rw [Function.iterate_succ_apply'] at hper
-      exact hM.t1_injective (by rw [hM.t1_t1]; exact hper)
-    rw [ht0, loop_t1_t1x hM]
+    rw [extT0_old, ht0, loop_t1_t1x hM]
   have hL1 : (M.addLoop x).faceStep^[L + 1] (M.oldFlag x) = M.oldFlag x := by
     rw [Function.iterate_succ_apply', hL0]
     change (M.addLoop x).t1 (M.extT0 M.newFlag1) = M.oldFlag x
@@ -2447,27 +2407,12 @@ theorem sameFace_addLoop_old_iff (hM : M.IsClosed) (x : Fin M.F) {u v : Fin M.F}
       · exact loop_fStep_old_t1 hM x a) (sameFace_iff_eqvGen.mp h)
 
 theorem addLoop_faceStep_untouched (M : Map) (x : Fin M.F) {u : Fin M.F} (hu : ¬ M.SameFace x u) :
-    (M.addLoop x).faceStep (M.oldFlag u) = M.oldFlag (M.faceStep u) := by
-  change (M.addLoop x).t1 (M.extT0 (M.oldFlag u)) = M.oldFlag (M.t1 (M.t0 u))
-  rw [extT0_old]
-  refine loop_t1_other M x (M.t0 u) ?_ ?_
-  · intro h; exact hu ((M.sameFace_t0 u).trans (by rw [h]) |>.symm)
-  · intro h; exact hu ((M.sameFace_t1 x).trans (by rw [← h]; exact (M.sameFace_t0 u).symm))
+    (M.addLoop x).faceStep (M.oldFlag u) = M.oldFlag (M.faceStep u) :=
+  ext4_faceStep_untouched x (loop_t1_other M x) hu
 
 theorem addLoop_faceLength_untouched (M : Map) (x : Fin M.F) {u : Fin M.F} (hu : ¬ M.SameFace x u) :
-    (M.addLoop x).faceLength (M.oldFlag u) = M.faceLength u := by
-  have hiter : ∀ n, (M.addLoop x).faceStep^[n] (M.oldFlag u) = M.oldFlag (M.faceStep^[n] u) := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-      exact addLoop_faceStep_untouched M x (fun h => hu (h.trans (M.sameFace_faceStep_iterate u n).symm))
-  unfold faceLength
-  rw [Function.minimalPeriod_eq_minimalPeriod_iff]
-  intro n
-  change (M.addLoop x).faceStep^[n] (M.oldFlag u) = M.oldFlag u ↔ M.faceStep^[n] u = u
-  rw [hiter n, oldFlag_inj]
+    (M.addLoop x).faceLength (M.oldFlag u) = M.faceLength u :=
+  ext4_faceLength_untouched x (loop_t1_other M x) hu
 
 end AddLoop
 

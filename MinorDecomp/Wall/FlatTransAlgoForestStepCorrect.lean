@@ -12,6 +12,7 @@ import MinorDecomp.Wall.FlatTransAlgoEscapeGrow
 import MinorDecomp.Wall.FlatTransAlgoEscapeNewTree
 import MinorDecomp.Wall.FlatTransAlgoStopping
 import Mathlib.Tactic.ClearExcept
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Correctness of one Gallai forest iteration

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildCylCoreSpec
 public import MinorDecomp.Nest.L107ChildCylPrep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Domain, Cost, and Bridge Helpers for `l107ChildCylCore` (`L107ChildCylCoreDom`)

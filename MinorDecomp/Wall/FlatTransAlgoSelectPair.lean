@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoAttachmentPair
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Selecting a component boundary pair
@@ -101,12 +103,12 @@ theorem flatSelectPairMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   · exact hp.get (n := "flat_select_attachment_pair")
       (b := fun idx => flatSelectAttachmentPair (idx "flat_attachment_fill")
         (idx "flat_search_attachments_block") (idx "flat_read_attachment_pair"))
-      (by simp [flatSelectPairMod])
+      (by first | mem_step | simp [flatSelectPairMod])
   · exact flatFillBlock_meets (hs.get (n := "flat_attachment_fill")
-      (b := fun _ => fill) (by simp [flatAttachmentSearchMod]))
+      (b := fun _ => fill) (by first | mem_step | simp [flatAttachmentSearchMod]))
   · exact flatAttachmentBlockMod_meets hb
   · exact flatReadAttachmentPair_meets (hp.get (n := "flat_read_attachment_pair")
-      (b := fun _ => flatReadAttachmentPair) (by simp [flatSelectPairMod]))
+      (b := fun _ => flatReadAttachmentPair) (by first | mem_step | simp [flatSelectPairMod]))
 
 /-- The component selector is deterministic and has distinct procedure names. -/
 theorem flatSelectPairMod_deterministic :

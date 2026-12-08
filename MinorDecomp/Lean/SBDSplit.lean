@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitFinish
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A single split of a stored superbranch decomposition (Korhonen, Lemma 8.2)

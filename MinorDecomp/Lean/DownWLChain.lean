@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDContractValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Chains of contractions into one node (Lemma 9.9, Case 2)

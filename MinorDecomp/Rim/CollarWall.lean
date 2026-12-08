@@ -5,6 +5,7 @@ public import MinorDecomp.Planar.Main
 import MinorDecomp.Plane.NonAlternating
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Claim 9.E: High treewidth in a suffix quotient supplies a square-grid pocket

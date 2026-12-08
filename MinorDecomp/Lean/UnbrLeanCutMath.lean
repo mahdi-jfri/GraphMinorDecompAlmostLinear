@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.UnbrLeanAlgoMath
 public import MinorDecomp.Lean.UnbrLeanEnumMark
 public import MinorDecomp.Flow.Corollaries
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The small graph of Korhonen's Lemma 15.18

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108SepBridge
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The separation step as one program (a step of `splitEntry`)

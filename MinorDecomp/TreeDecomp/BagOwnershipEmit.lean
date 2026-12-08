@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.TreeDecomp.BagOwnershipSub1
 public import MinorDecomp.TreeDecomp.CountSort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 11.2 algorithm — Part 2: adhesion vertices of a bag

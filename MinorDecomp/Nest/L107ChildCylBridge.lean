@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.L107ChildEmitD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Bridge from `L107SphereChildData` to Emitters (`L107ChildCylBridge`)

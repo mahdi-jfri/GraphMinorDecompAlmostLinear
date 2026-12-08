@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftTree2c
 public import MinorDecomp.Dyn.WramRefineGraftTree2b
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Component Grafting — Phase 3b-4 (Scaled Bucket Scatter & One-Leaf Bucketing)
@@ -384,6 +385,22 @@ private lemma walk_sum_le_mul {leafNext unitWeight : List ℕ} {head cap : ℕ} 
     have h2 := ih (head := leafNext.getD head 0) (fun cid hc => hle cid (List.mem_cons_of_mem _ hc))
     rw [Nat.succ_mul]; wr_omega
 
+private lemma t2d_se_hide_Q {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Qpost : Outcome → Regs → Assn, Qpost = Q → SE ws p names l c Hs s Qpost) :
+    SE ws p names l c Hs s Q :=
+  h Q rfl
+
+private lemma t2d_se_with_tail_if {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s1 t : Stmt} {Q : Outcome → Regs → Assn}
+    (vCk vP : ℕ) (c' : ℤ)
+    (htail : ∀ vLg : ℕ, SE ws p names (((l.set 12 vCk).set 13 vP).set 14 vLg) c' Hs t Q)
+    (hmain : (∀ (vLg : ℕ) (c'' : ℤ), c' ≤ c'' →
+      SE ws p names (((l.set 12 vCk).set 13 vP).set 14 vLg) c'' Hs t Q) →
+      SE ws p names l c Hs (.seq s1 t) Q) :
+    SE ws p names l c Hs (.seq s1 t) Q :=
+  hmain (fun vLg _ hc => (htail vLg).credits_le hc)
+
 set_option maxHeartbeats 1200000 in
 theorem refGraftBucketOneLeafScaled_meets {ws : ℕ} {prog : Program}
     {f sumP zeroP countP prefP scatP : ℕ}
@@ -395,6 +412,7 @@ theorem refGraftBucketOneLeafScaled_meets {ws : ℕ} {prog : Program}
     (hscat : Meets ws prog scatP ((refGraftBucketScatterScaledSpec ws).withCost fun d _ => 130 * d.k + 35)) :
     Meets ws prog f ((refGraftBucketOneLeafScaledSpec ws).withCost fun d _ => 530 * d.k + 350) := by
   sep_enter d with hvalid
+  refine t2d_se_hide_Q fun Qpost hQpost => ?_
   rw [RefGraftBucketLeafScaledValid_def] at hvalid
   rcases hvalid with ⟨hk1, hcap1, hlen1, hlen2, hlogL, hlogSpec, houtL,
     hbcL, hboL, hbuL, hbiL, hdom, hws⟩
@@ -489,13 +507,8 @@ theorem refGraftBucketOneLeafScaled_meets {ws : ℕ} {prog : Program}
     dsimp only [P, Ck] at hws; wr_omega
   have hshl_ws : 1 <<< Ck < 2 ^ ws := by
     rw [Nat.one_shiftLeft]; dsimp only [P] at hws; wr_omega
-  sep_step -- if k < 2
-  · have hk_eq1 : d.k = 1 := by wr_omega
-    have hCk0 : 0 = LTree.ceilLog2 d.k := by dsimp only [LTree.ceilLog2]; rw [hk_eq1]; rfl
-    have hP1 : 1 = 2 ^ LTree.ceilLog2 d.k := by rw [← hCk0]; rfl
-    sep_step -- seq_assoc
-    sep_step -- Ck := 0
-    sep_step -- P := 1
+  refine t2d_se_with_tail_if Ck P ((530 * d.k + 320 : ℕ) : ℤ) (fun vLg => ?_) fun htail => ?_
+  · dsimp only [List.set]
     sep_step from ((⟨d.head, d.k, d.cap, d.leafNext, d.unitWeight, d.out3⟩ : RefGraftSumScaledIn))
     sep_step -- Qs := mem[pOut3 + 0]
     sep_step -- s := mem[pOut3 + 1]
@@ -507,38 +520,39 @@ theorem refGraftBucketOneLeafScaled_meets {ws : ℕ} {prog : Program}
     sep_step from ((⟨Ck + 1, bc, d.bOff0, d.bCur0⟩ : RefGraftBucketPrefixIn))
     sep_step from ((⟨d.head, d.k, d.cap, Q, d.leafNext, d.unitWeight, d.unitRoot, d.logTbl,
       bo, bcurInit, d.bItems0⟩ : RefGraftBucketScatterScaledIn))
-    have hCk0' : 0 = (refGraftBucketOneLeafModel d.head d.k d.leafNext d.unitWeight d.unitRoot
-        d.bCount0 d.bOff0 d.bCur0 d.bItems0).1 := hCk0
+    subst hQpost
     sep_step -- return Ck
-  · have hk_ge2 : 2 ≤ d.k := by wr_omega
-    have hCk_eq : Nat.log 2 (d.k - 1) + 1 = LTree.ceilLog2 d.k := by
-      dsimp only [LTree.ceilLog2]; rw [ite_eq_right_iff.mpr fun h => by wr_omega]
-    have hkm1_lt : d.k - 1 < d.logTbl.length := by wr_omega
-    have hpL_km1 : pLogTbl + (d.k - 1) < 2 ^ ws := by wr_omega
-    have hlg_val : d.logTbl[d.k - 1]'hkm1_lt = Nat.log 2 (d.k - 1) := by
-      have h1 := hlogSpec (d.k - 1) hkm1_lt
-      rwa [List.getD_eq_getElem _ _ hkm1_lt] at h1
-    sep_step -- seq_assoc
-    sep_step -- lg := mem[pLogTbl + (k - 1)]
-    have hlg1 : lg = Nat.log 2 (d.k - 1) := by rw [hlg, hlg_val]
-    subst hlg1
-    sep_step -- seq_assoc
-    sep_step -- Ck := lg + 1
-    have hCk1_eq : Ck_1 = Ck := hCk_1.trans hCk_eq; subst hCk1_eq
-    sep_step -- P := 1 <<< Ck
-    rw [Nat.one_shiftLeft]
-    sep_step from ((⟨d.head, d.k, d.cap, d.leafNext, d.unitWeight, d.out3⟩ : RefGraftSumScaledIn))
-    sep_step -- Qs := mem[pOut3 + 0]
-    sep_step -- s := mem[pOut3 + 1]
-    sep_step -- lim := mem[pOut3 + 2]
-    simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hQs_1 hs_1 hlim_1
-    sep_step from ((Ck + 1, d.bCount0))
-    sep_step from ((⟨d.head, d.k, d.cap, Q, d.leafNext, d.unitWeight, d.logTbl, bcZ⟩ :
-      RefGraftBucketCountScaledIn))
-    sep_step from ((⟨Ck + 1, bc, d.bOff0, d.bCur0⟩ : RefGraftBucketPrefixIn))
-    sep_step from ((⟨d.head, d.k, d.cap, Q, d.leafNext, d.unitWeight, d.unitRoot, d.logTbl,
-      bo, bcurInit, d.bItems0⟩ : RefGraftBucketScatterScaledIn))
-    sep_step -- return Ck
+  · sep_step -- if k < 2
+    · have hk_eq1 : d.k = 1 := by wr_omega
+      have hCk0 : 0 = LTree.ceilLog2 d.k := by dsimp only [LTree.ceilLog2]; rw [hk_eq1]; rfl
+      have hP1 : 1 = 2 ^ LTree.ceilLog2 d.k := by rw [← hCk0]; rfl
+      sep_step -- seq_assoc
+      sep_step -- Ck := 0
+      sep_step -- P := 1
+      dsimp only [List.set] at htail
+      rw [show Ck = 0 from hCk0.symm, show P = 1 from hP1.symm] at htail
+      refine htail 0 _ ?_
+      wr_omega
+    · have hk_ge2 : 2 ≤ d.k := by wr_omega
+      have hCk_eq : Nat.log 2 (d.k - 1) + 1 = LTree.ceilLog2 d.k := by
+        dsimp only [LTree.ceilLog2]; rw [ite_eq_right_iff.mpr fun h => by wr_omega]
+      have hkm1_lt : d.k - 1 < d.logTbl.length := by wr_omega
+      have hpL_km1 : pLogTbl + (d.k - 1) < 2 ^ ws := by wr_omega
+      have hlg_val : d.logTbl[d.k - 1]'hkm1_lt = Nat.log 2 (d.k - 1) := by
+        have h1 := hlogSpec (d.k - 1) hkm1_lt
+        rwa [List.getD_eq_getElem _ _ hkm1_lt] at h1
+      sep_step -- seq_assoc
+      sep_step -- lg := mem[pLogTbl + (k - 1)]
+      have hlg1 : lg = Nat.log 2 (d.k - 1) := by rw [hlg, hlg_val]
+      subst hlg1
+      sep_step -- seq_assoc
+      sep_step -- Ck := lg + 1
+      have hCk1_eq : Ck_1 = Ck := hCk_1.trans hCk_eq; subst hCk1_eq
+      sep_step -- P := 1 <<< Ck
+      rw [Nat.one_shiftLeft]
+      dsimp only [List.set] at htail
+      refine htail (Nat.log 2 (d.k - 1)) _ ?_
+      wr_omega
 
 end
 

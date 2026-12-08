@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoWalkEscape
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The first forest entry on a simple path

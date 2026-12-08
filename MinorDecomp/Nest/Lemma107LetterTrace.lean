@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterCut
 public import MinorDecomp.Nest.Lemma107PlanarCore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Chords from paths of the graph, and the cells on the kept side

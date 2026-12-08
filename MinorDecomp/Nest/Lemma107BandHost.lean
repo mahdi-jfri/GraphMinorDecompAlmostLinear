@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107BandPic
 public import MinorDecomp.Nest.Lemma107PlanarCore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Filling the vortex cells of the host

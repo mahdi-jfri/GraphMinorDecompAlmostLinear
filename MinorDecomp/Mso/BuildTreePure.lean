@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Mso.WramColor
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure functional construction and correctness of the binary tree encoding

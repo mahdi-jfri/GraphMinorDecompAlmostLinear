@@ -6,6 +6,7 @@ import MinorDecomp.Nest.LetterHandleInputGraph
 import MinorDecomp.Nest.Lemma107LetterHandleNodup
 import MinorDecomp.Nest.PlanarSplitHelpers
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The outstanding masks of the handle program (Lemma 10.7)

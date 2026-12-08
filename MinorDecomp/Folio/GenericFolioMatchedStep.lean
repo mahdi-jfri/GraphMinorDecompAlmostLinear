@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioMatchedHdr
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2b of `[KPS, Lemma 8.1]`: single-step matched-branch assembly (`gfAssembleMatchedStep`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleCertDiag
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertOut
 public import MinorDecomp.Nest.BandAlgoLetterChildSets
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tables of the handle program are the parts of its sphere (Lemma 10.7)

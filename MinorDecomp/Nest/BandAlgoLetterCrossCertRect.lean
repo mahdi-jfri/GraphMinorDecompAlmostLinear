@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossCertRectPre
 import all MinorDecomp.Nest.BandAlgoLetterCrossDet
 import all MinorDecomp.Nest.BandAlgoLetterHandleStrip
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 2b Certification for Crosscap Lemma 10.7 (`BandAlgoLetterCrossCertRect`)

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelPrepA
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelOne
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelTrace
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Level Sub-Procedure Specifications (`lhRunSphPrepRails`, `lhRunSphPrepRays`, `lhRunSphLevelStep`, `lhRunSphereLevels`)

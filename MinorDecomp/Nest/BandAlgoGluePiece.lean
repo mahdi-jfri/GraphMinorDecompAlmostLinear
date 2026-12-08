@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueCrop
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: peeling a cycle and chord pieces

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SplitWallExtractArmStore
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Degree-2 branch arm extraction (`SplitWallExtractDeg2`)

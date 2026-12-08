@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylMasksSpec
 public import WordRAM.Sep.Exec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Auxiliary Separation-Logic and Arithmetic Lemmas for `l131CylMasks`

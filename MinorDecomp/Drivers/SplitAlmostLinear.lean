@@ -5,6 +5,7 @@ public import MinorDecomp.Drivers.SplitFits
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Almost-linear time bound for Lemma 5.1 (`SplitAlmostLinear`)

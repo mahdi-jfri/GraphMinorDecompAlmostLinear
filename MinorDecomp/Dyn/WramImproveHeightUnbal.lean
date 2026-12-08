@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramDynInitCalc
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Live-Node Unbalanced-Prefix Driver and Reversed-Prefix Wrapper (`[Dyn2023, §6.2]`)

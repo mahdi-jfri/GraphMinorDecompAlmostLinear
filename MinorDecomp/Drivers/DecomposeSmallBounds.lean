@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.DecomposeContracts
 import Mathlib.Computability.Primrec.List
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bounds for the small-input branch of Decompose

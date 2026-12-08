@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallLeanLeaf
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # All tests of the small bags (Lemma 15.22)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.Tree
 public import MinorDecomp.Statement.Graph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rooted and annotated binary tree decompositions (`[Dyn2023, Section 3]`)

@@ -12,6 +12,7 @@ import all MinorDecomp.Nest.BandAlgoRectRefineMath
 import all MinorDecomp.Nest.BandAlgoRectCutMath
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The boundary cycle of the drawing of a strip (`bandRect…`)

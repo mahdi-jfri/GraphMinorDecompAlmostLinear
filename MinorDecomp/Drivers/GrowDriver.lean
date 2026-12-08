@@ -4,6 +4,8 @@ public import MinorDecomp.Drivers.GrowCallValid
 public import MinorDecomp.Drivers.GrowOutputLoop
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified recursive Grow procedure (Lemma 5.2)
@@ -429,9 +431,9 @@ theorem grow_meets {w : ℕ} {p : Program} {idx : String → ℕ} {splitEntry : 
       (growRecSpec w H G R β L splitSpaceCoeff splitTimeCoeff aPtr cfgPtr statePtr basePtr endPtr) := by
   have hgrow : p.procs[idx "grow"]? =
       some (grow (idx "grow.splitSetup") (idx "grow.emit") (idx "grow.scan")) :=
-    hmods (growProcedureModule splitEntry) (by simp [growProcedureModules])
+    hmods (growProcedureModule splitEntry) (by first | mem_step | simp [growProcedureModules])
       "grow" (fun i => grow (i "grow.splitSetup") (i "grow.emit") (i "grow.scan"))
-      (by simp [growProcedureModule])
+      (by first | mem_step | simp [growProcedureModule])
   have hsplitSetup := growProcedure_splitSetup_meets (w := w) (by wr_omega) hmods hsplitSpec
   have hemit := growProcedure_emit_meets (w := w) hmods
   let μ : GrowRecInput → List ℕ → ℕ := fun x _ => growCreditRank (x.u * (3 * R H.encode + x.b))

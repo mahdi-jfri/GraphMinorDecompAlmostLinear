@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.LiftAlgoFrame
 public import MinorDecomp.Society.LiftAlgoMath3
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 4 Word-RAM emission procedures (Lemma 8.7)

@@ -10,6 +10,7 @@ public import Mathlib.Computability.Partrec
 
 import MinorDecomp.Grid.WallBuild
 import MinorDecomp.Wall.KKRFlatness
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flat Wall Theorem (`Claim 13.A`) via `GraphMinor.GM13`

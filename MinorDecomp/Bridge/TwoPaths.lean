@@ -12,6 +12,7 @@ import MinorDecomp.Maps.BaseOps
 import GraphMinor.GM09.Results
 import GraphMinor.GM09.RuralClean
 import GraphMinor.GM19.Section6Tri
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Two Paths Theorem for societies (Claim 8.B / `[KTW, Theorem 2.1, v2]`)
@@ -547,14 +548,23 @@ private theorem pureSimpleShadow_isSimple (G : Graph) : (pureSimpleShadow G).IsS
   · exact Prod.ext h1' h2'
   · wr_omega
 
+private theorem pureSimpleShadow_edge_mem (G : Graph) (p : ℕ × ℕ) :
+    p ∈ (pureSimpleShadow G).edges ↔
+      p.1 < G.n ∧ p.2 < G.n ∧ p.1 < p.2 ∧ G.adj.Adj p.1 p.2 := by
+  classical
+  simp [pureSimpleShadow, Finset.mem_toList, Finset.mem_filter, Finset.mem_product,
+    Finset.mem_range, and_assoc]
+
+private theorem pureSimpleShadow_lift_edge (G : Graph) (j : Fin (pureSimpleShadow G).m) :
+    ∃ k : Fin G.m, Joins (G.edge k) ((pureSimpleShadow G).edge j).1
+      ((pureSimpleShadow G).edge j).2 := by
+  obtain ⟨_, e, he, hjoin⟩ := ((pureSimpleShadow_edge_mem G _).mp (List.getElem_mem j.2)).2.2.2
+  obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem he
+  exact ⟨⟨k, hk⟩, hjoin⟩
+
 private theorem pureSimpleShadow_adj_iff (G : Graph) (hG : G.IsValid) (u v : ℕ) :
     (pureSimpleShadow G).adj.Adj u v ↔ G.adj.Adj u v := by
-  classical
-  have hmem : ∀ p, p ∈ (pureSimpleShadow G).edges ↔
-      p.1 < G.n ∧ p.2 < G.n ∧ p.1 < p.2 ∧ G.adj.Adj p.1 p.2 := by
-    intro p
-    simp [pureSimpleShadow, Finset.mem_toList, Finset.mem_filter, Finset.mem_product,
-      Finset.mem_range, and_assoc]
+  have hmem := pureSimpleShadow_edge_mem G
   constructor
   · rintro ⟨_, e, he, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
     · exact ((hmem e).mp he).2.2.2
@@ -574,20 +584,7 @@ private theorem pureSimpleShadow_adj_iff (G : Graph) (hG : G.IsValid) (u v : ℕ
 private theorem pureSimpleShadow_inducedEdgeCount_le (G : Graph) (D : Finset ℕ) :
     (pureSimpleShadow G).inducedEdgeCount D ≤ G.inducedEdgeCount D := by
   classical
-  have hmem : ∀ p, p ∈ (pureSimpleShadow G).edges ↔
-      p.1 < G.n ∧ p.2 < G.n ∧ p.1 < p.2 ∧ G.adj.Adj p.1 p.2 := by
-    intro p
-    simp [pureSimpleShadow, Finset.mem_toList, Finset.mem_filter, Finset.mem_product,
-      Finset.mem_range, and_assoc]
-  have hex : ∀ j : Fin (pureSimpleShadow G).m,
-      ∃ k : Fin G.m, Joins (G.edge k) ((pureSimpleShadow G).edge j).1
-        ((pureSimpleShadow G).edge j).2 := by
-    intro j
-    have hadj := ((hmem _).mp (List.getElem_mem j.2)).2.2.2
-    obtain ⟨_, e, he, hjoin⟩ := hadj
-    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem he
-    exact ⟨⟨k, hk⟩, hjoin⟩
-  choose lift hlift using hex
+  choose lift hlift using pureSimpleShadow_lift_edge G
   refine Finset.card_le_card_of_injOn lift (fun j hj => ?_) (fun j₁ _ j₂ _ hEq => ?_)
   · simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
     rcases hlift j with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -598,9 +595,9 @@ private theorem pureSimpleShadow_inducedEdgeCount_le (G : Graph) (D : Finset ℕ
     rw [hEq] at h1
     have hnd : (pureSimpleShadow G).edges.Nodup := Finset.nodup_toList _
     have hj₁ : ((pureSimpleShadow G).edge j₁).1 < ((pureSimpleShadow G).edge j₁).2 :=
-      ((hmem _).mp (List.getElem_mem j₁.2)).2.2.1
+      ((pureSimpleShadow_edge_mem G _).mp (List.getElem_mem j₁.2)).2.2.1
     have hj₂ : ((pureSimpleShadow G).edge j₂).1 < ((pureSimpleShadow G).edge j₂).2 :=
-      ((hmem _).mp (List.getElem_mem j₂.2)).2.2.1
+      ((pureSimpleShadow_edge_mem G _).mp (List.getElem_mem j₂.2)).2.2.1
     have hpair : (pureSimpleShadow G).edge j₁ = (pureSimpleShadow G).edge j₂ := by
       rcases h1 with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;> rcases h2 with ⟨b1, b2⟩ | ⟨b1, b2⟩
       · exact Prod.ext (a1.symm.trans b1) (a2.symm.trans b2)
@@ -612,20 +609,7 @@ private theorem pureSimpleShadow_inducedEdgeCount_le (G : Graph) (D : Finset ℕ
 private theorem pureSimpleShadow_lift_path {G : Graph} {P : Path}
     (hP : P.IsPathIn (pureSimpleShadow G) {v | v < G.n} {j | j < (pureSimpleShadow G).m}) :
     ∃ Q : Path, Q.verts = P.verts ∧ Q.IsPathIn G {v | v < G.n} {j | j < G.m} := by
-  classical
-  have hmem : ∀ p, p ∈ (pureSimpleShadow G).edges ↔
-      p.1 < G.n ∧ p.2 < G.n ∧ p.1 < p.2 ∧ G.adj.Adj p.1 p.2 := by
-    intro p
-    simp [pureSimpleShadow, Finset.mem_toList, Finset.mem_filter, Finset.mem_product,
-      Finset.mem_range, and_assoc]
-  have hex : ∀ j : Fin (pureSimpleShadow G).m,
-      ∃ k : Fin G.m, Joins (G.edge k) ((pureSimpleShadow G).edge j).1
-        ((pureSimpleShadow G).edge j).2 := by
-    intro j
-    obtain ⟨_, e, he, hjoin⟩ := ((hmem _).mp (List.getElem_mem j.2)).2.2.2
-    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem he
-    exact ⟨⟨k, hk⟩, hjoin⟩
-  choose lift hlift using hex
+  choose lift hlift using pureSimpleShadow_lift_edge G
   let liftE : ℕ → ℕ := fun j => if h : j < (pureSimpleShadow G).m then (lift ⟨j, h⟩).1 else 0
   refine ⟨⟨P.verts, P.edges.map liftE⟩, rfl, hP.1, hP.2.1, by simpa using hP.2.2.1, hP.2.2.2.1, ?_⟩
   intro ⟨i, hi⟩
@@ -742,22 +726,24 @@ private theorem isRuralSociety_of_internallyFourConnected {S : Society} (hS : S.
     (h4c : S.IsInternallyFourConnected) (hnocross : ¬ S.HasCross) :
     (S.toGMSociety hS).IsRuralSociety := by
   let Sgm := S.toGMSociety hS
+  have hDA_of_sep : ∀ {G₁ G₂ : _root_.Graph ℕ ℕ}
+      (hsep : Sgm.IsSocietySeparation G₁ G₂) (hneV : V(G₂) ≠ V(Sgm.G))
+      {A D : Finset ℕ} (hA : ∀ v, v ∈ A ↔ v ∈ V(G₂)) (hD : ∀ v, v ∈ D ↔ v ∈ V(G₁)),
+      (D \ A).Nonempty := by
+    intro G₁ G₂ hsep hneV A D hA hD
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    apply hneV
+    refine Subset.antisymm hsep.1.2.1.vertexSet_mono fun v hv => ?_
+    rcases (hsep.1.2.2.1.symm ▸ hv : v ∈ V(G₁) ∪ V(G₂)) with hv1 | hv2
+    · by_contra hv2
+      have : v ∈ D \ A := Finset.mem_sdiff.mpr ⟨(hD v).mpr hv1, fun h => hv2 ((hA v).mp h)⟩
+      rw [hemp] at this; exact Finset.notMem_empty v this
+    · exact hv2
   have hconn : Sgm.IsKConnected 3 := by
     intro k' hk' G₁ G₂ ⟨hsep, hord, hneV⟩
     obtain ⟨A, D, hAD, hA, hD, hΩA, hcard⟩ := isSeparation_of_gm_sep hS hsep
-    have hDA_ne : (D \ A).Nonempty := by
-      by_contra hemp
-      rw [Finset.not_nonempty_iff_eq_empty] at hemp
-      apply hneV
-      refine Subset.antisymm hsep.1.2.1.vertexSet_mono fun v hv => ?_
-      have hvU : v ∈ V(G₁) ∪ V(G₂) := hsep.1.2.2.1.symm ▸ hv
-      rcases hvU with hv1 | hv2
-      · by_contra hv2
-        have : v ∈ D \ A := Finset.mem_sdiff.mpr ⟨(hD v).mpr hv1, fun h => hv2 ((hA v).mp h)⟩
-        rw [hemp] at this; exact Finset.notMem_empty v this
-      · exact hv2
-    have hle3 : (A ∩ D).card ≤ 3 := by wr_omega
-    have hres := h4c.2 A D hAD hΩA hDA_ne hle3
+    have hres := h4c.2 A D hAD hΩA (hDA_of_sep hsep hneV hA hD) (by wr_omega)
     wr_omega
   have hnocross_gm : ¬ ∃ Q₁ Q₂ : _root_.Graph ℕ ℕ, Sgm.IsCross Q₁ Q₂ := by
     rintro ⟨Q₁, Q₂, hdisj, s₁, t₁, s₂, t₂, hQ₁, hQ₂, hcr⟩
@@ -801,40 +787,21 @@ private theorem isRuralSociety_of_internallyFourConnected {S : Society} (hS : S.
     · exact hnocross_gm hcr
     · -- `T₁, T₂, T₃ ≤ G₁` yield 6 pairwise distinct edges in `S.graph[D]`, contradicting `< 4`!
       obtain ⟨A, D, hAD, hA, hD, hΩA, hcard⟩ := isSeparation_of_gm_sep hS hsep
-      have hDA_ne : (D \ A).Nonempty := by
-        by_contra hemp
-        rw [Finset.not_nonempty_iff_eq_empty] at hemp
-        apply hneV
-        refine Subset.antisymm hsep.1.2.1.vertexSet_mono fun v hv => ?_
-        have hvU : v ∈ V(G₁) ∪ V(G₂) := hsep.1.2.2.1.symm ▸ hv
-        rcases hvU with hv1 | hv2
-        · by_contra hv2
-          have : v ∈ D \ A := Finset.mem_sdiff.mpr ⟨(hD v).mpr hv1, fun h => hv2 ((hA v).mp h)⟩
-          rw [hemp] at this; exact Finset.notMem_empty v this
-        · exact hv2
-      have hlt4 : S.graph.inducedEdgeCount D < 4 := (h4c.2 A D hAD hΩA hDA_ne (by wr_omega)).2
+      have hlt4 : S.graph.inducedEdgeCount D < 4 :=
+        (h4c.2 A D hAD hΩA (hDA_of_sep hsep hneV hA hD) (by wr_omega)).2
       obtain ⟨u, v, huv, hT₁, hT₂, hT₃, h12, h13, h23, s₁, hs₁, s₂, hs₂, s₃, hs₃, _⟩ := htrip
-      have hT₁_le : T₁ ≤ G₁ := by
-        have h1 : T₁ ≤ subgraphUnion Sgm.G T₁ T₂ :=
-          ⟨fun _ hv => Or.inl hv, fun _ _ _ hl =>
-            ⟨Or.inl hl.edge_mem, hT₁.1.isLink_mono hl, Or.inl hl.left_mem, Or.inl hl.right_mem⟩⟩
-        have h2 : subgraphUnion Sgm.G T₁ T₂ ≤ subgraphUnion Sgm.G (subgraphUnion Sgm.G T₁ T₂) T₃ :=
-          ⟨fun _ hv => Or.inl hv, fun _ _ _ hl =>
-            ⟨Or.inl hl.edge_mem, hl.2.1, Or.inl hl.left_mem, Or.inl hl.right_mem⟩⟩
-        exact (h1.trans h2).trans hsub
-      have hT₂_le : T₂ ≤ G₁ := by
-        have h1 : T₂ ≤ subgraphUnion Sgm.G T₁ T₂ :=
-          ⟨fun _ hv => Or.inr hv, fun _ _ _ hl =>
-            ⟨Or.inr hl.edge_mem, hT₂.1.isLink_mono hl, Or.inr hl.left_mem, Or.inr hl.right_mem⟩⟩
-        have h2 : subgraphUnion Sgm.G T₁ T₂ ≤ subgraphUnion Sgm.G (subgraphUnion Sgm.G T₁ T₂) T₃ :=
-          ⟨fun _ hv => Or.inl hv, fun _ _ _ hl =>
-            ⟨Or.inl hl.edge_mem, hl.2.1, Or.inl hl.left_mem, Or.inl hl.right_mem⟩⟩
-        exact (h1.trans h2).trans hsub
-      have hT₃_le : T₃ ≤ G₁ := by
-        have h2 : T₃ ≤ subgraphUnion Sgm.G (subgraphUnion Sgm.G T₁ T₂) T₃ :=
-          ⟨fun _ hv => Or.inr hv, fun _ _ _ hl =>
-            ⟨Or.inr hl.edge_mem, hT₃.1.isLink_mono hl, Or.inr hl.left_mem, Or.inr hl.right_mem⟩⟩
-        exact h2.trans hsub
+      have hsubL : ∀ {H₁ H₂ : _root_.Graph ℕ ℕ}, H₁ ≤ Sgm.G → H₁ ≤ subgraphUnion Sgm.G H₁ H₂ :=
+        fun h1 => ⟨fun _ hv => Or.inl hv, fun _ _ _ hl =>
+          ⟨Or.inl hl.edge_mem, h1.isLink_mono hl, Or.inl hl.left_mem, Or.inl hl.right_mem⟩⟩
+      have hsubR : ∀ {H₁ H₂ : _root_.Graph ℕ ℕ}, H₂ ≤ Sgm.G → H₂ ≤ subgraphUnion Sgm.G H₁ H₂ :=
+        fun h2 => ⟨fun _ hv => Or.inr hv, fun _ _ _ hl =>
+          ⟨Or.inr hl.edge_mem, h2.isLink_mono hl, Or.inr hl.left_mem, Or.inr hl.right_mem⟩⟩
+      have hU12_le : subgraphUnion Sgm.G T₁ T₂ ≤ subgraphUnion Sgm.G (subgraphUnion Sgm.G T₁ T₂) T₃ :=
+        ⟨fun _ hv => Or.inl hv, fun _ _ _ hl =>
+          ⟨Or.inl hl.edge_mem, hl.2.1, Or.inl hl.left_mem, Or.inl hl.right_mem⟩⟩
+      have hT₁_le : T₁ ≤ G₁ := ((hsubL hT₁.1).trans hU12_le).trans hsub
+      have hT₂_le : T₂ ≤ G₁ := ((hsubR hT₂.1).trans hU12_le).trans hsub
+      have hT₃_le : T₃ ≤ G₁ := (hsubR hT₃.1).trans hsub
       -- Extract 2 distinct edges incident to `sᵢ` in each `Tᵢ`
       have h2e : ∀ (T : _root_.Graph ℕ ℕ) (hT : IsGraphPathWithEnds Sgm.G T u v)
           (s : ℕ) (hs : s ∈ V(T) \ {u, v}),
@@ -900,64 +867,49 @@ private theorem isRuralSociety_of_internallyFourConnected {S : Society} (hS : S.
       wr_omega
   exact GraphMinor.GM09.theorem_2_4 Sgm hconn hnocross_gm hnotripod
 
-/-- Untouched-face invariance under `Map.addEdge`: if `¬ M.SameFace x f₀`, then `oldFlag z` shares
-a face with `oldFlag f₀` in `M.addEdge x y` iff `z` shares a face with `f₀` in `M`. -/
-private theorem sameFace_addEdge_untouched {M : Map} (hM : M.IsClosed) {x y f₀ z : Fin M.F}
-    (hxy : M.SameFaceOrbit x y) (hne : x ≠ y) (hf : ¬ M.SameFace x f₀) :
-    (M.addEdge x y).SameFace (M.oldFlag f₀) (M.oldFlag z) ↔ M.SameFace f₀ z := by
-  have hM' : (M.addEdge x y).IsClosed := Map.addEdge_isClosed hM hxy hne
+/-- Generic untouched-face invariance for a 4-flag extension of `M`. -/
+private theorem sameFace_ext4_untouched {M : Map} (hM : M.IsClosed)
+    {t1' : Fin (M.F + 4) → Fin (M.F + 4)} {x f₀ z : Fin M.F}
+    (hM' : (Map.mk (M.F + 4) M.extT0 t1' M.extT2).IsClosed)
+    (hfs : ∀ u, ¬ M.SameFace x u →
+      (Map.mk (M.F + 4) M.extT0 t1' M.extT2).faceStep (M.oldFlag u) = M.oldFlag (M.faceStep u))
+    (hf : ¬ M.SameFace x f₀) :
+    (Map.mk (M.F + 4) M.extT0 t1' M.extT2).SameFace (M.oldFlag f₀) (M.oldFlag z) ↔
+      M.SameFace f₀ z := by
+  let M' : Map := ⟨M.F + 4, M.extT0, t1', M.extT2⟩
   have hiter : ∀ (u : Fin M.F), ¬ M.SameFace x u → ∀ n : ℕ,
-      (M.addEdge x y).faceStep^[n] (M.oldFlag u) = M.oldFlag (M.faceStep^[n] u) := by
+      M'.faceStep^[n] (M.oldFlag u) = M.oldFlag (M.faceStep^[n] u) := by
     intro u hu n
     induction n with
     | zero => rfl
     | succ n ih =>
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-      exact Map.addEdge_faceStep_untouched hM hxy
-        (fun h => hu (h.trans (M.sameFace_faceStep_iterate u n).symm))
+      exact hfs _ (fun h => hu (h.trans (M.sameFace_faceStep_iterate u n).symm))
   have hft0 : ¬ M.SameFace x (M.t0 f₀) := fun h => hf (h.trans (M.sameFace_t0 f₀).symm)
   rw [hM'.sameFace_iff_orbits, hM.sameFace_iff_orbits]
   constructor
   · rintro (⟨n, hn⟩ | ⟨n, hn⟩)
-    · rw [hiter f₀ hf n] at hn
-      exact Or.inl ⟨n, M.oldFlag_injective hn⟩
-    · rw [show (M.addEdge x y).t0 (M.oldFlag f₀) = M.oldFlag (M.t0 f₀) from M.extT0_old f₀,
+    · rw [hiter f₀ hf n] at hn; exact Or.inl ⟨n, M.oldFlag_injective hn⟩
+    · rw [show M'.t0 (M.oldFlag f₀) = M.oldFlag (M.t0 f₀) from M.extT0_old f₀,
         hiter (M.t0 f₀) hft0 n] at hn
       exact Or.inr ⟨n, M.oldFlag_injective hn⟩
   · rintro (⟨n, rfl⟩ | ⟨n, rfl⟩)
     · exact Or.inl ⟨n, hiter f₀ hf n⟩
     · exact Or.inr ⟨n, by
-        rw [show (M.addEdge x y).t0 (M.oldFlag f₀) = M.oldFlag (M.t0 f₀) from M.extT0_old f₀]
+        rw [show M'.t0 (M.oldFlag f₀) = M.oldFlag (M.t0 f₀) from M.extT0_old f₀]
         exact hiter (M.t0 f₀) hft0 n⟩
 
-/-- Untouched-face invariance under `Map.addLoop`. -/
+private theorem sameFace_addEdge_untouched {M : Map} (hM : M.IsClosed) {x y f₀ z : Fin M.F}
+    (hxy : M.SameFaceOrbit x y) (hne : x ≠ y) (hf : ¬ M.SameFace x f₀) :
+    (M.addEdge x y).SameFace (M.oldFlag f₀) (M.oldFlag z) ↔ M.SameFace f₀ z :=
+  sameFace_ext4_untouched hM (Map.addEdge_isClosed hM hxy hne)
+    (fun _ hu => Map.addEdge_faceStep_untouched hM hxy hu) hf
+
 private theorem sameFace_addLoop_untouched {M : Map} (hM : M.IsClosed) {x f₀ z : Fin M.F}
     (hf : ¬ M.SameFace x f₀) :
-    (M.addLoop x).SameFace (M.oldFlag f₀) (M.oldFlag z) ↔ M.SameFace f₀ z := by
-  have hM' : (M.addLoop x).IsClosed := Map.addLoop_isClosed hM x
-  have hiter : ∀ (u : Fin M.F), ¬ M.SameFace x u → ∀ n : ℕ,
-      (M.addLoop x).faceStep^[n] (M.oldFlag u) = M.oldFlag (M.faceStep^[n] u) := by
-    intro u hu n
-    induction n with
-    | zero => rfl
-    | succ n ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
-      exact Map.addLoop_faceStep_untouched M x
-        (fun h => hu (h.trans (M.sameFace_faceStep_iterate u n).symm))
-  have hft0 : ¬ M.SameFace x (M.t0 f₀) := fun h => hf (h.trans (M.sameFace_t0 f₀).symm)
-  rw [hM'.sameFace_iff_orbits, hM.sameFace_iff_orbits]
-  constructor
-  · rintro (⟨n, hn⟩ | ⟨n, hn⟩)
-    · rw [hiter f₀ hf n] at hn
-      exact Or.inl ⟨n, M.oldFlag_injective hn⟩
-    · rw [show (M.addLoop x).t0 (M.oldFlag f₀) = M.oldFlag (M.t0 f₀) from M.extT0_old f₀,
-        hiter (M.t0 f₀) hft0 n] at hn
-      exact Or.inr ⟨n, M.oldFlag_injective hn⟩
-  · rintro (⟨n, rfl⟩ | ⟨n, rfl⟩)
-    · exact Or.inl ⟨n, hiter f₀ hf n⟩
-    · exact Or.inr ⟨n, by
-        rw [show (M.addLoop x).t0 (M.oldFlag f₀) = M.oldFlag (M.t0 f₀) from M.extT0_old f₀]
-        exact hiter (M.t0 f₀) hft0 n⟩
+    (M.addLoop x).SameFace (M.oldFlag f₀) (M.oldFlag z) ↔ M.SameFace f₀ z :=
+  sameFace_ext4_untouched hM (Map.addLoop_isClosed hM x)
+    (fun _ hu => Map.addLoop_faceStep_untouched M x hu) hf
 
 /-- `newFlag0` is never on the same edge as any `oldFlag z` under `extT0`/`extT2`. -/
 private theorem not_sameEdge_ext_new0_old {M : Map} {t1' : Fin (M.F + 4) → Fin (M.F + 4)}
@@ -1887,67 +1839,77 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
       let e_cur := S.graph.edge ⟨k, hk⟩
       have hlt1 : e_cur.1 < S.graph.n := (hS.1 e_cur (List.getElem_mem hk)).1
       have hlt2 : e_cur.2 < S.graph.n := (hS.1 e_cur (List.getElem_mem hk)).2
-      by_cases hloop : e_cur.1 = e_cur.2
-      · -- Add loop at `φ e_cur.1` (which is off `f_out`)!
-        let x := φ e_cur.1
-        have hx_off : ¬ M.SameFace x f_out := fun h => (hφ e_cur.1 hlt1).2 h.symm
-        let M' := M.addLoop x
-        have hM'v : M'.IsValid := BaseMap.addLoop_isValid hMv
-        have hM'e : M'.eulerChar = 2 := by
-          change (M.toMap.addLoop x).eulerChar = 2
-          rw [Map.eulerChar_addLoop hMv.isClosed x, hMe]
-        have hM'app : M'.AppearsAround (M.toMap.oldFlag f_out) S.sites :=
-          BaseMap.addLoop_appearsAround_untouched hMv.isClosed hx_off happ
+      have hstep : ∀ (t1' : Fin (M.F + 4) → Fin (M.F + 4))
+          (lab' : Fin (M.F + 4) → Option ℕ) (real' : Fin (M.F + 4) → Bool),
+          let M' : BaseMap := { toMap := ⟨M.F + 4, M.toMap.extT0, t1', M.toMap.extT2⟩, lab := lab', real := real' }
+          M'.IsValid → M'.eulerChar = 2 →
+          M'.AppearsAround (M.toMap.oldFlag f_out) S.sites →
+          (∀ u : Fin M.F, M'.lab (M.toMap.oldFlag u) = M.lab u) →
+          (∀ u : Fin M.F, M'.SameFace (M.toMap.oldFlag f_out) (M.toMap.oldFlag u) ↔ M.SameFace f_out u) →
+          (∀ a b : Fin M.F, M'.SameVertex (M.toMap.oldFlag a) (M.toMap.oldFlag b) ↔ M.SameVertex a b) →
+          M'.SameVertex M.toMap.newFlag0 (M.toMap.oldFlag (φ e_cur.1)) →
+          M'.SameVertex (M'.t0 M.toMap.newFlag0) (M.toMap.oldFlag (φ e_cur.2)) →
+          ∃ (M' : BaseMap) (f' : Fin M'.F),
+            M'.IsValid ∧ M'.eulerChar = 2 ∧ M'.AppearsAround f' S.sites ∧
+            ∃ (φ' : ℕ → Fin M'.F) (ψ_s' : Fin S'.graph.m → Fin M'.F) (ψ' : Fin (k + 1) → Fin M'.F),
+              (∀ u < S.graph.n, M'.lab (φ' u) = some u ∧ ¬ M'.SameFace f' (φ' u)) ∧
+              (∀ e : Fin S'.graph.m,
+                M'.SameVertex (ψ_s' e) (φ' (S'.graph.edge e).1) ∧
+                M'.SameVertex (M'.t0 (ψ_s' e)) (φ' (S'.graph.edge e).2) ∧
+                ¬ M'.SameFace f' (ψ_s' e)) ∧
+              (∀ i j : Fin (k + 1), M'.SameEdge (ψ' i) (ψ' j) → i = j) ∧
+              (∀ i : Fin (k + 1),
+                M'.SameVertex (ψ' i) (φ' (S.graph.edge ⟨i.1, by wr_omega⟩).1) ∧
+                M'.SameVertex (M'.t0 (ψ' i)) (φ' (S.graph.edge ⟨i.1, by wr_omega⟩).2)) := by
+        intro t1' lab' real' M' hM'v hM'e hM'app hlab_old hsf_old hsv_old hnew0_v hnew1_v
         let φ' : ℕ → Fin M'.F := fun u => M.toMap.oldFlag (φ u)
         let ψ_s' : Fin S'.graph.m → Fin M'.F := fun e => M.toMap.oldFlag (ψ_s e)
         let ψ' : Fin (k + 1) → Fin M'.F := fun i =>
           if h : i.1 < k then M.toMap.oldFlag (ψ ⟨i.1, h⟩) else M.toMap.newFlag0
         refine ⟨M', M.toMap.oldFlag f_out, hM'v, hM'e, hM'app, φ', ψ_s', ψ', ?_, ?_, ?_, ?_⟩
         · intro u hu
-          refine ⟨by simp [M', φ', Map.oldFlag, (φ u).2, (hφ u hu).1], ?_⟩
-          change ¬ (M.toMap.addLoop x).SameFace (M.toMap.oldFlag f_out) (M.toMap.oldFlag (φ u))
-          rw [sameFace_addLoop_untouched hMv.isClosed hx_off]
-          exact (hφ u hu).2
+          exact ⟨(hlab_old (φ u)).trans (hφ u hu).1, by rw [hsf_old]; exact (hφ u hu).2⟩
         · intro e
-          refine ⟨(Map.sameVertex_addLoop_old_iff hMv.isClosed x).mpr (hψs e).1, ?_, ?_⟩
-          · change (M.toMap.addLoop x).SameVertex (M.toMap.extT0 (M.toMap.oldFlag (ψ_s e))) _
-            rw [Map.extT0_old]
-            exact (Map.sameVertex_addLoop_old_iff hMv.isClosed x).mpr (hψs e).2.1
-          · change ¬ (M.toMap.addLoop x).SameFace (M.toMap.oldFlag f_out) (M.toMap.oldFlag (ψ_s e))
-            rw [sameFace_addLoop_untouched hMv.isClosed hx_off]
-            exact (hψs e).2.2
+          refine ⟨(hsv_old _ _).mpr (hψs e).1, ?_, by rw [hsf_old]; exact (hψs e).2.2⟩
+          change M'.SameVertex (M.toMap.extT0 (M.toMap.oldFlag (ψ_s e))) _
+          rw [Map.extT0_old]; exact (hsv_old _ _).mpr (hψs e).2.1
         · intro i j hse
           dsimp only [ψ'] at hse
           split_ifs at hse with hi hj hj
-          · have h1 := sameEdge_ext_old_iff.mp hse
-            have hval : i.1 = j.1 := congrArg (Fin.val : Fin k → ℕ) (hψ_inj ⟨i.1, hi⟩ ⟨j.1, hj⟩ h1)
-            exact Fin.ext hval
+          · exact Fin.ext (congrArg (Fin.val : Fin k → ℕ)
+              (hψ_inj ⟨i.1, hi⟩ ⟨j.1, hj⟩ (sameEdge_ext_old_iff.mp hse)))
           · exact (not_sameEdge_ext_new0_old (ψ ⟨i.1, hi⟩) hse.symm).elim
           · exact (not_sameEdge_ext_new0_old (ψ ⟨j.1, hj⟩) hse).elim
           · exact Fin.ext (by wr_omega)
         · intro i
           dsimp only [ψ']
           split_ifs with hi
-          · refine ⟨(Map.sameVertex_addLoop_old_iff hMv.isClosed x).mpr (hψ_ends ⟨i.1, hi⟩).1, ?_⟩
-            change (M.toMap.addLoop x).SameVertex (M.toMap.extT0 (M.toMap.oldFlag (ψ ⟨i.1, hi⟩))) _
-            rw [Map.extT0_old]
-            exact (Map.sameVertex_addLoop_old_iff hMv.isClosed x).mpr (hψ_ends ⟨i.1, hi⟩).2
+          · refine ⟨(hsv_old _ _).mpr (hψ_ends ⟨i.1, hi⟩).1, ?_⟩
+            change M'.SameVertex (M.toMap.extT0 (M.toMap.oldFlag (ψ ⟨i.1, hi⟩))) _
+            rw [Map.extT0_old]; exact (hsv_old _ _).mpr (hψ_ends ⟨i.1, hi⟩).2
           · have hik : i.1 = k := by wr_omega
-            have he_eq : S.graph.edge ⟨i.1, by wr_omega⟩ = e_cur := by
-              congr 1; exact Fin.ext hik
-            rw [he_eq]
-            have hnew0_v : M'.SameVertex M.toMap.newFlag0 (M.toMap.oldFlag x) := by
-              have ht1 : M'.t1 M.toMap.newFlag0 = M.toMap.oldFlag x := by
-                simp [M', BaseMap.addLoop, Map.addLoop, Map.newFlag0, Map.oldFlag]
-              rw [← ht1]; exact M'.toMap.sameVertex_t1 M.toMap.newFlag0
-            have hnew1_v : M'.SameVertex (M'.t0 M.toMap.newFlag0) (M.toMap.oldFlag x) := by
-              have ht0 : M'.t0 M.toMap.newFlag0 = M.toMap.newFlag1 := M.toMap.extT0_new0
-              have ht1 : M'.t1 M.toMap.newFlag1 = M.toMap.oldFlag (M.t1 x) := by
-                simp [M', BaseMap.addLoop, Map.addLoop, Map.newFlag1, Map.oldFlag]
-              rw [ht0]
-              exact (M'.toMap.sameVertex_t1 M.toMap.newFlag1).trans
-                (ht1 ▸ (Map.sameVertex_addLoop_old_iff hMv.isClosed x).mpr (M.toMap.sameVertex_t1 x).symm)
-            exact ⟨hnew0_v, by rw [← hloop]; exact hnew1_v⟩
+            have he_eq : S.graph.edge ⟨i.1, by wr_omega⟩ = e_cur := by congr 1; exact Fin.ext hik
+            rw [he_eq]; exact ⟨hnew0_v, hnew1_v⟩
+      by_cases hloop : e_cur.1 = e_cur.2
+      · -- Add loop at `φ e_cur.1` (which is off `f_out`)!
+        let x := φ e_cur.1
+        have hx_off : ¬ M.SameFace x f_out := fun h => (hφ e_cur.1 hlt1).2 h.symm
+        let M' := M.addLoop x
+        refine hstep (M.toMap.addLoop x).t1 M'.lab M'.real (BaseMap.addLoop_isValid hMv)
+          (by change (M.toMap.addLoop x).eulerChar = 2; rw [Map.eulerChar_addLoop hMv.isClosed x, hMe])
+          (BaseMap.addLoop_appearsAround_untouched hMv.isClosed hx_off happ)
+          (fun u => by simp [M', Map.oldFlag, u.2])
+          (fun _ => sameFace_addLoop_untouched hMv.isClosed hx_off)
+          (fun _ _ => Map.sameVertex_addLoop_old_iff hMv.isClosed x) ?_ ?_
+        · have ht1 : M'.t1 M.toMap.newFlag0 = M.toMap.oldFlag x := by
+            simp [M', BaseMap.addLoop, Map.addLoop, Map.newFlag0, Map.oldFlag]
+          rw [← ht1]; exact M'.toMap.sameVertex_t1 M.toMap.newFlag0
+        · have ht0 : M'.t0 M.toMap.newFlag0 = M.toMap.newFlag1 := M.toMap.extT0_new0
+          have ht1 : M'.t1 M.toMap.newFlag1 = M.toMap.oldFlag (M.t1 x) := by
+            simp [M', BaseMap.addLoop, Map.addLoop, Map.newFlag1, Map.oldFlag]
+          rw [← hloop, ht0]
+          exact (M'.toMap.sameVertex_t1 M.toMap.newFlag1).trans
+            (ht1 ▸ (Map.sameVertex_addLoop_old_iff hMv.isClosed x).mpr (M.toMap.sameVertex_t1 x).symm)
       · -- Non-loop edge `e_cur`: locate its shadow edge `e_sh` in `S'` and call `BaseMap.addEdge`!
         have hadj : S.graph.adj.Adj e_cur.1 e_cur.2 :=
           ⟨hloop, e_cur, List.getElem_mem hk, Or.inl ⟨rfl, rfl⟩⟩
@@ -1976,73 +1938,30 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
         have hxy : M.SameFaceOrbit x y := ⟨1, rfl⟩
         have hne_xy : x ≠ y := by
           intro h
-          have hsv1 : M.SameVertex x (φ e_cur.1) := hz1
           have hsv2 : M.SameVertex y (φ e_cur.2) := (M.toMap.sameVertex_t1 (M.t0 z)).symm.trans hz2
-          have hl1 := hMv.lab_eq_of_sameVertex hsv1
+          have hl1 := hMv.lab_eq_of_sameVertex hz1
           have hl2 := hMv.lab_eq_of_sameVertex (h ▸ hsv2)
-          rw [(hφ e_cur.1 hlt1).1] at hl1
-          rw [(hφ e_cur.2 hlt2).1] at hl2
+          rw [(hφ e_cur.1 hlt1).1] at hl1; rw [(hφ e_cur.2 hlt2).1] at hl2
           exact hloop (Option.some.inj (hl1.symm.trans hl2))
         have hx_off : ¬ M.SameFace x f_out := fun h => hz_off h.symm
         let M' := M.addEdge x y
-        have hM'v : M'.IsValid := BaseMap.addEdge_isValid hMv hxy hne_xy
-        have hM'e : M'.eulerChar = 2 := by
-          change (M.toMap.addEdge x y).eulerChar = 2
-          rw [Map.eulerChar_addEdge hMv.isClosed hxy hne_xy, hMe]
-        have hM'app : M'.AppearsAround (M.toMap.oldFlag f_out) S.sites :=
-          BaseMap.addEdge_appearsAround_untouched hMv.isClosed hxy hx_off happ
-        let φ' : ℕ → Fin M'.F := fun u => M.toMap.oldFlag (φ u)
-        let ψ_s' : Fin S'.graph.m → Fin M'.F := fun e => M.toMap.oldFlag (ψ_s e)
-        let ψ' : Fin (k + 1) → Fin M'.F := fun i =>
-          if h : i.1 < k then M.toMap.oldFlag (ψ ⟨i.1, h⟩) else M.toMap.newFlag0
-        refine ⟨M', M.toMap.oldFlag f_out, hM'v, hM'e, hM'app, φ', ψ_s', ψ', ?_, ?_, ?_, ?_⟩
-        · intro u hu
-          refine ⟨by simp [M', φ', Map.oldFlag, (φ u).2, (hφ u hu).1], ?_⟩
-          change ¬ (M.toMap.addEdge x y).SameFace (M.toMap.oldFlag f_out) (M.toMap.oldFlag (φ u))
-          rw [sameFace_addEdge_untouched hMv.isClosed hxy hne_xy hx_off]
-          exact (hφ u hu).2
-        · intro e
-          refine ⟨(Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr (hψs e).1, ?_, ?_⟩
-          · change (M.toMap.addEdge x y).SameVertex (M.toMap.extT0 (M.toMap.oldFlag (ψ_s e))) _
-            rw [Map.extT0_old]
-            exact (Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr (hψs e).2.1
-          · change ¬ (M.toMap.addEdge x y).SameFace (M.toMap.oldFlag f_out) (M.toMap.oldFlag (ψ_s e))
-            rw [sameFace_addEdge_untouched hMv.isClosed hxy hne_xy hx_off]
-            exact (hψs e).2.2
-        · intro i j hse
-          dsimp only [ψ'] at hse
-          split_ifs at hse with hi hj hj
-          · have h1 := sameEdge_ext_old_iff.mp hse
-            have hval : i.1 = j.1 := congrArg (Fin.val : Fin k → ℕ) (hψ_inj ⟨i.1, hi⟩ ⟨j.1, hj⟩ h1)
-            exact Fin.ext hval
-          · exact (not_sameEdge_ext_new0_old (ψ ⟨i.1, hi⟩) hse.symm).elim
-          · exact (not_sameEdge_ext_new0_old (ψ ⟨j.1, hj⟩) hse).elim
-          · exact Fin.ext (by wr_omega)
-        · intro i
-          dsimp only [ψ']
-          split_ifs with hi
-          · refine ⟨(Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr (hψ_ends ⟨i.1, hi⟩).1, ?_⟩
-            change (M.toMap.addEdge x y).SameVertex (M.toMap.extT0 (M.toMap.oldFlag (ψ ⟨i.1, hi⟩))) _
-            rw [Map.extT0_old]
-            exact (Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr (hψ_ends ⟨i.1, hi⟩).2
-          · have hik : i.1 = k := by wr_omega
-            have he_eq : S.graph.edge ⟨i.1, by wr_omega⟩ = e_cur := by congr 1; exact Fin.ext hik
-            rw [he_eq]
-            have hnew0_v : M'.SameVertex M.toMap.newFlag0 (M.toMap.oldFlag x) := by
-              have ht1 : M'.t1 M.toMap.newFlag0 = M.toMap.oldFlag x :=
-                Map.addEdge_t1_new0 M.toMap x y
-              rw [← ht1]; exact M'.toMap.sameVertex_t1 M.toMap.newFlag0
-            have hnew1_v : M'.SameVertex (M'.t0 M.toMap.newFlag0) (M.toMap.oldFlag (M.t1 y)) := by
-              have ht0 : M'.t0 M.toMap.newFlag0 = M.toMap.newFlag1 := M.toMap.extT0_new0
-              have ht1 : M'.t1 M.toMap.newFlag1 = M.toMap.oldFlag (M.t1 y) :=
-                Map.addEdge_t1_new1 M.toMap x y
-              rw [ht0, ← ht1]; exact M'.toMap.sameVertex_t1 M.toMap.newFlag1
-            have hy_v : M.SameVertex (M.t1 y) (φ e_cur.2) := by
-              have hty : M.t1 y = M.t0 z := by
-                dsimp only [y, Map.faceStep]; exact (hMv.isClosed.2.1 _).2.1
-              rw [hty]; exact hz2
-            exact ⟨hnew0_v.trans ((Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr hz1),
-              hnew1_v.trans ((Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr hy_v)⟩
+        refine hstep (M.toMap.addEdge x y).t1 M'.lab M'.real (BaseMap.addEdge_isValid hMv hxy hne_xy)
+          (by change (M.toMap.addEdge x y).eulerChar = 2; rw [Map.eulerChar_addEdge hMv.isClosed hxy hne_xy, hMe])
+          (BaseMap.addEdge_appearsAround_untouched hMv.isClosed hxy hx_off happ)
+          (fun u => by simp [M', Map.oldFlag, u.2])
+          (fun _ => sameFace_addEdge_untouched hMv.isClosed hxy hne_xy hx_off)
+          (fun _ _ => Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy) ?_ ?_
+        · have hnew0_v : M'.SameVertex M.toMap.newFlag0 (M.toMap.oldFlag x) := by
+            rw [← Map.addEdge_t1_new0 M.toMap x y]; exact M'.toMap.sameVertex_t1 M.toMap.newFlag0
+          exact hnew0_v.trans ((Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr hz1)
+        · have hnew1_v : M'.SameVertex (M'.t0 M.toMap.newFlag0) (M.toMap.oldFlag (M.t1 y)) := by
+            rw [show M'.t0 M.toMap.newFlag0 = M.toMap.newFlag1 from M.toMap.extT0_new0,
+              ← Map.addEdge_t1_new1 M.toMap x y]
+            exact M'.toMap.sameVertex_t1 M.toMap.newFlag1
+          have hy_v : M.SameVertex (M.t1 y) (φ e_cur.2) := by
+            have hty : M.t1 y = M.t0 z := (hMv.isClosed.2.1 _).2.1
+            rw [hty]; exact hz2
+          exact hnew1_v.trans ((Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr hy_v)
   obtain ⟨M, f_out, hMv, hMe, happ, φ, -, ψ, hφ, -, hψ_inj, hψ_ends⟩ := hind S.graph.m le_rfl
   refine ⟨M.toNodeMap, f_out, hMv.1, hMe, happ, φ, ψ, fun u hu => (hφ u hu).1,
     fun u hu v hv hsv => ?_, hψ_inj, hψ_ends⟩

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDAff
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Initial local and arena edge labels for the chipping loop

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildPrepInner2
 public import MinorDecomp.Nest.L107ChildPrepSpecs
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Radial path path-End & Inner-Mask Driver (`L107ChildPrepAlgo2`)

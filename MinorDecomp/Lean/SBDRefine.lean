@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDReplace
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement of a stored superbranch decomposition by a set (Korhonen, Lemma 8.6)

@@ -6,6 +6,7 @@ public import MinorDecomp.Mso.Fits
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The factors of `(M, k)` in the constants of the dynamic structure

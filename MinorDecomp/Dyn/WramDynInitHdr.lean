@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramDynInitCalc
 
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Initial `DynHdr` Builder for `dynInit`
@@ -259,34 +260,84 @@ def dynWriteHdrScalarsCost (Kpow Klog Kseq Kpot Ksh : ℕ) (Kref : ℕ → ℕ) 
       Nat.log 2 (2 * (leanDynWidth d.k + 3 + 2 * cCl) + 2) + 10) +
     Ksh + Kref d.k + 400
 
-private lemma dynBlock15 (p : ℕ) :
-    Assn.block p 15 =
-      (⨆ v, p ↦ v) * (⨆ v, p + 1 ↦ v) * (⨆ v, p + 2 ↦ v) * (⨆ v, p + 3 ↦ v) *
-      (⨆ v, p + 4 ↦ v) * (⨆ v, p + 5 ↦ v) * (⨆ v, p + 6 ↦ v) * (⨆ v, p + 7 ↦ v) *
-      (⨆ v, p + 8 ↦ v) * (⨆ v, p + 9 ↦ v) * (⨆ v, p + 10 ↦ v) * (⨆ v, p + 11 ↦ v) *
-      (⨆ v, p + 12 ↦ v) * (⨆ v, p + 13 ↦ v) * (⨆ v, p + 14 ↦ v) := by
-  have h15 : (15 : ℕ) = (((((((((((((1 + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) +
-      1) + 1) + 1) + 1) + 1) + 1 := rfl
-  conv_lhs => rw [h15]
-  simp only [Assn.block_add, block_one_lb]
+private lemma hdr_se_hide_Q {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Qpost : Outcome → Regs → Assn, Qpost = Q → SE w p names l c Hs s Qpost) :
+    SE w p names l c Hs s Q :=
+  h Q rfl
 
-private lemma dynBlock11_off (b : ℕ) :
-    Assn.block (b + 15) 11 =
-      (⨆ v, b + 15 ↦ v) * (⨆ v, b + 16 ↦ v) * (⨆ v, b + 17 ↦ v) * (⨆ v, b + 18 ↦ v) *
-      (⨆ v, b + 19 ↦ v) * (⨆ v, b + 20 ↦ v) * (⨆ v, b + 21 ↦ v) * (⨆ v, b + 22 ↦ v) *
-      (⨆ v, b + 23 ↦ v) * (⨆ v, b + 24 ↦ v) * (⨆ v, b + 25 ↦ v) := by
-  have h11 : (11 : ℕ) = (((((((((1 + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1 := rfl
-  conv_lhs => rw [h11]
-  simp only [Assn.block_add, block_one_lb, Nat.add_assoc, mul_assoc]
+private lemma hdr_se_block_head {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {a n : ℕ} {rest : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ xs : List ℕ, xs.length = n → SE w p names l c (Assn.list a xs :: rest) s Q) :
+    SE w p names l c (Assn.block a n :: rest) s Q := by
+  rw [Assn.block]
+  exact SE.norm_iSup (pre := []) fun xs =>
+    SE.norm_mul (pre := []) (SE.norm_pure (pre := []) (h xs))
 
-private lemma dynBlock10_off (b : ℕ) :
-    Assn.block (b + 26) 10 =
-      (⨆ v, b + 26 ↦ v) * (⨆ v, b + 27 ↦ v) * (⨆ v, b + 28 ↦ v) * (⨆ v, b + 29 ↦ v) *
-      (⨆ v, b + 30 ↦ v) * (⨆ v, b + 31 ↦ v) * (⨆ v, b + 32 ↦ v) * (⨆ v, b + 33 ↦ v) *
-      (⨆ v, b + 34 ↦ v) * (⨆ v, b + 35 ↦ v) := by
-  have h10 : (10 : ℕ) = ((((((((1 + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1 := rfl
-  conv_lhs => rw [h10]
-  simp only [Assn.block_add, block_one_lb, Nat.add_assoc, mul_assoc]
+private lemma hdr_se_block_snd {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {H0 : Assn} {a n : ℕ} {rest : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ xs : List ℕ, xs.length = n → SE w p names l c (H0 :: Assn.list a xs :: rest) s Q) :
+    SE w p names l c (H0 :: Assn.block a n :: rest) s Q := by
+  rw [Assn.block]
+  exact SE.norm_iSup (pre := [H0]) fun xs =>
+    SE.norm_mul (pre := [H0]) (SE.norm_pure (pre := [H0]) (h xs))
+
+private lemma list_set15 {xs : List ℕ} (h : xs.length = 15)
+    (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 v11 v12 v13 v14 : ℕ) :
+    ((((((((((((((xs.set 0 v0).set 1 v1).set 2 v2).set 3 v3).set 4 v4).set 5 v5).set 6 v6).set 7 v7).set 8 v8).set 9 v9).set 10 v10).set 11 v11).set 12 v12).set 13 v13).set 14 v14 =
+    [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14] := by
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | _; · rfl
+  · simp at h
+
+private lemma list_set11 {xs : List ℕ} (h : xs.length = 11)
+    (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 v10 : ℕ) :
+    ((((((((((xs.set 0 v0).set 1 v1).set 2 v2).set 3 v3).set 4 v4).set 5 v5).set 6 v6).set 7 v7).set 8 v8).set 9 v9).set 10 v10 =
+    [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10] := by
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | _; · rfl
+  · simp at h
+
+private lemma list_set10 {xs : List ℕ} (h : xs.length = 10)
+    (v0 v1 v2 v3 v4 v5 v6 v7 v8 v9 : ℕ) :
+    (((((((((xs.set 0 v0).set 1 v1).set 2 v2).set 3 v3).set 4 v4).set 5 v5).set 6 v6).set 7 v7).set 8 v8).set 9 v9 =
+    [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9] := by
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | ⟨_, xs⟩; · simp at h
+  rcases xs with _ | _; · rfl
+  · simp at h
 
 /-- Pure scalar bounds needed by `dynWriteHdrScalars_meets`, extracted so `sep_step` never unfolds
 exponential definitions. -/
@@ -506,6 +557,7 @@ theorem dynWriteHdrScalars_meets {ws : ℕ} {prog : Program}
   clear_value ellW ell B cCl gVal shrinkT potC lgN hC aSeq hL Mcl Ecl Scl Swit cap shScr refFac refScr scrSize
   clear h_ellW h_ell h_B h_cCl h_gVal h_shT h_potC h_lgN h_hC h_aSeq h_hL
     h_Mcl h_Ecl h_Scl h_Swit h_cap h_shScr h_refFac h_refScr h_scrSize
+  refine hdr_se_hide_Q fun Qpost hQpost => ?_
   sep_step; rw [← hellW] at hvEllW; subst vEllW
   sep_step; rw [← hell]
   sep_step; rw [← hB]
@@ -561,23 +613,31 @@ theorem dynWriteHdrScalars_meets {ws : ℕ} {prog : Program}
   rw [← hrefScr_eq] at hvRefScr; subst vRefScr
   sep_step
   rw [← hscr_eq] at hvScrSize; subst vScrSize
-  sep_apply (dynBlock15 b)
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_apply (show (b ↦ n) * (b + 1 ↦ k) * (b + 2 ↦ numColors) * (b + 3 ↦ ell) *
-      (b + 4 ↦ B) * (b + 5 ↦ cCl) * (b + 6 ↦ cap) * (b + 7 ↦ max n 1) * (b + 8 ↦ 0) *
-      (b + 9 ↦ shrinkT) * (b + 10 ↦ hL) * (b + 11 ↦ hC) * (b + 12 ↦ Scl) *
-      (b + 13 ↦ Swit) * (b + 14 ↦ Q) =
-      Assn.list b [n, k, numColors, ell, B, cCl, cap, max n 1, 0, shrinkT, hL, hC, Scl, Swit, Q] by
-    simp [Assn.list, mul_assoc])
+  refine hdr_se_block_head fun xs hxs => ?_
+  clear hellW hell hB hcCl_eq hgVal_eq hshT_eq hhC_eq hhL_eq hMcl_eq hEcl_eq hScl_eq hSwit_eq
+    hcap_eq hrefScr_eq hscr_eq hshT_ge4 hshT_le_cap hg_le_shT h53_le_g hcCl_le_Mcl hMcl_le_Ecl
+    hEcl_le_Scl hpowCl_le_Scl hpowB_le_Swit hpowB3_le_cap hhC_ge2 h20pot_le_hC hh1_le_hL haSeq_le
+    hshScr_le hrefScr_le hrefFac_le hB_le_B2 hlgN_le haSeq_le_cap h36Mg_le h36M_le hcCl1_pw_le
+    h4MB_le hB5_pos h4M_le hB5_le hB4_le hpowCl_ws hpowB3_le h1Q_le_Swit hpot_ws hws'
+    hpow hlog hseq hpot hsh href hmax hM
+    hwords hwords_1 hwords_3 hwords_4 hwords_5 hwords_6
+  iterate 15 sep_step
+  rw [list_set15 hxs]
+  subst hQpost
   have hret_eq : scrSize = dynInitScrSize M k n := hkeep.hscrSize
   sep_step
   · rw [hkeep.hell, hkeep.hB, hkeep.hcCl, hkeep.hcap, hkeep.hshT, hkeep.hhL, hkeep.hhC,
       hkeep.hScl, hkeep.hSwit]; rfl
   · rw [hkeep.hellW, hkeep.hlgN, hkeep.haSeq, hkeep.hMcl, hkeep.hB, hkeep.hcCl, hkeep.hell,
       hkeep.hshT, hkeep.hhC]
-    unfold dynWriteHdrScalarsCost; dsimp only; ring_nf; wr_omega
+    unfold dynWriteHdrScalarsCost; dsimp only
+    have hpow_sum : ∀ K a1 a2 a3 a4 a5 : ℕ,
+        K * (a1 + 1) + K * (a2 + 1) + K * (a3 + 1) + K * (a4 + 1) + K * (a5 + 1) =
+        K * (a1 + a2 + a3 + a4 + a5 + 5) := fun K a1 a2 a3 a4 a5 => by ring
+    have := hpow_sum Kpow (leanDynWidth k + 1) (heightSeqLen (leanHeightStepCLin M k n) (leanShrinkThreshLin M k n) + 1)
+      (clMaxVerts (leanSmallClosureC k) (dynEllAut k) * clMaxVerts (leanSmallClosureC k) (dynEllAut k))
+      (dynBagCap k) (dynBagCap k + 3)
+    wr_omega
 
 /-- Input bundle for `dynWriteHdrPtrs`. -/
 structure DynHdrPtrsIn where
@@ -634,6 +694,7 @@ theorem dynWriteHdrPtrs1_meets {ws : ℕ} {prog : Program} {f : ℕ}
   have hB2_le : B * B ≤ cap * (B * B) := Nat.le_mul_of_pos_left _ (by wr_omega)
   clear hws hwords hwords_1
   clear_value h B cap
+  refine hdr_se_hide_Q fun Qpost hQpost => ?_
   sep_step -- bCap
   sep_step -- capV
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hbCap hcapV
@@ -650,27 +711,23 @@ theorem dynWriteHdrPtrs1_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_step; rw [← hp_eqs.2.2.2.2.2.2.2.2.2.1] at hpCmp; subst pCmp
   sep_step; rw [← hp_eqs.2.2.2.2.2.2.2.2.2.2] at hpTop; subst pTop
   clear hp_eqs hws_p hpTop_eq hcap_pos hB2_le
-  sep_apply (dynBlock11_off b)
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step
+  refine hdr_se_block_snd fun xs hxs => ?_
+  iterate 11 sep_step
+  rw [list_set11 hxs]
+  subst hQpost
   sep_apply (show Assn.list b [h.n, h.k, h.numColors, h.ell_aut, B, h.cCl, cap, h.mLive, h.root,
         h.shrinkT, h.heightL, h.heightC, h.Scl, h.Swit, h.Q] *
-      (b + 15 ↦ h.pPar) * (b + 16 ↦ h.pLeft) * (b + 17 ↦ h.pRight) * (b + 18 ↦ h.pBagLen) *
-      (b + 19 ↦ h.pBag) * (b + 20 ↦ h.pEdges) * (b + 21 ↦ h.pDep) * (b + 22 ↦ h.pHeight) *
-      (b + 23 ↦ h.pSize) * (b + 24 ↦ h.pCmp) * (b + 25 ↦ h.pTop) =
+      Assn.list (b + 15) [h.pPar, h.pLeft, h.pRight, h.pBagLen, h.pBag, h.pEdges,
+        h.pDep, h.pHeight, h.pSize, h.pCmp, h.pTop] =
       Assn.list b [h.n, h.k, h.numColors, h.ell_aut, B, h.cCl, cap, h.mLive, h.root,
         h.shrinkT, h.heightL, h.heightC, h.Scl, h.Swit, h.Q,
         h.pPar, h.pLeft, h.pRight, h.pBagLen, h.pBag, h.pEdges,
         h.pDep, h.pHeight, h.pSize, h.pCmp, h.pTop] by
-    have hsplit : [h.n, h.k, h.numColors, h.ell_aut, B, h.cCl, cap, h.mLive, h.root,
-        h.shrinkT, h.heightL, h.heightC, h.Scl, h.Swit, h.Q,
-        h.pPar, h.pLeft, h.pRight, h.pBagLen, h.pBag, h.pEdges,
-        h.pDep, h.pHeight, h.pSize, h.pCmp, h.pTop] =
-      [h.n, h.k, h.numColors, h.ell_aut, B, h.cCl, cap, h.mLive, h.root,
-        h.shrinkT, h.heightL, h.heightC, h.Scl, h.Swit, h.Q] ++
-      [h.pPar, h.pLeft, h.pRight, h.pBagLen, h.pBag, h.pEdges,
-        h.pDep, h.pHeight, h.pSize, h.pCmp, h.pTop] := rfl
-    rw [hsplit, Assn.list_append]; simp [Assn.list, mul_assoc])
+    exact (Assn.list_append (a := b)
+      (l₁ := [h.n, h.k, h.numColors, h.ell_aut, B, h.cCl, cap, h.mLive, h.root,
+        h.shrinkT, h.heightL, h.heightC, h.Scl, h.Swit, h.Q])
+      (l₂ := [h.pPar, h.pLeft, h.pRight, h.pBagLen, h.pBag, h.pEdges,
+        h.pDep, h.pHeight, h.pSize, h.pCmp, h.pTop])).symm)
   sep_step
 
 def dynWriteHdrPtrs2Spec (ws : ℕ) : Spec DynHdrPtrsIn where
@@ -787,6 +844,7 @@ theorem dynWriteHdrPtrs2_meets {ws : ℕ} {prog : Program} {f powP : ℕ} {Kpow 
   have hkeep := RefKeep.intro (And.intro hB_def (And.intro hp2C_eq hp3B_eq))
   clear hws hws_lin hsig_eq hB_def hp2C_eq hp3B_eq hscr_def hwords hwords_1 hwords_6
   clear_value h ell B σ cap m0 Scl Swit scrSize p2C p3B
+  refine hdr_se_hide_Q fun Qpost hQpost => ?_
   sep_step -- nV
   sep_step -- numC
   sep_step -- bCap
@@ -819,17 +877,17 @@ theorem dynWriteHdrPtrs2_meets {ws : ℕ} {prog : Program} {f powP : ℕ} {Kpow 
   have hret_ws : h.pScr + scrSize < 2 ^ ws := by rw [← hscr_h, hpEnd_eq]; wr_omega
   clear hp_eqs hws_p hpEnd_eq hsig_p hsig_le hsig2_le hsig2Q_le hp2C_le_sig hp2C_ws hp3B_ws
     hnumC_lt_p2C hB_lt_p3B h26_eq
-  sep_apply (dynBlock10_off b)
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step
+  refine hdr_se_block_snd fun xs hxs => ?_
+  clear hM hQ hpAcc_ws hm0_le hscr_h hp2C_ws' hp3B_ws' hpow hwords_2 hwords_3 hwords_4 hwords_5
+  iterate 10 sep_step
+  rw [list_set10 hxs]
+  subst hQpost
   sep_apply (show Assn.list b [n, k, numColors, ell, B, h.cCl, cap, m0, 0, h.shrinkT, h.heightL, h.heightC, Scl, Swit, Q,
         h.pPar, h.pLeft, h.pRight, h.pBagLen, h.pBag, h.pEdges,
         h.pDep, h.pHeight, h.pSize, h.pCmp, h.pTop] *
-      (b + 26 ↦ h.pClState) * (b + 27 ↦ h.pWitState) * (b + 28 ↦ h.pClCtx) * (b + 29 ↦ h.pWitCtx) *
-      (b + 30 ↦ pWitAcc) * (b + 31 ↦ h.pFree) * (b + 32 ↦ cap - m0) * (b + 33 ↦ h.pScr) *
-      (b + 34 ↦ scrSize) * (b + 35 ↦ M) = Assn.list b h.toList by
-    rw [htoList_eq, Assn.list_append]
-    simp [Assn.list, mul_assoc])
+      Assn.list (b + 26) [h.pClState, h.pWitState, h.pClCtx, h.pWitCtx, pWitAcc, h.pFree, cap - m0, h.pScr,
+        scrSize, M] = Assn.list b h.toList by
+    rw [htoList_eq, Assn.list_append]; rfl)
   sep_step
 
 end InitHdrBuilder

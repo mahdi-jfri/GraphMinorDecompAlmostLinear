@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineGraftComp2b
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2b-2 Outer Component-Tree Builder (`WramRefineGraftComp2c`)

@@ -12,6 +12,7 @@ import all MinorDecomp.Nest.BandAlgoPlanarCertStrip
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 2a Strip Call of the Planar Lemma 10.7 Program (`lpRunStrip`)

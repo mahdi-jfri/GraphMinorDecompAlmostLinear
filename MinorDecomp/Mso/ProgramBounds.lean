@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Mso.WramAutomata
 public import WordRAM.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cost and scratch-layout bounds for `BagQuery`

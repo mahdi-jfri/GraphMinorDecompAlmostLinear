@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoPrepareStarDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contract of copying a torso and building its initial star

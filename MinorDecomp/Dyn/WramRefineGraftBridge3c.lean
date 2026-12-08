@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineGraftBridge3b
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3a Pure Semantic Bridge (Part 3): Target Leaves & Grouping (`WramRefineGraftBridge3c`)

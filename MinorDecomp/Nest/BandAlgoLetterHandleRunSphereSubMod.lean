@@ -30,9 +30,7 @@ import MinorDecomp.Nest.BandAlgoGlueHandle2Prims
 import MinorDecomp.Nest.BandAlgoPasteProcs
 import MinorDecomp.Nest.BandAlgoRectMain
 import MinorDecomp.Nest.BandAlgoLetterCrossModGlueStripRect
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereCells
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereCellsA
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereCellsFinish
+import MinorDecomp.Nest.BandAlgoLetterRunSphereCells
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelPrepRays
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelPrepRails
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelStep
@@ -61,6 +59,9 @@ import MinorDecomp.Nest.BandAlgoLetterBuildMain
 import MinorDecomp.Nest.BandAlgoLetterBuildProcs
 import MinorDecomp.Nest.BandAlgoGlueChordsArc
 import MinorDecomp.Surface.PasteScan
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Sub-Module of the Handle Letter Program (`lhRunSphereSubMod`)
@@ -133,8 +134,9 @@ def lhRunSphereSubMod : Module String :=
     ("lhRunSphCellsInit", fun _ => lhRunSphCellsInit),
     ("lhRunSphereCellsOne", fun idx => lhRunSphereCellsOne (idx "lcPieceCells")),
     ("lhRunSphCellsFinish", fun idx => lhRunSphCellsFinish (idx "lcEdgeCellTab")),
-    ("lhRunSphereCells", fun idx => lhRunSphereCells
+    ("letterSphCells", fun idx => letterSphCells
       (idx "lhRunSphCellsInit") (idx "lhRunSphereCellsOne") (idx "lhRunSphCellsFinish")),
+    ("lhRunSphereCells", fun idx => lhRunSphereCells (idx "letterSphCells")),
     ("lhRunSphPackLvlIn", fun _ => lhRunSphPackLvlIn),
     ("lhRunTxOffs", fun _ => lhRunTxOffs),
     ("lhRunCopyEncPart", fun idx => lhRunCopyEncPart
@@ -201,7 +203,8 @@ def lhRunSphereSubModNames : List String :=
    "lhRunSphereSkelB", "lhRunSphereSkelPaste",
    "lhRunLabEncToTab", "lhRunSphereUnpack",
    "lhRunSphPackSrcs",
-   "lhRunSphCellsInit", "lhRunSphereCellsOne", "lhRunSphCellsFinish", "lhRunSphereCells",
+   "lhRunSphCellsInit", "lhRunSphereCellsOne", "lhRunSphCellsFinish", "letterSphCells",
+   "lhRunSphereCells",
    "lhRunSphPackLvlIn",
    "lhRunTxOffs", "lhRunCopyEncPart", "lhRunSphPrepRays", "lhRunCopyTxPath",
    "lhRunSphPrepRails", "lhRunHasAny6", "lhRunCycleArc6", "lhRunMidPath",
@@ -262,19 +265,19 @@ private theorem lhRunSphereSubMod_simplePaste_meets {w : ℕ} {p : Program} {idx
     Meets w p (idx "lb.simplePaste")
       ((lbSimplePasteSpec w).withCost fun x _ => lbSimplePasteCost x.M₁.F x.M₂.F) := by
   have hMark := pcMark_meets (w := w)
-    (hLB.get (n := "lb.pcMark") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcMark")
   have hRank := pcRank_meets (w := w)
-    (hLB.get (n := "lb.pcRank") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcRank")
   have hEA := pcEmitA_meets (w := w)
-    (hLB.get (n := "lb.pcEmitA") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitA")
   have hET := pcEmitT2_meets (w := w)
-    (hLB.get (n := "lb.pcEmitT2") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitT2")
   have hEL := pcEmitL_meets (w := w)
-    (hLB.get (n := "lb.pcEmitL") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitL")
   have hEM := pcEmitMap_meets (w := w)
-    (hLB.get (n := "lb.pcEmitMap") (by simp [bandLetterBuildMod]; rfl)) hEA hET hEL
+    (get_proc hLB "lb.pcEmitMap") hEA hET hEL
   exact lbSimplePaste_meets (w := w)
-    (hLB.get (n := "lb.simplePaste") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.simplePaste")
     (hMark.withCost_mono fun _ _ => by wr_omega) hRank hEM
 
 /-- For `2 ^ w ≤ 2`, the precondition of `lhRunSphereLevelsSpec` (`pLvlIn + 33 < 2 ^ w`) never
@@ -335,29 +338,29 @@ public theorem lhRunSphereSubMod_meets_ext {w : ℕ} {p : Program} {idx idxBase 
     (hA : ∀ s ∈ lhRunSphereSubModExtNames, idx s = idxBase s) :
     LhRunSphereSubCallsMeets w p idx := by
   -- Fixed sub-modules of `bandLetterHandleMod` placed at `idxBase`.
-  have hGB := bandLetterHandleMod_sub_placed hbase (m := lcGlueBaseMod) (by simp [lhFixedMods])
-  have hGC := bandLetterHandleMod_sub_placed hbase (m := lcGlueChordsMod) (by simp [lhFixedMods])
-  have hBC := bandLetterHandleMod_sub_placed hbase (m := bandCropMod) (by simp [lhFixedMods])
-  have hBL := bandLetterHandleMod_sub_placed hbase (m := bandLayersMod) (by simp [lhFixedMods])
-  have hBP := bandLetterHandleMod_sub_placed hbase (m := bandPasteMod) (by simp [lhFixedMods])
-  have hLB := bandLetterHandleMod_sub_placed hbase (m := bandLetterBuildMod) (by simp [lhFixedMods])
-  have hGlue := bandLetterHandleMod_sub_placed hbase (m := lhGlueMod) (by simp [lhFixedMods])
-  have hGH := bandLetterHandleMod_sub_placed hbase (m := lcGlueHostMod) (by simp [lhFixedMods])
+  have hGB := bandLetterHandleMod_sub_placed hbase (m := lcGlueBaseMod) (by mem_step)
+  have hGC := bandLetterHandleMod_sub_placed hbase (m := lcGlueChordsMod) (by mem_step)
+  have hBC := bandLetterHandleMod_sub_placed hbase (m := bandCropMod) (by mem_step)
+  have hBL := bandLetterHandleMod_sub_placed hbase (m := bandLayersMod) (by mem_step)
+  have hBP := bandLetterHandleMod_sub_placed hbase (m := bandPasteMod) (by mem_step)
+  have hLB := bandLetterHandleMod_sub_placed hbase (m := bandLetterBuildMod) (by mem_step)
+  have hGlue := bandLetterHandleMod_sub_placed hbase (m := lhGlueMod) (by mem_step)
+  have hGH := bandLetterHandleMod_sub_placed hbase (m := lcGlueHostMod) (by mem_step)
   have hGSR := bandLetterHandleMod_sub_placed hbase (m := lcGlueStripRectMod)
-    (by simp [lhFixedMods])
-  have hBR := bandLetterHandleMod_sub_placed hbase (m := bandRectMod) (by simp [lhFixedMods])
+    (by mem_step)
+  have hBR := bandLetterHandleMod_sub_placed hbase (m := bandRectMod) (by mem_step)
   -- External callees needing no lower bound on `2 ^ w`, transported to `idx`.
   have hSkelB := meets_of_eq (hA "bandBuildSkel" (by decide))
     (bandPasteMod_skel_meets (w := w) hBP)
   have hCR := meets_of_eq (hA "lcCopyRevSlice" (by decide))
     (lcGlueChordsMod_copyRevSlice_meets (w := w) hGC)
   have hPer := meets_of_eq (hA "bp.pcPeriod" (by decide))
-    (pcPeriod_meets (w := w) (hBP.get (n := "bp.pcPeriod") (by simp [bandPasteMod]; rfl)))
+    (pcPeriod_meets (w := w) (get_proc hBP "bp.pcPeriod"))
   have hSP := meets_of_eq (hA "lb.simplePaste" (by decide))
     (lhRunSphereSubMod_simplePaste_meets (w := w) hLB)
   have hRemap := meets_of_eq (hA "lb.remapFlags" (by decide))
     (lbRemapFlags_meets (w := w)
-      (hLB.get (n := "lb.remapFlags") (by simp [bandLetterBuildMod]; rfl)))
+      (get_proc hLB "lb.remapFlags"))
   have hUM := meets_of_eq (hA "lcUnpackMap" (by decide))
     (lcGlueBaseMod_unpackMap_meets (w := w) hGB)
   have hNM := meets_of_eq (hA "lcNodeMask" (by decide))
@@ -368,71 +371,74 @@ public theorem lhRunSphereSubMod_meets_ext {w : ℕ} {p : Program} {idx idxBase 
     (lcGlueBaseMod_edgeCellTab_meets (w := w) hGB)
   have hRM := meets_of_eq (hA "bc.readPartMeta" (by decide))
     (cropReadPartMeta_meets (w := w)
-      (hBC.get (n := "bc.readPartMeta") (by simp [bandCropMod]; rfl)))
+      (get_proc hBC "bc.readPartMeta"))
   have hCF := meets_of_eq (hA "lcCopyModFwd" (by decide))
     (lcCopyModFwd_meets (w := w)
-      (hGC.get (n := "lcCopyModFwd") (by simp [lcGlueChordsMod]; rfl)))
+      (get_proc hGC "lcCopyModFwd"))
   have hCB := meets_of_eq (hA "lcCopyModBwd" (by decide))
     (lcCopyModBwd_meets (w := w)
-      (hGC.get (n := "lcCopyModBwd") (by simp [lcGlueChordsMod]; rfl)))
+      (get_proc hGC "lcCopyModBwd"))
   have hSS := meets_of_eq (hA "lcSetSlice" (by decide))
     (lcGlueBaseMod_setSlice_meets (w := w) hGB)
   have hTCyc := meets_of_eq (hA "bandTraceCycle" (by decide))
     (bandLayersMod_traceCycle_meets (w := w) hBL)
   have hCut := meets_of_eq (hA "bandCut" (by decide)) (bandLayersMod_cut_meets (w := w) hBL)
   have hJoin := meets_of_eq (hA "lcChordPathJoin" (by decide))
-    (lcChordPathJoin_meets (hGC.get (n := "lcChordPathJoin") (by simp [lcGlueChordsMod]; rfl))
+    (lcChordPathJoin_meets (get_proc hGC "lcChordPathJoin")
       (lcGlueChordsMod_copyRevSlice_meets (w := w) hGC))
   -- 2. `lhRunSphereSkelPaste`
   have hRing8 := lhRunWriteRing8Base_meets (w := w)
-    (hpl.get (n := "lhRunWriteRing8Base") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunWriteRing8Base")
   have hSkelA := lhRunSphereSkelA_meets
-    (hpl.get (n := "lhRunSphereSkelA") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunSphereSkelA")
     hRing8 hSkelB
   have hPackTrack := lhRunPackSphTrack_meets
-    (hpl.get (n := "lhRunPackSphTrack") (by simp [lhRunSphereSubMod]; rfl)) hCR
+    (get_proc hpl "lhRunPackSphTrack") hCR
   have hPasteRing := lhRunPasteRing_meets
-    (hpl.get (n := "lhRunPasteRing") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunPasteRing")
     hPer hSP hRemap
   have hSkelBOut := lhRunSphereSkelB_meets
-    (hpl.get (n := "lhRunSphereSkelB") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunSphereSkelB")
     hPackTrack hPasteRing
   have hSkelPaste := lhRunSphereSkelPaste_meets
-    (hpl.get (n := "lhRunSphereSkelPaste") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunSphereSkelPaste")
     hSkelA hSkelBOut
   -- 3. `lhRunSphereUnpack`
   have hLabTab := lhRunLabEncToTab_meets (w := w)
-    (hpl.get (n := "lhRunLabEncToTab") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunLabEncToTab")
   have hUnpack := lhRunSphereUnpack_meets
-    (hpl.get (n := "lhRunSphereUnpack") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunSphereUnpack")
     hUM hLabTab hNM
   -- 4. `lhRunSphPackSrcs`
   have hPackSrcs := lhRunSphPackSrcs_meets (w := w)
-    (hpl.get (n := "lhRunSphPackSrcs") (by simp [lhRunSphereSubMod]; rfl))
-  -- 5. `lhRunSphereCells`
+    (get_proc hpl "lhRunSphPackSrcs")
+  -- 5. `lhRunSphereCells` (via unified `letterSphCells`)
   have hCellsInit := lhRunSphCellsInit_meets (w := w)
-    (hpl.get (n := "lhRunSphCellsInit") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunSphCellsInit")
   have hCellsOne := lhRunSphereCellsOne_meets
-    (hpl.get (n := "lhRunSphereCellsOne") (by simp [lhRunSphereSubMod]; rfl)) hPC
+    (get_proc hpl "lhRunSphereCellsOne") hPC
   have hCellsFin := lhRunSphCellsFinish_meets
-    (hpl.get (n := "lhRunSphCellsFinish") (by simp [lhRunSphereSubMod]; rfl)) hEC
-  have hCells := lhRunSphereCells_meets
-    (hpl.get (n := "lhRunSphereCells") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunSphCellsFinish") hEC
+  have hLetterCells := letterSphCells_meets
+    (get_proc hpl "letterSphCells")
     hCellsInit hCellsOne hCellsFin
+  have hCells := lhRunSphereCells_meets
+    (get_proc hpl "lhRunSphereCells")
+    hLetterCells
   -- 6. `lhRunSphPackLvlIn`
   have hPackLvlIn := lhRunSphPackLvlIn_meets (w := w)
-    (hpl.get (n := "lhRunSphPackLvlIn") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunSphPackLvlIn")
   -- 8. `lhRunSphereWriteDesc`
   have hWriteDesc := lhRunSphereWriteDesc_meets (w := w)
-    (hpl.get (n := "lhRunSphereWriteDesc") (by simp [lhRunSphereSubMod]; rfl))
+    (get_proc hpl "lhRunSphereWriteDesc")
   -- Helpers of items 1 and 7 needing no lower bound on `2 ^ w`.
   have hCopyPart := lhRunCopyEncPart_meets
-    (hpl.get (n := "lhRunCopyEncPart") (by simp [lhRunSphereSubMod]; rfl)) hRM hCR
+    (get_proc hpl "lhRunCopyEncPart") hRM hCR
   have hPrepRays := lhRunSphPrepRays_meets
-    (hpl.get (n := "lhRunSphPrepRays") (by simp [lhRunSphereSubMod]; rfl)) hCopyPart
+    (get_proc hpl "lhRunSphPrepRays") hCopyPart
   -- 1 and 7. `lhRunBuildChordPieces` and `lhRunSphereLevels`, by one case split on `2 < 2 ^ w`.
-  have hBuildP := hpl.get (n := "lhRunBuildChordPieces") (by simp [lhRunSphereSubMod]; rfl)
-  have hLevelsP := hpl.get (n := "lhRunSphereLevels") (by simp [lhRunSphereSubMod]; rfl)
+  have hBuildP := get_proc hpl "lhRunBuildChordPieces"
+  have hLevelsP := get_proc hpl "lhRunSphereLevels"
   obtain ⟨hBuildChords, hLevels⟩ :
       Meets w p (idx "lhRunBuildChordPieces")
         ((lhRunBuildChordPiecesSpec w).withCost fun x _ =>
@@ -443,11 +449,11 @@ public theorem lhRunSphereSubMod_meets_ext {w : ℕ} {p : Program} {idx idxBase 
     · have hw1 : 1 < 2 ^ w := by wr_omega
       -- Callees of both items that need `1 < 2 ^ w`.
       have hFi := meets_of_eq (hA "bc.findIdx" (by decide))
-        (cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))
+        (cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx"))
       have hLM := meets_of_eq (hA "bc.lastInMask" (by decide))
-        (cropLastInMask_meets hw1 (hBC.get (n := "bc.lastInMask") (by simp [bandCropMod]; rfl)))
+        (cropLastInMask_meets hw1 (get_proc hBC "bc.lastInMask"))
       have hContacts := lhRunSphContacts_meets
-        (hpl.get (n := "lhRunSphContacts") (by simp [lhRunSphereSubMod]; rfl)) hSS hLM
+        (get_proc hpl "lhRunSphContacts") hSS hLM
       -- 1. `lhRunBuildChordPieces`: external callees.
       have hBankLam := meets_of_eq (hA "lhBuildBankLambda" (by decide))
         (lhGlueMod_buildBankLambda_meets (w := w) hGlue hBL)
@@ -455,98 +461,98 @@ public theorem lhRunSphereSubMod_meets_ext {w : ℕ} {p : Program} {idx idxBase 
         (lhGlueMod_buildOmegaGaps_meets hw1 hGlue hGH hBC hBL)
       have hTxOff := meets_of_eq (hA "lcTxPathOff" (by decide))
         (lcTxPathOff_meets (w := w)
-          (hGSR.get (n := "lcTxPathOff") (by simp [lcGlueStripRectMod]; rfl)))
+          (get_proc hGSR "lcTxPathOff"))
       have hTRail := meets_of_eq (hA "bandTraceRail" (by decide))
         (bandRectMod_trace_meets (w := w) hBR)
       have hCC := meets_of_eq (hA "lcChordCycle" (by decide))
         (lcChordCycle_meets (w := w)
-          (hGC.get (n := "lcChordCycle") (by simp [lcGlueChordsMod]; rfl)))
+          (get_proc hGC "lcChordCycle"))
       have hPeel := meets_of_eq (hA "lcPeelCycle" (by decide))
         (lcGlueChordsMod_peelCycle_meets hw2 hGC hBC)
       have hGF := meets_of_eq (hA "lhGlueFlagProc" (by decide))
-        (lhGlueFlagProc_meets (hGlue.get (n := "lhGlueFlagProc") (by simp [lhGlueMod]; rfl))
+        (lhGlueFlagProc_meets (get_proc hGlue "lhGlueFlagProc")
           (lcFindFaceRotProc_meets (w := w)
-            (hGH.get (n := "lcFindFaceRotProc") (by simp [lcGlueHostMod]; rfl)))
+            (get_proc hGH "lcFindFaceRotProc"))
           (lcFaceStepPow_meets (w := w)
-            (hGH.get (n := "lcFaceStepPow") (by simp [lcGlueHostMod]; rfl))))
+            (get_proc hGH "lcFaceStepPow")))
       have hEmit := meets_of_eq (hA "bp.emitMap" (by decide))
         (bandEmitEncodedMap_meets (w := w)
-          (hBP.get (n := "bp.emitMap") (by simp [bandPasteMod]; rfl)))
+          (get_proc hBP "bp.emitMap"))
       -- 1. `lhRunBuildChordPieces`: the boundaries and the paths.
       have hBanksOne := lhRunSphChordBanksOne_meets
-        (hpl.get (n := "lhRunSphChordBanksOne") (by simp [lhRunSphereSubMod]; rfl)) hBankLam
+        (get_proc hpl "lhRunSphChordBanksOne") hBankLam
       have hOmega := lhRunSphChordOmega_meets
-        (hpl.get (n := "lhRunSphChordOmega") (by simp [lhRunSphereSubMod]; rfl)) hOmGaps
+        (get_proc hpl "lhRunSphChordOmega") hOmGaps
       have hBanks := lhRunSphChordBanks_meets
-        (hpl.get (n := "lhRunSphChordBanks") (by simp [lhRunSphereSubMod]; rfl)) hBanksOne hOmega
+        (get_proc hpl "lhRunSphChordBanks") hBanksOne hOmega
       have hRail1 := lhRunSphChordCopyRail1_meets
-        (hpl.get (n := "lhRunSphChordCopyRail1") (by simp [lhRunSphereSubMod]; rfl)) hTxOff hCR
+        (get_proc hpl "lhRunSphChordCopyRail1") hTxOff hCR
       have hRails := lhRunSphChordCopyRails_meets
-        (hpl.get (n := "lhRunSphChordCopyRails") (by simp [lhRunSphereSubMod]; rfl)) hRail1
+        (get_proc hpl "lhRunSphChordCopyRails") hRail1
       -- 1. `lhRunBuildChordPieces`: the four paths `W`.
       have hArc1 := lhRunSphChordPathsWArc1_meets
-        (hpl.get (n := "lhRunSphChordPathsWArc1") (by simp [lhRunSphereSubMod]; rfl)) hCF hCB
+        (get_proc hpl "lhRunSphChordPathsWArc1") hCF hCB
       have hArcs4 := lhRunSphChordPathsWArcs4_meets
-        (hpl.get (n := "lhRunSphChordPathsWArcs4") (by simp [lhRunSphereSubMod]; rfl)) hArc1
+        (get_proc hpl "lhRunSphChordPathsWArcs4") hArc1
       have hCutsPos := lhRunSphChordPathsWCutsPos_meets
-        (hpl.get (n := "lhRunSphChordPathsWCutsPos") (by simp [lhRunSphereSubMod]; rfl)) hCut
+        (get_proc hpl "lhRunSphChordPathsWCutsPos") hCut
       have hJoin1 := lhRunSphChordJoin1W_meets
-        (hpl.get (n := "lhRunSphChordJoin1W") (by simp [lhRunSphereSubMod]; rfl)) hJoin
+        (get_proc hpl "lhRunSphChordJoin1W") hJoin
       have hJoin4 := lhRunSphChordJoin4W_meets
-        (hpl.get (n := "lhRunSphChordJoin4W") (by simp [lhRunSphereSubMod]; rfl)) hJoin1
+        (get_proc hpl "lhRunSphChordJoin4W") hJoin1
       have hPathsW := lhRunSphChordPathsW_meets
-        (hpl.get (n := "lhRunSphChordPathsW") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunSphChordPathsW")
         hPrepRays hContacts hCutsPos hArcs4 hJoin4
       -- 1. `lhRunBuildChordPieces`: the eight chords and the skeleton.
       have hTrace := lhRunSphTraceChord_meets
-        (hpl.get (n := "lhRunSphTraceChord") (by simp [lhRunSphereSubMod]; rfl)) hTRail hFi hCC
+        (get_proc hpl "lhRunSphTraceChord") hTRail hFi hCC
       have hPE := lhRunSphPeelEmitChord_meets
-        (hpl.get (n := "lhRunSphPeelEmitChord") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunSphPeelEmitChord")
         hPeel hGF hEmit
       have hOne := lhRunChordOne_meets
-        (hpl.get (n := "lhRunChordOne") (by simp [lhRunSphereSubMod]; rfl)) hTrace hPE
+        (get_proc hpl "lhRunChordOne") hTrace hPE
       have hPair := lhRunChordPair_meets
-        (hpl.get (n := "lhRunChordPair") (by simp [lhRunSphereSubMod]; rfl)) hOne
+        (get_proc hpl "lhRunChordPair") hOne
       have hEight := lhRunChordEight_meets
-        (hpl.get (n := "lhRunChordEight") (by simp [lhRunSphereSubMod]; rfl)) hPair
+        (get_proc hpl "lhRunChordEight") hPair
       have hSkel := lhRunSphChordSkelMod_meets (w := w) (lhRunSphereSubMod_skel_placed hpl) hbase
         (hA "lhRing8Lists" (by decide))
       -- 7. `lhRunSphereLevels`
       have hTxOffs := lhRunTxOffs_meets (w := w)
-        (hpl.get (n := "lhRunTxOffs") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunTxOffs")
       have hCopyTx := lhRunCopyTxPath_meets
-        (hpl.get (n := "lhRunCopyTxPath") (by simp [lhRunSphereSubMod]; rfl)) hCR
+        (get_proc hpl "lhRunCopyTxPath") hCR
       have hPrepRails := lhRunSphPrepRails_meets
-        (hpl.get (n := "lhRunSphPrepRails") (by simp [lhRunSphereSubMod]; rfl)) hCopyTx
+        (get_proc hpl "lhRunSphPrepRails") hCopyTx
       have hHasAny6 := lhRunHasAny6_meets (w := w)
-        (hpl.get (n := "lhRunHasAny6") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunHasAny6")
       have hMidPath := lhRunMidPath_meets
-        (hpl.get (n := "lhRunMidPath") (by simp [lhRunSphereSubMod]; rfl)) hCR
+        (get_proc hpl "lhRunMidPath") hCR
       have hOneMid := lhRunSphOneMid_meets
-        (hpl.get (n := "lhRunSphOneMid") (by simp [lhRunSphereSubMod]; rfl)) hMidPath
+        (get_proc hpl "lhRunSphOneMid") hMidPath
       have hFourMids := lhRunSphFourMids_meets
-        (hpl.get (n := "lhRunSphFourMids") (by simp [lhRunSphereSubMod]; rfl)) hOneMid
+        (get_proc hpl "lhRunSphFourMids") hOneMid
       have hPackSegs := lhRunSphPackSegs_meets (w := w)
-        (hpl.get (n := "lhRunSphPackSegs") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunSphPackSegs")
       have hSpliceSeg := lhRunSpliceSeg_meets
-        (hpl.get (n := "lhRunSpliceSeg") (by simp [lhRunSphereSubMod]; rfl)) hCR
+        (get_proc hpl "lhRunSpliceSeg") hCR
       have hSplice8 := lhRunSplice8_meets
-        (hpl.get (n := "lhRunSplice8") (by simp [lhRunSphereSubMod]; rfl)) hSpliceSeg
+        (get_proc hpl "lhRunSplice8") hSpliceSeg
       have hSM := meets_of_eq (hA "bandSideMasks" (by decide))
         (bandLayersMod_sideMasks_meets hw2 hBL)
       have hArc6 := lhRunCycleArc6_meets
-        (hpl.get (n := "lhRunCycleArc6") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunCycleArc6")
         hFi hCF hCB hHasAny6
       have hFourArcs := lhRunSphFourArcs_meets
-        (hpl.get (n := "lhRunSphFourArcs") (by simp [lhRunSphereSubMod]; rfl)) hArc6
+        (get_proc hpl "lhRunSphFourArcs") hArc6
       have hOneCycle := lhRunSphOneCycle_meets
-        (hpl.get (n := "lhRunSphOneCycle") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunSphOneCycle")
         hContacts hFourArcs hFourMids hPackSegs hSplice8
       have hTraceMask := lhRunSphTraceAndMask_meets
-        (hpl.get (n := "lhRunSphTraceAndMask") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunSphTraceAndMask")
         hTCyc hSM
       have hLevelStep := lhRunSphLevelStep_meets
-        (hpl.get (n := "lhRunSphLevelStep") (by simp [lhRunSphereSubMod]; rfl))
+        (get_proc hpl "lhRunSphLevelStep")
         hPrepRays hPrepRails hOneCycle hTraceMask
       exact ⟨lhRunBuildChordPieces_meets lhRunChordPiecesNeedsOfPre_holds hBuildP hBanks
           hPathsW hRails hEight hSkel,

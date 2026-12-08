@@ -10,6 +10,7 @@ import Mathlib.Data.List.Range
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Clique minors forced by middle jumps (`[GSW, Lemma 4.3]`)
@@ -1486,263 +1487,219 @@ private lemma kt_from_short_jumps {G : Graph} {w t c' : ℕ} (ht : 5 ≤ t)
     rw [hy_fin]
     exact List.mem_append_left _ ((mem_listSlice_iff (by omega) hhb.2.2).mpr ⟨_, by omega, le_rfl, by omega, rfl⟩)
 
-/-- Long-jumps branch of `[GSW, Lemma 4.3]`: given `k = t(t-1)/2` pairwise disjoint middle jumps
-whose `2k` endpoint columns are `(t + 1)`-independent (listed in increasing order
-`col_0 < … < col_{2k-1}` with `col_α + (t + 1) ≤ col_{α+1}`), uses `left_to_right_linkage` on each
-submesh `[col_α, col_{α+1}]` to construct `t` disjoint horizontal paths `S_0, …, S_{t-1}` spanning
-all `w` vertical paths and attaches the `k` jumps to form a `K_t`-model controlled by `M`. -/
-private lemma kt_from_long_jumps {G : Graph} {w t : ℕ} (ht : 5 ≤ t)
-    {M : Mesh w (2 * t)} (hM : M.IsMesh G)
-    (k : ℕ) (hk_eq : k = t * (t - 1) / 2)
-    (col : Fin (2 * k) → Fin w)
+private lemma completeGraph_edges_length (t : ℕ) :
+    (completeGraph t).edges.length = t * (t - 1) / 2 := by
+  by_cases ht0 : t = 0
+  · subst ht0; rfl
+  have hnd : (completeGraph t).edges.Nodup := by
+    unfold completeGraph
+    rw [List.nodup_flatMap]
+    refine ⟨fun a _ => (List.nodup_map_iff_inj_on List.nodup_range).mpr (fun d₁ _ d₂ _ h => by
+        have := congrArg Prod.snd h; dsimp at this; omega), ?_⟩
+    exact List.pairwise_iff_getElem.mpr fun i₁ i₂ hi₁ hi₂ hlt => by
+      rw [List.getElem_range, List.getElem_range]
+      intro p hp₁ hp₂
+      rw [List.mem_map] at hp₁ hp₂
+      rcases hp₁ with ⟨_, _, rfl⟩; rcases hp₂ with ⟨_, _, h⟩
+      have := congrArg Prod.fst h; dsimp at this; omega
+  have hfinset_eq : (completeGraph t).edges.toFinset =
+      ((Finset.range t ×ˢ Finset.range t).filter (fun p => p.1 < p.2)) := by
+    ext ⟨a, b⟩
+    simp only [List.mem_toFinset, mem_completeGraph_edges_iff, Finset.mem_filter,
+      Finset.mem_product, Finset.mem_range]
+    exact ⟨fun ⟨h1, h2⟩ => ⟨⟨by omega, h2⟩, h1⟩, fun ⟨⟨_, h2⟩, h1⟩ => ⟨h1, h2⟩⟩
+  have hcard_eq : (completeGraph t).edges.length =
+      ((Finset.range t ×ˢ Finset.range t).filter (fun p => p.1 < p.2)).card := by
+    rw [← hfinset_eq, List.toFinset_card_of_nodup hnd]
+  -- Double-counting: `2 * |{a < b}| + t = t * t`!
+  let Slt := (Finset.range t ×ˢ Finset.range t).filter (fun p => p.1 < p.2)
+  let Sgt := (Finset.range t ×ˢ Finset.range t).filter (fun p => p.2 < p.1)
+  let Seq := (Finset.range t ×ˢ Finset.range t).filter (fun p => p.1 = p.2)
+  have hswap : Sgt = Slt.image Prod.swap := by
+    ext ⟨a, b⟩; simp only [Sgt, Slt, Finset.mem_image, Finset.mem_filter, Finset.mem_product,
+      Finset.mem_range, Prod.swap]
+    exact ⟨fun ⟨⟨ha, hb⟩, h⟩ => ⟨(b, a), ⟨⟨hb, ha⟩, h⟩, rfl⟩,
+      fun ⟨⟨x, y⟩, ⟨⟨hx, hy⟩, h⟩, he⟩ => by cases he; exact ⟨⟨hy, hx⟩, h⟩⟩
+  have hSgt_card : Sgt.card = Slt.card := by
+    rw [hswap, Finset.card_image_of_injective _ Prod.swap_injective]
+  have hSeq_card : Seq.card = t := by
+    have heq : Seq = (Finset.range t).image (fun a => (a, a)) := by
+      ext ⟨a, b⟩; simp only [Seq, Finset.mem_image, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+      exact ⟨fun ⟨⟨ha, _⟩, h⟩ => ⟨a, ha, Prod.ext rfl h⟩, fun ⟨x, hx, h⟩ => by cases h; exact ⟨⟨hx, hx⟩, rfl⟩⟩
+    rw [heq, Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.fst h), Finset.card_range]
+  have htot : Slt.card + Sgt.card + Seq.card = t * t := by
+    have hd1 : Disjoint Slt Sgt := Finset.disjoint_filter.mpr fun _ _ h1 h2 => by omega
+    have hd2 : Disjoint (Slt ∪ Sgt) Seq := Finset.disjoint_left.mpr fun p hp1 hp2 => by
+      rw [Finset.mem_union] at hp1
+      have h3 := (Finset.mem_filter.mp hp2).2
+      rcases hp1 with h | h <;> have := (Finset.mem_filter.mp h).2 <;> omega
+    rw [← Finset.card_union_of_disjoint hd1, ← Finset.card_union_of_disjoint hd2]
+    have hun : Slt ∪ Sgt ∪ Seq = Finset.range t ×ˢ Finset.range t := by
+      ext ⟨a, b⟩; simp only [Slt, Sgt, Seq, Finset.mem_union, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+      constructor
+      · rintro ((h | h) | h) <;> exact h.1
+      · intro h; rcases lt_trichotomy a b with h1 | h1 | h1
+        · exact Or.inl (Or.inl ⟨h, h1⟩)
+        · exact Or.inr ⟨h, h1⟩
+        · exact Or.inl (Or.inr ⟨h, h1⟩)
+    rw [hun, Finset.card_product, Finset.card_range]
+  have hmul : t * (t - 1) + t = t * t := by
+    have : t * (t - 1) + t = t * ((t - 1) + 1) := by rw [Nat.mul_succ]
+    rw [this, show t - 1 + 1 = t by omega]
+  dsimp only [Slt] at hSgt_card htot
+  rw [hcard_eq]; omega
+
+private lemma long_jumps_col_strict {w k : ℕ} {t : ℕ} (col : Fin (2 * k) → Fin w)
     (hcol_sep : ∀ (α : ℕ) (hα : α + 1 < 2 * k), (col ⟨α, by omega⟩).1 + (t + 1) ≤ (col ⟨α + 1, hα⟩).1)
-    (mid : Fin (2 * k) → ℕ)
-    (hmid_lt : ∀ α : Fin (2 * k), mid α < (M.vert (col α)).length)
-    (hmid_rng : ∀ α : Fin (2 * k),
-      M.pHi (col α) ⟨t - 1, by omega⟩ < mid α ∧ mid α < M.pLo (col α) ⟨t, by omega⟩)
-    (eA eB : Fin k → Fin (2 * k))
-    (hpair_bij : ∀ α : Fin (2 * k),
-      (∃ e : Fin k, eA e = α ∨ eB e = α) ∧
-      ∀ e₁ e₂ : Fin k, eA e₁ = α → eA e₂ = α → e₁ = e₂)
-    (hpair_disj : ∀ e₁ e₂ : Fin k, eA e₁ ≠ eB e₂)
-    (heB_inj : Function.Injective eB)
-    (R : Fin k → List ℕ)
-    (hR_path : ∀ e : Fin k, IsSimplePath G.adj (R e) ∧ ∀ v ∈ R e, v < G.n)
-    (hR_inner : ∀ e : Fin k, ∀ v ∈ pathInner (R e), v ∉ M.verts)
-    (hR_disj : ∀ e₁ e₂ : Fin k, e₁ ≠ e₂ → ∀ v ∈ R e₁, v ∉ R e₂)
-    (hR_head : ∀ e : Fin k, (R e).head? = some ((M.vert (col (eA e)))[mid (eA e)]'(hmid_lt (eA e))))
-    (hR_last : ∀ e : Fin k, (R e).getLast? = some ((M.vert (col (eB e)))[mid (eB e)]'(hmid_lt (eB e)))) :
-    ∃ φ : MinorModel, φ.IsModel (completeGraph t) G ∧ IsControlledByMesh G (completeGraph t) M φ := by
-  classical
-  have hk_pos : 1 ≤ k := by
-    have : 5 * 4 ≤ t * (t - 1) := Nat.mul_le_mul ht (by omega)
-    omega
-  have h0lt : 0 < 2 * k := by omega
-  have hLlt : 2 * k - 1 < 2 * k := by omega
-  have hcol_strict : ∀ α β : Fin (2 * k), α.1 < β.1 → (col α).1 < (col β).1 := by
-    intro α β hlt
-    induction hdiff : β.1 - α.1 generalizing α β with
-    | zero => omega
-    | succ d ih =>
-      have h1 := hcol_sep α.1 (by omega)
-      have hα_eq : (⟨α.1, by omega⟩ : Fin (2 * k)) = α := Fin.ext rfl
-      rw [hα_eq] at h1
-      by_cases hd0 : d = 0
-      · have hfin : (⟨α.1 + 1, by omega⟩ : Fin (2 * k)) = β := Fin.ext (by dsimp; omega)
-        rw [← hfin]; omega
-      · have := ih ⟨α.1 + 1, by omega⟩ β (by dsimp; omega) (by dsimp; omega); omega
-  have hcol_inj : Function.Injective col := fun α β h => by
-    by_contra hne
-    rcases Nat.lt_or_gt_of_ne (fun he => hne (Fin.ext he)) with hlt | hgt
-    · have := hcol_strict α β hlt; rw [h] at this; omega
-    · have := hcol_strict β α hgt; rw [h] at this; omega
-  have hw_ge_t : t ≤ w := by
-    have h1 := hcol_sep 0 (by omega)
-    have h2 := (col ⟨1, by omega⟩).2
-    omega
-  -- Biject `Fin k` with the `k = t(t-1)/2` edges of `completeGraph t`!
-  have hedges_len : (completeGraph t).edges.length = k := by
-    rw [hk_eq]
-    -- Count pairs `(a, b)` with `a < b < t` via `Finset.card`!
-    have hnd : (completeGraph t).edges.Nodup := by
-      unfold completeGraph
-      rw [List.nodup_flatMap]
-      refine ⟨fun a _ => (List.nodup_map_iff_inj_on List.nodup_range).mpr (fun d₁ _ d₂ _ h => by
-          have := congrArg Prod.snd h; dsimp at this; omega), ?_⟩
-      exact List.pairwise_iff_getElem.mpr fun i₁ i₂ hi₁ hi₂ hlt => by
-        rw [List.getElem_range, List.getElem_range]
-        intro p hp₁ hp₂
-        rw [List.mem_map] at hp₁ hp₂
-        rcases hp₁ with ⟨_, _, rfl⟩; rcases hp₂ with ⟨_, _, h⟩
-        have := congrArg Prod.fst h; dsimp at this; omega
-    have hfinset_eq : (completeGraph t).edges.toFinset =
-        ((Finset.range t ×ˢ Finset.range t).filter (fun p => p.1 < p.2)) := by
-      ext ⟨a, b⟩
-      simp only [List.mem_toFinset, mem_completeGraph_edges_iff, Finset.mem_filter,
-        Finset.mem_product, Finset.mem_range]
-      exact ⟨fun ⟨h1, h2⟩ => ⟨⟨by omega, h2⟩, h1⟩, fun ⟨⟨_, h2⟩, h1⟩ => ⟨h1, h2⟩⟩
-    have hcard_eq : (completeGraph t).edges.length =
-        ((Finset.range t ×ˢ Finset.range t).filter (fun p => p.1 < p.2)).card := by
-      rw [← hfinset_eq, List.toFinset_card_of_nodup hnd]
-    -- Double-counting: `2 * |{a < b}| + t = t * t`!
-    let Slt := (Finset.range t ×ˢ Finset.range t).filter (fun p => p.1 < p.2)
-    let Sgt := (Finset.range t ×ˢ Finset.range t).filter (fun p => p.2 < p.1)
-    let Seq := (Finset.range t ×ˢ Finset.range t).filter (fun p => p.1 = p.2)
-    have hswap : Sgt = Slt.image Prod.swap := by
-      ext ⟨a, b⟩; simp only [Sgt, Slt, Finset.mem_image, Finset.mem_filter, Finset.mem_product,
-        Finset.mem_range, Prod.swap]
-      exact ⟨fun ⟨⟨ha, hb⟩, h⟩ => ⟨(b, a), ⟨⟨hb, ha⟩, h⟩, rfl⟩,
-        fun ⟨⟨x, y⟩, ⟨⟨hx, hy⟩, h⟩, he⟩ => by cases he; exact ⟨⟨hy, hx⟩, h⟩⟩
-    have hSgt_card : Sgt.card = Slt.card := by
-      rw [hswap, Finset.card_image_of_injective _ Prod.swap_injective]
-    have hSeq_card : Seq.card = t := by
-      have heq : Seq = (Finset.range t).image (fun a => (a, a)) := by
-        ext ⟨a, b⟩; simp only [Seq, Finset.mem_image, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
-        exact ⟨fun ⟨⟨ha, _⟩, h⟩ => ⟨a, ha, Prod.ext rfl h⟩, fun ⟨x, hx, h⟩ => by cases h; exact ⟨⟨hx, hx⟩, rfl⟩⟩
-      rw [heq, Finset.card_image_of_injective _ (fun _ _ h => congrArg Prod.fst h), Finset.card_range]
-    have htot : Slt.card + Sgt.card + Seq.card = t * t := by
-      have hd1 : Disjoint Slt Sgt := Finset.disjoint_filter.mpr fun _ _ h1 h2 => by omega
-      have hd2 : Disjoint (Slt ∪ Sgt) Seq := Finset.disjoint_left.mpr fun p hp1 hp2 => by
-        rw [Finset.mem_union] at hp1
-        have h3 := (Finset.mem_filter.mp hp2).2
-        rcases hp1 with h | h <;> have := (Finset.mem_filter.mp h).2 <;> omega
-      rw [← Finset.card_union_of_disjoint hd1, ← Finset.card_union_of_disjoint hd2]
-      have hun : Slt ∪ Sgt ∪ Seq = Finset.range t ×ˢ Finset.range t := by
-        ext ⟨a, b⟩; simp only [Slt, Sgt, Seq, Finset.mem_union, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
-        constructor
-        · rintro ((h | h) | h) <;> exact h.1
-        · intro h; rcases lt_trichotomy a b with h1 | h1 | h1
-          · exact Or.inl (Or.inl ⟨h, h1⟩)
-          · exact Or.inr ⟨h, h1⟩
-          · exact Or.inl (Or.inr ⟨h, h1⟩)
-      rw [hun, Finset.card_product, Finset.card_range]
-    have hmul : t * (t - 1) + t = t * t := by
-      have : t * (t - 1) + t = t * ((t - 1) + 1) := by rw [Nat.mul_succ]
-      rw [this, show t - 1 + 1 = t by omega]
-    dsimp only [Slt] at hSgt_card htot
-    rw [hcard_eq]; omega
-  -- Pair each jump `e : Fin k` with edge `(edgeU e, edgeV e)` of `completeGraph t` (`edgeU e < edgeV e`).
-  let edgeU : Fin k → Fin t := fun e =>
-    ⟨((completeGraph t).edges[e.1]'(by omega)).1, by
-      have := mem_completeGraph_edges_iff.mp (List.getElem_mem (by omega : e.1 < (completeGraph t).edges.length))
-      omega⟩
-  let edgeV : Fin k → Fin t := fun e =>
-    ⟨((completeGraph t).edges[e.1]'(by omega)).2, by
-      have := mem_completeGraph_edges_iff.mp (List.getElem_mem (by omega : e.1 < (completeGraph t).edges.length))
-      exact this.2⟩
-  -- Label each of the `2k` endpoint columns `α : Fin (2 * k)` by `lab α : Fin t`:
-  -- `lab (eA e) = edgeU e`, `lab (eB e) = edgeV e`!
-  let lab : Fin (2 * k) → Fin t := fun α =>
-    if hA : ∃ e : Fin k, eA e = α then edgeU (Classical.choose hA)
-    else if hB : ∃ e : Fin k, eB e = α then edgeV (Classical.choose hB)
-    else ⟨0, by omega⟩
-  have hlab_A : ∀ e : Fin k, lab (eA e) = edgeU e := fun e => by
-    dsimp only [lab]
-    have hA : ∃ e' : Fin k, eA e' = eA e := ⟨e, rfl⟩
-    simp only [hA, ↓reduceDIte]
-    have heq := (hpair_bij (eA e)).2 (Classical.choose hA) e (Classical.choose_spec hA) rfl
-    rw [heq]
-  have hlab_B : ∀ e : Fin k, lab (eB e) = edgeV e := fun e => by
-    dsimp only [lab]
-    have hna : ¬ ∃ e' : Fin k, eA e' = eB e := fun ⟨e', h⟩ => hpair_disj e' e h
-    have hB : ∃ e' : Fin k, eB e' = eB e := ⟨e, rfl⟩
-    simp only [hna, hB, ↓reduceDIte]
-    rw [heB_inj (Classical.choose_spec hB)]
-  -- Offset `jOf α = t - (lab α).1` (`1 ≤ jOf α ≤ t`), so `jOf α + (lab α).1 = t`!
-  let jOf : Fin (2 * k) → ℕ := fun α => t - (lab α).1
-  have hjOf_le : ∀ α : Fin (2 * k), jOf α ≤ t := fun α => by dsimp [jOf]; omega
-  -- Apply `left_to_right_linkage` on each submesh `M^α = M.subMesh (col α) (col (α + 1))` (`α < 2k - 1`)!
-  have hex_seg : ∀ (α : Fin (2 * k - 1)),
-      let lo := (col ⟨α.1, by omega⟩).1
-      let hi := (col ⟨α.1 + 1, by omega⟩).1
-      have hlo_hi : lo ≤ hi := by have := hcol_sep α.1 (by omega); omega
-      have hhi_lt : hi < w := (col ⟨α.1 + 1, by omega⟩).2
-      let subM := M.subMesh lo hi hlo_hi hhi_lt
-      ∃ seg : Fin t → List ℕ,
-        (∀ a : Fin t, IsSimplePath G.adj (seg a)) ∧
-        (∀ a b : Fin t, a ≠ b → ∀ v ∈ seg a, v ∉ seg b) ∧
-        (∀ a : Fin t,
-          let r₁ : Fin (2 * t) := ⟨jOf ⟨α.1, by omega⟩ + a.1, by dsimp [jOf]; omega⟩
-          let r₂ : Fin (2 * t) := ⟨jOf ⟨α.1 + 1, by omega⟩ + a.1, by dsimp [jOf]; omega⟩
-          (seg a).head? = some ((M.horiz r₁)[M.qLo (col ⟨α.1, by omega⟩) r₁]'(by
-            have := hM.2.2.2.2.1 (col ⟨α.1, by omega⟩) r₁; omega)) ∧
-          (seg a).getLast? = some ((M.horiz r₂)[M.qLo (col ⟨α.1 + 1, by omega⟩) r₂]'(by
-            have := hM.2.2.2.2.1 (col ⟨α.1 + 1, by omega⟩) r₂; omega)) ∧
-          (∀ v ∈ seg a, v ∈ subM.verts) ∧
-          (∀ v ∈ M.vert (col ⟨α.1, by omega⟩), v ∈ seg a ↔ v ∈ M.horiz r₁) ∧
-          (∀ v ∈ M.vert (col ⟨α.1 + 1, by omega⟩), v ∈ seg a ↔
-            v = (M.horiz r₂)[M.qLo (col ⟨α.1 + 1, by omega⟩) r₂]'(by
-              have := hM.2.2.2.2.1 (col ⟨α.1 + 1, by omega⟩) r₂; omega)) ∧
-          (∀ i : Fin w, lo ≤ i.1 → i.1 ≤ hi → ∃ v ∈ seg a, v ∈ M.vert i)) := by
-    intro α
-    set lo := (col ⟨α.1, by omega⟩).1
-    set hi := (col ⟨α.1 + 1, by omega⟩).1
-    have hsep_α := hcol_sep α.1 (by omega)
-    have hlo_hi : lo ≤ hi := by omega
-    have hhi_lt : hi < w := (col ⟨α.1 + 1, by omega⟩).2
-    let subM := M.subMesh lo hi hlo_hi hhi_lt
-    have hsubM := M.subMesh_isMesh hM hlo_hi hhi_lt
-    obtain ⟨seg, hsp, hsd, hsr⟩ := left_to_right_linkage (by omega : 1 ≤ t) (by omega : t + 2 ≤ hi - lo + 1)
-      hsubM (hjOf_le ⟨α.1, by omega⟩) (hjOf_le ⟨α.1 + 1, by omega⟩)
-    refine ⟨seg, hsp, hsd, fun a => ?_⟩
-    obtain ⟨hh, hl, hmv, hv0, hvw, hhit⟩ := hsr a
-    set r₁ : Fin (2 * t) := ⟨jOf ⟨α.1, by omega⟩ + a.1, by dsimp [jOf]; omega⟩
-    set r₂ : Fin (2 * t) := ⟨jOf ⟨α.1 + 1, by omega⟩ + a.1, by dsimp [jOf]; omega⟩
-    have hlo_hi_q : ∀ r : Fin (2 * t), M.qLo ⟨lo, by omega⟩ r ≤ M.qHi ⟨hi, hhi_lt⟩ r := fun r => by
-      have hord := hM.2.2.2.2.2.2.1 r ⟨lo, by omega⟩ ⟨hi, hhi_lt⟩ (by show lo < hi; omega)
-      have := hM.2.2.2.2.1 ⟨lo, by omega⟩ r; have := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r; omega
-    have hget_left : (subM.horiz r₁)[subM.qLo ⟨0, by omega⟩ r₁]'(by
-        dsimp only [subM]; have := hsubM.2.2.2.2.1 ⟨0, by omega⟩ r₁; omega) =
-        (M.horiz r₁)[M.qLo (col ⟨α.1, by omega⟩) r₁]'(by have := hM.2.2.2.2.1 (col ⟨α.1, by omega⟩) r₁; omega) := by
+    (α β : Fin (2 * k)) (hlt : α.1 < β.1) : (col α).1 < (col β).1 := by
+  induction hdiff : β.1 - α.1 generalizing α β with
+  | zero => omega
+  | succ d ih =>
+    have h1 := hcol_sep α.1 (by omega)
+    have hα_eq : (⟨α.1, by omega⟩ : Fin (2 * k)) = α := Fin.ext rfl
+    rw [hα_eq] at h1
+    by_cases hd0 : d = 0
+    · have hfin : (⟨α.1 + 1, by omega⟩ : Fin (2 * k)) = β := Fin.ext (by dsimp; omega)
+      rw [← hfin]; omega
+    · have := ih ⟨α.1 + 1, by omega⟩ β (by dsimp; omega) (by dsimp; omega); omega
+
+private lemma long_jumps_seg_of_subMesh {G : Graph} {w t : ℕ} (ht : 1 ≤ t)
+    {M : Mesh w (2 * t)} (hM : M.IsMesh G)
+    (c1 c2 : Fin w) (hsep : c1.1 + (t + 1) ≤ c2.1)
+    (j1 j2 : ℕ) (hj1 : j1 ≤ t) (hj2 : j2 ≤ t) :
+    let hlo_hi : c1.1 ≤ c2.1 := by omega
+    let subM := M.subMesh c1.1 c2.1 hlo_hi c2.2
+    ∃ seg : Fin t → List ℕ,
+      (∀ a : Fin t, IsSimplePath G.adj (seg a)) ∧
+      (∀ a b : Fin t, a ≠ b → ∀ v ∈ seg a, v ∉ seg b) ∧
+      (∀ a : Fin t,
+        let r₁ : Fin (2 * t) := ⟨j1 + a.1, by omega⟩
+        let r₂ : Fin (2 * t) := ⟨j2 + a.1, by omega⟩
+        (seg a).head? = some ((M.horiz r₁)[M.qLo c1 r₁]'(by have := hM.2.2.2.2.1 c1 r₁; omega)) ∧
+        (seg a).getLast? = some ((M.horiz r₂)[M.qLo c2 r₂]'(by have := hM.2.2.2.2.1 c2 r₂; omega)) ∧
+        (∀ v ∈ seg a, v ∈ subM.verts) ∧
+        (∀ v ∈ M.vert c1, v ∈ seg a ↔ v ∈ M.horiz r₁) ∧
+        (∀ v ∈ M.vert c2, v ∈ seg a ↔
+          v = (M.horiz r₂)[M.qLo c2 r₂]'(by have := hM.2.2.2.2.1 c2 r₂; omega)) ∧
+        (∀ i : Fin w, c1.1 ≤ i.1 → i.1 ≤ c2.1 → ∃ v ∈ seg a, v ∈ M.vert i)) := by
+  set lo := c1.1
+  set hi := c2.1
+  have hlo_hi : lo ≤ hi := by omega
+  have hhi_lt : hi < w := c2.2
+  let subM := M.subMesh lo hi hlo_hi hhi_lt
+  have hsubM := M.subMesh_isMesh hM hlo_hi hhi_lt
+  obtain ⟨seg, hsp, hsd, hsr⟩ := left_to_right_linkage ht (by omega : t + 2 ≤ hi - lo + 1)
+    hsubM hj1 hj2
+  refine ⟨seg, hsp, hsd, fun a => ?_⟩
+  obtain ⟨hh, hl, hmv, hv0, hvw, hhit⟩ := hsr a
+  set r₁ : Fin (2 * t) := ⟨j1 + a.1, by omega⟩
+  set r₂ : Fin (2 * t) := ⟨j2 + a.1, by omega⟩
+  have hlo_hi_q : ∀ r : Fin (2 * t), M.qLo ⟨lo, by omega⟩ r ≤ M.qHi ⟨hi, hhi_lt⟩ r := fun r => by
+    have hord := hM.2.2.2.2.2.2.1 r ⟨lo, by omega⟩ ⟨hi, hhi_lt⟩ (by show lo < hi; omega)
+    have := hM.2.2.2.2.1 ⟨lo, by omega⟩ r; have := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r; omega
+  have hget_left : (subM.horiz r₁)[subM.qLo ⟨0, by omega⟩ r₁]'(by
+      dsimp only [subM]; have := hsubM.2.2.2.2.1 ⟨0, by omega⟩ r₁; omega) =
+      (M.horiz r₁)[M.qLo c1 r₁]'(by have := hM.2.2.2.2.1 c1 r₁; omega) := by
+    dsimp only [subM, Mesh.subMesh]
+    have hbh := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r₁
+    have hq := hlo_hi_q r₁
+    have h0 : (⟨lo + 0, by omega⟩ : Fin w) = ⟨lo, by omega⟩ := Fin.ext (by simp)
+    have h0' : (⟨lo, by omega⟩ : Fin w) = c1 := Fin.ext rfl
+    have hsub_len : M.qLo ⟨lo + 0, by omega⟩ r₁ - M.qLo ⟨lo, by omega⟩ r₁ <
+        (listSlice (M.horiz r₁) (M.qLo ⟨lo, by omega⟩ r₁) (M.qHi ⟨hi, hhi_lt⟩ r₁)).length := by
+      rw [h0, Nat.sub_self, listSlice_length hq hbh.2.2.2]; omega
+    refine (listSlice_getElem hsub_len).trans ?_
+    congr 1; rw [h0, h0']; omega
+  have hget_right : (subM.horiz r₂)[subM.qLo ⟨hi - lo + 1 - 1, by omega⟩ r₂]'(by
+      dsimp only [subM]; have := hsubM.2.2.2.2.1 ⟨hi - lo + 1 - 1, by omega⟩ r₂; omega) =
+      (M.horiz r₂)[M.qLo c2 r₂]'(by have := hM.2.2.2.2.1 c2 r₂; omega) := by
+    dsimp only [subM, Mesh.subMesh]
+    have hbh := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r₂
+    have hq := hlo_hi_q r₂
+    have h1 : (⟨lo + (hi - lo + 1 - 1), by omega⟩ : Fin w) = ⟨hi, hhi_lt⟩ := Fin.ext (by dsimp; omega)
+    have h1' : (⟨hi, hhi_lt⟩ : Fin w) = c2 := Fin.ext rfl
+    have hord := hM.2.2.2.2.2.2.1 r₂ ⟨lo, by omega⟩ ⟨hi, hhi_lt⟩ (by show lo < hi; omega)
+    have hb0 := hM.2.2.2.2.1 ⟨lo, by omega⟩ r₂
+    have hsub_len : M.qLo ⟨lo + (hi - lo + 1 - 1), by omega⟩ r₂ - M.qLo ⟨lo, by omega⟩ r₂ <
+        (listSlice (M.horiz r₂) (M.qLo ⟨lo, by omega⟩ r₂) (M.qHi ⟨hi, hhi_lt⟩ r₂)).length := by
+      rw [h1, listSlice_length hq hbh.2.2.2]; omega
+    refine (listSlice_getElem hsub_len).trans ?_
+    congr 1; rw [h1, h1']; rw [h1'] at hord; omega
+  refine ⟨hh.trans (congrArg some hget_left), hl.trans (congrArg some hget_right), hmv, ?_, ?_, ?_⟩
+  · intro v hv
+    have hv' : v ∈ subM.vert ⟨0, by omega⟩ := by
+      dsimp only [subM, Mesh.subMesh]
+      have h0 : (⟨lo + 0, by omega⟩ : Fin w) = c1 := Fin.ext (by simp [lo])
+      rwa [h0]
+    rw [hv0 v hv']
+    constructor
+    · intro h; exact List.mem_of_mem_drop (List.mem_of_mem_take h)
+    · intro h
       dsimp only [subM, Mesh.subMesh]
       have hbh := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r₁
-      have hq := hlo_hi_q r₁
-      have h0 : (⟨lo + 0, by omega⟩ : Fin w) = ⟨lo, by omega⟩ := Fin.ext (by simp)
-      have h0' : (⟨lo, by omega⟩ : Fin w) = col ⟨α.1, by omega⟩ := Fin.ext rfl
-      have hsub_len : M.qLo ⟨lo + 0, by omega⟩ r₁ - M.qLo ⟨lo, by omega⟩ r₁ <
-          (listSlice (M.horiz r₁) (M.qLo ⟨lo, by omega⟩ r₁) (M.qHi ⟨hi, hhi_lt⟩ r₁)).length := by
-        rw [h0, Nat.sub_self, listSlice_length hq hbh.2.2.2]; omega
-      refine (listSlice_getElem hsub_len).trans ?_
-      congr 1
-      rw [h0, h0']; omega
-    have hget_right : (subM.horiz r₂)[subM.qLo ⟨hi - lo + 1 - 1, by omega⟩ r₂]'(by
-        dsimp only [subM]; have := hsubM.2.2.2.2.1 ⟨hi - lo + 1 - 1, by omega⟩ r₂; omega) =
-        (M.horiz r₂)[M.qLo (col ⟨α.1 + 1, by omega⟩) r₂]'(by have := hM.2.2.2.2.1 (col ⟨α.1 + 1, by omega⟩) r₂; omega) := by
+      rw [mem_listSlice_iff (hlo_hi_q r₁) hbh.2.2.2]
+      rcases List.mem_iff_getElem.mp h with ⟨idx, hidx, rfl⟩
+      have hrng := (hM.2.2.2.2.2.2.2.2.2.2 c1 r₁ idx hidx).mp hv
+      have h0 : (⟨lo, by omega⟩ : Fin w) = c1 := Fin.ext rfl
+      have hord := hM.2.2.2.2.2.2.1 r₁ c1 ⟨hi, hhi_lt⟩ (by show lo < hi; omega)
+      have hbh' := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r₁
+      rw [h0]; exact ⟨idx, hidx, hrng.1, by omega, rfl⟩
+  · intro v hv
+    have hv' : v ∈ subM.vert ⟨hi - lo + 1 - 1, by omega⟩ := by
       dsimp only [subM, Mesh.subMesh]
-      have hbh := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r₂
-      have hq := hlo_hi_q r₂
-      have h1 : (⟨lo + (hi - lo + 1 - 1), by omega⟩ : Fin w) = ⟨hi, hhi_lt⟩ := Fin.ext (by dsimp; omega)
-      have h1' : (⟨hi, hhi_lt⟩ : Fin w) = col ⟨α.1 + 1, by omega⟩ := Fin.ext rfl
-      have hord := hM.2.2.2.2.2.2.1 r₂ ⟨lo, by omega⟩ ⟨hi, hhi_lt⟩ (by show lo < hi; omega)
-      have hb0 := hM.2.2.2.2.1 ⟨lo, by omega⟩ r₂
-      have hsub_len : M.qLo ⟨lo + (hi - lo + 1 - 1), by omega⟩ r₂ - M.qLo ⟨lo, by omega⟩ r₂ <
-          (listSlice (M.horiz r₂) (M.qLo ⟨lo, by omega⟩ r₂) (M.qHi ⟨hi, hhi_lt⟩ r₂)).length := by
-        rw [h1, listSlice_length hq hbh.2.2.2]; omega
-      refine (listSlice_getElem hsub_len).trans ?_
-      congr 1
-      rw [h1, h1']; rw [h1'] at hord; omega
-    refine ⟨hh.trans (congrArg some hget_left), hl.trans (congrArg some hget_right), hmv, ?_, ?_, ?_⟩
-    · intro v hv
-      have hv' : v ∈ subM.vert ⟨0, by omega⟩ := by
-        dsimp only [subM, Mesh.subMesh]
-        have h0 : (⟨lo + 0, by omega⟩ : Fin w) = col ⟨α.1, by omega⟩ := Fin.ext (by simp [lo])
-        rwa [h0]
-      rw [hv0 v hv']
-      constructor
-      · intro h; exact List.mem_of_mem_drop (List.mem_of_mem_take h)
-      · intro h
-        dsimp only [subM, Mesh.subMesh]
-        have hbh := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r₁
-        rw [mem_listSlice_iff (hlo_hi_q r₁) hbh.2.2.2]
-        rcases List.mem_iff_getElem.mp h with ⟨idx, hidx, rfl⟩
-        have hrng := (hM.2.2.2.2.2.2.2.2.2.2 (col ⟨α.1, by omega⟩) r₁ idx hidx).mp hv
-        have h0 : (⟨lo, by omega⟩ : Fin w) = col ⟨α.1, by omega⟩ := Fin.ext rfl
-        have hord := hM.2.2.2.2.2.2.1 r₁ (col ⟨α.1, by omega⟩) ⟨hi, hhi_lt⟩ (by show lo < hi; omega)
-        have hbh' := hM.2.2.2.2.1 ⟨hi, hhi_lt⟩ r₁
-        rw [h0]; exact ⟨idx, hidx, hrng.1, by omega, rfl⟩
-    · intro v hv
-      have hv' : v ∈ subM.vert ⟨hi - lo + 1 - 1, by omega⟩ := by
-        dsimp only [subM, Mesh.subMesh]
-        have h1 : (⟨lo + (hi - lo + 1 - 1), by omega⟩ : Fin w) = col ⟨α.1 + 1, by omega⟩ := Fin.ext (by dsimp; omega)
-        rwa [h1]
-      rw [hvw v hv', hget_right]
-    · intro i hlo hhi
-      obtain ⟨v, hvS, hvV⟩ := hhit ⟨i.1 - lo, by omega⟩
-      refine ⟨v, hvS, ?_⟩
-      dsimp only [subM, Mesh.subMesh] at hvV
-      have hfin : (⟨lo + (i.1 - lo), by omega⟩ : Fin w) = i := Fin.ext (by dsimp; omega)
-      rwa [hfin] at hvV
+      have h1 : (⟨lo + (hi - lo + 1 - 1), by omega⟩ : Fin w) = c2 := Fin.ext (by dsimp; omega)
+      rwa [h1]
+    rw [hvw v hv', hget_right]
+  · intro i hlo hhi
+    obtain ⟨v, hvS, hvV⟩ := hhit ⟨i.1 - lo, by omega⟩
+    refine ⟨v, hvS, ?_⟩
+    dsimp only [subM, Mesh.subMesh] at hvV
+    have hfin : (⟨lo + (i.1 - lo), by omega⟩ : Fin w) = i := Fin.ext (by dsimp; omega)
+    rwa [hfin] at hvV
+
+private lemma long_jumps_splice_segments {G : Graph} {w t k : ℕ} (ht : 1 ≤ t) (hk_pos : 1 ≤ k)
+    {M : Mesh w (2 * t)} (hM : M.IsMesh G)
+    (col : Fin (2 * k) → Fin w)
+    (hcol_sep : ∀ (α : ℕ) (hα : α + 1 < 2 * k), (col ⟨α, by omega⟩).1 + (t + 1) ≤ (col ⟨α + 1, hα⟩).1)
+    (jOf : Fin (2 * k) → ℕ) (hjOf_le : ∀ α : Fin (2 * k), jOf α ≤ t) :
+    have h0lt : 0 < 2 * k := by omega
+    have hLlt : 2 * k - 1 < 2 * k := by omega
+    ∃ P : Fin t → List ℕ,
+      (∀ a : Fin t, IsSimplePath G.adj (P a)) ∧
+      (∀ a b : Fin t, a ≠ b → ∀ v ∈ P a, v ∉ P b) ∧
+      (∀ a : Fin t,
+        let r₀ : Fin (2 * t) := ⟨jOf ⟨0, h0lt⟩ + a.1, by have := hjOf_le ⟨0, h0lt⟩; omega⟩
+        let rn : Fin (2 * t) := ⟨jOf ⟨2 * k - 1, hLlt⟩ + a.1, by have := hjOf_le ⟨2 * k - 1, hLlt⟩; omega⟩
+        (P a).head? = some ((M.horiz r₀)[M.qLo (col ⟨0, h0lt⟩) r₀]'(by have := hM.2.2.2.2.1 (col ⟨0, h0lt⟩) r₀; omega)) ∧
+        (P a).getLast? = some ((M.horiz rn)[M.qLo (col ⟨2 * k - 1, hLlt⟩) rn]'(by have := hM.2.2.2.2.1 (col ⟨2 * k - 1, hLlt⟩) rn; omega)) ∧
+        (∀ v ∈ P a, v ∈ (M.subMesh (col ⟨0, h0lt⟩).1 (col ⟨2 * k - 1, hLlt⟩).1
+          (by have := long_jumps_col_strict col hcol_sep ⟨0, h0lt⟩ ⟨2 * k - 1, hLlt⟩ (by dsimp; omega); omega)
+          (col ⟨2 * k - 1, hLlt⟩).2).verts) ∧
+        (∀ v ∈ M.vert (col ⟨0, h0lt⟩), v ∈ P a ↔ v ∈ M.horiz r₀) ∧
+        (∀ v ∈ M.vert (col ⟨2 * k - 1, hLlt⟩), v ∈ P a ↔
+          v = (M.horiz rn)[M.qLo (col ⟨2 * k - 1, hLlt⟩) rn]'(by have := hM.2.2.2.2.1 (col ⟨2 * k - 1, hLlt⟩) rn; omega)) ∧
+        (∀ (α : Fin (2 * k)), α.1 < 2 * k - 1 → ∀ v ∈ M.vert (col α),
+          v ∈ P a → v ∈ M.horiz ⟨jOf α + a.1, by have := hjOf_le α; omega⟩) ∧
+        (∀ (α : Fin (2 * k)), α.1 < 2 * k - 1 → ∀ v ∈ M.vert (col α),
+          v ∈ M.horiz ⟨jOf α + a.1, by have := hjOf_le α; omega⟩ → v ∈ P a) ∧
+        (∀ i : Fin w, (col ⟨0, h0lt⟩).1 ≤ i.1 → i.1 ≤ (col ⟨2 * k - 1, hLlt⟩).1 →
+          ∃ v ∈ P a, v ∈ M.vert i)) := by
+  classical
+  have h0lt : 0 < 2 * k := by omega
+  have hLlt : 2 * k - 1 < 2 * k := by omega
+  have hcol_strict := long_jumps_col_strict col hcol_sep
+  have hex_seg := fun (α : Fin (2 * k - 1)) =>
+    long_jumps_seg_of_subMesh ht hM (col ⟨α.1, by omega⟩) (col ⟨α.1 + 1, by omega⟩)
+      (hcol_sep α.1 (by omega)) (jOf ⟨α.1, by omega⟩) (jOf ⟨α.1 + 1, by omega⟩)
+      (hjOf_le ⟨α.1, by omega⟩) (hjOf_le ⟨α.1 + 1, by omega⟩)
   choose seg hseg_path hseg_disj hseg_props using hex_seg
-  -- Splice the `2k - 1` segments `seg 0, …, seg (2k - 2)` inductively into `midS : Fin t → List ℕ`,
-  -- then prepend the left horizontal extension `L_ext a` and append the right horizontal extension `R_ext a`!
-  -- Recursive prefix splice of `seg 0 .. seg (n - 1)` (`1 ≤ n ≤ 2k - 1`).
   have hpref : ∀ (n : ℕ) (hn1 : 1 ≤ n) (hnle : n ≤ 2 * k - 1),
       ∃ P : Fin t → List ℕ,
         (∀ a : Fin t, IsSimplePath G.adj (P a)) ∧
         (∀ a b : Fin t, a ≠ b → ∀ v ∈ P a, v ∉ P b) ∧
         (∀ a : Fin t,
-          let r₀ : Fin (2 * t) := ⟨jOf ⟨0, h0lt⟩ + a.1, by dsimp [jOf]; omega⟩
-          let rn : Fin (2 * t) := ⟨jOf ⟨n, by omega⟩ + a.1, by dsimp [jOf]; omega⟩
+          let r₀ : Fin (2 * t) := ⟨jOf ⟨0, h0lt⟩ + a.1, by have := hjOf_le ⟨0, h0lt⟩; omega⟩
+          let rn : Fin (2 * t) := ⟨jOf ⟨n, by omega⟩ + a.1, by have := hjOf_le ⟨n, by omega⟩; omega⟩
           (P a).head? = some ((M.horiz r₀)[M.qLo (col ⟨0, h0lt⟩) r₀]'(by
             have := hM.2.2.2.2.1 (col ⟨0, h0lt⟩) r₀; omega)) ∧
           (P a).getLast? = some ((M.horiz rn)[M.qLo (col ⟨n, by omega⟩) rn]'(by
@@ -1755,9 +1712,9 @@ private lemma kt_from_long_jumps {G : Graph} {w t : ℕ} (ht : 5 ≤ t)
             v = (M.horiz rn)[M.qLo (col ⟨n, by omega⟩) rn]'(by
               have := hM.2.2.2.2.1 (col ⟨n, by omega⟩) rn; omega)) ∧
           (∀ (α : Fin (2 * k)), α.1 < n → ∀ v ∈ M.vert (col α),
-            v ∈ P a → v ∈ M.horiz ⟨jOf α + a.1, by dsimp [jOf]; omega⟩) ∧
+            v ∈ P a → v ∈ M.horiz ⟨jOf α + a.1, by have := hjOf_le α; omega⟩) ∧
           (∀ (α : Fin (2 * k)), α.1 < n → ∀ v ∈ M.vert (col α),
-            v ∈ M.horiz ⟨jOf α + a.1, by dsimp [jOf]; omega⟩ → v ∈ P a) ∧
+            v ∈ M.horiz ⟨jOf α + a.1, by have := hjOf_le α; omega⟩ → v ∈ P a) ∧
           (∀ i : Fin w, (col ⟨0, h0lt⟩).1 ≤ i.1 → i.1 ≤ (col ⟨n, by omega⟩).1 →
             ∃ v ∈ P a, v ∈ M.vert i)) := by
     intro n
@@ -1842,13 +1799,13 @@ private lemma kt_from_long_jumps {G : Graph} {w t : ℕ} (ht : 5 ≤ t)
           · have hvV := hinter_sub a b v hPa hQb
             have hv1 := ((hPr a).2.2.2.2.1 v hvV).mp hPa
             have hv2 := ((hseg_props ⟨n, by omega⟩ b).2.2.2.1 v hvV).mp hQb
-            have hv1H : v ∈ M.horiz ⟨jOf ⟨n, by omega⟩ + a.1, by dsimp [jOf]; omega⟩ := by
+            have hv1H : v ∈ M.horiz ⟨jOf ⟨n, by omega⟩ + a.1, by have := hjOf_le ⟨n, by omega⟩; omega⟩ := by
               rw [hv1]; exact List.getElem_mem _
             exact hM.2.2.2.1 _ _ (fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))) v hv1H hv2
           · have hvV := hinter_sub b a v hPb hQa
             have hv1 := ((hPr b).2.2.2.2.1 v hvV).mp hPb
             have hv2 := ((hseg_props ⟨n, by omega⟩ a).2.2.2.1 v hvV).mp hQa
-            have hv1H : v ∈ M.horiz ⟨jOf ⟨n, by omega⟩ + b.1, by dsimp [jOf]; omega⟩ := by
+            have hv1H : v ∈ M.horiz ⟨jOf ⟨n, by omega⟩ + b.1, by have := hjOf_le ⟨n, by omega⟩; omega⟩ := by
               rw [hv1]; exact List.getElem_mem _
             exact hM.2.2.2.1 _ _ (fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))) v hv2 hv1H
           · exact hseg_disj ⟨n, by omega⟩ a b hne v hQa hQb
@@ -1919,7 +1876,28 @@ private lemma kt_from_long_jumps {G : Graph} {w t : ℕ} (ht : 5 ≤ t)
             · obtain ⟨v, hvQ, hvV⟩ := (hseg_props ⟨n, by omega⟩ a).2.2.2.2.2 i (by dsimp; omega) hhi
               exact ⟨v, ((hsp_a a).2.2.2 v).mpr (Or.inr hvQ), hvV⟩
   obtain ⟨P, hPp, hPd, hPr⟩ := hpref (2 * k - 1) (by omega) le_rfl
-  -- Attach left horizontal extension `[0 .. col 0]` and right horizontal extension `[col (2k-1) .. w-1]`!
+  exact hpref (2 * k - 1) (by omega) le_rfl
+
+private lemma long_jumps_extend_horiz {G : Graph} {w t k : ℕ} (ht : 5 ≤ t) (hk_pos : 1 ≤ k)
+    {M : Mesh w (2 * t)} (hM : M.IsMesh G)
+    (col : Fin (2 * k) → Fin w)
+    (hcol_sep : ∀ (α : ℕ) (hα : α + 1 < 2 * k), (col ⟨α, by omega⟩).1 + (t + 1) ≤ (col ⟨α + 1, hα⟩).1)
+    (lab : Fin (2 * k) → Fin t) :
+    ∃ S : Fin t → List ℕ,
+      (∀ a : Fin t, IsSimplePath G.adj (S a) ∧ (∀ v ∈ S a, v < G.n) ∧ (∀ v ∈ S a, v ∈ M.verts)) ∧
+      (∀ a b : Fin t, a ≠ b → ∀ v ∈ S a, v ∉ S b) ∧
+      (∀ (a : Fin t) (i : Fin w), ∃ v ∈ S a, v ∈ M.vert i) ∧
+      (∀ α : Fin (2 * k),
+        (M.vert (col α))[M.pLo (col α) ⟨t, by omega⟩]'(by have := hM.2.2.2.2.1 (col α) ⟨t, by omega⟩; omega) ∈
+          S (lab α)) ∧
+      (∀ (a : Fin t) (α : Fin (2 * k)) (v : ℕ),
+        M.IsMiddleVertexOn (by omega) (col α) v → v ∉ S a) := by
+  have h0lt : 0 < 2 * k := by omega
+  have hLlt : 2 * k - 1 < 2 * k := by omega
+  have hcol_strict := long_jumps_col_strict col hcol_sep
+  let jOf : Fin (2 * k) → ℕ := fun α => t - (lab α).1
+  have hjOf_le : ∀ α : Fin (2 * k), jOf α ≤ t := fun α => by dsimp [jOf]; omega
+  obtain ⟨P, hPp, hPd, hPr⟩ := long_jumps_splice_segments (by omega : 1 ≤ t) hk_pos hM col hcol_sep jOf hjOf_le
   let r0Of : Fin t → Fin (2 * t) := fun a => ⟨jOf ⟨0, h0lt⟩ + a.1, by dsimp [jOf]; omega⟩
   let rLOf : Fin t → Fin (2 * t) := fun a => ⟨jOf ⟨2 * k - 1, hLlt⟩ + a.1, by dsimp [jOf]; omega⟩
   let L_ext : Fin t → List ℕ := fun a =>
@@ -2140,6 +2118,91 @@ private lemma kt_from_long_jumps {G : Graph} {w t : ℕ} (ht : 5 ≤ t)
         have heq := ((hPr a).2.2.2.2.1 v hvV).mp hP
         exact isMiddleVertexOn_notMem_horiz hM hmid _ (heq ▸ List.getElem_mem _)
     · exact isMiddleVertexOn_notMem_horiz hM hmid _ (List.mem_of_mem_drop (List.mem_of_mem_take hR))
+  have hS_verts : ∀ (a : Fin t) (v : ℕ), v ∈ S a → v ∈ M.verts := by
+    intro a v hvS
+    rcases ((hS_props a).2.2 v).mp hvS with hL | hP | hR'
+    · exact Or.inr ⟨_, List.mem_of_mem_drop (List.mem_of_mem_take hL)⟩
+    · rcases (hPr a).2.2.1 v hP with ⟨i, hi⟩ | ⟨j, hj⟩
+      · exact Or.inl ⟨_, hi⟩
+      · exact Or.inr ⟨j, List.mem_of_mem_drop (List.mem_of_mem_take hj)⟩
+    · exact Or.inr ⟨_, List.mem_of_mem_drop (List.mem_of_mem_take hR')⟩
+  exact ⟨S, fun a => ⟨(hS_props a).1, (hS_props a).2.1, hS_verts a⟩, hS_disj, hS_hits, hS_at_col, hS_no_mid⟩
+
+/-- Long-jumps branch of `[GSW, Lemma 4.3]`: given `k = t(t-1)/2` pairwise disjoint middle jumps
+whose `2k` endpoint columns are `(t + 1)`-independent (listed in increasing order
+`col_0 < … < col_{2k-1}` with `col_α + (t + 1) ≤ col_{α+1}`), uses `left_to_right_linkage` on each
+submesh `[col_α, col_{α+1}]` to construct `t` disjoint horizontal paths `S_0, …, S_{t-1}` spanning
+all `w` vertical paths and attaches the `k` jumps to form a `K_t`-model controlled by `M`. -/
+private lemma kt_from_long_jumps {G : Graph} {w t : ℕ} (ht : 5 ≤ t)
+    {M : Mesh w (2 * t)} (hM : M.IsMesh G)
+    (k : ℕ) (hk_eq : k = t * (t - 1) / 2)
+    (col : Fin (2 * k) → Fin w)
+    (hcol_sep : ∀ (α : ℕ) (hα : α + 1 < 2 * k), (col ⟨α, by omega⟩).1 + (t + 1) ≤ (col ⟨α + 1, hα⟩).1)
+    (mid : Fin (2 * k) → ℕ)
+    (hmid_lt : ∀ α : Fin (2 * k), mid α < (M.vert (col α)).length)
+    (hmid_rng : ∀ α : Fin (2 * k),
+      M.pHi (col α) ⟨t - 1, by omega⟩ < mid α ∧ mid α < M.pLo (col α) ⟨t, by omega⟩)
+    (eA eB : Fin k → Fin (2 * k))
+    (hpair_bij : ∀ α : Fin (2 * k),
+      (∃ e : Fin k, eA e = α ∨ eB e = α) ∧
+      ∀ e₁ e₂ : Fin k, eA e₁ = α → eA e₂ = α → e₁ = e₂)
+    (hpair_disj : ∀ e₁ e₂ : Fin k, eA e₁ ≠ eB e₂)
+    (heB_inj : Function.Injective eB)
+    (R : Fin k → List ℕ)
+    (hR_path : ∀ e : Fin k, IsSimplePath G.adj (R e) ∧ ∀ v ∈ R e, v < G.n)
+    (hR_inner : ∀ e : Fin k, ∀ v ∈ pathInner (R e), v ∉ M.verts)
+    (hR_disj : ∀ e₁ e₂ : Fin k, e₁ ≠ e₂ → ∀ v ∈ R e₁, v ∉ R e₂)
+    (hR_head : ∀ e : Fin k, (R e).head? = some ((M.vert (col (eA e)))[mid (eA e)]'(hmid_lt (eA e))))
+    (hR_last : ∀ e : Fin k, (R e).getLast? = some ((M.vert (col (eB e)))[mid (eB e)]'(hmid_lt (eB e)))) :
+    ∃ φ : MinorModel, φ.IsModel (completeGraph t) G ∧ IsControlledByMesh G (completeGraph t) M φ := by
+  classical
+  have hk_pos : 1 ≤ k := by
+    have : 5 * 4 ≤ t * (t - 1) := Nat.mul_le_mul ht (by omega)
+    omega
+  have h0lt : 0 < 2 * k := by omega
+  have hLlt : 2 * k - 1 < 2 * k := by omega
+  have hcol_strict := long_jumps_col_strict col hcol_sep
+  have hcol_inj : Function.Injective col := fun α β h => by
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne (fun he => hne (Fin.ext he)) with hlt | hgt
+    · have := hcol_strict α β hlt; rw [h] at this; omega
+    · have := hcol_strict β α hgt; rw [h] at this; omega
+  have hw_ge_t : t ≤ w := by
+    have h1 := hcol_sep 0 (by omega)
+    have h2 := (col ⟨1, by omega⟩).2
+    omega
+  have hedges_len : (completeGraph t).edges.length = k :=
+    (completeGraph_edges_length t).trans hk_eq.symm
+  -- Pair each jump `e : Fin k` with edge `(edgeU e, edgeV e)` of `completeGraph t` (`edgeU e < edgeV e`).
+  let edgeU : Fin k → Fin t := fun e =>
+    ⟨((completeGraph t).edges[e.1]'(by omega)).1, by
+      have := mem_completeGraph_edges_iff.mp (List.getElem_mem (by omega : e.1 < (completeGraph t).edges.length))
+      omega⟩
+  let edgeV : Fin k → Fin t := fun e =>
+    ⟨((completeGraph t).edges[e.1]'(by omega)).2, by
+      have := mem_completeGraph_edges_iff.mp (List.getElem_mem (by omega : e.1 < (completeGraph t).edges.length))
+      exact this.2⟩
+  -- Label each of the `2k` endpoint columns `α : Fin (2 * k)` by `lab α : Fin t`:
+  -- `lab (eA e) = edgeU e`, `lab (eB e) = edgeV e`!
+  let lab : Fin (2 * k) → Fin t := fun α =>
+    if hA : ∃ e : Fin k, eA e = α then edgeU (Classical.choose hA)
+    else if hB : ∃ e : Fin k, eB e = α then edgeV (Classical.choose hB)
+    else ⟨0, by omega⟩
+  have hlab_A : ∀ e : Fin k, lab (eA e) = edgeU e := fun e => by
+    dsimp only [lab]
+    have hA : ∃ e' : Fin k, eA e' = eA e := ⟨e, rfl⟩
+    simp only [hA, ↓reduceDIte]
+    have heq := (hpair_bij (eA e)).2 (Classical.choose hA) e (Classical.choose_spec hA) rfl
+    rw [heq]
+  have hlab_B : ∀ e : Fin k, lab (eB e) = edgeV e := fun e => by
+    dsimp only [lab]
+    have hna : ¬ ∃ e' : Fin k, eA e' = eB e := fun ⟨e', h⟩ => hpair_disj e' e h
+    have hB : ∃ e' : Fin k, eB e' = eB e := ⟨e, rfl⟩
+    simp only [hna, hB, ↓reduceDIte]
+    rw [heB_inj (Classical.choose_spec hB)]
+  -- Offset `jOf α = t - (lab α).1` (`1 ≤ jOf α ≤ t`), so `jOf α + (lab α).1 = t`!
+  obtain ⟨S, hS_props, hS_disj, hS_hits, hS_at_col, hS_no_mid⟩ :=
+    long_jumps_extend_horiz ht hk_pos hM col hcol_sep lab
   -- Define the middle tail `T α` on `M.vert (col α)` from `mid α` to `M.pLo (col α) t - 1`!
   let T : Fin (2 * k) → List ℕ := fun α =>
     listSlice (M.vert (col α)) (mid α) (M.pLo (col α) ⟨t, by omega⟩ - 1)
@@ -2196,13 +2259,7 @@ private lemma kt_from_long_jumps {G : Graph} {w t : ℕ} (ht : 5 ≤ t)
     simp only [bridge, List.mem_append] at hvb
     rcases hvb with (hTA | hR) | hTB
     · exact hS_no_mid b (eA e) v (hT_mid (eA e) v hTA) hvS
-    · have hvM : v ∈ M.verts := by
-        rcases ((hS_props b).2.2 v).mp hvS with hL | hP | hR'
-        · exact Or.inr ⟨_, List.mem_of_mem_drop (List.mem_of_mem_take hL)⟩
-        · rcases (hPr b).2.2.1 v hP with ⟨i, hi⟩ | ⟨j, hj⟩
-          · exact Or.inl ⟨_, hi⟩
-          · exact Or.inr ⟨j, List.mem_of_mem_drop (List.mem_of_mem_take hj)⟩
-        · exact Or.inr ⟨_, List.mem_of_mem_drop (List.mem_of_mem_take hR')⟩
+    · have hvM : v ∈ M.verts := (hS_props b).2.2 v hvS
       have hvEnd : v ∈ pathEnds (R e) := by
         by_contra hnot; exact hR_inner e v (mem_pathInner_of_not_end hR hnot) hvM
       rcases hvEnd with hhd | htl
@@ -2299,6 +2356,7 @@ private lemma kt_from_long_jumps {G : Graph} {w t : ℕ} (ht : 5 ≤ t)
     rw [hlab_B e, heV] at hvS
     refine ⟨h1, h2, u, (hB_mem _ u).mpr (Or.inr ⟨e, heU, List.mem_append_right _ huT⟩),
       v, (hB_mem _ v).mpr (Or.inl hvS), hadj⟩
+
 
 /-- **Lemma 4.3 (`[GSW]`, `KtFromJumps`):**
 Let `t ≥ 5`, let `M` be a `(w × 2t)`-mesh in `G`, and let `ℛ` be a set of `t ^ 3 - 2` pairwise

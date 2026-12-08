@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalChipSecond
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The bookkeeping of the recursion of Korhonen's Lemma 7.3

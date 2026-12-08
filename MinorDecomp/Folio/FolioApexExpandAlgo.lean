@@ -13,7 +13,10 @@ public import WordRAM.Sep.Spec
 import MinorDecomp.Wram.SimpleShadow
 import WordRAM.Sep.Tactic
 import WordRAM.Std.Bfs
+import MinorDecomp.Wram.FastNames
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Marker-Stop Expansion and Single-Pass Join Scan (the apex-or-folio step of Lemma 14.1)
@@ -1722,30 +1725,30 @@ public def folioApexExpandMod : Module String :=
 public theorem folioApexExpandMod_noRand : folioApexExpandMod.NoRand := by
   unfold folioApexExpandMod; wram_no_rand
 
-public theorem folioApexExpandMod_names_nodup : folioApexExpandMod.names.Nodup :=
-  nodup_of_check (by decide)
+public theorem folioApexExpandMod_names_nodup : folioApexExpandMod.names.Nodup := by
+  fast_names_nodup
 
 /-- Every program linking `folioApexExpandMod` meets `folioApexExpandApexModelSpec` at
 `"folioApexExpandApexModel"`. -/
 public theorem folioApexExpandMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
     (h : folioApexExpandMod.Placed prog idx) :
     Meets w prog (idx "folioApexExpandApexModel") (folioApexExpandApexModelSpec w) := by
-  have hClass := folioApexClassifyApexEdge_meets (w := w) (h "folioApexClassifyApexEdge" (fun _ => folioApexClassifyApexEdge) (by simp [folioApexExpandMod]))
-  have hFill := folioApexFillArr_meets (w := w) (h "folioApexFillArr" (fun _ => folioApexFillArr) (by simp [folioApexExpandMod]))
-  have hCopy := folioApexCopySuffix_meets (w := w) (h "folioApexCopySuffix" (fun _ => folioApexCopySuffix) (by simp [folioApexExpandMod]))
+  have hClass := folioApexClassifyApexEdge_meets (w := w) (h "folioApexClassifyApexEdge" (fun _ => folioApexClassifyApexEdge) (by first | mem_step | simp [folioApexExpandMod]))
+  have hFill := folioApexFillArr_meets (w := w) (h "folioApexFillArr" (fun _ => folioApexFillArr) (by first | mem_step | simp [folioApexExpandMod]))
+  have hCopy := folioApexCopySuffix_meets (w := w) (h "folioApexCopySuffix" (fun _ => folioApexCopySuffix) (by first | mem_step | simp [folioApexExpandMod]))
   have hExpOne := folioApexExpandOneBranch_meets (w := w) (h "folioApexExpandOneBranch" (fun i =>
-    folioApexExpandOneBranch (i "folioApexCopySuffix")) (by simp [folioApexExpandMod])) hCopy
+    folioApexExpandOneBranch (i "folioApexCopySuffix")) (by first | mem_step | simp [folioApexExpandMod])) hCopy
   have hExpAll := folioApexExpandAllBranches_meets (w := w) (h "folioApexExpandAllBranches" (fun i =>
-    folioApexExpandAllBranches (i "folioApexExpandOneBranch")) (by simp [folioApexExpandMod])) hExpOne
+    folioApexExpandAllBranches (i "folioApexExpandOneBranch")) (by first | mem_step | simp [folioApexExpandMod])) hExpOne
   have hScan := folioApexScanApexJoins_meets (w := w) (h "folioApexScanApexJoins" (fun i =>
-    folioApexScanApexJoins (i "folioApexClassifyApexEdge")) (by simp [folioApexExpandMod])) hClass
+    folioApexScanApexJoins (i "folioApexClassifyApexEdge")) (by first | mem_step | simp [folioApexExpandMod])) hClass
   have hP1 := folioApexExpandBranchesPhase_meets (w := w) (h "folioApexExpandBranchesPhase" (fun i =>
-    folioApexExpandBranchesPhase (i "folioApexFillArr") (i "folioApexExpandAllBranches")) (by simp [folioApexExpandMod])) hFill hExpAll
+    folioApexExpandBranchesPhase (i "folioApexFillArr") (i "folioApexExpandAllBranches")) (by first | mem_step | simp [folioApexExpandMod])) hFill hExpAll
   have hP2 := folioApexExpandJoinsPhase_meets (w := w) (h "folioApexExpandJoinsPhase" (fun i =>
-    folioApexExpandJoinsPhase (i "folioApexFillArr") (i "folioApexScanApexJoins")) (by simp [folioApexExpandMod])) hFill hScan
+    folioApexExpandJoinsPhase (i "folioApexFillArr") (i "folioApexScanApexJoins")) (by first | mem_step | simp [folioApexExpandMod])) hFill hScan
   exact folioApexExpandApexModel_meets (w := w) (h "folioApexExpandApexModel" (fun i =>
     folioApexExpandApexModel (i "folioApexExpandBranchesPhase") (i "folioApexExpandJoinsPhase"))
-    (by simp [folioApexExpandMod])) hP1 hP2
+    (by first | mem_step | simp [folioApexExpandMod])) hP1 hP2
 
 end FolioApexExpand
 

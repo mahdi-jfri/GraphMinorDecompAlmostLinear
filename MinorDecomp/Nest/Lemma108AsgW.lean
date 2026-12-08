@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108SideCut
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The words of the assignment (a step of `splitEntry`)

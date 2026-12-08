@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoStripRectRunSpec
 public import MinorDecomp.Nest.BandAlgoStripRectRunMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The steps of the rectangle of a strip, as values (`BandStripRectInput.MtrG`, …)

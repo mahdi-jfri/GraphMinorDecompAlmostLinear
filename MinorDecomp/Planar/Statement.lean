@@ -5,6 +5,7 @@ public import MinorDecomp.Statement.Surface
 public import Mathlib.Computability.Partrec
 import MinorDecomp.Maps.Surfaces
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Target statement of Leaf and Seymour (2015), Theorem 1.2

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphOps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The internal-connectivity test in Korhonen's Lemma 11.2

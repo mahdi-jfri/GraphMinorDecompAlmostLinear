@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesLoop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Facts of Each Level from the Facts of the Data (`BandAlgoPlanarRunCyclesOk`)

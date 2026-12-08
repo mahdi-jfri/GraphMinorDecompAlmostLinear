@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TreeBranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Inequality `(1)` (`lean_side`) and the weighted centroid (`exists_centroid`)

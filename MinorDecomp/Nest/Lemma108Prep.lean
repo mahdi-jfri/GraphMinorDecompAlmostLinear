@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.Lemma107Full
 public import MinorDecomp.Nest.Lemma108Sites
 public import MinorDecomp.Surface.Support
 import Mathlib.Computability.Primrec.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of Lemma 10.8

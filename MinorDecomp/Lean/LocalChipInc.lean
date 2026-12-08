@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalChipLists
 public import MinorDecomp.Lean.HGraphOpsBase
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The hyperedges at a vertex (for Korhonen's Lemma 7.3)

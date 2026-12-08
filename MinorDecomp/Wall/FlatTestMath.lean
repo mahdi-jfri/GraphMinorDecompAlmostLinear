@@ -4,6 +4,7 @@ public import MinorDecomp.Grid.WallFlat
 public import MinorDecomp.Wram.ComponentsOff
 public import MinorDecomp.Wram.Induced
 import MinorDecomp.Society.Disk
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical bridge for the wall flatness test (Section 13)

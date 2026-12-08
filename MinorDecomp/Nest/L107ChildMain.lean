@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildPack
 public import MinorDecomp.Nest.L107ChildMainBounds
 public import MinorDecomp.Nest.L107ChildMainAns
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The children step of Lemma 10.7 for the planar kind

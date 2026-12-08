@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TubrAlgoStage
 public import MinorDecomp.Lean.LeanContractML47
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Theorem 1.2 (`LeanContract`)

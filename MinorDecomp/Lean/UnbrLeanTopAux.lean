@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanLeaves
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Two small programs for Main Lemma 4.9

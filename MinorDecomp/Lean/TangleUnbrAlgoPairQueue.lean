@@ -1,6 +1,7 @@
 module
 
 public import WordRAM.Std.Stack
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The queue of torso-edge pairs in Korhonen's Lemma 11.4

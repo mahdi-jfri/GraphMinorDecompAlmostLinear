@@ -5,6 +5,7 @@ public import MinorDecomp.Drivers.SplitLargeStage2B
 public import MinorDecomp.Drivers.SplitSmallBag
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Budget parameters, monotonicity helpers, and small-bag branch (`SplitSmallBranch`)

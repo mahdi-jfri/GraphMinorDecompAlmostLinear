@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108PasteGlue
 public import MinorDecomp.Nest.Lemma102Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two pastes of `pasteEntry` give an answer of the parent

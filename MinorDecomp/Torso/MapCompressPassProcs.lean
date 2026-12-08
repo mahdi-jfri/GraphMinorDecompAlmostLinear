@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Torso.MapCompressPass
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pass-level Word-RAM procedures for linear-time `BaseMap` compression (`MapCompressPassProcs`)

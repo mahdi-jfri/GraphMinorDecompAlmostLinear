@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.WidthFits
 import WordRAM.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linking the width test

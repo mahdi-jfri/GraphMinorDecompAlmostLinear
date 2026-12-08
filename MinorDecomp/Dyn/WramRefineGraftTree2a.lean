@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftTree1
 public import MinorDecomp.Dyn.WramRefineGraftLTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Component Grafting — Phase 3b-1 (Log Table, Leaf Grouping, Bag Fill, Bucketing)

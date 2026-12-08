@@ -7,6 +7,7 @@ public import MinorDecomp.Folio.CliqueGroupMath
 public import MinorDecomp.Folio.Exchange
 public import MinorDecomp.Folio.RecursionMath
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical Gluing Bridge for Lemma 14.1 (`GlueAlgoMath`)

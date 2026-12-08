@@ -4,6 +4,8 @@ public import MinorDecomp.Dyn.WramDynOpsModDefs
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uniform Operation Specifications for `dynOpsMod` (`WramDynOpsMod`)
@@ -85,105 +87,105 @@ theorem dynOpsMod_init_meets :
     dynFillCost, dynCopyCost, dynInitKref,
     computable_dynInitKref, dynFillCost_le, dynCopyCost_le, ?_⟩
   intro leanName evalName w prog idx Mfun B_M T_M hpl hevalM
-  have ha := dynOpsMod_sub_placed hpl arrayMod (by simp [dynOpsModules])
-  have ht := dynOpsMod_sub_placed hpl typSeqMod (by simp [dynOpsModules])
-  have hclC := dynOpsMod_sub_placed hpl clCoreMod (by simp [dynOpsModules])
-  have hclT := dynOpsMod_sub_placed hpl clTorsoMod (by simp [dynOpsModules])
-  have hclA := dynOpsMod_sub_placed hpl clAutMod (by simp [dynOpsModules])
-  have hclW := dynOpsMod_sub_placed hpl clAutWrapMod (by simp [dynOpsModules])
-  have hpd := dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by simp [dynOpsModules])
-  have hpr := dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by simp [dynOpsModules])
-  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by simp [dynOpsModules])
-  have hwe := dynOpsMod_sub_placed hpl witnessEvalMod (by simp [dynOpsModules])
-  have hwp := dynOpsMod_sub_placed hpl witPrefixMod (by simp [dynOpsModules])
-  have htd := dynOpsMod_sub_placed hpl dynTDMod (by simp [dynOpsModules])
-  have hdta := dynOpsMod_sub_placed hpl dtaCompileCoreMod (by simp [dynOpsModules])
-  have hih := dynOpsMod_sub_placed hpl (dynInitHelperMod evalName) (by simp [dynOpsModules])
+  have ha := dynOpsMod_sub_placed hpl arrayMod (by first | mem_step | simp [dynOpsModules])
+  have ht := dynOpsMod_sub_placed hpl typSeqMod (by first | mem_step | simp [dynOpsModules])
+  have hclC := dynOpsMod_sub_placed hpl clCoreMod (by first | mem_step | simp [dynOpsModules])
+  have hclT := dynOpsMod_sub_placed hpl clTorsoMod (by first | mem_step | simp [dynOpsModules])
+  have hclA := dynOpsMod_sub_placed hpl clAutMod (by first | mem_step | simp [dynOpsModules])
+  have hclW := dynOpsMod_sub_placed hpl clAutWrapMod (by first | mem_step | simp [dynOpsModules])
+  have hpd := dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by first | mem_step | simp [dynOpsModules])
+  have hpr := dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by first | mem_step | simp [dynOpsModules])
+  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by first | mem_step | simp [dynOpsModules])
+  have hwe := dynOpsMod_sub_placed hpl witnessEvalMod (by first | mem_step | simp [dynOpsModules])
+  have hwp := dynOpsMod_sub_placed hpl witPrefixMod (by first | mem_step | simp [dynOpsModules])
+  have htd := dynOpsMod_sub_placed hpl dynTDMod (by first | mem_step | simp [dynOpsModules])
+  have hdta := dynOpsMod_sub_placed hpl dtaCompileCoreMod (by first | mem_step | simp [dynOpsModules])
+  have hih := dynOpsMod_sub_placed hpl (dynInitHelperMod evalName) (by first | mem_step | simp [dynOpsModules])
   have hcomp := dtaCompile_meets_unif (ws := w) ha hdta
   have hpow : Meets w prog (idx "dtaPow")
       ((dtaPowSpec w).withCost fun (_, e) _ => 40 * (e + 1)) :=
     (dtaPow_meets (hdta "dtaPow" (fun _ => dtaPow)
-      (by simp [dtaCompileCoreMod, dtaCompileMod]))).withCost_mono
+      (by first | mem_step | simp [dtaCompileCoreMod, dtaCompileMod]))).withCost_mono
       fun (_, e) _ => by dsimp only; wr_omega
   have hlog : Meets w prog (idx "dynLog2")
       ((dynLog2Spec w).withCost fun x _ => 35 * (Nat.log 2 x + 1)) :=
-    (dynLog2_meets (hih "dynLog2" (fun _ => dynLog2) (by simp [dynInitHelperMod]))).withCost_mono
+    (dynLog2_meets (hih "dynLog2" (fun _ => dynLog2) (by first | mem_step | simp [dynInitHelperMod]))).withCost_mono
       fun x _ => by wr_omega
   have hseq : Meets w prog (idx "dynFindSeqLen")
       ((dynFindSeqLenSpec w).withCost fun (c, N) _ => 60 * (heightSeqLen c N + 1)) :=
     (dynFindSeqLen_meets (hih "dynFindSeqLen" (fun _ => dynFindSeqLen)
-      (by simp [dynInitHelperMod]))).withCost_mono fun (c, N) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [dynInitHelperMod]))).withCost_mono fun (c, N) _ => by dsimp only; wr_omega
   have hpot : Meets w prog (idx "dynComputePotConst")
       ((dynComputePotConstSpec w).withCost fun (M, k, cCl) _ =>
         80 * (leanDynWidth k + k + Nat.log 2 (M * (leanDynWidth k + 3 + 2 * cCl)) +
           Nat.log 2 (2 * (leanDynWidth k + 3 + 2 * cCl) + 2) + 10)) :=
     (dynComputePotConst_meets
       (hih "dynComputePotConst" (fun i => dynComputePotConst (i "dtaPow") (i "dynLog2"))
-        (by simp [dynInitHelperMod])) hpow hlog).withCost_mono fun (M, k, cCl) _ => by
+        (by first | mem_step | simp [dynInitHelperMod])) hpow hlog).withCost_mono fun (M, k, cCl) _ => by
       dsimp only; wr_omega
   have hsh := dynComputeShrinkScr_meets (ws := w)
-    (hih "dynComputeShrinkScr" (fun _ => dynComputeShrinkScr) (by simp [dynInitHelperMod]))
-  have hrd := dynOpsMod_sub_placed hpl refineDriverMod (by simp [dynOpsModules])
+    (hih "dynComputeShrinkScr" (fun _ => dynComputeShrinkScr) (by first | mem_step | simp [dynInitHelperMod]))
+  have hrd := dynOpsMod_sub_placed hpl refineDriverMod (by first | mem_step | simp [dynOpsModules])
   have hrefEval := refEvalScr_meets (ws := w)
-    (hrd "refEvalScr" (fun _ => refEvalScr) (by simp [refineDriverMod]))
+    (hrd "refEvalScr" (fun _ => refEvalScr) (by first | mem_step | simp [refineDriverMod]))
   have hrefTab := dynComputeRefTab_meets
     (hih "dynComputeRefTab" (fun i => dynComputeRefTab (i "dtaPow") (i "refEvalScr"))
-      (by simp [dynInitHelperMod])) hpow hrefEval
+      (by first | mem_step | simp [dynInitHelperMod])) hpow hrefEval
   have hrefFac : Meets w prog (idx "dynComputeRefScrFac")
       ((dynComputeRefScrFacSpec w).withCost fun (_, k) _ => dynInitKref k) :=
     dynComputeRefScrFac_meets
       (hih "dynComputeRefScrFac" (fun i => dynComputeRefScrFac (i "dtaPow")
-        (i "dynComputeRefTab")) (by simp [dynInitHelperMod])) hpow hrefTab
+        (i "dynComputeRefTab")) (by first | mem_step | simp [dynInitHelperMod])) hpow hrefTab
   have hmax := dynMax_meets (ws := w)
-    (hih "dynMax" (fun _ => dynMax) (by simp [dynInitHelperMod]))
+    (hih "dynMax" (fun _ => dynMax) (by first | mem_step | simp [dynInitHelperMod]))
   have hhdrSc := dynWriteHdrScalars_meets
     (hih "dynWriteHdrScalars" (fun i => dynWriteHdrScalars (i "dtaPow") (i "dynLog2")
       (i "dynFindSeqLen") (i "dynComputePotConst") (i "dynComputeShrinkScr")
-      (i "dynComputeRefScrFac") (i "dynMax")) (by simp [dynInitHelperMod]))
+      (i "dynComputeRefScrFac") (i "dynMax")) (by first | mem_step | simp [dynInitHelperMod]))
     hpow hlog hseq hpot hsh hrefFac hmax
   have hhdrP1 := dynWriteHdrPtrs1_meets (ws := w)
-    (hih "dynWriteHdrPtrs1" (fun _ => dynWriteHdrPtrs1) (by simp [dynInitHelperMod]))
+    (hih "dynWriteHdrPtrs1" (fun _ => dynWriteHdrPtrs1) (by first | mem_step | simp [dynInitHelperMod]))
   have hhdrP2 := dynWriteHdrPtrs2_meets
     (hih "dynWriteHdrPtrs2" (fun i => dynWriteHdrPtrs2 (i "dtaPow"))
-      (by simp [dynInitHelperMod])) hpow
+      (by first | mem_step | simp [dynInitHelperMod])) hpow
   have hwhdr := dynInitWriteHdr_meets
     (hih "dynInitWriteHdr" (fun i => dynInitWriteHdr (i "dynWriteHdrScalars")
-      (i "dynWriteHdrPtrs1") (i "dynWriteHdrPtrs2")) (by simp [dynInitHelperMod]))
+      (i "dynWriteHdrPtrs1") (i "dynWriteHdrPtrs2")) (by first | mem_step | simp [dynInitHelperMod]))
     hhdrSc hhdrP1 hhdrP2
   have hcopyRaw := copy_meets (w := w)
-    (ha "copy" (fun _ => WordRAM.Std.copy) (by simp [arrayMod]))
+    (ha "copy" (fun _ => WordRAM.Std.copy) (by first | mem_step | simp [arrayMod]))
   have hfillRaw := fill_meets (w := w)
-    (ha "fill" (fun _ => WordRAM.Std.fill) (by simp [arrayMod]))
+    (ha "fill" (fun _ => WordRAM.Std.fill) (by first | mem_step | simp [arrayMod]))
   have hctx := dynInitCtxs_meets
     (hih "dynInitCtxs" (fun i => dynInitCtxs (i "dtaPow") (i "copy"))
-      (by simp [dynInitHelperMod])) hpow hcopyRaw
+      (by first | mem_step | simp [dynInitHelperMod])) hpow hcopyRaw
   have htree : Meets w prog (idx "tdInitEmptyTree")
       ((tdInitEmptyTreeSpec w).withCost fun (n, cap, B) _ => 120 * (cap * B + n + 1)) :=
     (tdInitEmptyTree_meets (htd "tdInitEmptyTree" (fun _ => tdInitEmptyTree)
-      (by simp [dynTDMod]))).withCost_mono fun (n, cap, B) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [dynTDMod]))).withCost_mono fun (n, cap, B) _ => by dsimp only; wr_omega
   have hstats := tdInitEmptyStats_meets_cap (ws := w)
-    (htd "tdInitEmptyStats" (fun _ => tdInitEmptyStats) (by simp [dynTDMod]))
+    (htd "tdInitEmptyStats" (fun _ => tdInitEmptyStats) (by first | mem_step | simp [dynTDMod]))
   have hfree := dynInitFreeStack_meets (ws := w)
-    (hih "dynInitFreeStack" (fun _ => dynInitFreeStack) (by simp [dynInitHelperMod]))
+    (hih "dynInitFreeStack" (fun _ => dynInitFreeStack) (by first | mem_step | simp [dynInitHelperMod]))
   have harr := dynInitEmptyArrays_meets
     (hih "dynInitEmptyArrays" (fun i => dynInitEmptyArrays (i "fill") (i "tdInitEmptyTree")
-      (i "tdInitEmptyStats") (i "dynInitFreeStack")) (by simp [dynInitHelperMod]))
+      (i "tdInitEmptyStats") (i "dynInitFreeStack")) (by first | mem_step | simp [dynInitHelperMod]))
     hfillRaw htree hstats hfree
   have hrev := dynInitRevOrder_meets (ws := w)
-    (hih "dynInitRevOrder" (fun _ => dynInitRevOrder) (by simp [dynInitHelperMod]))
+    (hih "dynInitRevOrder" (fun _ => dynInitRevOrder) (by first | mem_step | simp [dynInitHelperMod]))
   have hclReb := clRebuildBottomUp_meets_unif (ws := w) ha ht hclC hclT hclA hclW hpd hpr
   have hwitReb := witRebuildBottomUp_meets_unif (ws := w) hpd hwa hwe hwp
   have hreb := dynInitRunRebuilds_meets
     (hih "dynInitRunRebuilds" (fun i => dynInitRunRebuilds (i "dynInitRevOrder")
-      (i "tdRebuildBottomUp") (i "witTdRebuildBottomUp")) (by simp [dynInitHelperMod]))
+      (i "tdRebuildBottomUp") (i "witTdRebuildBottomUp")) (by first | mem_step | simp [dynInitHelperMod]))
     hrev hclReb hwitReb
   have hfin := dynInitFinalize_meets
     (hih "dynInitFinalize" (fun i => dynInitFinalize (i "dynInitCtxs")
-      (i "dynInitEmptyArrays") (i "dynInitRunRebuilds")) (by simp [dynInitHelperMod]))
+      (i "dynInitEmptyArrays") (i "dynInitRunRebuilds")) (by first | mem_step | simp [dynInitHelperMod]))
     hctx harr hreb
   have hinit := dynInit_meets
     (hih "dynInit" (fun i => dynInit (i evalName) (i "compileWitnessDTA")
-      (i "dynInitWriteHdr") (i "dynInitFinalize")) (by simp [dynInitHelperMod]))
+      (i "dynInitWriteHdr") (i "dynInitFinalize")) (by first | mem_step | simp [dynInitHelperMod]))
     hevalM hcomp hwhdr hfin
   exact hinit.withCost_mono fun d _ => by wr_omega
 
@@ -205,22 +207,22 @@ theorem dynOpsMod_delEdge_meets :
               K * dynDelEdgeCost M k numColors φ d.s.n) := by
   refine ⟨180 + 70 + kClRebuild + kWitRebuild + 250, ?_⟩
   intro leanName evalName w prog idx hpl M k numColors φ
-  have ha := dynOpsMod_sub_placed hpl arrayMod (by simp [dynOpsModules])
-  have ht := dynOpsMod_sub_placed hpl typSeqMod (by simp [dynOpsModules])
-  have hclC := dynOpsMod_sub_placed hpl clCoreMod (by simp [dynOpsModules])
-  have hclT := dynOpsMod_sub_placed hpl clTorsoMod (by simp [dynOpsModules])
-  have hclA := dynOpsMod_sub_placed hpl clAutMod (by simp [dynOpsModules])
-  have hclW := dynOpsMod_sub_placed hpl clAutWrapMod (by simp [dynOpsModules])
-  have hpd := dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by simp [dynOpsModules])
-  have hpr := dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by simp [dynOpsModules])
-  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by simp [dynOpsModules])
-  have hwe := dynOpsMod_sub_placed hpl witnessEvalMod (by simp [dynOpsModules])
-  have hwp := dynOpsMod_sub_placed hpl witPrefixMod (by simp [dynOpsModules])
-  have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by simp [dynOpsModules])
+  have ha := dynOpsMod_sub_placed hpl arrayMod (by first | mem_step | simp [dynOpsModules])
+  have ht := dynOpsMod_sub_placed hpl typSeqMod (by first | mem_step | simp [dynOpsModules])
+  have hclC := dynOpsMod_sub_placed hpl clCoreMod (by first | mem_step | simp [dynOpsModules])
+  have hclT := dynOpsMod_sub_placed hpl clTorsoMod (by first | mem_step | simp [dynOpsModules])
+  have hclA := dynOpsMod_sub_placed hpl clAutMod (by first | mem_step | simp [dynOpsModules])
+  have hclW := dynOpsMod_sub_placed hpl clAutWrapMod (by first | mem_step | simp [dynOpsModules])
+  have hpd := dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by first | mem_step | simp [dynOpsModules])
+  have hpr := dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by first | mem_step | simp [dynOpsModules])
+  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by first | mem_step | simp [dynOpsModules])
+  have hwe := dynOpsMod_sub_placed hpl witnessEvalMod (by first | mem_step | simp [dynOpsModules])
+  have hwp := dynOpsMod_sub_placed hpl witPrefixMod (by first | mem_step | simp [dynOpsModules])
+  have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by first | mem_step | simp [dynOpsModules])
   have hclr := dynClearEdgeH_meets_unif (ws := w)
-    (hoe "dynClearEdgeH" (fun i => dynClearEdgeH (i "clIdxOf")) (by simp [dynOpsEntryMod])) hclC
+    (hoe "dynClearEdgeH" (fun i => dynClearEdgeH (i "clIdxOf")) (by first | mem_step | simp [dynOpsEntryMod])) hclC
   have hpath := tdPathToRootH_meets_unif (ws := w)
-    (hoe "tdPathToRootH" (fun _ => tdPathToRootH) (by simp [dynOpsEntryMod]))
+    (hoe "tdPathToRootH" (fun _ => tdPathToRootH) (by first | mem_step | simp [dynOpsEntryMod]))
   have hcl := clRebuildBottomUp_meets_unif (ws := w) ha ht hclC hclT hclA hclW hpd hpr
     (leanSmallClosureC k)
   have hwit : ∀ (s : ColoredGraph numColors),
@@ -241,7 +243,7 @@ theorem dynOpsMod_delEdge_meets :
       (dynEllAut k) numColors s.n s.colorMask (witnessDTA (dynEllAut k) numColors φ)
   exact dynDelEdge_meets φ
     (hoe "dynDelEdge" (fun i => dynDelEdge (i "dynClearEdgeH") (i "tdPathToRootH")
-      (i "tdRebuildBottomUp") (i "witTdRebuildBottomUp")) (by simp [dynOpsEntryMod]))
+      (i "tdRebuildBottomUp") (i "witTdRebuildBottomUp")) (by first | mem_step | simp [dynOpsEntryMod]))
     hclr hpath hcl hwit
 
 /-- Uniform-constant verification of `"dynFlipColor"` in `dynOpsMod`, matching the exact type of
@@ -256,17 +258,17 @@ theorem dynOpsMod_flipColor_meets :
               K * dynFlipColorCost M k numColors φ d.s.n) := by
   refine ⟨30 + 70 + kWitRebuild + 200, ?_⟩
   intro leanName evalName w prog idx hpl M k numColors φ
-  have hpd := dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by simp [dynOpsModules])
-  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by simp [dynOpsModules])
-  have hwe := dynOpsMod_sub_placed hpl witnessEvalMod (by simp [dynOpsModules])
-  have hwp := dynOpsMod_sub_placed hpl witPrefixMod (by simp [dynOpsModules])
-  have htd := dynOpsMod_sub_placed hpl dynTDMod (by simp [dynOpsModules])
-  have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by simp [dynOpsModules])
+  have hpd := dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by first | mem_step | simp [dynOpsModules])
+  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by first | mem_step | simp [dynOpsModules])
+  have hwe := dynOpsMod_sub_placed hpl witnessEvalMod (by first | mem_step | simp [dynOpsModules])
+  have hwp := dynOpsMod_sub_placed hpl witPrefixMod (by first | mem_step | simp [dynOpsModules])
+  have htd := dynOpsMod_sub_placed hpl dynTDMod (by first | mem_step | simp [dynOpsModules])
+  have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by first | mem_step | simp [dynOpsModules])
   have hflip : Meets w prog (idx "tdFlipVertexColor")
       ((tdFlipVertexColorSpec w).withCost fun _ _ => 30 * 1) :=
     (tdFlipVertexColor_meets_unif (ws := w) htd).withCost_mono fun _ _ => by wr_omega
   have hpath := tdPathToRootH_meets_unif (ws := w)
-    (hoe "tdPathToRootH" (fun _ => tdPathToRootH) (by simp [dynOpsEntryMod]))
+    (hoe "tdPathToRootH" (fun _ => tdPathToRootH) (by first | mem_step | simp [dynOpsEntryMod]))
   have hwit : ∀ (s : ColoredGraph numColors),
       Meets w prog (idx "witTdRebuildBottomUp")
         ((tdRebuildBottomUpSpec w
@@ -285,7 +287,7 @@ theorem dynOpsMod_flipColor_meets :
       (dynEllAut k) numColors s.n s.colorMask (witnessDTA (dynEllAut k) numColors φ)
   exact dynFlipColor_meets φ
     (hoe "dynFlipColor" (fun i => dynFlipColor (i "tdFlipVertexColor") (i "tdPathToRootH")
-      (i "witTdRebuildBottomUp")) (by simp [dynOpsEntryMod]))
+      (i "witTdRebuildBottomUp")) (by first | mem_step | simp [dynOpsEntryMod]))
     hflip hpath hwit
 
 /-- Uniform-constant verification of `"dynQuery"` in `dynOpsMod`, matching the exact type of
@@ -300,11 +302,11 @@ theorem dynOpsMod_query_meets :
               K * dynQueryCost M k numColors φ d.s.n) := by
   refine ⟨60 + 120, ?_⟩
   intro leanName evalName w prog idx hpl M k numColors φ
-  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by simp [dynOpsModules])
-  have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by simp [dynOpsModules])
+  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by first | mem_step | simp [dynOpsModules])
+  have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by first | mem_step | simp [dynOpsModules])
   have hext := witExtract_meets_unif (ws := w) hwa
   exact dynQuery_meets φ
-    (hoe "dynQuery" (fun i => dynQuery (i "witExtract")) (by simp [dynOpsEntryMod]))
+    (hoe "dynQuery" (fun i => dynQuery (i "witExtract")) (by first | mem_step | simp [dynOpsEntryMod]))
     hext
 
 /-- Uniform-constant verification of `"dynAddEdgeFast"` in `dynOpsMod`. -/
@@ -318,37 +320,37 @@ theorem dynOpsMod_addEdgeFast_meets :
               K * dynDelEdgeCost M k numColors φ d.s.n) := by
   refine ⟨130 + 180 + 70 + kClRebuild + kWitRebuild + 280, ?_⟩
   intro leanName evalName w prog idx hpl M k numColors φ
-  have ha := dynOpsMod_sub_placed hpl arrayMod (by simp [dynOpsModules])
-  have ht := dynOpsMod_sub_placed hpl typSeqMod (by simp [dynOpsModules])
-  have hclC := dynOpsMod_sub_placed hpl clCoreMod (by simp [dynOpsModules])
-  have hclT := dynOpsMod_sub_placed hpl clTorsoMod (by simp [dynOpsModules])
-  have hclA := dynOpsMod_sub_placed hpl clAutMod (by simp [dynOpsModules])
-  have hclW := dynOpsMod_sub_placed hpl clAutWrapMod (by simp [dynOpsModules])
-  have hpd := dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by simp [dynOpsModules])
-  have hpr := dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by simp [dynOpsModules])
-  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by simp [dynOpsModules])
-  have hwe := dynOpsMod_sub_placed hpl witnessEvalMod (by simp [dynOpsModules])
-  have hwp := dynOpsMod_sub_placed hpl witPrefixMod (by simp [dynOpsModules])
-  have hst := dynOpsMod_sub_placed hpl (strengthenDriverMod "refRefine") (by simp [dynOpsModules])
-  have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by simp [dynOpsModules])
+  have ha := dynOpsMod_sub_placed hpl arrayMod (by first | mem_step | simp [dynOpsModules])
+  have ht := dynOpsMod_sub_placed hpl typSeqMod (by first | mem_step | simp [dynOpsModules])
+  have hclC := dynOpsMod_sub_placed hpl clCoreMod (by first | mem_step | simp [dynOpsModules])
+  have hclT := dynOpsMod_sub_placed hpl clTorsoMod (by first | mem_step | simp [dynOpsModules])
+  have hclA := dynOpsMod_sub_placed hpl clAutMod (by first | mem_step | simp [dynOpsModules])
+  have hclW := dynOpsMod_sub_placed hpl clAutWrapMod (by first | mem_step | simp [dynOpsModules])
+  have hpd := dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by first | mem_step | simp [dynOpsModules])
+  have hpr := dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by first | mem_step | simp [dynOpsModules])
+  have hwa := dynOpsMod_sub_placed hpl witnessAutMod (by first | mem_step | simp [dynOpsModules])
+  have hwe := dynOpsMod_sub_placed hpl witnessEvalMod (by first | mem_step | simp [dynOpsModules])
+  have hwp := dynOpsMod_sub_placed hpl witPrefixMod (by first | mem_step | simp [dynOpsModules])
+  have hst := dynOpsMod_sub_placed hpl (strengthenDriverMod "refRefine") (by first | mem_step | simp [dynOpsModules])
+  have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by first | mem_step | simp [dynOpsModules])
   have hidx : Meets w prog (idx "clIdxOf")
       ((clIdxOfSpec w).withCost fun (xs, _) _ => 30 * (xs.length + 1)) :=
-    (clIdxOf_meets (hclC "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
+    (clIdxOf_meets (hclC "clIdxOf" (fun _ => clIdxOf) (by first | mem_step | simp [clCoreMod]))).withCost_mono
       fun (xs, _) _ => by dsimp only; wr_omega
   have hchk : Meets w prog (idx "dynCheckSharedBagH")
       ((dynCheckSharedBagHSpec w).withCost fun d _ => 130 * (d.B + 1)) :=
     (dynCheckSharedBagH_meets (Tidx := fun l => 30 * (l + 1))
       (hoe "dynCheckSharedBagH" (fun i => dynCheckSharedBagH (i "clIdxOf"))
-        (by simp [dynOpsEntryMod]))
+        (by first | mem_step | simp [dynOpsEntryMod]))
       hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by wr_omega))).withCost_mono fun d _ => by wr_omega
   have hplc : Meets w prog (idx "tdPlaceEdgeH")
       ((tdPlaceEdgeHSpec w).withCost fun d _ => 180 * (d.B + 1)) :=
     (tdPlaceEdgeH_meets (Tidx := fun l => 30 * (l + 1))
       (hst "tdPlaceEdgeH" (fun i => tdPlaceEdgeH (i "clIdxOf"))
-        (by simp [strengthenDriverMod]))
+        (by first | mem_step | simp [strengthenDriverMod]))
       hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by wr_omega))).withCost_mono fun d _ => by wr_omega
   have hpath := tdPathToRootH_meets_unif (ws := w)
-    (hoe "tdPathToRootH" (fun _ => tdPathToRootH) (by simp [dynOpsEntryMod]))
+    (hoe "tdPathToRootH" (fun _ => tdPathToRootH) (by first | mem_step | simp [dynOpsEntryMod]))
   have hcl := clRebuildBottomUp_meets_unif (ws := w) ha ht hclC hclT hclA hclW hpd hpr
     (leanSmallClosureC k)
   have hwit : ∀ (s : ColoredGraph numColors),
@@ -370,7 +372,7 @@ theorem dynOpsMod_addEdgeFast_meets :
   exact dynAddEdgeFast_meets φ
     (hoe "dynAddEdgeFast" (fun i => dynAddEdgeFast (i "dynCheckSharedBagH") (i "tdPlaceEdgeH")
       (i "tdPathToRootH") (i "tdRebuildBottomUp") (i "witTdRebuildBottomUp"))
-      (by simp [dynOpsEntryMod]))
+      (by first | mem_step | simp [dynOpsEntryMod]))
     hchk hplc hpath hcl hwit
 
 /-- Uniform-constant verification of `"dynStrengthen"` in `dynOpsMod` given a verified
@@ -387,19 +389,19 @@ theorem dynOpsMod_strengthen_meets (Kref : ℕ) :
             ((dynStrengthenSpec w C C' K).withCost fun d _ => K * d.credits) := by
   obtain ⟨K₀, hK₀⟩ := strengthenDriverMod_meets Kref
   refine ⟨K₀, fun leanName evalName w prog idx C C' hpl href K hK => hK₀
-    (dynOpsMod_sub_placed hpl arrayMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl typSeqMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl clCoreMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl clTorsoMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl clAutMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl clAutWrapMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl dynTDMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl witnessAutMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl witnessEvalMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl witPrefixMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl (strengthenDriverMod "refRefine") (by simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl arrayMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl typSeqMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl clCoreMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl clTorsoMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl clAutMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl clAutWrapMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl dynTDMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl witnessAutMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl witnessEvalMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl witPrefixMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl (strengthenDriverMod "refRefine") (by first | mem_step | simp [dynOpsModules]))
     href K hK⟩
 
 /-- Uniform-constant verification of `"dynShrink"` in `dynOpsMod` given a verified `[Lean]`
@@ -415,29 +417,29 @@ theorem dynOpsMod_shrink_meets :
             Ksh * ((d.s.n + 1) * dynShrinkCostConst d.M d.k d.numColors d.φ)) := by
   obtain ⟨Ksh, hKsh⟩ := shrinkDriverMod_meetsO
   refine ⟨Ksh, fun leanName evalName w prog idx C C' hpl hlean => hKsh
-    (dynOpsMod_sub_placed hpl arrayMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl typSeqMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl adjMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl bfsMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl tdDecodeBagsMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl tdDecodeTreeMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl tdBinarizeMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl leanInitMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl shallowTDMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl shallowDriverMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl (leanShallowMod leanName) (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl graphExtractMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl clCoreMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl clTorsoMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl clAutMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl clAutWrapMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl prefixEngineMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl witnessAutMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl witnessEvalMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl witPrefixMod (by simp [dynOpsModules]))
-    (dynOpsMod_sub_placed hpl shrinkDriverMod (by simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl arrayMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl typSeqMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl adjMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl bfsMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl tdDecodeBagsMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl tdDecodeTreeMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl tdBinarizeMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl leanInitMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl shallowTDMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl shallowDriverMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl (leanShallowMod leanName) (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl graphExtractMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl clCoreMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl clTorsoMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl clAutMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl clAutWrapMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl prefixEngineMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl (prefixDataMod "clAutEvalWrap") (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl (prefixDriverMod "tdRecomputeNode") (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl witnessAutMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl witnessEvalMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl witPrefixMod (by first | mem_step | simp [dynOpsModules]))
+    (dynOpsMod_sub_placed hpl shrinkDriverMod (by first | mem_step | simp [dynOpsModules]))
     hlean⟩
 
 /-- Assembles the full `DynOpsFacts dynOpsMod` record once `DynAddEdgeContractForm dynOpsMod`

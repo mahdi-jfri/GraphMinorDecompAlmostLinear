@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropE
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Stage 1 Procedure (`lcRunCrop`, Calls 1–10) for Crosscap Lemma 10.7

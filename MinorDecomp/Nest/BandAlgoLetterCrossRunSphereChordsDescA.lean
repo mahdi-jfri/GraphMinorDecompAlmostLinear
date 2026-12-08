@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueChordsDefs
 public import MinorDecomp.Nest.BandAlgoGlueRefine
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Chord-Pieces Descriptor Builder, Part A (`BandAlgoLetterCrossRunSphereChordsDescA`)

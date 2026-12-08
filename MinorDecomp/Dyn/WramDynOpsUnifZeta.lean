@@ -5,6 +5,8 @@ public import MinorDecomp.Dyn.WramZetaDP
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uniform-Constant Verification of Zeta DP Helper, Evaluation, and Step Modules (`WramDynOpsUnifZeta`)
@@ -42,42 +44,14 @@ private theorem zetaInsert_unif (K1 K2 K3 K4 : ℕ) :
     hK2.conseq (by
       intro ⟨buf1, buf2, tw, W⟩ args
       simp only [Spec.withCost, bkCharModeSpec]
-      rw [Assn.iSup_mul]; refine iSup_le fun pq1 => ?_
-      rw [Assn.iSup_mul]; refine iSup_le fun pq2 => ?_
-      rw [Assn.iSup_mul]; refine iSup_le fun pperm => ?_
-      rw [Assn.iSup_mul]; refine iSup_le fun pbounds => ?_
-      rw [Assn.iSup_mul]; refine iSup_le fun pseen => ?_
-      rw [Assn.iSup_mul]; refine iSup_le fun pseq1 => ?_
-      rw [Assn.iSup_mul]; refine iSup_le fun pseq2 => ?_
-      rw [Assn.iSup_mul]; refine iSup_le fun pdp => ?_
-      rw [show (⌜args = [pq1, pq2, tw, W, pperm, pbounds, pseen, pseq1, pseq2, pdp] ∧
-            buf1.length = bkStateWords tw W ∧ buf2.length = bkStateWords tw W ∧
-            buf1.getD 0 0 ≤ bkMaxNodes W ∧ buf2.getD 0 0 ≤ bkMaxNodes W ∧
-            (∀ i < buf1.getD 0 0, buf1.getD (1 + i * bkNodeWords tw W + W + 2) 0 ≤ 2 * tw + 3) ∧
-            (∀ i < buf2.getD 0 0, buf2.getD (1 + i * bkNodeWords tw W + W + 2) 0 ≤ 2 * tw + 3) ∧
-            bkStateWords tw W + (2 * tw + 3) * (2 * tw + 3) + 16 < 2 ^ ws⌝ *
-          Assn.list pq1 buf1 * Assn.list pq2 buf2 *
-          Assn.block pperm (buf1.getD 0 0) * Assn.block pbounds (buf1.getD 0 0) * Assn.block pseen (buf1.getD 0 0) *
-          Assn.block pseq1 (2 * tw + 3) * Assn.block pseq2 (2 * tw + 3) *
-          Assn.block pdp ((2 * tw + 3) * (2 * tw + 3))) * $(↑(K2 * zetaIsoCost tw W) : ℤ) =
-        ⌜args = [pq1, pq2, tw, W, pperm, pbounds, pseen, pseq1, pseq2, pdp] ∧
-            buf1.length = bkStateWords tw W ∧ buf2.length = bkStateWords tw W ∧
-            buf1.getD 0 0 ≤ bkMaxNodes W ∧ buf2.getD 0 0 ≤ bkMaxNodes W ∧
-            (∀ i < buf1.getD 0 0, buf1.getD (1 + i * bkNodeWords tw W + W + 2) 0 ≤ 2 * tw + 3) ∧
-            (∀ i < buf2.getD 0 0, buf2.getD (1 + i * bkNodeWords tw W + W + 2) 0 ≤ 2 * tw + 3) ∧
-            bkStateWords tw W + (2 * tw + 3) * (2 * tw + 3) + 16 < 2 ^ ws⌝ *
-          ((Assn.list pq1 buf1 * Assn.list pq2 buf2 *
-            Assn.block pperm (buf1.getD 0 0) * Assn.block pbounds (buf1.getD 0 0) * Assn.block pseen (buf1.getD 0 0) *
-            Assn.block pseq1 (2 * tw + 3) * Assn.block pseq2 (2 * tw + 3) *
-            Assn.block pdp ((2 * tw + 3) * (2 * tw + 3))) * $(↑(K2 * zetaIsoCost tw W) : ℤ)) from by ac_rfl]
-      refine Assn.pure_mul_le.mpr fun h => ?_
+      simp only [Assn.iSup_mul, iSup_le_iff]
+      intro pq1 pq2 pperm pbounds pseen pseq1 pseq2 pdp
+      simp only [mul_assoc]; refine Assn.pure_mul_le.mpr fun h => ?_
       have hm_le : buf1.getD 0 0 ≤ bkMaxNodes W := h.2.2.2.1
       have hcost : let m := buf1.getD 0 0; m ^ m * (m * (W + (tw + 1) * (tw + 1) + 1) + 1) + m + 1 ≤ zetaIsoCost tw W := by
         intro m
-        have hpow : m ^ m ≤ bkMaxNodes W ^ bkMaxNodes W := by
-          have h1 : m ^ m ≤ bkMaxNodes W ^ m := Nat.pow_le_pow_left hm_le m
-          have hMpos : 1 ≤ bkMaxNodes W := by unfold bkMaxNodes; wr_omega
-          exact le_trans h1 (Nat.pow_le_pow_right hMpos hm_le)
+        have hpow : m ^ m ≤ bkMaxNodes W ^ bkMaxNodes W :=
+          le_trans (Nat.pow_le_pow_left hm_le m) (Nat.pow_le_pow_right (by unfold bkMaxNodes; wr_omega) hm_le)
         have hfac : m * (W + (tw + 1) * (tw + 1) + 1) + 1 ≤
             bkMaxNodes W * (W + (tw + 1) * (tw + 1) + 1) + 1 :=
           Nat.add_le_add_right (Nat.mul_le_mul_right _ hm_le) 1
@@ -89,20 +63,12 @@ private theorem zetaInsert_unif (K1 K2 K3 K4 : ℕ) :
         have hle : c1 ≤ c2 := Nat.mul_le_mul_left K2 hcost
         have hsplit : $(↑c2 : ℤ) = $(↑c1 : ℤ) * $(↑(c2 - c1) : ℤ) := by
           rw [← Assn.credits_add]; congr 1; wr_omega
-        rw [hsplit]
-        exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (Int.natCast_nonneg _))
-      wr_set P := Assn.list pq1 buf1 * Assn.list pq2 buf2 *
-        Assn.block pperm (buf1.getD 0 0) * Assn.block pbounds (buf1.getD 0 0) * Assn.block pseen (buf1.getD 0 0) *
-        Assn.block pseq1 (2 * tw + 3) * Assn.block pseq2 (2 * tw + 3) *
-        Assn.block pdp ((2 * tw + 3) * (2 * tw + 3))
-      calc P * $(↑c2 : ℤ)
-          ≤ P * ($(↑c1 : ℤ) * Assn.gc) := Assn.mul_le_mul_of_le le_rfl hcred
-        _ = (P * $(↑c1 : ℤ)) * Assn.gc := by ac_rfl
-        _ ≤ _ * Assn.gc := Assn.mul_le_mul_of_le (by
-            refine Assn.mul_le_mul_of_le ?_ le_rfl
-            refine le_iSup_of_le pq1 (le_iSup_of_le pq2 (le_iSup_of_le pperm (le_iSup_of_le pbounds
-              (le_iSup_of_le pseen (le_iSup_of_le pseq1 (le_iSup_of_le pseq2 (le_iSup_of_le pdp ?_)))))))
-            exact (Assn.le_pure_mul h le_rfl).trans (le_of_eq (by dsimp only [P]; ac_rfl))) le_rfl)
+        rw [hsplit]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (Int.natCast_nonneg _))
+      refine le_iSup_of_le pq1 (le_iSup_of_le pq2 (le_iSup_of_le pperm (le_iSup_of_le pbounds
+        (le_iSup_of_le pseen (le_iSup_of_le pseq1 (le_iSup_of_le pseq2 (le_iSup_of_le pdp ?_)))))))
+      refine Assn.le_pure_mul h ?_
+      iterate 8 refine Assn.mul_le_mul_of_le le_rfl ?_
+      exact hcred)
       (fun _ _ _ => Assn.le_mul_gc _)
   have hchk := zetaCheckOne_meets
     (Tseq := fun n => K1 * (n + 1)) (Tiso := fun tw W => K2 * zetaIsoCost tw W) (Tlex := K3 * 1)
@@ -157,16 +123,16 @@ theorem zetaDPMod_meets_unif :
   have ⟨hseq, _, _, _⟩ := hbkc (ws := ws) ha hc
   have ⟨_, hiso, _, _, _⟩ := hbkk (ws := ws) ha ht hc hk
   have hlex : Meets ws prog (idx "zetaLexLt") ((zetaLexLtSpec ws).withCost fun _ _ => 40 * 1) :=
-    (zetaLexLt_meets (hz "zetaLexLt" (fun _ => zetaLexLt) (by simp [zetaDPMod]))).withCost_mono
+    (zetaLexLt_meets (hz "zetaLexLt" (fun _ => zetaLexLt) (by mem_step))).withCost_mono
       fun _ _ => by wr_omega
   have hroot : Meets ws prog (idx "zetaFindRoot")
       ((zetaFindRootSpec ws).withCost fun ⟨_, _, _, _, _, es⟩ _ => 50 * (es.length + 1)) :=
-    (zetaFindRoot_meets (hz "zetaFindRoot" (fun _ => zetaFindRoot) (by simp [zetaDPMod]))).withCost_mono
+    (zetaFindRoot_meets (hz "zetaFindRoot" (fun _ => zetaFindRoot) (by mem_step))).withCost_mono
       fun ⟨_, _, _, _, _, es⟩ _ => by dsimp only; wr_omega
   have hpChk := hz "zetaCheckOne"
-    (fun i => zetaCheckOne (i "sliceEqual") (i "bkCharIso") (i "zetaLexLt")) (by simp [zetaDPMod])
+    (fun i => zetaCheckOne (i "sliceEqual") (i "bkCharIso") (i "zetaLexLt")) (by mem_step)
   have hins := hKins (hz "zetaInsert" (fun i => zetaInsert (i "zetaCheckOne") (i "copy"))
-    (by simp [zetaDPMod])) hpChk hseq hiso hlex (copy_meets_unif (ws := ws) ha)
+    (by mem_step)) hpChk hseq hiso hlex (copy_meets_unif (ws := ws) ha)
   exact ⟨hlex, hroot, hins⟩
 
 /-! ## Section 2: `zetaHelpersMod` -/
@@ -198,23 +164,23 @@ theorem zetaHelpersMod_meets_unif :
   have ⟨_, hiso, _, _, _⟩ := hbkk (ws := ws) ha ht hbkc hbkkP
   have ⟨_, _, hins⟩ := hdp (ws := ws) ha ht hbkc hbkkP hz
   have hsub := zetaSubInd_meets
-    (hzh "zetaSubInd" (fun i => zetaSubInd (i "fill") (i "clIdxOf")) (by simp [zetaHelpersMod]))
+    (hzh "zetaSubInd" (fun i => zetaSubInd (i "fill") (i "clIdxOf")) (by mem_step))
     hfill hidx
   have hrf := zetaReadForb_meets (ws := ws)
-    (hzh "zetaReadForb" (fun _ => zetaReadForb) (by simp [zetaHelpersMod]))
+    (hzh "zetaReadForb" (fun _ => zetaReadForb) (by mem_step))
   have hcell := zetaAddAdjCell_meets
     (hzh "zetaAddAdjCell" (fun i => zetaAddAdjCell (i "clIdxOf") (i "zetaReadForb"))
-      (by simp [zetaHelpersMod])) hidx hrf
+      (by mem_step)) hidx hrf
   have hrow := zetaAddAdjRow_meets
     (hzh "zetaAddAdjRow" (fun i => zetaAddAdjRow (i "clIdxOf") (i "zetaReadForb") (i "zetaAddAdjCell"))
-      (by simp [zetaHelpersMod])) hidx hrf hcell
+      (by mem_step)) hidx hrf hcell
   have hmat := zetaAddAdjMat_meets
-    (hzh "zetaAddAdjMat" (fun i => zetaAddAdjMat (i "zetaAddAdjRow")) (by simp [zetaHelpersMod])) hrow
+    (hzh "zetaAddAdjMat" (fun i => zetaAddAdjMat (i "zetaAddAdjRow")) (by mem_step)) hrow
   have hbat := zetaInsertBatch_meets
     (hzh "zetaInsertBatch" (fun i => zetaInsertBatch (i "copy") (i "zetaInsert"))
-      (by simp [zetaHelpersMod])) hcopy hins
+      (by mem_step)) hcopy hins
   have hfnd := zetaFindBKState_meets
-    (hzh "zetaFindBKState" (fun i => zetaFindBKState (i "bkCharIso")) (by simp [zetaHelpersMod])) hiso
+    (hzh "zetaFindBKState" (fun i => zetaFindBKState (i "bkCharIso")) (by mem_step)) hiso
   refine ⟨hsub.withCost_mono fun (W, B, S) _ => ?_,
           hmat.withCost_mono fun d _ => ?_,
           hbat.withCost_mono fun d _ => ?_,
@@ -305,62 +271,47 @@ theorem zetaEvalMod_meets_unif :
   have ⟨hsub, hadd, _, _⟩ := hzhM (ws := ws) ha ht hbkc hbkk hcl hz hzh
   have hbk := hbkM (ws := ws) ha ht hbkc hbkk hbkp hbks hbkt
   have hrf := zetaReadForb_meets (ws := ws)
-    (hzh "zetaReadForb" (fun _ => zetaReadForb) (List.Mem.tail _ (List.Mem.head _)))
+    (hzh "zetaReadForb" (fun _ => zetaReadForb) (by mem_step))
   have hcrow := zetaCopySubAdjRow_meets
-    (hze "zetaCopySubAdjRow" (fun i => zetaCopySubAdjRow (i "zetaReadForb")) (List.Mem.head _)) hrf
+    (hze "zetaCopySubAdjRow" (fun i => zetaCopySubAdjRow (i "zetaReadForb")) (by mem_step)) hrf
   have hcpy := zetaCopySubAdj_meets
-    (hze "zetaCopySubAdj" (fun i => zetaCopySubAdj (i "zetaCopySubAdjRow"))
-      (List.Mem.tail _ (List.Mem.head _))) hcrow
+    (hze "zetaCopySubAdj" (fun i => zetaCopySubAdj (i "zetaCopySubAdjRow")) (by mem_step)) hcrow
   have hTbk : ∀ tw W b1 b2 l1 l1' l2 l2', b1 ≤ b2 → l1 ≤ l1' → l2 ≤ l2' →
       Kbk * bkEvalCost tw W b1 l1 l2 ≤ Kbk * bkEvalCost tw W b2 l1' l2' :=
     fun _ _ _ _ _ _ _ _ hb h1 h2 => Nat.mul_le_mul_left Kbk (bkEvalCost_mono hb h1 h2)
   have hp1 := zetaPrepApp_meets
     (hze "zetaPrepApp" (fun i => zetaPrepApp (i "fill") (i "zetaSubInd") (i "zetaAddAdjMat")
-      (i "zetaCopySubAdj")) (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hfill hsub hadd hcpy
+      (i "zetaCopySubAdj")) (by mem_step)) hfill hsub hadd hcpy
   have h1 := zetaEvalAppOne_meets (Tbk := fun tw W b l1 l2 => Kbk * bkEvalCost tw W b l1 l2)
     (hze "zetaEvalAppOne" (fun i => zetaEvalAppOne (i "zetaPrepApp") (i "bkEval"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hp1 hbk hTbk
+      (by mem_step)) hp1 hbk hTbk
   have hp2 := zetaPrepLeaf_meets
     (hze "zetaPrepLeaf" (fun i => zetaPrepLeaf (i "fill") (i "zetaSubInd") (i "zetaCopySubAdj"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))
-    hfill hsub hcpy
+      (by mem_step)) hfill hsub hcpy
   have h2 := zetaEvalLeaf_meets (Tbk := fun tw W b l1 l2 => Kbk * bkEvalCost tw W b l1 l2)
     (hze "zetaEvalLeaf" (fun i => zetaEvalLeaf (i "zetaPrepLeaf") (i "bkEval"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.head _))))))) hp2 hbk hTbk
+      (by mem_step)) hp2 hbk hTbk
   have hp3 := zetaPrepOne_meets
     (hze "zetaPrepOne" (fun i => zetaPrepOne (i "fill") (i "zetaSubInd") (i "zetaAddAdjMat")
-      (i "zetaCopySubAdj"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.head _)))))))) hfill hsub hadd hcpy
+      (i "zetaCopySubAdj")) (by mem_step)) hfill hsub hadd hcpy
   have h3 := zetaEvalOneCand_meets (Tbk := fun tw W b l1 l2 => Kbk * bkEvalCost tw W b l1 l2)
     (hze "zetaEvalOneCand" (fun i => zetaEvalOneCand (i "zetaPrepOne") (i "bkEval"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))))) hp3 hbk hTbk
+      (by mem_step)) hp3 hbk hTbk
   have hp4s := zetaPrepTwoSubs_meets
     (hze "zetaPrepTwoSubs" (fun i => zetaPrepTwoSubs (i "fill") (i "zetaSubInd"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))))) hfill hsub
+      (by mem_step)) hfill hsub
   have hp4w := zetaPrepTwoW_meets
     (hze "zetaPrepTwoW" (fun i => zetaPrepTwoW (i "zetaAddAdjMat"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))))))
-    hadd
+      (by mem_step)) hadd
   have hp4j := zetaPrepTwoJ_meets
     (hze "zetaPrepTwoJ" (fun i => zetaPrepTwoJ (i "zetaAddAdjMat") (i "zetaCopySubAdj"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-          (List.Mem.head _)))))))))))) hadd hcpy
+      (by mem_step)) hadd hcpy
   have hp4 := zetaPrepTwo_meets
     (hze "zetaPrepTwo" (fun i => zetaPrepTwo (i "zetaPrepTwoSubs") (i "zetaPrepTwoW") (i "zetaPrepTwoJ"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-          (List.Mem.tail _ (List.Mem.head _))))))))))))) hp4s hp4w hp4j
+      (by mem_step)) hp4s hp4w hp4j
   have h4 := zetaEvalTwoCand_meets (Tbk := fun tw W b l1 l2 => Kbk * bkEvalCost tw W b l1 l2)
     (hze "zetaEvalTwoCand" (fun i => zetaEvalTwoCand (i "zetaPrepTwo") (i "bkEval"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-          (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))))))))))) hp4 hbk hTbk
+      (by mem_step)) hp4 hbk hTbk
   refine ⟨h1.withCost_mono fun d _ => ?_, h2.withCost_mono fun d _ => ?_,
           h3.withCost_mono fun d _ => ?_, h4.withCost_mono fun d _ => ?_⟩
   · have hb := zetaEval_cost_bound_unif kUnifFill Ksub Kadd Kbk d.tw d.W d.ell
@@ -482,39 +433,36 @@ theorem zetaStepMod_meets_unif :
   have hmAppB := zetaStepAppBody_meets
     (Teval := fun tw W ell => KeApp * zetaEvalCost tw W ell) (Tins := TinsFn)
     (hzs "zetaStepAppBody" (fun i => zetaStepAppBody (i "zetaEvalAppOne") (i "zetaInsertBatch"))
-      (List.Mem.head _)) hApp hins hTins_mono
+      (by mem_step)) hApp hins hTins_mono
   have hmApp := zetaStepApp_meets
     (Tbody := fun tw W ell cap => KeApp * zetaEvalCost tw W ell + TinsFn tw W ell cap (bkMaxStates tw W) + 90)
     (hzs "zetaStepApp" (fun i => zetaStepApp (i "zetaStepAppBody"))
-      (List.Mem.tail _ (List.Mem.head _))) hmAppB
+      (by mem_step)) hmAppB
   have hmLeaf := zetaStepLeaf_meets
     (Teval := fun tw W ell => KeLeaf * zetaEvalCost tw W ell) (Tins := TinsFn)
     (hzs "zetaStepLeaf" (fun i => zetaStepLeaf (i "zetaEvalLeaf") (i "zetaInsertBatch"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))) hLeaf hins hTins_mono
+      (by mem_step)) hLeaf hins hTins_mono
   have hmOneB := zetaStepOneBody_meets
     (Teval := fun tw W ell => KeOne * zetaEvalCost tw W ell) (Tins := TinsFn)
     (hzs "zetaStepOneBody" (fun i => zetaStepOneBody (i "zetaEvalOneCand") (i "zetaInsertBatch"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))) hOne hins hTins_mono
+      (by mem_step)) hOne hins hTins_mono
   have hmOne := zetaStepOne_meets
     (Tbody := fun tw W ell cap => KeOne * zetaEvalCost tw W ell + TinsFn tw W ell cap (bkMaxStates tw W) + 90)
     (hzs "zetaStepOne" (fun i => zetaStepOne (i "zetaStepOneBody"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _)))))) hmOneB
+      (by mem_step)) hmOneB
   have hmTwoIB := zetaStepTwoInnerBody_meets
     (Teval := fun tw W ell => KeTwo * zetaEvalCost tw W ell) (Tins := TinsFn)
     (hzs "zetaStepTwoInnerBody" (fun i => zetaStepTwoInnerBody (i "zetaEvalTwoCand") (i "zetaInsertBatch"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.head _))))))) hTwo hins hTins_mono
+      (by mem_step)) hTwo hins hTins_mono
   have hmTwoIn := zetaStepTwoInner_meets
     (Tbody := fun tw W ell cap => KeTwo * zetaEvalCost tw W ell + TinsFn tw W ell cap (bkMaxStates tw W) + 100)
     (hzs "zetaStepTwoInner" (fun i => zetaStepTwoInner (i "zetaStepTwoInnerBody"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.head _)))))))) hmTwoIB
+      (by mem_step)) hmTwoIB
   let TinFn : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ := fun tw W ell cap lz =>
     lz * (KeTwo * zetaEvalCost tw W ell + TinsFn tw W ell cap (bkMaxStates tw W) + 100 + 60) + 80
   have hmTwo := zetaStepTwo_meets (Tinner := TinFn)
     (hzs "zetaStepTwo" (fun i => zetaStepTwo (i "zetaStepTwoInner"))
-      (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _ (List.Mem.tail _
-        (List.Mem.tail _ (List.Mem.tail _ (List.Mem.head _))))))))) hmTwoIn
+      (by mem_step)) hmTwoIn
   refine ⟨hmApp.withCost_mono fun d _ =>
             step_cost_linear_unif KeApp Kins (clMaxStates d.c d.ell)
               (zetaEvalCost d.tw d.W d.ell) (zetaInsBatCostCap d.tw d.W d.ell d.capTab)

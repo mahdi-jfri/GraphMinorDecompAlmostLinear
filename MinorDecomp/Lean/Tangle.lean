@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Superbranch
 import GraphMinor.GM10.BranchWidth
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Well-linkedness, internal components, tangles, branchwidth, and Lemmas 3.5–3.6

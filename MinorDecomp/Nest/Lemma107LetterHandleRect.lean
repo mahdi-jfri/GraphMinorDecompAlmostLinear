@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterHandleRun
 public import MinorDecomp.Nest.Lemma107LetterHandlePrep
 import all MinorDecomp.Nest.Lemma107PlanarTop
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two rectangles of a handle

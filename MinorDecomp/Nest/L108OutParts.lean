@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L108OutGlue
 public import MinorDecomp.Nest.Lemma108PasteProg
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue rendition and glue packet builders for `splitEntry`

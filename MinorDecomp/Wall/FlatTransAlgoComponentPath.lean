@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wram.ComponentsOff
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Paths through a component boundary

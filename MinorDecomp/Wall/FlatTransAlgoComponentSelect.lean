@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoSelectPair
 public import MinorDecomp.Wram.ComponentsOff
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Computing components and selecting their attachment pair
@@ -123,18 +125,18 @@ theorem flatComponentSelectMod_meets {w : ℕ} {p : Program} {idx : String → �
   apply flatComponentSelect_meets
   · exact hp.get (n := "flat_component_select")
       (b := fun idx => flatComponentSelect (idx "compOff") (idx "flat_select_attachment_pair"))
-      (by simp [flatComponentSelectMod])
+      (by first | mem_step | simp [flatComponentSelectMod])
   · apply compOff_meets hw
     · exact hc.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop"))
-        (by simp [compOffMod])
+        (by first | mem_step | simp [compOffMod])
     · apply compOffLoop_meets hw
       · exact hc.get (n := "compOffLoop") (b := fun idx => compOffLoop (idx "compOffBfs"))
-          (by simp [compOffMod])
+          (by first | mem_step | simp [compOffMod])
       · apply compOffBfs_meets hw
         · exact hc.get (n := "compOffBfs") (b := fun idx => compOffBfs (idx "compOffScan"))
-            (by simp [compOffMod])
+            (by first | mem_step | simp [compOffMod])
         · exact compOffScan_meets hw (hc.get (n := "compOffScan")
-            (b := fun _ => compOffScan) (by simp [compOffMod]))
+            (b := fun _ => compOffScan) (by first | mem_step | simp [compOffMod]))
   · exact flatSelectPairMod_meets hs
 
 /-- Component selection has no random instructions and has distinct procedure names. -/

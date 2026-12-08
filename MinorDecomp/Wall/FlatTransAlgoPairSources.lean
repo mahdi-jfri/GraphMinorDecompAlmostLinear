@@ -5,6 +5,7 @@ public import MinorDecomp.Wall.FlatTransAlgoPairTest
 public import MinorDecomp.Wall.FlatTransAlgoColumnFamilies
 public import MinorDecomp.Wall.FlatTransAlgoEscapeWalk
 import MinorDecomp.Wall.FlatTransAlgoLeafFamilies
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Available endpoint pairs in the prepared source set

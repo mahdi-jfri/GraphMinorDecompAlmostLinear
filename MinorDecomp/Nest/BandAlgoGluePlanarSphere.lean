@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueHostRend
 public import MinorDecomp.Nest.BandAlgoGluePlanarRef
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: sphere word packing (`lpPackSphereWords`)

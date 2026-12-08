@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftInstall1
 public import MinorDecomp.Dyn.WramPrefixList
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Component Grafting — Phase 4b (BFS Order, Reverse, Heights, Edge Placement)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wram.Incidence
 public import WordRAM.Std.Bfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Connected components

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallLeanRfMem
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The parent of a node of the refinement, as a program (Lemma 15.13)

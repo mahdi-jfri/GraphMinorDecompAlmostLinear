@@ -12,6 +12,7 @@ public import MinorDecomp.Nest.L107ChildPeelLabN
 import MinorDecomp.Nest.BandAlgoLetterHandleRunCropMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The paths phase of the rectangle of a strip: `bandStripRectRails`

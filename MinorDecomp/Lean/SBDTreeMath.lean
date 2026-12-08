@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure tree and superbranch-decomposition preservation theorems (Korhonen, Section 8)

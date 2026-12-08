@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDLoopInv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One place of the split loop of Main Lemma 4.2

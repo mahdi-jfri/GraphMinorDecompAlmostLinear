@@ -11,6 +11,7 @@ import MinorDecomp.Wall.CrosscapNonIsolated
 import MinorDecomp.Wall.CrosscapNonFlat
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[GSW, Lemma 7.1]` for crosscap transactions: extracting a flat, isolated crosscap subtransaction

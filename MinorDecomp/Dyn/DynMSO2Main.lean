@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.DynMSO2Link
 public import MinorDecomp.Dyn.DynMSO2OpsBridge
 public import MinorDecomp.Dyn.WramPartrec
 public import MinorDecomp.Lean.Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Assembly of `DynMSO2Contract` from the operations module (`dynMSO2Contract_of_ops`)

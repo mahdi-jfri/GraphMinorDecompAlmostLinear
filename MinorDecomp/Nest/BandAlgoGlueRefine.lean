@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueOuter
 public import MinorDecomp.Nest.BandAlgoRectMain
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: refinement metadata tables

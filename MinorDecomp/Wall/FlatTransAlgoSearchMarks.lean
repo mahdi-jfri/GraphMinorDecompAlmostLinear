@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoMaskPrefix
 public import MinorDecomp.Wall.FlatTransAlgoDegree
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preparing the forest-extension search masks
@@ -229,13 +231,13 @@ theorem flatSearchMarksMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   apply flatPrepareSearchMarks_meets
   · exact hp.get (n := "flat_prepare_search_marks")
       (b := fun idx => flatPrepareSearchMarks (idx "flat_prepare_vertex_marks"))
-      (by simp [flatSearchMarksMod])
+      (by first | mem_step | simp [flatSearchMarksMod])
   · apply flatPrepareVertexMarks_meets
     · exact hp.get (n := "flat_prepare_vertex_marks")
         (b := fun idx => flatPrepareVertexMarks (idx "flat_read_forest_degree"))
-        (by simp [flatSearchMarksMod])
+        (by first | mem_step | simp [flatSearchMarksMod])
     · exact flatReadForestDegree_meets (hp.get (n := "flat_read_forest_degree")
-        (b := fun _ => flatReadForestDegree) (by simp [flatSearchMarksMod]))
+        (b := fun _ => flatReadForestDegree) (by first | mem_step | simp [flatSearchMarksMod]))
 
 /-- The mask module has no random instructions and has distinct procedure names. -/
 theorem flatSearchMarksMod_deterministic :

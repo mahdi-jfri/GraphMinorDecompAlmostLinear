@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.BandAlgoLetterChildRays
 public import MinorDecomp.Nest.BandAlgoPlanarKind
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertCells
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The diagonal chords of the sphere of the handle program (Lemma 10.7)

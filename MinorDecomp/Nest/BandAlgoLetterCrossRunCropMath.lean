@@ -7,8 +7,9 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunTabs
 public import MinorDecomp.Nest.BandAlgoGlueOuter
 public import MinorDecomp.Surface.Lemma101Contracts
-import all MinorDecomp.Nest.BandAlgoLetterCrossCertAux
+import all MinorDecomp.Nest.BandAlgoLetterKindLemmas
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Helpers and Output Layout for Crosscap Lemma 10.7 (`BandAlgoLetterCrossRunCropMath`)
@@ -21,6 +22,7 @@ layout definitions for Stage 1 (`lcRunCrop`, calls 1–10 of `bandLetterCrossRun
 namespace MinorDecomp
 
 open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+  MinorDecomp.LetterKind
 
 /-! ## 1. Separation-Logic Framing Helpers -/
 

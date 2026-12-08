@@ -7,6 +7,7 @@ public import MinorDecomp.Drivers.AlmostLinear
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematics of Lemma 14.1 recursion: the `AlmostLinear` budget

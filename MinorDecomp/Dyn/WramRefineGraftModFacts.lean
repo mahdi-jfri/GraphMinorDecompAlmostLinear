@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftSpecBridge
 public import MinorDecomp.Dyn.WramRefineGraftMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The facts of the input of the graft, in the form of the bridges

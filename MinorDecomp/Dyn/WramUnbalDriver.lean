@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramHeightDriver
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Model of the Outer Unbalanced-Prefix Loop (`[Dyn2023, §6.2, Claim 6.3]`)

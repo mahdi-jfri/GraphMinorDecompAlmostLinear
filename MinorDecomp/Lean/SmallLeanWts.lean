@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanStore
 public import MinorDecomp.Flow.WeightedCutMarks
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The weights of Lemma 15.22

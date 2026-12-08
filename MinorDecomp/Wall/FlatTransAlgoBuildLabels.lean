@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoLabelTransaction
 public import MinorDecomp.Wall.FlatTransAlgoRingLabels
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Building the inner-column label arrays
@@ -113,12 +115,12 @@ theorem flatBuildColumnLabelsMod_meets {w : ℕ} {p : Program} {idx : String →
   · exact hp.get (n := "flat_build_column_labels")
       (b := fun idx => flatBuildColumnLabels (idx "flat_label_fill")
         (idx "flat_label_transaction") (idx "flat_label_copy") (idx "flat_fill_ring_labels"))
-      (by simp [flatBuildColumnLabelsMod])
+      (by first | mem_step | simp [flatBuildColumnLabelsMod])
   · exact fill_meets (hp.get (n := "flat_label_fill")
-      (b := fun _ => fill) (by simp [flatBuildColumnLabelsMod]))
+      (b := fun _ => fill) (by first | mem_step | simp [flatBuildColumnLabelsMod]))
   · exact flatLabelTransactionMod_meets ht
   · exact copy_meets (hp.get (n := "flat_label_copy")
-      (b := fun _ => copy) (by simp [flatBuildColumnLabelsMod]))
+      (b := fun _ => copy) (by first | mem_step | simp [flatBuildColumnLabelsMod]))
   · exact flatFillRingLabelsMod_meets hr
 
 /-- The label-building module is deterministic and has distinct procedure names. -/

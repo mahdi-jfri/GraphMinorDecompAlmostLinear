@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitSetupArena
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Setup and finish phases of a single split (Korhonen, Lemma 8.2)

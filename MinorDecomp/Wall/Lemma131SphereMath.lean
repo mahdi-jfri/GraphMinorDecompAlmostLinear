@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131PeelMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concrete sphere rendition assembly (`buildSphereStepConcrete`) for Lemma 13.1

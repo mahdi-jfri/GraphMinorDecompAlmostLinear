@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossPaths
 public import MinorDecomp.Nest.Lemma107LetterHost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The four chords of a crosscap band

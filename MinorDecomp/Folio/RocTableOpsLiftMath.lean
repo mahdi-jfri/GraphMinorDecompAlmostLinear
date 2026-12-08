@@ -5,6 +5,7 @@ public import MinorDecomp.Folio.LiftAlgoMath
 public import MinorDecomp.Folio.TableQueryAlgo
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Bridge for Entry 2 (`liftBagStepSpec`, Lemma 14.2)

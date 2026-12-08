@@ -5,8 +5,9 @@ public import MinorDecomp.Lean.TangleUnbrAlgoLoopInv
 import MinorDecomp.Lean.SBDReplaceValidTree
 import MinorDecomp.Lean.UpWL
 import MinorDecomp.Lean.SmallAdhesionTwo
-import MinorDecomp.Lean.TangleUnbrAlgoCopyLabels
+import MinorDecomp.Lean.TangleUnbrAlgoCopyTorso
 import MinorDecomp.Lean.Tangle
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Single-step refinement transfer for Korhonen's Main Lemma 4.5

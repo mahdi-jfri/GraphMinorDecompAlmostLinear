@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramPrefixEngine
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Prefix-Update List Sweep Helpers (`tdUpdateTopList`, `tdCollectApps`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UpWLTurn
 public import MinorDecomp.Lean.DownWLLemma43
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The loop of Main Lemma 4.4

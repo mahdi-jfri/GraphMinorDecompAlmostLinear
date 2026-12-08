@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoMaskPrefix
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading column labels through the original-vertex array
@@ -87,7 +89,7 @@ theorem flatGatherLabelsMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     Meets w p (idx "flat_gather_labels")
       ((flatGatherLabelsSpec w).withCost fun x _ => 50 * x.2.1.length + 50) :=
   flatGatherLabels_meets (hp.get (n := "flat_gather_labels")
-    (b := fun _ => flatGatherLabels) (by simp [flatGatherLabelsMod]))
+    (b := fun _ => flatGatherLabels) (by first | mem_step | simp [flatGatherLabelsMod]))
 
 /-- The gathering module is deterministic and its procedure names are distinct. -/
 theorem flatGatherLabelsMod_deterministic :

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDPrepNb
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The top and the center, as programs

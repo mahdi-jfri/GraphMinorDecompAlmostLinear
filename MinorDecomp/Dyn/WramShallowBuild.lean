@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramShallowTD
 public import MinorDecomp.Dyn.WramPrefixData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Shallow Binary Tree Decomposition Builder (`[BH98, Lemma 2.2]`, Section 4)

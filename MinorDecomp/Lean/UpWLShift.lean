@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownWLPartState
 import WordRAM.Std.ListFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Moving the ends of segments

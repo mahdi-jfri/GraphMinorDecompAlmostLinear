@@ -17,6 +17,7 @@ public import MinorDecomp.Surface.Contract
 public import MinorDecomp.Wall.CrosscapLemma106
 import all MinorDecomp.Nest.Lemma107Full
 import all MinorDecomp.Nest.Lemma107BandResult
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.7 for one letter

@@ -4,6 +4,7 @@ public import MinorDecomp.Grid.ApexGrid
 public import MinorDecomp.Folio.GenericFolioSpec
 public import WordRAM.Module
 public import Mathlib.Computability.Partrec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Explicit routing, low-degree certificate, and Word-RAM specification for `[KPS, Lemma 5.7]`

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Crooked.GridArms
 public import MinorDecomp.Crooked.Crop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crooked-Split Checker, Cap/Visit Restricting, and Lemma 12.1

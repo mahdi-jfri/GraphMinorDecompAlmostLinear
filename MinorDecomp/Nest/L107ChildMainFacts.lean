@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildCylWrap
 public import MinorDecomp.Nest.Lemma108SepMask
 public import MinorDecomp.Nest.L107ChildPrepMath
 public import MinorDecomp.Nest.L107ChildCylBounds
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the planar children step: where its programs read and write

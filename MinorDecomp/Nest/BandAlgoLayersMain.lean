@@ -10,6 +10,8 @@ public import MinorDecomp.Wall.Lemma131PeelHelpers
 public import MinorDecomp.Nest.ScanAlgo
 public import WordRAM.Module
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Self-Contained Deterministic Word-RAM Module for Level Cycles, Side Masks & Band Outputs (P3)
@@ -624,51 +626,51 @@ public theorem bandLayersMod_glueCycle_meets {w : ℕ} {p : Program} {idx : Stri
     (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandGlueCycle") ((layerGlueCycleSpec w).withCost fun segs _ =>
       110 * (gluePathsToCycle segs).edges.length + 140 * segs.length + 50) := by
-  have hcp := layerCopyOff_meets (w := w) (hpl.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl))
-  exact layerGlueCycle_meets (hpl.get (n := "bandGlueCycle") (by simp [bandLayersMod]; rfl)) hcp
+  have hcp := layerCopyOff_meets (w := w) (get_proc hpl "bl.copyOff")
+  exact layerGlueCycle_meets (get_proc hpl "bandGlueCycle") hcp
 
 public theorem bandLayersMod_traceCycle_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandTraceCycle") ((layerTraceCycleSpec w).withCost fun x _ => 320 * x.D.verts.length + 80) := by
-  have hlk := rectLookupChord_meets (w := w) (hpl.get (n := "bl.lookupChord") (by simp [bandLayersMod]; rfl))
-  exact layerTraceCycle_meets (hpl.get (n := "bandTraceCycle") (by simp [bandLayersMod]; rfl)) hlk
+  have hlk := rectLookupChord_meets (w := w) (get_proc hpl "bl.lookupChord")
+  exact layerTraceCycle_meets (get_proc hpl "bandTraceCycle") hlk
 
 public theorem bandLayersMod_sideMasks_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw : 2 < 2 ^ w) (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandSideMasks") ((layerSideMasksSpec w).withCost fun x _ => layerSideMasksCost x) := by
   have hw1 : 1 < 2 ^ w := by wr_omega
-  have hmc := markCycleFlags_meets hw (hpl.get (n := "bl.markCyc") (by simp [bandLayersMod]; rfl))
-  have hrel := traceRelaxFlag_meets hw1 (hpl.get (n := "bl.relaxFlag") (by simp [bandLayersMod]; rfl))
-  have hss := traceSideScan_meets hw1 (hpl.get (n := "bl.sideScan") (by simp [bandLayersMod]; rfl)) hrel
-  have hms := layerMarkSlice_meets (w := w) (hpl.get (n := "bl.markSlice") (by simp [bandLayersMod]; rfl))
-  have hfl := layerMarkFlagLabs_meets (w := w) (hpl.get (n := "bl.markFlagLabs") (by simp [bandLayersMod]; rfl))
-  have hsc := layerMarkSideCells_meets (w := w) (hpl.get (n := "bl.markSideCells") (by simp [bandLayersMod]; rfl)) hms
-  exact layerSideMasks_meets (hpl.get (n := "bandSideMasks") (by simp [bandLayersMod]; rfl)) hmc hss hfl hsc hms
+  have hmc := markCycleFlags_meets hw (get_proc hpl "bl.markCyc")
+  have hrel := traceRelaxFlag_meets hw1 (get_proc hpl "bl.relaxFlag")
+  have hss := traceSideScan_meets hw1 (get_proc hpl "bl.sideScan") hrel
+  have hms := layerMarkSlice_meets (w := w) (get_proc hpl "bl.markSlice")
+  have hfl := layerMarkFlagLabs_meets (w := w) (get_proc hpl "bl.markFlagLabs")
+  have hsc := layerMarkSideCells_meets (w := w) (get_proc hpl "bl.markSideCells") hms
+  exact layerSideMasks_meets (get_proc hpl "bandSideMasks") hmc hss hfl hsc hms
 
 public theorem bandLayersMod_outMasks_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandOutMasks") ((layerOutMasksSpec w).withCost fun x _ => 110 * x.G.n + 130 * x.G.m + 60) :=
-  layerOutMasks_meets (hpl.get (n := "bandOutMasks") (by simp [bandLayersMod]; rfl))
+  layerOutMasks_meets (get_proc hpl "bandOutMasks")
 
 public theorem bandLayersMod_opening_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandOpening") ((layerBuildOpeningSpec w).withCost fun x _ =>
       55 * (x.2.2.1.length + x.2.2.2.length) + 70) :=
-  layerBuildOpening_meets (hpl.get (n := "bandOpening") (by simp [bandLayersMod]; rfl))
+  layerBuildOpening_meets (get_proc hpl "bandOpening")
 
 public theorem bandLayersMod_cut_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandCut") ((layerFindCutSpec w).withCost fun x _ => 80 * x.1.verts.length + 50) :=
-  layerFindCut_meets (hpl.get (n := "bandCut") (by simp [bandLayersMod]; rfl))
+  layerFindCut_meets (get_proc hpl "bandCut")
 
 public theorem bandLayersMod_join_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandJoin") ((layerFindJoinSpec w).withCost fun x _ => 80 * x.2.1 + 50) :=
-  layerFindJoin_meets (hpl.get (n := "bandJoin") (by simp [bandLayersMod]; rfl))
+  layerFindJoin_meets (get_proc hpl "bandJoin")
 
 public theorem bandLayersMod_sel_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : bandLayersMod.Placed p idx) :
     Meets w p (idx "bandSel") ((layerSliceSelSpec w).withCost fun x _ => 50 * x.2 + 40) :=
-  layerSliceSel_meets (hpl.get (n := "bandSel") (by simp [bandLayersMod]; rfl))
+  layerSliceSel_meets (get_proc hpl "bandSel")
 
 end MinorDecomp

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 public import MinorDecomp.Nest.BandAlgoLayersMain
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Cycle Tracing and `C_{r0}` Mask (`BandAlgoLetterCrossRunCropB`)

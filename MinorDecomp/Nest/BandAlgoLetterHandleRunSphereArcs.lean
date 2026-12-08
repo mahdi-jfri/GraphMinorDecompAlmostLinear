@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueChordsArc
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Level-Cycle Helpers (`BandAlgoLetterHandleRunSphereArcs`)
@@ -276,9 +277,8 @@ private lemma list_mem_6 (av : List ℕ) (h6 : av.length = 6) (z : ℕ) :
     (z ∈ av) ↔
       (z = av[0]'(by wr_omega) ∨ z = av[1]'(by wr_omega) ∨ z = av[2]'(by wr_omega) ∨
        z = av[3]'(by wr_omega) ∨ z = av[4]'(by wr_omega) ∨ z = av[5]'(by wr_omega)) := by
-  rcases av with _ | ⟨a0, _ | ⟨a1, _ | ⟨a2, _ | ⟨a3, _ | ⟨a4, _ | ⟨a5, _ | _⟩⟩⟩⟩⟩⟩ <;>
-    (try simp at h6)
-  simp
+  rcases av with _ | ⟨a0, _ | ⟨a1, _ | ⟨a2, _ | ⟨a3, _ | ⟨a4, _ | ⟨a5, _ | _⟩⟩⟩⟩⟩⟩
+  all_goals simp at h6 ⊢
 
 public theorem lhRunHasAny6_meets {w : ℕ} {p : Program} {fn : ℕ}
     (hp : p.procs[fn]? = some lhRunHasAny6) :
@@ -427,9 +427,13 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
   sep_step from (C.verts, v)
   rw [← hiv] at hiv_1; subst hiv_1
   sep_step
-  · have hfwd_eq : iv + L - iu = fwd := by simp only [fwd, ite_eq_right (by wr_omega : ¬ iu ≤ iv)]
-    sep_step
-    rw [hfwd_eq] at hfwd_1; subst hfwd_1
+  on_goal 1 =>
+    have hfwd_eq : iv + L - iu = fwd := by simp only [fwd, ite_eq_right (by wr_omega : ¬ iu ≤ iv)]
+    sep_step; rw [hfwd_eq] at hfwd_1; subst hfwd_1
+  on_goal 2 =>
+    have hfwd_eq : iv - iu = fwd := by simp only [fwd, ite_eq_left (by wr_omega : iu ≤ iv)]
+    sep_step; rw [hfwd_eq]
+  all_goals
     sep_step from (C.verts, iu, fwd + 1, List.replicate (L + 1) 0)
     sep_apply (Assn.list_append pOutV pFwdV ((List.replicate (L + 1) 0).drop (fwd + 1)))
     have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by wr_omega
@@ -467,88 +471,21 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
       sep_step
       sep_step from (C.verts, iu, bwd + 1, pFwdV ++ (List.replicate (L + 1) 0).drop (fwd + 1))
       sep_step
-      have hstE : (if iu = 0 then L - 1 else iu - 1) = iu - 1 := ite_eq_right (by wr_omega)
-      sep_step from (C.edges, iu - 1, bwd, List.replicate L 0)
-      have hOutV_eq : (List.range (bwd + 1)).map
-          (fun d => C.verts.getD ((iu + C.verts.length - d) % C.verts.length) 0) = pBwdV := by
-        rw [hBwdVeq]
-      have hOutE_eq : (List.range bwd).map
-          (fun d => C.edges.getD ((iu - 1 + C.edges.length - d) % C.edges.length) 0) = pBwdE := by
-        rw [hBwdEeq, hstE, hEL]
-      rw [hOutV_eq, hOutE_eq]
-      let restV : List ℕ := List.drop (bwd + 1) (pFwdV ++ List.drop (fwd + 1) (List.replicate (L + 1) 0))
-      sep_apply (glue_list_pad_block pOutV pBwdV restV)
-      sep_apply (glue_list_pad_block pOutE pBwdE (List.drop bwd (List.replicate L 0)))
-      simp only [restV, List.length_drop, List.length_append, List.length_replicate,
-        hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by wr_omega]
-      dsimp only [cropFindIdxCost, lcCopyModFwdCost, lcCopyModBwdCost, lhRunHasAny6Cost]
-      sep_step; simp only [harc, hpBwdVL, hpBwdEL, ← hL]; sep_entail
-      exact lcCycleArcAvoiding_edges_le hu hv
-  · have hfwd_eq : iv - iu = fwd := by simp only [fwd, ite_eq_left (by wr_omega : iu ≤ iv)]
-    sep_step
-    rw [hfwd_eq]
-    sep_step from (C.verts, iu, fwd + 1, List.replicate (L + 1) 0)
-    sep_apply (Assn.list_append pOutV pFwdV ((List.replicate (L + 1) 0).drop (fwd + 1)))
-    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by wr_omega
-    sep_step from (pFwdV, av)
-    wr_set isBad := pFwdV.any (fun z => decide (z ∈ av)) with hisBad
-    sep_step
-    · have hbadF : isBad = false := by
-        cases hb : isBad with
-        | false => rfl
-        | true => rw [hb] at hbad; simp at hbad; wr_omega
-      have harc : lcCycleArcAvoiding C u v av = Path.mk pFwdV pFwdE := by
-        unfold lcCycleArcAvoiding; dsimp only
-        rw [← hL, ← hiu, ← hiv, ← hfwd]
-        change (if isBad then _ else Path.mk pFwdV pFwdE) = Path.mk pFwdV pFwdE
-        rw [hbadF]; rfl
-      sep_step from (C.edges, iu, fwd, List.replicate L 0)
-      rw [hEL]
-      sep_apply (Assn.list_le_block (a := pOutV + pFwdV.length)
-        (l := (List.replicate (L + 1) 0).drop (fwd + 1)) (by simp))
-      sep_apply (glue_list_pad_block pOutE pFwdE ((List.replicate L 0).drop fwd))
-      simp only [List.length_drop, List.length_replicate, hpFwdVL, hpFwdEL]
-      dsimp only [cropFindIdxCost, lcCopyModFwdCost, lhRunHasAny6Cost]
-      sep_step; simp only [harc, hpFwdVL, hpFwdEL, ← hL]; sep_entail
-      exact lcCycleArcAvoiding_edges_le hu hv
-    · have hbadT : isBad = true := by
-        cases hb : isBad with
-        | true => rfl
-        | false => rw [hb] at hbad; simp at hbad; wr_omega
-      have harc : lcCycleArcAvoiding C u v av = Path.mk pBwdV pBwdE := by
-        unfold lcCycleArcAvoiding; dsimp only
-        rw [← hL, ← hiu, ← hiv, ← hfwd, ← hbwd]
-        change (if isBad then Path.mk pBwdV pBwdE else _) = Path.mk pBwdV pBwdE
-        rw [hbadT]; rfl
-      sep_apply (Assn.list_append pOutV pFwdV ((List.replicate (L + 1) 0).drop (fwd + 1))).symm
-      sep_step
-      sep_step from (C.verts, iu, bwd + 1, pFwdV ++ (List.replicate (L + 1) 0).drop (fwd + 1))
-      sep_step
-      · have hstE : (if iu = 0 then L - 1 else iu - 1) = L - 1 := ite_eq_left hcond_2
-        sep_step from (C.edges, L - 1, bwd, List.replicate L 0)
+      all_goals
+        first
+        | (have hstE : (if iu = 0 then L - 1 else iu - 1) = L - 1 := ite_eq_left hcond_2
+           sep_step from (C.edges, L - 1, bwd, List.replicate L 0)
+           have hOutE_eq : (List.range bwd).map
+               (fun d => C.edges.getD ((L - 1 + C.edges.length - d) % C.edges.length) 0) = pBwdE := by
+             rw [hBwdEeq, hstE, hEL])
+        | (have hstE : (if iu = 0 then L - 1 else iu - 1) = iu - 1 := ite_eq_right (by wr_omega)
+           sep_step from (C.edges, iu - 1, bwd, List.replicate L 0)
+           have hOutE_eq : (List.range bwd).map
+               (fun d => C.edges.getD ((iu - 1 + C.edges.length - d) % C.edges.length) 0) = pBwdE := by
+             rw [hBwdEeq, hstE, hEL])
         have hOutV_eq : (List.range (bwd + 1)).map
             (fun d => C.verts.getD ((iu + C.verts.length - d) % C.verts.length) 0) = pBwdV := by
           rw [hBwdVeq]
-        have hOutE_eq : (List.range bwd).map
-            (fun d => C.edges.getD ((L - 1 + C.edges.length - d) % C.edges.length) 0) = pBwdE := by
-          rw [hBwdEeq, hstE, hEL]
-        rw [hOutV_eq, hOutE_eq]
-        let restV : List ℕ := List.drop (bwd + 1) (pFwdV ++ List.drop (fwd + 1) (List.replicate (L + 1) 0))
-        sep_apply (glue_list_pad_block pOutV pBwdV restV)
-        sep_apply (glue_list_pad_block pOutE pBwdE (List.drop bwd (List.replicate L 0)))
-        simp only [restV, List.length_drop, List.length_append, List.length_replicate,
-          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by wr_omega]
-        dsimp only [cropFindIdxCost, lcCopyModFwdCost, lcCopyModBwdCost, lhRunHasAny6Cost]
-        sep_step; simp only [harc, hpBwdVL, hpBwdEL, ← hL]; sep_entail
-        exact lcCycleArcAvoiding_edges_le hu hv
-      · have hstE : (if iu = 0 then L - 1 else iu - 1) = iu - 1 := ite_eq_right hcond_2
-        sep_step from (C.edges, iu - 1, bwd, List.replicate L 0)
-        have hOutV_eq : (List.range (bwd + 1)).map
-            (fun d => C.verts.getD ((iu + C.verts.length - d) % C.verts.length) 0) = pBwdV := by
-          rw [hBwdVeq]
-        have hOutE_eq : (List.range bwd).map
-            (fun d => C.edges.getD ((iu - 1 + C.edges.length - d) % C.edges.length) 0) = pBwdE := by
-          rw [hBwdEeq, hstE, hEL]
         rw [hOutV_eq, hOutE_eq]
         let restV : List ℕ := List.drop (bwd + 1) (pFwdV ++ List.drop (fwd + 1) (List.replicate (L + 1) 0))
         sep_apply (glue_list_pad_block pOutV pBwdV restV)

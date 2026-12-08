@@ -8,6 +8,7 @@ import MinorDecomp.Crooked.Bijection
 import GraphMinor.GM09.Basic
 import GraphMinor.GM09.Section3a
 import GraphMinor.GM09.Results
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinatorial bridge between our societies and `GraphMinor.GM09`

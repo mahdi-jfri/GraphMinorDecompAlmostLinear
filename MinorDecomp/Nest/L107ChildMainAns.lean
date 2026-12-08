@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildMainFacts
 public import MinorDecomp.Nest.L107ChildSphereMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The answer of the planar children step

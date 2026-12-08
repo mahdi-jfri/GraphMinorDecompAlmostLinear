@@ -6,6 +6,7 @@ public import MinorDecomp.Wall.Lemma131PeelMath
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Deterministic Restriction and Compaction for Lemma 10.7

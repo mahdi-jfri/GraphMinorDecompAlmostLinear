@@ -8,6 +8,7 @@ import MinorDecomp.Torso.AddChords
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Tactic.IntervalCases
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Claim 8.A ("Drawing small pieces as stars")

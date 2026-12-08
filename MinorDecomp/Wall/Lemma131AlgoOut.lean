@@ -6,6 +6,7 @@ public import MinorDecomp.Wall.L131CylSpec
 public import MinorDecomp.Wall.Lemma131ReadProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The last steps of the program of Lemma 13.1

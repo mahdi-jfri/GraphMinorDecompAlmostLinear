@@ -9,6 +9,7 @@ import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Sublists
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Transactions, bridges, and strip societies (`[GSW, Section 3.2]`)

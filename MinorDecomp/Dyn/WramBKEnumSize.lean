@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBKEnumStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Fixed-Size Candidate Enumerator (`bkEnumSize`) for `bkAutomatonDet`

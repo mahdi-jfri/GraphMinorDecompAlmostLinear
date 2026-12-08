@@ -6,6 +6,7 @@ public import WordRAM.Sep.Tactic
 public import WordRAM.Syntax
 public import WordRAM.Module
 public import WordRAM.Cost.Dominated
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time bucket grouping and outgoing-edge sorting

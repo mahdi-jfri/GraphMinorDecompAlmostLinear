@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresFetch
 public import MinorDecomp.Nest.BandAlgoGluePlanarHost
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Host Peel of Stage (e) (`lpRunHost`)

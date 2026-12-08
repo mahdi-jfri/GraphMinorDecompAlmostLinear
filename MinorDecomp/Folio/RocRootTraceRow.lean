@@ -5,6 +5,7 @@ public import MinorDecomp.Folio.RocEarlyClique
 public import MinorDecomp.Folio.RocRowPrep
 public import MinorDecomp.Wram.Incidence
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Root-table witness tracing and model-mode pass for the rows-or-clique step of Lemma 14.1

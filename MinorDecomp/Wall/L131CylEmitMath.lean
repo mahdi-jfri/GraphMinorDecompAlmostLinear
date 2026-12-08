@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.L131CylTables
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closed-Form Cylinder Parts, `encParts` Writer Invariants, and Item Slicing (Piece c-4)

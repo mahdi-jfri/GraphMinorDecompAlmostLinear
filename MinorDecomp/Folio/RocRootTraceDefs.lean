@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRootTraceRow
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared structures and helper lemmas for root-table tracing (`RocRootTraceDefs`)

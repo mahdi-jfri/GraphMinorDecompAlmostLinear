@@ -13,6 +13,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDoPeelN
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDoPaste
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Core Pipeline (`lcRunHostCore`)

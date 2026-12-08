@@ -5,10 +5,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostEmit
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
+import MinorDecomp.Nest.BandAlgoLetterRunHostPeel
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Top-Level Host Emission Wrapper (`BandAlgoLetterHandleRunHostDoEmit`)
@@ -323,22 +324,11 @@ public theorem lhRunHostEmitCells_meets {w : ℕ} {p : Program} {fn emitNearDP e
   dsimp only [lhRunHostEmitCellsSpec]
   sep_run
 
-private lemma getElem_of_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h : l.getD i 0 = v) :
-    l[i]'hi = v := by
-  rw [← List.getD_eq_getElem l 0 hi]; exact h
-
-private lemma free_split_le (a m n : ℕ) (h : m ≤ n) :
-    Assn.free a n = Assn.free a m * Assn.free (a + m) (n - m) := by
-  conv_lhs => rw [show n = m + (n - m) by wr_omega]
-  exact lhRunSph_free_peel a m (n - m)
-
 private lemma block_merge_free_le (a m n : ℕ) (h : m ≤ n) :
     Assn.block a m * Assn.free (a + m) (n - m) ≤ Assn.block a n := by
   calc Assn.block a m * Assn.free (a + m) (n - m)
-      ≤ Assn.block a m * Assn.block (a + m) (n - m) := by
-        gcongr; exact Assn.free_le_block (a + m) (n - m)
-    _ = Assn.block a n := by
-        rw [lhRunSph_block_add_eq rfl, Nat.add_sub_cancel' h]
+      ≤ Assn.block a m * Assn.block (a + m) (n - m) := by gcongr; exact letterRunHost_free_le_block _ _
+    _ = Assn.block a n := letterRunHost_pair_block h
 
 private def emitRendDirectSpec (w : ℕ) : Spec LhRunHostDoEmitIn where
   pre := fun x args =>
@@ -382,68 +372,43 @@ private lemma emitRend_direct {w : ℕ} {p : Program} {emitRendP : ℕ}
       lcRunHostEmitRendCost y)) :
     Meets w p emitRendP ((emitRendDirectSpec w).withCost fun x _ =>
       lcRunHostEmitRendCost x.rendIn) := by
-  refine Meets.weaken hR ?_
-  intro x args _ h c _ hpre
-  refine ⟨x.rendIn, ?_, ?_⟩
+  refine Meets.weaken hR fun x args _ h c _ hpre => ⟨x.rendIn, ?_, ?_⟩
   · dsimp only [Spec.withCost, emitRendDirectSpec, lcRunHostEmitRendSpec,
       LhRunHostDoEmitIn.rendIn, LhRunHostDoEmitIn.hostRend] at hpre ⊢
     rw [mul_comm _ ($ _), Assn.credits_mul_apply] at hpre ⊢
-    simp only [mul_assoc] at hpre ⊢
+    simp only [Assn.iSup_apply, mul_assoc] at hpre ⊢
     obtain ⟨⟨hargs, hOk⟩, hmem⟩ := Assn.pure_mul_apply.mp hpre
     have hAOk : x.cells.far3.bA.Ok w := by
       have h3 := hOk.hCellsOk.hFar3Ok; rw [LhRunHostEmitFar3In.Ok] at h3; exact h3.1
-    have hpOA : x.cells.far3.bA.pOtn + x.cells.far3.bA.otn.length < 2 ^ w := by
-      rw [LhRunHostEmitOneIn.Ok] at hAOk
-      exact hAOk.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    have hpMA : x.cells.far3.bA.pMp + x.cells.far3.bA.mpTab.length < 2 ^ w := by
-      rw [LhRunHostEmitOneIn.Ok] at hAOk
-      exact hAOk.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+    rw [LhRunHostEmitOneIn.Ok] at hAOk
     have hTopL : x.cells.nearD.near.topNodes.length = x.cells.nearD.near.Γ_top.length := by
       simp [LcRunHostEmitNearIn.topNodes]
-    refine (Assn.iSup_apply _ _ _).mpr ⟨x.pHMap,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.cells.far3.bA.pMp,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.cells.nearD.pMpN,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.cells.far3.bA.pOtn,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.hp + 16 + 2881 * x.cells.S,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.hp + 16 + 2883 * x.cells.S,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.hp + 8,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.hp + 16 + 2903 * x.cells.S, ?_⟩⟩⟩⟩⟩⟩⟩⟩
-    apply Assn.pure_mul_apply.mpr
-    refine ⟨⟨by rw [hTopL]; exact hargs, hOk.houtB, hOk.hotnAB, hOk.hbdryB, hOk.hrestC,
-      hOk.hhostC, hOk.houtW, hOk.hholW, hOk.hnrW, hOk.hpHM, hpMA, hOk.hCellsOk.hNearOk.hpMN, hpOA,
-      by rw [hTopL]; have := hOk.hgamS; have := hOk.hpHE; wr_omega,
-      by have := hOk.hpHE; wr_omega,
-      by have := hOk.hpHE; wr_omega,
-      hOk.hpHE,
-      by have := hOk.hCellsOk.hNearOk.hw65; wr_omega⟩, hmem⟩
+    refine ⟨x.pHMap, x.cells.far3.bA.pMp, x.cells.nearD.pMpN, x.cells.far3.bA.pOtn,
+      x.hp + 16 + 2881 * x.cells.S, x.hp + 16 + 2883 * x.cells.S,
+      x.hp + 8, x.hp + 16 + 2903 * x.cells.S,
+      Assn.pure_mul_apply.mpr ⟨⟨by rw [hTopL]; exact hargs, hOk.houtB, hOk.hotnAB, hOk.hbdryB,
+        hOk.hrestC, hOk.hhostC, hOk.houtW, hOk.hholW, hOk.hnrW, hOk.hpHM,
+        hAOk.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+        hOk.hCellsOk.hNearOk.hpMN,
+        hAOk.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+        by rw [hTopL]; have := hOk.hgamS; have := hOk.hpHE; wr_omega,
+        by have := hOk.hpHE; wr_omega, by have := hOk.hpHE; wr_omega,
+        hOk.hpHE, by have := hOk.hCellsOk.hNearOk.hw65; wr_omega⟩, hmem⟩⟩
   · intro v h' c' hpost
     dsimp only [Spec.withCost, lcRunHostEmitRendSpec, emitRendDirectSpec,
       LhRunHostDoEmitIn.rendIn, LhRunHostDoEmitIn.hostRend] at hpre hpost ⊢
     rw [mul_comm _ ($ _), Assn.credits_mul_apply] at hpre
-    simp only [mul_assoc] at hpre
+    simp only [Assn.iSup_apply, mul_assoc] at hpre hpost
     obtain ⟨⟨hargsX, _⟩, _⟩ := Assn.pure_mul_apply.mp hpre
-    obtain ⟨p1, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p2, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p3, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p4, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p5, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p6, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p7, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p8, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    simp only [mul_assoc] at hpost
+    obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8, hpost⟩ := hpost
     obtain ⟨⟨hargsP, hv⟩, hmem⟩ := Assn.pure_mul_apply.mp hpost
     have hTopL : x.cells.nearD.near.topNodes.length = x.cells.nearD.near.Γ_top.length := by
       simp [LcRunHostEmitNearIn.topNodes]
     rw [hTopL] at hargsP hmem
-    have heq : [p1, p2, p3, p4, x.outerOut, x.bdryN, p5, x.cells.nearD.near.Γ_top.length,
-        p6, p7, p8] =
-        [x.pHMap, x.cells.far3.bA.pMp, x.cells.nearD.pMpN, x.cells.far3.bA.pOtn,
-          x.outerOut, x.bdryN, x.hp + 16 + 2881 * x.cells.S, x.cells.nearD.near.Γ_top.length,
-          x.hp + 16 + 2883 * x.cells.S, x.hp + 8, x.hp + 16 + 2903 * x.cells.S] :=
-      hargsP.symm.trans hargsX
+    have heq := hargsP.symm.trans hargsX
     simp only [List.cons.injEq, and_true, true_and] at heq
     rcases heq with ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-    apply Assn.le_mul_gc
+    refine Assn.le_mul_gc _ _ _ ?_
     simp only [mul_assoc]
     exact Assn.pure_mul_apply.mpr ⟨⟨hargsX, hv⟩, hmem⟩
 
@@ -504,9 +469,9 @@ public theorem lhRunHostDoEmit_meets {w : ℕ} {p : Program} {fn emitCellsP emit
   dsimp only [LhRunHostDoEmitIn.roTabs, lhRunHostDoEmitCost] at *
   -- Split `hp + 0..2`, `pTop`, `pSphFB`
   sep_apply (show Assn.free x.hp 3 = Assn.list x.hp [0, 0, 0] from rfl)
-  sep_apply (free_split_le (x.hp + 16 + 2881 * x.cells.S) x.cells.nearD.near.Γ_top.length
+  sep_apply (letterRunHost_free_split_le (x.hp + 16 + 2881 * x.cells.S) x.cells.nearD.near.Γ_top.length
     x.cells.S hgamS)
-  sep_apply (free_split_le (x.hp + 16 + 2882 * x.cells.S) x.cells.nearD.near.sphCells.length
+  sep_apply (letterRunHost_free_split_le (x.hp + 16 + 2882 * x.cells.S) x.cells.nearD.near.sphCells.length
     x.cells.S hncS)
   -- `pBuf := hp + 16` and load `fA, fRA, fRB`
   sep_step; subst hpBuf
@@ -530,9 +495,9 @@ public theorem lhRunHostDoEmit_meets {w : ℕ} {p : Program} {fn emitCellsP emit
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpHMap; subst hpHMap
   sep_apply (far3_roTabs_split x.cells.far3)
   sep_step
-  rw [getElem_of_getD (by wr_omega) hCropD7] at houterOut; subst houterOut
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hCropD7] at houterOut; subst houterOut
   sep_step
-  rw [getElem_of_getD (by wr_omega) hNearOk.hSp19] at hgamLen; subst hgamLen
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hNearOk.hSp19] at hgamLen; subst hgamLen
   -- Expose `pMpN` for Call 2 (`pOtnA`, `pMpA` are already exposed)
   sep_apply (show x.cells.nearD.roTabs =
     x.cells.nearD.roBase * Assn.list x.cells.nearD.pMpN x.cells.nearD.near.mpN by

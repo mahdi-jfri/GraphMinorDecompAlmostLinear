@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanTree
 public import MinorDecomp.Lean.UnbrLeanEnumMark
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tree decomposition in memory (for Lemma 15.22)

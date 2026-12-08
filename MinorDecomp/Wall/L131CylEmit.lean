@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.L131CylEmitFixed
 import WordRAM.Sep.Tactic
 import WordRAM.Sep.Bridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cylinder-Words Emitter Driver for Piece c-4 of Lemma 13.1

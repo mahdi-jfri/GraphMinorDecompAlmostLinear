@@ -6,6 +6,7 @@ public import MinorDecomp.Plane.Annulus
 public import MinorDecomp.Society.Depth
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Part 1 of Lemma 9.2: Existence of a permitted pair in `F_0`

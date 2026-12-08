@@ -13,6 +13,7 @@ import all MinorDecomp.Nest.Claim10A
 import MinorDecomp.Nest.Orientation
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The computed restriction at `C_g` is a restriction of the cylinder

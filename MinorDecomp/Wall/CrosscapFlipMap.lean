@@ -7,6 +7,7 @@ public import MinorDecomp.Nest.DiskPaste
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cube skeleton, `t1` face reversal, and ladder-rung splitting for crosscap Case 2

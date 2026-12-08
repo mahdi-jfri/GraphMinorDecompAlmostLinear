@@ -8,6 +8,7 @@ public import MinorDecomp.Folio.Contract
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Basic helper procedures and small-bag branch for Lemma 5.1 (`SplitSmallBag`)

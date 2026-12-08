@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.CylGrid
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.Count
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Surface words, cylindrical surface meshes, and paired-word normalization

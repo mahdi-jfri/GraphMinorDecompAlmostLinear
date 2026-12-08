@@ -5,6 +5,8 @@ public import MinorDecomp.Wall.StripCutsCrosscapSingle
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level Word-RAM program and module for Lemma 10.6 (crosscap family)
@@ -465,28 +467,28 @@ theorem stripCutsCrosscapMod_meets {w C_disk : ℕ} {prog : Program} {idx : Stri
     Meets w prog (idx "strip_cuts_crosscap")
       (stripCutsCrosscapSpec w (stripCutsFactor C_disk)) := by
   have hpTop : stripCutsCrosscapTopMod.Placed prog idx := fun n b hb =>
-    hp n b (by simp [stripCutsCrosscapMod, hb])
+    hp n b (by first | mem_step | simp [stripCutsCrosscapMod, hb])
   have hpFlip : ccStripFlipMod.Placed prog idx := fun n b hb =>
-    hp n b (by simp [stripCutsCrosscapMod, hb])
+    hp n b (by first | mem_step | simp [stripCutsCrosscapMod, hb])
   have hpSC : (stripCutsMod diskMod diskEntry).Placed prog idx := fun n b hb =>
-    hp n b (by simp [stripCutsCrosscapMod, hb])
+    hp n b (by first | mem_step | simp [stripCutsCrosscapMod, hb])
   by_cases hw1 : 1 < 2 ^ w
   · have hpSCTop : stripCutsTopMod.Placed prog idx := fun n b hb =>
-      hpSC n b (by simp [stripCutsMod, stripCutsCoreMod, hb])
+      hpSC n b (by first | mem_step | simp [stripCutsMod, stripCutsCoreMod, hb])
     have hpEmit : stripEmitCoreMod.Placed prog idx := fun n b hb =>
-      hpSC n b (by simp [stripCutsMod, stripCutsCoreMod, hb])
+      hpSC n b (by first | mem_step | simp [stripCutsMod, stripCutsCoreMod, hb])
     have hpSS : stripSubstripCoreMod.Placed prog idx := fun n b hb =>
-      hpSC n b (by simp [stripCutsMod, stripCutsCoreMod, hb])
+      hpSC n b (by first | mem_step | simp [stripCutsMod, stripCutsCoreMod, hb])
     have hpGS : stripGuardScanMod.Placed prog idx := fun n b hb =>
-      hpSC n b (by simp [stripCutsMod, stripCutsCoreMod, hb])
+      hpSC n b (by first | mem_step | simp [stripCutsMod, stripCutsCoreMod, hb])
     have hpFT : (flatTransCoreMod ("ft_disk_" ++ diskEntry)).Placed prog idx := fun n b hb =>
-      hpSC n b (by simp [stripCutsMod, stripCutsCoreMod, hb])
+      hpSC n b (by first | mem_step | simp [stripCutsMod, stripCutsCoreMod, hb])
     have hpWram : wramGraphMod.Placed prog idx := fun n b hb =>
-      hpSC n b (by simp [stripCutsMod, hb])
+      hpSC n b (by first | mem_step | simp [stripCutsMod, hb])
     have hpArr : arrayMod.Placed prog idx := fun n b hb =>
-      hpSC n b (by simp [stripCutsMod, hb])
+      hpSC n b (by first | mem_step | simp [stripCutsMod, hb])
     have hpRen : (renameModule (fun s => "ft_disk_" ++ s) diskMod).Placed prog idx := fun n b hb =>
-      hpSC n b (by simp [stripCutsMod, hb])
+      hpSC n b (by first | mem_step | simp [stripCutsMod, hb])
     have hpDisk : diskMod.Placed prog (fun s => idx ("ft_disk_" ++ s)) := fun n b hb =>
       hpRen ("ft_disk_" ++ n) (fun i => b (fun s => i ("ft_disk_" ++ s)))
         (by simp only [renameModule, List.mem_map]; exact ⟨(n, b), hb, rfl⟩)
@@ -494,63 +496,63 @@ theorem stripCutsCrosscapMod_meets {w C_disk : ℕ} {prog : Program} {idx : Stri
       hDiskMeets w prog (fun s => idx ("ft_disk_" ++ s)) hpDisk
     have hft := ccStripFlatTransCoreMod_meets (w := w) hpFT hpWram hpArr hdisk
     have hpST : (flatStripTestCoreMod ("ft_disk_" ++ diskEntry)).Placed prog idx := fun n b hb =>
-      hpFT n b (by simp [flatTransCoreMod, hb])
+      hpFT n b (by first | mem_step | simp [flatTransCoreMod, hb])
     have hdraw : Meets w prog (idx "flat_draw_strip_soc") ((flatDrawStripSocSpec w C_disk).withCost fun x _ =>
         flatDrawStripSocCost C_disk x.G.n x.G.m x.XQ.length x.YQ.length) :=
       (flatStripTestCoreMod_meets (w := w) hpST hpWram hpArr hdisk).1
     have hemit_pair := stripEmitCoreMod_meets (w := w) hpEmit hpSS hpWram hpArr hdraw
     have hpInc := wramGraphMod_placed_inc hpWram
     have hPre := prefixSums_meets (w := w)
-      (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
+      (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by first | mem_step | simp [arrayMod]))
     have hinc := incBuild_meets hw1
       (hpInc.get (n := "incBuild")
         (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-        (by simp [incMod]))
-      (incCount_meets hw1 (hpInc.get (n := "incCount") (b := fun _ => incCount) (by simp [incMod])))
+        (by first | mem_step | simp [incMod]))
+      (incCount_meets hw1 (hpInc.get (n := "incCount") (b := fun _ => incCount) (by first | mem_step | simp [incMod])))
       hPre
-      (incFill_meets hw1 (hpInc.get (n := "incFill") (b := fun _ => incFill) (by simp [incMod])))
+      (incFill_meets hw1 (hpInc.get (n := "incFill") (b := fun _ => incFill) (by first | mem_step | simp [incMod])))
     have hgs := stripGuardScanMod_meets (w := w) hpGS
     have hpSSTX : flatTxSliceMod.Placed prog (fun s => idx ("sc_ss_tx_" ++ s)) := fun n b hb =>
       hpSS ("sc_ss_tx_" ++ n) (fun i => b (fun s => i ("sc_ss_tx_" ++ s)))
         (by simp only [stripSubstripCoreMod, ssTXMod, renameModule, List.mem_append, List.mem_map]
             left; right; exact ⟨(n, b), hb, rfl⟩)
     have htx_hdr := flatPathHeader_meets (w := w)
-      (hpSSTX.get (n := "flat_ts_path_header") (b := fun _ => flatPathHeader) (by simp [flatTxSliceMod]))
+      (hpSSTX.get (n := "flat_ts_path_header") (b := fun _ => flatPathHeader) (by first | mem_step | simp [flatTxSliceMod]))
     have htx_ms := markSlice_meets (w := w)
-      (hpSSTX.get (n := "flat_ts_mark_slice") (b := fun _ => markSlice) (by simp [flatTxSliceMod]))
+      (hpSSTX.get (n := "flat_ts_mark_slice") (b := fun _ => markSlice) (by first | mem_step | simp [flatTxSliceMod]))
     have htx_cp := copy_meets (w := w)
-      (hpSSTX.get (n := "flat_ts_copy") (b := fun _ => copy) (by simp [flatTxSliceMod]))
+      (hpSSTX.get (n := "flat_ts_copy") (b := fun _ => copy) (by first | mem_step | simp [flatTxSliceMod]))
     have htx_skip := flatSkipPaths_meets (w := w)
       (hpSSTX.get (n := "flat_ts_skip_paths") (b := fun i => flatSkipPaths (i "flat_ts_path_header"))
-        (by simp [flatTxSliceMod])) htx_hdr
+        (by first | mem_step | simp [flatTxSliceMod])) htx_hdr
     have hextTx := flatExtractTxSlice_meets (w := w)
       (hpSSTX.get (n := "flat_ts_extract_slice")
         (b := fun i => flatExtractTxSlice (i "flat_ts_skip_paths") (i "flat_ts_copy"))
-        (by simp [flatTxSliceMod])) htx_skip htx_cp
+        (by first | mem_step | simp [flatTxSliceMod])) htx_skip htx_cp
     have htx_mv := flatMarkPathVertsOnly_meets (w := w)
       (hpSSTX.get (n := "flat_ts_mark_path_verts")
         (b := fun i => flatMarkPathVertsOnly (i "flat_ts_path_header") (i "flat_ts_mark_slice"))
-        (by simp [flatTxSliceMod])) htx_hdr htx_ms
+        (by first | mem_step | simp [flatTxSliceMod])) htx_hdr htx_ms
     have hmarkAll := flatMarkAllPathsVerts_meets (w := w)
       (hpSSTX.get (n := "flat_ts_mark_all_verts")
         (b := fun i => flatMarkAllPathsVerts (i "flat_ts_mark_path_verts"))
-        (by simp [flatTxSliceMod])) htx_mv
+        (by first | mem_step | simp [flatTxSliceMod])) htx_mv
     have hsingle := ccStripCutsSingle_meets
       (hpSCTop.get (n := "strip_cuts_single")
         (b := fun idx => stripCutsSingle (idx "find_flat_transaction") (idx "incBuild")
           (idx "sc_ss_tx_flat_ts_mark_all_verts") (idx "sc_em_scan_blocks")
           (idx "strip_guard_scan") (idx "sc_ss_tx_flat_ts_extract_slice")
-          (idx "sc_em_emit_drawn")) (by simp [stripCutsTopMod]))
+          (idx "sc_em_emit_drawn")) (by first | mem_step | simp [stripCutsTopMod]))
       hft hinc hmarkAll hemit_pair.2 hgs hextTx hemit_pair.1
     have hflip := ccStripFlipMod_meets (w := w) hpFlip
     exact stripCutsCrosscap_meets
       (hpTop.get (n := "strip_cuts_crosscap")
         (b := fun idx => stripCutsCrosscap (idx "sc_cc_build_flip_sites") (idx "strip_cuts_single"))
-        (by simp [stripCutsCrosscapTopMod]))
+        (by first | mem_step | simp [stripCutsCrosscapTopMod]))
       hflip hsingle
   · have hpCC := hpTop.get (n := "strip_cuts_crosscap")
       (b := fun idx => stripCutsCrosscap (idx "sc_cc_build_flip_sites") (idx "strip_cuts_single"))
-      (by simp [stripCutsCrosscapTopMod])
+      (by first | mem_step | simp [stripCutsCrosscapTopMod])
     sep_enter _ with _ hFit
     exact absurd hFit.holds.2.2.2.2.2.2.2.2.2.2.2.2.2 (by wr_omega)
 

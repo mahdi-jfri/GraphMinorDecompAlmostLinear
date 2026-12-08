@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.Tangle
 public import MinorDecomp.Lean.SBDMath
 import MinorDecomp.Lean.SmallAdhesionTwo
 public import MinorDecomp.Lean.SBDTreeMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One contraction of Main Lemma 4.6 (Korhonen, Section 12)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.SmallLeanLeaf
 public import MinorDecomp.Lean.SmallLeanWit
 public import MinorDecomp.Flow.Corollaries
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The separation through a cut (for Lemma 15.22)

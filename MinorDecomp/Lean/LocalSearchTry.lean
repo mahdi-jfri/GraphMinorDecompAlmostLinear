@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalSearchSplitMath
 public import MinorDecomp.Flow.MainProof
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Trying one split (for Korhonen, Lemma 7.1)

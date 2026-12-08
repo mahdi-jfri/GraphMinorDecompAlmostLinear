@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Grid.Basic
 public import MinorDecomp.Statement.Society
 public import MinorDecomp.Nest.Defs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Elementary walls, walls, pegs, and subwalls

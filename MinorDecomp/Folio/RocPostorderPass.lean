@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Folio.RocPostorderAlgo
 public import MinorDecomp.Folio.RocBagHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Postorder pass driver (value mode and model-mode descriptor unpacking) for the rows-or-clique step

@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.GrowChildGraph
 public import MinorDecomp.Drivers.GrowVertexWords
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Building the vertex lookup table for a child

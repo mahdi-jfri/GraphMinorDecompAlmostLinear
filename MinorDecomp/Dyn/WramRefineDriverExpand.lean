@@ -7,6 +7,8 @@ public import MinorDecomp.Dyn.WramRefineExpand
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The expansion stage of the refinement driver (`refExpandStage`)
@@ -46,12 +48,12 @@ theorem refRemapAllBags_meetsO :
         K * (d.ms * (d.B * d.B + 1) + 1)) := by
   refine ⟨400, fun {ws prog idx} hs => ?_⟩
   have hmin := refSelSortMin_meets (ws := ws)
-    (hs "refSelSortMin" (fun _ => refSelSortMin) (by simp [refineSubsetMod]))
+    (hs "refSelSortMin" (fun _ => refSelSortMin) (by first | mem_step | simp [refineSubsetMod]))
   have hsort := refSelSort_meets (Kmin := 45)
-    (hs "refSelSort" (fun i => refSelSort (i "refSelSortMin")) (by simp [refineSubsetMod]))
+    (hs "refSelSort" (fun i => refSelSort (i "refSelSortMin")) (by first | mem_step | simp [refineSubsetMod]))
     hmin
   have hone := refRemapOneBag_meets (Tsort := fun n => (45 + 80) * n * n + 80 * n + 35)
-    (hs "refRemapOneBag" (fun i => refRemapOneBag (i "refSelSort")) (by simp [refineSubsetMod]))
+    (hs "refRemapOneBag" (fun i => refRemapOneBag (i "refSelSort")) (by first | mem_step | simp [refineSubsetMod]))
     hsort
   have hone' : Meets ws prog (idx "refRemapOneBag") ((refRemapOneBagSpec ws).withCost
       fun (bag, _) _ => 325 * (bag.length * bag.length + 1)) :=
@@ -61,7 +63,7 @@ theorem refRemapAllBags_meetsO :
       wr_nlinarith
   have hall := refRemapAllBags_meets
     (hs "refRemapAllBags" (fun i => refRemapAllBags (i "refRemapOneBag"))
-      (by simp [refineSubsetMod]))
+      (by first | mem_step | simp [refineSubsetMod]))
     hone'
   refine hall.withCost_mono fun d _ => ?_
   wr_nlinarith

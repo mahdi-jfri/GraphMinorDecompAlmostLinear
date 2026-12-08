@@ -5,6 +5,9 @@ public import MinorDecomp.Dyn.WramDynInitCalc
 public import WordRAM.Std.Array
 
 import Mathlib.Computability.Primrec.Basic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uniform DTA Compiler Linking and `dynInit` Computability Helpers
@@ -38,7 +41,7 @@ theorem dtaCompileCoreMod_noRand : dtaCompileCoreMod.NoRand := by
   exact dtaCompileMod_noRand p (List.mem_of_mem_filter hp)
 
 theorem dtaCompileCoreMod_names_nodup : dtaCompileCoreMod.names.Nodup := by
-  decide
+  fast_names_nodup
 
 /-- Concrete linear cost of `WordRAM.Std.fill` from `fill_meets`. -/
 def dynFillCost (x : ℕ) : ℕ := 14 * x + 10
@@ -60,150 +63,56 @@ theorem dtaCompile_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
     Meets ws prog (idx "compileWitnessDTA")
       ((compileWitnessDTASpec ws).withCost fun ⟨numColors, ℓ, φ, _⟩ _ =>
         compileWitTimeNeed dynFillCost dynCopyCost ℓ numColors φ) := by
-  have hfill : Meets ws prog (idx "fill") ((fillSpec ws).withCost fun x _ => dynFillCost x.1.length) :=
-    fill_meets (ha "fill" (fun _ => fill) (by simp [arrayMod]))
   have hcopy : Meets ws prog (idx "copy") ((copySpec ws).withCost fun x _ => dynCopyCost x.1.length) :=
-    copy_meets (ha "copy" (fun _ => copy) (by simp [arrayMod]))
+    copy_meets (ha "copy" (fun _ => copy) (by first | mem_step | simp [arrayMod]))
+  have hmem_core : ∀ q ∈ dtaCompileMod.procs, q.1 ≠ "fill" → q.1 ≠ "copy" →
+      q ∈ dtaCompileCoreMod.procs := by
+    intro q hq hf hc
+    dsimp only [dtaCompileCoreMod]
+    rw [List.mem_filter]
+    exact ⟨hq, by simp [hf, hc]⟩
   have hpow := dtaPow_meets (ws := ws)
-    (hd "dtaPow" (fun _ => dtaPow) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hevalP := dtaEvalPred_meets (ws := ws)
-    (hd "dtaEvalPred" (fun _ => dtaEvalPred) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hfillP := dtaFillPred_meets
-    (hd "dtaFillPred" (fun i => dtaFillPred (i "dtaEvalPred"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hevalP
-  have hbotB := dtaBuildBot_meets
-    (hd "dtaBuildBot" (fun i => dtaBuildBot (i "fill"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hfill
-  have hsubB := dtaBuildSub_meets (ws := ws)
-    (hd "dtaBuildSub" (fun _ => dtaBuildSub) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hlabB := dtaBuildLabPred_meets (ws := ws)
-    (hd "dtaBuildLabPred" (fun _ => dtaBuildLabPred) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hsingB := dtaBuildIsSingleton_meets (ws := ws)
-    (hd "dtaBuildIsSingleton" (fun _ => dtaBuildIsSingleton) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hchStep := dtaChildStep_meets (ws := ws)
-    (hd "dtaChildStep" (fun _ => dtaChildStep) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hchB := dtaBuildChildRel_meets
-    (hd "dtaBuildChildRel" (fun i => dtaBuildChildRel (i "dtaChildStep"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hchStep
-  have hnegB := dtaBuildNeg_meets
-    (hd "dtaBuildNeg" (fun i => dtaBuildNeg (i "copy"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hcopy
-  have handAcc := dtaBuildAndAccFlat_meets (ws := ws)
-    (hd "dtaBuildAndAccFlat" (fun _ => dtaBuildAndAccFlat) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have handDel := dtaBuildAndDelta_meets (ws := ws)
-    (hd "dtaBuildAndDelta" (fun _ => dtaBuildAndDelta) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hmask := dtaMaskAccepts_meets (ws := ws)
-    (hd "dtaMaskAccepts" (fun _ => dtaMaskAccepts) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hprojAcc := dtaBuildProjAcc_meets
-    (hd "dtaBuildProjAcc" (fun i => dtaBuildProjAcc (i "dtaMaskAccepts"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hmask
-  have hmark := dtaProjMarkRow_meets (ws := ws)
-    (hd "dtaProjMarkRow" (fun _ => dtaProjMarkRow) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hpack := dtaPackAndClearHit_meets (ws := ws)
-    (hd "dtaPackAndClearHit" (fun _ => dtaPackAndClearHit) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hpstep := dtaProjStep_meets
-    (hd "dtaProjStep" (fun i => dtaProjStep (i "dtaProjMarkRow") (i "dtaPackAndClearHit"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hmark hpack
-  have hprojDel := dtaBuildProjDelta_meets
-    (hd "dtaBuildProjDelta" (fun i => dtaBuildProjDelta (i "dtaProjStep"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hpstep
-  have haBot := dtaAllocBot_meets
-    (hd "dtaAllocBot" (fun i => dtaAllocBot (i "dtaBuildBot"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hbotB
-  have haSub := dtaAllocSub_meets
-    (hd "dtaAllocSub" (fun i => dtaAllocSub (i "dtaPow") (i "dtaBuildSub"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hpow hsubB
-  have haLab := dtaAllocLabPred_meets
-    (hd "dtaAllocLabPred" (fun i => dtaAllocLabPred (i "dtaPow") (i "dtaFillPred") (i "dtaBuildLabPred"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hpow hfillP hlabB
-  have haSing := dtaAllocIsSingleton_meets
-    (hd "dtaAllocIsSingleton" (fun i => dtaAllocIsSingleton (i "dtaPow") (i "dtaBuildIsSingleton"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hpow hsingB
-  have haChild := dtaAllocChildRel_meets
-    (hd "dtaAllocChildRel" (fun i => dtaAllocChildRel (i "dtaPow") (i "dtaBuildChildRel"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hpow hchB
-  have haNeg := dtaAllocNeg_meets
-    (hd "dtaAllocNeg" (fun i => dtaAllocNeg (i "dtaBuildNeg"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hnegB
-  have haAnd := dtaAllocAnd_meets
-    (hd "dtaAllocAnd" (fun i => dtaAllocAnd (i "dtaBuildAndAccFlat") (i "dtaBuildAndDelta"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) handAcc
-    (handDel.withCost_mono fun ⟨_, _, _, _⟩ _ => by dsimp only; wr_omega)
-  have haProj := dtaAllocProject_meets
-    (hd "dtaAllocProject" (fun i => dtaAllocProject (i "dtaPow") (i "dtaBuildProjAcc") (i "dtaBuildProjDelta"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hpow hprojAcc hprojDel
-  have htfAtom := dtaCompileTFAtom_meets (Tcopy := dynCopyCost)
-    (hd "dtaCompileTFAtom" (fun i => dtaCompileTFAtom
-      (i "dtaAllocBot") (i "dtaAllocSub") (i "dtaAllocLabPred")
-      (i "dtaAllocIsSingleton") (i "dtaAllocChildRel"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) haBot haSub haLab haSing haChild
-  have htf := dtaCompileTF_meets
-    (hd "dtaCompileTF" (fun i => dtaCompileTF
-      (i "dtaCompileTF") (i "dtaCompileTFAtom")
-      (i "dtaAllocNeg") (i "dtaAllocAnd") (i "dtaAllocProject"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) htfAtom haNeg haAnd haProj
-  have he1 := emit1_meets (ws := ws)
-    (hd "emit1" (fun _ => emit1) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have he2 := emit2_meets (ws := ws)
-    (hd "emit2" (fun _ => emit2) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have he3 := emit3_meets (ws := ws)
-    (hd "emit3" (fun _ => emit3) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have he4 := emit4_meets (ws := ws)
-    (hd "emit4" (fun _ => emit4) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hobA := emitOwnerBagA_meets
-    (hd "emitOwnerBagA" (fun i => emitOwnerBagA (i "emit4"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he4
-  have hobB := emitOwnerBagB_meets
-    (hd "emitOwnerBagB" (fun i => emitOwnerBagB (i "emit4"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he4
-  have hob := emitOwnerBag_meets
-    (hd "emitOwnerBag" (fun i => emitOwnerBag (i "emitOwnerBagA") (i "emitOwnerBagB"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hobA hobB
-  have hbaA := emitBagAliveA_meets
-    (hd "emitBagAliveA" (fun i => emitBagAliveA (i "emit4"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he4
-  have hbaB := emitBagAliveB_meets
-    (hd "emitBagAliveB" (fun i => emitBagAliveB (i "emit4"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he4
-  have hbaC := emitBagAliveC_meets
-    (hd "emitBagAliveC" (fun i => emitBagAliveC (i "emit3") (i "emit4"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he3 he4
-  have hba := emitBagAlive_meets
-    (hd "emitBagAlive" (fun i => emitBagAlive (i "emitBagAliveA") (i "emitBagAliveB") (i "emitBagAliveC"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hbaA hbaB hbaC
-  have hih := emitIncHdr_meets
-    (hd "emitIncHdr" (fun i => emitIncHdr (i "emit2") (i "emit4"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he2 he4
-  have hib := emitIncBranch_meets
-    (hd "emitIncBranch" (fun i => emitIncBranch
-      (i "emitIncHdr") (i "emit1") (i "emit3") (i "emit4") (i "emitOwnerBag") (i "emitBagAlive"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hih he1 he3 he4 hob hba
-  have hinc := emitInc_meets
-    (hd "emitInc" (fun i => emitInc (i "emit1") (i "emitIncBranch"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he1 hib
-  have hcol := emitCol_meets
-    (hd "emitCol" (fun i => emitCol (i "emit1") (i "emit4") (i "dtaPow"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he1 he4 hpow
-  have hlk := dtaStkLookup_meets (ws := ws)
-    (hd "dtaStkLookup" (fun _ => dtaStkLookup) (by simp [dtaCompileCoreMod, dtaCompileMod]))
-  have hma := emitMSO2Atom_meets
-    (hd "emitMSO2Atom" (fun i => emitMSO2Atom
-      (i "emit1") (i "emit3") (i "emitInc") (i "emitCol") (i "dtaStkLookup"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he1 he3 hinc hcol hlk
-  have hmr := emitMSO2Rec_meets
-    (hd "emitMSO2Rec" (fun i => emitMSO2Rec
-      (i "emitMSO2Rec") (i "emitMSO2Atom") (i "emit1") (i "emit2") (i "emit4"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hma he1 he2 he4
-  have hmq := emitQuery_meets
-    (hd "emitQuery" (fun i => emitQuery (i "emit3") (i "emit4") (i "emitMSO2Rec"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) he3 he4 hmr
-  have hprep := compileWitPrep_meets
-    (hd "compileWitPrep" (fun i => compileWitPrep (i "emitQuery"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hmq
-  exact compileWitnessDTA_meets
+    (hd "dtaPow" (fun _ => dtaPow) (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+  have hlk := emitMsoLookup_meets (ws := ws)
+    (hd "emitMsoLookup" (fun _ => emitMsoLookup) (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+  have hcol := emitMsoCol_meets
+    (hd "emitMsoCol" (fun i => emitMsoCol (i "dtaPow")) (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+    hpow
+  have hbin := emitMsoBinAtom_meets
+    (hd "emitMsoBinAtom" (fun i => emitMsoBinAtom (i "emitMsoLookup"))
+      (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+    hlk
+  have hatom := emitMsoAtom_meets
+    (hd "emitMsoAtom" (fun i => emitMsoAtom (i "emitMsoLookup") (i "emitMsoCol") (i "emitMsoBinAtom"))
+      (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+    hlk hcol hbin
+  have hrec := emitMsoRec_meets
+    (hd "emitMsoRec" (fun i => emitMsoRec (i "emitMsoRec") (i "emitMsoAtom"))
+      (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+    hatom
+  have hemitQ := emitMsoQuery_meets
+    (hd "emitMsoQuery" (fun i => emitMsoQuery (i "emitMsoRec"))
+      (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+    hrec
+  have hrpnP : Mso.rpnCompileMod.Placed prog idx :=
+    Mso.placed_sub hd fun q hq => hmem_core q (by simp [dtaCompileMod, hq])
+      (by intro h; have : "fill" ∈ Mso.rpnCompileMod.names := h ▸ List.mem_map_of_mem hq; exact absurd this (by decide))
+      (by intro h; have : "copy" ∈ Mso.rpnCompileMod.names := h ▸ List.mem_map_of_mem hq; exact absurd this (by decide))
+  have hdtaP : Mso.dtaCompileMod.Placed prog idx :=
+    Mso.placed_sub hd fun q hq => hmem_core q (by simp [dtaCompileMod, hq])
+      (by intro h; have : "fill" ∈ Mso.dtaCompileMod.names := h ▸ List.mem_map_of_mem hq; exact absurd this (by decide))
+      (by intro h; have : "copy" ∈ Mso.dtaCompileMod.names := h ▸ List.mem_map_of_mem hq; exact absurd this (by decide))
+  have hRpn := Mso.rpnCompileMod_placed_meets (w := ws) hrpnP
+  obtain ⟨hPow3, hEval⟩ := Mso.dtaCompileMod_placed_meets (w := ws) hdtaP
+  have hcompDta := Mso.bagQueryCompileDta_meets
+    (hd "bagQueryCompileDta" (fun i => Mso.bagQueryCompileDta (i "pow3Proc") (i "formulaToRpn") (i "evalRpnWram"))
+      (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+    hPow3 hRpn hEval
+  exact compileWitnessDTA_meets (Tfill := dynFillCost)
     (hd "compileWitnessDTA" (fun i => compileWitnessDTA
-      (i "dtaPow") (i "compileWitPrep") (i "dtaCompileTF"))
-      (by simp [dtaCompileCoreMod, dtaCompileMod])) hpow hprep htf
+      (i "dtaPow") (i "emitMsoQuery") (i "bagQueryCompileDta") (i "copy"))
+      (hmem_core _ (by simp [dtaCompileMod]) (by decide) (by decide)))
+    hpow hemitQ hcompDta hcopy
 
 /-- Concrete computable cost function `Kref` for `dynComputeRefScrFac` (with `Kpow = 40`, `Keval = 80`). -/
 def dynInitKref (k : ℕ) : ℕ :=

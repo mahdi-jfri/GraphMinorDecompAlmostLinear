@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftBridge3d
 public import MinorDecomp.Dyn.WramRefineGraftPot
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3b-5 Pure Semantic Bridge: Abstract `BTree` Realization & `RefGraftTDIso`

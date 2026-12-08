@@ -3,6 +3,9 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoJumpElimStages
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level two-pass jump elimination composition `flatJumpElim` and module `flatJumpElimCoreMod`
@@ -51,70 +54,76 @@ private lemma je_free_split_bundled (hp n m pw rLen p : ℕ) :
   simp only [← Nat.add_assoc]
   ac_rfl
 
-/-- Compact version of `flatJumpElimSpec` using the opaque `FlatJePre` / `FlatJeFinalPost`
-structures so `sep_step`/`sep_apply` never traverse `TracedMap` terms inside `Q`. -/
-def flatJumpElimCompactSpec (w : ℕ) : Spec FlatJumpElimInput where
-  pre := fun x args =>
-    let r0 : Fin x.s := ⟨0, x.hs⟩
+/-- Shared compact specification of `flatJumpElim` over plain free variables. -/
+def flatJumpElimCompactCoreSpec (w : ℕ) (G : Graph) (P : Transaction)
+    (X r0Verts M_CI0 pOEnc : List ℕ) (p w' : ℕ) (Pre : Prop)
+    (FinPost : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop) : Spec Unit where
+  pre := fun () args =>
     ⨆ (g : ℕ) (tx : ℕ) (xPtr : ℕ) (r0Ptr : ℕ) (mci : ℕ) (mzOut : ℕ) (stOut : ℕ) (hp : ℕ),
-    ⌜args = [g, tx, xPtr, x.X.length, r0Ptr, (x.C r0).verts.length, mci, x.p, x.w', mzOut, stOut, hp] ∧
-      FlatJePre x ∧
-      g + x.S.graph.encode.length < 2 ^ w ∧ tx + x.P.encode.length < 2 ^ w ∧
-      xPtr + x.X.length < 2 ^ w ∧ r0Ptr + (x.C r0).verts.length < 2 ^ w ∧
-      mci + x.S.graph.n < 2 ^ w ∧ mzOut + x.S.graph.n < 2 ^ w ∧
-      stOut + 97 * x.p ^ 3 < 2 ^ w ∧
-      hp + flatJumpElimSpace x.S.graph.n x.S.graph.m x.P.paths.length (x.C r0).verts.length x.p < 2 ^ w ∧
-      x.P.paths.length + 1 < 2 ^ w ∧ 3 < 2 ^ w⌝ *
-      Assn.list g x.S.graph.encode * Assn.list tx x.P.encode *
-      Assn.list xPtr x.X * Assn.list r0Ptr (x.C r0).verts * Assn.list mci x.M_CI0 *
-      Assn.free mzOut x.S.graph.n * Assn.free stOut (97 * x.p ^ 3) *
-      Assn.free hp (flatJumpElimSpace x.S.graph.n x.S.graph.m x.P.paths.length (x.C r0).verts.length x.p)
-  post := fun x args ret =>
-    let r0 : Fin x.s := ⟨0, x.hs⟩
-    let pw := x.P.paths.length
+    ⌜args = [g, tx, xPtr, X.length, r0Ptr, r0Verts.length, mci, p, w', mzOut, stOut, hp] ∧
+      Pre ∧
+      g + G.encode.length < 2 ^ w ∧ tx + P.encode.length < 2 ^ w ∧
+      xPtr + X.length < 2 ^ w ∧ r0Ptr + r0Verts.length < 2 ^ w ∧
+      mci + G.n < 2 ^ w ∧ mzOut + G.n < 2 ^ w ∧
+      stOut + 97 * p ^ 3 < 2 ^ w ∧
+      hp + flatJumpElimSpace G.n G.m P.paths.length r0Verts.length p < 2 ^ w ∧
+      P.paths.length + 1 < 2 ^ w ∧ 3 < 2 ^ w⌝ *
+      Assn.list g G.encode * Assn.list tx P.encode *
+      Assn.list xPtr X * Assn.list r0Ptr r0Verts * Assn.list mci M_CI0 *
+      Assn.free mzOut G.n * Assn.free stOut (97 * p ^ 3) *
+      Assn.free hp (flatJumpElimSpace G.n G.m P.paths.length r0Verts.length p)
+  post := fun () args ret =>
+    let pw := P.paths.length
     ⨆ (g : ℕ) (tx : ℕ) (xPtr : ℕ) (r0Ptr : ℕ) (mci : ℕ) (mzOut : ℕ) (stOut : ℕ) (hp : ℕ)
       (M_Z : List ℕ) (starts : List ℕ) (𝒴 : Finset (Fin pw)),
-    ⌜args = [g, tx, xPtr, x.X.length, r0Ptr, (x.C r0).verts.length, mci, x.p, x.w', mzOut, stOut, hp] ∧
+    ⌜args = [g, tx, xPtr, X.length, r0Ptr, r0Verts.length, mci, p, w', mzOut, stOut, hp] ∧
       ret = starts.length ∧
-      FlatJeFinalPost x M_Z starts 𝒴⌝ *
-      Assn.list g x.S.graph.encode * Assn.list tx (Transaction.encode ⟨List.ofFn x.D.pO⟩) *
-      Assn.list xPtr x.X * Assn.list r0Ptr (x.C r0).verts * Assn.list mci x.M_CI0 *
+      FinPost M_Z starts 𝒴⌝ *
+      Assn.list g G.encode * Assn.list tx pOEnc *
+      Assn.list xPtr X * Assn.list r0Ptr r0Verts * Assn.list mci M_CI0 *
       Assn.list mzOut M_Z *
-      Assn.list stOut (starts ++ List.replicate (97 * x.p ^ 3 - starts.length) 0) *
-      Assn.block hp (flatJumpElimSpace x.S.graph.n x.S.graph.m pw (x.C r0).verts.length x.p)
+      Assn.list stOut (starts ++ List.replicate (97 * p ^ 3 - starts.length) 0) *
+      Assn.block hp (flatJumpElimSpace G.n G.m pw r0Verts.length p)
 
-private structure BoxJeStages (w : ℕ) (prog : Program) (stage1P stage2P : ℕ) : Prop where
-  s1 : Meets w prog stage1P ((flatJumpElimStage1Spec w).withCost fun x _ =>
-      flatJumpElimStage1Cost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
-        (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length)
-  s2 : Meets w prog stage2P ((flatJumpElimStage2Spec w).withCost fun x _ =>
-      flatJumpElimStage2Cost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.w')
-
-private lemma flatJePre_bounds {x : FlatJumpElimInput} (h : FlatJePre x) :
-    5 ≤ x.p ∧ 2 ≤ x.w' ∧ 97 * x.p ^ 3 * (x.w' + 40) ≤ x.P.paths.length :=
-  ⟨h.holds.2.2.2.1, h.holds.2.2.2.2.1, h.holds.2.2.2.2.2.2.1⟩
+private structure BoxJeCoreStages (w : ℕ) (prog : Program) (stage1P stage2P : ℕ)
+    (G : Graph) (P : Transaction) (X r0Verts M_CI0 pOEnc origLabL : List ℕ) (p w' : ℕ)
+    (Pre : Prop)
+    (Post1 : FlatForestState (inducedGraph G M_CI0) P.paths.length → List ℕ → Prop)
+    (FinPost : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop) : Prop where
+  s1 : Meets w prog stage1P
+      ((flatJumpElimStage1CoreSpec w G P X r0Verts M_CI0 pOEnc origLabL Pre Post1).withCost
+        fun _ _ => flatJumpElimStage1Cost p G.n G.m P.paths.length X.length r0Verts.length P.encode.length)
+  s2 : ∀ next1 mask1, Meets w prog stage2P
+      ((flatJumpElimStage2CoreSpec w G P.paths.length p w' M_CI0 origLabL next1 mask1
+        Pre (Post1 next1 mask1) FinPost).withCost
+        fun _ _ => flatJumpElimStage2Cost p G.n G.m P.paths.length w')
 
 set_option maxHeartbeats 1200000 in
-theorem flatJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stage2P : ℕ}
+theorem flatJumpElim_compact_meets_core {w : ℕ} {prog : Program} {f stage1P stage2P : ℕ}
+    {G : Graph} {P : Transaction} {X r0Verts M_CI0 pOEnc origLabL : List ℕ} {p w' : ℕ}
+    {Pre : Prop}
+    {Post1 : FlatForestState (inducedGraph G M_CI0) P.paths.length → List ℕ → Prop}
+    {FinPost : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop}
     (hp : prog.procs[f]? = some (flatJumpElim stage1P stage2P))
-    (hstage1 : Meets w prog stage1P ((flatJumpElimStage1Spec w).withCost fun x _ =>
-      flatJumpElimStage1Cost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
-        (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length))
-    (hstage2 : Meets w prog stage2P ((flatJumpElimStage2Spec w).withCost fun x _ =>
-      flatJumpElimStage2Cost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.w')) :
-    Meets w prog f ((flatJumpElimCompactSpec w).withCost fun x _ =>
-      flatJumpElimCost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
-        (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length x.w') := by
-  have hbox : BoxJeStages w prog stage1P stage2P := ⟨hstage1, hstage2⟩
+    (hstage1 : Meets w prog stage1P
+      ((flatJumpElimStage1CoreSpec w G P X r0Verts M_CI0 pOEnc origLabL Pre Post1).withCost
+        fun _ _ => flatJumpElimStage1Cost p G.n G.m P.paths.length X.length r0Verts.length P.encode.length))
+    (hstage2 : ∀ next1 mask1, Meets w prog stage2P
+      ((flatJumpElimStage2CoreSpec w G P.paths.length p w' M_CI0 origLabL next1 mask1
+        Pre (Post1 next1 mask1) FinPost).withCost
+        fun _ _ => flatJumpElimStage2Cost p G.n G.m P.paths.length w'))
+    (hbounds : Pre → 5 ≤ p ∧ 2 ≤ w' ∧ 97 * p ^ 3 * (w' + 40) ≤ P.paths.length) :
+    Meets w prog f ((flatJumpElimCompactCoreSpec w G P X r0Verts M_CI0 pOEnc p w' Pre FinPost).withCost
+      fun _ _ => flatJumpElimCost p G.n G.m P.paths.length X.length r0Verts.length P.encode.length w') := by
+  have hbox : BoxJeCoreStages w prog stage1P stage2P G P X r0Verts M_CI0 pOEnc origLabL p w'
+      Pre Post1 FinPost := ⟨hstage1, hstage2⟩
   clear hstage1 hstage2
-  sep_enter ⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩ with
+  sep_enter _ with
     hJePre hgfit htxfit hxfit hr0fit hmcifit hmzfit hstfit hhpfit hpwfit hw3
-  obtain ⟨hp5, hw'2, horder⟩ := flatJePre_bounds hJePre
-  dsimp only at hp5 hw'2 horder
-  let r0 : Fin s := ⟨0, hs⟩
-  let rLen := (C r0).verts.length
-  let n := S.graph.n
-  let m := S.graph.m
+  obtain ⟨hp5, hw'2, horder⟩ := hbounds hJePre
+  let rLen := r0Verts.length
+  let n := G.n
+  let m := G.m
   let pw := P.paths.length
   have hp3_eq : p ^ 3 = p * p * p := by simp [pow_succ]
   have hp3_pos : 125 ≤ p ^ 3 := by
@@ -131,12 +140,10 @@ theorem flatJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stage2P
   have hhpfit' := hhpfit
   simp only [flatJumpElimSpace, flatPrepSpace, flatForestPassSpace, flatPass3Space] at hhpfit'
   clear hhpfit
-  sep_apply (je_graph_encode_split g S.graph)
+  sep_apply (je_graph_encode_split g G)
   sep_step -- n := mem[g]
-  subst hn_1
   sep_step -- m := mem[g + 1]
-  subst hm_1
-  sep_apply (je_graph_encode_split g S.graph).symm
+  sep_apply (je_graph_encode_split g G).symm
   have htx_split : Assn.list tx P.encode = (tx ↦ P.paths.length) * Assn.list (tx + 1) (P.paths.flatMap Path.encode) := by
     simp [Transaction.encode, Assn.list_cons]
   sep_apply htx_split
@@ -169,14 +176,13 @@ theorem flatJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stage2P
   have hfit_ba : m3 + n + pw < 2 ^ w := by dsimp only [n, pw]; wr_omega
   have hfit_fl : flags + 97 * p ^ 3 < 2 ^ w := by wr_omega
   have hfit_prep : pPrep + flatPrepSpace n pw rLen < 2 ^ w := by
-    simp only [flatPrepSpace, n, pw, rLen, r0]; wr_omega
+    simp only [flatPrepSpace, n, pw, rLen]; wr_omega
   have hfit_p1 : pPass1 + flatForestPassSpace n m < 2 ^ w := by
     simp only [flatForestPassSpace, n, m]; wr_omega
   have hfit_p2 : pPass2 + flatForestPassSpace n m < 2 ^ w := by
     simp only [flatForestPassSpace, n, m]; wr_omega
   have hfit_p3 : pPass3 + flatPass3Space n m < 2 ^ w := by
     simp only [flatPass3Space, n, m]; wr_omega
-  -- Split `hp_1` into ONLY 3 bundled atoms!
   have hsplit_all : Assn.free hp_1 (flatJumpElimSpace n m pw rLen p) =
       flatJeStage1Free hp_1 (hp_1 + n) mZ1 (mZ1 + n) colMap (colMap + pw) pPrep pPass1 n m pw rLen *
       Assn.free blk2 pw *
@@ -188,19 +194,19 @@ theorem flatJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stage2P
     have he5 : blk2 + pw + n = m3 := by dsimp only [n, pw]; wr_omega
     have he6 : m3 + n + pw = flags := by dsimp only [n, pw]; wr_omega
     have he7 : flags + 97 * p ^ 3 = pPrep := by wr_omega
-    have he8 : pPrep + flatPrepSpace n pw rLen = pPass1 := by simp only [flatPrepSpace, n, pw, rLen, r0]; wr_omega
+    have he8 : pPrep + flatPrepSpace n pw rLen = pPass1 := by simp only [flatPrepSpace, n, pw, rLen]; wr_omega
     have he9 : pPass1 + flatForestPassSpace n m = pPass2 := by simp only [flatForestPassSpace, n, m]; wr_omega
     have he10 : pPass2 + flatForestPassSpace n m = pPass3 := by simp only [flatForestPassSpace, n, m]; wr_omega
     rw [he1, he3, he4, he5, he6, he7, he8, he9, he10]
   sep_apply hsplit_all
   clear hsplit_all
-  have hFit1 : FlatJeStage1Fit w ⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩
+  have hFit1 : FlatJeStage1CoreFit w G P X r0Verts
       g tx xPtr r0Ptr mci hp_1 (hp_1 + n) mZ1 (mZ1 + n) colMap (colMap + pw) pPrep pPass1 :=
     ⟨⟨hgfit, htxfit, hxfit, hr0fit, hmcifit, hfit_ol, hfit_b1, hfit_mz1, hfit_m2,
       hfit_cm, hfit_rm, hfit_prep, hfit_p1, hpwfit, hw3⟩⟩
   -- Call 1: stage1P
   have hstage1 := hbox.s1
-  sep_step from ⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩ with hSt1Post
+  sep_step from () with hSt1Post
   clear hstage1
   -- Split `blk2` for Stage 2
   wr_set w_sub := flatSurvCount next1.columns pw
@@ -212,13 +218,13 @@ theorem flatJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stage2P
     rw [← je_free_split, Nat.add_sub_cancel' hw_sub_le]
   sep_apply hblk2_split
   clear hblk2_split
-  have hFit2 : FlatJeStage2Fit w ⟨⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩, next1, mask1⟩
+  have hFit2 : FlatJeStage2CoreFit w G pw p M_CI0 next1
       g mci hp_1 (hp_1 + n) mZ1 (mZ1 + n) colMap (colMap + pw) blk2 (blk2 + pw) mzOut m3 (m3 + n) flags stOut pPass2 pPass3 :=
     ⟨⟨hgfit, hmcifit, hfit_ol, hfit_b1, hfit_mz1, hfit_m2, hfit_cm, hfit_rm,
       hfit_b2s, hfit_mz2, hmzfit, hfit_m3, hfit_ba, hfit_fl, hstfit, hfit_p2, hfit_p3, hpwfit, hw3⟩⟩
   -- Call 2: stage2P
-  have hstage2 := hbox.s2
-  sep_step from ⟨⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩, next1, mask1⟩ with hFinPost
+  have hstage2 := hbox.s2 next1 mask1
+  sep_step from () with hFinPost
   clear hstage2 hbox
   have hws : flatJeStage2Blk hp_1 (hp_1 + n) mZ1 (mZ1 + n) colMap (colMap + pw) blk2 (blk2 + pw)
         m3 (m3 + n) flags pPass2 pPass3 n m pw w_sub p *
@@ -237,13 +243,13 @@ theorem flatJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stage2P
     have he9 : flags = hp_1 + n + pw + n + n + pw + n + pw + n + n + pw := by dsimp only [n, pw]; wr_omega
     have he10 : pPrep = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 := by dsimp only [n, pw]; wr_omega
     have he11 : pPass1 = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 + flatPrepSpace n pw rLen := by
-      simp only [flatPrepSpace, n, pw, rLen, r0]; wr_omega
+      simp only [flatPrepSpace, n, pw, rLen]; wr_omega
     have he12 : pPass2 = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 + flatPrepSpace n pw rLen +
         flatForestPassSpace n m := by
-      simp only [flatPrepSpace, flatForestPassSpace, n, m, pw, rLen, r0]; wr_omega
+      simp only [flatPrepSpace, flatForestPassSpace, n, m, pw, rLen]; wr_omega
     have he13 : pPass3 = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 + flatPrepSpace n pw rLen +
         flatForestPassSpace n m + flatForestPassSpace n m := by
-      simp only [flatPrepSpace, flatForestPassSpace, n, m, pw, rLen, r0]; wr_omega
+      simp only [flatPrepSpace, flatForestPassSpace, n, m, pw, rLen]; wr_omega
     rw [he2, he1, he4, he3, he6, he5, he8, he7, he9, he10, he11, he12, he13]
     have hre : ∀ (a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a14 a15 a7f a12 a13 : Assn),
         a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * a9 * a10 * a11 * a14 * a15 * a7f * a12 * a13 =
@@ -257,13 +263,43 @@ theorem flatJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stage2P
       (Assn.le_iSup_of mci (Assn.le_iSup_of mzOut (Assn.le_iSup_of stOut (Assn.le_iSup_of hp_1
         (Assn.le_iSup_of M_Z (Assn.le_iSup_of starts (Assn.le_iSup_of 𝒴 le_rfl))))))))))) le_rfl)
   rw [Assn.pure_of_holds ⟨rfl, rfl, by assumption⟩, one_mul]
-  have hFP2 : 2 * flatForestPassCost (p ^ 3) S.graph.n S.graph.m + 2000 * (S.graph.n + S.graph.m + 1) =
-      (40000 * (4 * p ^ 3 + 1) + 4000) * (S.graph.n + S.graph.m + 1) := by
+  have hFP2 : 2 * flatForestPassCost (p ^ 3) G.n G.m + 2000 * (G.n + G.m + 1) =
+      (40000 * (4 * p ^ 3 + 1) + 4000) * (G.n + G.m + 1) := by
     simp only [flatForestPassCost]; ring
   refine je_drop_cred ?_ ?_
-  · simp only [List.prod_cons, List.prod_nil, mul_one]; dsimp only [n, m, pw, rLen, r0]; ac_rfl
+  · simp only [List.prod_cons, List.prod_nil, mul_one]; dsimp only [n, m, pw, rLen]; ac_rfl
   · simp only [flatJumpElimCost, flatJumpElimStage1Cost, flatJumpElimStage2Cost,
       flatPrepCost, flatPass3Cost]; wr_omega
+
+/-- Compact version of `flatJumpElimSpec` using the opaque `FlatJePre` / `FlatJeFinalPost`
+structures so `sep_step`/`sep_apply` never traverse `TracedMap` terms inside `Q`. -/
+def flatJumpElimCompactSpec (w : ℕ) : Spec FlatJumpElimInput where
+  pre := fun x =>
+    (flatJumpElimCompactCoreSpec w x.S.graph x.P x.X (x.C ⟨0, x.hs⟩).verts x.M_CI0
+      (Transaction.encode ⟨List.ofFn x.D.pO⟩) x.p x.w' (FlatJePre x) (FlatJeFinalPost x)).pre ()
+  post := fun x =>
+    (flatJumpElimCompactCoreSpec w x.S.graph x.P x.X (x.C ⟨0, x.hs⟩).verts x.M_CI0
+      (Transaction.encode ⟨List.ofFn x.D.pO⟩) x.p x.w' (FlatJePre x) (FlatJeFinalPost x)).post ()
+
+private lemma flatJePre_bounds {x : FlatJumpElimInput} (h : FlatJePre x) :
+    5 ≤ x.p ∧ 2 ≤ x.w' ∧ 97 * x.p ^ 3 * (x.w' + 40) ≤ x.P.paths.length :=
+  ⟨h.holds.2.2.2.1, h.holds.2.2.2.2.1, h.holds.2.2.2.2.2.2.1⟩
+
+theorem flatJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stage2P : ℕ}
+    (hp : prog.procs[f]? = some (flatJumpElim stage1P stage2P))
+    (hstage1 : Meets w prog stage1P ((flatJumpElimStage1Spec w).withCost fun x _ =>
+      flatJumpElimStage1Cost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
+        (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length))
+    (hstage2 : Meets w prog stage2P ((flatJumpElimStage2Spec w).withCost fun x _ =>
+      flatJumpElimStage2Cost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.w')) :
+    Meets w prog f ((flatJumpElimCompactSpec w).withCost fun x _ =>
+      flatJumpElimCost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
+        (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length x.w') := by
+  refine ⟨_, hp, fun x args => flatJe_tri_of_unit_meets x args hp le_rfl (fun _ => le_rfl)
+    (flatJumpElim_compact_meets_core hp
+      (flatJe_meets_unit_of x (fun _ => le_rfl) (fun _ _ => le_rfl) hstage1)
+      (fun next1 mask1 => flatJe_meets_unit_of ⟨x, next1, mask1⟩ (fun _ => le_rfl) (fun _ _ => le_rfl) hstage2)
+      flatJePre_bounds)⟩
 
 theorem flatJumpElim_meets {w : ℕ} {prog : Program} {f stage1P stage2P : ℕ}
     (hp : prog.procs[f]? = some (flatJumpElim stage1P stage2P))
@@ -518,6 +554,128 @@ theorem flatJumpElimCoreMod_names_nodup : flatJumpElimCoreMod.names.Nodup := by
     · rcases mem_renameModule_names.mp hx with ⟨t', _, rfl⟩; exact je_pref6_disj rfl rfl rfl t' t
     · rcases mem_renameModule_names.mp hx with ⟨t', _, rfl⟩; exact je_pref6_disj rfl rfl rfl t' t
 
+private lemma placed_app_l {m₁ m₂ : Module String} {p : Program} {idx : String → ℕ}
+    (h : (⟨m₁.procs ++ m₂.procs⟩ : Module String).Placed p idx) : m₁.Placed p idx :=
+  fun n b hb => h n b (List.mem_append_left _ hb)
+
+private lemma placed_app_r {m₁ m₂ : Module String} {p : Program} {idx : String → ℕ}
+    (h : (⟨m₁.procs ++ m₂.procs⟩ : Module String).Placed p idx) : m₂.Placed p idx :=
+  fun n b hb => h n b (List.mem_append_right _ hb)
+
+/-- Shared wired sub-procedure `Meets` extracted once from `flatJumpElimCoreMod` using `O(1)`
+`get_proc` and `StdLink` lookups (reused by both planar and crosscap `CoreMod_meets`). -/
+structure FlatJeCoreWired (w : ℕ) (prog : Program) (idx : String → ℕ) : Prop where
+  hpTop : jeTopMod.Placed prog idx
+  hMarkRing : Meets w prog (idx "je_pr_flat_mark_ring")
+    ((flatMarkRingSpec w).withCost fun x _ => 14 * x.1.length + 50 * x.2.length + 80)
+  hOrient : Meets w prog (idx "je_ot_flat_orient_transaction")
+    ((flatOrientTransactionSpec w).withCost fun x _ => 300 * x.1.encode.length + 50)
+  hPrepRing : Meets w prog (idx "je_pr_flat_prepare_ring")
+    ((flatPrepareRingSpec w).withCost fun x _ =>
+      14 * x.2.2.1.length + 50 * x.2.1.length + 600 * x.1.encode.length + 180)
+  hReadWit : Meets w prog (idx "je_hp_flat_je_read_align_witnesses")
+    ((flatReadAlignWitnessesSpec w).withCost fun x _ =>
+      14 * x.2.1.length + 50 * x.1.encode.length + 450)
+  hAlign : Meets w prog (idx "je_ar_flat_align_ring")
+    ((flatAlignRingSpec w).withCost fun x _ => 300 * x.1.length + 350)
+  hBuild : Meets w prog (idx "je_bl_flat_build_column_labels")
+    ((flatBuildColumnLabelsSpec w).withCost fun (P, ring, old, _, _) _ =>
+      40 * old.length + 60 * ring.length + 500 * P.encode.length + 300)
+  hDiff : Meets w prog (idx "je_hp_flat_je_diff_mask")
+    ((flatDiffMaskSpec w).withCost fun x _ => 60 * x.1.length + 40)
+  hUnion : Meets w prog (idx "je_hp_flat_je_union_mask")
+    ((flatUnionMaskSpec w).withCost fun x _ => 60 * x.1.length + 40)
+  hSurv : Meets w prog (idx "je_hp_flat_je_surv_col_map")
+    ((flatSurvColMapSpec w).withCost fun x _ => 60 * x.1.length + 40)
+  hRemap : Meets w prog (idx "je_hp_flat_je_remap_labels")
+    ((flatRemapLabelsSpec w).withCost fun x _ => 65 * x.1.length + 40)
+  hExtract : Meets w prog (idx "je_eb_flat_extract_clean_blocks")
+    ((flatExtractCleanBlocksSpec w).withCost fun x _ =>
+      (x.2.2.1 + x.2.2.2.1) * (30 * x.2.1 + 140) + 100)
+  hForestPass : ∀ (G : Graph) (cols q : ℕ) (origLab M_U : List ℕ)
+    (parts : Fin cols → Finset ℕ) (𝒜 : Finset (Finset ℕ)),
+    Meets w prog (idx "flat_je_forest_pass")
+      ((flatRunForestPassSpec w G cols q origLab M_U parts 𝒜).withCost fun _ _ =>
+        flatForestPassCost q G.n G.m)
+  hPass3 : ∀ G : Graph, Meets w prog (idx "flat_je_pass3")
+    ((flatRunPass3Spec w G).withCost fun x _ => flatPass3Cost G.n G.m x.2.2.1.length)
+
+theorem flatJumpElimCoreMod_placed_top {prog : Program} {idx : String → ℕ}
+    (hpCore : flatJumpElimCoreMod.Placed prog idx) : jeTopMod.Placed prog idx := by
+  have h8 : (⟨jeTopMod.procs ++ jeOTMod.procs ++ jePRMod.procs ++ jeARMod.procs ++
+    jeBLMod.procs ++ jeGLMod.procs ++ jeFSMod.procs ++ jeEBMod.procs⟩ : Module String).Placed prog idx :=
+    placed_app_l hpCore
+  exact placed_app_l (placed_app_l (placed_app_l (placed_app_l (placed_app_l (placed_app_l (placed_app_l h8))))))
+
+theorem flatJumpElimCoreMod_wired {w : ℕ} {prog : Program} {idx : String → ℕ}
+    (hw1 : 1 < 2 ^ w)
+    (hpCore : flatJumpElimCoreMod.Placed prog idx)
+    (hpWram : wramGraphMod.Placed prog idx)
+    (hpArr : arrayMod.Placed prog idx) :
+    FlatJeCoreWired w prog idx := by
+  have hpHP : flatJumpElimHelpersMod.Placed prog (idx ∘ fun s => "je_hp_" ++ s) :=
+    placed_of_renameModule (placed_app_r hpCore)
+  have h8 := placed_app_l hpCore
+  have hpEB : flatExtractBlocksMod.Placed prog (idx ∘ fun s => "je_eb_" ++ s) :=
+    placed_of_renameModule (placed_app_r h8)
+  have h7 := placed_app_l h8
+  have hpFS : flatForestSearchMod.Placed prog (idx ∘ fun s => "je_fs_" ++ s) :=
+    placed_of_renameModule (placed_app_r h7)
+  have h6 := placed_app_l h7
+  have hpGL : flatGatherLabelsMod.Placed prog (idx ∘ fun s => "je_gl_" ++ s) :=
+    placed_of_renameModule (placed_app_r h6)
+  have h5 := placed_app_l h6
+  have hpBL : flatBuildColumnLabelsMod.Placed prog (idx ∘ fun s => "je_bl_" ++ s) :=
+    placed_of_renameModule (placed_app_r h5)
+  have h4 := placed_app_l h5
+  have hpAR : flatAlignRingMod.Placed prog (idx ∘ fun s => "je_ar_" ++ s) :=
+    placed_of_renameModule (placed_app_r h4)
+  have h3 := placed_app_l h4
+  have hpPR : flatPrepareRingMod.Placed prog (idx ∘ fun s => "je_pr_" ++ s) :=
+    placed_of_renameModule (placed_app_r h3)
+  have h2 := placed_app_l h3
+  have hpOT : flatOrientTransactionMod.Placed prog (idx ∘ fun s => "je_ot_" ++ s) :=
+    placed_of_renameModule (placed_app_r h2)
+  have hpTop : jeTopMod.Placed prog idx := placed_app_l h2
+  have hPR_mark : flatRingMarksMod.Placed prog (idx ∘ fun s => "je_pr_" ++ s) := fun n b hb =>
+    hpPR n b (by change (n, b) ∈ [_] ++ flatRingMarksMod.procs ++ flatTransactionContactsMod.procs
+                 exact List.mem_append_left _ (List.mem_append_right _ hb))
+  have hGather := flatGatherLabelsMod_meets (w := w) hpGL
+  have hJE_fill := fill_meets (w := w) (get_proc hpHP "flat_je_fill")
+  have hJE_hdr := flatPathHeader_meets (w := w) (get_proc hpHP "flat_je_path_header")
+  have hJE_lbl := flatLabelSlice_meets (w := w) (get_proc hpHP "flat_je_label_slice")
+  have hReadWit := flatReadAlignWitnesses_meets (w := w) (get_proc hpHP "flat_je_read_align_witnesses")
+    hJE_hdr hJE_fill hJE_lbl
+  have hLift := flatLiftMaskProc_meets (w := w) (get_proc hpHP "flat_je_lift_mask") hJE_fill
+  have hDiff := flatDiffMaskProc_meets (w := w) (get_proc hpHP "flat_je_diff_mask")
+  have hUnion := flatUnionMaskProc_meets (w := w) (get_proc hpHP "flat_je_union_mask")
+  have hSurv := flatSurvColMapProc_meets (w := w) (get_proc hpHP "flat_je_surv_col_map")
+  have hRemap := flatRemapLabelsProc_meets (w := w) (get_proc hpHP "flat_je_remap_labels")
+  have hUnblk := flatUnblockedVertMaskProc_meets (w := w) (get_proc hpHP "flat_je_unblocked_vert_mask")
+  have hMerge12 := flatMergeBlocked12_meets (w := w) (get_proc hpHP "flat_je_merge_blocked12")
+  have hMarkHit := flatMarkHitComps_meets (w := w) (get_proc hpHP "flat_je_mark_hit_comps") hJE_fill
+  have hMarkNbr := flatMarkCompNbrCols_meets (w := w) (get_proc hpHP "flat_je_mark_comp_nbr_cols")
+    (flatMarkNbrRange_meets (w := w) (get_proc hpHP "flat_je_mark_nbr_range"))
+  have hInd := wramGraphMod_inducedSubgraph_meets hw1 hpWram
+  have hInc := wramGraphMod_incBuild_meets hw1 hpArr hpWram
+  have hCO := wramGraphMod_compOff_meets hw1 hpWram
+  exact ⟨hpTop,
+    flatRingMarksMod_meets (w := w) hPR_mark,
+    flatOrientTransactionMod_meets (w := w) hpOT,
+    flatPrepareRingMod_meets (w := w) hpPR,
+    hReadWit,
+    flatAlignRingMod_meets (w := w) hpAR,
+    flatBuildColumnLabelsMod_meets (w := w) hpBL,
+    hDiff, hUnion, hSurv, hRemap,
+    flatExtractBlocksMod_meets (w := w) hpEB,
+    fun G cols q origLab M_U parts 𝒜 =>
+      flatRunForestPass_meets (get_proc hpTop "flat_je_forest_pass")
+        G cols q origLab M_U parts 𝒜 hInd hInc hGather
+        (flatForestSearchMod_meets hw1 hpFS (inducedGraph G M_U) cols q _ parts 𝒜) hLift,
+    fun G =>
+      flatRunPass3CompOff_meets (get_proc hpTop "flat_je_pass3")
+        G hMerge12 hInd hInc hGather hUnblk hCO hMarkHit hMarkNbr⟩
+
 theorem flatJumpElimCoreMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
     (hpCore : flatJumpElimCoreMod.Placed prog idx)
     (hpWram : wramGraphMod.Placed prog idx)
@@ -526,149 +684,15 @@ theorem flatJumpElimCoreMod_meets {w : ℕ} {prog : Program} {idx : String → �
       flatJumpElimCost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
         (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length x.w') := by
   by_cases hw1 : 1 < 2 ^ w
-  · have hpTop : jeTopMod.Placed prog idx := fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, hb])
-    have hpOT : flatOrientTransactionMod.Placed prog (idx ∘ fun s => "je_ot_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, jeOTMod, hb]))
-    have hpPR : flatPrepareRingMod.Placed prog (idx ∘ fun s => "je_pr_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, jePRMod, hb]))
-    have hpAR : flatAlignRingMod.Placed prog (idx ∘ fun s => "je_ar_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, jeARMod, hb]))
-    have hpBL : flatBuildColumnLabelsMod.Placed prog (idx ∘ fun s => "je_bl_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, jeBLMod, hb]))
-    have hpGL : flatGatherLabelsMod.Placed prog (idx ∘ fun s => "je_gl_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, jeGLMod, hb]))
-    have hpFS : flatForestSearchMod.Placed prog (idx ∘ fun s => "je_fs_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, jeFSMod, hb]))
-    have hpEB : flatExtractBlocksMod.Placed prog (idx ∘ fun s => "je_eb_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, jeEBMod, hb]))
-    have hpHP : flatJumpElimHelpersMod.Placed prog (idx ∘ fun s => "je_hp_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpCore n b (by simp [flatJumpElimCoreMod, jeHPMod, hb]))
-    -- Helper specs
-    have hPR_mark : flatRingMarksMod.Placed prog (idx ∘ fun s => "je_pr_" ++ s) := fun n b hb =>
-      hpPR n b (by change (n, b) ∈ [_] ++ flatRingMarksMod.procs ++ flatTransactionContactsMod.procs
-                   exact List.mem_append_left _ (List.mem_append_right _ hb))
-    have hMarkRing := flatRingMarksMod_meets (w := w) hPR_mark
-    have hOrient := flatOrientTransactionMod_meets (w := w) hpOT
-    have hPrepRing := flatPrepareRingMod_meets (w := w) hpPR
-    have hAlign := flatAlignRingMod_meets (w := w) hpAR
-    have hBuild := flatBuildColumnLabelsMod_meets (w := w) hpBL
-    have hGather := flatGatherLabelsMod_meets (w := w) hpGL
-    have hExtract := flatExtractBlocksMod_meets (w := w) hpEB
-    have hJE_fill := fill_meets (w := w) (hpHP.get (n := "flat_je_fill") (b := fun _ => fill)
-      (by simp [flatJumpElimHelpersMod]))
-    have hJE_hdr := flatPathHeader_meets (w := w) (hpHP.get (n := "flat_je_path_header")
-      (b := fun _ => flatPathHeader) (by simp [flatJumpElimHelpersMod]))
-    have hJE_lbl := flatLabelSlice_meets (w := w) (hpHP.get (n := "flat_je_label_slice")
-      (b := fun _ => flatLabelSlice) (by simp [flatJumpElimHelpersMod]))
-    have hReadWit := flatReadAlignWitnesses_meets (w := w)
-      (hpHP.get (n := "flat_je_read_align_witnesses")
-        (b := fun idx => flatReadAlignWitnesses (idx "flat_je_path_header")
-          (idx "flat_je_fill") (idx "flat_je_label_slice"))
-        (by simp [flatJumpElimHelpersMod])) hJE_hdr hJE_fill hJE_lbl
-    have hLift := flatLiftMaskProc_meets (w := w)
-      (hpHP.get (n := "flat_je_lift_mask") (b := fun idx => flatLiftMaskProc (idx "flat_je_fill"))
-        (by simp [flatJumpElimHelpersMod])) hJE_fill
-    have hDiff := flatDiffMaskProc_meets (w := w)
-      (hpHP.get (n := "flat_je_diff_mask") (b := fun _ => flatDiffMaskProc)
-        (by simp [flatJumpElimHelpersMod]))
-    have hUnion := flatUnionMaskProc_meets (w := w)
-      (hpHP.get (n := "flat_je_union_mask") (b := fun _ => flatUnionMaskProc)
-        (by simp [flatJumpElimHelpersMod]))
-    have hSurv := flatSurvColMapProc_meets (w := w)
-      (hpHP.get (n := "flat_je_surv_col_map") (b := fun _ => flatSurvColMapProc)
-        (by simp [flatJumpElimHelpersMod]))
-    have hRemap := flatRemapLabelsProc_meets (w := w)
-      (hpHP.get (n := "flat_je_remap_labels") (b := fun _ => flatRemapLabelsProc)
-        (by simp [flatJumpElimHelpersMod]))
-    have hUnblk := flatUnblockedVertMaskProc_meets (w := w)
-      (hpHP.get (n := "flat_je_unblocked_vert_mask") (b := fun _ => flatUnblockedVertMaskProc)
-        (by simp [flatJumpElimHelpersMod]))
-    have hMerge12 := flatMergeBlocked12_meets (w := w)
-      (hpHP.get (n := "flat_je_merge_blocked12") (b := fun _ => flatMergeBlocked12)
-        (by simp [flatJumpElimHelpersMod]))
-    have hMarkHit := flatMarkHitComps_meets (w := w)
-      (hpHP.get (n := "flat_je_mark_hit_comps") (b := fun idx => flatMarkHitComps (idx "flat_je_fill"))
-        (by simp [flatJumpElimHelpersMod])) hJE_fill
-    have hMarkNbr := flatMarkCompNbrCols_meets (w := w)
-      (hpHP.get (n := "flat_je_mark_comp_nbr_cols")
-        (b := fun idx => flatMarkCompNbrCols (idx "flat_je_mark_nbr_range"))
-        (by simp [flatJumpElimHelpersMod]))
-      (flatMarkNbrRange_meets (w := w)
-        (hpHP.get (n := "flat_je_mark_nbr_range") (b := fun _ => flatMarkNbrRange)
-          (by simp [flatJumpElimHelpersMod])))
-    -- wramGraphMod primitives
-    have hpInd := wramGraphMod_placed_induced hpWram
-    have hpInc := wramGraphMod_placed_inc hpWram
-    have hpCO := wramGraphMod_placed_compOff hpWram
-    have hPre := prefixSums_meets (w := w)
-      (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
-    have hInd := inducedSubgraph_meets hw1
-      (hpInd.get (n := "inducedSubgraph") (b := fun _ => inducedSubgraph) (by simp [inducedMod]))
-    have hInc := incBuild_meets hw1
-      (hpInc.get (n := "incBuild")
-        (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-        (by simp [incMod]))
-      (incCount_meets hw1 (hpInc.get (n := "incCount") (b := fun _ => incCount) (by simp [incMod])))
-      hPre
-      (incFill_meets hw1 (hpInc.get (n := "incFill") (b := fun _ => incFill) (by simp [incMod])))
-    have hCO := compOff_meets hw1
-      (hpCO.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop")) (by simp [compOffMod]))
-      (compOffLoop_meets hw1
-        (hpCO.get (n := "compOffLoop") (b := fun idx => compOffLoop (idx "compOffBfs")) (by simp [compOffMod]))
-        (compOffBfs_meets hw1
-          (hpCO.get (n := "compOffBfs") (b := fun idx => compOffBfs (idx "compOffScan")) (by simp [compOffMod]))
-          (compOffScan_meets hw1
-            (hpCO.get (n := "compOffScan") (b := fun _ => compOffScan) (by simp [compOffMod])))))
-    -- Compose the 4 procedures
-    have hPrep := flatPrepareInnerLabels_meets
-      (hpTop.get (n := "flat_je_prepare")
-        (b := fun idx => flatPrepareInnerLabels (idx "je_pr_flat_mark_ring")
-          (idx "je_ot_flat_orient_transaction") (idx "je_pr_flat_prepare_ring")
-          (idx "je_hp_flat_je_read_align_witnesses") (idx "je_ar_flat_align_ring")
-          (idx "je_bl_flat_build_column_labels")) (by simp [jeTopMod]))
-      hMarkRing hOrient hPrepRing hReadWit hAlign hBuild
-    have hForestPass : ∀ (G : Graph) (cols q : ℕ) (origLab M_U : List ℕ)
-        (parts : Fin cols → Finset ℕ) (𝒜 : Finset (Finset ℕ)),
-        Meets w prog (idx "flat_je_forest_pass")
-          ((flatRunForestPassSpec w G cols q origLab M_U parts 𝒜).withCost fun _ _ =>
-            flatForestPassCost q G.n G.m) := fun G cols q origLab M_U parts 𝒜 =>
-      flatRunForestPass_meets
-        (hpTop.get (n := "flat_je_forest_pass")
-          (b := fun idx => flatRunForestPass (idx "inducedSubgraph") (idx "incBuild")
-            (idx "je_gl_flat_gather_labels") (idx "je_fs_flat_forest_search")
-            (idx "je_hp_flat_je_lift_mask")) (by simp [jeTopMod]))
-        G cols q origLab M_U parts 𝒜 hInd hInc hGather
-        (flatForestSearchMod_meets hw1 hpFS (inducedGraph G M_U) cols q _ parts 𝒜) hLift
-    have hPass3 : ∀ G : Graph, Meets w prog (idx "flat_je_pass3")
-        ((flatRunPass3Spec w G).withCost fun x _ => flatPass3Cost G.n G.m x.2.2.1.length) := fun G =>
-      flatRunPass3CompOff_meets
-        (hpTop.get (n := "flat_je_pass3")
-          (b := fun idx => flatRunPass3CompOff (idx "je_hp_flat_je_merge_blocked12")
-            (idx "inducedSubgraph") (idx "incBuild") (idx "je_gl_flat_gather_labels")
-            (idx "je_hp_flat_je_unblocked_vert_mask") (idx "compOff")
-            (idx "je_hp_flat_je_mark_hit_comps") (idx "je_hp_flat_je_mark_comp_nbr_cols"))
-          (by simp [jeTopMod]))
-        G hMerge12 hInd hInc hGather hUnblk hCO hMarkHit hMarkNbr
-    have hStage1 := flatJumpElimStage1_meets
-      (hpTop.get (n := "flat_je_stage1")
-        (b := fun idx => flatJumpElimStage1 (idx "flat_je_prepare") (idx "flat_je_forest_pass")
-          (idx "je_hp_flat_je_diff_mask") (idx "je_hp_flat_je_surv_col_map")
-          (idx "je_hp_flat_je_remap_labels")) (by simp [jeTopMod]))
-      hPrep hForestPass hDiff hSurv hRemap
-    have hStage2 := flatJumpElimStage2_meets
-      (hpTop.get (n := "flat_je_stage2")
-        (b := fun idx => flatJumpElimStage2 (idx "flat_je_forest_pass")
-          (idx "je_hp_flat_je_union_mask") (idx "je_hp_flat_je_diff_mask")
-          (idx "flat_je_pass3") (idx "je_eb_flat_extract_clean_blocks")) (by simp [jeTopMod]))
-      hForestPass hUnion hDiff hPass3 hExtract
-    exact flatJumpElim_meets
-      (hpTop.get (n := "flat_jump_elim")
-        (b := fun idx => flatJumpElim (idx "flat_je_stage1") (idx "flat_je_stage2"))
-        (by simp [jeTopMod]))
-      hStage1 hStage2
-  · have hproc := hpCore.get (n := "flat_jump_elim")
-      (b := fun idx => flatJumpElim (idx "flat_je_stage1") (idx "flat_je_stage2"))
-      (by simp [flatJumpElimCoreMod, jeTopMod])
+  · have W := flatJumpElimCoreMod_wired hw1 hpCore hpWram hpArr
+    have hPrep := flatPrepareInnerLabels_meets (get_proc W.hpTop "flat_je_prepare")
+      W.hMarkRing W.hOrient W.hPrepRing W.hReadWit W.hAlign W.hBuild
+    have hStage1 := flatJumpElimStage1_meets (get_proc W.hpTop "flat_je_stage1")
+      hPrep W.hForestPass W.hDiff W.hSurv W.hRemap
+    have hStage2 := flatJumpElimStage2_meets (get_proc W.hpTop "flat_je_stage2")
+      W.hForestPass W.hUnion W.hDiff W.hPass3 W.hExtract
+    exact flatJumpElim_meets (get_proc W.hpTop "flat_jump_elim") hStage1 hStage2
+  · have hproc := get_proc (flatJumpElimCoreMod_placed_top hpCore) "flat_jump_elim"
     sep_enter ⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩ with
       _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hw3
     wr_omega

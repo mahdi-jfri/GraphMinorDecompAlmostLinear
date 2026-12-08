@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Planarity.EmbedTreeProg
 public import MinorDecomp.Planarity.BucketSortProg
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time Brandes embedding phase (Part 2: Back-edge collection, bucketing, and emission)

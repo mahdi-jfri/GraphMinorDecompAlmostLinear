@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioEmitVerts
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Phase 3b of `[KPS, Lemma 8.1]`: branch-tree and joining-edge emission

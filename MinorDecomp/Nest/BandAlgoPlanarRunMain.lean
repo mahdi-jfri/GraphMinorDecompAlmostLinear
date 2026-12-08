@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunMainBC
 public import MinorDecomp.Nest.BandAlgoPlanarRunMainD
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Planar Picture Driver (`BandAlgoPlanarRunMain`)

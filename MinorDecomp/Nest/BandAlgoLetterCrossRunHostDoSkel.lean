@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDefs
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostSkel
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Step 1: Crosscap Host Skeleton Wrapper (`lcRunHostDoSkel`)

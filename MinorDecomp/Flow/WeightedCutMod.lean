@@ -1,6 +1,9 @@
 module
 
 public import MinorDecomp.Flow.WeightedCut
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of the vertex-weighted minimum cut
@@ -89,68 +92,16 @@ theorem wcMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^
     (hinc : Wram.incMod.Placed p idx) (hfl : flowMod.Placed p idx)
     (hp : wcMod.Placed p idx) :
     Meets w p (idx "wcCut") ((wcCutSpec w).withCost wcCutCost) := by
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod]))
-  have hqnew := queueNew_meets (w := w)
-    (hstk.get (n := "queueNew") (b := fun _ => queueNew) (by simp [stackMod]))
-  have henq := enqueue_meets (w := w)
-    (hstk.get (n := "enqueue") (b := fun _ => enqueue) (by simp [stackMod]))
-  have hdeq := dequeue_meets (w := w)
-    (hstk.get (n := "dequeue") (b := fun _ => dequeue) (by simp [stackMod]))
-  have hqsz := queueSize_meets (w := w)
-    (hstk.get (n := "queueSize") (b := fun _ => queueSize) (by simp [stackMod]))
-  have hscan := flowBfsScanOut_meets (w := w)
-    (hfl.get (n := "flowBfsScanOut") (b := fun idx => flowBfsScanOut (idx "enqueue"))
-      (by simp [flowMod])) henq
-  have hbfs := flowBfsRound_meets (w := w)
-    (hfl.get (n := "flowBfsRound")
-      (b := fun idx => flowBfsRound (idx "fill") (idx "enqueue") (idx "dequeue")
-        (idx "queueSize") (idx "flowBfsScanOut")) (by simp [flowMod]))
-    hfill henq hdeq hqsz hscan
-  have hrem := flowAugRemove_meets (w := w)
-    (hfl.get (n := "flowAugRemove") (b := fun _ => flowAugRemove) (by simp [flowMod]))
-  have hadd := flowAugAdd_meets (w := w)
-    (hfl.get (n := "flowAugAdd") (b := fun _ => flowAugAdd) (by simp [flowMod]))
-  have hwo := flowWriteOnePath_meets (w := w)
-    (hfl.get (n := "flowWriteOnePath") (b := fun _ => flowWriteOnePath) (by simp [flowMod]))
-  have hwP := flowWritePaths_meets (w := w)
-    (hfl.get (n := "flowWritePaths") (b := fun idx => flowWritePaths (idx "flowWriteOnePath"))
-      (by simp [flowMod])) hwo
-  have hwS := flowWriteSep_meets (w := w)
-    (hfl.get (n := "flowWriteSep") (b := fun _ => flowWriteSep) (by simp [flowMod]))
-  have hdp := disjointPaths_meets
-    (hfl.get (n := "disjointPaths")
-      (b := fun idx => disjointPaths (idx "fill") (idx "queueNew") (idx "flowBfsRound")
-        (idx "flowAugRemove") (idx "flowAugAdd") (idx "flowWritePaths") (idx "flowWriteSep"))
-      (by simp [flowMod]))
-    hfill hqnew hbfs hrem hadd hwP hwS
-  have hcnt := Wram.incCount_meets hw
-    (hinc.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod]))
-  have hifl := Wram.incFill_meets hw
-    (hinc.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod]))
-  have hib := Wram.incBuild_meets hw
-    (hinc.get (n := "incBuild")
-      (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-      (by simp [Wram.incMod])) hcnt hpre hifl
-  have hrow := wcRow_meets (w := w)
-    (hp.get (n := "wcRow") (b := fun _ => wcRow) (by simp [wcMod]))
-  have hrows := wcEdgeRows_meets
-    (hp.get (n := "wcEdgeRows") (b := fun idx => wcEdgeRows (idx "wcRow")) (by simp [wcMod])) hrow
-  have hemit := wcEmit_meets
-    (hp.get (n := "wcEmit") (b := fun idx => wcEmit (idx "wcEdgeRows")) (by simp [wcMod])) hrows
-  have hpf := wcPrefix_meets (w := w)
-    (hp.get (n := "wcPrefix") (b := fun _ => wcPrefix) (by simp [wcMod]))
-  have hcr := wcCopyRow_meets (w := w)
-    (hp.get (n := "wcCopyRow") (b := fun _ => wcCopyRow) (by simp [wcMod]))
-  have hmk := wcMarks_meets
-    (hp.get (n := "wcMarks") (b := fun idx => wcMarks (idx "wcCopyRow")) (by simp [wcMod])) hcr
-  have hct := wcCount_meets (w := w)
-    (hp.get (n := "wcCount") (b := fun _ => wcCount) (by simp [wcMod]))
-  have hpk := wcPick_meets (w := w)
-    (hp.get (n := "wcPick") (b := fun _ => wcPick) (by simp [wcMod]))
-  exact wcCut_meets
-    (hp.get (n := "wcCut") (b := fun idx => wcCut (idx "wcPrefix") (idx "wcEmit") (idx "incBuild")
-      (idx "wcMarks") (idx "disjointPaths") (idx "wcCount") (idx "wcPick")) (by simp [wcMod]))
-    hpf hemit hib hmk hdp hct hpk
+  have hdp := flowMod_meets (w := w) harr hstk hfl
+  have hib := Wram.incMod_incBuild_meets hw harr hinc
+  have hrow := wcRow_meets (w := w) (get_proc hp "wcRow")
+  have hrows := wcEdgeRows_meets (get_proc hp "wcEdgeRows") hrow
+  have hemit := wcEmit_meets (get_proc hp "wcEmit") hrows
+  have hpf := wcPrefix_meets (w := w) (get_proc hp "wcPrefix")
+  have hcr := wcCopyRow_meets (w := w) (get_proc hp "wcCopyRow")
+  have hmk := wcMarks_meets (get_proc hp "wcMarks") hcr
+  have hct := wcCount_meets (w := w) (get_proc hp "wcCount")
+  have hpk := wcPick_meets (w := w) (get_proc hp "wcPick")
+  exact wcCut_meets (get_proc hp "wcCut") hpf hemit hib hmk hdp hct hpk
 
 end MinorDecomp.Flow

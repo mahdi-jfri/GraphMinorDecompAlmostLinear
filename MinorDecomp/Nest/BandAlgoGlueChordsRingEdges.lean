@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoGlueChordsRing
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue Procedures for Chord Pieces: Cycle-4 CSR Edge Lists

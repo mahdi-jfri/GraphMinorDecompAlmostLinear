@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineDriverZetaPre
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The closure phase of `refRefine`

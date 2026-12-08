@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramPrefixDriver
 
 import Mathlib.Tactic.Linarith
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rebuild stage of the refinement driver (`refRebuildStage`)

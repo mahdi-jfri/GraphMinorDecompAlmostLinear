@@ -5,6 +5,8 @@ public import MinorDecomp.Surface.SizesAlgo
 public import MinorDecomp.Surface.Lemma101Contracts
 public import MinorDecomp.Surface.Lemma101
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The bounds `σ` and `Q` of Lemma 10.1 on the machine
@@ -421,15 +423,15 @@ theorem surfBoundsMod_meets {w : ℕ} {P : Program} {idx : String → ℕ}
     (hQ : Meets w P (idx hName) (wallHeightSpec w T_Q)) :
     Meets w P (idx "sb:bounds") (surfBoundsSpec w (boundSigma m D) (boundHeight m D)
       (fun code _ => boundsCost m T_m D T_D T_Q code)) := by
-  have hOrder := meshOrderMod_meets (w := w) (hmo _ (by simp [meshOrderMods]))
-    (hmo _ (by simp [meshOrderMods])) (hmo _ (by simp [meshOrderMods]))
-    (hmo _ (by simp [meshOrderMods])) (hmo _ (by simp [meshOrderMods]))
-    (hmo _ (by simp [meshOrderMods]))
+  have hOrder := meshOrderMod_meets (w := w) (hmo _ (by first | mem_step | simp [meshOrderMods]))
+    (hmo _ (by first | mem_step | simp [meshOrderMods])) (hmo _ (by first | mem_step | simp [meshOrderMods]))
+    (hmo _ (by first | mem_step | simp [meshOrderMods])) (hmo _ (by first | mem_step | simp [meshOrderMods]))
+    (hmo _ (by first | mem_step | simp [meshOrderMods]))
   have hAt := meshOrderAt_meets (hpl.get (n := "sb:meshAt")
-    (b := fun i => meshOrderAt (i "mo:order")) (by simp [surfBoundsMod])) hOrder
+    (b := fun i => meshOrderAt (i "mo:order")) (by first | mem_step | simp [surfBoundsMod])) hOrder
   have hSig := (surfSizesMod_meets hm_ge hsz hm).2.2
   exact surfBounds_meets (hpl.get (n := "sb:bounds")
     (b := fun i => surfBounds (i dName) (i "sb:meshAt") (i "surf.sigma") (i hName))
-    (by simp [surfBoundsMod])) hD hAt hSig hQ
+    (by first | mem_step | simp [surfBoundsMod])) hD hAt hSig hQ
 
 end MinorDecomp

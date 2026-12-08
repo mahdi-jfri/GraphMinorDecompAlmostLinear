@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Planarity.Spec
 public import Mathlib.Data.Finset.Max
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # DFS orientation, lowpoints, and nesting depth

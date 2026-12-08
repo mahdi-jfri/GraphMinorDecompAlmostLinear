@@ -5,6 +5,7 @@ public import MinorDecomp.Drivers.WidthModule
 public import MinorDecomp.Bridge.Wagner
 public import MinorDecomp.Rim.PlanarOps
 import WordRAM.Entry
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Existence and elementary size bounds for small decomposition inputs

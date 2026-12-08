@@ -7,6 +7,7 @@ public import MinorDecomp.Maps.Surfaces
 public import MinorDecomp.Society.Peel
 import Mathlib.Combinatorics.SimpleGraph.Basic
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinatorial sphere-map base cases, face fanning, and `(≤ 2)`-clique-sum gluing
@@ -1181,62 +1182,38 @@ private theorem nodeMap_glue_edge {M₁ M₂ : NodeMap} (hM₁ : M₁.IsValid) (
         rw [← ht2]
         exact P.sameVertex_t2 _
       -- Any flag of `N₁` outside `f₁` at a vertex disjoint from `f₁` lifts `SameVertex` directly.
-      have hL_sv_off : ∀ (p q : {z : Fin N₁.F // ¬ N₁.SameFace f₁ z}),
-          (∀ w : Fin N₁.F, N₁.SameVertex p.1 w → ¬ N₁.SameFace f₁ w) →
-          N₁.SameVertex p.1 q.1 → P.SameVertex (inL p.1 p.2) (inL q.1 q.2) := by
-        intro p q hoff hsv
-        have hstep : ∀ x y : Fin N₁.F, Relation.EqvGen N₁.vStep x y →
-            N₁.SameVertex p.1 x →
-            ∀ (hx : ¬ N₁.SameFace f₁ x) (hy : ¬ N₁.SameFace f₁ y),
-              P.SameVertex (inL x hx) (inL y hy) := by
+      have hside_sv_off : ∀ {N : NodeMap} {f : Fin N.F}
+          (inS : (x : Fin N.F) → ¬ N.SameFace f x → Fin P.F)
+          (ht1 : ∀ u (hu : ¬ N.SameFace f u), P.t1 (inS u hu) = inS (N.t1 u) (fun h => hu (h.trans (N.sameFace_t1 u).symm)))
+          (ht2 : ∀ u (hu : ¬ N.SameFace f u) (hv : ¬ N.SameFace f (N.t2 u)), P.t2 (inS u hu) = inS (N.t2 u) hv)
+          (p q : {z : Fin N.F // ¬ N.SameFace f z}),
+          (∀ w : Fin N.F, N.SameVertex p.1 w → ¬ N.SameFace f w) →
+          N.SameVertex p.1 q.1 → P.SameVertex (inS p.1 p.2) (inS q.1 q.2) := by
+        intro N f inS ht1 ht2 p q hoff hsv
+        have hstep : ∀ x y : Fin N.F, Relation.EqvGen N.vStep x y → N.SameVertex p.1 x →
+            ∀ (hx : ¬ N.SameFace f x) (hy : ¬ N.SameFace f y),
+              P.SameVertex (inS x hx) (inS y hy) := by
           intro x y h
           induction h with
           | refl _ => intro _ _ _; exact P.sameVertex_refl _
           | symm u v huv ih =>
-            intro hpv hu hv
-            exact (ih (hpv.trans (Quot.eqvGen_sound huv).symm) hv hu).symm
+            intro hpv hu hv; exact (ih (hpv.trans (Quot.eqvGen_sound huv).symm) hv hu).symm
           | trans u v w huv hvw ih1 ih2 =>
             intro hpu hu hw
-            have hv : ¬ N₁.SameFace f₁ v := hoff v (hpu.trans (Quot.eqvGen_sound huv))
+            have hv : ¬ N.SameFace f v := hoff v (hpu.trans (Quot.eqvGen_sound huv))
             exact (ih1 hpu hu hv).trans (ih2 (hpu.trans (Quot.eqvGen_sound huv)) hv hw)
           | rel u v huv =>
             intro _ hu hv
             rcases huv with rfl | rfl
-            · have hy : inL (N₁.t1 u) hv = P.t1 (inL u hu) :=
-                (Map.pasteFace_t1_L hN₁.1 hN₂.1 hL hS₂ u hu).symm
-              exact hy ▸ P.sameVertex_t1 _
-            · have hy : inL (N₁.t2 u) hv = P.t2 (inL u hu) :=
-                (Map.pasteFace_t2_L_out hN₁.1 hN₂.1 hL hS₂ u hu hv).symm
-              exact hy ▸ P.sameVertex_t2 _
-        exact hstep p.1 q.1 (Map.sameVertex_iff_eqvGen.mp hsv) (N₁.sameVertex_refl _) p.2 q.2
-      have hR_sv_off : ∀ (p q : {z : Fin N₂.F // ¬ N₂.SameFace f₂ z}),
-          (∀ w : Fin N₂.F, N₂.SameVertex p.1 w → ¬ N₂.SameFace f₂ w) →
-          N₂.SameVertex p.1 q.1 → P.SameVertex (inR p.1 p.2) (inR q.1 q.2) := by
-        intro p q hoff hsv
-        have hstep : ∀ x y : Fin N₂.F, Relation.EqvGen N₂.vStep x y →
-            N₂.SameVertex p.1 x →
-            ∀ (hx : ¬ N₂.SameFace f₂ x) (hy : ¬ N₂.SameFace f₂ y),
-              P.SameVertex (inR x hx) (inR y hy) := by
-          intro x y h
-          induction h with
-          | refl _ => intro _ _ _; exact P.sameVertex_refl _
-          | symm u v huv ih =>
-            intro hpv hu hv
-            exact (ih (hpv.trans (Quot.eqvGen_sound huv).symm) hv hu).symm
-          | trans u v w huv hvw ih1 ih2 =>
-            intro hpu hu hw
-            have hv : ¬ N₂.SameFace f₂ v := hoff v (hpu.trans (Quot.eqvGen_sound huv))
-            exact (ih1 hpu hu hv).trans (ih2 (hpu.trans (Quot.eqvGen_sound huv)) hv hw)
-          | rel u v huv =>
-            intro _ hu hv
-            rcases huv with rfl | rfl
-            · have hy : inR (N₂.t1 u) hv = P.t1 (inR u hu) :=
-                (Map.pasteFace_t1_R hN₁.1 hN₂.1 hL hS₂ u hu).symm
-              exact hy ▸ P.sameVertex_t1 _
-            · have hy : inR (N₂.t2 u) hv = P.t2 (inR u hu) :=
-                (Map.pasteFace_t2_R_out hN₁.1 hN₂.1 hL hS₂ u hu hv).symm
-              exact hy ▸ P.sameVertex_t2 _
-        exact hstep p.1 q.1 (Map.sameVertex_iff_eqvGen.mp hsv) (N₂.sameVertex_refl _) p.2 q.2
+            · exact (ht1 u hu).symm ▸ P.sameVertex_t1 _
+            · exact (ht2 u hu hv).symm ▸ P.sameVertex_t2 _
+        exact hstep p.1 q.1 (Map.sameVertex_iff_eqvGen.mp hsv) (N.sameVertex_refl _) p.2 q.2
+      have hL_sv_off := hside_sv_off inL
+        (fun u hu => Map.pasteFace_t1_L hN₁.1 hN₂.1 hL hS₂ u hu)
+        (fun u hu hv => Map.pasteFace_t2_L_out hN₁.1 hN₂.1 hL hS₂ u hu hv)
+      have hR_sv_off := hside_sv_off inR
+        (fun u hu => Map.pasteFace_t1_R hN₁.1 hN₂.1 hL hS₂ u hu)
+        (fun u hu hv => Map.pasteFace_t2_R_out hN₁.1 hN₂.1 hL hS₂ u hu hv)
       -- Now prove injectivity of `M.lab` on `P`-vertices!
       intro z₁ z₂ v hz₁ hz₂
       by_cases hva : v = a
@@ -1399,6 +1376,47 @@ private theorem relabel_sphere_nodeMap {M : NodeMap} (hM : M.IsValid) (hχ : M.e
   · rintro u hu v hv ⟨z, h1, h2⟩
     exact ⟨z, by simp [M', labFn, h1, hu], by simp [M', labFn, h2, hv]⟩
 
+/-- Relabel a sphere embedding of a graph indexed by `Fin A.card` along an equivalence `e`
+and a vertex-label map `g : Fin N → ℕ` injective on `A`. -/
+private theorem relabel_embedsSphereFin_on {N : ℕ} {A : Finset (Fin N)}
+    {e : Fin A.card ≃ {x : Fin N // x ∈ A}} {T : SimpleGraph (Fin A.card)}
+    (hT : EmbedsSphereFin T) (g : Fin N → ℕ)
+    (hg : ∀ x ∈ A, ∀ y ∈ A, g x = g y → x = y) :
+    ∃ R : NodeMap, R.IsValid ∧ R.eulerChar = 2 ∧
+      (∀ u ∈ A, R.IsNode (g u)) ∧
+      (∀ w, R.IsNode w → ∃ u ∈ A, g u = w) ∧
+      (∀ u (hu : u ∈ A) v (hv : v ∈ A), T.Adj (e.symm ⟨u, hu⟩) (e.symm ⟨v, hv⟩) →
+        ∃ z, R.lab z = some (g u) ∧ R.lab (R.t0 z) = some (g v)) := by
+  obtain ⟨M, hM, hχ, hnodes, hadj⟩ := hT
+  let f (k : ℕ) : ℕ := if h : k < A.card then g (e ⟨k, h⟩).1 else 0
+  obtain ⟨R, hR, hχR, hnodesR, hdomR, hadjR⟩ := relabel_sphere_nodeMap hM hχ
+    (S := Finset.range A.card) f (fun u hu v hv heq => by
+      have hu' := Finset.mem_range.mp hu; have hv' := Finset.mem_range.mp hv
+      simp only [f, hu', hv', ↓reduceDIte] at heq
+      exact congrArg Fin.val (e.injective (Subtype.ext (hg _ (e ⟨u, hu'⟩).2 _ (e ⟨v, hv'⟩).2 heq))))
+  have hf_symm : ∀ u (hu : u ∈ A), f (e.symm ⟨u, hu⟩).1 = g u := fun u hu => by
+    simp only [f, (e.symm ⟨u, hu⟩).2, ↓reduceDIte]
+    exact congrArg (fun x : {x : Fin N // x ∈ A} => g x.1) (e.apply_symm_apply ⟨u, hu⟩)
+  refine ⟨R, hR, hχR, ?_, ?_, ?_⟩
+  · intro u hu
+    rw [← hf_symm u hu]
+    exact hnodesR _ (Finset.mem_range.mpr (e.symm ⟨u, hu⟩).2) (hnodes _)
+  · intro w hw
+    obtain ⟨u, hu, rfl⟩ := hdomR w hw
+    have hu' := Finset.mem_range.mp hu
+    exact ⟨(e ⟨u, hu'⟩).1, (e ⟨u, hu'⟩).2, by simp [f, hu']⟩
+  · intro u hu v hv huv
+    rw [← hf_symm u hu, ← hf_symm v hv]
+    exact hadjR _ (Finset.mem_range.mpr (e.symm ⟨u, hu⟩).2)
+      _ (Finset.mem_range.mpr (e.symm ⟨v, hv⟩).2) (hadj _ _ huv)
+
+private theorem comap_adj_symm {N : ℕ} {K : SimpleGraph (Fin N)} {A : Finset (Fin N)}
+    (e : Fin A.card ≃ {x : Fin N // x ∈ A}) {u v : Fin N} (hu : u ∈ A) (hv : v ∈ A)
+    (huv : K.Adj u v) :
+    (SimpleGraph.comap (fun i => (e i).1) K).Adj (e.symm ⟨u, hu⟩) (e.symm ⟨v, hv⟩) := by
+  show K.Adj (e (e.symm ⟨u, hu⟩)).1 (e (e.symm ⟨v, hv⟩)).1
+  simpa using huv
+
 public section
 
 /-- **Gluing along a `0`-cut (`A₁ ∩ A₂ = ∅`):** if `K` separates across disjoint `A₁, A₂` and both
@@ -1412,78 +1430,25 @@ theorem embedsSphereFin_glue_zero {N : ℕ} {K : SimpleGraph (Fin N)}
     (h1 : EmbedsSphereFin (SimpleGraph.comap (fun i => (e₁ i).1) K))
     (h2 : EmbedsSphereFin (SimpleGraph.comap (fun i => (e₂ i).1) K)) :
     EmbedsSphereFin K := by
-  obtain ⟨M₁, hM₁, hχ₁, hnodes₁, hadj₁⟩ := h1
-  obtain ⟨M₂, hM₂, hχ₂, hnodes₂, hadj₂⟩ := h2
-  let f₁ (k : ℕ) : ℕ := if h : k < A₁.card then (e₁ ⟨k, h⟩).1.1 else 0
-  let f₂ (k : ℕ) : ℕ := if h : k < A₂.card then (e₂ ⟨k, h⟩).1.1 else 0
-  obtain ⟨R₁, hR₁, hχR₁, hnodesR₁, hdomR₁, hadjR₁⟩ := relabel_sphere_nodeMap hM₁ hχ₁
-    (S := Finset.range A₁.card) f₁ (fun u hu v hv heq => by
-      have hu' := Finset.mem_range.mp hu; have hv' := Finset.mem_range.mp hv
-      simp only [f₁, hu', hv', ↓reduceDIte] at heq
-      have := e₁.injective (Subtype.ext (Fin.ext heq))
-      exact congrArg Fin.val this)
-  obtain ⟨R₂, hR₂, hχR₂, hnodesR₂, hdomR₂, hadjR₂⟩ := relabel_sphere_nodeMap hM₂ hχ₂
-    (S := Finset.range A₂.card) f₂ (fun u hu v hv heq => by
-      have hu' := Finset.mem_range.mp hu; have hv' := Finset.mem_range.mp hv
-      simp only [f₂, hu', hv', ↓reduceDIte] at heq
-      have := e₂.injective (Subtype.ext (Fin.ext heq))
-      exact congrArg Fin.val this)
+  obtain ⟨R₁, hR₁, hχR₁, hnodesR₁, hdomR₁, hadjR₁⟩ :=
+    relabel_embedsSphereFin_on h1 Fin.val (fun _ _ _ _ h => Fin.ext h)
+  obtain ⟨R₂, hR₂, hχR₂, hnodesR₂, hdomR₂, hadjR₂⟩ :=
+    relabel_embedsSphereFin_on h2 Fin.val (fun _ _ _ _ h => Fin.ext h)
   have hRdisj : ∀ w, R₁.IsNode w → ¬ R₂.IsNode w := by
     intro w hw1 hw2
     obtain ⟨u₁, hu₁, rfl⟩ := hdomR₁ w hw1
     obtain ⟨u₂, hu₂, hEq⟩ := hdomR₂ _ hw2
-    have hu₁' := Finset.mem_range.mp hu₁; have hu₂' := Finset.mem_range.mp hu₂
-    simp only [f₁, f₂, hu₁', hu₂', ↓reduceDIte] at hEq
-    exact Finset.disjoint_left.mp hdisj (e₁ ⟨u₁, hu₁'⟩).2 (Fin.ext hEq.symm ▸ (e₂ ⟨u₂, hu₂'⟩).2)
+    exact Finset.disjoint_left.mp hdisj hu₁ (Fin.ext hEq.symm ▸ hu₂)
   obtain ⟨M, hM, hχ, hnodesM, hadjL, hadjR, _⟩ :=
     nodeMap_joinBridge hR₁ hR₂ hRdisj ⟨0, hR₁.1.F_pos⟩ ⟨0, hR₂.1.F_pos⟩
-  refine ⟨M, hM, by omega, ?_, ?_⟩
-  · intro u
-    rw [hnodesM]
-    have huU : u ∈ A₁ ∪ A₂ := hU ▸ Finset.mem_univ u
-    rcases Finset.mem_union.mp huU with hu1 | hu2
-    · left
-      let i := e₁.symm ⟨u, hu1⟩
-      have hfu : f₁ i.1 = u.1 := by
-        simp only [f₁, i.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₁} => x.1.1) (e₁.apply_symm_apply ⟨u, hu1⟩)
-      rw [← hfu]; exact hnodesR₁ i.1 (Finset.mem_range.mpr i.2) (hnodes₁ i)
-    · right
-      let i := e₂.symm ⟨u, hu2⟩
-      have hfu : f₂ i.1 = u.1 := by
-        simp only [f₂, i.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₂} => x.1.1) (e₂.apply_symm_apply ⟨u, hu2⟩)
-      rw [← hfu]; exact hnodesR₂ i.1 (Finset.mem_range.mpr i.2) (hnodes₂ i)
-  · intro u v huv
-    rcases hsep u v huv with ⟨hu1, hv1⟩ | ⟨hu2, hv2⟩
-    · let iu := e₁.symm ⟨u, hu1⟩; let iv := e₁.symm ⟨v, hv1⟩
-      have hfu : f₁ iu.1 = u.1 := by
-        simp only [f₁, iu.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₁} => x.1.1) (e₁.apply_symm_apply ⟨u, hu1⟩)
-      have hfv : f₁ iv.1 = v.1 := by
-        simp only [f₁, iv.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₁} => x.1.1) (e₁.apply_symm_apply ⟨v, hv1⟩)
-      have hadj' : (SimpleGraph.comap (fun i => (e₁ i).1) K).Adj iu iv := by
-        show K.Adj (e₁ iu).1 (e₁ iv).1
-        rw [show (e₁ iu).1 = u from congrArg Subtype.val (e₁.apply_symm_apply ⟨u, hu1⟩),
-            show (e₁ iv).1 = v from congrArg Subtype.val (e₁.apply_symm_apply ⟨v, hv1⟩)]
-        exact huv
-      rw [← hfu, ← hfv]
-      exact hadjL _ _ (hadjR₁ iu.1 (Finset.mem_range.mpr iu.2) iv.1 (Finset.mem_range.mpr iv.2) (hadj₁ iu iv hadj'))
-    · let iu := e₂.symm ⟨u, hu2⟩; let iv := e₂.symm ⟨v, hv2⟩
-      have hfu : f₂ iu.1 = u.1 := by
-        simp only [f₂, iu.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₂} => x.1.1) (e₂.apply_symm_apply ⟨u, hu2⟩)
-      have hfv : f₂ iv.1 = v.1 := by
-        simp only [f₂, iv.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₂} => x.1.1) (e₂.apply_symm_apply ⟨v, hv2⟩)
-      have hadj' : (SimpleGraph.comap (fun i => (e₂ i).1) K).Adj iu iv := by
-        show K.Adj (e₂ iu).1 (e₂ iv).1
-        rw [show (e₂ iu).1 = u from congrArg Subtype.val (e₂.apply_symm_apply ⟨u, hu2⟩),
-            show (e₂ iv).1 = v from congrArg Subtype.val (e₂.apply_symm_apply ⟨v, hv2⟩)]
-        exact huv
-      rw [← hfu, ← hfv]
-      exact hadjR _ _ (hadjR₂ iu.1 (Finset.mem_range.mpr iu.2) iv.1 (Finset.mem_range.mpr iv.2) (hadj₂ iu iv hadj'))
+  refine ⟨M, hM, by omega, fun u => ?_, fun u v huv => ?_⟩
+  · rw [hnodesM]
+    rcases Finset.mem_union.mp (hU ▸ Finset.mem_univ u) with hu1 | hu2
+    · exact Or.inl (hnodesR₁ u hu1)
+    · exact Or.inr (hnodesR₂ u hu2)
+  · rcases hsep u v huv with ⟨hu1, hv1⟩ | ⟨hu2, hv2⟩
+    · exact hadjL _ _ (hadjR₁ u hu1 v hv1 (comap_adj_symm e₁ hu1 hv1 huv))
+    · exact hadjR _ _ (hadjR₂ u hu2 v hv2 (comap_adj_symm e₂ hu2 hv2 huv))
 
 /-- **Gluing along a `1`-cut (`A₁ ∩ A₂ = {c}`):** joins the two sphere `NodeMap`s (with `c` in `A₂`
 temporarily relabeled to `N`) by `Map.joinBridge` and contracts the bridge edge via
@@ -1498,128 +1463,54 @@ theorem embedsSphereFin_glue_one {N : ℕ} {K : SimpleGraph (Fin N)}
     (h2 : EmbedsSphereFin (SimpleGraph.comap (fun i => (e₂ i).1) K)) :
     EmbedsSphereFin K := by
   classical
-  obtain ⟨M₁, hM₁, hχ₁, hnodes₁, hadj₁⟩ := h1
-  obtain ⟨M₂, hM₂, hχ₂, hnodes₂, hadj₂⟩ := h2
   have hc1 : c ∈ A₁ := (Finset.mem_inter.mp (hInt ▸ Finset.mem_singleton_self c)).1
   have hc2 : c ∈ A₂ := (Finset.mem_inter.mp (hInt ▸ Finset.mem_singleton_self c)).2
-  let f₁ (k : ℕ) : ℕ := if h : k < A₁.card then (e₁ ⟨k, h⟩).1.1 else 0
-  let f₂ (k : ℕ) : ℕ :=
-    if h : k < A₂.card then
-      if (e₂ ⟨k, h⟩).1 = c then N else (e₂ ⟨k, h⟩).1.1
-    else 0
-  obtain ⟨R₁, hR₁, hχR₁, hnodesR₁, hdomR₁, hadjR₁⟩ := relabel_sphere_nodeMap hM₁ hχ₁
-    (S := Finset.range A₁.card) f₁ (fun u hu v hv heq => by
-      have hu' := Finset.mem_range.mp hu; have hv' := Finset.mem_range.mp hv
-      simp only [f₁, hu', hv', ↓reduceDIte] at heq
-      exact congrArg Fin.val (e₁.injective (Subtype.ext (Fin.ext heq))))
-  obtain ⟨R₂, hR₂, hχR₂, hnodesR₂, hdomR₂, hadjR₂⟩ := relabel_sphere_nodeMap hM₂ hχ₂
-    (S := Finset.range A₂.card) f₂ (fun u hu v hv heq => by
-      have hu' := Finset.mem_range.mp hu; have hv' := Finset.mem_range.mp hv
-      simp only [f₂, hu', hv', ↓reduceDIte] at heq
-      split_ifs at heq with huc hvc hvc
-      · exact congrArg Fin.val (e₂.injective (Subtype.ext (huc.trans hvc.symm)))
-      · exfalso; have := (e₂ ⟨v, hv'⟩).1.2; omega
-      · exfalso; have := (e₂ ⟨u, hu'⟩).1.2; omega
-      · exact congrArg Fin.val (e₂.injective (Subtype.ext (Fin.ext heq))))
+  let g₂ (x : Fin N) : ℕ := if x = c then N else x.1
+  obtain ⟨R₁, hR₁, hχR₁, hnodesR₁, hdomR₁, hadjR₁⟩ :=
+    relabel_embedsSphereFin_on h1 Fin.val (fun _ _ _ _ h => Fin.ext h)
+  obtain ⟨R₂, hR₂, hχR₂, hnodesR₂, hdomR₂, hadjR₂⟩ :=
+    relabel_embedsSphereFin_on h2 g₂ (fun x _ y _ heq => by
+      dsimp only [g₂] at heq; split_ifs at heq with hx hy hy
+      · exact hx.trans hy.symm
+      · exfalso; have := y.2; omega
+      · exfalso; have := x.2; omega
+      · exact Fin.ext heq)
   have hRdisj : ∀ w, R₁.IsNode w → ¬ R₂.IsNode w := by
     intro w hw1 hw2
     obtain ⟨u₁, hu₁, rfl⟩ := hdomR₁ w hw1
     obtain ⟨u₂, hu₂, hEq⟩ := hdomR₂ _ hw2
-    have hu₁' := Finset.mem_range.mp hu₁; have hu₂' := Finset.mem_range.mp hu₂
-    simp only [f₁, f₂, hu₁', hu₂', ↓reduceDIte] at hEq
-    split_ifs at hEq with h2c
-    · have := (e₁ ⟨u₁, hu₁'⟩).1.2; omega
-    · have hmem : (e₂ ⟨u₂, hu₂'⟩).1 ∈ A₁ ∩ A₂ :=
-        Finset.mem_inter.mpr ⟨Fin.ext hEq ▸ (e₁ ⟨u₁, hu₁'⟩).2, (e₂ ⟨u₂, hu₂'⟩).2⟩
-      rw [hInt, Finset.mem_singleton] at hmem
-      exact h2c hmem
-  -- Find flags at `c.1` in `R₁` and at `N` in `R₂`.
-  let ic₁ := e₁.symm ⟨c, hc1⟩
-  have hfc₁ : f₁ ic₁.1 = c.1 := by
-    simp only [f₁, ic₁.2, ↓reduceDIte]
-    exact congrArg (fun x : {x : Fin N // x ∈ A₁} => x.1.1) (e₁.apply_symm_apply ⟨c, hc1⟩)
-  obtain ⟨x₁, hx₁⟩ := hfc₁ ▸ hnodesR₁ ic₁.1 (Finset.mem_range.mpr ic₁.2) (hnodes₁ ic₁)
-  let ic₂ := e₂.symm ⟨c, hc2⟩
-  have hfc₂ : f₂ ic₂.1 = N := by
-    simp only [f₂, ic₂.2, ↓reduceDIte]
-    have hEq : (e₂ ic₂).1 = c := congrArg Subtype.val (e₂.apply_symm_apply ⟨c, hc2⟩)
-    simp [hEq]
-  obtain ⟨x₂, hx₂⟩ := hfc₂ ▸ hnodesR₂ ic₂.1 (Finset.mem_range.mpr ic₂.2) (hnodes₂ ic₂)
+    dsimp only [g₂] at hEq; split_ifs at hEq with h2c
+    · have := u₁.2; omega
+    · have hmem : u₂ ∈ A₁ ∩ A₂ := Finset.mem_inter.mpr ⟨Fin.ext hEq ▸ hu₁, hu₂⟩
+      rw [hInt, Finset.mem_singleton] at hmem; exact h2c hmem
+  obtain ⟨x₁, hx₁⟩ := hnodesR₁ c hc1
+  obtain ⟨x₂, hx₂⟩ := show R₂.IsNode N by simpa [g₂] using hnodesR₂ c hc2
   obtain ⟨J, hJ, hχJ, hnodesJ, hadjL, hadjR, zbr, hzbr1, hzbr2⟩ :=
     nodeMap_joinBridge hR₁ hR₂ hRdisj x₁ x₂
   rw [hx₁] at hzbr1; rw [hx₂] at hzbr2
   obtain ⟨M, hM, hχM, hnodesM, hadjM⟩ :=
     J.contract_nonLoop hJ (by omega) hzbr1 hzbr2 (by have := c.2; omega)
-  refine ⟨M, hM, hχM, ?_, ?_⟩
-  · intro u
-    have huN : u.1 ≠ N := by have := u.2; omega
-    refine hnodesM u.1 huN ?_
+  refine ⟨M, hM, hχM, fun u => ?_, fun u v huv => ?_⟩
+  · refine hnodesM u.1 (by have := u.2; omega) ?_
     rw [hnodesJ]
-    have huU : u ∈ A₁ ∪ A₂ := hU ▸ Finset.mem_univ u
-    rcases Finset.mem_union.mp huU with hu1 | hu2
-    · left
-      let i := e₁.symm ⟨u, hu1⟩
-      have hfu : f₁ i.1 = u.1 := by
-        simp only [f₁, i.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₁} => x.1.1) (e₁.apply_symm_apply ⟨u, hu1⟩)
-      rw [← hfu]; exact hnodesR₁ i.1 (Finset.mem_range.mpr i.2) (hnodes₁ i)
+    rcases Finset.mem_union.mp (hU ▸ Finset.mem_univ u) with hu1 | hu2
+    · exact Or.inl (hnodesR₁ u hu1)
     · by_cases huc : u = c
-      · left; subst huc; exact ⟨x₁, hx₁⟩
-      · right
-        let i := e₂.symm ⟨u, hu2⟩
-        have hfu : f₂ i.1 = u.1 := by
-          simp only [f₂, i.2, ↓reduceDIte]
-          have hEq : (e₂ i).1 = u := congrArg Subtype.val (e₂.apply_symm_apply ⟨u, hu2⟩)
-          simp [hEq, huc]
-        rw [← hfu]; exact hnodesR₂ i.1 (Finset.mem_range.mpr i.2) (hnodes₂ i)
-  · intro u v huv
-    have huv_ne : u.1 ≠ v.1 := Fin.val_ne_of_ne huv.ne
+      · exact Or.inl (huc ▸ ⟨x₁, hx₁⟩)
+      · exact Or.inr (by simpa [g₂, huc] using hnodesR₂ u hu2)
+  · have huv_ne : u.1 ≠ v.1 := Fin.val_ne_of_ne huv.ne
     have huN : u.1 ≠ N := by have := u.2; omega
     have hvN : v.1 ≠ N := by have := v.2; omega
     rcases hsep u v huv with ⟨hu1, hv1⟩ | ⟨hu2, hv2⟩
-    · let iu := e₁.symm ⟨u, hu1⟩; let iv := e₁.symm ⟨v, hv1⟩
-      have hfu : f₁ iu.1 = u.1 := by
-        simp only [f₁, iu.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₁} => x.1.1) (e₁.apply_symm_apply ⟨u, hu1⟩)
-      have hfv : f₁ iv.1 = v.1 := by
-        simp only [f₁, iv.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₁} => x.1.1) (e₁.apply_symm_apply ⟨v, hv1⟩)
-      have hadj' : (SimpleGraph.comap (fun i => (e₁ i).1) K).Adj iu iv := by
-        show K.Adj (e₁ iu).1 (e₁ iv).1
-        rw [show (e₁ iu).1 = u from congrArg Subtype.val (e₁.apply_symm_apply ⟨u, hu1⟩),
-            show (e₁ iv).1 = v from congrArg Subtype.val (e₁.apply_symm_apply ⟨v, hv1⟩)]
-        exact huv
-      obtain ⟨z, hz1, hz2⟩ :=
-        hadjL _ _ (hadjR₁ iu.1 (Finset.mem_range.mpr iu.2) iv.1 (Finset.mem_range.mpr iv.2) (hadj₁ iu iv hadj'))
-      rw [hfu] at hz1; rw [hfv] at hz2
+    · obtain ⟨z, hz1, hz2⟩ := hadjL _ _ (hadjR₁ u hu1 v hv1 (comap_adj_symm e₁ hu1 hv1 huv))
       exact hadjM u.1 v.1 huv_ne huN hvN ⟨z, Or.inl hz1, Or.inl hz2⟩
-    · let iu := e₂.symm ⟨u, hu2⟩; let iv := e₂.symm ⟨v, hv2⟩
-      have hadj' : (SimpleGraph.comap (fun i => (e₂ i).1) K).Adj iu iv := by
-        show K.Adj (e₂ iu).1 (e₂ iv).1
-        rw [show (e₂ iu).1 = u from congrArg Subtype.val (e₂.apply_symm_apply ⟨u, hu2⟩),
-            show (e₂ iv).1 = v from congrArg Subtype.val (e₂.apply_symm_apply ⟨v, hv2⟩)]
-        exact huv
-      obtain ⟨z, hz1, hz2⟩ :=
-        hadjR _ _ (hadjR₂ iu.1 (Finset.mem_range.mpr iu.2) iv.1 (Finset.mem_range.mpr iv.2) (hadj₂ iu iv hadj'))
-      have h1 : J.lab z = some u.1 ∨ (u.1 = c.1 ∧ J.lab z = some N) := by
-        have hEq : (e₂ iu).1 = u := congrArg Subtype.val (e₂.apply_symm_apply ⟨u, hu2⟩)
-        by_cases huc : u = c
-        · right; refine ⟨congrArg Fin.val huc, ?_⟩
-          have : f₂ iu.1 = N := by simp [f₂, iu.2, hEq, huc]
-          rwa [this] at hz1
-        · left
-          have : f₂ iu.1 = u.1 := by simp [f₂, iu.2, hEq, huc]
-          rwa [this] at hz1
-      have h2 : J.lab (J.t0 z) = some v.1 ∨ (v.1 = c.1 ∧ J.lab (J.t0 z) = some N) := by
-        have hEq : (e₂ iv).1 = v := congrArg Subtype.val (e₂.apply_symm_apply ⟨v, hv2⟩)
-        by_cases hvc : v = c
-        · right; refine ⟨congrArg Fin.val hvc, ?_⟩
-          have : f₂ iv.1 = N := by simp [f₂, iv.2, hEq, hvc]
-          rwa [this] at hz2
-        · left
-          have : f₂ iv.1 = v.1 := by simp [f₂, iv.2, hEq, hvc]
-          rwa [this] at hz2
-      exact hadjM u.1 v.1 huv_ne huN hvN ⟨z, h1, h2⟩
+    · obtain ⟨z, hz1, hz2⟩ := hadjR _ _ (hadjR₂ u hu2 v hv2 (comap_adj_symm e₂ hu2 hv2 huv))
+      have hlab : ∀ (w : Fin N) (f : Fin J.F), J.lab f = some (g₂ w) →
+          J.lab f = some w.1 ∨ (w.1 = c.1 ∧ J.lab f = some N) := fun w f hf => by
+        dsimp only [g₂] at hf; split_ifs at hf with hwc
+        · exact Or.inr ⟨congrArg Fin.val hwc, hf⟩
+        · exact Or.inl hf
+      exact hadjM u.1 v.1 huv_ne huN hvN ⟨z, hlab u z hz1, hlab v (J.t0 z) hz2⟩
 
 /-- **Gluing along a `2`-cut (`A₁ ∩ A₂ = {a, b}`, `a ≠ b`):** if both torsos (with edge `ab` added)
 embed in the sphere, then `K` embeds in the sphere via `peel_simple_bigon` + `Map.pasteFace`. -/
@@ -1636,87 +1527,37 @@ theorem embedsSphereFin_glue_two {N : ℕ} {K : SimpleGraph (Fin N)}
     (hT₂_ab : ∀ ia ib, (e₂ ia).1 = a → (e₂ ib).1 = b → T₂.Adj ia ib)
     (h1 : EmbedsSphereFin T₁) (h2 : EmbedsSphereFin T₂) :
     EmbedsSphereFin K := by
-  obtain ⟨M₁, hM₁, hχ₁, hnodes₁, hadj₁⟩ := h1
-  obtain ⟨M₂, hM₂, hχ₂, hnodes₂, hadj₂⟩ := h2
   have ha1 : a ∈ A₁ := (Finset.mem_inter.mp (by rw [hInt]; simp)).1
   have ha2 : a ∈ A₂ := (Finset.mem_inter.mp (by rw [hInt]; simp)).2
   have hb1 : b ∈ A₁ := (Finset.mem_inter.mp (by rw [hInt]; simp)).1
   have hb2 : b ∈ A₂ := (Finset.mem_inter.mp (by rw [hInt]; simp)).2
-  let f₁ (k : ℕ) : ℕ := if h : k < A₁.card then (e₁ ⟨k, h⟩).1.1 else 0
-  let f₂ (k : ℕ) : ℕ := if h : k < A₂.card then (e₂ ⟨k, h⟩).1.1 else 0
-  obtain ⟨R₁, hR₁, hχR₁, hnodesR₁, hdomR₁, hadjR₁⟩ := relabel_sphere_nodeMap hM₁ hχ₁
-    (S := Finset.range A₁.card) f₁ (fun u hu v hv heq => by
-      have hu' := Finset.mem_range.mp hu; have hv' := Finset.mem_range.mp hv
-      simp only [f₁, hu', hv', ↓reduceDIte] at heq
-      exact congrArg Fin.val (e₁.injective (Subtype.ext (Fin.ext heq))))
-  obtain ⟨R₂, hR₂, hχR₂, hnodesR₂, hdomR₂, hadjR₂⟩ := relabel_sphere_nodeMap hM₂ hχ₂
-    (S := Finset.range A₂.card) f₂ (fun u hu v hv heq => by
-      have hu' := Finset.mem_range.mp hu; have hv' := Finset.mem_range.mp hv
-      simp only [f₂, hu', hv', ↓reduceDIte] at heq
-      exact congrArg Fin.val (e₂.injective (Subtype.ext (Fin.ext heq))))
+  obtain ⟨R₁, hR₁, hχR₁, hnodesR₁, hdomR₁, hadjR₁⟩ :=
+    relabel_embedsSphereFin_on h1 Fin.val (fun _ _ _ _ h => Fin.ext h)
+  obtain ⟨R₂, hR₂, hχR₂, hnodesR₂, hdomR₂, hadjR₂⟩ :=
+    relabel_embedsSphereFin_on h2 Fin.val (fun _ _ _ _ h => Fin.ext h)
   have hinter : ∀ w, R₁.IsNode w → R₂.IsNode w → w = a.1 ∨ w = b.1 := by
     intro w hw1 hw2
     obtain ⟨u₁, hu₁, rfl⟩ := hdomR₁ w hw1
     obtain ⟨u₂, hu₂, hEq⟩ := hdomR₂ _ hw2
-    have hu₁' := Finset.mem_range.mp hu₁; have hu₂' := Finset.mem_range.mp hu₂
-    simp only [f₁, f₂, hu₁', hu₂', ↓reduceDIte] at hEq
-    have hmem : (e₁ ⟨u₁, hu₁'⟩).1 ∈ A₁ ∩ A₂ :=
-      Finset.mem_inter.mpr ⟨(e₁ ⟨u₁, hu₁'⟩).2, Fin.ext hEq.symm ▸ (e₂ ⟨u₂, hu₂'⟩).2⟩
-    rw [hInt] at hmem
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-    rcases hmem with h | h <;> simp [f₁, hu₁', h]
-  let ia₁ := e₁.symm ⟨a, ha1⟩; let ib₁ := e₁.symm ⟨b, hb1⟩
-  let ia₂ := e₂.symm ⟨a, ha2⟩; let ib₂ := e₂.symm ⟨b, hb2⟩
-  have he₁a : (e₁ ia₁).1 = a := congrArg Subtype.val (e₁.apply_symm_apply ⟨a, ha1⟩)
-  have he₁b : (e₁ ib₁).1 = b := congrArg Subtype.val (e₁.apply_symm_apply ⟨b, hb1⟩)
-  have he₂a : (e₂ ia₂).1 = a := congrArg Subtype.val (e₂.apply_symm_apply ⟨a, ha2⟩)
-  have he₂b : (e₂ ib₂).1 = b := congrArg Subtype.val (e₂.apply_symm_apply ⟨b, hb2⟩)
-  obtain ⟨x₁, hx₁a, hx₁b⟩ := hadjR₁ ia₁.1 (Finset.mem_range.mpr ia₁.2) ib₁.1
-    (Finset.mem_range.mpr ib₁.2) (hadj₁ ia₁ ib₁ (hT₁_ab ia₁ ib₁ he₁a he₁b))
-  obtain ⟨x₂, hx₂a, hx₂b⟩ := hadjR₂ ia₂.1 (Finset.mem_range.mpr ia₂.2) ib₂.1
-    (Finset.mem_range.mpr ib₂.2) (hadj₂ ia₂ ib₂ (hT₂_ab ia₂ ib₂ he₂a he₂b))
-  have hfa1 : f₁ ia₁.1 = a.1 := by simp [f₁, ia₁.2, he₁a]
-  have hfb1 : f₁ ib₁.1 = b.1 := by simp [f₁, ib₁.2, he₁b]
-  have hfa2 : f₂ ia₂.1 = a.1 := by simp [f₂, ia₂.2, he₂a]
-  have hfb2 : f₂ ib₂.1 = b.1 := by simp [f₂, ib₂.2, he₂b]
-  rw [hfa1] at hx₁a; rw [hfb1] at hx₁b; rw [hfa2] at hx₂a; rw [hfb2] at hx₂b
+    have hmem : u₁ ∈ A₁ ∩ A₂ := Finset.mem_inter.mpr ⟨hu₁, Fin.ext hEq.symm ▸ hu₂⟩
+    rw [hInt] at hmem; simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
+    rcases hmem with rfl | rfl <;> simp
+  obtain ⟨x₁, hx₁a, hx₁b⟩ := hadjR₁ a ha1 b hb1
+    (hT₁_ab _ _ (congrArg Subtype.val (e₁.apply_symm_apply ⟨a, ha1⟩))
+      (congrArg Subtype.val (e₁.apply_symm_apply ⟨b, hb1⟩)))
+  obtain ⟨x₂, hx₂a, hx₂b⟩ := hadjR₂ a ha2 b hb2
+    (hT₂_ab _ _ (congrArg Subtype.val (e₂.apply_symm_apply ⟨a, ha2⟩))
+      (congrArg Subtype.val (e₂.apply_symm_apply ⟨b, hb2⟩)))
   obtain ⟨M, hM, hχM, hnodesM, hadjL, hadjR⟩ :=
     nodeMap_glue_edge hR₁ hR₂ hχR₁ hχR₂ (Fin.val_ne_of_ne hab) hinter hx₁a hx₁b hx₂a hx₂b
-  refine ⟨M, hM, hχM, ?_, ?_⟩
-  · intro u
-    rw [hnodesM]
-    have huU : u ∈ A₁ ∪ A₂ := hU ▸ Finset.mem_univ u
-    rcases Finset.mem_union.mp huU with hu1 | hu2
-    · left
-      let i := e₁.symm ⟨u, hu1⟩
-      have hfu : f₁ i.1 = u.1 := by
-        simp only [f₁, i.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₁} => x.1.1) (e₁.apply_symm_apply ⟨u, hu1⟩)
-      rw [← hfu]; exact hnodesR₁ i.1 (Finset.mem_range.mpr i.2) (hnodes₁ i)
-    · right
-      let i := e₂.symm ⟨u, hu2⟩
-      have hfu : f₂ i.1 = u.1 := by
-        simp only [f₂, i.2, ↓reduceDIte]
-        exact congrArg (fun x : {x : Fin N // x ∈ A₂} => x.1.1) (e₂.apply_symm_apply ⟨u, hu2⟩)
-      rw [← hfu]; exact hnodesR₂ i.1 (Finset.mem_range.mpr i.2) (hnodes₂ i)
-  · intro u v huv
-    rcases hsep u v huv with ⟨hu1, hv1⟩ | ⟨hu2, hv2⟩
-    · let iu := e₁.symm ⟨u, hu1⟩; let iv := e₁.symm ⟨v, hv1⟩
-      have heu : (e₁ iu).1 = u := congrArg Subtype.val (e₁.apply_symm_apply ⟨u, hu1⟩)
-      have hev : (e₁ iv).1 = v := congrArg Subtype.val (e₁.apply_symm_apply ⟨v, hv1⟩)
-      have hfu : f₁ iu.1 = u.1 := by simp [f₁, iu.2, heu]
-      have hfv : f₁ iv.1 = v.1 := by simp [f₁, iv.2, hev]
-      rw [← hfu, ← hfv]
-      exact hadjL _ _ (hadjR₁ iu.1 (Finset.mem_range.mpr iu.2) iv.1 (Finset.mem_range.mpr iv.2)
-        (hadj₁ iu iv (hT₁_edge iu iv (by rw [heu, hev]; exact huv))))
-    · let iu := e₂.symm ⟨u, hu2⟩; let iv := e₂.symm ⟨v, hv2⟩
-      have heu : (e₂ iu).1 = u := congrArg Subtype.val (e₂.apply_symm_apply ⟨u, hu2⟩)
-      have hev : (e₂ iv).1 = v := congrArg Subtype.val (e₂.apply_symm_apply ⟨v, hv2⟩)
-      have hfu : f₂ iu.1 = u.1 := by simp [f₂, iu.2, heu]
-      have hfv : f₂ iv.1 = v.1 := by simp [f₂, iv.2, hev]
-      rw [← hfu, ← hfv]
-      exact hadjR _ _ (hadjR₂ iu.1 (Finset.mem_range.mpr iu.2) iv.1 (Finset.mem_range.mpr iv.2)
-        (hadj₂ iu iv (hT₂_edge iu iv (by rw [heu, hev]; exact huv))))
+  refine ⟨M, hM, hχM, fun u => ?_, fun u v huv => ?_⟩
+  · rw [hnodesM]
+    rcases Finset.mem_union.mp (hU ▸ Finset.mem_univ u) with hu1 | hu2
+    · exact Or.inl (hnodesR₁ u hu1)
+    · exact Or.inr (hnodesR₂ u hu2)
+  · rcases hsep u v huv with ⟨hu1, hv1⟩ | ⟨hu2, hv2⟩
+    · exact hadjL _ _ (hadjR₁ u hu1 v hv1 (hT₁_edge _ _ (by simpa using huv)))
+    · exact hadjR _ _ (hadjR₂ u hu2 v hv2 (hT₂_edge _ _ (by simpa using huv)))
 
 end
 

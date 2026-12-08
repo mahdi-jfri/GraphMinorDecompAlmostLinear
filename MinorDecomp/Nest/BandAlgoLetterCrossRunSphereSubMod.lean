@@ -26,6 +26,8 @@ import MinorDecomp.Nest.BandAlgoLetterBuildMain
 import MinorDecomp.Nest.BandAlgoLetterBuildProcs
 import MinorDecomp.Nest.BandAlgoGlueChordsArc
 import MinorDecomp.Surface.PasteScan
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Sub-Module of the Crosscap Letter Program (`lcRunSphereSubMod`)
@@ -252,13 +254,13 @@ public theorem lcRunSphereSubMod_meets_ext {w : ℕ} {p : Program} {idx idxBase 
     (hA : ∀ s ∈ lcRunSphereSubModExtNames, idx s = idxBase s) :
     LcRunSphereSubCallsMeets w p idx := by
   -- Fixed sub-modules of `bandLetterCrossMod` placed at `idxBase`.
-  have hGB := bandLetterCrossMod_sub_placed hbase (m := lcGlueBaseMod) (by simp [lcFixedMods])
-  have hGC := bandLetterCrossMod_sub_placed hbase (m := lcGlueChordsMod) (by simp [lcFixedMods])
-  have hBC := bandLetterCrossMod_sub_placed hbase (m := bandCropMod) (by simp [lcFixedMods])
-  have hBL := bandLetterCrossMod_sub_placed hbase (m := bandLayersMod) (by simp [lcFixedMods])
-  have hBP := bandLetterCrossMod_sub_placed hbase (m := bandPasteMod) (by simp [lcFixedMods])
-  have hBR := bandLetterCrossMod_sub_placed hbase (m := bandRectMod) (by simp [lcFixedMods])
-  have hLB := bandLetterCrossMod_sub_placed hbase (m := bandLetterBuildMod) (by simp [lcFixedMods])
+  have hGB := bandLetterCrossMod_sub_placed hbase (m := lcGlueBaseMod) (by first | mem_step | simp [lcFixedMods])
+  have hGC := bandLetterCrossMod_sub_placed hbase (m := lcGlueChordsMod) (by first | mem_step | simp [lcFixedMods])
+  have hBC := bandLetterCrossMod_sub_placed hbase (m := bandCropMod) (by first | mem_step | simp [lcFixedMods])
+  have hBL := bandLetterCrossMod_sub_placed hbase (m := bandLayersMod) (by first | mem_step | simp [lcFixedMods])
+  have hBP := bandLetterCrossMod_sub_placed hbase (m := bandPasteMod) (by first | mem_step | simp [lcFixedMods])
+  have hBR := bandLetterCrossMod_sub_placed hbase (m := bandRectMod) (by first | mem_step | simp [lcFixedMods])
+  have hLB := bandLetterCrossMod_sub_placed hbase (m := bandLetterBuildMod) (by first | mem_step | simp [lcFixedMods])
   -- External callees that need no lower bound on `2 ^ w`, transported to `idx`.
   have hSS := meets_of_eq (hA "lcSetSlice" (by decide))
     (lcGlueBaseMod_setSlice_meets (w := w) hGB)

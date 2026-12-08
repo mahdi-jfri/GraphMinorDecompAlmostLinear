@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoSearchMarks
 public import MinorDecomp.Wall.FlatTransAlgoEscapeModule
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Searching for a forest graft

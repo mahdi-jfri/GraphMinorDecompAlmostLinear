@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureAutMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Single-Subset Step (`clEnumStep`) for `closureAutomaton`

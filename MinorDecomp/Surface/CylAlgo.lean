@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.LetterAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Programs on the encoding of a cylinder

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossCertRect
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crosscap Refinement Map Facts for Stage (c) (`BandAlgoLetterCrossRunRefineFacts`)

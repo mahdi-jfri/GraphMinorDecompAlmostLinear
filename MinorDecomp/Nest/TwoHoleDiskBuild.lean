@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.DiskPaste
 public import MinorDecomp.Nest.Lemma107PlanarCore
 public import MinorDecomp.Nest.SphereSplitHost
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Generic `TwoHoleDisk` Builder (`TwoHoleDiskBuild`)

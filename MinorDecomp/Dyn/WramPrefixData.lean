@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.Automata
 public import MinorDecomp.Dyn.PrefixUpdate
 public import MinorDecomp.Dyn.WramClosureCore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flat-Array Annotated Binary Tree Decomposition & Node Recompute (`[Dyn2023, §3, Lem 3.5, App. A.1]`)
@@ -1104,6 +1105,21 @@ def tdRecomputeStatsSpec (ws : ℕ) : Spec TdStatsIn where
       Assn.list pCmp (d.cList.set d.x (lc + rc + (d.bx.card - adh.card))) *
       Assn.list pAdh (adh.sort (· ≤ ·)) * Assn.block (pAdh + adh.card) (d.B - adh.card)
 
+private lemma pd_se_hide_Q {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Qpost : Outcome → Regs → Assn, Qpost = Q → SE ws p names l c Hs s Qpost) :
+    SE ws p names l c Hs s Q :=
+  h Q rfl
+
+private lemma pd_se_with_tail_set {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s1 t : Stmt} {Q : Outcome → Regs → Assn}
+    (idx v : ℕ) (c' : ℤ)
+    (htail : SE ws p names (l.set idx v) c' Hs t Q)
+    (hmain : (∀ c'' : ℤ, c' ≤ c'' → SE ws p names (l.set idx v) c'' Hs t Q) →
+      SE ws p names l c Hs (.seq s1 t) Q) :
+    SE ws p names l c Hs (.seq s1 t) Q :=
+  hmain (fun _ hc => htail.credits_le hc)
+
 theorem tdRecomputeStats_meets {ws : ℕ} {prog : Program} {f getP adhP wcmpP : ℕ}
     {Tget Twcmp : ℕ} {Tadh : ℕ → ℕ}
     (hp : prog.procs[f]? = some (tdRecomputeStats getP adhP wcmpP))
@@ -1113,6 +1129,7 @@ theorem tdRecomputeStats_meets {ws : ℕ} {prog : Program} {f getP adhP wcmpP : 
     Meets ws prog f ((tdRecomputeStatsSpec ws).withCost fun d _ => 6 * Tget + Tadh d.B + Twcmp + 130) := by
   sep_enter d with hx hplen hllen hrlen hbllen hbaglen hhlen hslen hclen hpar_le hblx hbxB hpar_data hws_h hws_s hws_c hws
   sep_words
+  refine pd_se_hide_Q fun Qpost hQpost => ?_
   wr_set l := d.leftList.getD d.x d.cap
   wr_set r := d.rightList.getD d.x d.cap
   have hl_get : d.leftList[d.x]'(by wr_omega) = l := by
@@ -1157,39 +1174,34 @@ theorem tdRecomputeStats_meets {ws : ℕ} {prog : Program} {f getP adhP wcmpP : 
   sep_step from (d.sList, r)
   sep_step from (d.cList, r)
   sep_step -- mh := lh
+  subst lh_1 ls_1 lc_1 rh_1 rs_1 rc_1
+  rw [hlh_eq, hls_eq, hlc_eq, hrh_eq, hrs_eq, hrc_eq]
   have h1ls_ws : 1 + ls < 2 ^ ws := by wr_omega
   have hlcrc_ws : lc + rc + d.bx.card < 2 ^ ws := by wr_omega
-  sep_step -- if mh < rh
-  · have hmax : max lh rh = rh := by wr_omega
-    have h1rh_ws : 1 + rh < 2 ^ ws := by wr_omega
-    sep_step -- mh := rh
+  have h1max_ws : 1 + max lh rh < 2 ^ ws := by wr_omega
+  refine pd_se_with_tail_set 20 (max lh rh) ((Tadh d.B : ℤ) + (Twcmp : ℤ) + 60) ?_ fun htail => ?_
+  · dsimp only [List.set]
     sep_step -- mem[pHeight + x] := 1 + mh
     sep_step -- mem[pSize + x] := 1 + ls + rs
     sep_step from (d.cap, d.B, d.x, d.parList, d.blList, d.bagFlat, d.bx, d.bp)
     sep_step -- lx := mem[pBagLen + x]
     sep_step from (d.cList, d.x, lc, rc, d.bx.card,
       (if d.parList.getD d.x d.cap = d.cap then (∅ : Finset ℕ) else d.bx ∩ d.bp).card)
-    sep_apply (show Assn.list pHeight (d.hList.set d.x (1 + (if r < d.hList.length then d.hList.getD r 0 else 0))) =
-      Assn.list pHeight (d.hList.set d.x (1 + max lh rh)) from by rw [hrh_eq, hmax])
-    sep_apply (show Assn.list pSize (d.sList.set d.x (1 + (if l < d.sList.length then d.sList.getD l 0 else 0) +
-        (if r < d.sList.length then d.sList.getD r 0 else 0))) =
-      Assn.list pSize (d.sList.set d.x (1 + ls + rs)) from by rw [hls_eq, hrs_eq])
+    subst hQpost
     sep_step -- return kAdh
-  · have hmax : max lh rh = lh := by wr_omega
-    have h1lh_ws : 1 + lh < 2 ^ ws := by wr_omega
-    sep_step -- skip
-    sep_step -- mem[pHeight + x] := 1 + mh
-    sep_step -- mem[pSize + x] := 1 + ls + rs
-    sep_step from (d.cap, d.B, d.x, d.parList, d.blList, d.bagFlat, d.bx, d.bp)
-    sep_step -- lx := mem[pBagLen + x]
-    sep_step from (d.cList, d.x, lc, rc, d.bx.card,
-      (if d.parList.getD d.x d.cap = d.cap then (∅ : Finset ℕ) else d.bx ∩ d.bp).card)
-    sep_apply (show Assn.list pHeight (d.hList.set d.x (1 + (if l < d.hList.length then d.hList.getD l 0 else 0))) =
-      Assn.list pHeight (d.hList.set d.x (1 + max lh rh)) from by rw [hlh_eq, hmax])
-    sep_apply (show Assn.list pSize (d.sList.set d.x (1 + (if l < d.sList.length then d.sList.getD l 0 else 0) +
-        (if r < d.sList.length then d.sList.getD r 0 else 0))) =
-      Assn.list pSize (d.sList.set d.x (1 + ls + rs)) from by rw [hls_eq, hrs_eq])
-    sep_step -- return kAdh
+  · sep_step -- if mh < rh
+    · have hmax : rh = max lh rh := by wr_omega
+      sep_step -- mh := rh
+      dsimp only [List.set] at htail
+      rw [← hmax] at htail
+      refine htail _ ?_
+      wr_omega
+    · have hmax : lh = max lh rh := by wr_omega
+      sep_step -- skip
+      dsimp only [List.set] at htail
+      rw [← hmax] at htail
+      refine htail _ ?_
+      wr_omega
 
 /-! ### 4. Generic Automaton Evaluator Interface `TDAutEvalSpec` and `tdRecomputeNode` -/
 
@@ -1462,6 +1474,24 @@ private lemma tdEval_rest_split (pRest B scrWords : ℕ) :
   have ha : pRest + B + B = pRest + 2 * B := by wr_omega
   rw [ha]; ac_rfl
 
+private lemma pd_unpack_bag_edges {pBag pEdges cap B x : ℕ} {bagFlat edgesFlat : List ℕ}
+    {HB : FinGraph}
+    (hbaglen : bagFlat.length = cap * B) (hedgelen : edgesFlat.length = cap * (B * B))
+    (hx : x < cap)
+    (hbagx : flatRow bagFlat B x = encodeBagRow B HB.verts)
+    (hedgex : flatRow edgesFlat (B * B) x = encodeClAdj B HB) :
+    Assn.list pBag bagFlat * Assn.list pEdges edgesFlat =
+      Assn.list pBag (bagFlat.take (x * B)) *
+      Assn.list (pBag + x * B) (HB.verts.sort (· ≤ ·)) *
+      Assn.list (pBag + x * B + HB.verts.card) (List.replicate (B - HB.verts.card) 0) *
+      Assn.list (pBag + (x + 1) * B) (bagFlat.drop ((x + 1) * B)) *
+      Assn.list pEdges (edgesFlat.take (x * (B * B))) *
+      Assn.list (pEdges + x * (B * B)) (encodeClAdj B HB) *
+      Assn.list (pEdges + (x + 1) * (B * B)) (edgesFlat.drop ((x + 1) * (B * B))) := by
+  rw [assn_flat_split_row pBag hbaglen hx, hbagx, assn_encodeBagRow_split,
+    assn_flat_split_row pEdges hedgelen hx, hedgex]
+  ac_rfl
+
 theorem tdEvalLeaf_meets {Q : Type*} {ws : ℕ} {prog : Program} {f evalP : ℕ}
     {A : ∀ ell : ℕ, DetTDAutomaton ell Q}
     {StateRep : ∀ _ell : ℕ, Finset ℕ → Q → List ℕ → Prop}
@@ -1472,6 +1502,7 @@ theorem tdEvalLeaf_meets {Q : Type*} {ws : ℕ} {prog : Program} {f evalP : ℕ}
     (heval : Meets ws prog evalP ((tdAutEvalSpec ws A StateRep CtxOk ExtraPre).withCost fun d _ => Teval d)) :
     Meets ws prog f ((tdEvalLeafSpec ws A StateRep CtxOk ExtraPre).withCost fun d _ => Teval d.ev + 80) := by
   sep_enter d with hx har hY0 hZ0 hbllen hbaglen hedgelen hstatelen hHBcan hHBcard hXsub hblx hbagx hedgex hctx hextra hscr1 hws
+  refine pd_se_hide_Q fun Qpost hQpost => ?_
   sep_apply (show Assn.block pRest (2 * (d.ev.ell + 1) + d.ev.scrWords) =
     ⨆ initRest : List ℕ, ⌜initRest.length = 2 * (d.ev.ell + 1) + d.ev.scrWords⌝ * Assn.list pRest initRest from rfl)
   sep_words
@@ -1513,14 +1544,7 @@ theorem tdEvalLeaf_meets {Q : Type*} {ws : ℕ} {prog : Program} {f evalP : ℕ}
   try subst pEdgesX
   sep_step -- pStateOut := pState + x * S
   try subst pStateOut
-  sep_apply (assn_flat_split_row pBag hbaglen hx)
-  sep_apply (show Assn.list (pBag + d.x * B) (flatRow d.bagFlat B d.x) =
-    Assn.list (pBag + d.x * B) (d.ev.HB.verts.sort (· ≤ ·)) *
-    Assn.list (pBag + d.x * B + d.ev.HB.verts.card) (List.replicate (B - d.ev.HB.verts.card) 0) from by
-    rw [hbagx, assn_encodeBagRow_split])
-  sep_apply (assn_flat_split_row pEdges hedgelen hx)
-  sep_apply (show Assn.list (pEdges + d.x * (B * B)) (flatRow d.edgesFlat (B * B) d.x) =
-    Assn.list (pEdges + d.x * (B * B)) (encodeClAdj B d.ev.HB) from congrArg _ hedgex)
+  sep_apply (pd_unpack_bag_edges hbaglen hedgelen hx hbagx hedgex)
   sep_apply (assn_flat_split_row pState hstatelen hx)
   sep_apply (Assn.list_le_block (a := pState + d.x * d.ev.S) (flatRow_length hstatelen hx))
   sep_apply (show Assn.block pRest B = Assn.list pRest (d.ev.Y_adh.sort (· ≤ ·)) * Assn.block pRest B from by simp [hY0])
@@ -1539,17 +1563,12 @@ theorem tdEvalLeaf_meets {Q : Type*} {ws : ℕ} {prog : Program} {f evalP : ℕ}
     (if d.ev.arity ≥ 1 then Assn.list pState d.ev.sy else 1) *
     (if d.ev.arity = 2 then Assn.list pState d.ev.sz else 1) =
     Assn.list pAdhX (d.ev.X.sort (· ≤ ·)) from by simp [har])
-  sep_apply (show Assn.list (pBag + d.x * B) (d.ev.HB.verts.sort (· ≤ ·)) *
-      Assn.list (pBag + d.x * B + d.ev.HB.verts.card) (List.replicate (B - d.ev.HB.verts.card) 0) =
-    Assn.list (pBag + d.x * B) (flatRow d.bagFlat B d.x) from by rw [hbagx, assn_encodeBagRow_split])
-  sep_apply (assn_flat_split_row pBag hbaglen hx).symm
-  sep_apply (show Assn.list (pEdges + d.x * (B * B)) (encodeClAdj B d.ev.HB) =
-    Assn.list (pEdges + d.x * (B * B)) (flatRow d.edgesFlat (B * B) d.x) from congrArg _ hedgex.symm)
-  sep_apply (assn_flat_split_row pEdges hedgelen hx).symm
+  sep_apply (pd_unpack_bag_edges hbaglen hedgelen hx hbagx hedgex).symm
   sep_apply (assn_flat_set_row pState hstatelen hsOut_len hx).symm
   sep_apply (show Assn.list pRest (d.ev.Y_adh.sort (· ≤ ·)) * Assn.block pRest B = Assn.block pRest B from by simp [hY0])
   sep_apply (show Assn.list (pRest + B) (d.ev.Z_adh.sort (· ≤ ·)) * Assn.block (pRest + B) B = Assn.block (pRest + B) B from by simp [hZ0])
   sep_apply (tdEval_rest_split pRest B d.ev.scrWords).symm
+  subst hQpost
   sep_step -- return 0
 
 /-- Input bundle for `tdEvalUnarySpec`. -/
@@ -1615,6 +1634,7 @@ theorem tdEvalUnary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP 
       Tadh (d.ev.ell + 1) + Teval d.ev + 100) := by
   sep_enter d with hx hy hne hy_par har hYeq hZ0 hsy hplen hbllen hbaglen hedgelen hstatelen
     hHBcan hHBcard hXsub hblx hbagx hedgex hbly hbyB hbagy hsty hctx hextra hscr1 hws
+  refine pd_se_hide_Q fun Qpost hQpost => ?_
   sep_apply (show Assn.block pRest (2 * (d.ev.ell + 1) + d.ev.scrWords) =
     ⨆ initRest : List ℕ, ⌜initRest.length = 2 * (d.ev.ell + 1) + d.ev.scrWords⌝ * Assn.list pRest initRest from rfl)
   sep_words
@@ -1673,14 +1693,7 @@ theorem tdEvalUnary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP 
   try subst pEdgesX
   sep_step -- pStateOut := pState + x * S
   try subst pStateOut
-  sep_apply (assn_flat_split_row pBag hbaglen hx)
-  sep_apply (show Assn.list (pBag + d.x * B) (flatRow d.bagFlat B d.x) =
-    Assn.list (pBag + d.x * B) (d.ev.HB.verts.sort (· ≤ ·)) *
-    Assn.list (pBag + d.x * B + d.ev.HB.verts.card) (List.replicate (B - d.ev.HB.verts.card) 0) from by
-    rw [hbagx, assn_encodeBagRow_split])
-  sep_apply (assn_flat_split_row pEdges hedgelen hx)
-  sep_apply (show Assn.list (pEdges + d.x * (B * B)) (flatRow d.edgesFlat (B * B) d.x) =
-    Assn.list (pEdges + d.x * (B * B)) (encodeClAdj B d.ev.HB) from congrArg _ hedgex)
+  sep_apply (pd_unpack_bag_edges hbaglen hedgelen hx hbagx hedgex)
   obtain ⟨Fst, hFst_in, hFst_out⟩ := exists_frame_flat_two_rows_rw pState hstatelen hx hy (Ne.symm hne)
   sep_apply hFst_in
   sep_apply (Assn.list_le_block (a := pState + d.x * d.ev.S) (flatRow_length hstatelen hx))
@@ -1704,13 +1717,7 @@ theorem tdEvalUnary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP 
   have hsOut_len : sOut.length = d.ev.S := by assumption
   sep_apply (show Assn.list pAdhX (d.ev.X.sort (· ≤ ·)) * (if d.ev.arity = 2 then Assn.list pState d.ev.sz else 1) =
     Assn.list pAdhX (d.ev.X.sort (· ≤ ·)) from by simp [har])
-  sep_apply (show Assn.list (pBag + d.x * B) (d.ev.HB.verts.sort (· ≤ ·)) *
-      Assn.list (pBag + d.x * B + d.ev.HB.verts.card) (List.replicate (B - d.ev.HB.verts.card) 0) =
-    Assn.list (pBag + d.x * B) (flatRow d.bagFlat B d.x) from by rw [hbagx, assn_encodeBagRow_split])
-  sep_apply (assn_flat_split_row pBag hbaglen hx).symm
-  sep_apply (show Assn.list (pEdges + d.x * (B * B)) (encodeClAdj B d.ev.HB) =
-    Assn.list (pEdges + d.x * (B * B)) (flatRow d.edgesFlat (B * B) d.x) from congrArg _ hedgex.symm)
-  sep_apply (assn_flat_split_row pEdges hedgelen hx).symm
+  sep_apply (pd_unpack_bag_edges hbaglen hedgelen hx hbagx hedgex).symm
   sep_apply (show (if d.ev.arity ≥ 1 then Assn.list (pState + d.y * d.ev.S) d.ev.sy else 1) =
     Assn.list (pState + d.y * d.ev.S) (flatRow d.stateFlat d.ev.S d.y) from by simp [har, hsy])
   sep_apply (hFst_out sOut hsOut_len).symm
@@ -1721,6 +1728,7 @@ theorem tdEvalUnary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP 
     (Finset.length_sort _) (le_trans (Finset.card_le_card hY_sub) hHBcard))
   sep_apply (show Assn.list (pRest + B) (d.ev.Z_adh.sort (· ≤ ·)) * Assn.block (pRest + B) B = Assn.block (pRest + B) B from by simp [hZ0])
   sep_apply (tdEval_rest_split pRest B d.ev.scrWords).symm
+  subst hQpost
   sep_step -- return 0
 
 /-- Input bundle for `tdEvalBinarySpec`. -/
@@ -1793,6 +1801,7 @@ theorem tdEvalBinary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP
       2 * Tadh (d.ev.ell + 1) + Teval d.ev + 130) := by
   sep_enter d with hx hy hz hne_y hne_z hne_zy hy_par hz_par har hYeq hZeq hsy hsz hplen hbllen hbaglen hedgelen hstatelen
     hHBcan hHBcard hXsub hblx hbagx hedgex hbly hbyB hbagy hblz hbzB hbagz hsty hstz hctx hextra hscr1 hws
+  refine pd_se_hide_Q fun Qpost hQpost => ?_
   sep_apply (show Assn.block pRest (2 * (d.ev.ell + 1) + d.ev.scrWords) =
     ⨆ initRest : List ℕ, ⌜initRest.length = 2 * (d.ev.ell + 1) + d.ev.scrWords⌝ * Assn.list pRest initRest from rfl)
   sep_words
@@ -1868,14 +1877,7 @@ theorem tdEvalBinary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP
   try subst pEdgesX
   sep_step -- pStateOut := pState + x * S
   try subst pStateOut
-  sep_apply (assn_flat_split_row pBag hbaglen hx)
-  sep_apply (show Assn.list (pBag + d.x * B) (flatRow d.bagFlat B d.x) =
-    Assn.list (pBag + d.x * B) (d.ev.HB.verts.sort (· ≤ ·)) *
-    Assn.list (pBag + d.x * B + d.ev.HB.verts.card) (List.replicate (B - d.ev.HB.verts.card) 0) from by
-    rw [hbagx, assn_encodeBagRow_split])
-  sep_apply (assn_flat_split_row pEdges hedgelen hx)
-  sep_apply (show Assn.list (pEdges + d.x * (B * B)) (flatRow d.edgesFlat (B * B) d.x) =
-    Assn.list (pEdges + d.x * (B * B)) (encodeClAdj B d.ev.HB) from congrArg _ hedgex)
+  sep_apply (pd_unpack_bag_edges hbaglen hedgelen hx hbagx hedgex)
   obtain ⟨Fst, hFst_in, hFst_out⟩ := exists_frame_flat_three_rows pState hstatelen hx hy hz
     (Ne.symm hne_y) (Ne.symm hne_z) (Ne.symm hne_zy)
   sep_apply hFst_in
@@ -1902,13 +1904,7 @@ theorem tdEvalBinary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP
   have hkAdhZ_eq : kAdhZ = d.ev.Z_adh.card := by rw [hkAdhZ, hZ_if]
   sep_step from d.ev
   have hsOut_len : sOut.length = d.ev.S := by assumption
-  sep_apply (show Assn.list (pBag + d.x * B) (d.ev.HB.verts.sort (· ≤ ·)) *
-      Assn.list (pBag + d.x * B + d.ev.HB.verts.card) (List.replicate (B - d.ev.HB.verts.card) 0) =
-    Assn.list (pBag + d.x * B) (flatRow d.bagFlat B d.x) from by rw [hbagx, assn_encodeBagRow_split])
-  sep_apply (assn_flat_split_row pBag hbaglen hx).symm
-  sep_apply (show Assn.list (pEdges + d.x * (B * B)) (encodeClAdj B d.ev.HB) =
-    Assn.list (pEdges + d.x * (B * B)) (flatRow d.edgesFlat (B * B) d.x) from congrArg _ hedgex.symm)
-  sep_apply (assn_flat_split_row pEdges hedgelen hx).symm
+  sep_apply (pd_unpack_bag_edges hbaglen hedgelen hx hbagx hedgex).symm
   sep_apply (show (if d.ev.arity ≥ 1 then Assn.list (pState + d.y * d.ev.S) d.ev.sy else 1) =
     Assn.list (pState + d.y * d.ev.S) (flatRow d.stateFlat d.ev.S d.y) from by simp [har, hsy])
   sep_apply (show (if d.ev.arity = 2 then Assn.list (pState + d.z * d.ev.S) d.ev.sz else 1) =
@@ -1925,6 +1921,7 @@ theorem tdEvalBinary_meets {Q : Type*} {ws : ℕ} {prog : Program} {f adhP evalP
   sep_apply (list_block_le_block_pd (p := pRest + B) (l := d.ev.Z_adh.sort (· ≤ ·))
     (Finset.length_sort _) (le_trans (Finset.card_le_card hZ_sub) hHBcard))
   sep_apply (tdEval_rest_split pRest B d.ev.scrWords).symm
+  subst hQpost
   sep_step -- return 0
 
 /-- Input bundle for `tdRecomputeNodeSpec`. -/
@@ -2065,6 +2062,25 @@ private lemma tdRecomputeNode_scr_split2 (pScr B scrWords : ℕ) :
   rw [h1, Assn.block_add]
 
 set_option maxHeartbeats 800000 in
+private lemma pd_rn_repack {pScr pCtx pState ell evEll scrWords evScr S evS x : ℕ}
+    {adhX evX : Finset ℕ} {ctx evCtx stateFlat sOut : List ℕ}
+    (hX : evX = adhX) (hctx : evCtx = ctx) (hell : evEll = ell) (hscr : evScr = scrWords)
+    (hS : evS = S) (hle : adhX.card ≤ ell + 1) :
+    Assn.list pScr (evX.sort (· ≤ ·)) *
+      Assn.block (pScr + adhX.card) (ell + 1 - adhX.card) *
+      Assn.block (pScr + (ell + 1)) (2 * (evEll + 1) + evScr) *
+      Assn.list pCtx evCtx *
+      Assn.list pState (flatSetRow stateFlat evS x sOut) ≤
+    Assn.block pScr (3 * (ell + 1) + scrWords) *
+      Assn.list pCtx ctx *
+      Assn.list pState (flatSetRow stateFlat S x sOut) := by
+  subst hX hctx hell hscr hS
+  have h1 : Assn.list pScr (evX.sort (· ≤ ·)) * Assn.block (pScr + evX.card) (evEll + 1 - evX.card) ≤
+      Assn.block pScr (evEll + 1) :=
+    list_block_le_block_pd (p := pScr) (l := evX.sort (· ≤ ·)) (Finset.length_sort _) hle
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 le_rfl) le_rfl) le_rfl) ?_
+  rw [← tdRecomputeNode_scr_split2 pScr (evEll + 1) evScr]
+
 theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
     {f statsP eval0P eval1P eval2P : ℕ}
     {A : ∀ ell : ℕ, DetTDAutomaton ell Q}
@@ -2081,6 +2097,7 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
       Tstats (d.ell + 1) + 2 * Tadh (d.ell + 1) + Teval d.toEvalIn + 220) := by
   sep_enter d with hx hplen hllen hrlen hbllen hbaglen hedgelen hhlen hslen hclen hstatelen
     hpar_le hHBcan hHBcard hblx hbagx hedgex hpar_data hy_data hz_data hctx hextra hscr1 hws_h hws_s hws_c hws
+  refine pd_se_hide_Q fun Qpost hQpost => ?_
   sep_apply (show Assn.block pScr (3 * (d.ell + 1) + d.scrWords) =
     ⨆ initScr : List ℕ, ⌜initScr.length = 3 * (d.ell + 1) + d.scrWords⌝ * Assn.list pScr initScr from rfl)
   sep_words
@@ -2177,16 +2194,10 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
       have hstz_ev : StateRep ev.ell ev.Z_adh ev.qz ev.sz := by
         rw [hev_ell, hev_Z, hev_HB, hev_qz, hev_sz, hev_S]; exact hstz
       sep_step from (TdEvalBinaryIn.mk d.cap d.x l r d.parList d.blList d.bagFlat d.edgesFlat d.stateFlat d.by_ d.bz_ ev)
-      sep_apply (show Assn.list pScr (ev.X.sort (· ≤ ·)) = Assn.list pScr (adhX.sort (· ≤ ·)) from by rw [hev_X])
-      sep_apply (show Assn.list pCtx ev.ctx = Assn.list pCtx d.ctx from by rw [hev_ctx])
-      sep_apply (show Assn.block (pScr + B) (2 * (ev.ell + 1) + ev.scrWords) = Assn.block (pScr + B) (2 * B + d.scrWords) from by
-        rw [hev_ell, hev_scr])
-      sep_apply (show Assn.list pState (flatSetRow d.stateFlat ev.S d.x sOut) =
-        Assn.list pState (flatSetRow d.stateFlat d.S d.x sOut) from by rw [hev_S])
-      sep_apply (list_block_le_block_pd (p := pScr) (l := adhX.sort (· ≤ ·)) (Finset.length_sort _) hadhX_le)
-      sep_apply (tdRecomputeNode_scr_split2 pScr B d.scrWords).symm
+      sep_apply (pd_rn_repack hev_X hev_ctx hev_ell hev_scr hev_S hadhX_le)
       have hsOut_rep' : StateRep d.ell adhX (tdAutEvalResult A d.toEvalIn) sOut := by
         rw [← hev, ← hev_ell, ← hev_X]; assumption
+      subst hQpost
       sep_step -- return 0
     · -- Unary left: `(1, l, cap)`
       have hr_nlt : ¬ r < d.cap := by rw [← hr_get]; wr_omega
@@ -2202,16 +2213,10 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
       have hsty_ev : StateRep ev.ell ev.Y_adh ev.qy ev.sy := by
         rw [hev_ell, hev_Y, hev_HB, hev_qy, hev_sy, hev_S]; exact hsty
       sep_step from (TdEvalUnaryIn.mk d.cap d.x l d.parList d.blList d.bagFlat d.edgesFlat d.stateFlat d.by_ ev)
-      sep_apply (show Assn.list pScr (ev.X.sort (· ≤ ·)) = Assn.list pScr (adhX.sort (· ≤ ·)) from by rw [hev_X])
-      sep_apply (show Assn.list pCtx ev.ctx = Assn.list pCtx d.ctx from by rw [hev_ctx])
-      sep_apply (show Assn.block (pScr + B) (2 * (ev.ell + 1) + ev.scrWords) = Assn.block (pScr + B) (2 * B + d.scrWords) from by
-        rw [hev_ell, hev_scr])
-      sep_apply (show Assn.list pState (flatSetRow d.stateFlat ev.S d.x sOut) =
-        Assn.list pState (flatSetRow d.stateFlat d.S d.x sOut) from by rw [hev_S])
-      sep_apply (list_block_le_block_pd (p := pScr) (l := adhX.sort (· ≤ ·)) (Finset.length_sort _) hadhX_le)
-      sep_apply (tdRecomputeNode_scr_split2 pScr B d.scrWords).symm
+      sep_apply (pd_rn_repack hev_X hev_ctx hev_ell hev_scr hev_S hadhX_le)
       have hsOut_rep' : StateRep d.ell adhX (tdAutEvalResult A d.toEvalIn) sOut := by
         rw [← hev, ← hev_ell, ← hev_X]; assumption
+      subst hQpost
       sep_step -- return 0
   · have hl_nlt : ¬ l < d.cap := by rw [← hl_get]; wr_omega
     sep_step -- if r < cap
@@ -2229,16 +2234,10 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
       have hsty_ev : StateRep ev.ell ev.Y_adh ev.qy ev.sy := by
         rw [hev_ell, hev_Y, hev_HB, hev_qy, hev_sy, hev_S]; exact hsty
       sep_step from (TdEvalUnaryIn.mk d.cap d.x r d.parList d.blList d.bagFlat d.edgesFlat d.stateFlat d.by_ ev)
-      sep_apply (show Assn.list pScr (ev.X.sort (· ≤ ·)) = Assn.list pScr (adhX.sort (· ≤ ·)) from by rw [hev_X])
-      sep_apply (show Assn.list pCtx ev.ctx = Assn.list pCtx d.ctx from by rw [hev_ctx])
-      sep_apply (show Assn.block (pScr + B) (2 * (ev.ell + 1) + ev.scrWords) = Assn.block (pScr + B) (2 * B + d.scrWords) from by
-        rw [hev_ell, hev_scr])
-      sep_apply (show Assn.list pState (flatSetRow d.stateFlat ev.S d.x sOut) =
-        Assn.list pState (flatSetRow d.stateFlat d.S d.x sOut) from by rw [hev_S])
-      sep_apply (list_block_le_block_pd (p := pScr) (l := adhX.sort (· ≤ ·)) (Finset.length_sort _) hadhX_le)
-      sep_apply (tdRecomputeNode_scr_split2 pScr B d.scrWords).symm
+      sep_apply (pd_rn_repack hev_X hev_ctx hev_ell hev_scr hev_S hadhX_le)
       have hsOut_rep' : StateRep d.ell adhX (tdAutEvalResult A d.toEvalIn) sOut := by
         rw [← hev, ← hev_ell, ← hev_X]; assumption
+      subst hQpost
       sep_step -- return 0
     · -- Leaf: `(0, cap, cap)`
       have hr_nlt : ¬ r < d.cap := by rw [← hr_get]; wr_omega
@@ -2247,16 +2246,10 @@ theorem tdRecomputeNode_meets {Q : Type*} {ws : ℕ} {prog : Program}
         rw [hev]; dsimp only [TdRecomputeNodeIn.toEvalIn]; rw [← hl_def, ← hr_def, hord]; simp
       obtain ⟨hev_ar, hev_Y, hev_Z⟩ := hev_0
       sep_step from (TdEvalLeafIn.mk d.cap d.x d.blList d.bagFlat d.edgesFlat d.stateFlat ev)
-      sep_apply (show Assn.list pScr (ev.X.sort (· ≤ ·)) = Assn.list pScr (adhX.sort (· ≤ ·)) from by rw [hev_X])
-      sep_apply (show Assn.list pCtx ev.ctx = Assn.list pCtx d.ctx from by rw [hev_ctx])
-      sep_apply (show Assn.block (pScr + B) (2 * (ev.ell + 1) + ev.scrWords) = Assn.block (pScr + B) (2 * B + d.scrWords) from by
-        rw [hev_ell, hev_scr])
-      sep_apply (show Assn.list pState (flatSetRow d.stateFlat ev.S d.x sOut) =
-        Assn.list pState (flatSetRow d.stateFlat d.S d.x sOut) from by rw [hev_S])
-      sep_apply (list_block_le_block_pd (p := pScr) (l := adhX.sort (· ≤ ·)) (Finset.length_sort _) hadhX_le)
-      sep_apply (tdRecomputeNode_scr_split2 pScr B d.scrWords).symm
+      sep_apply (pd_rn_repack hev_X hev_ctx hev_ell hev_scr hev_S hadhX_le)
       have hsOut_rep' : StateRep d.ell adhX (tdAutEvalResult A d.toEvalIn) sOut := by
         rw [← hev, ← hev_ell, ← hev_X]; assumption
+      subst hQpost
       sep_step -- return 0
 
 /-! ### 5. Composed Deterministic Module `prefixDataMod` -/

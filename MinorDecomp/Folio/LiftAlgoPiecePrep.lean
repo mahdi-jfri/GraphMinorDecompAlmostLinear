@@ -5,6 +5,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Local-Piece Preparation Helpers (`LiftAlgoPiecePrep`, Lemma 14.2)

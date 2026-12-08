@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioEmitOne
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3c-2 of `[KPS, Lemma 8.1]`: full row-table emission (`gfEmitAllRows`)

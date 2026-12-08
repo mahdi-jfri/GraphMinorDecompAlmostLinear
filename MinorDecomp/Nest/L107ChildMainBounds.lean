@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildOpen
 public import MinorDecomp.Nest.L107ChildFree
 public import MinorDecomp.Nest.L107ChildHost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bounds for the time and memory of the children step

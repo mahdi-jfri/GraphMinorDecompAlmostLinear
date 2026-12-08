@@ -5,6 +5,7 @@ public import MinorDecomp.Wram.Incidence
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Full Word-RAM wall-subdivision extraction (`SplitWallExtractAlgo`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Thm12Restrict
 public import MinorDecomp.Lean.BodlLiftLoad
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the decomposition without the vertices without edges, loaded

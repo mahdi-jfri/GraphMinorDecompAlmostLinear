@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDoEmitNear
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Emitter Wrapper 4: Projective-Plane Host Rendition (`lcRunHostDoEmitRend`)

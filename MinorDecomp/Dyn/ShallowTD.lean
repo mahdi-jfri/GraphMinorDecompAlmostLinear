@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.AnnotatedTD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shallow Binary Tree Decompositions (`[BH98, Lemma 2.2]`)

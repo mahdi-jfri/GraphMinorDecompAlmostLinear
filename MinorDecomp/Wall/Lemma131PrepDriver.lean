@@ -6,6 +6,7 @@ public import MinorDecomp.Wall.Lemma131UnpackCells
 public import MinorDecomp.Wall.Lemma131RefineAlgo
 public import MinorDecomp.Wall.Lemma131TraceAlgo
 public import MinorDecomp.Wall.Lemma131RingsAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Preparation, Unpacking, Refinement, and Boundary-Track Drivers for Lemma 13.1

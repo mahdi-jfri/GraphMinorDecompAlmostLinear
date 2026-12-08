@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunSpherePaste
 public import MinorDecomp.Nest.BandAlgoGluePiece2
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Single-Piece Cell Collector Steps (`BandAlgoLetterCrossRunSphereCellsStep`)

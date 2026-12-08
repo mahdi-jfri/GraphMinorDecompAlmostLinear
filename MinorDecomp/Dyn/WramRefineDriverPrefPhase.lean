@@ -9,6 +9,7 @@ public import MinorDecomp.Dyn.WramRefineDriverDfs
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The profiles of the prefix, for `refRefine`

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftTree2a
 public import MinorDecomp.Dyn.WramRefine
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Component Grafting — Phase 3b-2 (Weighted Binary Tree Construction per Leaf)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.Stage
 import MinorDecomp.Maps.Surfaces
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The first stage of Lemma 10.1

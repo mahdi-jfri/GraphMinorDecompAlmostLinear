@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanRec
 public import MinorDecomp.Lean.SmallLeanAlpha
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The test of two small bags (Lemma 15.22)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoDegree
 public import MinorDecomp.Wall.FlatTransAlgoAddLeaf
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Updating the encoded forest degrees

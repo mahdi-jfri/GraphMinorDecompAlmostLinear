@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterArc
 public import MinorDecomp.Nest.Lemma107LetterPiece
 public import MinorDecomp.Nest.Lemma107LetterSide
 public import MinorDecomp.Nest.Lemma107LetterRev
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cutting a piece off a sphere along a chord of a face

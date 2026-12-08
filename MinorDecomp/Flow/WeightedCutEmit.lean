@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Flow.WeightedCutMath
 public import MinorDecomp.Lean.UnbrLeanCutEmit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing the blow-up of a vertex-weighted graph

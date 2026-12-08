@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Statement.Graph
 public import Mathlib.Combinatorics.SimpleGraph.Maps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rows, models, folios, terminal partitions and named adjacencies

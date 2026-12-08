@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.SmallLeanMinMarks
 public import MinorDecomp.Lean.SmallLeanWts
 public import MinorDecomp.Lean.SmallLeanSmall
 public import MinorDecomp.Flow.WeightedCutMod
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Minimalizing the witness (Lemma 15.22)

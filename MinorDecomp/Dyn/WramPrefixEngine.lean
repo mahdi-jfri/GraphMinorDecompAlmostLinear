@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramPrefixData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Generic Prefix-Rebuilding Engine (`[Dyn2023, Lemma A.6]`) and Strengthening (`[Dyn2023, Lemma 3.7]`)

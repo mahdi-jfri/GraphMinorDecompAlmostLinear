@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoForestAttach
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Child counters along an extension path

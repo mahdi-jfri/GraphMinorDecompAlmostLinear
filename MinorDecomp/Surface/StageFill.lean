@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.StageHit
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The fill step of Lemma 10.1 as a program

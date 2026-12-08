@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107BandWords
 public import MinorDecomp.Surface.Lemma101Contracts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The program of Lemma 10.7 for the planar kind

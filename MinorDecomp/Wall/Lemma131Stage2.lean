@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131Concrete
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concrete Stage-2 Assembly for Lemma 13.1

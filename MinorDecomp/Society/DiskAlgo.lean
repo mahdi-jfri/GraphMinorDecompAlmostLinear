@@ -4,6 +4,8 @@ public import MinorDecomp.Society.DiskMain
 import MinorDecomp.Planarity.Program
 import MinorDecomp.TreeDecomp.CountSort
 import MinorDecomp.Wram.Module
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`) — Linkable deterministic word-RAM module (`DiskContract`)
@@ -182,31 +184,31 @@ private theorem diskSmallMod_meets {w : ℕ} {p : Program} {idx : String → ℕ
     (hp : diskSmallMod.Placed p idx) (ha : arrayMod.Placed p idx) :
     Meets w p (idx "dk_emitSmallDisk")
       ((emitSmallDiskSpec w).withCost fun x _ => smallDiskBudget * (x.1.size + 1)) := by
-  have hcopy := copy_meets (w := w) (arrayMod_get ha (n := "copy") (s := copy) (by simp [arrayMod]))
+  have hcopy := copy_meets (w := w) (arrayMod_get ha (n := "copy") (s := copy) (by first | mem_step | simp [arrayMod]))
   have hrng := emitRange_meets (w := w)
-    (hp.get (n := "dk_emitRange") (b := fun _ => emitRange) (by simp [diskSmallMod]))
+    (hp.get (n := "dk_emitRange") (b := fun _ => emitRange) (by first | mem_step | simp [diskSmallMod]))
   have hmk := markSitesList_meets (w := w)
-    (hp.get (n := "dk_markSitesList") (b := fun _ => markSitesList) (by simp [diskSmallMod]))
+    (hp.get (n := "dk_markSitesList") (b := fun _ => markSitesList) (by first | mem_step | simp [diskSmallMod]))
   have hw4 := write4_meets (w := w)
-    (hp.get (n := "dk_write4") (b := fun _ => write4) (by simp [diskSmallMod]))
+    (hp.get (n := "dk_write4") (b := fun _ => write4) (by first | mem_step | simp [diskSmallMod]))
   have hw3 := write3_meets (w := w)
-    (hp.get (n := "dk_write3") (b := fun _ => write3) (by simp [diskSmallMod]))
+    (hp.get (n := "dk_write3") (b := fun _ => write3) (by first | mem_step | simp [diskSmallMod]))
   have hm2 := emitSmallMapLe2_meets
     (hp.get (n := "dk_emitSmallMapLe2")
-      (b := fun idx => emitSmallMapLe2 (idx "dk_write4") (idx "dk_write3")) (by simp [diskSmallMod]))
+      (b := fun idx => emitSmallMapLe2 (idx "dk_write4") (idx "dk_write3")) (by first | mem_step | simp [diskSmallMod]))
     hw4 hw3
   have hm3 := emitSmallMapEq3_meets
     (hp.get (n := "dk_emitSmallMapEq3")
-      (b := fun idx => emitSmallMapEq3 (idx "dk_write4") (idx "dk_write3")) (by simp [diskSmallMod]))
+      (b := fun idx => emitSmallMapEq3 (idx "dk_write4") (idx "dk_write3")) (by first | mem_step | simp [diskSmallMod]))
     hw4 hw3
   have htl := emitSmallDiskTail_meets
     (hp.get (n := "dk_emitSmallDiskTail")
-      (b := fun idx => emitSmallDiskTail (idx "copy") (idx "dk_emitRange")) (by simp [diskSmallMod]))
+      (b := fun idx => emitSmallDiskTail (idx "copy") (idx "dk_emitRange")) (by first | mem_step | simp [diskSmallMod]))
     hcopy hrng
   exact emitSmallDisk_meets
     (hp.get (n := "dk_emitSmallDisk")
       (b := fun idx => emitSmallDisk (idx "dk_markSitesList") (idx "dk_emitSmallMapLe2")
-        (idx "dk_emitSmallMapEq3") (idx "dk_emitSmallDiskTail")) (by simp [diskSmallMod]))
+        (idx "dk_emitSmallMapEq3") (idx "dk_emitSmallDiskTail")) (by first | mem_step | simp [diskSmallMod]))
     hmk hm2 hm3 htl
 
 private theorem meets_cost_mono {α : Type*} {w : ℕ} {p : Program} {f : ℕ} {S : Spec α}
@@ -232,156 +234,156 @@ private theorem diskPlanEmit_placed_meets {w : ℕ} {p : Program} {idx : String 
       120 * x.2.2.2.2.2.2.m + 95 * x.1.sites.length + 120) ∧
     Meets w p (idx "dk_planEmit") ((diskPlanEmitSpec w).withCost fun x _ =>
       135000 * (x.1.size + 1)) := by
-  have hcopy := copy_meets (w := w) (arrayMod_get hArr (n := "copy") (s := copy) (by simp [arrayMod]))
-  have hfill := fill_meets (w := w) (arrayMod_get hArr (n := "fill") (s := fill) (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (arrayMod_get hArr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
-  have hcsSlice := copySlice_meets (w := w) (arrayMod_get hArr (n := "copySlice") (s := copySlice) (by simp [arrayMod]))
+  have hcopy := copy_meets (w := w) (arrayMod_get hArr (n := "copy") (s := copy) (by first | mem_step | simp [arrayMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get hArr (n := "fill") (s := fill) (by first | mem_step | simp [arrayMod]))
+  have hpre := prefixSums_meets (w := w) (arrayMod_get hArr (n := "prefixSums") (s := prefixSums) (by first | mem_step | simp [arrayMod]))
+  have hcsSlice := copySlice_meets (w := w) (arrayMod_get hArr (n := "copySlice") (s := copySlice) (by first | mem_step | simp [arrayMod]))
   have hadj := adjBuild_meets
     (hAdj.get (n := "adjBuild")
-      (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill")) (by simp [adjMod]))
-    (adjCount_meets hw1 (hAdj.get (n := "adjCount") (b := fun _ => adjCount) (by simp [adjMod])))
+      (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill")) (by first | mem_step | simp [adjMod]))
+    (adjCount_meets hw1 (hAdj.get (n := "adjCount") (b := fun _ => adjCount) (by first | mem_step | simp [adjMod])))
     hpre
-    (adjFill_meets hw1 (hAdj.get (n := "adjFill") (b := fun _ => adjFill) (by simp [adjMod])))
+    (adjFill_meets hw1 (hAdj.get (n := "adjFill") (b := fun _ => adjFill) (by first | mem_step | simp [adjMod])))
   have hcs := countSortRec_meets
     (hCs.get (n := "countSortRec")
       (b := fun idx => countSortRec (idx "fill") (idx "csCount") (idx "prefixSums") (idx "csFill"))
-      (by simp [countSortMod]))
+      (by first | mem_step | simp [countSortMod]))
     hfill
-    (csCount_meets (w := w) (hCs.get (n := "csCount") (b := fun _ => csCount) (by simp [countSortMod])))
+    (csCount_meets (w := w) (hCs.get (n := "csCount") (b := fun _ => csCount) (by first | mem_step | simp [countSortMod])))
     hpre
-    (csFill_meets (hCs.get (n := "csFill") (b := fun idx => csFill (idx "copySlice")) (by simp [countSortMod])) hcsSlice)
+    (csFill_meets (hCs.get (n := "csFill") (b := fun idx => csFill (idx "copySlice")) (by first | mem_step | simp [countSortMod])) hcsSlice)
   -- `diskMapMod`
-  have hstep := evenStep_meets (w := w) (hMap.get (n := "dk_evenStep") (b := fun _ => evenStep) (by simp [diskMapMod]))
-  have hstri := emitSortedTri_meets (w := w) (hMap.get (n := "dk_emitSortedTri") (b := fun _ => emitSortedTri) (by simp [diskMapMod]))
+  have hstep := evenStep_meets (w := w) (hMap.get (n := "dk_evenStep") (b := fun _ => evenStep) (by first | mem_step | simp [diskMapMod]))
+  have hstri := emitSortedTri_meets (w := w) (hMap.get (n := "dk_emitSortedTri") (b := fun _ => emitSortedTri) (by first | mem_step | simp [diskMapMod]))
   have hrim := findOuterRim_meets
-    (hMap.get (n := "dk_findOuterRim") (b := fun idx => findOuterRim (idx "dk_evenStep")) (by simp [diskMapMod])) hstep
+    (hMap.get (n := "dk_findOuterRim") (b := fun idx => findOuterRim (idx "dk_evenStep")) (by first | mem_step | simp [diskMapMod])) hstep
   have hmkOut := markOuterEven_meets
-    (hMap.get (n := "dk_markOuterEven") (b := fun idx => markOuterEven (idx "dk_evenStep")) (by simp [diskMapMod])) hstep
+    (hMap.get (n := "dk_markOuterEven") (b := fun idx => markOuterEven (idx "dk_evenStep")) (by first | mem_step | simp [diskMapMod])) hstep
   have htriCore := collectTriFacesCore_meets
     (hMap.get (n := "dk_collectTriFacesCore")
       (b := fun idx => collectTriFacesCore (idx "dk_markOuterEven") (idx "dk_evenStep") (idx "dk_emitSortedTri"))
-      (by simp [diskMapMod])) hmkOut hstep hstri
+      (by first | mem_step | simp [diskMapMod])) hmkOut hstep hstri
   have htri := collectTriFaces_meets
     (hMap.get (n := "dk_collectTriFaces") (b := fun idx => collectTriFaces (idx "dk_collectTriFacesCore"))
-      (by simp [diskMapMod])) htriCore
+      (by first | mem_step | simp [diskMapMod])) htriCore
   have hparEnt := computeParEnter_meets (w := w)
-    (hMap.get (n := "dk_computeParEnter") (b := fun _ => computeParEnter) (by simp [diskMapMod]))
+    (hMap.get (n := "dk_computeParEnter") (b := fun _ => computeParEnter) (by first | mem_step | simp [diskMapMod]))
   have hexpP := emitExpansionPairs_meets (w := w)
-    (hMap.get (n := "dk_emitExpansionPairs") (b := fun _ => emitExpansionPairs) (by simp [diskMapMod]))
+    (hMap.get (n := "dk_emitExpansionPairs") (b := fun _ => emitExpansionPairs) (by first | mem_step | simp [diskMapMod]))
   have hloopD := emitLoopDarts_meets (w := w)
-    (hMap.get (n := "dk_emitLoopDarts") (b := fun _ => emitLoopDarts) (by simp [diskMapMod]))
+    (hMap.get (n := "dk_emitLoopDarts") (b := fun _ => emitLoopDarts) (by first | mem_step | simp [diskMapMod]))
   have hcpAdj := copyAdjSlice_meets (w := w)
-    (hMap.get (n := "dk_copyAdjSlice") (b := fun _ => copyAdjSlice) (by simp [diskMapMod]))
+    (hMap.get (n := "dk_copyAdjSlice") (b := fun _ => copyAdjSlice) (by first | mem_step | simp [diskMapMod]))
   have hexpD := emitDartExpansion_meets
     (hMap.get (n := "dk_emitDartExpansion")
       (b := fun idx => emitDartExpansion (idx "dk_copyAdjSlice") (idx "dk_emitLoopDarts"))
-      (by simp [diskMapMod])) hcpAdj hloopD
+      (by first | mem_step | simp [diskMapMod])) hcpAdj hloopD
   have hexpRot := buildExpandedRot_meets
     (hMap.get (n := "dk_buildExpandedRot") (b := fun idx => buildExpandedRot (idx "dk_emitDartExpansion"))
-      (by simp [diskMapMod])) hexpD
+      (by first | mem_step | simp [diskMapMod])) hexpD
   have ht02 := emitPosRotT0T2_meets (w := w)
-    (hMap.get (n := "dk_emitPosRotT0T2") (b := fun _ => emitPosRotT0T2) (by simp [diskMapMod]))
+    (hMap.get (n := "dk_emitPosRotT0T2") (b := fun _ => emitPosRotT0T2) (by first | mem_step | simp [diskMapMod]))
   have ht1 := emitPosRotT1_meets (w := w)
-    (hMap.get (n := "dk_emitPosRotT1") (b := fun _ => emitPosRotT1) (by simp [diskMapMod]))
+    (hMap.get (n := "dk_emitPosRotT1") (b := fun _ => emitPosRotT1) (by first | mem_step | simp [diskMapMod]))
   have hlab := emitPosRotLab_meets (w := w)
-    (hMap.get (n := "dk_emitPosRotLab") (b := fun _ => emitPosRotLab) (by simp [diskMapMod]))
+    (hMap.get (n := "dk_emitPosRotLab") (b := fun _ => emitPosRotLab) (by first | mem_step | simp [diskMapMod]))
   have hemitMap := emitPosRotNodeMap_meets
     (hMap.get (n := "dk_emitPosRotNodeMap")
       (b := fun idx => emitPosRotNodeMap (idx "dk_emitPosRotT0T2") (idx "dk_emitPosRotT1") (idx "dk_emitPosRotLab"))
-      (by simp [diskMapMod])) ht02 ht1 hlab
+      (by first | mem_step | simp [diskMapMod])) ht02 ht1 hlab
   -- `diskRecsMod`
   have hc3 := emitComp3Recs_meets
-    (hRecs.get (n := "dk_emitComp3Recs") (b := fun idx => emitComp3Recs (idx "dk_emitSortedTri")) (by simp [diskRecsMod])) hstri
-  have hd2 := emitDart2Recs_meets (w := w) (hRecs.get (n := "dk_emitDart2Recs") (b := fun _ => emitDart2Recs) (by simp [diskRecsMod]))
-  have hc2 := emitComp2Recs_meets (w := w) (hRecs.get (n := "dk_emitComp2Recs") (b := fun _ => emitComp2Recs) (by simp [diskRecsMod]))
-  have he2 := emitEdge2Recs_meets (w := w) (hRecs.get (n := "dk_emitEdge2Recs") (b := fun _ => emitEdge2Recs) (by simp [diskRecsMod]))
-  have hc0 := emitComp0Recs_meets (w := w) (hRecs.get (n := "dk_emitComp0Recs") (b := fun _ => emitComp0Recs) (by simp [diskRecsMod]))
-  have hc1 := emitComp1Recs_meets (w := w) (hRecs.get (n := "dk_emitComp1Recs") (b := fun _ => emitComp1Recs) (by simp [diskRecsMod]))
-  have hl1 := emitLoop1Recs_meets (w := w) (hRecs.get (n := "dk_emitLoop1Recs") (b := fun _ => emitLoop1Recs) (by simp [diskRecsMod]))
+    (hRecs.get (n := "dk_emitComp3Recs") (b := fun idx => emitComp3Recs (idx "dk_emitSortedTri")) (by first | mem_step | simp [diskRecsMod])) hstri
+  have hd2 := emitDart2Recs_meets (w := w) (hRecs.get (n := "dk_emitDart2Recs") (b := fun _ => emitDart2Recs) (by first | mem_step | simp [diskRecsMod]))
+  have hc2 := emitComp2Recs_meets (w := w) (hRecs.get (n := "dk_emitComp2Recs") (b := fun _ => emitComp2Recs) (by first | mem_step | simp [diskRecsMod]))
+  have he2 := emitEdge2Recs_meets (w := w) (hRecs.get (n := "dk_emitEdge2Recs") (b := fun _ => emitEdge2Recs) (by first | mem_step | simp [diskRecsMod]))
+  have hc0 := emitComp0Recs_meets (w := w) (hRecs.get (n := "dk_emitComp0Recs") (b := fun _ => emitComp0Recs) (by first | mem_step | simp [diskRecsMod]))
+  have hc1 := emitComp1Recs_meets (w := w) (hRecs.get (n := "dk_emitComp1Recs") (b := fun _ => emitComp1Recs) (by first | mem_step | simp [diskRecsMod]))
+  have hl1 := emitLoop1Recs_meets (w := w) (hRecs.get (n := "dk_emitLoop1Recs") (b := fun _ => emitLoop1Recs) (by first | mem_step | simp [diskRecsMod]))
   have hs3 := sortRecs3_meets
-    (hRecs.get (n := "dk_sortRecs3") (b := fun idx => sortRecs3 (idx "countSortRec")) (by simp [diskRecsMod])) hcs
+    (hRecs.get (n := "dk_sortRecs3") (b := fun idx => sortRecs3 (idx "countSortRec")) (by first | mem_step | simp [diskRecsMod])) hcs
   have hs2 := sortRecs2_meets
-    (hRecs.get (n := "dk_sortRecs2") (b := fun idx => sortRecs2 (idx "countSortRec")) (by simp [diskRecsMod])) hcs
-  have hr3 := findRunEnd3_meets (w := w) (hRecs.get (n := "dk_findRunEnd3") (b := fun _ => findRunEnd3) (by simp [diskRecsMod]))
-  have hr2 := findRunEnd2_meets (w := w) (hRecs.get (n := "dk_findRunEnd2") (b := fun _ => findRunEnd2) (by simp [diskRecsMod]))
-  have hr10 := findRunEnd10_meets (w := w) (hRecs.get (n := "dk_findRunEnd10") (b := fun _ => findRunEnd10) (by simp [diskRecsMod]))
+    (hRecs.get (n := "dk_sortRecs2") (b := fun idx => sortRecs2 (idx "countSortRec")) (by first | mem_step | simp [diskRecsMod])) hcs
+  have hr3 := findRunEnd3_meets (w := w) (hRecs.get (n := "dk_findRunEnd3") (b := fun _ => findRunEnd3) (by first | mem_step | simp [diskRecsMod]))
+  have hr2 := findRunEnd2_meets (w := w) (hRecs.get (n := "dk_findRunEnd2") (b := fun _ => findRunEnd2) (by first | mem_step | simp [diskRecsMod]))
+  have hr10 := findRunEnd10_meets (w := w) (hRecs.get (n := "dk_findRunEnd10") (b := fun _ => findRunEnd10) (by first | mem_step | simp [diskRecsMod]))
   have hext2 := extractC2Darts_meets
-    (hRecs.get (n := "dk_extractC2Darts") (b := fun idx => extractC2Darts (idx "dk_findRunEnd2")) (by simp [diskRecsMod])) hr2
-  have hbuf := appendBufDarts_meets (w := w) (hRecs.get (n := "dk_appendBufDarts") (b := fun _ => appendBufDarts) (by simp [diskRecsMod]))
+    (hRecs.get (n := "dk_extractC2Darts") (b := fun idx => extractC2Darts (idx "dk_findRunEnd2")) (by first | mem_step | simp [diskRecsMod])) hr2
+  have hbuf := appendBufDarts_meets (w := w) (hRecs.get (n := "dk_appendBufDarts") (b := fun _ => appendBufDarts) (by first | mem_step | simp [diskRecsMod]))
   have hext10 := extractC10Loops_meets
-    (hRecs.get (n := "dk_extractC10Loops") (b := fun idx => extractC10Loops (idx "dk_findRunEnd10")) (by simp [diskRecsMod])) hr10
+    (hRecs.get (n := "dk_extractC10Loops") (b := fun idx => extractC10Loops (idx "dk_findRunEnd10")) (by first | mem_step | simp [diskRecsMod])) hr10
   -- `diskEmitMod`
   have hradj := emitRunAdj_meets
-    (hEmit.get (n := "dk_emitRunAdj") (b := fun idx => emitRunAdj (idx "dk_copyAdjSlice")) (by simp [diskEmitMod])) hcpAdj
-  have hroe := emitRunOrigE_meets (w := w) (hEmit.get (n := "dk_emitRunOrigE") (b := fun _ => emitRunOrigE) (by simp [diskEmitMod]))
+    (hEmit.get (n := "dk_emitRunAdj") (b := fun idx => emitRunAdj (idx "dk_copyAdjSlice")) (by first | mem_step | simp [diskEmitMod])) hcpAdj
+  have hroe := emitRunOrigE_meets (w := w) (hEmit.get (n := "dk_emitRunOrigE") (b := fun _ => emitRunOrigE) (by first | mem_step | simp [diskEmitMod]))
   have hone3 := emitOneCell3_meets
     (hEmit.get (n := "dk_emitOneCell3") (b := fun idx => emitOneCell3 (idx "dk_evenStep") (idx "dk_emitRunAdj"))
-      (by simp [diskEmitMod])) hstep hradj
+      (by first | mem_step | simp [diskEmitMod])) hstep hradj
   have hone2 := emitOneCell2_meets
     (hEmit.get (n := "dk_emitOneCell2") (b := fun idx => emitOneCell2 (idx "dk_emitRunAdj") (idx "dk_emitRunOrigE"))
-      (by simp [diskEmitMod])) hradj hroe
+      (by first | mem_step | simp [diskEmitMod])) hradj hroe
   have hone10 := emitOneCell10_meets
     (hEmit.get (n := "dk_emitOneCell10") (b := fun idx => emitOneCell10 (idx "dk_emitRunAdj") (idx "dk_emitRunOrigE"))
-      (by simp [diskEmitMod])) hradj hroe
+      (by first | mem_step | simp [diskEmitMod])) hradj hroe
   have hcells3 := emitCells3_meets
     (hEmit.get (n := "dk_emitCells3") (b := fun idx => emitCells3 (idx "dk_findRunEnd3") (idx "dk_emitOneCell3"))
-      (by simp [diskEmitMod])) hr3 hone3
+      (by first | mem_step | simp [diskEmitMod])) hr3 hone3
   have hcells2 := emitCells2_meets
     (hEmit.get (n := "dk_emitCells2") (b := fun idx => emitCells2 (idx "dk_findRunEnd2") (idx "dk_emitOneCell2"))
-      (by simp [diskEmitMod])) hr2 hone2
+      (by first | mem_step | simp [diskEmitMod])) hr2 hone2
   have hcells10 := emitCells10_meets
     (hEmit.get (n := "dk_emitCells10") (b := fun idx => emitCells10 (idx "dk_findRunEnd10") (idx "dk_emitOneCell10"))
-      (by simp [diskEmitMod])) hr10 hone10
+      (by first | mem_step | simp [diskEmitMod])) hr10 hone10
   have hbr3 := diskBuildRecs3_meets
     (hEmit.get (n := "dk_buildRecs3")
       (b := fun idx => diskBuildRecs3 (idx "dk_collectTriFaces") (idx "dk_emitComp3Recs") (idx "dk_sortRecs3"))
-      (by simp [diskEmitMod])) htri hc3 hs3
+      (by first | mem_step | simp [diskEmitMod])) htri hc3 hs3
   have hbr2 := diskBuildRecs2_meets
     (hEmit.get (n := "dk_buildRecs2")
       (b := fun idx => diskBuildRecs2 (idx "dk_emitDart2Recs") (idx "dk_emitComp2Recs")
         (idx "dk_emitEdge2Recs") (idx "dk_sortRecs2"))
-      (by simp [diskEmitMod])) hd2 hc2 he2 hs2
+      (by first | mem_step | simp [diskEmitMod])) hd2 hc2 he2 hs2
   have hbr10 := diskBuildRecs10_meets
     (hEmit.get (n := "dk_buildRecs10")
       (b := fun idx => diskBuildRecs10 (idx "dk_emitComp0Recs") (idx "dk_emitComp1Recs")
         (idx "dk_emitLoop1Recs") (idx "countSortRec"))
-      (by simp [diskEmitMod])) hc0 (meets_cost_mono (fun _ _ => by wr_omega) hc1) hl1 hcs
+      (by first | mem_step | simp [diskEmitMod])) hc0 (meets_cost_mono (fun _ _ => by wr_omega) hc1) hl1 hcs
   have hexpAdj := diskBuildExpAdj_meets
     (hEmit.get (n := "dk_buildExpAdj")
       (b := fun idx => diskBuildExpAdj (idx "dk_emitExpansionPairs") (idx "adjBuild"))
-      (by simp [diskEmitMod])) hexpP hadj
+      (by first | mem_step | simp [diskEmitMod])) hexpP hadj
   have hbld := buildNextPrevOrig_meets (w := w)
-    (hCore.get (n := "dk_buildNextPrevOrig") (b := fun _ => buildNextPrevOrig) (by simp [diskCoreMod]))
+    (hCore.get (n := "dk_buildNextPrevOrig") (b := fun _ => buildNextPrevOrig) (by first | mem_step | simp [diskCoreMod]))
   have hexpMap := diskExpandAndMap_meets
     (hEmit.get (n := "dk_expandAndMap")
       (b := fun idx => diskExpandAndMap (idx "dk_buildExpAdj") (idx "dk_buildExpandedRot")
         (idx "dk_buildNextPrevOrig") (idx "dk_emitPosRotNodeMap"))
-      (by simp [diskEmitMod])) hexpAdj hexpRot hbld hemitMap
+      (by first | mem_step | simp [diskEmitMod])) hexpAdj hexpRot hbld hemitMap
   have hallC := diskEmitAllCells_meets
     (hEmit.get (n := "dk_emitAllCells")
       (b := fun idx => diskEmitAllCells (idx "dk_emitCells3") (idx "dk_emitCells2") (idx "dk_emitCells10"))
-      (by simp [diskEmitMod])) hcells3 hcells2 hcells10
+      (by first | mem_step | simp [diskEmitMod])) hcells3 hcells2 hcells10
   have htab := diskBuildTables_meets
     (hEmit.get (n := "dk_buildTables")
       (b := fun idx => diskBuildTables (idx "dk_buildRecs3") (idx "dk_buildRecs2") (idx "dk_buildRecs10"))
-      (by simp [diskEmitMod])) hbr3 hbr2 hbr10
+      (by first | mem_step | simp [diskEmitMod])) hbr3 hbr2 hbr10
   have hlists := diskBuildExpLists_meets
     (hEmit.get (n := "dk_buildExpLists")
       (b := fun idx => diskBuildExpLists (idx "dk_extractC2Darts") (idx "dk_appendBufDarts")
         (idx "dk_extractC10Loops") (idx "dk_computeParEnter"))
-      (by simp [diskEmitMod])) hext2 hbuf hext10 hparEnt
+      (by first | mem_step | simp [diskEmitMod])) hext2 hbuf hext10 hparEnt
   have hs1 := diskPlanStage1_meets
     (hEmit.get (n := "dk_planStage1")
       (b := fun idx => diskPlanStage1 (idx "dk_buildTables") (idx "dk_buildExpLists"))
-      (by simp [diskEmitMod])) htab hlists
+      (by first | mem_step | simp [diskEmitMod])) htab hlists
   have hs2 := diskPlanStage2_meets
     (hEmit.get (n := "dk_planStage2")
       (b := fun idx => diskPlanStage2 (idx "dk_expandAndMap") (idx "dk_emitAllCells"))
-      (by simp [diskEmitMod])) hexpMap hallC
+      (by first | mem_step | simp [diskEmitMod])) hexpMap hallC
   have hemit := diskPlanEmit_meets
     (hEmit.get (n := "dk_planEmit")
       (b := fun idx => diskPlanEmit (idx "dk_planStage1") (idx "dk_planStage2"))
-      (by simp [diskEmitMod])) hs1 hs2
+      (by first | mem_step | simp [diskEmitMod])) hs1 hs2
   exact ⟨hrim, hemit⟩
 
 private lemma not_prefix3_of_mem' {l : List String} {p : List Char}
@@ -478,104 +480,104 @@ theorem diskContract_of_leanContract (hLean : LeanContract) : DiskContract := by
     have hpLb : mLb.Placed p (idx ∘ fun s => "lb_" ++ s) :=
       placed_of_renameModule (fun n b hq => hPlaced n b (by simp [mAll, mLb', hq]))
     -- Library procedures
-    have hcopy := copy_meets (w := w) (arrayMod_get hpArr (n := "copy") (s := copy) (by simp [arrayMod]))
-    have hpre := prefixSums_meets (w := w) (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
+    have hcopy := copy_meets (w := w) (arrayMod_get hpArr (n := "copy") (s := copy) (by first | mem_step | simp [arrayMod]))
+    have hpre := prefixSums_meets (w := w) (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by first | mem_step | simp [arrayMod]))
     have hadj := adjBuild_meets
       (hpAdj.get (n := "adjBuild")
-        (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill")) (by simp [adjMod]))
-      (adjCount_meets hw1 (hpAdj.get (n := "adjCount") (b := fun _ => adjCount) (by simp [adjMod])))
+        (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill")) (by first | mem_step | simp [adjMod]))
+      (adjCount_meets hw1 (hpAdj.get (n := "adjCount") (b := fun _ => adjCount) (by first | mem_step | simp [adjMod])))
       hpre
-      (adjFill_meets hw1 (hpAdj.get (n := "adjFill") (b := fun _ => adjFill) (by simp [adjMod])))
+      (adjFill_meets hw1 (hpAdj.get (n := "adjFill") (b := fun _ => adjFill) (by first | mem_step | simp [adjMod])))
     have hpInc := Wram.wramGraphMod_placed_inc hpGraph
     have hinc := Wram.incBuild_meets hw1
       (hpInc.get (n := "incBuild")
-        (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill")) (by simp [Wram.incMod]))
-      (Wram.incCount_meets hw1 (hpInc.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod])))
+        (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill")) (by first | mem_step | simp [Wram.incMod]))
+      (Wram.incCount_meets hw1 (hpInc.get (n := "incCount") (b := fun _ => Wram.incCount) (by first | mem_step | simp [Wram.incMod])))
       hpre
-      (Wram.incFill_meets hw1 (hpInc.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod])))
+      (Wram.incFill_meets hw1 (hpInc.get (n := "incFill") (b := fun _ => Wram.incFill) (by first | mem_step | simp [Wram.incMod])))
     have hpOff := Wram.wramGraphMod_placed_compOff hpGraph
     have hoff := Wram.compOff_meets hw1
-      (hpOff.get (n := "compOff") (b := fun idx => Wram.compOff (idx "compOffLoop")) (by simp [Wram.compOffMod]))
+      (hpOff.get (n := "compOff") (b := fun idx => Wram.compOff (idx "compOffLoop")) (by first | mem_step | simp [Wram.compOffMod]))
       (Wram.compOffLoop_meets hw1
-        (hpOff.get (n := "compOffLoop") (b := fun idx => Wram.compOffLoop (idx "compOffBfs")) (by simp [Wram.compOffMod]))
+        (hpOff.get (n := "compOffLoop") (b := fun idx => Wram.compOffLoop (idx "compOffBfs")) (by first | mem_step | simp [Wram.compOffMod]))
         (Wram.compOffBfs_meets hw1
-          (hpOff.get (n := "compOffBfs") (b := fun idx => Wram.compOffBfs (idx "compOffScan")) (by simp [Wram.compOffMod]))
+          (hpOff.get (n := "compOffBfs") (b := fun idx => Wram.compOffBfs (idx "compOffScan")) (by first | mem_step | simp [Wram.compOffMod]))
           (Wram.compOffScan_meets hw1
-            (hpOff.get (n := "compOffScan") (b := fun _ => Wram.compOffScan) (by simp [Wram.compOffMod])))))
+            (hpOff.get (n := "compOffScan") (b := fun _ => Wram.compOffScan) (by first | mem_step | simp [Wram.compOffMod])))))
     have hpInd := Wram.wramGraphMod_placed_induced hpGraph
     have hind := Wram.inducedSubgraph_meets hw1
-      (hpInd.get (n := "inducedSubgraph") (b := fun _ => Wram.inducedSubgraph) (by simp [Wram.inducedMod]))
+      (hpInd.get (n := "inducedSubgraph") (b := fun _ => Wram.inducedSubgraph) (by first | mem_step | simp [Wram.inducedMod]))
     have hpSh := Wram.wramGraphMod_placed_simpleShadow hpGraph
     have hshad := Wram.simpleShadow_meets hw1
-      (hpSh.get (n := "simpleShadow") (b := fun idx => Wram.simpleShadow (idx "shadowScan")) (by simp [Wram.simpleShadowMod]))
-      (Wram.shadowScan_meets hw1 (hpSh.get (n := "shadowScan") (b := fun _ => Wram.shadowScan) (by simp [Wram.simpleShadowMod])))
+      (hpSh.get (n := "simpleShadow") (b := fun idx => Wram.simpleShadow (idx "shadowScan")) (by first | mem_step | simp [Wram.simpleShadowMod]))
+      (Wram.shadowScan_meets hw1 (hpSh.get (n := "shadowScan") (b := fun _ => Wram.shadowScan) (by first | mem_step | simp [Wram.simpleShadowMod])))
     have hplan := planarity_meets_placed w hpPlEnt hpArr hpBkt hpDfs hpLp hpSol hpEmb
     -- `Disk` core procedures
     have hsmall := diskSmallMod_meets (w := w) hpSmall hpArr
     obtain ⟨hrim, hemit⟩ := diskPlanEmit_placed_meets hw1 hpMap hpRecs hpEmit hpCore hpArr hpAdj hpCs
     have hembR := buildEmbR_meets (w := w)
-      (hpCore.get (n := "dk_buildEmbR") (b := fun _ => buildEmbR) (by simp [mCore, diskCoreMod]))
+      (hpCore.get (n := "dk_buildEmbR") (b := fun _ => buildEmbR) (by first | mem_step | simp [mCore, diskCoreMod]))
     have hvp := emitVertPairs_meets (w := w)
-      (hpCore.get (n := "dk_emitVertPairs") (b := fun _ => emitVertPairs) (by simp [mCore, diskCoreMod]))
+      (hpCore.get (n := "dk_emitVertPairs") (b := fun _ => emitVertPairs) (by first | mem_step | simp [mCore, diskCoreMod]))
     have hep := emitEdgePairs_meets (w := w)
-      (hpCore.get (n := "dk_emitEdgePairs") (b := fun _ => emitEdgePairs) (by simp [mCore, diskCoreMod]))
+      (hpCore.get (n := "dk_emitEdgePairs") (b := fun _ => emitEdgePairs) (by first | mem_step | simp [mCore, diskCoreMod]))
     have hbkt := compactBucket_meets (w := w)
       (hpCore.get (n := "dk_compactBucket")
         (b := fun idx => compactBucket (idx "dk_emitVertPairs") (idx "dk_emitEdgePairs") (idx "adjBuild"))
-        (by simp [mCore, diskCoreMod])) hvp hep hadj
+        (by first | mem_step | simp [mCore, diskCoreMod])) hvp hep hadj
     have hcp := emitCompPortPairs_meets (w := w)
-      (hpCore.get (n := "dk_emitCompPortPairs") (b := fun _ => emitCompPortPairs) (by simp [mCore, diskCoreMod]))
+      (hpCore.get (n := "dk_emitCompPortPairs") (b := fun _ => emitCompPortPairs) (by first | mem_step | simp [mCore, diskCoreMod]))
     have hrm := emitRimAndSpokes_meets (w := w)
-      (hpCore.get (n := "dk_emitRimAndSpokes") (b := fun _ => emitRimAndSpokes) (by simp [mCore, diskCoreMod]))
+      (hpCore.get (n := "dk_emitRimAndSpokes") (b := fun _ => emitRimAndSpokes) (by first | mem_step | simp [mCore, diskCoreMod]))
     have hraw := emitDiskTestRaw_meets
       (hpCore.get (n := "dk_emitDiskTestRaw")
         (b := fun idx => emitDiskTestRaw (idx "copy") (idx "dk_emitCompPortPairs") (idx "dk_emitRimAndSpokes"))
-        (by simp [mCore, diskCoreMod])) hcopy hcp hrm
+        (by first | mem_step | simp [mCore, diskCoreMod])) hcopy hcp hrm
     have hfe := filterRotEdges_meets (w := w)
-      (hpCore.get (n := "dk_filterRotEdges") (b := fun _ => filterRotEdges) (by simp [mCore, diskCoreMod]))
+      (hpCore.get (n := "dk_filterRotEdges") (b := fun _ => filterRotEdges) (by first | mem_step | simp [mCore, diskCoreMod]))
     have hfl := filterRotLists_meets (w := w)
-      (hpCore.get (n := "dk_filterRotLists") (b := fun _ => filterRotLists) (by simp [mCore, diskCoreMod]))
+      (hpCore.get (n := "dk_filterRotLists") (b := fun _ => filterRotLists) (by first | mem_step | simp [mCore, diskCoreMod]))
     have hbld := buildNextPrevOrig_meets (w := w)
-      (hpCore.get (n := "dk_buildNextPrevOrig") (b := fun _ => buildNextPrevOrig) (by simp [mCore, diskCoreMod]))
+      (hpCore.get (n := "dk_buildNextPrevOrig") (b := fun _ => buildNextPrevOrig) (by first | mem_step | simp [mCore, diskCoreMod]))
     have hpf := planarityAndFilter_meets
       (hpCore.get (n := "dk_planarityAndFilter")
         (b := fun idx => planarityAndFilter (idx "planarityEntry") (idx "dk_filterRotEdges")
           (idx "dk_filterRotLists") (idx "dk_buildNextPrevOrig"))
-        (by simp [mCore, diskCoreMod])) hplan hfe hfl hbld
+        (by first | mem_step | simp [mCore, diskCoreMod])) hplan hfe hfl hbld
     have hsub := diskPrepSub_meets hw1
       (hpCore.get (n := "dk_prepSub")
         (b := fun idx => diskPrepSub (idx "incBuild") (idx "inducedSubgraph") (idx "dk_buildEmbR"))
-        (by simp [mCore, diskCoreMod])) hinc hind hembR
+        (by first | mem_step | simp [mCore, diskCoreMod])) hinc hind hembR
     have hpieces := diskPrepPieces_meets hw1
       (hpCore.get (n := "dk_prepPieces")
         (b := fun idx => diskPrepPieces (idx "dk_prepSub") (idx "compOff") (idx "dk_compactBucket"))
-        (by simp [mCore, diskCoreMod])) hsub hoff hbkt
+        (by first | mem_step | simp [mCore, diskCoreMod])) hsub hoff hbkt
     have htest := diskPrepTestGraph_meets hw1
       (hpCore.get (n := "dk_prepTestGraph")
         (b := fun idx => diskPrepTestGraph (idx "dk_emitDiskTestRaw") (idx "incBuild") (idx "simpleShadow"))
-        (by simp [mCore, diskCoreMod])) hraw hinc hshad
+        (by first | mem_step | simp [mCore, diskCoreMod])) hraw hinc hshad
     have hplanar := diskSuppliedPlanar_meets
       (hpCore.get (n := "dk_suppliedPlanar")
         (b := fun idx => diskSuppliedPlanar (idx "dk_findOuterRim") (idx "dk_planEmit"))
-        (by simp [mCore, diskCoreMod])) hrim hemit
+        (by first | mem_step | simp [mCore, diskCoreMod])) hrim hemit
     have hwrap := diskSuppliedPlanarWrap_meets
       (hpCore.get (n := "dk_suppliedPlanarWrap")
         (b := fun idx => diskSuppliedPlanarWrap (idx "dk_suppliedPlanar"))
-        (by simp [mCore, diskCoreMod])) hplanar
+        (by first | mem_step | simp [mCore, diskCoreMod])) hplanar
     have hprep := diskSuppliedPrep_meets
       (hpCore.get (n := "dk_suppliedPrep")
         (b := fun idx => diskSuppliedPrep (idx "dk_prepPieces") (idx "dk_prepTestGraph"))
-        (by simp [mCore, diskCoreMod])) hpieces htest
+        (by first | mem_step | simp [mCore, diskCoreMod])) hpieces htest
     have hsup := diskSuppliedMain_meets
       (hpCore.get (n := "dk_suppliedMain")
         (b := fun idx => diskSuppliedMain (idx "dk_suppliedPrep") (idx "dk_planarityAndFilter")
           (idx "dk_suppliedPlanarWrap"))
-        (by simp [mCore, diskCoreMod])) hprep hpf hwrap
+        (by first | mem_step | simp [mCore, diskCoreMod])) hprep hpf hwrap
     have hlb := hLbMeets w p (idx ∘ fun s => "lb_" ++ s) hpLb
     have hmain := diskMain_meets
       (hpCore.get (n := "dk_main")
         (b := fun idx => diskMain (idx "dk_emitSmallDisk") (idx ("lb_" ++ entryLb)) (idx "dk_suppliedMain"))
-        (by simp [mCore, diskCoreMod])) hsmall hlb hsup
+        (by first | mem_step | simp [mCore, diskCoreMod])) hsmall hlb hsup
     have hC_ge : diskSuppliedBudget ≤ C := by
       dsimp only [C, diskBudget]; exact le_trans (by wr_omega) (le_max_right _ _)
     exact ⟨hmain, diskSuppliedSpec_mono hC_ge hsup⟩
@@ -586,14 +588,14 @@ theorem diskContract_of_leanContract (hLean : LeanContract) : DiskContract := by
     constructor
     · have hp_proc := hpCore.get (n := "dk_main")
         (b := fun idx => diskMain (idx "dk_emitSmallDisk") (idx ("lb_" ++ entryLb)) (idx "dk_suppliedMain"))
-        (by simp [mCore, diskCoreMod])
+        (by first | mem_step | simp [mCore, diskCoreMod])
       sep_enter ⟨S, r⟩ with _ _ hhpFit
       have : 250200 ≤ C * (S.size + 1) := le_trans hC_ge (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
       wr_omega
     · have hp_proc := hpCore.get (n := "dk_suppliedMain")
         (b := fun idx => diskSuppliedMain (idx "dk_suppliedPrep") (idx "dk_planarityAndFilter")
           (idx "dk_suppliedPlanarWrap"))
-        (by simp [mCore, diskCoreMod])
+        (by first | mem_step | simp [mCore, diskCoreMod])
       sep_enter ⟨S, B, M_B, r⟩ with _ _ _ _ _ _ _ hhpFit
       have : 250200 ≤ C * (S.size + 1) := le_trans hC_ge (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
       wr_omega

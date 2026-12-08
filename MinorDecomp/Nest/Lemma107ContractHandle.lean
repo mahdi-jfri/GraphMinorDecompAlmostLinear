@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107ContractAsm
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertifies
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # From the Handle Run Specification to `lemma107LetterSpec`

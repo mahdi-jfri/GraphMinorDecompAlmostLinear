@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Tangle
 public import MinorDecomp.Lean.LocalSearchSide
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The splitting process of Lemma 9.6

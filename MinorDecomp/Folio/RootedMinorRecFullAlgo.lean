@@ -6,6 +6,8 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Model-Mode Recursion for Lemma 14.1 (`RootedMinorRecFullAlgo`)
@@ -172,13 +174,13 @@ theorem rmFullStep_budget_arith
   have hJn_le_S : J.n ≤ jScale * S := by
     have h1 : numC * eB ≤ G.n * eB := Nat.mul_le_mul_right eB hnumC_le
     have h2 : G.n * eB ≤ eB * S := by rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ hGn_le
-    have h3 : (1 + eB) * S = S + eB * S := by ring
+    have h3 : (1 + eB) * S = S + eB * S := by first | (clear_value *; ring1) | ring
     have h4 : 1 + eB ≤ jScale := by dsimp only [jScale, rmFullJScale, eB]; wr_omega
     exact le_trans (by wr_omega) (le_trans (by wr_omega : G.n + G.n * eB ≤ (1 + eB) * S) (Nat.mul_le_mul_right S h4))
   have hJm_le_S : J.m ≤ jScale * S := by
     have h1 : numC * (eB * eB) ≤ G.n * (eB * eB) := Nat.mul_le_mul_right _ hnumC_le
     have h2 : G.n * (eB * eB) ≤ (eB * eB) * S := by rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ hGn_le
-    have h3 : (1 + eB * eB) * S = S + (eB * eB) * S := by ring
+    have h3 : (1 + eB * eB) * S = S + (eB * eB) * S := by first | (clear_value *; ring1) | ring
     have h4 : 1 + eB * eB ≤ jScale := by dsimp only [jScale, rmFullJScale, eB]; wr_omega
     exact le_trans (by wr_omega) (le_trans (by wr_omega : G.m + G.n * (eB * eB) ≤ (1 + eB * eB) * S) (Nat.mul_le_mul_right S h4))
   have hJsz1_le : J.size + 1 ≤ jScale * S := by
@@ -218,7 +220,7 @@ theorem rmFullStep_budget_arith
       (6 * (eB * eB) + eB + a + tc + 55) * S := by
     have h1 := rmFullPrepSpaceMax_le_lin eB G.n G.m a tblCap
     have h2 : (6 * (eB * eB) + eB + a + tc + 55) * S =
-        (6 * (eB * eB) + eB + a + 55) * S + tc * S := by ring
+        (6 * (eB * eB) + eB + a + 55) * S + tc * S := by first | (clear_value *; ring1) | ring
     have hS_eq : G.n + G.m + 1 = S := rfl
     have htbl_eq : tblCap = tc * S := rfl
     rw [hS_eq, htbl_eq] at h1
@@ -231,7 +233,7 @@ theorem rmFullStep_budget_arith
         (rmModRealSpaceBound a d eB + a + 2) * S := by
       have hm1 : numC * (2 + a + rmModRealSpaceBase a d eB) ≤ S * (2 + a + rmModRealSpaceBound a d eB) :=
         Nat.mul_le_mul (by wr_omega) (by wr_omega)
-      have hm2 : S * (2 + a + rmModRealSpaceBound a d eB) = (rmModRealSpaceBound a d eB + a + 2) * S := by ring
+      have hm2 : S * (2 + a + rmModRealSpaceBound a d eB) = (rmModRealSpaceBound a d eB + a + 2) * S := by first | (clear_value *; ring1) | ring
       wr_omega
     have h3 : 3 * ss.sum ≤ 3 * a * S := by
       have : 3 * (a * G.size) ≤ 3 * a * S := by
@@ -239,7 +241,7 @@ theorem rmFullStep_budget_arith
         exact Nat.mul_le_mul_left _ (by dsimp only [S]; wr_omega)
       wr_omega
     have h4 : (rmModRealSpaceBound a d eB + 4 * a + 2) * S =
-        (rmModRealSpaceBound a d eB + a + 2) * S + 3 * a * S := by ring
+        (rmModRealSpaceBound a d eB + a + 2) * S + 3 * a * S := by first | (clear_value *; ring1) | ring
     dsimp only [sp0, ss, sumT] at h1 h3 ⊢; wr_omega
   have hsolveSp : rmSolveRowsOrCliqueSpace T_roc C_gf a d h g J.n J.size ≤
       2 + T_roc (h, a, d) J.size + jScale * rmCliqueSpaceConst C_gf a d hMax * S := by
@@ -248,7 +250,7 @@ theorem rmFullStep_budget_arith
     have h2 := rmCliqueSpaceConst_mono_g C_gf (a := a) (d := d) hg_le
     have h3 := Nat.mul_le_mul h2 hJsz1_le
     have h4 : rmCliqueSpaceConst C_gf a d hMax * (jScale * S) =
-        jScale * rmCliqueSpaceConst C_gf a d hMax * S := by ring
+        jScale * rmCliqueSpaceConst C_gf a d hMax * S := by first | (clear_value *; ring1) | ring
     wr_omega
   have hworkSp : workSz ≤ rmLiftWorkConst f a d * S := by
     simpa only [workSz, K, trCap, jnCap, eCap, tblCap, tc, eB, S, hszG] using
@@ -260,7 +262,7 @@ theorem rmFullStep_budget_arith
     dsimp only [Lc, rmFullLocalLinConst, eB, hMax, jScale, tc]
     generalize (2 ^ ((a + d) * (a + d))) = _pow2
     have hdist : jScale * (rmCliqueSpaceConst C_gf a d hMax + rmCliqueCostConst C_gf a d hMax hMax) =
-        jScale * rmCliqueSpaceConst C_gf a d hMax + jScale * rmCliqueCostConst C_gf a d hMax hMax := by ring
+        jScale * rmCliqueSpaceConst C_gf a d hMax + jScale * rmCliqueCostConst C_gf a d hMax hMax := by first | (clear_value *; ring1) | ring
     dsimp only [jScale, hMax] at hdist; wr_omega
   have hsp_tot : 2 + rmFullEvalBoundsSpace T_eb T_tc a d + tLb a * S +
       rmFullPrepSpaceMax eB G.n G.m a tblCap + sp0 +
@@ -275,7 +277,7 @@ theorem rmFullStep_budget_arith
         jScale * rmCliqueSpaceConst C_gf a d hMax + tc + rmLiftWorkConst f a d + 20) * S =
         T_eb (Nat.pair a d) * S + T_tc (Nat.pair a d) * S + tLb a * S +
         (6 * (eB * eB) + eB + a + tc + 55) * S + (rmModRealSpaceBound a d eB + 4 * a + 2) * S +
-        jScale * rmCliqueSpaceConst C_gf a d hMax * S + tc * S + rmLiftWorkConst f a d * S + 20 * S := by ring
+        jScale * rmCliqueSpaceConst C_gf a d hMax * S + tc * S + rmLiftWorkConst f a d * S + 20 * S := by first | (clear_value *; ring1) | ring
     unfold rmFullEvalBoundsSpace
     have htc_eq : tblCap = tc * S := rfl
     wr_linarith only [hprepSp, hsp0_le, hsolveSp, hworkSp, hmul, hdist, heb_S, htc_S, h20_S, htc_eq]
@@ -305,7 +307,7 @@ theorem rmFullStep_budget_arith
       rw [← Nat.mul_assoc] at this; exact this
     have h5 : (rmModRealCostBound a d eB + 170 * (eB * eB) + 14 * eB + 310 * a + 17 * tc + 1460) * S =
         (rmModRealCostBound a d eB + 170 * (eB * eB) + 14 * eB + 90 * a + 1460) * S +
-        220 * a * S + 17 * tc * S := by ring
+        220 * a * S + 17 * tc * S := by first | (clear_value *; ring1) | ring
     dsimp only [ct0, ss, sumT] at h1 h3 ⊢; wr_omega
   have hsolveCt : rmSolveRowsOrCliqueCost T_roc C_gf a d h g J.n J.size ≤
       121 * T_roc (h, a, d) J.size + jScale * rmCliqueCostConst C_gf a d hMax hMax * S + 120 := by
@@ -315,7 +317,7 @@ theorem rmFullStep_budget_arith
     have h2 := rmCliqueCostConst_mono_hg C_gf (a := a) (d := d) hh_le hg_le
     have h3 := Nat.mul_le_mul h2 hJsz1_le
     have h4 : rmCliqueCostConst C_gf a d hMax hMax * (jScale * S) =
-        jScale * rmCliqueCostConst C_gf a d hMax hMax * S := by ring
+        jScale * rmCliqueCostConst C_gf a d hMax hMax * S := by first | (clear_value *; ring1) | ring
     wr_omega
   have hct_const : T_eb (Nat.pair a d) + T_tc (Nat.pair a d) + tLb a +
       (45 * a + 3500) +
@@ -324,7 +326,7 @@ theorem rmFullStep_budget_arith
     dsimp only [Lc, rmFullLocalLinConst, eB, hMax, jScale, tc]
     generalize (2 ^ ((a + d) * (a + d))) = _pow2
     have hdist : jScale * (rmCliqueSpaceConst C_gf a d hMax + rmCliqueCostConst C_gf a d hMax hMax) =
-        jScale * rmCliqueSpaceConst C_gf a d hMax + jScale * rmCliqueCostConst C_gf a d hMax hMax := by ring
+        jScale * rmCliqueSpaceConst C_gf a d hMax + jScale * rmCliqueCostConst C_gf a d hMax hMax := by first | (clear_value *; ring1) | ring
     dsimp only [jScale, hMax] at hdist; wr_omega
   have hct_tot : rmFullEvalBoundsCost T_eb T_tc a d + tLb a * S + rmFullPrepCost G.n G.m a +
       (ct0 + 35 * numC + 140) +
@@ -341,7 +343,7 @@ theorem rmFullStep_budget_arith
         jScale * rmCliqueCostConst C_gf a d hMax hMax + rmLiftCostConst f a d + 2000) * S =
         T_eb (Nat.pair a d) * S + T_tc (Nat.pair a d) * S + tLb a * S + (45 * a + 3500) * S +
         (rmModRealCostBound a d eB + 170 * (eB * eB) + 14 * eB + 310 * a + 17 * tc + 1460) * S +
-        jScale * rmCliqueCostConst C_gf a d hMax hMax * S + rmLiftCostConst f a d * S + 2000 * S := by ring
+        jScale * rmCliqueCostConst C_gf a d hMax hMax * S + rmLiftCostConst f a d * S + 2000 * S := by first | (clear_value *; ring1) | ring
     unfold rmFullEvalBoundsCost
     have hroc_nn : 121 * T_roc (h, a, d) J.size ≤ 125 * T_roc (h, a, d) J.size := by wr_omega
     wr_linarith only [hprepCt, hct0_le, hsolveCt, hmul, heb_S, htc_S, h2000_S, hdist, hroc_nn]
@@ -759,45 +761,6 @@ private lemma mkRmFullArrs_bounds (g h1 n m a eB numC portsCap origVCap tblCap :
     by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
     by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
-private lemma embR_helpers_fa {G : Graph} {M : List ℕ} {R : Finset ℕ}
-    (hM_len : M.length = G.n) (hM_set : Wram.markSet M = (R : Set ℕ)) :
-    let C_R := Wram.inducedGraph G M
-    let uList := Wram.inducedOrigV G M
-    let embR := fun v => (embRListStep uList G.n C_R.n).getD v 0
-    (∀ v ∈ R, embR v < C_R.n) ∧
-    (∀ v ∈ R, uList.getD (embR v) 0 = v) ∧
-    (∀ i < C_R.n, uList.getD i 0 ∈ R) ∧
-    (∀ i < C_R.n, embR (uList.getD i 0) = i) := by
-  intro C_R uList embR
-  have hmemR : ∀ v, v ∈ uList ↔ v ∈ R := fun v => by
-    rw [show uList = Wram.inducedOrigV G M from rfl, Wram.inducedOrigV, Wram.mem_subOrigV_iff]
-    have h := Set.ext_iff.mp hM_set v
-    simp only [Wram.markSet, Set.mem_ofPred_eq, Finset.mem_coe, hM_len, Wram.markPred,
-      decide_eq_true_eq] at h ⊢
-    exact h
-  have hu_lt : ∀ v ∈ uList, v < G.n := fun v hv => (Wram.mem_subOrigV_iff.mp hv).1
-  have hu_nd : uList.Nodup := Wram.subOrigV_nodup G.n _
-  have hu_len : uList.length = C_R.n := rfl
-  have hget : ∀ i < C_R.n, embR (uList.getD i 0) = i := fun i hi =>
-    embRListStep_getD_of_nodup hu_nd
-      (fun j hj => hu_lt _ (by rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj))
-      (r := C_R.n) le_rfl (hu_len.symm ▸ hi)
-  have hemb_lt : ∀ v ∈ R, embR v < C_R.n := fun v hv => by
-    obtain ⟨i, hi, hv_eq⟩ := List.getElem_of_mem ((hmemR v).mpr hv)
-    have hi' : i < C_R.n := hu_len ▸ hi
-    have hgetD : uList.getD i 0 = v := by rwa [List.getD_eq_getElem _ _ hi]
-    rw [← hgetD, hget i hi']; exact hi'
-  have hu_emb : ∀ v ∈ R, uList.getD (embR v) 0 = v := fun v hv => by
-    obtain ⟨i, hi, hv_eq⟩ := List.getElem_of_mem ((hmemR v).mpr hv)
-    have hi' : i < C_R.n := hu_len ▸ hi
-    have hgetD : uList.getD i 0 = v := by rwa [List.getD_eq_getElem _ _ hi]
-    rw [← hgetD, hget i hi', hgetD]
-  have horig_mem : ∀ i < C_R.n, uList.getD i 0 ∈ R := fun i hi => by
-    have hi' : i < uList.length := hu_len.symm ▸ hi
-    rw [List.getD_eq_getElem _ _ hi']
-    exact (hmemR _).mp (List.getElem_mem hi')
-  exact ⟨hemb_lt, hu_emb, horig_mem, hget⟩
-
 private lemma rmFullStepTail_liftPre {w a d numC h1 g hp0 r : ℕ}
     {f C_gf : ℕ × ℕ → ℕ} {G : Graph} {X M_1 L : List ℕ} {R : Finset ℕ} {N : ℕ → List ℕ}
     {H_rep : ℕ → Graph} {entries : ℕ → List (ConcreteRow × RowWitness)}
@@ -865,7 +828,7 @@ private lemma rmFullStepTail_liftPre {w a d numC h1 g hp0 r : ℕ}
   intro eB tblCap V portsCap origVCap capE A b1 h2 gl X_J K trCap jnCap eCap
   have hloc := rmFull_locW_facts hlocW
   obtain ⟨h2mW, hGnW, ha2W, hw22, heB2W, hhMax2W, h2adW, htcW, hallW⟩ := hloc
-  obtain ⟨hemb_lt, _, _, _⟩ := embR_helpers_fa hM1_len hM1_set
+  obtain ⟨hemb_lt, _, _, _⟩ := embR_helpers_val hM1_len hM1_set
   have hXJ_lt : ∀ v ∈ X_J, v < gl.uList.length := fun v hv => by
     obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hv
     exact hemb_lt x (hXR (List.mem_toFinset.mpr hx))
@@ -1143,7 +1106,7 @@ private lemma rmFullStepTail_solvePre {w a d numC g h1 hpEnd eMax remAfterSolve 
   intro eB C_R embRfn J X_J V portsCap origVCap capE A
   subst hXa
   obtain ⟨_, _, _, hw22, _, hhMax2W, h2adW, _, hallW⟩ := rmFull_locW_facts hlocW
-  obtain ⟨hemb_lt, hu_emb, _, _⟩ := embR_helpers_fa hM1_len hM1_set
+  obtain ⟨hemb_lt, hu_emb, _, _⟩ := embR_helpers_val hM1_len hM1_set
   have hXJ_len : X_J.length = X.length := by simp [X_J]
   have hJ_v : J.IsValid :=
     (concreteGlueOfCompact hG hM1_len hM1_set hCompR (fun c hc => (hRep c hc).1)

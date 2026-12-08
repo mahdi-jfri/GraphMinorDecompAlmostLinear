@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.CrosscapFlipDiv
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]` for crosscap transactions: assembling `M_flip`

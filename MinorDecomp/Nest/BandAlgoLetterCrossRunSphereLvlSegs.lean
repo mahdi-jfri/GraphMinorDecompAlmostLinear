@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereLvlSegsB
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Per-Level 4-Segment Path Builder Wrapper (`BandAlgoLetterCrossRunSphereLvlSegs`)

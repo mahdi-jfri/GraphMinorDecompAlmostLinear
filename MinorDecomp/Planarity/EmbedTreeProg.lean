@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Planarity.EmbedMath
 public import MinorDecomp.Planarity.SolverProg
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Embedding Phase (Part 1): Witnesses, Extended Tree, and `outExt`

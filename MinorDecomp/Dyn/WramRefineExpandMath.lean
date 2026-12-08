@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.LeanRefineDyn
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # From `refExpandAllSubsets` to the Expanded Decomposition (`WramRefineExpandMath`)

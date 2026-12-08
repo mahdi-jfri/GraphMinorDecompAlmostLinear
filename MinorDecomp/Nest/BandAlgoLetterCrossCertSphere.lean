@@ -15,6 +15,7 @@ import MinorDecomp.Nest.LetterCrossInputGraph
 import MinorDecomp.Nest.BandAlgoLayersMaskMath
 import all MinorDecomp.Nest.InnerCrop
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 4c-2 and Stage 5 Certification for Crosscap Lemma 10.7 (`BandAlgoLetterCrossCertSphere`)

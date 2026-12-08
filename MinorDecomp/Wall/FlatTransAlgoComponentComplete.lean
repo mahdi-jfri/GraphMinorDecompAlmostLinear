@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wram.ComponentsOff
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Traversal
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Completeness of the component-boundary search

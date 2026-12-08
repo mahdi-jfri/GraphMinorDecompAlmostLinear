@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108PasteCell
 public import MinorDecomp.Nest.DiskPaste
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The paste of one map into a face keeps faces apart

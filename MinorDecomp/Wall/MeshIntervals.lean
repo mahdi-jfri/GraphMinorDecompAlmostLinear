@@ -11,6 +11,7 @@ import Mathlib.Data.List.Range
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Meshes, crossed grids, interval packing, and left-to-right linkage (`[GSW, §2.2, Lemmas 4.4–4.6]`)

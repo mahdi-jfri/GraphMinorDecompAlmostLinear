@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGluePlanarFilt
 public import MinorDecomp.Nest.BandAlgoPasteSkelMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Auxiliary Primitives for Planar Stage (c) (`BandAlgoPlanarRunRefBandAux`)

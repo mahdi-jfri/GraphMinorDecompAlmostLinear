@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropB2
 public import MinorDecomp.Nest.BandAlgoCropMain
 public import MinorDecomp.Nest.BandAlgoGlueCrop
 public import MinorDecomp.Nest.BandAlgoGlueOuter
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Congruence and Band-Restriction Helper Lemmas (`BandAlgoLetterCrossRunCropCMath`)

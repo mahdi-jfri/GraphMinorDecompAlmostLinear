@@ -4,6 +4,7 @@ public import MinorDecomp.Flpsz.Section9Flat
 import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 9 of `[FLPSZ]`: Rooted Topological Minors, Observation 9.1, and Corollary 9.2

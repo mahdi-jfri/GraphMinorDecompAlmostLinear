@@ -5,6 +5,8 @@ public import MinorDecomp.Dyn.WramWitnessWorker2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Full Witness Automaton Transition Evaluator (`witEval`)
@@ -776,6 +778,64 @@ def witnessEvalMod : Module String :=
 theorem witnessEvalMod_noRand : witnessEvalMod.NoRand := by
   wram_no_rand
 
+/-- Uniform-constant verification of `"witEval"` in `witnessEvalMod` (constant `1`). -/
+theorem witEval_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
+    (ha : witnessAutMod.Placed prog idx) (he : witnessEvalMod.Placed prog idx)
+    (ℓ₀ numColors n : ℕ) (vcol : ℕ → Fin (2 ^ numColors))
+    (A : Mso.DTA (Fin (treeAlphabetSize ℓ₀ (2 ^ numColors) 1) × (Fin 1 → Bool))) :
+    Meets ws prog (idx "witEval")
+      ((tdAutEvalSpec ws (witAutFamily ℓ₀ numColors vcol A)
+        (witStateRepFamily ℓ₀ n A.numStates) (witCtxOk ℓ₀ n numColors vcol A)
+        (witExtraPre ℓ₀ n numColors A ws)).withCost fun _ _ =>
+        1 * witEvalCost ℓ₀ A.numStates) := by
+  have hrun := witRunChain_meets (ws := ws) (ha "witRunChain" (fun _ => witRunChain) (by first | mem_step | simp [witnessAutMod]))
+  have hmin := witMinUpdate_meets (ws := ws) (ha "witMinUpdate" (fun _ => witMinUpdate) (by first | mem_step | simp [witnessAutMod]))
+  have henc := witEncodeLocalCol_meets (ws := ws) (ha "witEncodeLocalCol" (fun _ => witEncodeLocalCol) (by first | mem_step | simp [witnessAutMod]))
+  have hdec := witDecodePi_meets (ws := ws) (he "witDecodePi" (fun _ => witDecodePi) (by first | mem_step | simp [witnessEvalMod]))
+  have hidx := witIdxInSorted_meets (ws := ws) (he "witIdxInSorted" (fun _ => witIdxInSorted) (by first | mem_step | simp [witnessEvalMod]))
+  have hclt := witChildLt_meets (ws := ws) (he "witChildLt" (fun _ => witChildLt) (by first | mem_step | simp [witnessEvalMod]))
+  have hext := witExtendCol_meets (ws := ws)
+    (he "witExtendCol" (fun i => witExtendCol (i "witIdxInSorted")) (by first | mem_step | simp [witnessEvalMod])) hidx
+  have hrest := witRestrictEncode_meets (ws := ws)
+    (he "witRestrictEncode" (fun i => witRestrictEncode (i "witIdxInSorted") (i "witEncodeLocalCol")) (by first | mem_step | simp [witnessEvalMod]))
+    hidx henc
+  have hbag := witBagCode_meets (ws := ws) (he "witBagCode" (fun _ => witBagCode) (by first | mem_step | simp [witnessEvalMod]))
+  have hborn := witFillBorn_meets (ws := ws) (he "witFillBorn" (fun _ => witFillBorn) (by first | mem_step | simp [witnessEvalMod]))
+  have hedg := witFillEdges_meets (ws := ws) (he "witFillEdges" (fun _ => witFillEdges) (by first | mem_step | simp [witnessEvalMod]))
+  have hub := witUpdateBorn_meets (ws := ws)
+    (he "witUpdateBorn" (fun i => witUpdateBorn (i "witRunChain") (i "witMinUpdate")) (by first | mem_step | simp [witnessEvalMod]))
+    hrun hmin
+  have huc1 := witUpdateChild1_meets (ws := ws)
+    (he "witUpdateChild1" (fun i => witUpdateChild1 (i "witMinUpdate")) (by first | mem_step | simp [witnessEvalMod])) hmin
+  have huc2 := witUpdateChild1_meets (ws := ws)
+    (he "witUpdateChild2" (fun i => witUpdateChild2 (i "witMinUpdate")) (by first | mem_step | simp [witnessEvalMod])) hmin
+  have hfc := witFillConst_meets (ws := ws) (he "witFillConst" (fun _ => witFillConst) (by first | mem_step | simp [witnessEvalMod]))
+  have hprep := witPrepLocal_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
+    (he "witPrepLocal" (fun i => witPrepLocal (i "witDecodePi") (i "witExtendCol") (i "witBagCode")
+      (i "witFillBorn") (i "witFillEdges") (i "witRunChain")) (by first | mem_step | simp [witnessEvalMod]))
+    hdec hext hbag hborn hedg hrun
+  have hpi0 := witEvalOnePi0_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
+    (he "witEvalOnePi0" (fun i => witEvalOnePi0 (i "witUpdateBorn")) (by first | mem_step | simp [witnessEvalMod])) hub
+  have hpi1 := witEvalOnePi1_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
+    (he "witEvalOnePi1" (fun i => witEvalOnePi1 (i "witRestrictEncode") (i "witUpdateBorn")
+      (i "witUpdateChild1")) (by first | mem_step | simp [witnessEvalMod])) hrest hub huc1
+  have hpi2r := witEvalOnePi2Rows_meets (ws := ws)
+    (he "witEvalOnePi2Rows" (fun i => witEvalOnePi2Rows (i "witUpdateBorn")
+      (i "witUpdateChild1") (i "witUpdateChild2")) (by first | mem_step | simp [witnessEvalMod])) hub huc1 huc2
+  have hpi2 := witEvalOnePi2_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
+    (he "witEvalOnePi2" (fun i => witEvalOnePi2 (i "witRestrictEncode") (i "witEvalOnePi2Rows"))
+      (by first | mem_step | simp [witnessEvalMod])) hrest hpi2r
+  have hone := witEvalOnePi_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
+    (he "witEvalOnePi" (fun i => witEvalOnePi (i "witPrepLocal") (i "witFillConst")
+      (i "witEvalOnePi0") (i "witEvalOnePi1") (i "witEvalOnePi2")) (by first | mem_step | simp [witnessEvalMod]))
+    hprep hfc hpi0 hpi1 hpi2
+  have hlp := witEvalLoop_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
+    (he "witEvalLoop" (fun i => witEvalLoop (i "witEvalOnePi")) (by first | mem_step | simp [witnessEvalMod])) hone
+  have hev := witEval_meets (ws := ws) (ℓ₀ := ℓ₀) (numColors := numColors) (n := n) (vcol := vcol) A
+    (he "witEval" (fun i => witEval (i "witChildLt") (i "witEvalLoop")) (by first | mem_step | simp [witnessEvalMod]))
+    hclt hlp
+  exact hev.withCost_mono fun _ _ => by simp
+
 /-- Linking theorem: given `witnessAutMod` and `witnessEvalMod` placed in `prog`, `witEval`
 meets `tdAutEvalSpec` for `hornerWitnessAutomatonOf ℓ₀ numColors vcol A` in
 `O(witEvalCost ℓ₀ Q)` time with one program-independent constant (`1`). -/
@@ -789,55 +849,8 @@ theorem witnessEvalMod_meetsO :
           ((tdAutEvalSpec ws (witAutFamily ℓ₀ numColors vcol A)
             (witStateRepFamily ℓ₀ n A.numStates) (witCtxOk ℓ₀ n numColors vcol A)
             (witExtraPre ℓ₀ n numColors A ws)).withCost fun _ _ =>
-              K * witEvalCost ℓ₀ A.numStates) := by
-  refine ⟨1, fun {ws prog idx} ha he ℓ₀ numColors n vcol A => ?_⟩
-  have hrun := witRunChain_meets (ws := ws) (ha "witRunChain" (fun _ => witRunChain) (by simp [witnessAutMod]))
-  have hmin := witMinUpdate_meets (ws := ws) (ha "witMinUpdate" (fun _ => witMinUpdate) (by simp [witnessAutMod]))
-  have henc := witEncodeLocalCol_meets (ws := ws) (ha "witEncodeLocalCol" (fun _ => witEncodeLocalCol) (by simp [witnessAutMod]))
-  have hdec := witDecodePi_meets (ws := ws) (he "witDecodePi" (fun _ => witDecodePi) (by simp [witnessEvalMod]))
-  have hidx := witIdxInSorted_meets (ws := ws) (he "witIdxInSorted" (fun _ => witIdxInSorted) (by simp [witnessEvalMod]))
-  have hclt := witChildLt_meets (ws := ws) (he "witChildLt" (fun _ => witChildLt) (by simp [witnessEvalMod]))
-  have hext := witExtendCol_meets (ws := ws)
-    (he "witExtendCol" (fun i => witExtendCol (i "witIdxInSorted")) (by simp [witnessEvalMod])) hidx
-  have hrest := witRestrictEncode_meets (ws := ws)
-    (he "witRestrictEncode" (fun i => witRestrictEncode (i "witIdxInSorted") (i "witEncodeLocalCol")) (by simp [witnessEvalMod]))
-    hidx henc
-  have hbag := witBagCode_meets (ws := ws) (he "witBagCode" (fun _ => witBagCode) (by simp [witnessEvalMod]))
-  have hborn := witFillBorn_meets (ws := ws) (he "witFillBorn" (fun _ => witFillBorn) (by simp [witnessEvalMod]))
-  have hedg := witFillEdges_meets (ws := ws) (he "witFillEdges" (fun _ => witFillEdges) (by simp [witnessEvalMod]))
-  have hub := witUpdateBorn_meets (ws := ws)
-    (he "witUpdateBorn" (fun i => witUpdateBorn (i "witRunChain") (i "witMinUpdate")) (by simp [witnessEvalMod]))
-    hrun hmin
-  have huc1 := witUpdateChild1_meets (ws := ws)
-    (he "witUpdateChild1" (fun i => witUpdateChild1 (i "witMinUpdate")) (by simp [witnessEvalMod])) hmin
-  have huc2 := witUpdateChild2_meets (ws := ws)
-    (he "witUpdateChild2" (fun i => witUpdateChild2 (i "witMinUpdate")) (by simp [witnessEvalMod])) hmin
-  have hfc := witFillConst_meets (ws := ws) (he "witFillConst" (fun _ => witFillConst) (by simp [witnessEvalMod]))
-  have hprep := witPrepLocal_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witPrepLocal" (fun i => witPrepLocal (i "witDecodePi") (i "witExtendCol") (i "witBagCode")
-      (i "witFillBorn") (i "witFillEdges") (i "witRunChain")) (by simp [witnessEvalMod]))
-    hdec hext hbag hborn hedg hrun
-  have hpi0 := witEvalOnePi0_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalOnePi0" (fun i => witEvalOnePi0 (i "witUpdateBorn")) (by simp [witnessEvalMod])) hub
-  have hpi1 := witEvalOnePi1_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalOnePi1" (fun i => witEvalOnePi1 (i "witRestrictEncode") (i "witUpdateBorn")
-      (i "witUpdateChild1")) (by simp [witnessEvalMod])) hrest hub huc1
-  have hpi2r := witEvalOnePi2Rows_meets (ws := ws)
-    (he "witEvalOnePi2Rows" (fun i => witEvalOnePi2Rows (i "witUpdateBorn")
-      (i "witUpdateChild1") (i "witUpdateChild2")) (by simp [witnessEvalMod])) hub huc1 huc2
-  have hpi2 := witEvalOnePi2_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalOnePi2" (fun i => witEvalOnePi2 (i "witRestrictEncode") (i "witEvalOnePi2Rows"))
-      (by simp [witnessEvalMod])) hrest hpi2r
-  have hone := witEvalOnePi_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalOnePi" (fun i => witEvalOnePi (i "witPrepLocal") (i "witFillConst")
-      (i "witEvalOnePi0") (i "witEvalOnePi1") (i "witEvalOnePi2")) (by simp [witnessEvalMod]))
-    hprep hfc hpi0 hpi1 hpi2
-  have hlp := witEvalLoop_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalLoop" (fun i => witEvalLoop (i "witEvalOnePi")) (by simp [witnessEvalMod])) hone
-  have hev := witEval_meets (ws := ws) (ℓ₀ := ℓ₀) (numColors := numColors) (n := n) (vcol := vcol) A
-    (he "witEval" (fun i => witEval (i "witChildLt") (i "witEvalLoop")) (by simp [witnessEvalMod]))
-    hclt hlp
-  exact hev.withCost_mono fun _ _ => by simp
+              K * witEvalCost ℓ₀ A.numStates) :=
+  ⟨1, fun ha he ℓ₀ numColors n vcol A => witEval_meets_unif ha he ℓ₀ numColors n vcol A⟩
 
 end WramWitEval
 

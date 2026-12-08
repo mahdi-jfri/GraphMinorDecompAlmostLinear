@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoFront
 public import MinorDecomp.Lean.TangleUnbrAlgoCurrentProg
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking the front pair of the chipping queue

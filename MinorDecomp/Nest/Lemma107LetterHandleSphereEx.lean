@@ -7,6 +7,7 @@ public import MinorDecomp.Nest.Lemma107LetterCrossFlags
 public import MinorDecomp.Nest.Lemma107LetterCrossData
 import all MinorDecomp.Nest.Lemma107LetterOfChords
 import all MinorDecomp.Nest.Lemma107LetterRingCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The traced sphere of a handle band, from its three parts

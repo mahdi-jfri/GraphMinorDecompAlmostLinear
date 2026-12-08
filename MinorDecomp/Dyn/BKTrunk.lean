@@ -7,6 +7,7 @@ public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Finset.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bodlaender–Kloks trunk characteristics (`[BK96, §§3, 5]`, `[Dyn2023, Lemma A.3]`)

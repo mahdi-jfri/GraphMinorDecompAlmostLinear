@@ -7,6 +7,9 @@ public import MinorDecomp.Nest.L107ChildCylCoreMod4
 public import MinorDecomp.Nest.L107ChildCylCoreMod5
 public import MinorDecomp.Nest.L107ChildCylCoreMod6
 import MinorDecomp.Nest.L107ChildCylCoreMeets
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Child Cylinder Core Module (`l107ChildCylCoreMod`)
@@ -96,48 +99,6 @@ private theorem l107c_groups_nodup :
   · exact l107ChildCylCoreMod5_names_nodup
   · exact l107ChildCylCoreMod6_names_nodup
 
-private theorem l107c_disj_entry :
-    ∀ g ∈ [l107ChildCylCoreMod1Names, l107ChildCylCoreMod2Names, l107ChildCylCoreMod3Names,
-           l107ChildCylCoreMod4Names, l107ChildCylCoreMod5Names, l107ChildCylCoreMod6Names],
-      ∀ x ∈ ["l107ChildCylCore"], ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-private theorem l107c_disj_m1 :
-    ∀ g ∈ [l107ChildCylCoreMod2Names, l107ChildCylCoreMod3Names, l107ChildCylCoreMod4Names,
-           l107ChildCylCoreMod5Names, l107ChildCylCoreMod6Names],
-      ∀ x ∈ l107ChildCylCoreMod1Names, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl <;> decide
-
-private theorem l107c_disj_m2 :
-    ∀ g ∈ [l107ChildCylCoreMod3Names, l107ChildCylCoreMod4Names, l107ChildCylCoreMod5Names,
-           l107ChildCylCoreMod6Names],
-      ∀ x ∈ l107ChildCylCoreMod2Names, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl <;> decide
-
-private theorem l107c_disj_m3 :
-    ∀ g ∈ [l107ChildCylCoreMod4Names, l107ChildCylCoreMod5Names, l107ChildCylCoreMod6Names],
-      ∀ x ∈ l107ChildCylCoreMod3Names, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl <;> decide
-
-private theorem l107c_disj_m4 :
-    ∀ g ∈ [l107ChildCylCoreMod5Names, l107ChildCylCoreMod6Names],
-      ∀ x ∈ l107ChildCylCoreMod4Names, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl <;> decide
-
-private theorem l107c_disj_m5 :
-    ∀ x ∈ l107ChildCylCoreMod5Names, ∀ y ∈ l107ChildCylCoreMod6Names, x ≠ y := by
-  decide
-
 private theorem l107ChildCylCoreEntryMod_noRand : l107ChildCylCoreEntryMod.NoRand :=
   Module.noRand_of_check fun _ => rfl
 
@@ -152,13 +113,7 @@ theorem l107ChildCylCoreMod_names :
 
 theorem l107ChildCylCoreMod_names_nodup : l107ChildCylCoreMod.names.Nodup := by
   rw [l107ChildCylCoreMod_names]
-  refine l107c_nodup_flatten l107c_groups_nodup ?_
-  simp only [l107ChildCylCoreModNameGroups, List.pairwise_cons, List.Pairwise.nil, and_true]
-  refine ⟨l107c_disj_entry, l107c_disj_m1, l107c_disj_m2, l107c_disj_m3, l107c_disj_m4, ?_, by simp⟩
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  subst hg
-  exact l107c_disj_m5
+  fast_names_nodup
 
 theorem l107ChildCylCoreMod_noRand : l107ChildCylCoreMod.NoRand := by
   intro q hq idx
@@ -188,13 +143,13 @@ hypotheses. -/
 theorem l107ChildCylCoreMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : l107ChildCylCoreMod.Placed p idx) :
     Meets w p (idx "l107ChildCylCore") (l107ChildCylCoreSpec w) := by
-  have hE := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreEntryMod) (by simp [l107ChildCylCoreSubMods])
-  have h1 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod1) (by simp [l107ChildCylCoreSubMods])
-  have h2 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod2) (by simp [l107ChildCylCoreSubMods])
-  have h3 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod3) (by simp [l107ChildCylCoreSubMods])
-  have h4 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod4) (by simp [l107ChildCylCoreSubMods])
-  have h5 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod5) (by simp [l107ChildCylCoreSubMods])
-  have h6 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod6) (by simp [l107ChildCylCoreSubMods])
+  have hE := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreEntryMod) (by first | mem_step | simp [l107ChildCylCoreSubMods])
+  have h1 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod1) (by first | mem_step | simp [l107ChildCylCoreSubMods])
+  have h2 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod2) (by first | mem_step | simp [l107ChildCylCoreSubMods])
+  have h3 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod3) (by first | mem_step | simp [l107ChildCylCoreSubMods])
+  have h4 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod4) (by first | mem_step | simp [l107ChildCylCoreSubMods])
+  have h5 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod5) (by first | mem_step | simp [l107ChildCylCoreSubMods])
+  have h6 := l107ChildCylCoreMod_sub_placed hpl (m := l107ChildCylCoreMod6) (by first | mem_step | simp [l107ChildCylCoreSubMods])
   exact l107ChildCylCore_meets
     (hE.get (n := "l107ChildCylCore") (by simp [l107ChildCylCoreEntryMod]; rfl))
     (l107ChildCylCoreMod1_meets h1)

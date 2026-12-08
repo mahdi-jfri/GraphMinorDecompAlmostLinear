@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresSphAt
 public import MinorDecomp.Nest.BandAlgoPlanarRunHostAt
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) of the Planar Picture (`lpRunSpheresHost`)

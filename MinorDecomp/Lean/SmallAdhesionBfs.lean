@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallAdhesionBfsMath
 public import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The search from the root (Main Lemma 4.6)

@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoForestLoopCorrect
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linking the repeated Gallai forest search
@@ -51,10 +53,10 @@ theorem flatForestLoopMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ
     (hp.get (n := "flat_forest_loop")
       (b := fun idx => flatForestLoop (idx "flat_forest_step")
         (idx "flat_pair_fill") (idx "flat_prepare_cut_mask"))
-      (by simp [flatForestLoopMod])) G cols q labels parts 𝒜
+      (by first | mem_step | simp [flatForestLoopMod])) G cols q labels parts 𝒜
     (flatForestStepMod_meets hw hs G cols labels parts 𝒜)
     (flatFillBlock_meets (hpair.get (n := "flat_pair_fill")
-      (b := fun _ => fill) (by simp [flatPairEscapeMod])))
+      (b := fun _ => fill) (by first | mem_step | simp [flatPairEscapeMod])))
     (flatCutMaskMod_meets hc)
 
 /-- The linked forest loop has no random instructions and distinct procedure names. -/

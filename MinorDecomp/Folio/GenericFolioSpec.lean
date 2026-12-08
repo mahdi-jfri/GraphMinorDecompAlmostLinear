@@ -6,6 +6,7 @@ public import WordRAM.Sep.CostSpec
 public import WordRAM.Sep.Layouts
 public import WordRAM.Module
 public import Mathlib.Computability.Partrec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Specification and combinatorial helpers for `[KPS, Lemma 8.1]` Word-RAM algorithm

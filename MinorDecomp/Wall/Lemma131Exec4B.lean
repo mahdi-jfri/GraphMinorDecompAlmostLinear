@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131Exec4BMath
 public import MinorDecomp.Wall.Lemma131BudgetProof
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage-4B Executor Proofs (`l131Stage4BHi_meets`, `l131Stage4B_meets`) for Lemma 13.1

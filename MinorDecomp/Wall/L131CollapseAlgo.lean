@@ -5,6 +5,8 @@ public import MinorDecomp.Wall.Lemma131PeelAlgo
 public import WordRAM.Module
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Word-RAM Program for the Working-Disk Collapse
@@ -986,7 +988,7 @@ public theorem l131CollapseMod_noRand : l131CollapseMod.NoRand :=
   Module.noRand_of_check fun _ => rfl
 
 public theorem l131CollapseMod_names_nodup : l131CollapseMod.names.Nodup := by
-  decide
+  fast_names_nodup
 
 /-- **Main module correctness theorem:** whenever `l131CollapseMod` is placed in a program `p`,
 entry `"l131Collapse"` meets `l131CollapseSpec w` for every word size `w : ℕ`. -/

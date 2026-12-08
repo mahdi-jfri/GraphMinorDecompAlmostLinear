@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoForestLoopModule
 public import MinorDecomp.Wall.FlatTransAlgoInitForest
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Starting the Gallai forest search from owned workspace
@@ -119,10 +121,10 @@ theorem flatForestSearchMod_meets {w : ℕ} {prog : Program} {idx : String → �
   exact flatForestSearch_meets
     (hp.get (n := "flat_forest_search")
       (b := fun idx => flatForestSearch (idx "flat_init_forest") (idx "flat_pair_fill") (idx "flat_forest_loop"))
-      (by simp [flatForestSearchMod])) G cols q labels parts 𝒜
+      (by first | mem_step | simp [flatForestSearchMod])) G cols q labels parts 𝒜
     (flatInitForest_meets (hp.get (n := "flat_init_forest")
       (b := fun idx => flatInitForest (idx "flat_pair_fill"))
-      (by simp [flatForestSearchMod])) hfill)
+      (by first | mem_step | simp [flatForestSearchMod])) hfill)
     hfill (flatForestLoopMod_meets hw hl G cols q labels parts 𝒜)
 
 /-- The initialized forest pass is deterministic and has distinct procedure names. -/

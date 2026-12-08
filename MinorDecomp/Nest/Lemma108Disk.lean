@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Assign
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The disk with two holes

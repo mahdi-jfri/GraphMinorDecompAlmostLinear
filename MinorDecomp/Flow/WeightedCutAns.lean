@@ -4,6 +4,7 @@ public import MinorDecomp.Flow.WeightedCutPick
 public import MinorDecomp.Flow.Corollaries
 public import MinorDecomp.Flow.MainProof
 public import MinorDecomp.Lean.UnbrLeanCutAux
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The facts that the weighted cut program needs

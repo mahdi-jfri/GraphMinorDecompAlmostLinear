@@ -10,6 +10,9 @@ public import MinorDecomp.Dyn.WramPrefixEngine
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of the graft (`refineGraftMod`)
@@ -171,7 +174,7 @@ theorem refineGraftMod_noRand : refineGraftMod.NoRand := by
   wram_no_rand
 
 theorem refineGraftMod_names_nodup : refineGraftMod.names.Nodup := by
-  decide
+  fast_names_nodup
 
 /-! ## The bounds of the costs of the callees -/
 
@@ -247,34 +250,34 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
   have hfill : Meets ws prog (idx "fill") ((fillSpec ws).withCost fun x _ =>
       24 * (x.1.length + 1)) :=
     (WordRAM.Std.fill_meets (w := ws) (ha "fill" (fun _ => WordRAM.Std.fill)
-      (by simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
+      (by first | mem_step | simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
   have hatt := refAttachChild_meets (ws := ws)
-    (hr "refAttachChild" (fun _ => refAttachChild) (by simp [refineMod]))
+    (hr "refAttachChild" (fun _ => refAttachChild) (by first | mem_step | simp [refineMod]))
   have hlt := ltBuildBalanced_meets (ws := ws)
-    (hr "ltBuildBalanced" (fun _ => ltBuildBalanced) (by simp [refineMod]))
+    (hr "ltBuildBalanced" (fun _ => ltBuildBalanced) (by first | mem_step | simp [refineMod]))
   have hmem : Meets ws prog (idx "refListMem") ((refListMemSpec ws).withCost
       fun (xs, _) _ => 65 * (xs.length + 1)) :=
     (refListMem_meets (ws := ws) (hx "refListMem" (fun _ => refListMem)
-      (by simp [refineExpandMod]))).withCost_mono fun x _ => by
+      (by first | mem_step | simp [refineExpandMod]))).withCost_mono fun x _ => by
         rcases x with ⟨xs, _⟩; dsimp only; wr_omega
   have hfsl := refFindSubsetLeaf_meets (Kmem := 65)
     (hx "refFindSubsetLeaf" (fun i => refFindSubsetLeaf (i "refListMem"))
-      (by simp [refineExpandMod])) hmem
+      (by first | mem_step | simp [refineExpandMod])) hmem
   have hdep0 := tdComputeDepths_meets (ws := ws)
-    (he "tdComputeDepths" (fun _ => tdComputeDepths) (by simp [prefixEngineMod]))
+    (he "tdComputeDepths" (fun _ => tdComputeDepths) (by first | mem_step | simp [prefixEngineMod]))
   have kDepths : Meets ws prog (idx "tdComputeDepths") ((tdComputeDepthsSpec ws).withCost
       fun (_, order, _, _) _ => 80 * order.length + 30) :=
     hdep0.withCost_mono fun x _ => by rcases x with ⟨_, order, _, _⟩; dsimp only; wr_omega
   have hreatt := tdReattachApps_meets (ws := ws)
-    (he "tdReattachApps" (fun _ => tdReattachApps) (by simp [prefixEngineMod]))
+    (he "tdReattachApps" (fun _ => tdReattachApps) (by first | mem_step | simp [prefixEngineMod]))
   -- the procedures of the module, from the leaves up
   have h_refGraftBfsPrefix := refGraftBfsPrefix_meets (ws := ws)
-    (hdm "refGraftBfsPrefix" (fun _ => refGraftBfsPrefix) (by simp [refineGraftMod]))
+    (hdm "refGraftBfsPrefix" (fun _ => refGraftBfsPrefix) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftAssignBagIds := refGraftAssignBagIds_meets (ws := ws)
-    (hdm "refGraftAssignBagIds" (fun _ => refGraftAssignBagIds) (by simp [refineGraftMod]))
+    (hdm "refGraftAssignBagIds" (fun _ => refGraftAssignBagIds) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftAssignIds := refGraftAssignIds_meets (ws := ws)
     (hdm "refGraftAssignIds" (fun i => refGraftAssignIds (i "refGraftAssignBagIds"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftAssignBagIds
   have kAssign : Meets ws prog (idx "refGraftAssignIds")
     ((refGraftAssignIdsSpec ws).withCost fun d _ =>
@@ -283,14 +286,14 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
       fun d _ => refGraftModCost_lin 75 75 d.expOrd.length d.B (by decide) (by decide)
   have h_refGraftCollectBagEdgeRow := refGraftCollectBagEdgeRow_meets (ws := ws)
     (hdm "refGraftCollectBagEdgeRow" (fun _ => refGraftCollectBagEdgeRow)
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftCollectBagEdges := refGraftCollectBagEdges_meets (ws := ws)
     (hdm "refGraftCollectBagEdges" (fun i => refGraftCollectBagEdges
-      (i "refGraftCollectBagEdgeRow")) (by simp [refineGraftMod]))
+      (i "refGraftCollectBagEdgeRow")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftCollectBagEdgeRow
   have h_refGraftCollectGEdges := refGraftCollectGEdges_meets (ws := ws)
     (hdm "refGraftCollectGEdges" (fun i => refGraftCollectGEdges (i "refGraftCollectBagEdges"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftCollectBagEdges
   have kCollect : Meets ws prog (idx "refGraftCollectGEdges")
     ((refGraftCollectGEdgesSpec ws).withCost fun d _ =>
@@ -298,19 +301,19 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     h_refGraftCollectGEdges.withCost_mono
       fun d _ => refGraftModCost_sq (d.expOrd.length) d.B
   have h_refGraftEmitHxFromEdges := refGraftEmitHxFromEdges_meets (ws := ws)
-    (hdm "refGraftEmitHxFromEdges" (fun _ => refGraftEmitHxFromEdges) (by simp [refineGraftMod]))
+    (hdm "refGraftEmitHxFromEdges" (fun _ => refGraftEmitHxFromEdges) (by first | mem_step | simp [refineGraftMod]))
   have kEmit : Meets ws prog (idx "refGraftEmitHxFromEdges")
     ((refGraftEmitHxFromEdgesSpec ws).withCost fun d _ =>
       115 * (d.nEdges + 1)) :=
     h_refGraftEmitHxFromEdges.withCost_mono
       fun d _ => by wr_omega
   have h_refGraftSortedInter := refGraftSortedInter_meets (ws := ws)
-    (hdm "refGraftSortedInter" (fun _ => refGraftSortedInter) (by simp [refineGraftMod]))
+    (hdm "refGraftSortedInter" (fun _ => refGraftSortedInter) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftEmitBlkAdh := refGraftEmitBlkAdh_meets (ws := ws)
-    (hdm "refGraftEmitBlkAdh" (fun _ => refGraftEmitBlkAdh) (by simp [refineGraftMod]))
+    (hdm "refGraftEmitBlkAdh" (fun _ => refGraftEmitBlkAdh) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftAddBlkEdges := refGraftAddBlkEdges_meets (ws := ws)
     (hdm "refGraftAddBlkEdges" (fun i => refGraftAddBlkEdges (i "refGraftSortedInter")
-      (i "refGraftEmitBlkAdh")) (by simp [refineGraftMod]))
+      (i "refGraftEmitBlkAdh")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftSortedInter h_refGraftEmitBlkAdh
   have kAddBlk : Meets ws prog (idx "refGraftAddBlkEdges")
     ((refGraftAddBlkEdgesSpec ws).withCost fun d _ =>
@@ -318,34 +321,34 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     h_refGraftAddBlkEdges.withCost_mono
       fun d _ => refGraftModCost_lin 280 150 d.blkL.length d.B (by decide) (by decide)
   have h_refGraftCsrCount := refGraftCsrCount_meets (ws := ws)
-    (hdm "refGraftCsrCount" (fun _ => refGraftCsrCount) (by simp [refineGraftMod]))
+    (hdm "refGraftCsrCount" (fun _ => refGraftCsrCount) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftCsrPrefix := refGraftCsrPrefix_meets (ws := ws)
-    (hdm "refGraftCsrPrefix" (fun _ => refGraftCsrPrefix) (by simp [refineGraftMod]))
+    (hdm "refGraftCsrPrefix" (fun _ => refGraftCsrPrefix) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftCsrScatter := refGraftCsrScatter_meets (ws := ws)
-    (hdm "refGraftCsrScatter" (fun _ => refGraftCsrScatter) (by simp [refineGraftMod]))
+    (hdm "refGraftCsrScatter" (fun _ => refGraftCsrScatter) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBuildCSR := refGraftBuildCSR_meets (ws := ws)
     (hdm "refGraftBuildCSR" (fun i => refGraftBuildCSR (i "fill") (i "refGraftCsrCount")
-      (i "refGraftCsrPrefix") (i "refGraftCsrScatter")) (by simp [refineGraftMod]))
+      (i "refGraftCsrPrefix") (i "refGraftCsrScatter")) (by first | mem_step | simp [refineGraftMod]))
     hfill h_refGraftCsrCount h_refGraftCsrPrefix h_refGraftCsrScatter
   have kCsr : Meets ws prog (idx "refGraftBuildCSR") ((refGraftBuildCSRSpec ws).withCost fun d _ =>
       224 * (d.N_H + d.M_H + 1)) :=
     h_refGraftBuildCSR.withCost_mono
       fun d _ => by wr_omega
   have h_refGraftRelaxAdj := refGraftRelaxAdj_meets (ws := ws)
-    (hdm "refGraftRelaxAdj" (fun _ => refGraftRelaxAdj) (by simp [refineGraftMod]))
+    (hdm "refGraftRelaxAdj" (fun _ => refGraftRelaxAdj) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBfsOneComp := refGraftBfsOneComp_meets (ws := ws)
     (hdm "refGraftBfsOneComp" (fun i => refGraftBfsOneComp (i "refGraftRelaxAdj"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftRelaxAdj
   have h_refGraftBfsUnbPass := refGraftBfsUnbPass_meets (ws := ws)
     (hdm "refGraftBfsUnbPass" (fun i => refGraftBfsUnbPass (i "refGraftBfsOneComp"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftBfsOneComp
   have h_refGraftBfsBlkPass := refGraftBfsBlkPass_meets (ws := ws)
-    (hdm "refGraftBfsBlkPass" (fun _ => refGraftBfsBlkPass) (by simp [refineGraftMod]))
+    (hdm "refGraftBfsBlkPass" (fun _ => refGraftBfsBlkPass) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBfsComps := refGraftBfsComps_meets (ws := ws)
     (hdm "refGraftBfsComps" (fun i => refGraftBfsComps (i "fill") (i "refGraftBfsUnbPass")
-      (i "refGraftBfsBlkPass")) (by simp [refineGraftMod]))
+      (i "refGraftBfsBlkPass")) (by first | mem_step | simp [refineGraftMod]))
     hfill h_refGraftBfsUnbPass h_refGraftBfsBlkPass
   have kComps : Meets ws prog (idx "refGraftBfsComps")
     ((refGraftBfsCompsSpec ws).withCost fun d _ =>
@@ -355,31 +358,31 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
   have h_refGraftPhase1 := refGraftPhase1_meets (ws := ws)
     (hdm "refGraftPhase1" (fun i => refGraftPhase1 (i "refGraftBfsPrefix") (i "refGraftAssignIds")
       (i "refGraftCollectGEdges") (i "refGraftEmitHxFromEdges") (i "refGraftAddBlkEdges")
-        (i "refGraftBuildCSR") (i "refGraftBfsComps")) (by simp [refineGraftMod]))
+        (i "refGraftBuildCSR") (i "refGraftBfsComps")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftBfsPrefix kAssign kCollect kEmit kAddBlk kCsr kComps
   have h_refGraftContains := refGraftContains_meets (ws := ws)
-    (hdm "refGraftContains" (fun _ => refGraftContains) (by simp [refineGraftMod]))
+    (hdm "refGraftContains" (fun _ => refGraftContains) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftInsertUnique := refGraftInsertUnique_meets (ws := ws)
-    (hdm "refGraftInsertUnique" (fun _ => refGraftInsertUnique) (by simp [refineGraftMod]))
+    (hdm "refGraftInsertUnique" (fun _ => refGraftInsertUnique) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftInsertSorted := refGraftInsertSorted_meets (ws := ws)
     (hdm "refGraftInsertSorted" (fun i => refGraftInsertSorted (i "refGraftContains")
-      (i "refGraftInsertUnique")) (by simp [refineGraftMod]))
+      (i "refGraftInsertUnique")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftContains h_refGraftInsertUnique
   have h_refGraftIfaceFromEdges := refGraftIfaceFromEdges_meets (ws := ws)
     (hdm "refGraftIfaceFromEdges" (fun i => refGraftIfaceFromEdges (i "refGraftInsertSorted"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftInsertSorted
   have h_refGraftIfaceBlkRow := refGraftIfaceBlkRow_meets (ws := ws)
     (hdm "refGraftIfaceBlkRow" (fun i => refGraftIfaceBlkRow (i "refGraftInsertSorted"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftInsertSorted
   have h_refGraftIfaceFromBlks := refGraftIfaceFromBlks_meets (ws := ws)
     (hdm "refGraftIfaceFromBlks" (fun i => refGraftIfaceFromBlks (i "refGraftIfaceBlkRow"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftIfaceBlkRow
   have h_refGraftComputeIfaces := refGraftComputeIfaces_meets (ws := ws)
     (hdm "refGraftComputeIfaces" (fun i => refGraftComputeIfaces (i "fill")
-      (i "refGraftIfaceFromEdges") (i "refGraftIfaceFromBlks")) (by simp [refineGraftMod]))
+      (i "refGraftIfaceFromEdges") (i "refGraftIfaceFromBlks")) (by first | mem_step | simp [refineGraftMod]))
     hfill h_refGraftIfaceFromEdges h_refGraftIfaceFromBlks
   have kIfaces : Meets ws prog (idx "refGraftComputeIfaces")
     ((refGraftComputeIfacesSpec ws).withCost fun d _ =>
@@ -388,10 +391,10 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
       fun d _ => refGraftModCost_ifaces d.numComps d.nEdges d.nBlk d.B
   have h_refGraftCollectCompNodesBag := refGraftCollectCompNodesBag_meets (ws := ws)
     (hdm "refGraftCollectCompNodesBag" (fun _ => refGraftCollectCompNodesBag)
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftCollectCNPass := refGraftCollectCNPass_meets (ws := ws)
     (hdm "refGraftCollectCNPass" (fun i => refGraftCollectCNPass
-      (i "refGraftCollectCompNodesBag")) (by simp [refineGraftMod]))
+      (i "refGraftCollectCompNodesBag")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftCollectCompNodesBag
   have kCollectCN : Meets ws prog (idx "refGraftCollectCNPass")
     ((refGraftCollectCNPassSpec ws).withCost fun d _ =>
@@ -400,53 +403,53 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
       fun d _ => refGraftModCost_lin 115 90 d.nExp d.B (by decide) (by decide)
   have h_refGraftMergeIntoRow := refGraftMergeIntoRow_meets (ws := ws)
     (hdm "refGraftMergeIntoRow" (fun i => refGraftMergeIntoRow (i "refGraftInsertSorted"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftInsertSorted
   have h_refGraftInterIntoRow := refGraftInterIntoRow_meets (ws := ws)
     (hdm "refGraftInterIntoRow" (fun i => refGraftInterIntoRow (i "refGraftContains")
-      (i "refGraftInsertSorted")) (by simp [refineGraftMod]))
+      (i "refGraftInsertSorted")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftContains h_refGraftInsertSorted
   have h_refGraftFilterCompIntoRow := refGraftFilterCompIntoRow_meets (ws := ws)
     (hdm "refGraftFilterCompIntoRow" (fun i => refGraftFilterCompIntoRow
-      (i "refGraftInsertSorted")) (by simp [refineGraftMod]))
+      (i "refGraftInsertSorted")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftInsertSorted
   have h_refGraftMarkCompNodes := refGraftMarkCompNodes_meets (ws := ws)
-    (hdm "refGraftMarkCompNodes" (fun _ => refGraftMarkCompNodes) (by simp [refineGraftMod]))
+    (hdm "refGraftMarkCompNodes" (fun _ => refGraftMarkCompNodes) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftUnmarkCompNodes := refGraftUnmarkCompNodes_meets (ws := ws)
-    (hdm "refGraftUnmarkCompNodes" (fun _ => refGraftUnmarkCompNodes) (by simp [refineGraftMod]))
+    (hdm "refGraftUnmarkCompNodes" (fun _ => refGraftUnmarkCompNodes) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftProcessChild := refGraftProcessChild_meets (ws := ws)
     (hdm "refGraftProcessChild" (fun i => refGraftProcessChild (i "refAttachChild")
-      (i "refGraftMergeIntoRow")) (by simp [refineGraftMod]))
+      (i "refGraftMergeIntoRow")) (by first | mem_step | simp [refineGraftMod]))
     hatt h_refGraftMergeIntoRow
   have h_refGraftBuildNodeXBag := refGraftBuildNodeXBag_meets (ws := ws)
     (hdm "refGraftBuildNodeXBag" (fun i => refGraftBuildNodeXBag (i "refGraftInterIntoRow")
-      (i "refGraftProcessChild")) (by simp [refineGraftMod]))
+      (i "refGraftProcessChild")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftInterIntoRow h_refGraftProcessChild
   have h_refGraftBuildNodeBag := refGraftBuildNodeBag_meets (ws := ws)
     (hdm "refGraftBuildNodeBag" (fun i => refGraftBuildNodeBag (i "refGraftMergeIntoRow")
-      (i "refGraftFilterCompIntoRow")) (by simp [refineGraftMod]))
+      (i "refGraftFilterCompIntoRow")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftMergeIntoRow h_refGraftFilterCompIntoRow
   have h_refGraftBuildOneCompNode := refGraftBuildOneCompNode_meets (ws := ws)
     (hdm "refGraftBuildOneCompNode" (fun i => refGraftBuildOneCompNode (i "refGraftBuildNodeXBag")
-      (i "refGraftBuildNodeBag")) (by simp [refineGraftMod]))
+      (i "refGraftBuildNodeBag")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftBuildNodeXBag h_refGraftBuildNodeBag
   have h_refGraftBuildOneCompTree := refGraftBuildOneCompTree_meets (ws := ws)
     (hdm "refGraftBuildOneCompTree" (fun i => refGraftBuildOneCompTree
-      (i "refGraftBuildOneCompNode")) (by simp [refineGraftMod]))
+      (i "refGraftBuildOneCompNode")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftBuildOneCompNode
   have h_refGraftBuildUnbComp := refGraftBuildUnbComp_meets (ws := ws)
     (hdm "refGraftBuildUnbComp" (fun i => refGraftBuildUnbComp (i "refGraftMarkCompNodes")
-      (i "refGraftBuildOneCompTree") (i "refGraftUnmarkCompNodes")) (by simp [refineGraftMod]))
+      (i "refGraftBuildOneCompTree") (i "refGraftUnmarkCompNodes")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftMarkCompNodes h_refGraftBuildOneCompTree h_refGraftUnmarkCompNodes
   have h_refGraftBuildBlkComp := refGraftBuildBlkComp_meets (ws := ws)
-    (hdm "refGraftBuildBlkComp" (fun _ => refGraftBuildBlkComp) (by simp [refineGraftMod]))
+    (hdm "refGraftBuildBlkComp" (fun _ => refGraftBuildBlkComp) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBuildOneComp := refGraftBuildOneComp_meets (ws := ws)
     (hdm "refGraftBuildOneComp" (fun i => refGraftBuildOneComp (i "refGraftBuildUnbComp")
-      (i "refGraftBuildBlkComp")) (by simp [refineGraftMod]))
+      (i "refGraftBuildBlkComp")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftBuildUnbComp h_refGraftBuildBlkComp
   have h_refGraftBuildCompTreesPass := refGraftBuildCompTreesPass_meets (ws := ws)
     (hdm "refGraftBuildCompTreesPass" (fun i => refGraftBuildCompTreesPass
-      (i "refGraftBuildOneComp")) (by simp [refineGraftMod]))
+      (i "refGraftBuildOneComp")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftBuildOneComp
   have kTrees : Meets ws prog (idx "refGraftBuildCompTreesPass")
     ((refGraftBuildCompTreesPassSpec ws).withCost fun d _ =>
@@ -455,32 +458,32 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
       fun d _ => refGraftModCost_trees d.totalCompNodes d.numComps d.ctx.B
   have h_refGraftPhase2 := refGraftPhase2_meets (ws := ws)
     (hdm "refGraftPhase2" (fun i => refGraftPhase2 (i "fill") (i "refGraftComputeIfaces")
-      (i "refGraftCollectCNPass") (i "refGraftBuildCompTreesPass")) (by simp [refineGraftMod]))
+      (i "refGraftCollectCNPass") (i "refGraftBuildCompTreesPass")) (by first | mem_step | simp [refineGraftMod]))
     hfill kIfaces kCollectCN kTrees
   have h_refGraftCopyDXMeta := refGraftCopyDXMeta_meets (ws := ws)
-    (hdm "refGraftCopyDXMeta" (fun _ => refGraftCopyDXMeta) (by simp [refineGraftMod]))
+    (hdm "refGraftCopyDXMeta" (fun _ => refGraftCopyDXMeta) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftDedupRight := refGraftDedupRight_meets (ws := ws)
-    (hdm "refGraftDedupRight" (fun _ => refGraftDedupRight) (by simp [refineGraftMod]))
+    (hdm "refGraftDedupRight" (fun _ => refGraftDedupRight) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftCopyRow := refGraftCopyRow_meets (ws := ws)
-    (hdm "refGraftCopyRow" (fun _ => refGraftCopyRow) (by simp [refineGraftMod]))
+    (hdm "refGraftCopyRow" (fun _ => refGraftCopyRow) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftCopyDXBags := refGraftCopyDXBags_meets (ws := ws)
     (hdm "refGraftCopyDXBags" (fun i => refGraftCopyDXBags (i "refGraftCopyRow"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftCopyRow
   have h_refGraftMarkBagTop := refGraftMarkBagTop_meets (ws := ws)
-    (hdm "refGraftMarkBagTop" (fun _ => refGraftMarkBagTop) (by simp [refineGraftMod]))
+    (hdm "refGraftMarkBagTop" (fun _ => refGraftMarkBagTop) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBfsS := refGraftBfsS_meets (ws := ws)
-    (hdm "refGraftBfsS" (fun i => refGraftBfsS (i "refGraftMarkBagTop")) (by simp [refineGraftMod]))
+    (hdm "refGraftBfsS" (fun i => refGraftBfsS (i "refGraftMarkBagTop")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftMarkBagTop
   have h_refGraftDeepestTopWram := refGraftDeepestTop_meets (ws := ws)
-    (hdm "refGraftDeepestTopWram" (fun _ => refGraftDeepestTopWram) (by simp [refineGraftMod]))
+    (hdm "refGraftDeepestTopWram" (fun _ => refGraftDeepestTopWram) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftFindOneLeaf := refGraftFindOneLeaf_meets (ws := ws)
     (hdm "refGraftFindOneLeaf" (fun i => refGraftFindOneLeaf (i "refGraftDeepestTopWram")
-      (i "refFindSubsetLeaf")) (by simp [refineGraftMod]))
+      (i "refFindSubsetLeaf")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftDeepestTopWram hfsl
   have h_refGraftFindLeavesLoop := refGraftFindLeavesLoop_meets (ws := ws)
     (hdm "refGraftFindLeavesLoop" (fun i => refGraftFindLeavesLoop (i "refGraftFindOneLeaf"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftFindOneLeaf
   have kLeaves : Meets ws prog (idx "refGraftFindLeavesLoop")
     ((refGraftFindLeavesLoopSpec ws).withCost fun d _ =>
@@ -488,86 +491,86 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     h_refGraftFindLeavesLoop.withCost_mono
       fun d _ => refGraftModCost_leaves d.numComps d.B
   have h_refGraftClearBagMapV := refGraftClearBagMapV_meets (ws := ws)
-    (hdm "refGraftClearBagMapV" (fun _ => refGraftClearBagMapV) (by simp [refineGraftMod]))
+    (hdm "refGraftClearBagMapV" (fun _ => refGraftClearBagMapV) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftClearMapVS := refGraftClearMapVS_meets (ws := ws)
     (hdm "refGraftClearMapVS" (fun i => refGraftClearMapVS (i "refGraftClearBagMapV"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftClearBagMapV
   have h_refGraftGroupByLeaf := refGraftGroupByLeaf_meets (ws := ws)
-    (hdm "refGraftGroupByLeaf" (fun _ => refGraftGroupByLeaf) (by simp [refineGraftMod]))
+    (hdm "refGraftGroupByLeaf" (fun _ => refGraftGroupByLeaf) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBuildLogTbl := refGraftBuildLogTbl_meets (ws := ws)
-    (hdm "refGraftBuildLogTbl" (fun _ => refGraftBuildLogTbl) (by simp [refineGraftMod]))
+    (hdm "refGraftBuildLogTbl" (fun _ => refGraftBuildLogTbl) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftSumLeafWeightScaled := refGraftSumLeafWeightScaled_meets (ws := ws)
     (hdm "refGraftSumLeafWeightScaled" (fun _ => refGraftSumLeafWeightScaled)
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftZeroRange := refGraftZeroRange_meets (ws := ws)
-    (hdm "refGraftZeroRange" (fun _ => refGraftZeroRange) (by simp [refineGraftMod]))
+    (hdm "refGraftZeroRange" (fun _ => refGraftZeroRange) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBucketCountScaled := refGraftBucketCountScaled_meets (ws := ws)
     (hdm "refGraftBucketCountScaled" (fun _ => refGraftBucketCountScaled)
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBucketPrefix := refGraftBucketPrefix_meets (ws := ws)
-    (hdm "refGraftBucketPrefix" (fun _ => refGraftBucketPrefix) (by simp [refineGraftMod]))
+    (hdm "refGraftBucketPrefix" (fun _ => refGraftBucketPrefix) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBucketScatterScaled := refGraftBucketScatterScaled_meets (ws := ws)
     (hdm "refGraftBucketScatterScaled" (fun _ => refGraftBucketScatterScaled)
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftBucketOneLeafScaled := refGraftBucketOneLeafScaled_meets (ws := ws)
     (hdm "refGraftBucketOneLeafScaled" (fun i => refGraftBucketOneLeafScaled
       (i "refGraftSumLeafWeightScaled") (i "refGraftZeroRange") (i "refGraftBucketCountScaled")
-        (i "refGraftBucketPrefix") (i "refGraftBucketScatterScaled")) (by simp [refineGraftMod]))
+        (i "refGraftBucketPrefix") (i "refGraftBucketScatterScaled")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftSumLeafWeightScaled h_refGraftZeroRange h_refGraftBucketCountScaled
     h_refGraftBucketPrefix h_refGraftBucketScatterScaled
   have h_refGraftBuildBucketTrees := refGraftBuildBucketTrees_meets (ws := ws)
     (hdm "refGraftBuildBucketTrees" (fun i => refGraftBuildBucketTrees (i "ltBuildBalanced"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     hlt
   have h_refGraftJoinSpineWram := refGraftJoinSpineWram_meets (ws := ws)
-    (hdm "refGraftJoinSpineWram" (fun _ => refGraftJoinSpineWram) (by simp [refineGraftMod]))
+    (hdm "refGraftJoinSpineWram" (fun _ => refGraftJoinSpineWram) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftFillBags := refGraftFillBags_meets (ws := ws)
     (hdm "refGraftFillBags" (fun i => refGraftFillBags (i "refGraftCopyRow"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     h_refGraftCopyRow
   have h_refGraftBuildOneLeafTreeU := refGraftBuildOneLeafTreeU_meets (ws := ws)
     (hdm "refGraftBuildOneLeafTreeU" (fun i => refGraftBuildOneLeafTreeU
       (i "refGraftBucketOneLeafScaled") (i "refGraftBuildBucketTrees") (i "refGraftJoinSpineWram")
-        (i "refGraftFillBags")) (by simp [refineGraftMod]))
+        (i "refGraftFillBags")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftBucketOneLeafScaled h_refGraftBuildBucketTrees h_refGraftJoinSpineWram
     h_refGraftFillBags
   have h_refGraftBuildWeightedTreesU := refGraftBuildWeightedTreesU_meets (ws := ws)
     (hdm "refGraftBuildWeightedTreesU" (fun i => refGraftBuildWeightedTreesU
-      (i "refGraftBuildOneLeafTreeU")) (by simp [refineGraftMod]))
+      (i "refGraftBuildOneLeafTreeU")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftBuildOneLeafTreeU
   have h_refGraftPhase3 := refGraftPhase3_meets (ws := ws)
     (hdm "refGraftPhase3" (fun i => refGraftPhase3 (i "fill") (i "refGraftCopyDXMeta")
       (i "refGraftDedupRight") (i "refGraftCopyDXBags") (i "refGraftBfsS")
         (i "refGraftFindLeavesLoop") (i "refGraftClearMapVS") (i "refGraftGroupByLeaf")
-          (i "refGraftBuildLogTbl") (i "refGraftBuildWeightedTreesU")) (by simp [refineGraftMod]))
+          (i "refGraftBuildLogTbl") (i "refGraftBuildWeightedTreesU")) (by first | mem_step | simp [refineGraftMod]))
     hfill h_refGraftCopyDXMeta h_refGraftDedupRight h_refGraftCopyDXBags h_refGraftBfsS kLeaves
     h_refGraftClearMapVS h_refGraftGroupByLeaf h_refGraftBuildLogTbl
     h_refGraftBuildWeightedTreesU
   have h_refGraftPopFreeIds := refGraftPopFreeIds_meets (ws := ws)
-    (hdm "refGraftPopFreeIds" (fun _ => refGraftPopFreeIds) (by simp [refineGraftMod]))
+    (hdm "refGraftPopFreeIds" (fun _ => refGraftPopFreeIds) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftRemapPtrArr := refGraftRemapPtrArr_meets (ws := ws)
-    (hdm "refGraftRemapPtrArr" (fun _ => refGraftRemapPtrArr) (by simp [refineGraftMod]))
+    (hdm "refGraftRemapPtrArr" (fun _ => refGraftRemapPtrArr) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftFillAppNewPar := refGraftFillAppNewPar_meets (ws := ws)
-    (hdm "refGraftFillAppNewPar" (fun _ => refGraftFillAppNewPar) (by simp [refineGraftMod]))
+    (hdm "refGraftFillAppNewPar" (fun _ => refGraftFillAppNewPar) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftInstallGeomPrep := refGraftInstallGeomPrep_meets (ws := ws)
     (hdm "refGraftInstallGeomPrep" (fun i => refGraftInstallGeomPrep (i "refGraftPopFreeIds")
-      (i "refGraftRemapPtrArr") (i "refGraftFillAppNewPar")) (by simp [refineGraftMod]))
+      (i "refGraftRemapPtrArr") (i "refGraftFillAppNewPar")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftPopFreeIds h_refGraftRemapPtrArr h_refGraftFillAppNewPar
   have h_refGraftInstallNodesZero := refGraftInstallNodesZero_meets (ws := ws)
     (hdm "refGraftInstallNodesZero" (fun i => refGraftInstallNodesZero (i "refGraftCopyRow")
-      (i "refGraftZeroRange")) (by simp [refineGraftMod]))
+      (i "refGraftZeroRange")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftCopyRow h_refGraftZeroRange
   have h_refGraftRetireExp := refGraftRetireExp_meets (ws := ws)
-    (hdm "refGraftRetireExp" (fun _ => refGraftRetireExp) (by simp [refineGraftMod]))
+    (hdm "refGraftRetireExp" (fun _ => refGraftRetireExp) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftInstallGeomApply := refGraftInstallGeomApply_meets (ws := ws)
     (hdm "refGraftInstallGeomApply" (fun i => refGraftInstallGeomApply
       (i "refGraftInstallNodesZero") (i "tdReattachApps") (i "refGraftRetireExp"))
-        (by simp [refineGraftMod]))
+        (by first | mem_step | simp [refineGraftMod]))
     h_refGraftInstallNodesZero hreatt h_refGraftRetireExp
   have h_refGraftInstallGeom := refGraftInstallGeom_meets (ws := ws)
     (hdm "refGraftInstallGeom" (fun i => refGraftInstallGeom (i "refGraftInstallGeomPrep")
-      (i "refGraftInstallGeomApply")) (by simp [refineGraftMod]))
+      (i "refGraftInstallGeomApply")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftInstallGeomPrep h_refGraftInstallGeomApply
   have kGeom : Meets ws prog (idx "refGraftInstallGeom")
     ((refGraftInstallGeomSpec ws).withCost fun d _ =>
@@ -575,19 +578,19 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     h_refGraftInstallGeom.withCost_mono
       fun d _ => by wr_omega
   have h_refGraftBfsOrder := refGraftBfsOrder_meets (ws := ws)
-    (hdm "refGraftBfsOrder" (fun _ => refGraftBfsOrder) (by simp [refineGraftMod]))
+    (hdm "refGraftBfsOrder" (fun _ => refGraftBfsOrder) (by first | mem_step | simp [refineGraftMod]))
   have kBfsOrder : Meets ws prog (idx "refGraftBfsOrder")
     ((refGraftBfsOrderSpec ws).withCost fun d _ =>
       135 * d.kNew + 40) :=
     h_refGraftBfsOrder.withCost_mono
       fun d _ => by wr_omega
   have h_refGraftReverseArr := refGraftReverseArr_meets (ws := ws)
-    (hdm "refGraftReverseArr" (fun _ => refGraftReverseArr) (by simp [refineGraftMod]))
+    (hdm "refGraftReverseArr" (fun _ => refGraftReverseArr) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftUpdateHeights := refGraftUpdateHeights_meets (ws := ws)
-    (hdm "refGraftUpdateHeights" (fun _ => refGraftUpdateHeights) (by simp [refineGraftMod]))
+    (hdm "refGraftUpdateHeights" (fun _ => refGraftUpdateHeights) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftPlaceEdges := refGraftPlaceEdges_meets (ws := ws) (Tplace := fun B => Kx * (B + 1))
     (hdm "refGraftPlaceEdges" (fun i => refGraftPlaceEdges (i "tdPlaceEdge"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     hplaceE
   have kPlace : Meets ws prog (idx "refGraftPlaceEdges")
     ((refGraftPlaceEdgesSpec ws).withCost fun d _ =>
@@ -597,7 +600,7 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
   have h_refGraftInstallAux := refGraftInstallAux_meets (ws := ws)
     (hdm "refGraftInstallAux" (fun i => refGraftInstallAux (i "refGraftBfsOrder")
       (i "refGraftReverseArr") (i "tdComputeDepths") (i "refGraftUpdateHeights")
-        (i "tdUpdateTopList") (i "refGraftPlaceEdges")) (by simp [refineGraftMod]))
+        (i "tdUpdateTopList") (i "refGraftPlaceEdges")) (by first | mem_step | simp [refineGraftMod]))
     kBfsOrder h_refGraftReverseArr kDepths h_refGraftUpdateHeights htop kPlace
   have kAux : Meets ws prog (idx "refGraftInstallAux")
     ((refGraftInstallAuxSpec ws).withCost fun d _ =>
@@ -605,27 +608,27 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     h_refGraftInstallAux.withCost_mono
       fun d _ => refGraftModCost_aux Kx _ _
   have h_refGraftStage1 := refGraftStage1_meets (ws := ws)
-    (hdm "refGraftStage1" (fun i => refGraftStage1 (i "refGraftPhase1")) (by simp [refineGraftMod]))
+    (hdm "refGraftStage1" (fun i => refGraftStage1 (i "refGraftPhase1")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftPhase1
   have h_refGraftStage2 := refGraftStage2_meets (ws := ws)
-    (hdm "refGraftStage2" (fun i => refGraftStage2 (i "refGraftPhase2")) (by simp [refineGraftMod]))
+    (hdm "refGraftStage2" (fun i => refGraftStage2 (i "refGraftPhase2")) (by first | mem_step | simp [refineGraftMod]))
     h_refGraftPhase2
   have h_refGraftStage3 := refGraftStage3_meets (ws := ws)
     (hdm "refGraftStage3" (fun i => refGraftStage3 (i "fill") (i "refGraftPhase3"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     hfill h_refGraftPhase3
   have h_refGraftStage4a := refGraftStage4a_meets (ws := ws)
     (hdm "refGraftStage4a" (fun i => refGraftStage4a (i "refGraftInstallGeom"))
-      (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
     kGeom
   have h_refGraftStage4b := refGraftStage4b_meets (ws := ws)
     (hdm "refGraftStage4b" (fun i => refGraftStage4b (i "refGraftInstallAux") (i "stClearMarks"))
-      (by simp [refineGraftMod]))
-    kAux (hdm "stClearMarks" (fun _ => stClearMarks) (by simp [refineGraftMod]))
+      (by first | mem_step | simp [refineGraftMod]))
+    kAux (hdm "stClearMarks" (fun _ => stClearMarks) (by first | mem_step | simp [refineGraftMod]))
   have h_refGraftComponents := refGraftComponents_meets
     (hdm "refGraftComponents" (fun i => refGraftComponents (i "refGraftStage1")
       (i "refGraftStage2") (i "refGraftStage3") (i "refGraftStage4a") (i "refGraftStage4b"))
-        (by simp [refineGraftMod]))
+        (by first | mem_step | simp [refineGraftMod]))
     h_refGraftStage1 h_refGraftStage2 h_refGraftStage3 h_refGraftStage4a h_refGraftStage4b
   exact h_refGraftComponents.withCost_mono fun d _ => Nat.mul_le_mul_right _ (by wr_omega)
 

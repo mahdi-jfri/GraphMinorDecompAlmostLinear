@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterPiece
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cycle of a chord and a face arc (Lemma 10.7 for one letter)

@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.L107ChildPeelLabN
 public import MinorDecomp.Drivers.SmallSocietyCellMember
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closed-Form Helpers for W2 Opening Sets, Radial Path Ends, and Inner Masks (`L107ChildPrepMath`)

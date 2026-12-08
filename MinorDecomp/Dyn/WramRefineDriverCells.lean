@@ -2,6 +2,7 @@ module
 
 public import WordRAM.Sep.Layouts
 public import WordRAM.Sep.Exec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Disjoint arrays fit in the memory together

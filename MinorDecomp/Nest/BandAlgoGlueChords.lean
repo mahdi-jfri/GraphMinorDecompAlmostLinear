@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGluePiece
 public import MinorDecomp.Nest.BandAlgoGlueStrip
 public import MinorDecomp.Nest.BandAlgoCropMain
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue Procedures for Chord Pieces

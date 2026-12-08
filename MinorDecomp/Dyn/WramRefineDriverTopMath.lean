@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineDriverFront
 public import MinorDecomp.Dyn.WramRefineDriverMid
 public import MinorDecomp.Dyn.WramRefineDriverBack
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The layout of the scratch of `refRefine`

@@ -8,6 +8,7 @@ import MinorDecomp.Lean.SBDTreeMath
 import MinorDecomp.Lean.SmallAdhesionStep
 import MinorDecomp.Lean.TDToSBDTree
 import MinorDecomp.Lean.DownWLBag
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The invariant of Main Lemma 4.4 through a split

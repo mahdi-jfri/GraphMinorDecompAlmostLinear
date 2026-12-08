@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Statement.Society
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Improper transactions (allowing internal visits to `Ω`)

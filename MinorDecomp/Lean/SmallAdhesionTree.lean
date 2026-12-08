@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDStore
 import MinorDecomp.Lean.TreeBranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Parent edges of a stored superbranch decomposition

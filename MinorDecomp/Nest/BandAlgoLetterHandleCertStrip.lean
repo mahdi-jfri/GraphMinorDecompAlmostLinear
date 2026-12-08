@@ -11,6 +11,7 @@ public import MinorDecomp.Wall.StripCutsAlgoMain
 import all MinorDecomp.Nest.CropFamily
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two strips of a handle from the output of the strip program

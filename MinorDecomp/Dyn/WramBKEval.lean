@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBKEnumSize
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Transition Evaluator and Deterministic Module `bkTransMod` for `bkAutomatonDet`

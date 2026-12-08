@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.DiskSplitHyp
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The encoding of a cylinder as words

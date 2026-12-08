@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TubrAlgoMultHelpers
 public import MinorDecomp.Lean.SBDSplitFamily
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen, Lemma 13.10 (`lem:algdecompmultihyperedges`)

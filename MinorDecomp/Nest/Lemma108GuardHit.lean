@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108SideM
 public import MinorDecomp.Nest.Lemma108SubTx
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The guard test of a side (a step of `splitEntry`, the full test)

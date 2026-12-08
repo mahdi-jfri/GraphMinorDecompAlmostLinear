@@ -5,6 +5,7 @@ import all MinorDecomp.Surface.PasteWords
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sequential Simple-Face Paste Chains for the letter build (`BandAlgoLetterBuildPaste`)

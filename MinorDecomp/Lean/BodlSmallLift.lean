@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlSmallOut
 public import MinorDecomp.Lean.Centroid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.4 as a program

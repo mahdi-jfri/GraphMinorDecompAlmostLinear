@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.Lemma107LetterGivenIso
 import all MinorDecomp.Nest.InnerCrop
 import all MinorDecomp.Nest.BandAlgoLetterSphereCert
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The traced sphere of the handle program (Lemma 10.7)

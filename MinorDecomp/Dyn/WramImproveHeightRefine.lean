@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramImproveHeightUnbal
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Single Height-Refinement Step (`dynImproveUnbalRefine`, `[Dyn2023, §6, Lemma 6.1]`)

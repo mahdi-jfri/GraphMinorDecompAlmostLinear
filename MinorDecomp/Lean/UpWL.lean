@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.WellLinked
 public import MinorDecomp.Lean.Linkedness
 public import MinorDecomp.Lean.Superbranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mixed-`k`-well-linked decomposition (Korhonen, Section 10, mathematics)

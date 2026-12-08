@@ -1,6 +1,7 @@
 module
 
-public import MinorDecomp.Dyn.WramShallowCompPass
+public import MinorDecomp.Dyn.WramShallowRakePass
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One Full 2-Portal Rake-and-Compress Round (`[BH98, Lemma 2.2]`)
@@ -34,7 +35,7 @@ wram_def rcShallowRound (passRakeP passCompP applyRakeP applyCompP compactP copy
      pOutPar, pOutLeft, pOutRight, pOutBL, pOutBag, pTmp, pRes, m, capOut, B0, nextOut0) {
   _r1 := passRakeP(pCPar, pCLeft, pCRight, pAct, alive, m, pRole, pPartner)
   _r2 := passCompP(pCLeft, pCRight, pAct, alive, m, pRole, pPartner)
-  nxt1 := applyRakeP(pAct, alive, pRole, pPartner, pCLeft, pCRight, pOutNode, pTopBL, pBotBL, pTopBag, pBotBag,
+  nxt1 := applyRakeP(pAct, alive, pRole, pPartner, pCPar, pCLeft, pCRight, pOutNode, pTopBL, pBotBL, pTopBag, pBotBag,
                      pOutPar, pOutLeft, pOutRight, pOutBL, pOutBag, pTmp, m, capOut, B0, nextOut0)
   nxt2 := applyCompP(pAct, alive, pRole, pPartner, pCPar, pCLeft, pCRight, pOutNode, pTopBL, pBotBL, pTopBag, pBotBag,
                      pOutPar, pOutLeft, pOutRight, pOutBL, pOutBag, pTmp, m, capOut, B0, nxt1)
@@ -150,13 +151,6 @@ lemma block_two_split_sd (p : ℕ) :
   · rw [iSup_le_iff]; intro a; rw [iSup_le_iff]; intro b
     exact le_trans (by simp) (le_iSup (fun l : List ℕ => ⌜l.length = 2⌝ * Assn.list p l) [a, b])
 
-private lemma rcRakeApplyLoopModel_cPar (m capOut B0 : ℕ) (active role part topBL topBag : List ℕ)
-    (st0 : RcPassState) : ∀ k, (rcRakeApplyLoopModel m capOut B0 active role part topBL topBag st0 k).cPar = st0.cPar
-  | 0 => rfl
-  | k + 1 => by
-    dsimp only [rcRakeApplyLoopModel, rcRakeApplyStepModel]
-    split_ifs <;> exact rcRakeApplyLoopModel_cPar m capOut B0 active role part topBL topBag st0 k
-
 set_option maxHeartbeats 800000 in
 theorem rcShallowRound_meets {ws : ℕ} {prog : Program}
     {f passRakeP passCompP applyRakeP applyCompP compactP copyP : ℕ}
@@ -213,8 +207,6 @@ theorem rcShallowRound_meets {ws : ℕ} {prog : Program}
         p2.getD (d.active.getD i d.m) d.m < d.m ∧ d.active.getD i d.m ≠ p2.getD (d.active.getD i d.m) d.m ∧
         (rcCompApplyLoopModel d.m d.capOut d.B0 d.active r2 p2 d.topBL d.topBag st1 i).nextOut < d.capOut) :=
     fun i hi => ⟨hact_lt i hi, hcp_ok i hi⟩
-  have hst1_cPar : d.st0.cPar = st1.cPar := (rcRakeApplyLoopModel_cPar ..).symm
-  sep_apply (show Assn.list pCPar d.st0.cPar = Assn.list pCPar st1.cPar from congrArg _ hst1_cPar)
   sep_step from (RcPassIn.mk d.m d.alive d.capOut d.B0 d.active r2 p2 d.topBL d.topBag st1 d.capTmp)
   wr_set st2 := rcCompApplyLoopModel d.m d.capOut d.B0 d.active r2 p2 d.topBL d.topBag st1 d.alive
   sep_step from (RcCompactIn.mk d.m d.alive d.active r2 p2 d.m)

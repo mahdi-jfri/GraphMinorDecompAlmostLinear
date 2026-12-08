@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Mso.BuildTreePure
 public import MinorDecomp.Mso.Spec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM binary tree builder (`attachEdges`, `buildCombs`, `fixSentinel`, `emitTreeEdges`, `orderBinaryTree`, `buildTree`)

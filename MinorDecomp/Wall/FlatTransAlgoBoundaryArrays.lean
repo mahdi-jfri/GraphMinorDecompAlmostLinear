@@ -1,6 +1,7 @@
 module
 
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Accessing component boundary rows

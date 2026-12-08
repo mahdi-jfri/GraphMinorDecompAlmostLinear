@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownMultTurn
 public import MinorDecomp.Lean.DownSicInv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The loop of Lemma 9.4 over the nodes

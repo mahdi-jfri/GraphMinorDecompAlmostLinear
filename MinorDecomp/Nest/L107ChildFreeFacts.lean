@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.L107ChildHostMath
 public import MinorDecomp.Nest.L107ChildPrepSets
 public import MinorDecomp.Nest.L107ChildPrepSetsV
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the free vertices and edges of the children step

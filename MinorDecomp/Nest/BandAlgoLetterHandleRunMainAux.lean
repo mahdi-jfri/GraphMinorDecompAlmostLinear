@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.Lemma107ContractHandle
 public import MinorDecomp.Surface.Contract
 import MinorDecomp.Nest.BandAlgoLetterHandleRunStripAux
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Handle Run Helpers, Bounds, Hypothesis Specs, and Reclamation (`BandAlgoLetterHandleRunMainAux`)

@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.Lemma108Contract
 public import MinorDecomp.Nest.Lemma108PasteGlue
 public import MinorDecomp.Surface.LetterAlgo
 public import MinorDecomp.Surface.PasteMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinatorial and encoding lemmas for the output of `splitEntry`

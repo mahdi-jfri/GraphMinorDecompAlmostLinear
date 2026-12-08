@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleSphere
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of the host of a handle band, and its gap radial paths, as statements

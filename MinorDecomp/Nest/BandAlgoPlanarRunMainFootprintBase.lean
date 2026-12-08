@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunRect
 public import MinorDecomp.Nest.BandAlgoPlanarRunRefBand
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunMainFootprintBase
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Table Footprint Primitives (`BandAlgoPlanarRunMainFootprintBase`)
@@ -96,24 +97,6 @@ end
 
 /-! ## 1. Unconditional Length Facts -/
 
-private lemma lp_list_end_lt_single {w p : ℕ} {xs : List ℕ} {h : Heap} {c : ℤ}
-    (hh : Assn.list p xs h c) (hAddr : ∀ a, h a ≠ none → a + 1 < 2 ^ w)
-    (hp : p < 2 ^ w) : p + xs.length < 2 ^ w := by
-  rcases Nat.eq_zero_or_pos xs.length with h0 | hpos
-  · wr_omega
-  · have hmem : p + xs.length - 1 ∈ Set.Ico p (p + xs.length) := by simp only [Set.mem_Ico]; wr_omega
-    have := hAddr (p + xs.length - 1) (owns_list p xs h c hh _ hmem); wr_omega
-
-private lemma lp_list_elem_lt_single {w p : ℕ} {xs : List ℕ} {h : Heap} {c : ℤ} {mem : ℕ → ℕ}
-    (hh : Assn.list p xs h c) (hin : h.In mem) (hwo : ∀ a, mem a < 2 ^ w)
-    {i : ℕ} (hi : i < xs.length) : xs[i] < 2 ^ w := by
-  rw [Assn.list_eq_cells] at hh; obtain ⟨rfl, -⟩ := hh
-  have hmem : p + i ∈ Set.Ico p (p + xs.length) := by simp only [Set.mem_Ico]; wr_omega
-  have heq : Heap.restrict (Set.Ico p (p + xs.length)) (fun a => xs.getD (a - p) 0) (p + i) =
-      some (xs[i]) := by
-    rw [Heap.restrict_apply_of_mem hmem]; simp [hi]
-  rw [← hin (p + i) (xs[i]) heq]; exact hwo (p + i)
-
 public lemma lpCrop_len_facts (I : Lemma107PlanarInput) :
     let cr := planarCropDet I
     cr.vMask_g.length = I.S.graph.n ∧ cr.eMask_g.length = I.S.graph.m ∧
@@ -177,72 +160,56 @@ public lemma lpCropTabs_fits_of_addrLt {w : ℕ} {I : Lemma107PlanarInput} {pt :
     (hAddr : ∀ a, h a ≠ none → a + 1 < 2 ^ w)
     (hin : h.In mem) (hwo : ∀ a, mem a < 2 ^ w) : pt.Fits I w := by
   obtain ⟨hvL, heL, hbRL, hbXL, hbYL⟩ := lpCrop_len_facts I
-  unfold lpRunCropTabs at hh
-  obtain ⟨h, h28, c, c28, hh, hh28, hAddr, hA28, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h27, c, c27, hh, hh27, hAddr, hA27, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h26, c, c26, hh, hh26, hAddr, hA26, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h25, c, c25, hh, hh25, hAddr, hA25, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h24, c, c24, hh, hh24, hAddr, hA24, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h23, c, c23, hh, hh23, hAddr, hA23, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h22, c, c22, hh, hh22, hAddr, hA22, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h21, c, c21, hh, hh21, hAddr, hA21, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h20, c, c20, hh, hh20, hAddr, hA20, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h19, c, c19, hh, hh19, hAddr, hA19, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h18, c, c18, hh, hh18, hAddr, hA18, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h17, c, c17, hh, hh17, hAddr, hA17, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h16, c, c16, hh, hh16, hAddr, hA16, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h15, c, c15, hh, hh15, hAddr, hA15, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h14, c, c14, hh, hh14, hAddr, hA14, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h13, c, c13, hh, hh13, hAddr, hA13, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h12, c, c12, hh, hh12, hAddr, hA12, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h11, c, c11, hh, hh11, hAddr, hA11, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h10, c, c10, hh, hh10, hAddr, hA10, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h9, c, c9, hh, hh9, hAddr, hA9, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h8, c, c8, hh, hh8, hAddr, hA8, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h7, c, c7, hh, hh7, hAddr, hA7, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h6, c, c6, hh, hh6, hAddr, hA6, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h5, c, c5, hh, hh5, hAddr, hA5, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h4, c, c4, hh, hh4, hAddr, hA4, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h3, c, c3, hh, hh3, hAddr, hA3, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h2, c, c2, hh, hh2, hAddr, hA2, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h0, h1, c0, c1, hh0, hh1, hA0, hA1, hin0, -⟩ := lcPeel_mul hh hAddr hin
-  have hDL : (lpRunCropDesc I pt).length = 49 := rfl
-  have hpD : pt.pDesc + 49 < 2 ^ w := by
-    have hmem : pt.pDesc + 48 ∈ Set.Ico pt.pDesc (pt.pDesc + (lpRunCropDesc I pt).length) := by
-      simp only [Set.mem_Ico, hDL]; wr_omega
-    have := hA0 (pt.pDesc + 48) (owns_list _ _ h0 c0 hh0 _ hmem); wr_omega
-  have hs : ∀ i (hi : i < 49), (lpRunCropDesc I pt)[i]'(by wr_omega) < 2 ^ w := fun i hi =>
-    lp_list_elem_lt_single hh0 hin0 hwo (by wr_omega)
+  let cr := planarCropDet I
+  let r0 := I.c + 1
+  let r0Verts := (if h : r0 < I.s then (I.C ⟨r0, h⟩).verts else []).map fun v => cr.vInv.getD v 0
+  let ops := cr.outerCells.map Cell.ports
+  let ovs := cr.outerCells.map Cell.verts
+  let oes := cr.outerCells.map Cell.edges
+  let rest : List (ℕ × List ℕ) :=
+    [(pt.pOmG, cr.Ω_g), (pt.pVMask, cr.vMask_g), (pt.pEMask, cr.eMask_g),
+     (pt.pOutT0, mapT0Table cr.M_out.toMap), (pt.pOutT1, mapT1Table cr.M_out.toMap),
+     (pt.pOutT2, mapT2Table cr.M_out.toMap), (pt.pOutLb, nodeMapLabEnc cr.M_out),
+     (pt.pOutFace, cr.outerCells.map Cell.face), (pt.pOutNp, cr.outerCells.map fun c => c.ports.length),
+     (pt.pOutPF, ops.flatten), (pt.pOutPO, csrListOffs ops),
+     (pt.pOutVF, ovs.flatten), (pt.pOutVO, csrListOffs ovs),
+     (pt.pOutEF, oes.flatten), (pt.pOutEO, csrListOffs oes),
+     (pt.pSgG, cr.S_g.graph.encode), (pt.pSgSites, cr.S_g.sites), (pt.pR0Verts, r0Verts),
+     (pt.pKeptV, cr.keptV), (pt.pKeptE, cr.keptE),
+     (pt.pBRay, cr.bRay), (pt.pBX0, cr.bX0), (pt.pBY0, cr.bY0),
+     (pt.pXsub, cr.X_sub), (pt.pYsub, cr.Y_sub),
+     (pt.pPcrop, cr.P_crop.encode), (pt.pGdcrop, cr.Gd_crop.encode), (pt.pMCI0, cr.mCI0)]
+  obtain ⟨hpD, hk⟩ := lcListFold_fits rest 49 28 rfl rfl 0 (by decide) rfl hh hAddr hin hwo
   dsimp only [LpRunCropPtrs.Fits]
-  refine ⟨hpD,
-    lp_list_end_lt_single hh1 hA1 (hs 0 (by wr_omega)),
-    by rw [← hvL]; exact lp_list_end_lt_single hh2 hA2 (hs 1 (by wr_omega)),
-    by rw [← heL]; exact lp_list_end_lt_single hh3 hA3 (hs 2 (by wr_omega)),
-    by rw [← mapT0Table_length]; exact lp_list_end_lt_single hh4 hA4 (hs 3 (by wr_omega)),
-    by rw [← mapT1Table_length]; exact lp_list_end_lt_single hh5 hA5 (hs 4 (by wr_omega)),
-    by rw [← mapT2Table_length]; exact lp_list_end_lt_single hh6 hA6 (hs 5 (by wr_omega)),
-    by rw [← nodeMapLabEnc_length]; exact lp_list_end_lt_single hh7 hA7 (hs 6 (by wr_omega)),
-    by simpa using lp_list_end_lt_single hh8 hA8 (hs 7 (by wr_omega)),
-    by simpa using lp_list_end_lt_single hh9 hA9 (hs 8 (by wr_omega)),
-    lp_list_end_lt_single hh10 hA10 (hs 9 (by wr_omega)),
-    by have := lp_list_end_lt_single hh11 hA11 (hs 10 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
-    lp_list_end_lt_single hh12 hA12 (hs 11 (by wr_omega)),
-    by have := lp_list_end_lt_single hh13 hA13 (hs 12 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
-    lp_list_end_lt_single hh14 hA14 (hs 13 (by wr_omega)),
-    by have := lp_list_end_lt_single hh15 hA15 (hs 14 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
-    lp_list_end_lt_single hh16 hA16 (hs 15 (by wr_omega)),
-    lp_list_end_lt_single hh17 hA17 (hs 16 (by wr_omega)),
-    by have := lp_list_end_lt_single hh18 hA18 (hs 17 (by wr_omega)); simp only [List.length_map] at this; split_ifs at this ⊢ <;> simpa using this,
-    lp_list_end_lt_single hh19 hA19 (hs 18 (by wr_omega)),
-    lp_list_end_lt_single hh20 hA20 (hs 19 (by wr_omega)),
-    by rw [← hbRL]; exact lp_list_end_lt_single hh21 hA21 (hs 20 (by wr_omega)),
-    by rw [← hbXL]; exact lp_list_end_lt_single hh22 hA22 (hs 21 (by wr_omega)),
-    by rw [← hbYL]; exact lp_list_end_lt_single hh23 hA23 (hs 22 (by wr_omega)),
-    lp_list_end_lt_single hh24 hA24 (hs 23 (by wr_omega)),
-    lp_list_end_lt_single hh25 hA25 (hs 24 (by wr_omega)),
-    lp_list_end_lt_single hh26 hA26 (hs 25 (by wr_omega)),
-    lp_list_end_lt_single hh27 hA27 (hs 26 (by wr_omega)),
-    lp_list_end_lt_single hh28 hA28 (hs 27 (by wr_omega))⟩
+  refine ⟨hpD (by decide),
+    hk 0 (by decide),
+    by rw [← hvL]; exact hk 1 (by decide),
+    by rw [← heL]; exact hk 2 (by decide),
+    by rw [← mapT0Table_length]; exact hk 3 (by decide),
+    by rw [← mapT1Table_length]; exact hk 4 (by decide),
+    by rw [← mapT2Table_length]; exact hk 5 (by decide),
+    by rw [← nodeMapLabEnc_length]; exact hk 6 (by decide),
+    lcMap_len_lt (hk 7 (by decide)),
+    lcMap_len_lt (hk 8 (by decide)),
+    hk 9 (by decide),
+    lcCsrOffs_map_lt (hk 10 (by decide)),
+    hk 11 (by decide),
+    lcCsrOffs_map_lt (hk 12 (by decide)),
+    hk 13 (by decide),
+    lcCsrOffs_map_lt (hk 14 (by decide)),
+    hk 15 (by decide),
+    hk 16 (by decide),
+    by have := lcMap_len_lt (hk 17 (by decide)); dsimp only [rest, r0] at this; split_ifs at this ⊢ <;> simpa using this,
+    hk 18 (by decide),
+    hk 19 (by decide),
+    by rw [← hbRL]; exact hk 20 (by decide),
+    by rw [← hbXL]; exact hk 21 (by decide),
+    by rw [← hbYL]; exact hk 22 (by decide),
+    hk 23 (by decide),
+    hk 24 (by decide),
+    hk 25 (by decide),
+    hk 26 (by decide),
+    hk 27 (by decide)⟩
 
 public lemma lpAddrLt_rectTabs {w : ℕ} {I : Lemma107PlanarInput} {st : PlanarStripOut}
     {pt : LpRunRectPtrs}
@@ -279,60 +246,47 @@ public lemma lpRectTabs_fits_of_addrLt {w : ℕ} {I : Lemma107PlanarInput} {st :
     (hin : h.In mem) (hwo : ∀ a, mem a < 2 ^ w) : pt.Fits I st w := by
   have hzL := lpRect_zMask_len I st
   obtain ⟨hvL, heL⟩ := hrm
-  unfold lpRunRectTabs at hh
-  obtain ⟨h, h22, c, c22, hh, hh22, hAddr, hA22, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h21, c, c21, hh, hh21, hAddr, hA21, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h20, c, c20, hh, hh20, hAddr, hA20, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h19, c, c19, hh, hh19, hAddr, hA19, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h18, c, c18, hh, hh18, hAddr, hA18, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h17, c, c17, hh, hh17, hAddr, hA17, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h16, c, c16, hh, hh16, hAddr, hA16, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h15, c, c15, hh, hh15, hAddr, hA15, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h14, c, c14, hh, hh14, hAddr, hA14, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h13, c, c13, hh, hh13, hAddr, hA13, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h12, c, c12, hh, hh12, hAddr, hA12, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h11, c, c11, hh, hh11, hAddr, hA11, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h10, c, c10, hh, hh10, hAddr, hA10, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h9, c, c9, hh, hh9, hAddr, hA9, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h8, c, c8, hh, hh8, hAddr, hA8, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h7, c, c7, hh, hh7, hAddr, hA7, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h6, c, c6, hh, hh6, hAddr, hA6, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h5, c, c5, hh, hh5, hAddr, hA5, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h4, c, c4, hh, hh4, hAddr, hA4, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h3, c, c3, hh, hh3, hAddr, hA3, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h, h2, c, c2, hh, hh2, hAddr, hA2, hin, -⟩ := lcPeel_mul hh hAddr hin
-  obtain ⟨h0, h1, c0, c1, hh0, hh1, hA0, hA1, hin0, -⟩ := lcPeel_mul hh hAddr hin
-  have hDL : (lpRunRectDesc I st pt).length = 38 := rfl
-  have hpD : pt.pDesc + 38 < 2 ^ w := by
-    have hmem : pt.pDesc + 37 ∈ Set.Ico pt.pDesc (pt.pDesc + (lpRunRectDesc I st pt).length) := by
-      simp only [Set.mem_Ico, hDL]; wr_omega
-    have := hA0 (pt.pDesc + 37) (owns_list _ _ h0 c0 hh0 _ hmem); wr_omega
-  have hs : ∀ i (hi : i < 38), (lpRunRectDesc I st pt)[i]'(by wr_omega) < 2 ^ w := fun i hi =>
-    lp_list_elem_lt_single hh0 hin0 hwo (by wr_omega)
+  let cr := planarCropDet I
+  let rc2 := planarRectDet I cr st
+  let rps := rc2.rectCells.map Cell.ports
+  let rvs := rc2.rectCells.map Cell.verts
+  let res := rc2.rectCells.map Cell.edges
+  let rest : List (ℕ × List ℕ) :=
+    [(pt.pZl, rc2.Zl), (pt.pZMask, rc2.zMask),
+     (pt.pSelAll, rc2.selAll), (pt.pRailsS, (Transaction.mk rc2.rails_S).encode),
+     (pt.pRectT0, mapT0Table rc2.M_rect.toMap), (pt.pRectT1, mapT1Table rc2.M_rect.toMap),
+     (pt.pRectT2, mapT2Table rc2.M_rect.toMap), (pt.pRectLb, nodeMapLabEnc rc2.M_rect),
+     (pt.pRectFace, rc2.rectCells.map Cell.face), (pt.pRectNp, rc2.rectCells.map fun c => c.ports.length),
+     (pt.pRectPF, rps.flatten), (pt.pRectPO, csrListOffs rps),
+     (pt.pRectVF, rvs.flatten), (pt.pRectVO, csrListOffs rvs),
+     (pt.pRectEF, res.flatten), (pt.pRectEO, csrListOffs res),
+     (pt.pRectVMask, rc2.rectVMask), (pt.pRectEMask, rc2.rectEMask),
+     (pt.pInX, rc2.inX), (pt.pInR, rc2.inR), (pt.pInY, rc2.inY), (pt.pInL, rc2.inL)]
+  obtain ⟨hpD, hk⟩ := lcListFold_fits rest 38 22 rfl rfl 0 (by decide) rfl hh hAddr hin hwo
   dsimp only [LpRunRectPtrs.Fits]
-  refine ⟨hpD,
-    lp_list_end_lt_single hh1 hA1 (hs 0 (by wr_omega)),
-    by rw [← hzL]; exact lp_list_end_lt_single hh2 hA2 (hs 1 (by wr_omega)),
-    lp_list_end_lt_single hh3 hA3 (hs 2 (by wr_omega)),
-    lp_list_end_lt_single hh4 hA4 (hs 3 (by wr_omega)),
-    by rw [← mapT0Table_length]; exact lp_list_end_lt_single hh5 hA5 (hs 4 (by wr_omega)),
-    by rw [← mapT1Table_length]; exact lp_list_end_lt_single hh6 hA6 (hs 5 (by wr_omega)),
-    by rw [← mapT2Table_length]; exact lp_list_end_lt_single hh7 hA7 (hs 6 (by wr_omega)),
-    by rw [← nodeMapLabEnc_length]; exact lp_list_end_lt_single hh8 hA8 (hs 7 (by wr_omega)),
-    by simpa using lp_list_end_lt_single hh9 hA9 (hs 8 (by wr_omega)),
-    by simpa using lp_list_end_lt_single hh10 hA10 (hs 9 (by wr_omega)),
-    lp_list_end_lt_single hh11 hA11 (hs 10 (by wr_omega)),
-    by have := lp_list_end_lt_single hh12 hA12 (hs 11 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
-    lp_list_end_lt_single hh13 hA13 (hs 12 (by wr_omega)),
-    by have := lp_list_end_lt_single hh14 hA14 (hs 13 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
-    lp_list_end_lt_single hh15 hA15 (hs 14 (by wr_omega)),
-    by have := lp_list_end_lt_single hh16 hA16 (hs 15 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
-    by rw [← hvL]; exact lp_list_end_lt_single hh17 hA17 (hs 16 (by wr_omega)),
-    by rw [← heL]; exact lp_list_end_lt_single hh18 hA18 (hs 17 (by wr_omega)),
-    lp_list_end_lt_single hh19 hA19 (hs 18 (by wr_omega)),
-    lp_list_end_lt_single hh20 hA20 (hs 19 (by wr_omega)),
-    lp_list_end_lt_single hh21 hA21 (hs 20 (by wr_omega)),
-    lp_list_end_lt_single hh22 hA22 (hs 21 (by wr_omega))⟩
+  refine ⟨hpD (by decide),
+    hk 0 (by decide),
+    by rw [← hzL]; exact hk 1 (by decide),
+    hk 2 (by decide),
+    hk 3 (by decide),
+    by rw [← mapT0Table_length]; exact hk 4 (by decide),
+    by rw [← mapT1Table_length]; exact hk 5 (by decide),
+    by rw [← mapT2Table_length]; exact hk 6 (by decide),
+    by rw [← nodeMapLabEnc_length]; exact hk 7 (by decide),
+    lcMap_len_lt (hk 8 (by decide)),
+    lcMap_len_lt (hk 9 (by decide)),
+    hk 10 (by decide),
+    lcCsrOffs_map_lt (hk 11 (by decide)),
+    hk 12 (by decide),
+    lcCsrOffs_map_lt (hk 13 (by decide)),
+    hk 14 (by decide),
+    lcCsrOffs_map_lt (hk 15 (by decide)),
+    by rw [← hvL]; exact hk 16 (by decide),
+    by rw [← heL]; exact hk 17 (by decide),
+    hk 18 (by decide),
+    hk 19 (by decide),
+    hk 20 (by decide),
+    hk 21 (by decide)⟩
 
 public lemma lpHeapCard_cropTabs (I : Lemma107PlanarInput) (pt : LpRunCropPtrs) :
     LcHeapCard (lpCropTabsCard I) (lpRunCropTabs I pt) := by

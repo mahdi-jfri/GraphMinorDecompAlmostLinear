@@ -6,6 +6,7 @@ public import MinorDecomp.Lean.TubrAlgoMath
 
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Smallchip Packing Helpers for Lemma 13.7

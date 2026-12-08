@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Thm12CoreOk
 public import MinorDecomp.Lean.Thm12LoadT
 public import MinorDecomp.Lean.Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: a lean decomposition of `G * I`

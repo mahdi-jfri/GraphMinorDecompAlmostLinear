@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandExt
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Extending child linkages by legs

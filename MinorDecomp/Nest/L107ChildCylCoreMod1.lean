@@ -8,6 +8,8 @@ public import MinorDecomp.Wall.Lemma131PeelHelpers
 public import MinorDecomp.Nest.ScanAlgo
 import MinorDecomp.Nest.L107ChildCylStage1
 import MinorDecomp.Nest.L107ChildPeelLabN
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Sub-Module of `l107ChildCylCore` (`L107ChildCylCoreMod1`)
@@ -69,8 +71,8 @@ end
 
 public section
 
-theorem l107ChildCylCoreMod1_names_nodup : l107ChildCylCoreMod1.names.Nodup :=
-  nodup_of_check (by decide)
+theorem l107ChildCylCoreMod1_names_nodup : l107ChildCylCoreMod1.names.Nodup := by
+  fast_names_nodup
 
 theorem l107ChildCylCoreMod1_noRand : l107ChildCylCoreMod1.NoRand :=
   Module.noRand_of_check fun _ => rfl

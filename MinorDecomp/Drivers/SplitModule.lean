@@ -4,6 +4,9 @@ public import MinorDecomp.Drivers.SplitAlmostLinear
 public import MinorDecomp.Drivers.SplitPolyBounds
 public import MinorDecomp.Drivers.SplitSubMods
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linked deterministic module for Lemma 5.1 (`SplitModule`)
@@ -228,78 +231,18 @@ private lemma splitChunk5_eq : splitChunk5 = splitChunk5a ++ splitChunk5b :=
   (List.take_append_drop 38 splitChunk5).symm
 
 private lemma splitChunk5_nodup : splitChunk5.Nodup := by
-  rw [splitChunk5_eq]
-  refine List.nodup_append.mpr ⟨nodup_of_check (by decide), nodup_of_check (by decide),
-    listsDisjoint_sound (by decide)⟩
+  fast_names_nodup
 
 private theorem splitStaticMods_names_nodup (le lf rq rf se sf sb : String) :
     (linkNames (splitStaticMods le lf rq rf se sf sb)).Nodup := by
   rw [splitStaticMods_names_chunks]
-  have h1 : splitChunk1.Nodup := nodup_of_check (by decide)
-  have h2 : splitChunk2.Nodup := nodup_of_check (by decide)
-  have h3 : splitChunk3.Nodup := nodup_of_check (by decide)
-  have h4 : splitChunk4.Nodup := nodup_of_check (by decide)
-  have h5 : splitChunk5.Nodup := splitChunk5_nodup
-  have d45 : ∀ x ∈ splitChunk4, ∀ y ∈ splitChunk5, x ≠ y := fun x hx y hy => by
-    rw [splitChunk5_eq] at hy
-    rcases List.mem_append.mp hy with hy | hy
-    · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk4 splitChunk5a = true) x hx y hy
-    · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk4 splitChunk5b = true) x hx y hy
-  have h45 : (splitChunk4 ++ splitChunk5).Nodup := List.nodup_append.mpr ⟨h4, h5, d45⟩
-  have h345 : (splitChunk3 ++ (splitChunk4 ++ splitChunk5)).Nodup := by
-    refine List.nodup_append.mpr ⟨h3, h45, fun x hx y hy => ?_⟩
-    rcases List.mem_append.mp hy with hy | hy
-    · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk3 splitChunk4 = true) x hx y hy
-    · rw [splitChunk5_eq] at hy
-      rcases List.mem_append.mp hy with hy | hy
-      · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk3 splitChunk5a = true) x hx y hy
-      · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk3 splitChunk5b = true) x hx y hy
-  have h2345 : (splitChunk2 ++ (splitChunk3 ++ (splitChunk4 ++ splitChunk5))).Nodup := by
-    refine List.nodup_append.mpr ⟨h2, h345, fun x hx y hy => ?_⟩
-    rcases List.mem_append.mp hy with hy | hy
-    · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk2 splitChunk3 = true) x hx y hy
-    · rcases List.mem_append.mp hy with hy | hy
-      · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk2 splitChunk4 = true) x hx y hy
-      · rw [splitChunk5_eq] at hy
-        rcases List.mem_append.mp hy with hy | hy
-        · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk2 splitChunk5a = true) x hx y hy
-        · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk2 splitChunk5b = true) x hx y hy
-  refine List.nodup_append.mpr ⟨h1, h2345, fun x hx y hy => ?_⟩
-  rcases List.mem_append.mp hy with hy | hy
-  · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk1 splitChunk2 = true) x hx y hy
-  · rcases List.mem_append.mp hy with hy | hy
-    · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk1 splitChunk3 = true) x hx y hy
-    · rcases List.mem_append.mp hy with hy | hy
-      · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk1 splitChunk4 = true) x hx y hy
-      · rw [splitChunk5_eq] at hy
-        rcases List.mem_append.mp hy with hy | hy
-        · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk1 splitChunk5a = true) x hx y hy
-        · exact listsDisjoint_sound (by decide : listsDisjoint splitChunk1 splitChunk5b = true) x hx y hy
-
-private theorem splitStaticMods_no_colon (le lf rq rf se sf sb : String) :
-    ∀ x ∈ linkNames (splitStaticMods le lf rq rf se sf sb), ':' ∉ x.toList := by
-  rw [splitStaticMods_names_chunks]
-  intro x hx
-  rcases List.mem_append.mp hx with hx | hx
-  · exact noColonList_sound (by decide : noColonList splitChunk1 = true) x hx
-  · rcases List.mem_append.mp hx with hx | hx
-    · exact noColonList_sound (by decide : noColonList splitChunk2 = true) x hx
-    · rcases List.mem_append.mp hx with hx | hx
-      · exact noColonList_sound (by decide : noColonList splitChunk3 = true) x hx
-      · rcases List.mem_append.mp hx with hx | hx
-        · exact noColonList_sound (by decide : noColonList splitChunk4 = true) x hx
-        · rw [splitChunk5_eq] at hx
-          rcases List.mem_append.mp hx with hx | hx
-          · exact noColonList_sound (by decide : noColonList splitChunk5a = true) x hx
-          · exact noColonList_sound (by decide : noColonList splitChunk5b = true) x hx
+  fast_names_nodup
 
 private theorem splitStaticMods_no_external_prefix (le lf rq rf se sf sb : String) :
     ∀ x ∈ linkNames (splitStaticMods le lf rq rf se sf sb),
       (∀ z, x ≠ "lean:" ++ z) ∧ (∀ z, x ≠ "rm:" ++ z) ∧ (∀ z, x ≠ "surf:" ++ z) := by
-  intro x hx
-  have hnc := splitStaticMods_no_colon le lf rq rf se sf sb x hx
-  refine ⟨fun z heq => hnc ?_, fun z heq => hnc ?_, fun z heq => hnc ?_⟩ <;>
-    (rw [heq, String.toList_append]; simp)
+  rw [splitStaticMods_names_chunks]
+  fast_names_avoids
 
 private theorem ne_of_distinct_prefix {p₁ p₂ : String} (hdiff : ∀ a b, p₁ ++ a ≠ p₂ ++ b)
     {m₁ m₂ : Module String} :
@@ -376,53 +319,53 @@ private theorem splitMod_meets_main {w : ℕ} {p : Program} {idx : String → �
     Meets w p (idx "splitMain") (splitSpec w (splitROf P.σ P.Q) (splitBetaOf P.σ P.Q)
       (splitLinFactorOf P.σ P.Q) (splitMainBudget P)) := by
   have hdrv : (splitDriverMod le lf rq rf se sf sb).Placed p idx :=
-    placed_mem_splitMod hpl (by simp [splitStaticMods])
+    placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods])
   by_cases hw : 1 < 2 ^ w
-  · have hsh : splitHelpersMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hwe : wallExtractMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hl71 : lemma71Mod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hl61 : lemma61Mod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hch : lemma61ChordsMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have htb : torsoBuildMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hmc : mapCompressMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have ho : orderedBagsMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hcent : centroidMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hfl : flowMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hg : wramGraphMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have ha : arrayMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hs : stackMod.Placed p idx := placed_mem_splitMod hpl (by simp [splitStaticMods, splitBaseModList])
-    have hcopy := copy_meets (w := w) (arrayMod_get ha (n := "copy") (by simp [arrayMod]))
-    have hfill := fill_meets (w := w) (arrayMod_get ha (n := "fill") (by simp [arrayMod]))
-    have hmark := ordMarkList_meets (w := w) (ho.get (n := "ordMarkList") (b := fun _ => ordMarkList) (by simp [orderedBagsMod]))
+  · have hsh : splitHelpersMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hwe : wallExtractMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hl71 : lemma71Mod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hl61 : lemma61Mod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hch : lemma61ChordsMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have htb : torsoBuildMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hmc : mapCompressMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have ho : orderedBagsMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hcent : centroidMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hfl : flowMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hg : wramGraphMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have ha : arrayMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hs : stackMod.Placed p idx := placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods, splitBaseModList])
+    have hcopy := copy_meets (w := w) (arrayMod_get ha (n := "copy") (by first | mem_step | simp [arrayMod]))
+    have hfill := fill_meets (w := w) (arrayMod_get ha (n := "fill") (by first | mem_step | simp [arrayMod]))
+    have hmark := ordMarkList_meets (w := w) (ho.get (n := "ordMarkList") (b := fun _ => ordMarkList) (by first | mem_step | simp [orderedBagsMod]))
     have hinc := split_incBuild_meets hw hg ha
-    have hpow := splitMulPow_meets (w := w) (hdrv.get (n := "splitMulPow") (b := fun _ => splitMulPow) (by simp [splitDriverMod]))
+    have hpow := splitMulPow_meets (w := w) (hdrv.get (n := "splitMulPow") (b := fun _ => splitMulPow) (by first | mem_step | simp [splitDriverMod]))
     have hforc := splitForcingBound_meets (hdrv.get (n := "splitForcingBound")
-      (b := fun idx => splitForcingBound (idx "splitMulPow")) (by simp [splitDriverMod])) hpow
+      (b := fun idx => splitForcingBound (idx "splitMulPow")) (by first | mem_step | simp [splitDriverMod])) hpow
     have hchr := splitComputeHR_meets (hsh.get (n := "splitComputeHR")
-      (b := fun idx => splitComputeHR (idx "splitForcingBound")) (by simp [splitHelpersMod])) hforc
-    have hzero := splitZeroCase_meets (w := w) (hsh.get (n := "splitZeroCase") (b := fun _ => splitZeroCase) (by simp [splitHelpersMod]))
-    have hwm := splitWriteMeta5_meets (w := w) (hdrv.get (n := "splitWriteMeta5") (b := fun _ => splitWriteMeta5) (by simp [splitDriverMod]))
+      (b := fun idx => splitComputeHR (idx "splitForcingBound")) (by first | mem_step | simp [splitHelpersMod])) hforc
+    have hzero := splitZeroCase_meets (w := w) (hsh.get (n := "splitZeroCase") (b := fun _ => splitZeroCase) (by first | mem_step | simp [splitHelpersMod]))
+    have hwm := splitWriteMeta5_meets (w := w) (hdrv.get (n := "splitWriteMeta5") (b := fun _ => splitWriteMeta5) (by first | mem_step | simp [splitDriverMod]))
     have hhr := splitMainHR_meets (hdrv.get (n := "splitMainHR")
-      (b := fun idx => splitMainHR (idx ("surf:" ++ sb)) (idx "splitComputeHR")) (by simp [splitDriverMod])) hsb hchr
+      (b := fun idx => splitMainHR (idx ("surf:" ++ sb)) (idx "splitComputeHR")) (by first | mem_step | simp [splitDriverMod])) hsb hchr
     have hpref := splitMainPrefix_meets (P := P) (hdrv.get (n := "splitMainPrefix")
-      (b := fun idx => splitMainPrefix (idx "splitMainHR") (idx ("lean:" ++ le)) (idx "splitWriteMeta5")) (by simp [splitDriverMod]))
+      (b := fun idx => splitMainPrefix (idx "splitMainHR") (idx ("lean:" ++ le)) (idx "splitWriteMeta5")) (by first | mem_step | simp [splitDriverMod]))
       hhr hlean hwm
     -- Centroid extraction
-    have hscan1 := splitScanOneBag_meets (w := w) (hdrv.get (n := "splitScanOneBag") (b := fun _ => splitScanOneBag) (by simp [splitDriverMod]))
+    have hscan1 := splitScanOneBag_meets (w := w) (hdrv.get (n := "splitScanOneBag") (b := fun _ => splitScanOneBag) (by first | mem_step | simp [splitDriverMod]))
     have hscanA := splitScanAllBags_meets (hdrv.get (n := "splitScanAllBags")
-      (b := fun idx => splitScanAllBags (idx "splitScanOneBag")) (by simp [splitDriverMod])) hscan1
-    have hbagWt := centroidBagWt_meets (w := w) (hcent.get (n := "centroidBagWt") (b := fun _ => centroidBagWt) (by simp [centroidMod]))
-    have hbfsSc := centroidBfsScan_meets (w := w) (hcent.get (n := "centroidBfsScan") (b := fun _ => centroidBfsScan) (by simp [centroidMod]))
-    have hbfs := centroidBfs_meets (hcent.get (n := "centroidBfs") (b := fun idx => centroidBfs (idx "centroidBfsScan")) (by simp [centroidMod])) hbfsSc
-    have hsums := centroidSubtreeSums_meets (w := w) (hcent.get (n := "centroidSubtreeSums") (b := fun _ => centroidSubtreeSums) (by simp [centroidMod]))
-    have hcstep := splitCentroidStep_meets (w := w) (hdrv.get (n := "splitCentroidStep") (b := fun _ => splitCentroidStep) (by simp [splitDriverMod]))
+      (b := fun idx => splitScanAllBags (idx "splitScanOneBag")) (by first | mem_step | simp [splitDriverMod])) hscan1
+    have hbagWt := centroidBagWt_meets (w := w) (hcent.get (n := "centroidBagWt") (b := fun _ => centroidBagWt) (by first | mem_step | simp [centroidMod]))
+    have hbfsSc := centroidBfsScan_meets (w := w) (hcent.get (n := "centroidBfsScan") (b := fun _ => centroidBfsScan) (by first | mem_step | simp [centroidMod]))
+    have hbfs := centroidBfs_meets (hcent.get (n := "centroidBfs") (b := fun idx => centroidBfs (idx "centroidBfsScan")) (by first | mem_step | simp [centroidMod])) hbfsSc
+    have hsums := centroidSubtreeSums_meets (w := w) (hcent.get (n := "centroidSubtreeSums") (b := fun _ => centroidSubtreeSums) (by first | mem_step | simp [centroidMod]))
+    have hcstep := splitCentroidStep_meets (w := w) (hdrv.get (n := "splitCentroidStep") (b := fun _ => splitCentroidStep) (by first | mem_step | simp [splitDriverMod]))
     have hcwalk := splitCentroidWalk_meets (hdrv.get (n := "splitCentroidWalk")
-      (b := fun idx => splitCentroidWalk (idx "splitCentroidStep")) (by simp [splitDriverMod])) hcstep
-    have happ := l71AppendUnseen_meets (w := w) (hl71.get (n := "l71AppendUnseen") (b := fun _ => l71AppendUnseen) (by simp [lemma71Mod]))
+      (b := fun idx => splitCentroidWalk (idx "splitCentroidStep")) (by first | mem_step | simp [splitDriverMod])) hcstep
+    have happ := l71AppendUnseen_meets (w := w) (hl71.get (n := "l71AppendUnseen") (b := fun _ => l71AppendUnseen) (by first | mem_step | simp [lemma71Mod]))
     have hfc_raw := splitFindCentroid_meets (hdrv.get (n := "splitFindCentroid")
       (b := fun idx => splitFindCentroid (idx "splitScanAllBags") (idx "copy") (idx "incBuild")
         (idx "fill") (idx "centroidBagWt") (idx "centroidBfs") (idx "centroidSubtreeSums")
-        (idx "splitCentroidWalk") (idx "l71AppendUnseen")) (by simp [splitDriverMod]))
+        (idx "splitCentroidWalk") (idx "l71AppendUnseen")) (by first | mem_step | simp [splitDriverMod]))
       hscanA hcopy hinc hfill hbagWt hbfs hsums hcwalk happ
     have hfc : Meets w p (idx "splitFindCentroid") ((splitFindCentroidSpec w).withCost fun s _ =>
         P.K_cent * (s.J.n + s.D.encode.length + 1)) :=
@@ -431,36 +374,36 @@ private theorem splitMod_meets_main {w : ℕ} {p : Program} {idx : String → �
     have htb_m := (split_torsoBuild_meets hw htb hg ha).1
     have hsbBag_raw := splitSmallBag_meets (hsh.get (n := "splitSmallBag")
       (b := fun idx => splitSmallBag (idx "fill") (idx "ordMarkList") (idx "buildTorsoEdges") (idx "copy"))
-      (by simp [splitHelpersMod])) hfill hmark htb_m hcopy
+      (by first | mem_step | simp [splitHelpersMod])) hfill hmark htb_m hcopy
     have hsbBag : Meets w p (idx "splitSmallBag") ((splitSmallBagSpec w).withCost fun s _ =>
         (P.K_tb + 450) * ((7 * splitR s.σ s.Q + 1) * (s.J.size + 1) + s.X.length * s.X.length)) := by
       rw [hK_tb]; exact hsbBag_raw
     have hsCall := splitSmallBranchCall_meets (P := P) (hdrv.get (n := "splitSmallBranchCall")
-      (b := fun idx => splitSmallBranchCall (idx "splitSmallBag")) (by simp [splitDriverMod])) hsbBag
+      (b := fun idx => splitSmallBranchCall (idx "splitSmallBag")) (by first | mem_step | simp [splitDriverMod])) hsbBag
     have hsmallB := splitSmallBranch_meets (P := P) (hdrv.get (n := "splitSmallBranch")
-      (b := fun idx => splitSmallBranch (idx "splitSmallBranchCall")) (by simp [splitDriverMod])) hsCall
+      (b := fun idx => splitSmallBranch (idx "splitSmallBranchCall")) (by first | mem_step | simp [splitDriverMod])) hsCall
     -- Large branch Stage 1
-    have hemitG := emitGridGraph_meets (w := w) (hdrv.get (n := "emitGridGraph") (b := fun _ => emitGridGraph) (by simp [splitDriverMod]))
-    have hchkC := checkCodeTopRow_meets (hdrv.get (n := "checkCodeTopRow") (b := fun idx => checkCodeTopRow (idx "fill")) (by simp [splitDriverMod])) hfill
-    have hemitR := emitOneGridRow_meets (hdrv.get (n := "emitOneGridRow") (b := fun idx => emitOneGridRow (idx "copy")) (by simp [splitDriverMod])) hcopy
+    have hemitG := emitGridGraph_meets (w := w) (hdrv.get (n := "emitGridGraph") (b := fun _ => emitGridGraph) (by first | mem_step | simp [splitDriverMod]))
+    have hchkC := checkCodeTopRow_meets (hdrv.get (n := "checkCodeTopRow") (b := fun idx => checkCodeTopRow (idx "fill")) (by first | mem_step | simp [splitDriverMod])) hfill
+    have hemitR := emitOneGridRow_meets (hdrv.get (n := "emitOneGridRow") (b := fun idx => emitOneGridRow (idx "copy")) (by first | mem_step | simp [splitDriverMod])) hcopy
     have hgenAl := genTopRowAllowed_meets (hdrv.get (n := "genTopRowAllowed")
       (b := fun idx => genTopRowAllowed (idx "splitMulPow") (idx "emitGridGraph") (idx "checkCodeTopRow")
-        (idx "emitOneGridRow")) (by simp [splitDriverMod])) hpow hemitG hchkC hemitR
-    have hskipR := splitSkipConcreteRow_meets (w := w) (hsh.get (n := "splitSkipConcreteRow") (b := fun _ => splitSkipConcreteRow) (by simp [splitHelpersMod]))
+        (idx "emitOneGridRow")) (by first | mem_step | simp [splitDriverMod])) hpow hemitG hchkC hemitR
+    have hskipR := splitSkipConcreteRow_meets (w := w) (hsh.get (n := "splitSkipConcreteRow") (b := fun _ => splitSkipConcreteRow) (by first | mem_step | simp [splitHelpersMod]))
     have hwall : Meets w p (idx "extractWall") ((extractWallSpec w).withCost fun s _ =>
         P.K_we * (s.J.n + s.Q * s.Q + 1)) := by
       rw [hK_we]; exact split_wallExtract_meets hw hwe hg ha
     have hs1B := splitLargeStage1B_meets (hdrv.get (n := "splitLargeStage1B")
       (b := fun idx => splitLargeStage1B (idx "splitSkipConcreteRow") (idx "extractWall")
-        (idx ("surf:" ++ se))) (by simp [splitDriverMod])) hskipR hwall hsurf
+        (idx ("surf:" ++ se))) (by first | mem_step | simp [splitDriverMod])) hskipR hwall hsurf
     have hs1 := splitLargeStage1_meets (hdrv.get (n := "splitLargeStage1")
       (b := fun idx => splitLargeStage1 (idx "splitMulPow") (idx "genTopRowAllowed")
-        (idx ("rm:" ++ rq)) (idx "splitLargeStage1B")) (by simp [splitDriverMod]))
+        (idx ("rm:" ++ rq)) (idx "splitLargeStage1B")) (by first | mem_step | simp [splitDriverMod]))
       hpow hgenAl hrm hs1B
     -- Large branch Stage 2A + 2B
-    have hclog := splitClog2_meets (w := w) (hsh.get (n := "splitClog2") (b := fun _ => splitClog2) (by simp [splitHelpersMod]))
+    have hclog := splitClog2_meets (w := w) (hsh.get (n := "splitClog2") (b := fun _ => splitClog2) (by first | mem_step | simp [splitHelpersMod]))
     have hsp41 := splitComputeL61Space_meets (hdrv.get (n := "splitComputeL61Space")
-      (b := fun idx => splitComputeL61Space (idx "splitClog2")) (by simp [splitDriverMod])) hclog
+      (b := fun idx => splitComputeL61Space (idx "splitClog2")) (by first | mem_step | simp [splitDriverMod])) hclog
     have hl61_m : Meets w p (idx "lemma61Main") ((lemma61Spec w).withCost fun s _ =>
         P.K_41 * lemma61CostShape s) := by
       rw [hK_41]; exact split_lemma61_meets hw hl61 hch ho hfl hg ha hs
@@ -468,38 +411,38 @@ private theorem splitMod_meets_main {w : ℕ} {p : Program} {idx : String → �
         P.K_hc * (s.J.size + s.X.length + 1)) := by
       rw [hK_hc]; exact split_findHeavyComp_meets hw hsh hg ha
     have hs2AHc := splitLargeStage2AHc_meets (hdrv.get (n := "splitLargeStage2AHc")
-      (b := fun idx => splitLargeStage2AHc (idx "splitFindHeavyComp")) (by simp [splitDriverMod])) hhc_m
+      (b := fun idx => splitLargeStage2AHc (idx "splitFindHeavyComp")) (by first | mem_step | simp [splitDriverMod])) hhc_m
     have hs2A := splitLargeStage2A_meets (hdrv.get (n := "splitLargeStage2A")
       (b := fun idx => splitLargeStage2A (idx "splitComputeL61Space") (idx "lemma61Main")
-        (idx "splitLargeStage2AHc")) (by simp [splitDriverMod])) hsp41 hl61_m hs2AHc
+        (idx "splitLargeStage2AHc")) (by first | mem_step | simp [splitDriverMod])) hsp41 hl61_m hs2AHc
     have hl71_m : Meets w p (idx "lemma71Main") ((lemma71Spec w).withCost fun s _ =>
         P.K_51 * lemma71CostShape s) := by
       rw [hK_51]; exact split_lemma71_meets hw hl71 htb hmc ho hg ha
     have hs2BEmit := splitLargeStage2BEmit_meets (hdrv.get (n := "splitLargeStage2BEmit")
-      (b := fun idx => splitLargeStage2BEmit (idx "copy")) (by simp [splitDriverMod])) hcopy
+      (b := fun idx => splitLargeStage2BEmit (idx "copy")) (by first | mem_step | simp [splitDriverMod])) hcopy
     have hs2BCall := splitLargeStage2BCall_meets (hdrv.get (n := "splitLargeStage2BCall")
       (b := fun idx => splitLargeStage2BCall (idx "lemma71Main") (idx "splitLargeStage2BEmit"))
-      (by simp [splitDriverMod])) hl71_m hs2BEmit
+      (by first | mem_step | simp [splitDriverMod])) hl71_m hs2BEmit
     have hs2B := splitLargeStage2B_meets (hdrv.get (n := "splitLargeStage2B")
-      (b := fun idx => splitLargeStage2B (idx "splitLargeStage2BCall")) (by simp [splitDriverMod])) hs2BCall
+      (b := fun idx => splitLargeStage2B (idx "splitLargeStage2BCall")) (by first | mem_step | simp [splitDriverMod])) hs2BCall
     have hs2AB := splitLargeStage2AB_meets (hdrv.get (n := "splitLargeStage2AB")
       (b := fun idx => splitLargeStage2AB (idx "splitLargeStage2A") (idx "splitLargeStage2B"))
-      (by simp [splitDriverMod])) hs2A hs2B
+      (by first | mem_step | simp [splitDriverMod])) hs2A hs2B
     have hlargeB := splitLargeBranch_meets (P := P) (hdrv.get (n := "splitLargeBranch")
       (b := fun idx => splitLargeBranch (idx "splitLargeStage1") (idx "splitLargeStage2AB"))
-      (by simp [splitDriverMod])) hs1 hs2AB
+      (by first | mem_step | simp [splitDriverMod])) hs1 hs2AB
     have hdisp := splitMainDispatch_meets (P := P) (hdrv.get (n := "splitMainDispatch")
       (b := fun idx => splitMainDispatch (idx "splitSmallBranch") (idx "splitLargeBranch"))
-      (by simp [splitDriverMod])) hsmallB hlargeB
+      (by first | mem_step | simp [splitDriverMod])) hsmallB hlargeB
     have hback := splitMainBack_meets (P := P) (hdrv.get (n := "splitMainBack")
       (b := fun idx => splitMainBack (idx "splitFindCentroid") (idx "splitMainDispatch"))
-      (by simp [splitDriverMod])) hfc hdisp
+      (by first | mem_step | simp [splitDriverMod])) hfc hdisp
     exact splitMain_meets hσ10 hQge (hdrv.get (n := "splitMain")
       (b := fun idx => splitMain (idx "splitZeroCase") (idx "splitMainPrefix") (idx "splitMainBack"))
-      (by simp [splitDriverMod])) hzero hpref hback
+      (by first | mem_step | simp [splitDriverMod])) hzero hpref hback
   · have hp := hdrv.get (n := "splitMain")
       (b := fun idx => splitMain (idx "splitZeroCase") (idx "splitMainPrefix") (idx "splitMainBack"))
-      (by simp [splitDriverMod])
+      (by first | mem_step | simp [splitDriverMod])
     sep_enter ⟨H, J, X, weights, r⟩ with _ _ _ _ _ _ _ _ _ _ _ _ _ hbudFit
     exfalso
     have : 200 ≤ splitMainBudget P H.encode J.size := by unfold splitMainBudget; wr_omega
@@ -532,27 +475,27 @@ private theorem splitMod_meets_fits_bound {w : ℕ} {p : Program} {idx : String 
       (splitBoundCost Q T_sb)) := by
   constructor
   · have hfpow := forcingMulPow_meets (w := w)
-      (hdrv.get (n := "forcingMulPow") (b := fun _ => forcingMulPow) (by simp [splitDriverMod]))
+      (hdrv.get (n := "forcingMulPow") (b := fun _ => forcingMulPow) (by first | mem_step | simp [splitDriverMod]))
     have hcapF := cappedForcingBound_meets (w := w)
       (hdrv.get (n := "cappedForcingBound") (b := fun idx => cappedForcingBound (idx "forcingMulPow"))
-        (by simp [splitDriverMod]))
-      (hdrv.get (n := "forcingMulPow") (b := fun _ => forcingMulPow) (by simp [splitDriverMod]))
+        (by first | mem_step | simp [splitDriverMod]))
+      (hdrv.get (n := "forcingMulPow") (b := fun _ => forcingMulPow) (by first | mem_step | simp [splitDriverMod]))
     have hchk := splitCheckParams_meets
       (hdrv.get (n := "splitCheckParams") (b := fun idx => splitCheckParams (idx "forcingMulPow")
-        (idx "cappedForcingBound")) (by simp [splitDriverMod])) hfpow hcapF
+        (idx "cappedForcingBound")) (by first | mem_step | simp [splitDriverMod])) hfpow hcapF
     exact splitFits_meets hσ10 hQge hSurf_poly
       (hdrv.get (n := "splitFits") (b := fun idx => splitFits (idx ("surf:" ++ sf))
         (idx ("surf:" ++ sb)) (idx "splitCheckParams") (idx ("lean:" ++ lf))
-        (idx ("rm:" ++ rf))) (by simp [splitDriverMod]))
+        (idx ("rm:" ++ rf))) (by first | mem_step | simp [splitDriverMod]))
       hsFits_m hsBound_m hchk hlFits_m hrmFits_m
   · have hpow := splitMulPow_meets (w := w)
-      (hdrv.get (n := "splitMulPow") (b := fun _ => splitMulPow) (by simp [splitDriverMod]))
+      (hdrv.get (n := "splitMulPow") (b := fun _ => splitMulPow) (by first | mem_step | simp [splitDriverMod]))
     have hforc := splitForcingBound_meets
       (hdrv.get (n := "splitForcingBound") (b := fun idx => splitForcingBound (idx "splitMulPow"))
-        (by simp [splitDriverMod])) hpow
+        (by first | mem_step | simp [splitDriverMod])) hpow
     exact splitBound_meets hσ10 hQge
       (hdrv.get (n := "splitBound") (b := fun idx => splitBound (idx ("surf:" ++ sb))
-        (idx "splitForcingBound")) (by simp [splitDriverMod])) hsBound_m hforc
+        (idx "splitForcingBound")) (by first | mem_step | simp [splitDriverMod])) hsBound_m hforc
 
 /-! ## 3. Main theorem: `splitContract_of_contracts` -/
 
@@ -625,7 +568,7 @@ private theorem splitContract_of_params
     splitMod_mem_of_driver (by rw [splitDriverMod_names_eq]; decide),
     fun w p idx hpl => ?_⟩
   have hdrv : (splitDriverMod leanEntry leanFits rmQuery rmFits surfEntry surfFits surfBound).Placed p idx :=
-    placed_mem_splitMod hpl (by simp [splitStaticMods])
+    placed_mem_splitMod hpl (by first | mem_step | simp [splitStaticMods])
   have hplL : mLean.Placed p (idx ∘ ("lean:" ++ ·)) :=
     placed_of_renameModule (placed_mem_splitMod hpl (by simp))
   have hplR : mRM.Placed p (idx ∘ ("rm:" ++ ·)) :=

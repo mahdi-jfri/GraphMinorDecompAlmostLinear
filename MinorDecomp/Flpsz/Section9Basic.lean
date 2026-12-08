@@ -4,6 +4,7 @@ public import MinorDecomp.Flpsz.FlatWall
 import MinorDecomp.Society.Peel
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 9 of `[FLPSZ]`: Unique Linkage (`Proposition92Statement`) and Corollary 9.1

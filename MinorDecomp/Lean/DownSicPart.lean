@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.DownSicGroup
 public import MinorDecomp.Lean.HGraphOps
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The parts of Lemma 9.2

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterHandleRect
 public import MinorDecomp.Nest.Lemma107PlanarTop
 import all MinorDecomp.Nest.Lemma107LetterHandleRect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two rectangles of a handle, from given rectangles

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDReplaceHelpers
 public import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Copying one internal tree edge of `𝒯_t` (Korhonen, Lemma 8.5)

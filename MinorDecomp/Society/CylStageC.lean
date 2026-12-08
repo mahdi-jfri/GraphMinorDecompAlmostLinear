@@ -6,6 +6,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Non-rural Stage C (`Lift_1` and `Lift_2`) for Lemma 8.1 (`Cylinder`)

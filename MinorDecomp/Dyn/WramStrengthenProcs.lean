@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramStrengthenMath
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Bag-Insertion & Matrix-Expansion Procedures (`WramStrengthenProcs`, `[Dyn2023, §7.1]`)

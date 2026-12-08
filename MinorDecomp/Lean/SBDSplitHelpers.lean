@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDContractValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Node splitting on dynamic superbranch decompositions (Korhonen, Lemma 8.2)

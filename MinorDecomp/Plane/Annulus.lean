@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Plane.NonAlternating
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.6: Adding a society across a plane annulus

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildPackFacts
 public import MinorDecomp.Nest.L107ChildHost
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The last four parts of the answer

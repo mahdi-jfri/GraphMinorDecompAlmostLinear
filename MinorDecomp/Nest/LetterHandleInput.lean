@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleInput
 import MinorDecomp.Nest.LetterHandleInputGraph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host input of a handle band

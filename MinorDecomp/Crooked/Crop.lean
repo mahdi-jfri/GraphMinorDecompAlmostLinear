@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Crooked.Bijection
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Changing the ends of paths (Lemma 11.5)
@@ -1346,6 +1347,34 @@ private theorem obstructed_classify_lt_b0 {m : ℕ} (hm : 4 ≤ m) {Ω : List �
       · omega
       · exact hπ0 (Fin.ext (by have hi' : i = ⟨0, by omega⟩ := Fin.ext hi0; rw [← hi', hpim]))
 
+private theorem perm_of_nodup_sym2_iff {l₁ l₂ : List (ℕ × ℕ)}
+    (h1 : (pairEnds l₁).Nodup) (h2 : (pairEnds l₂).Nodup)
+    (heq : ∀ s : Sym2 ℕ, s ∈ l₁.map (fun p => s(p.1, p.2)) ↔ s ∈ l₂.map (fun p => s(p.1, p.2))) :
+    (l₁.map fun p => s(p.1, p.2)).Perm (l₂.map fun p => s(p.1, p.2)) := by
+  have hnodup_sym2 : ∀ l : List (ℕ × ℕ), (pairEnds l).Nodup →
+      (l.map fun p => s(p.1, p.2)).Nodup := by
+    intro l hnd
+    have hpw := List.pairwise_iff_getElem.mp (List.nodup_flatMap.mp hnd).2
+    rw [List.nodup_iff_injective_getElem]
+    intro i j hij
+    by_contra hne
+    have heq' : s(l[i.1]'(by simpa using i.2)|>.1, l[i.1]'(by simpa using i.2)|>.2) =
+        s(l[j.1]'(by simpa using j.2)|>.1, l[j.1]'(by simpa using j.2)|>.2) := by
+      simpa using hij
+    rw [Sym2.eq_iff] at heq'
+    rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
+    · rcases heq' with ⟨h1, _⟩ | ⟨h1, _⟩
+      · exact hpw i.1 j.1 (by simpa using i.2) (by simpa using j.2) hlt
+          (a := l[i.1].1) (by simp) (by simp only [List.mem_cons, List.not_mem_nil, or_false]; exact Or.inl h1)
+      · exact hpw i.1 j.1 (by simpa using i.2) (by simpa using j.2) hlt
+          (a := l[i.1].1) (by simp) (by simp only [List.mem_cons, List.not_mem_nil, or_false]; exact Or.inr h1)
+    · rcases heq' with ⟨h1, _⟩ | ⟨h1, _⟩
+      · exact hpw j.1 i.1 (by simpa using j.2) (by simpa using i.2) hgt
+          (a := l[i.1].1) (by simp only [List.mem_cons, List.not_mem_nil, or_false]; exact Or.inl h1) (by simp)
+      · exact hpw j.1 i.1 (by simpa using j.2) (by simpa using i.2) hgt
+          (a := l[i.1].1) (by simp only [List.mem_cons, List.not_mem_nil, or_false]; exact Or.inr h1) (by simp)
+  exact (List.perm_ext_iff_of_nodup (hnodup_sym2 l₁ h1) (hnodup_sym2 l₂ h2)).mpr heq
+
 private theorem obstructed_classify {m : ℕ} (hm : 4 ≤ m) {Ω : List ℕ} (hΩ : Ω.Nodup)
     (a b : Fin m → ℕ) (π : Equiv.Perm (Fin m))
     (hπ0 : π ⟨0, by omega⟩ ≠ ⟨m - 1, by omega⟩)
@@ -1372,691 +1401,186 @@ private theorem obstructed_classify {m : ℕ} (hm : 4 ≤ m) {Ω : List ℕ} (h�
   by_cases hlt_b0 : (Ω.rotate r).idxOf x < (Ω.rotate r).idxOf (b ⟨0, by omega⟩)
   · exact obstructed_classify_lt_b0 hm hΩ a b π hπ0 hπm hsub ha0 ha_mono hab_lt hb_mono
       i hxΩ hx hfail1 hfail2 hlt_b0
-  ·   set Ω' := Ω.rotate r
-      set pairs := bijectionPairs a b π
-      have hΩ' : Ω'.Nodup := List.nodup_rotate.mpr hΩ
-      have hord : CyclicSublist (List.ofFn a ++ List.ofFn b) Ω := ⟨r, hsub⟩
-      have htb : IsTwoBankPairing Ω pairs := isTwoBankPairing_bijection hΩ a b hord π
-      have hnd : (pairEnds pairs).Nodup := htb.1
-      have hlen_pairs : pairs.length = m := by simp [pairs, bijectionPairs]
-      let i' : Fin pairs.length := ⟨i.1, by omega⟩
-      have hpair_get : ∀ k : Fin m, pairs[k.1]'(by omega) = (a k, b (π k)) := fun k => by
-        simp [pairs, bijectionPairs]
-      have ha_mem : ∀ k : Fin m, a k ∈ Ω' := fun k =>
-        hsub.subset (List.mem_append_left _ (List.mem_ofFn.mpr ⟨k, rfl⟩))
-      have hb_mem : ∀ k : Fin m, b k ∈ Ω' := fun k =>
-        hsub.subset (List.mem_append_right _ (List.mem_ofFn.mpr ⟨k, rfl⟩))
-      have hxΩ' : x ∈ Ω' := List.mem_rotate.mpr hxΩ
-      have hidx_x_lt : Ω'.idxOf x < Ω'.length := List.idxOf_lt_length_iff.mpr hxΩ'
-      have hidx_a_lt : ∀ k : Fin m, Ω'.idxOf (a k) < Ω'.length := fun k =>
-        List.idxOf_lt_length_iff.mpr (ha_mem k)
-      have hidx_b_lt : ∀ k : Fin m, Ω'.idxOf (b k) < Ω'.length := fun k =>
-        List.idxOf_lt_length_iff.mpr (hb_mem k)
-      have hidx_x_ne_a : ∀ k : Fin m, Ω'.idxOf x ≠ Ω'.idxOf (a k) := fun k heq => by
-        have h1 := List.getElem_idxOf hidx_x_lt
-        have h2 := List.getElem_idxOf (hidx_a_lt k)
-        have hxak : x = a k := by simp only [heq] at h1; exact h1.symm.trans h2
-        exact hx (hxak ▸ mem_pairEnds_iff.mpr ⟨pairs[k.1]'(by omega), List.getElem_mem (by omega),
-          by rw [hpair_get k]; exact Or.inl rfl⟩)
-      have hidx_x_ne_b : ∀ k : Fin m, Ω'.idxOf x ≠ Ω'.idxOf (b k) := fun k heq => by
-        have h1 := List.getElem_idxOf hidx_x_lt
-        have h2 := List.getElem_idxOf (hidx_b_lt k)
-        have hxbk : x = b k := by simp only [heq] at h1; exact h1.symm.trans h2
-        exact hx (hxbk ▸ mem_pairEnds_iff.mpr ⟨pairs[(π.symm k).1]'(by omega),
-          List.getElem_mem (by omega), by rw [hpair_get (π.symm k)]; simp⟩)
-      have ha_inj : ∀ k₁ k₂ : Fin m, a k₁ = a k₂ → k₁ = k₂ := fun k₁ k₂ h => by
-        rcases lt_trichotomy k₁ k₂ with hlt | rfl | hgt
-        · exact (Nat.ne_of_lt (ha_mono k₁ k₂ hlt) (congrArg Ω'.idxOf h)).elim
-        · rfl
-        · exact (Nat.ne_of_gt (ha_mono k₂ k₁ hgt) (congrArg Ω'.idxOf h)).elim
-      have hb_inj : ∀ k₁ k₂ : Fin m, b k₁ = b k₂ → k₁ = k₂ := fun k₁ k₂ h => by
-        rcases lt_trichotomy k₁ k₂ with hlt | rfl | hgt
-        · exact (Nat.ne_of_lt (hb_mono k₁ k₂ hlt) (congrArg Ω'.idxOf h)).elim
-        · rfl
-        · exact (Nat.ne_of_gt (hb_mono k₂ k₁ hgt) (congrArg Ω'.idxOf h)).elim
-      have hab_ne : ∀ k₁ k₂ : Fin m, a k₁ ≠ b k₂ := fun k₁ k₂ h =>
-        Nat.ne_of_lt (hab_lt k₁ k₂) (congrArg Ω'.idxOf h)
-      have hxa_ne : ∀ k : Fin m, x ≠ a k := fun k h => hidx_x_ne_a k (congrArg Ω'.idxOf h)
-      have hxb_ne : ∀ k : Fin m, x ≠ b k := fun k h => hidx_x_ne_b k (congrArg Ω'.idxOf h)
-      have ha_le : ∀ k₁ k₂ : Fin m, k₁ ≤ k₂ → Ω'.idxOf (a k₁) ≤ Ω'.idxOf (a k₂) := fun k₁ k₂ h => by
-        rcases eq_or_lt_of_le h with rfl | hlt
-        · exact le_refl _
-        · exact le_of_lt (ha_mono k₁ k₂ hlt)
-      have hb_le : ∀ k₁ k₂ : Fin m, k₁ ≤ k₂ → Ω'.idxOf (b k₁) ≤ Ω'.idxOf (b k₂) := fun k₁ k₂ h => by
-        rcases eq_or_lt_of_le h with rfl | hlt
-        · exact le_refl _
-        · exact le_of_lt (hb_mono k₁ k₂ hlt)
-      have hlenΩ' : Ω'.length = Ω.length := List.length_rotate Ω r
-      have hpair_i' : pairs[i'] = (a i, b (π i)) := hpair_get i
-      have hcf_mem_iff : ∀ p, p ∈ cropFirst pairs i' x ↔
-          p = (a i, x) ∨ ∃ k : Fin m, k ≠ i ∧ p = (a k, b (π k)) := by
-        intro p
-        rw [mem_cropFirst_iff, hpair_i']
-        constructor
-        · rintro (rfl | ⟨k, hki, rfl⟩)
-          · exact Or.inl rfl
-          · right; refine ⟨⟨k.1, by omega⟩, fun h => hki (Fin.ext (congrArg (Fin.val (n := m)) h)), ?_⟩
-            exact hpair_get ⟨k.1, by omega⟩
-        · rintro (rfl | ⟨k, hki, rfl⟩)
-          · exact Or.inl rfl
-          · right; refine ⟨⟨k.1, by omega⟩, fun h => hki (Fin.ext (congrArg (Fin.val (n := pairs.length)) h)), ?_⟩
-            exact (hpair_get k).symm
-      have hcs_mem_iff : ∀ p, p ∈ cropSecond pairs i' x ↔
-          p = (x, b (π i)) ∨ ∃ k : Fin m, k ≠ i ∧ p = (a k, b (π k)) := by
-        intro p
-        rw [mem_cropSecond_iff, hpair_i']
-        constructor
-        · rintro (rfl | ⟨k, hki, rfl⟩)
-          · exact Or.inl rfl
-          · right; refine ⟨⟨k.1, by omega⟩, fun h => hki (Fin.ext (congrArg (Fin.val (n := m)) h)), ?_⟩
-            exact hpair_get ⟨k.1, by omega⟩
-        · rintro (rfl | ⟨k, hki, rfl⟩)
-          · exact Or.inl rfl
-          · right; refine ⟨⟨k.1, by omega⟩, fun h => hki (Fin.ext (congrArg (Fin.val (n := pairs.length)) h)), ?_⟩
-            exact (hpair_get k).symm
-      have hgt_b0 : Ω'.idxOf (b ⟨0, by omega⟩) < Ω'.idxOf x := by
-        have := hidx_x_ne_b ⟨0, by omega⟩; omega
-      by_cases hreg3 : Ω'.idxOf x < Ω'.idxOf (b ⟨m - 1, by omega⟩)
-      · -- **Region 3: `x` lies inside the second block (`b 0 < x < b (m - 1)`)**.
-        -- First test `cropFirst` (`a_i x`) with threshold `idx (b 0)` on `Ω'`.
-        have hcf_fail_cond :
-            ((π i).1 = 0 ∧ Ω'.idxOf (b ⟨1, by omega⟩) < Ω'.idxOf x ∧ (π ⟨m - 1, by omega⟩).1 = 1) ∨
-            ((π i).1 = m - 1 ∧ Ω'.idxOf x < Ω'.idxOf (b ⟨m - 2, by omega⟩) ∧ (π ⟨0, by omega⟩).1 = m - 2) := by
-          by_contra hnot
-          push Not at hnot
-          obtain ⟨hnot1, hnot2⟩ := hnot
-          let rmin := if (π i).1 ≠ 0 then b ⟨0, by omega⟩
-            else if Ω'.idxOf x < Ω'.idxOf (b ⟨1, by omega⟩) then x else b ⟨1, by omega⟩
-          let rmax := if (π i).1 ≠ m - 1 then b ⟨m - 1, by omega⟩
-            else if Ω'.idxOf (b ⟨m - 2, by omega⟩) < Ω'.idxOf x then x else b ⟨m - 2, by omega⟩
-          apply hfail1
-          apply isCrookedPairing_of_split hΩ (Ω' := Ω') rfl (Ω'.idxOf (b ⟨0, by omega⟩))
-            (by have := hidx_b_lt ⟨0, by omega⟩; omega)
-            (pairEnds_cropFirst_nodup hnd i' hx)
-            (lmin := a ⟨0, by omega⟩) (lmax := a ⟨m - 1, by omega⟩)
-            (rmin := rmin) (rmax := rmax)
-          · intro p hp
-            rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · left; exact ⟨ha_mem i, hab_lt i _, hxΩ', le_of_lt hgt_b0⟩
-            · left; exact ⟨ha_mem k, hab_lt k _, hb_mem _, hb_le _ _ (Nat.zero_le _)⟩
-          · by_cases hi0 : i.1 = 0
-            · exact mem_pairEnds_iff.mpr ⟨(a i, x), (hcf_mem_iff _).mpr (Or.inl rfl),
-                Or.inl (by congr 1; exact Fin.ext hi0.symm)⟩
-            · exact mem_pairEnds_iff.mpr ⟨(a ⟨0, by omega⟩, b (π ⟨0, by omega⟩)),
-                (hcf_mem_iff _).mpr (Or.inr ⟨⟨0, by omega⟩, fun h => hi0 (congrArg Fin.val h).symm, rfl⟩),
-                Or.inl rfl⟩
-          · exact hab_lt _ _
-          · intro u _ _; rw [ha0]; exact Nat.zero_le _
-          · by_cases him : i.1 = m - 1
-            · exact mem_pairEnds_iff.mpr ⟨(a i, x), (hcf_mem_iff _).mpr (Or.inl rfl),
-                Or.inl (by congr 1; exact Fin.ext him.symm)⟩
-            · exact mem_pairEnds_iff.mpr ⟨(a ⟨m - 1, by omega⟩, b (π ⟨m - 1, by omega⟩)),
-                (hcf_mem_iff _).mpr (Or.inr ⟨⟨m - 1, by omega⟩, fun h => him (congrArg Fin.val h).symm, rfl⟩),
-                Or.inl rfl⟩
-          · exact hab_lt _ _
-          · intro u hu hult
-            rcases mem_pairEnds_iff.mp hu with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exact ha_le i ⟨m - 1, by omega⟩ (by change i.1 ≤ m - 1; omega)
-              · exact ha_le k ⟨m - 1, by omega⟩ (by change k.1 ≤ m - 1; omega)
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exfalso; omega
-              · exfalso; have := hb_le ⟨0, by omega⟩ (π k) (Nat.zero_le _); omega
-          · -- `rmin ∈ pairEnds`
-            by_cases hpi0 : (π i).1 = 0
-            · simp only [rmin, hpi0, ne_eq, not_true_eq_false, ↓reduceIte]
-              split_ifs
-              · exact mem_pairEnds_iff.mpr ⟨(a i, x), (hcf_mem_iff _).mpr (Or.inl rfl), Or.inr rfl⟩
-              · have hne : π.symm ⟨1, by omega⟩ ≠ i := fun h => by
-                  have := congrArg (fun k => (π k).1) h; simp at this; omega
-                exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨1, by omega⟩), b (π (π.symm ⟨1, by omega⟩))),
-                  (hcf_mem_iff _).mpr (Or.inr ⟨π.symm ⟨1, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-            · simp only [rmin, hpi0, ne_eq, not_false_eq_true, ↓reduceIte]
-              have hne : π.symm ⟨0, by omega⟩ ≠ i := fun h => by
-                have := congrArg (fun k => (π k).1) h; simp at this; omega
-              exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨0, by omega⟩), b (π (π.symm ⟨0, by omega⟩))),
-                (hcf_mem_iff _).mpr (Or.inr ⟨π.symm ⟨0, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-          · simp only [rmin]; split_ifs
-            · exact le_refl _
-            · exact le_of_lt hgt_b0
-            · exact hb_le _ _ (Nat.zero_le _)
-          · intro v hv hvge
-            rcases mem_pairEnds_iff.mp hv with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exfalso; have := hab_lt i ⟨0, by omega⟩; omega
-              · exfalso; have := hab_lt k ⟨0, by omega⟩; omega
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-              · simp only [rmin]; split_ifs with h1 h2
-                · exact le_of_lt hgt_b0
-                · exact le_refl _
-                · have := hidx_x_ne_b ⟨1, by omega⟩; omega
-              · simp only [rmin]; split_ifs with h1 h2
-                · exact hb_le _ _ (Nat.zero_le _)
-                · have hpk1 : (⟨1, by omega⟩ : Fin m) ≤ π k := by
-                    change 1 ≤ (π k).1; by_contra hlt
-                    exact hki (π.injective (Fin.ext (by omega)))
-                  exact le_of_lt (lt_of_lt_of_le h2 (hb_le _ _ hpk1))
-                · have hpk1 : (⟨1, by omega⟩ : Fin m) ≤ π k := by
-                    change 1 ≤ (π k).1; by_contra hlt
-                    exact hki (π.injective (Fin.ext (by omega)))
-                  exact hb_le _ _ hpk1
-          · -- `rmax ∈ pairEnds`
-            by_cases hpim : (π i).1 = m - 1
-            · simp only [rmax, hpim, ne_eq, not_true_eq_false, ↓reduceIte]
-              split_ifs
-              · exact mem_pairEnds_iff.mpr ⟨(a i, x), (hcf_mem_iff _).mpr (Or.inl rfl), Or.inr rfl⟩
-              · have hne : π.symm ⟨m - 2, by omega⟩ ≠ i := fun h => by
-                  have := congrArg (fun k => (π k).1) h; simp at this; omega
-                exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨m - 2, by omega⟩), b (π (π.symm ⟨m - 2, by omega⟩))),
-                  (hcf_mem_iff _).mpr (Or.inr ⟨π.symm ⟨m - 2, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-            · simp only [rmax, hpim, ne_eq, not_false_eq_true, ↓reduceIte]
-              have hne : π.symm ⟨m - 1, by omega⟩ ≠ i := fun h => by
-                have := congrArg (fun k => (π k).1) h; simp at this; omega
-              exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨m - 1, by omega⟩), b (π (π.symm ⟨m - 1, by omega⟩))),
-                (hcf_mem_iff _).mpr (Or.inr ⟨π.symm ⟨m - 1, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-          · simp only [rmax]; split_ifs
-            · exact hb_le _ _ (Nat.zero_le _)
-            · exact le_of_lt hgt_b0
-            · exact hb_le _ _ (Nat.zero_le _)
-          · intro v hv hvge
-            rcases mem_pairEnds_iff.mp hv with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exfalso; have := hab_lt i ⟨0, by omega⟩; omega
-              · exfalso; have := hab_lt k ⟨0, by omega⟩; omega
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-              · simp only [rmax]; split_ifs with h1 h2
-                · exact le_of_lt hreg3
-                · exact le_refl _
-                · have := hidx_x_ne_b ⟨m - 2, by omega⟩; omega
-              · simp only [rmax]; split_ifs with h1 h2
-                · exact hb_le (π k) ⟨m - 1, by omega⟩ (by change (π k).1 ≤ m - 1; omega)
-                · have hpkm2 : π k ≤ ⟨m - 2, by omega⟩ := by
-                    change (π k).1 ≤ m - 2; by_contra hgt
-                    exact hki (π.injective (Fin.ext (by omega)))
-                  exact le_of_lt (lt_of_le_of_lt (hb_le _ _ hpkm2) h2)
-                · have hpkm2 : π k ≤ ⟨m - 2, by omega⟩ := by
-                    change (π k).1 ≤ m - 2; by_contra hgt
-                    exact hki (π.injective (Fin.ext (by omega)))
-                  exact hb_le _ _ hpkm2
-          · -- Gap 1: `s(p.1, p.2) ≠ s(a 0, rmax)`
-            intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨h1, h2⟩ | ⟨_, h2⟩
-              · simp only [rmax] at h2
-                split_ifs at h2 with hpim hxm2
-                · exact hxb_ne _ h2
-                · have hi0 := ha_inj _ _ h1
-                  exact hπ0 (Fin.ext (by rw [← hi0]; exact not_ne_iff.mp hpim))
-                · exact hxb_ne _ h2
-              · exact hxa_ne _ h2
-            · rcases hgap with ⟨h1, h2⟩ | ⟨h1, _⟩
-              · have hk0 := ha_inj _ _ h1; subst hk0
-                simp only [rmax] at h2; split_ifs at h2 with hpim hxm2
-                · exact hπ0 (hb_inj _ _ h2)
-                · exact (hxb_ne _ h2.symm).elim
-                · have hlt : Ω'.idxOf x < Ω'.idxOf (b ⟨m - 2, by omega⟩) := by
-                    have := hidx_x_ne_b ⟨m - 2, by omega⟩; omega
-                  exact hnot2 (by omega) hlt (congrArg Fin.val (hb_inj _ _ h2))
-              · simp only [rmax] at h1; split_ifs at h1
-                · exact hab_ne _ _ h1
-                · exact (hxa_ne _ h1.symm).elim
-                · exact hab_ne _ _ h1
-          · -- Gap 2: `s(p.1, p.2) ≠ s(a (m - 1), rmin)`
-            intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨h1, h2⟩ | ⟨_, h2⟩
-              · simp only [rmin] at h2
-                split_ifs at h2 with hpi0 hx1
-                · exact hxb_ne _ h2
-                · have him := ha_inj _ _ h1
-                  exact hπm (Fin.ext (by rw [← him]; exact not_ne_iff.mp hpi0))
-                · exact hxb_ne _ h2
-              · exact hxa_ne _ h2
-            · rcases hgap with ⟨h1, h2⟩ | ⟨h1, _⟩
-              · have hkm := ha_inj _ _ h1; subst hkm
-                simp only [rmin] at h2; split_ifs at h2 with hpi0 hx1
-                · exact hπm (hb_inj _ _ h2)
-                · exact (hxb_ne _ h2.symm).elim
-                · have hlt : Ω'.idxOf (b ⟨1, by omega⟩) < Ω'.idxOf x := by
-                    have := hidx_x_ne_b ⟨1, by omega⟩; omega
-                  exact hnot1 (by omega) hlt (congrArg Fin.val (hb_inj _ _ h2))
-              · simp only [rmin] at h1; split_ifs at h1
-                · exact hab_ne _ _ h1
-                · exact (hxa_ne _ h1.symm).elim
-                · exact hab_ne _ _ h1
-        -- Now test `cropSecond` (`x b_j`) in the two remaining subcases!
-        rcases hcf_fail_cond with ⟨hpi0, hxb1, hπm1⟩ | ⟨hpim, hxbm2, hπ0m2⟩
-        · -- Subcase B1: `j = 0`, `b 1 < x < b (m - 1)`, `π (m - 1) = 1`.
-          -- Move `b 0` after `a (m - 1)` into Block 1: NO rotation needed, threshold `idx (b 0) + 1`!
-          left
-          by_contra hnot
-          have hcond : ¬ (i.1 = 0 ∧ (π ⟨1, by omega⟩).1 = m - 1) := fun ⟨h1, h2⟩ =>
-            hnot ⟨h1, hpi0, h2, hπm1, Or.inr ⟨hxb1, hreg3⟩⟩
-          have hpi_eq : π i = ⟨0, by omega⟩ := Fin.ext hpi0
-          let lmin := if i.1 = 0 then a ⟨1, by omega⟩ else a ⟨0, by omega⟩
-          apply hfail2
-          apply isCrookedPairing_of_split hΩ (Ω' := Ω') rfl (Ω'.idxOf (b ⟨0, by omega⟩) + 1)
-            (by have := hidx_b_lt ⟨0, by omega⟩; omega)
-            (pairEnds_cropSecond_nodup hnd i' hx)
-            (lmin := lmin) (lmax := b ⟨0, by omega⟩)
-            (rmin := b ⟨1, by omega⟩) (rmax := b ⟨m - 1, by omega⟩)
-          · intro p hp
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-            · right; dsimp only
-              have hlt1 := hb_mono ⟨0, by omega⟩ ⟨1, by omega⟩ (by change 0 < 1; omega)
-              refine ⟨hb_mem (π i), by rw [hpi_eq]; omega, hxΩ', by omega⟩
-            · left; dsimp only
-              have hpk_ne0 : (π k).1 ≠ 0 := fun h => hki (π.injective (Fin.ext (by omega)))
-              have hpk1 : (⟨1, by omega⟩ : Fin m) ≤ π k := by change 1 ≤ (π k).1; omega
-              have hlt1 := hb_mono ⟨0, by omega⟩ ⟨1, by omega⟩ (by change 0 < 1; omega)
-              have hle2 := hb_le ⟨1, by omega⟩ (π k) hpk1
-              exact ⟨ha_mem k, lt_trans (hab_lt k ⟨0, by omega⟩) (by omega),
-                hb_mem (π k), by omega⟩
-          · -- `lmin ∈ pairEnds`
-            by_cases hi0 : i.1 = 0
-            · simp only [lmin, hi0, ↓reduceIte]
-              exact mem_pairEnds_iff.mpr ⟨(a ⟨1, by omega⟩, b (π ⟨1, by omega⟩)),
-                (hcs_mem_iff _).mpr (Or.inr ⟨⟨1, by omega⟩, (fun h => by have := congrArg Fin.val h; dsimp at this; omega), rfl⟩),
-                Or.inl rfl⟩
-            · simp only [lmin, hi0, ↓reduceIte]
-              exact mem_pairEnds_iff.mpr ⟨(a ⟨0, by omega⟩, b (π ⟨0, by omega⟩)),
-                (hcs_mem_iff _).mpr (Or.inr ⟨⟨0, by omega⟩, fun h => hi0 (congrArg Fin.val h).symm, rfl⟩),
-                Or.inl rfl⟩
-          · simp only [lmin]; split_ifs
-            · have := hab_lt ⟨1, by omega⟩ ⟨0, by omega⟩; omega
-            · have := hab_lt ⟨0, by omega⟩ ⟨0, by omega⟩; omega
-          · intro u hu hult
-            rcases mem_pairEnds_iff.mp hu with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-              · exfalso; dsimp only at hult
-                have := hb_mono ⟨0, by omega⟩ ⟨1, by omega⟩ (by change 0 < 1; omega); omega
-              · simp only [lmin]; split_ifs with hi0
-                · exact ha_le ⟨1, by omega⟩ k (by
-                    change 1 ≤ k.1; by_contra hlt; exact hki (Fin.ext (by omega)))
-                · exact ha_le ⟨0, by omega⟩ k (Nat.zero_le _)
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-              · dsimp only; rw [hpi_eq]; simp only [lmin]; split_ifs
-                · exact le_of_lt (hab_lt _ _)
-                · exact le_of_lt (hab_lt _ _)
-              · exfalso; dsimp only at hult
-                have hpk_ne0 : (π k).1 ≠ 0 := fun h => hki (π.injective (Fin.ext (by omega)))
-                have := hb_mono ⟨0, by omega⟩ (π k) (by change 0 < (π k).1; omega); omega
-          · exact mem_pairEnds_iff.mpr ⟨(x, b (π i)), (hcs_mem_iff _).mpr (Or.inl rfl),
-              Or.inr (by rw [hpi_eq])⟩
-          · omega
-          · intro u _ hult; omega
-          · have hne : π.symm ⟨1, by omega⟩ ≠ i := fun h => by
-              have := congrArg (fun k => (π k).1) h; simp at this; omega
-            exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨1, by omega⟩), b (π (π.symm ⟨1, by omega⟩))),
-              (hcs_mem_iff _).mpr (Or.inr ⟨π.symm ⟨1, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-          · have := hb_mono ⟨0, by omega⟩ ⟨1, by omega⟩ (by change 0 < 1; omega); omega
-          · intro v hv hvge
-            rcases mem_pairEnds_iff.mp hv with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exact le_of_lt hxb1
-              · exfalso; have := hab_lt k ⟨0, by omega⟩; omega
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-              · exfalso; dsimp only at hvge; rw [hpi_eq] at hvge; omega
-              · have hpk_ne0 : (π k).1 ≠ 0 := fun h => hki (π.injective (Fin.ext (by omega)))
-                exact hb_le ⟨1, by omega⟩ (π k) (by change 1 ≤ (π k).1; omega)
-          · have hne : π.symm ⟨m - 1, by omega⟩ ≠ i := fun h => by
-              have := congrArg (fun k => (π k).1) h; simp at this; omega
-            exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨m - 1, by omega⟩), b (π (π.symm ⟨m - 1, by omega⟩))),
-              (hcs_mem_iff _).mpr (Or.inr ⟨π.symm ⟨m - 1, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-          · have := hb_mono ⟨0, by omega⟩ ⟨m - 1, by omega⟩ (by change 0 < m - 1; omega); omega
-          · intro v hv hvge
-            rcases mem_pairEnds_iff.mp hv with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exact le_of_lt hreg3
-              · exfalso; have := hab_lt k ⟨0, by omega⟩; omega
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exfalso; rw [hpi_eq] at hvge; omega
-              · exact hb_le (π k) ⟨m - 1, by omega⟩ (by change (π k).1 ≤ m - 1; omega)
-          · -- Gap 1: `s(p.1, p.2) ≠ s(lmin, b (m - 1))`
-            intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩
-              · simp only [lmin] at h1; split_ifs at h1 <;> exact hxa_ne _ h1
-              · exact hxb_ne _ h1
-            · rcases hgap with ⟨h1, h2⟩ | ⟨h1, _⟩
-              · simp only [lmin] at h1; split_ifs at h1 with hi0
-                · have hk1 := ha_inj _ _ h1; subst hk1
-                  exact hcond ⟨hi0, congrArg Fin.val (hb_inj _ _ h2)⟩
-                · have hk0 := ha_inj _ _ h1; subst hk0
-                  exact hπ0 (hb_inj _ _ h2)
-              · exact hab_ne _ _ h1
-          · -- Gap 2: `s(p.1, p.2) ≠ s(b 0, b 1)`
-            intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩
-              · exact hxb_ne _ h1
-              · exact hxb_ne _ h1
-            · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩
-              · exact hab_ne _ _ h1
-              · exact hab_ne _ _ h1
-        · -- Subcase B2: `j = m - 1`, `b 0 < x < b (m - 2)`, `π 0 = m - 2`.
-          -- Move `b (m - 1)` before `a 0` into Block 1 by rotating `Ω'` by `d := idx (b (m - 1))`!
-          right
-          by_contra hnot
-          have hcond : ¬ (i.1 = m - 1 ∧ (π ⟨m - 2, by omega⟩).1 = 0) := fun ⟨h1, h2⟩ =>
-            hnot ⟨h1, hpim, h2, hπ0m2, Or.inr ⟨hgt_b0, hxbm2⟩⟩
-          have hpi_eq : π i = ⟨m - 1, by omega⟩ := Fin.ext hpim
-          set d := Ω'.idxOf (b ⟨m - 1, by omega⟩)
-          have hd_lt : d < Ω'.length := hidx_b_lt ⟨m - 1, by omega⟩
-          have hrot_d : ∀ v ∈ Ω', (Ω.rotate (r + d)).idxOf v =
-              if d ≤ Ω'.idxOf v then Ω'.idxOf v - d else Ω'.idxOf v + Ω.length - d := by
-            intro v hv
-            rw [← List.rotate_rotate, idxOf_rotate_shift hΩ' hd_lt hv, hlenΩ']
-          have hrot_bm : (Ω.rotate (r + d)).idxOf (b ⟨m - 1, by omega⟩) = 0 := by
-            rw [hrot_d _ (hb_mem _)]; simp [d]
-          have hrot_a : ∀ k : Fin m, (Ω.rotate (r + d)).idxOf (a k) =
-              Ω'.idxOf (a k) + Ω.length - d := by
-            intro k; rw [hrot_d _ (ha_mem k)]
-            have := hab_lt k ⟨m - 1, by omega⟩; simp [d, show ¬ d ≤ Ω'.idxOf (a k) by omega]
-          have hrot_b_lt : ∀ k : Fin m, k.1 < m - 1 → (Ω.rotate (r + d)).idxOf (b k) =
-              Ω'.idxOf (b k) + Ω.length - d := by
-            intro k hk; rw [hrot_d _ (hb_mem k)]
-            have := hb_mono k ⟨m - 1, by omega⟩ (by change k.1 < m - 1; omega)
-            simp [d, show ¬ d ≤ Ω'.idxOf (b k) by omega]
-          have hrot_x : (Ω.rotate (r + d)).idxOf x = Ω'.idxOf x + Ω.length - d := by
-            rw [hrot_d x hxΩ']; simp [d, show ¬ d ≤ Ω'.idxOf x by omega]
-          let lmax := if i.1 = m - 1 then a ⟨m - 2, by omega⟩ else a ⟨m - 1, by omega⟩
-          set t := Ω'.idxOf (b ⟨0, by omega⟩) + Ω.length - d
-          have ht_le : t ≤ Ω.length := by
-            have := hb_mono ⟨0, by omega⟩ ⟨m - 1, by omega⟩ (by change 0 < m - 1; omega)
-            omega
-          apply hfail2
-          apply isCrookedPairing_of_split hΩ (r := r + d) rfl t ht_le
-            (pairEnds_cropSecond_nodup hnd i' hx)
-            (lmin := b ⟨m - 1, by omega⟩) (lmax := lmax)
-            (rmin := b ⟨0, by omega⟩) (rmax := b ⟨m - 2, by omega⟩)
-          · intro p hp
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-            · right
-              refine ⟨List.mem_rotate.mpr (List.mem_rotate.mp (hb_mem (π i))), ?_,
-                List.mem_rotate.mpr hxΩ, ?_⟩
-              · rw [hpi_eq, hrot_bm]; have := hb_mono ⟨0, by omega⟩ ⟨m - 1, by omega⟩ (by change 0 < m - 1; omega); omega
-              · rw [hrot_x]; omega
-            · left
-              have hpk_lt : (π k).1 < m - 1 := by
-                have hne : (π k).1 ≠ m - 1 := fun h => hki (π.injective (Fin.ext (by omega)))
-                omega
-              refine ⟨List.mem_rotate.mpr (List.mem_rotate.mp (ha_mem k)), ?_,
-                List.mem_rotate.mpr (List.mem_rotate.mp (hb_mem (π k))), ?_⟩
-              · rw [hrot_a k]; have := hab_lt k ⟨0, by omega⟩; omega
-              · rw [hrot_b_lt (π k) hpk_lt]; have := hb_le ⟨0, by omega⟩ (π k) (Nat.zero_le _); omega
-          · exact mem_pairEnds_iff.mpr ⟨(x, b (π i)), (hcs_mem_iff _).mpr (Or.inl rfl),
-              Or.inr (by rw [hpi_eq])⟩
-          · rw [hrot_bm]; have := hb_mono ⟨0, by omega⟩ ⟨m - 1, by omega⟩ (by change 0 < m - 1; omega); omega
-          · intro u _ _; rw [hrot_bm]; exact Nat.zero_le _
-          · by_cases him : i.1 = m - 1
-            · simp only [lmax, him, ↓reduceIte]
-              exact mem_pairEnds_iff.mpr ⟨(a ⟨m - 2, by omega⟩, b (π ⟨m - 2, by omega⟩)),
-                (hcs_mem_iff _).mpr (Or.inr ⟨⟨m - 2, by omega⟩, (fun h => by have := congrArg Fin.val h; dsimp at this; omega), rfl⟩),
-                Or.inl rfl⟩
-            · simp only [lmax, him, ↓reduceIte]
-              exact mem_pairEnds_iff.mpr ⟨(a ⟨m - 1, by omega⟩, b (π ⟨m - 1, by omega⟩)),
-                (hcs_mem_iff _).mpr (Or.inr ⟨⟨m - 1, by omega⟩, fun h => him (congrArg Fin.val h).symm, rfl⟩),
-                Or.inl rfl⟩
-          · simp only [lmax]; split_ifs
-            · rw [hrot_a]; have := hab_lt ⟨m - 2, by omega⟩ ⟨0, by omega⟩; omega
-            · rw [hrot_a]; have := hab_lt ⟨m - 1, by omega⟩ ⟨0, by omega⟩; omega
-          · intro u hu hult
-            rcases mem_pairEnds_iff.mp hu with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-              · exfalso; rw [hrot_x] at hult; omega
-              · rw [hrot_a k]; simp only [lmax]; split_ifs with him
-                · rw [hrot_a]
-                  have := ha_le k ⟨m - 2, by omega⟩ (by
-                    change k.1 ≤ m - 2; by_contra hgt; exact hki (Fin.ext (by omega)))
-                  omega
-                · rw [hrot_a]
-                  have := ha_le k ⟨m - 1, by omega⟩ (by change k.1 ≤ m - 1; omega); omega
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-              · rw [hpi_eq, hrot_bm]; exact Nat.zero_le _
-              · exfalso
-                have hpk_lt : (π k).1 < m - 1 := by
-                  have hne : (π k).1 ≠ m - 1 := fun h => hki (π.injective (Fin.ext (by omega)))
-                  omega
-                rw [hrot_b_lt (π k) hpk_lt] at hult
-                have := hb_le ⟨0, by omega⟩ (π k) (Nat.zero_le _); omega
-          · have hne : π.symm ⟨0, by omega⟩ ≠ i := fun h => by
-              have := congrArg (fun k => (π k).1) h; simp at this; omega
-            exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨0, by omega⟩), b (π (π.symm ⟨0, by omega⟩))),
-              (hcs_mem_iff _).mpr (Or.inr ⟨π.symm ⟨0, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-          · rw [hrot_b_lt ⟨0, by omega⟩ (by change 0 < m - 1; omega)]
-          · intro v _ hvge; rw [hrot_b_lt ⟨0, by omega⟩ (by change 0 < m - 1; omega)]; exact hvge
-          · have hne : π.symm ⟨m - 2, by omega⟩ ≠ i := fun h => by
-              have := congrArg (fun k => (π k).1) h; simp at this; omega
-            exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨m - 2, by omega⟩), b (π (π.symm ⟨m - 2, by omega⟩))),
-              (hcs_mem_iff _).mpr (Or.inr ⟨π.symm ⟨m - 2, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-          · rw [hrot_b_lt ⟨m - 2, by omega⟩ (by change m - 2 < m - 1; omega)]
-            have := hb_le ⟨0, by omega⟩ ⟨m - 2, by omega⟩ (Nat.zero_le _); omega
-          · intro v hv hvge
-            rw [hrot_b_lt ⟨m - 2, by omega⟩ (by change m - 2 < m - 1; omega)]
-            rcases mem_pairEnds_iff.mp hv with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · rw [hrot_x]; omega
-              · exfalso; rw [hrot_a k] at hvge; have := hab_lt k ⟨0, by omega⟩; omega
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, hki, rfl⟩
-              · exfalso; rw [hpi_eq, hrot_bm] at hvge
-                have := hb_mono ⟨0, by omega⟩ ⟨m - 1, by omega⟩ (by change 0 < m - 1; omega); omega
-              · have hpk_lt : (π k).1 < m - 1 := by
-                  have hne : (π k).1 ≠ m - 1 := fun h => hki (π.injective (Fin.ext (by omega)))
-                  omega
-                rw [hrot_b_lt (π k) hpk_lt]
-                have := hb_le (π k) ⟨m - 2, by omega⟩ (by change (π k).1 ≤ m - 2; omega); omega
-          · -- Gap 1: `s(p.1, p.2) ≠ s(b (m - 1), b (m - 2))`
-            intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩
-              · exact hxb_ne _ h1
-              · exact hxb_ne _ h1
-            · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩
-              · exact hab_ne _ _ h1
-              · exact hab_ne _ _ h1
-          · -- Gap 2: `s(p.1, p.2) ≠ s(lmax, b 0)`
-            intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩
-              · simp only [lmax] at h1; split_ifs at h1 <;> exact hxa_ne _ h1
-              · exact hxb_ne _ h1
-            · rcases hgap with ⟨h1, h2⟩ | ⟨h1, _⟩
-              · simp only [lmax] at h1; split_ifs at h1 with him
-                · have hkm2 := ha_inj _ _ h1; subst hkm2
-                  exact hcond ⟨him, congrArg Fin.val (hb_inj _ _ h2)⟩
-                · have hkm := ha_inj _ _ h1; subst hkm
-                  exact hπm (hb_inj _ _ h2)
-              · exact hab_ne _ _ h1
-      · -- **Region 4: `x` lies in Gap 2 (`b (m - 1) < x`)** — never obstructed!
-        exfalso
-        have hgt_bm : Ω'.idxOf (b ⟨m - 1, by omega⟩) < Ω'.idxOf x := by
-          have := hidx_x_ne_b ⟨m - 1, by omega⟩; omega
-        -- Failure of `cropFirst` (`a_i x`) requires `i = 0 ∨ j = 0`.
-        have hfail1_req : i.1 = 0 ∨ (π i).1 = 0 := by
-          by_contra hnot
-          push Not at hnot
-          obtain ⟨hi0, hpi0⟩ := hnot
-          apply hfail1
-          apply isCrookedPairing_of_split hΩ (Ω' := Ω') rfl (Ω'.idxOf (b ⟨0, by omega⟩))
-            (by have := hidx_b_lt ⟨0, by omega⟩; omega)
-            (pairEnds_cropFirst_nodup hnd i' hx)
-            (lmin := a ⟨0, by omega⟩) (lmax := a ⟨m - 1, by omega⟩)
-            (rmin := b ⟨0, by omega⟩) (rmax := x)
-          · intro p hp
-            rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · left; exact ⟨ha_mem i, hab_lt i _, hxΩ', le_of_lt hgt_b0⟩
-            · left; exact ⟨ha_mem k, hab_lt k _, hb_mem _, hb_le _ _ (Nat.zero_le _)⟩
-          · exact mem_pairEnds_iff.mpr ⟨(a ⟨0, by omega⟩, b (π ⟨0, by omega⟩)),
-              (hcf_mem_iff _).mpr (Or.inr ⟨⟨0, by omega⟩, fun h => hi0 (congrArg Fin.val h).symm, rfl⟩),
-              Or.inl rfl⟩
-          · exact hab_lt _ _
-          · intro u _ _; rw [ha0]; exact Nat.zero_le _
-          · by_cases him : i.1 = m - 1
-            · exact mem_pairEnds_iff.mpr ⟨(a i, x), (hcf_mem_iff _).mpr (Or.inl rfl),
-                Or.inl (by congr 1; exact Fin.ext him.symm)⟩
-            · exact mem_pairEnds_iff.mpr ⟨(a ⟨m - 1, by omega⟩, b (π ⟨m - 1, by omega⟩)),
-                (hcf_mem_iff _).mpr (Or.inr ⟨⟨m - 1, by omega⟩, fun h => him (congrArg Fin.val h).symm, rfl⟩),
-                Or.inl rfl⟩
-          · exact hab_lt _ _
-          · intro u hu hult
-            rcases mem_pairEnds_iff.mp hu with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exact ha_le i ⟨m - 1, by omega⟩ (by change i.1 ≤ m - 1; omega)
-              · exact ha_le k ⟨m - 1, by omega⟩ (by change k.1 ≤ m - 1; omega)
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exfalso; omega
-              · exfalso; have := hb_le ⟨0, by omega⟩ (π k) (Nat.zero_le _); omega
-          · have hne : π.symm ⟨0, by omega⟩ ≠ i := fun h => by
-              have := congrArg (fun k => (π k).1) h; simp at this; omega
-            exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨0, by omega⟩), b (π (π.symm ⟨0, by omega⟩))),
-              (hcf_mem_iff _).mpr (Or.inr ⟨π.symm ⟨0, by omega⟩, hne, rfl⟩), Or.inr (by simp)⟩
-          · exact le_refl _
-          · intro v _ hvge; exact hvge
-          · exact mem_pairEnds_iff.mpr ⟨(a i, x), (hcf_mem_iff _).mpr (Or.inl rfl), Or.inr rfl⟩
-          · exact le_of_lt hgt_b0
-          · intro v hv hvge
-            rcases mem_pairEnds_iff.mp hv with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exfalso; have := hab_lt i ⟨0, by omega⟩; omega
-              · exfalso; have := hab_lt k ⟨0, by omega⟩; omega
-            · rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exact le_refl _
-              · exact le_of_lt (lt_of_le_of_lt (hb_le (π k) ⟨m - 1, by omega⟩ (by change (π k).1 ≤ m - 1; omega)) hgt_bm)
-          · intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨h1, _⟩ | ⟨_, h2⟩
-              · exact hi0 (congrArg Fin.val (ha_inj _ _ h1))
-              · exact hxa_ne _ h2
-            · rcases hgap with ⟨_, h2⟩ | ⟨h1, _⟩
-              · exact (hxb_ne _ h2.symm).elim
-              · exact (hxa_ne _ h1.symm).elim
-          · intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcf_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨_, h2⟩ | ⟨_, h2⟩
-              · exact hxb_ne _ h2
-              · exact hxa_ne _ h2
-            · rcases hgap with ⟨h1, h2⟩ | ⟨h1, _⟩
-              · have hkm := ha_inj _ _ h1; subst hkm; exact hπm (hb_inj _ _ h2)
-              · exact hab_ne _ _ h1
-        -- Failure of `cropSecond` (`x b_j`) requires `j = m - 1 ∨ i = m - 1`.
-        have hfail2_req : (π i).1 = m - 1 ∨ i.1 = m - 1 := by
-          by_contra hnot
-          push Not at hnot
-          obtain ⟨hpim, him⟩ := hnot
-          set d := Ω'.idxOf x
-          have hd_lt : d < Ω'.length := hidx_x_lt
-          have hrot_d : ∀ v ∈ Ω', (Ω.rotate (r + d)).idxOf v =
-              if d ≤ Ω'.idxOf v then Ω'.idxOf v - d else Ω'.idxOf v + Ω.length - d := by
-            intro v hv; rw [← List.rotate_rotate, idxOf_rotate_shift hΩ' hd_lt hv, hlenΩ']
-          have hrot_x : (Ω.rotate (r + d)).idxOf x = 0 := by
-            rw [hrot_d x hxΩ']; simp [d]
-          have hrot_a : ∀ k : Fin m, (Ω.rotate (r + d)).idxOf (a k) =
-              Ω'.idxOf (a k) + Ω.length - d := by
-            intro k; rw [hrot_d _ (ha_mem k)]
-            have := hab_lt k ⟨m - 1, by omega⟩; simp [d, show ¬ d ≤ Ω'.idxOf (a k) by omega]
-          have hrot_b : ∀ k : Fin m, (Ω.rotate (r + d)).idxOf (b k) =
-              Ω'.idxOf (b k) + Ω.length - d := by
-            intro k; rw [hrot_d _ (hb_mem k)]
-            have := hb_le k ⟨m - 1, by omega⟩ (by change k.1 ≤ m - 1; omega)
-            simp [d, show ¬ d ≤ Ω'.idxOf (b k) by omega]
-          set t := Ω'.idxOf (b ⟨0, by omega⟩) + Ω.length - d
-          have ht_le : t ≤ Ω.length := by omega
-          apply hfail2
-          apply isCrookedPairing_of_split hΩ (r := r + d) rfl t ht_le
-            (pairEnds_cropSecond_nodup hnd i' hx)
-            (lmin := x) (lmax := a ⟨m - 1, by omega⟩)
-            (rmin := b ⟨0, by omega⟩) (rmax := b ⟨m - 1, by omega⟩)
-          · intro p hp
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · left
-              refine ⟨List.mem_rotate.mpr hxΩ, ?_,
-                List.mem_rotate.mpr (List.mem_rotate.mp (hb_mem (π i))), ?_⟩
-              · rw [hrot_x]; omega
-              · rw [hrot_b (π i)]; have := hb_le ⟨0, by omega⟩ (π i) (Nat.zero_le _); omega
-            · left
-              refine ⟨List.mem_rotate.mpr (List.mem_rotate.mp (ha_mem k)), ?_,
-                List.mem_rotate.mpr (List.mem_rotate.mp (hb_mem (π k))), ?_⟩
-              · rw [hrot_a k]; have := hab_lt k ⟨0, by omega⟩; omega
-              · rw [hrot_b (π k)]; have := hb_le ⟨0, by omega⟩ (π k) (Nat.zero_le _); omega
-          · exact mem_pairEnds_iff.mpr ⟨(x, b (π i)), (hcs_mem_iff _).mpr (Or.inl rfl), Or.inl rfl⟩
-          · rw [hrot_x]; omega
-          · intro u _ _; rw [hrot_x]; exact Nat.zero_le _
-          · exact mem_pairEnds_iff.mpr ⟨(a ⟨m - 1, by omega⟩, b (π ⟨m - 1, by omega⟩)),
-              (hcs_mem_iff _).mpr (Or.inr ⟨⟨m - 1, by omega⟩, fun h => him (congrArg Fin.val h).symm, rfl⟩),
-              Or.inl rfl⟩
-          · rw [hrot_a]; have := hab_lt ⟨m - 1, by omega⟩ ⟨0, by omega⟩; omega
-          · intro u hu hult
-            rw [hrot_a ⟨m - 1, by omega⟩]
-            rcases mem_pairEnds_iff.mp hu with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · rw [hrot_x]; exact Nat.zero_le _
-              · rw [hrot_a k]; have := ha_le k ⟨m - 1, by omega⟩ (by change k.1 ≤ m - 1; omega); omega
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exfalso; rw [hrot_b (π i)] at hult
-                have := hb_le ⟨0, by omega⟩ (π i) (Nat.zero_le _); omega
-              · exfalso; rw [hrot_b (π k)] at hult
-                have := hb_le ⟨0, by omega⟩ (π k) (Nat.zero_le _); omega
-          · by_cases hpi : π.symm ⟨0, by omega⟩ = i
-            · exact mem_pairEnds_iff.mpr ⟨(x, b (π i)), (hcs_mem_iff _).mpr (Or.inl rfl),
-                Or.inr (by rw [← hpi, Equiv.apply_symm_apply])⟩
-            · exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨0, by omega⟩), b (π (π.symm ⟨0, by omega⟩))),
-                (hcs_mem_iff _).mpr (Or.inr ⟨π.symm ⟨0, by omega⟩, hpi, rfl⟩), Or.inr (by simp)⟩
-          · rw [hrot_b ⟨0, by omega⟩]
-          · intro v _ hvge; rw [hrot_b ⟨0, by omega⟩]; exact hvge
-          · by_cases hpi : π.symm ⟨m - 1, by omega⟩ = i
-            · exact mem_pairEnds_iff.mpr ⟨(x, b (π i)), (hcs_mem_iff _).mpr (Or.inl rfl),
-                Or.inr (by rw [← hpi, Equiv.apply_symm_apply])⟩
-            · exact mem_pairEnds_iff.mpr ⟨(a (π.symm ⟨m - 1, by omega⟩), b (π (π.symm ⟨m - 1, by omega⟩))),
-                (hcs_mem_iff _).mpr (Or.inr ⟨π.symm ⟨m - 1, by omega⟩, hpi, rfl⟩), Or.inr (by simp)⟩
-          · rw [hrot_b ⟨m - 1, by omega⟩]; have := hb_le ⟨0, by omega⟩ ⟨m - 1, by omega⟩ (Nat.zero_le _); omega
-          · intro v hv hvge
-            rw [hrot_b ⟨m - 1, by omega⟩]
-            rcases mem_pairEnds_iff.mp hv with ⟨p, hp, rfl | rfl⟩
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · exfalso; rw [hrot_x] at hvge; omega
-              · exfalso; rw [hrot_a k] at hvge; have := hab_lt k ⟨0, by omega⟩; omega
-            · rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-              all_goals dsimp only at *
-              · rw [hrot_b (π i)]; have := hb_le (π i) ⟨m - 1, by omega⟩ (by change (π i).1 ≤ m - 1; omega); omega
-              · rw [hrot_b (π k)]; have := hb_le (π k) ⟨m - 1, by omega⟩ (by change (π k).1 ≤ m - 1; omega); omega
-          · intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨_, h2⟩ | ⟨h1, _⟩
-              · exact hpim (congrArg Fin.val (hb_inj _ _ h2))
-              · exact hxb_ne _ h1
-            · rcases hgap with ⟨h1, _⟩ | ⟨_, h2⟩
-              · exact (hxa_ne _ h1.symm).elim
-              · exact (hxb_ne _ h2.symm).elim
-          · intro p hp hgap; rw [Sym2.eq_iff] at hgap
-            rcases (hcs_mem_iff p).mp hp with rfl | ⟨k, _, rfl⟩
-            · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩
-              · exact hxa_ne _ h1
-              · exact hxb_ne _ h1
-            · rcases hgap with ⟨h1, h2⟩ | ⟨h1, _⟩
-              · have hkm := ha_inj _ _ h1; subst hkm; exact hπm (hb_inj _ _ h2)
-              · exact hab_ne _ _ h1
-        -- Combine `hfail1_req` and `hfail2_req`: contradiction!
-        rcases hfail1_req with hi0 | hpi0 <;> rcases hfail2_req with hpim | him
-        · exact hπ0 (Fin.ext (by have hi' : i = ⟨0, by omega⟩ := Fin.ext hi0; rw [← hi', hpim]))
-        · omega
-        · omega
-        · exact hπm (Fin.ext (by have hi' : i = ⟨m - 1, by omega⟩ := Fin.ext him; rw [← hi', hpi0]))
+  · -- Cyclic symmetry: swap banks `(a, b)` with `(b, a)` and permutation `π` with `π.symm`.
+    set Ω' := Ω.rotate r
+    have hΩ' : Ω'.Nodup := List.nodup_rotate.mpr hΩ
+    have hord_ab : CyclicSublist (List.ofFn a ++ List.ofFn b) Ω := ⟨r, hsub⟩
+    have hord_ba : CyclicSublist (List.ofFn b ++ List.ofFn a) Ω := by
+      have hrot : (List.ofFn a ++ List.ofFn b).rotate m = List.ofFn b ++ List.ofFn a := by
+        simpa [List.length_ofFn] using List.rotate_append_length_eq (List.ofFn a) (List.ofFn b)
+      rw [← hrot]; exact hord_ab.rotate m
+    rcases exists_canonical_rotation (by omega) hΩ b a hord_ba with
+      ⟨r', hsub', hb0', hb_mono', hba_lt', ha_mono'⟩
+    have hπ0' : π.symm ⟨0, by omega⟩ ≠ ⟨m - 1, by omega⟩ := fun h =>
+      hπm (by have := congrArg π h; simpa using this.symm)
+    have hπm' : π.symm ⟨m - 1, by omega⟩ ≠ ⟨0, by omega⟩ := fun h =>
+      hπ0 (by have := congrArg π h; simpa using this.symm)
+    have hb_mem : ∀ k : Fin m, b k ∈ Ω' := fun k =>
+      hsub.subset (List.mem_append_right _ (List.mem_ofFn.mpr ⟨k, rfl⟩))
+    have ha_mem : ∀ k : Fin m, a k ∈ Ω' := fun k =>
+      hsub.subset (List.mem_append_left _ (List.mem_ofFn.mpr ⟨k, rfl⟩))
+    have hxΩ' : x ∈ Ω' := List.mem_rotate.mpr hxΩ
+    set d := Ω'.idxOf (b ⟨0, by omega⟩)
+    have hd_lt : d < Ω'.length := List.idxOf_lt_length_iff.mpr (hb_mem ⟨0, by omega⟩)
+    have hΩpos : 0 < Ω.length := by have h := List.length_rotate Ω r; dsimp only [Ω'] at hd_lt; omega
+    have hrot_eq : Ω.rotate r' = Ω'.rotate d := by
+      have hb0_r' : (Ω.rotate r')[0]'(by rw [List.length_rotate]; exact hΩpos) = b ⟨0, by omega⟩ := by
+        have hlt0 : (Ω.rotate r').idxOf (b ⟨0, by omega⟩) < (Ω.rotate r').length := by
+          rw [hb0', List.length_rotate]; exact hΩpos
+        have := List.getElem_idxOf hlt0; simpa [hb0'] using this
+      have hb0_rd : (Ω'.rotate d)[0]'(by rw [List.length_rotate, List.length_rotate]; exact hΩpos) =
+          b ⟨0, by omega⟩ := by
+        rw [List.getElem_rotate]; simp only [Nat.zero_add, Nat.mod_eq_of_lt hd_lt]; exact List.getElem_idxOf hd_lt
+      have hΩ'_rd : Ω'.rotate d = Ω.rotate (r + d) := List.rotate_rotate Ω r d
+      have hb0_rd' : (Ω.rotate (r + d))[0]'(by rw [List.length_rotate]; exact hΩpos) =
+          b ⟨0, by omega⟩ := by
+        simpa only [hΩ'_rd] using hb0_rd
+      have h1 : (Ω.rotate r')[0]'(by rw [List.length_rotate]; exact hΩpos) =
+          Ω[r' % Ω.length]'(Nat.mod_lt _ hΩpos) := by
+        rw [List.getElem_rotate]; simp
+      have h2 : (Ω.rotate (r + d))[0]'(by rw [List.length_rotate]; exact hΩpos) =
+          Ω[(r + d) % Ω.length]'(Nat.mod_lt _ hΩpos) := by
+        rw [List.getElem_rotate]; simp
+      have hmod : r' % Ω.length = (r + d) % Ω.length :=
+        (List.Nodup.getElem_inj_iff hΩ).mp (h1.symm.trans (hb0_r'.trans (hb0_rd'.symm.trans h2)))
+      rw [hΩ'_rd, ← List.rotate_mod Ω r', hmod, List.rotate_mod]
+    have hidx_shift : ∀ z ∈ Ω', (Ω.rotate r').idxOf z =
+        if d ≤ Ω'.idxOf z then Ω'.idxOf z - d else Ω'.idxOf z + Ω'.length - d := by
+      intro z hz; rw [hrot_eq]; exact idxOf_rotate_shift hΩ' hd_lt hz
+    have hlt_a0' : (Ω.rotate r').idxOf x < (Ω.rotate r').idxOf (a ⟨0, by omega⟩) := by
+      have hx_lt : Ω'.idxOf x < Ω'.length := List.idxOf_lt_length_iff.mpr hxΩ'
+      have ha0_lt_d : Ω'.idxOf (a ⟨0, by omega⟩) < d := hab_lt ⟨0, by omega⟩ ⟨0, by omega⟩
+      rw [hidx_shift x hxΩ', hidx_shift (a ⟨0, by omega⟩) (ha_mem ⟨0, by omega⟩)]
+      simp only [Nat.not_lt.mp hlt_b0, Nat.not_le.mpr ha0_lt_d, ↓reduceIte]
+      omega
+    have hx' : x ∉ pairEnds (bijectionPairs b a π.symm) := by
+      intro hmem
+      rcases mem_pairEnds_iff.mp hmem with ⟨q, hq, hx_q⟩
+      rw [bijectionPairs, List.mem_ofFn] at hq
+      rcases hq with ⟨k, rfl⟩
+      refine hx (mem_pairEnds_iff.mpr ⟨(a (π.symm k), b k), ?_, ?_⟩)
+      · rw [bijectionPairs, List.mem_ofFn]; exact ⟨π.symm k, by simp⟩
+      · rcases hx_q with rfl | rfl <;> simp
+    have hnd_ab : (pairEnds (bijectionPairs a b π)).Nodup := (isTwoBankPairing_bijection hΩ a b hord_ab π).1
+    have hnd_ba : (pairEnds (bijectionPairs b a π.symm)).Nodup :=
+      (isTwoBankPairing_bijection hΩ b a hord_ba π.symm).1
+    have hget_ab : ∀ k : Fin (bijectionPairs a b π).length,
+        (bijectionPairs a b π)[k] =
+          (a ⟨k.1, by have := k.2; simp [bijectionPairs] at this; exact this⟩,
+           b (π ⟨k.1, by have := k.2; simp [bijectionPairs] at this; exact this⟩)) := by
+      rintro ⟨k, hk⟩; simp [bijectionPairs]
+    have hget_ba : ∀ k : Fin (bijectionPairs b a π.symm).length,
+        (bijectionPairs b a π.symm)[k] =
+          (b ⟨k.1, by have := k.2; simp [bijectionPairs] at this; exact this⟩,
+           a (π.symm ⟨k.1, by have := k.2; simp [bijectionPairs] at this; exact this⟩)) := by
+      rintro ⟨k, hk⟩; simp [bijectionPairs]
+    have hfail1' : ¬ IsCrookedPairing Ω
+        (cropFirst (bijectionPairs b a π.symm) ⟨(π i).1, by simp [bijectionPairs]⟩ x) := by
+      intro hok
+      refine hfail2 ((IsCrookedPairing.of_unordered_perm ?_).mp hok)
+      apply perm_of_nodup_sym2_iff
+        (pairEnds_cropFirst_nodup hnd_ba ⟨(π i).1, by simp [bijectionPairs]⟩ hx')
+        (pairEnds_cropSecond_nodup hnd_ab ⟨i.1, by simp [bijectionPairs]⟩ hx)
+      intro s
+      simp only [List.mem_map, mem_cropFirst_iff, mem_cropSecond_iff]
+      constructor
+      · rintro ⟨_, rfl | ⟨k, hkne, rfl⟩, rfl⟩
+        · exact ⟨_, Or.inl rfl, by simp [hget_ba, hget_ab, Sym2.eq_swap]⟩
+        · let k' : Fin m := π.symm ⟨k.1, by have := k.2; simp [bijectionPairs] at this; exact this⟩
+          have hk'ne : (⟨k'.1, by simp [bijectionPairs]⟩ : Fin (bijectionPairs a b π).length) ≠
+              ⟨i.1, by simp [bijectionPairs]⟩ := fun h => by
+            have hv : k' = i := Fin.ext (by simpa using congrArg Fin.val h)
+            apply hkne; apply Fin.ext
+            have := congrArg π hv; simpa [k'] using congrArg Fin.val this
+          exact ⟨_, Or.inr ⟨⟨k'.1, by simp [bijectionPairs]⟩, hk'ne, rfl⟩, by
+            simp [hget_ba, hget_ab, k', Sym2.eq_swap]⟩
+      · rintro ⟨_, rfl | ⟨k, hkne, rfl⟩, rfl⟩
+        · exact ⟨_, Or.inl rfl, by simp [hget_ba, hget_ab, Sym2.eq_swap]⟩
+        · let k' : Fin m := π ⟨k.1, by have := k.2; simp [bijectionPairs] at this; exact this⟩
+          have hk'ne : (⟨k'.1, by simp [bijectionPairs]⟩ : Fin (bijectionPairs b a π.symm).length) ≠
+              ⟨(π i).1, by simp [bijectionPairs]⟩ := fun h => by
+            have hv : k' = π i := Fin.ext (by simpa using congrArg Fin.val h)
+            apply hkne; apply Fin.ext
+            have := congrArg π.symm hv; simpa [k'] using congrArg Fin.val this
+          exact ⟨_, Or.inr ⟨⟨k'.1, by simp [bijectionPairs]⟩, hk'ne, rfl⟩, by
+            simp [hget_ba, hget_ab, k', Sym2.eq_swap]⟩
+    have hfail2' : ¬ IsCrookedPairing Ω
+        (cropSecond (bijectionPairs b a π.symm) ⟨(π i).1, by simp [bijectionPairs]⟩ x) := by
+      intro hok
+      refine hfail1 ((IsCrookedPairing.of_unordered_perm ?_).mp hok)
+      apply perm_of_nodup_sym2_iff
+        (pairEnds_cropSecond_nodup hnd_ba ⟨(π i).1, by simp [bijectionPairs]⟩ hx')
+        (pairEnds_cropFirst_nodup hnd_ab ⟨i.1, by simp [bijectionPairs]⟩ hx)
+      intro s
+      simp only [List.mem_map, mem_cropFirst_iff, mem_cropSecond_iff]
+      constructor
+      · rintro ⟨_, rfl | ⟨k, hkne, rfl⟩, rfl⟩
+        · exact ⟨_, Or.inl rfl, by simp [hget_ba, hget_ab, Sym2.eq_swap]⟩
+        · let k' : Fin m := π.symm ⟨k.1, by have := k.2; simp [bijectionPairs] at this; exact this⟩
+          have hk'ne : (⟨k'.1, by simp [bijectionPairs]⟩ : Fin (bijectionPairs a b π).length) ≠
+              ⟨i.1, by simp [bijectionPairs]⟩ := fun h => by
+            have hv : k' = i := Fin.ext (by simpa using congrArg Fin.val h)
+            apply hkne; apply Fin.ext
+            have := congrArg π hv; simpa [k'] using congrArg Fin.val this
+          exact ⟨_, Or.inr ⟨⟨k'.1, by simp [bijectionPairs]⟩, hk'ne, rfl⟩, by
+            simp [hget_ba, hget_ab, k', Sym2.eq_swap]⟩
+      · rintro ⟨_, rfl | ⟨k, hkne, rfl⟩, rfl⟩
+        · exact ⟨_, Or.inl rfl, by simp [hget_ba, hget_ab, Sym2.eq_swap]⟩
+        · let k' : Fin m := π ⟨k.1, by have := k.2; simp [bijectionPairs] at this; exact this⟩
+          have hk'ne : (⟨k'.1, by simp [bijectionPairs]⟩ : Fin (bijectionPairs b a π.symm).length) ≠
+              ⟨(π i).1, by simp [bijectionPairs]⟩ := fun h => by
+            have hv : k' = π i := Fin.ext (by simpa using congrArg Fin.val h)
+            apply hkne; apply Fin.ext
+            have := congrArg π.symm hv; simpa [k'] using congrArg Fin.val this
+          exact ⟨_, Or.inr ⟨⟨k'.1, by simp [bijectionPairs]⟩, hk'ne, rfl⟩, by
+            simp [hget_ba, hget_ab, k', Sym2.eq_swap]⟩
+    have hres := obstructed_classify_lt_b0 hm hΩ b a π.symm hπ0' hπm' hsub' hb0' hb_mono' hba_lt'
+      ha_mono' (π i) hxΩ hx' hfail1' hfail2' hlt_a0'
+    have hinv_b : ∀ k₁ k₂ : Fin m,
+        (Ω.rotate r').idxOf (b k₁) < (Ω.rotate r').idxOf x →
+        (Ω.rotate r').idxOf x < (Ω.rotate r').idxOf (b k₂) →
+        Ω'.idxOf (b k₁) < Ω'.idxOf x ∧ Ω'.idxOf x < Ω'.idxOf (b k₂) := by
+      intro k₁ k₂ h1 h2
+      have hge1 : d ≤ Ω'.idxOf (b k₁) := by
+        rcases Nat.eq_zero_or_pos k₁.1 with hk | hk
+        · have : k₁ = ⟨0, by omega⟩ := Fin.ext hk; rw [this]
+        · exact le_of_lt (hb_mono ⟨0, by omega⟩ k₁ (by exact hk))
+      have hge2 : d ≤ Ω'.idxOf (b k₂) := by
+        rcases Nat.eq_zero_or_pos k₂.1 with hk | hk
+        · have : k₂ = ⟨0, by omega⟩ := Fin.ext hk; rw [this]
+        · exact le_of_lt (hb_mono ⟨0, by omega⟩ k₂ (by exact hk))
+      rw [hidx_shift (b k₁) (hb_mem k₁), hidx_shift x hxΩ'] at h1
+      simp only [hge1, Nat.not_lt.mp hlt_b0, ↓reduceIte] at h1
+      rw [hidx_shift (b k₂) (hb_mem k₂), hidx_shift x hxΩ'] at h2
+      simp only [hge2, Nat.not_lt.mp hlt_b0, ↓reduceIte] at h2
+      omega
+    rcases hres with ⟨hpi0, hi0, hpm1, hp1, hloc⟩ | ⟨hpim, him, hp0, hpm2, hloc⟩
+    · left
+      have hi0' : i.1 = 0 := by simpa using hi0
+      have hpi1 : (π ⟨1, by omega⟩).1 = m - 1 := by
+        have h := congrArg π (Fin.ext hp1 : π.symm ⟨m - 1, by omega⟩ = ⟨1, by omega⟩)
+        simpa using (congrArg Fin.val h).symm
+      have hpim1 : (π ⟨m - 1, by omega⟩).1 = 1 := by
+        have h := congrArg π (Fin.ext hpm1 : π.symm ⟨1, by omega⟩ = ⟨m - 1, by omega⟩)
+        simpa using (congrArg Fin.val h).symm
+      refine ⟨hi0', hpi0, hpi1, hpim1, Or.inr ?_⟩
+      rcases hloc with ⟨h1, h2⟩ | ⟨h1, _⟩
+      · exact hinv_b ⟨1, by omega⟩ ⟨m - 1, by omega⟩ h1 h2
+      · exfalso
+        have ha01 := ha_mono' ⟨0, by omega⟩ ⟨1, by omega⟩ (by change 0 < 1; omega)
+        omega
+    · right
+      have him' : i.1 = m - 1 := by simpa using him
+      have hpim2 : (π ⟨m - 2, by omega⟩).1 = 0 := by
+        have h := congrArg π (Fin.ext hpm2 : π.symm ⟨0, by omega⟩ = ⟨m - 2, by omega⟩)
+        simpa using (congrArg Fin.val h).symm
+      have hpi0' : (π ⟨0, by omega⟩).1 = m - 2 := by
+        have h := congrArg π (Fin.ext hp0 : π.symm ⟨m - 2, by omega⟩ = ⟨0, by omega⟩)
+        simpa using (congrArg Fin.val h).symm
+      refine ⟨him', hpim, hpim2, hpi0', Or.inr ?_⟩
+      rcases hloc with ⟨h1, h2⟩ | ⟨h1, _⟩
+      · exact hinv_b ⟨0, by omega⟩ ⟨m - 2, by omega⟩ h1 h2
+      · exfalso; omega
 
 /-! ## Step 2 of Lemma 11.5: Double restriction and discard on the unique obstructed path -/
 
@@ -2552,35 +2076,6 @@ private theorem doubleCropDiscard_type0 {m : ℕ} (hm : 4 ≤ m) {Ω : List ℕ}
       · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩ <;> exact hx₂b_ne _ h1
       · rcases hgap with ⟨h1, _⟩ | ⟨h1, _⟩ <;> exact hab_ne _ _ h1
 
-private theorem perm_of_nodup_sym2_iff {l₁ l₂ : List (ℕ × ℕ)}
-    (h1 : (pairEnds l₁).Nodup) (h2 : (pairEnds l₂).Nodup)
-    (heq : ∀ s : Sym2 ℕ, s ∈ l₁.map (fun p => s(p.1, p.2)) ↔ s ∈ l₂.map (fun p => s(p.1, p.2))) :
-    (l₁.map fun p => s(p.1, p.2)).Perm (l₂.map fun p => s(p.1, p.2)) := by
-  have hnodup_sym2 : ∀ l : List (ℕ × ℕ), (pairEnds l).Nodup →
-      (l.map fun p => s(p.1, p.2)).Nodup := by
-    intro l hnd
-    have hpw := List.pairwise_iff_getElem.mp (List.nodup_flatMap.mp hnd).2
-    rw [List.nodup_iff_injective_getElem]
-    intro i j hij
-    by_contra hne
-    have heq' : s(l[i.1]'(by simpa using i.2)|>.1, l[i.1]'(by simpa using i.2)|>.2) =
-        s(l[j.1]'(by simpa using j.2)|>.1, l[j.1]'(by simpa using j.2)|>.2) := by
-      simpa using hij
-    rw [Sym2.eq_iff] at heq'
-    rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
-    · rcases heq' with ⟨h1, _⟩ | ⟨h1, _⟩
-      · exact hpw i.1 j.1 (by simpa using i.2) (by simpa using j.2) hlt
-          (a := l[i.1].1) (by simp) (by simp only [List.mem_cons, List.not_mem_nil, or_false]; exact Or.inl h1)
-      · exact hpw i.1 j.1 (by simpa using i.2) (by simpa using j.2) hlt
-          (a := l[i.1].1) (by simp) (by simp only [List.mem_cons, List.not_mem_nil, or_false]; exact Or.inr h1)
-    · rcases heq' with ⟨h1, _⟩ | ⟨h1, _⟩
-      · exact hpw j.1 i.1 (by simpa using j.2) (by simpa using i.2) hgt
-          (a := l[i.1].1) (by simp only [List.mem_cons, List.not_mem_nil, or_false]; exact Or.inl h1) (by simp)
-      · exact hpw j.1 i.1 (by simpa using j.2) (by simpa using i.2) hgt
-          (a := l[i.1].1) (by simp only [List.mem_cons, List.not_mem_nil, or_false]; exact Or.inr h1) (by simp)
-  exact (List.perm_ext_iff_of_nodup (hnodup_sym2 l₁ h1) (hnodup_sym2 l₂ h2)).mpr heq
-
-/-- Reversal symmetry: the Type 1 double-restriction case reduces to Type 0 on `Ω.reverse`. -/
 private theorem doubleCropDiscard_type1 {m : ℕ} (hm : 4 ≤ m) {Ω : List ℕ} (hΩ : Ω.Nodup)
     (a b : Fin m → ℕ) (π : Equiv.Perm (Fin m))
     (hπm : (π ⟨m - 1, by omega⟩).1 = m - 1)

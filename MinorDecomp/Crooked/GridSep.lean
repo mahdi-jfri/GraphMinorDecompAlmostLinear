@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.GridNoCross
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.List.GetD
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Discrete rectangle separation for Left and Bottom boundary walks

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlUncBags
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One bag of Lemmas 5.4 and 5.5

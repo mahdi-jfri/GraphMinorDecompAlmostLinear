@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107PlanarGivenCut
 import all MinorDecomp.Nest.Lemma107PlanarSphere
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Explicit Planar Band Sphere Bundle (`Lemma107PlanarGivenBundle`)

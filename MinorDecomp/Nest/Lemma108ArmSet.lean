@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108Arm
 public import MinorDecomp.Nest.Lemma108LiftFan
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The blue arm of a fan in Lemma 10.8

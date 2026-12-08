@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHostCert
 public import MinorDecomp.Nest.L107ChildPeelLabN
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 5 Helper Lemmas for Planar Lemma 10.7 (`BandAlgoPlanarCertSpheresHelpers`)

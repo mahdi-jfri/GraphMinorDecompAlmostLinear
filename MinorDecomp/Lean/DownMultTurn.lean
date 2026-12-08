@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownMultRound
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The turn of one node in Lemma 9.4 as a program

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Statement.Graph
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Basic properties of tree decompositions and tree gluing

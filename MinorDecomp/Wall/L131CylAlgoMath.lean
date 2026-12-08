@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.ScanAlgo
 import MinorDecomp.Wall.Lemma131TraceAlgo
 import MinorDecomp.Wall.L131CylTablesMath
 import MinorDecomp.Wall.L131CylMasksMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical Bridges, Layout, and Cost Bounds for `l131Cyl` (Piece c-5)

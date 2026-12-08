@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Strip
 public import MinorDecomp.Grid.WallFlat
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Substrips, strip disjointness, and guard-avoidance pigeonhole (Lemma 10.6, "Take substrips")

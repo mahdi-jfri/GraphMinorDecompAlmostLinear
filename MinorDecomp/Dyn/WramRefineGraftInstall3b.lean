@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftInstall2
 public import MinorDecomp.Dyn.WramPrefixEngine
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Component Grafting — Phase 4b Composite (`refGraftInstallAux`)

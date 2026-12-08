@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterInput
 import MinorDecomp.Nest.PlanarGapRadials
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sources and chords for the host input of a crosscap band

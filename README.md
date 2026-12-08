@@ -43,7 +43,7 @@ directory [`challenge/`](challenge) holds the challenge as a project that needs 
 the challenge can be checked without the library.
 
 - Every declaration of the library uses only `propext`, `Classical.choice` and `Quot.sound`.
-- The library has about 2,960 files and 1,878,000 lines of Lean, excluding dependencies.
+- The library has about 2,870 files and 1,837,000 lines of Lean, excluding dependencies.
 
 ## The statements
 

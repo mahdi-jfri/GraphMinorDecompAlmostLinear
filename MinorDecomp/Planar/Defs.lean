@@ -4,6 +4,7 @@ public import MinorDecomp.Planar.Statement
 public import MinorDecomp.Grid.Basic
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Definitions for the proof of Leaf and Seymour (2015), Theorem 1.2

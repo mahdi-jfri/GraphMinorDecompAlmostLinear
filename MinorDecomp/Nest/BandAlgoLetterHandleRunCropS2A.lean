@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropS1
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropRing2
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Assembly Part 2A: Trace `C_g`, Radial paths, and Orient-Align

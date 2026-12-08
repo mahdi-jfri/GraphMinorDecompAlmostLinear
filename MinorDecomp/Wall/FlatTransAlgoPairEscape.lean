@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoEscapeModule
 public import MinorDecomp.Wall.FlatTransAlgoFillBlock
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Finding a path between two selected terminals
@@ -121,9 +123,9 @@ theorem flatPairEscapeMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   apply flatFindPairEscape_meets
   · exact hp.get (n := "flat_find_pair_escape")
       (b := fun idx => flatFindPairEscape (idx "flat_pair_fill") (idx "flat_escape_bfs"))
-      (by simp [flatPairEscapeMod])
+      (by first | mem_step | simp [flatPairEscapeMod])
   · exact flatFillBlock_meets (hp.get (n := "flat_pair_fill")
-      (b := fun _ => fill) (by simp [flatPairEscapeMod]))
+      (b := fun _ => fill) (by first | mem_step | simp [flatPairEscapeMod]))
   · exact flatEscapeMod_meets he
 
 /-- Pair searching has no random instructions and distinct procedure names. -/

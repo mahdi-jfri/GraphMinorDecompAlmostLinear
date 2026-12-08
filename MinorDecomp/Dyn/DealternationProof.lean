@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.LocalDealternation
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Proof of the Dealternation Lemma (`[BP22, Lemma 3.7]` / `[Dyn2023, Lemma 4.3]`)

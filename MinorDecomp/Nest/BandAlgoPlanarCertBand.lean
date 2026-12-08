@@ -12,6 +12,7 @@ import all MinorDecomp.Nest.BandAlgoRectRefineMath
 import all MinorDecomp.Nest.PlanarBandMixed
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 3 Certification for Planar Lemma 10.7 (`BandAlgoPlanarCertBand`)
@@ -286,6 +287,7 @@ theorem lcPasteNDet_eq {M₁ M₂ : NodeMap} {x₁ : Fin M₁.F} {x₂ : Fin M�
 
 /-! ## 4. Stage 3 Certificate (`PlanarBandCert`, `planarRefBandDet_cert`) -/
 
+set_option genInjectivity false in
 /-- Complete Stage 1–3 certification bundle parameterized on opaque `rc2` and `rb_det` so downstream
 proofs never unfold `planarCropDet`, `planarRectDet`, or `planarRefBandDet`. -/
 structure PlanarBandCertAt (I : Lemma107PlanarInput) (st : PlanarStripOut)
@@ -476,6 +478,168 @@ private lemma planarRefBandDet_fields (cr : PlanarCropDet) (rc2 : PlanarRectDet)
   · rw [hFB, hFBR, hMA, hB, hMR, hG1, hG2, hsh]; rfl
   · rw [hCA, hCR, hMA, hB, hMR, hG1, hG2, hsh]; rfl
 
+/-- Factor the double-paste isomorphism over plain map variables so `planarRefBandDet_cert_aux`
+never carries nested `let`-bindings for `P1_math`, `P1_det`, `e1`, `e2`, `e3`. -/
+private lemma doublePasteDetIso
+    {M_A B M_R M_ref rb_M_ref : NodeMap}
+    {x1_math : Fin M_A.F} {b1 b2 : Fin B.F} {fR : Fin M_R.F}
+    (h1 : M_A.IsClosed) (hB : B.IsClosed)
+    (hL1 : M_A.faceLength x1_math = B.faceLength b1) (hSb1 : B.IsSimpleFace b1)
+    (hb12 : ¬ B.SameFace b1 b2)
+    (hP1 : (M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1).toMap.IsClosed)
+    (h2 : M_R.IsClosed)
+    (hL2 : (M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1).faceLength
+      (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b2 hb12) = M_R.faceLength fR)
+    (hS2 : M_R.IsSimpleFace fR)
+    (hMref : M_ref = (M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1).pasteSimpleFace M_R
+      (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b2 hb12) fR hP1 h2 hL2 hS2)
+    {b2_n fR_n : ℕ} (hb2_n : b2.1 = b2_n) (hfR_n : fR.1 = fR_n)
+    (hMref_det : rb_M_ref =
+      (lcPasteNDet (NodeMap.pasteN M_A B x1_math b1 h1 hB hL1 hSb1) M_R
+        (NodeMap.pasteInRN M_A B x1_math b1 b2_n) fR_n).1) :
+    let P1_det := NodeMap.pasteN M_A B x1_math b1 h1 hB hL1 hSb1
+    let p2 := lcPasteNDet P1_det M_R (NodeMap.pasteInRN M_A B x1_math b1 b2_n) fR_n
+    let mapA_fn (z : ℕ) : ℕ := p2.2.1 (NodeMap.pasteInLN M_A x1_math z)
+    let mapB_fn (z : ℕ) : ℕ := p2.2.1 (NodeMap.pasteInRN M_A B x1_math b1 z)
+    let mapR_fn (z : ℕ) : ℕ := p2.2.2 z
+    ∃ φ : NodeMapIso M_ref rb_M_ref,
+      (∀ (z : Fin M_ref.F) (a : Fin M_A.F) (ha1 : ¬ M_A.SameFace x1_math a)
+        (ha2 : ¬ (M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1).SameFace
+          (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b2 hb12)
+          (Map.pasteInL M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 a ha1)),
+        z.1 = (Map.pasteInL (M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1).toMap M_R.toMap
+          (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b2 hb12) fR hP1 h2 hL2 hS2
+          (Map.pasteInL M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 a ha1) ha2).1 →
+        (φ.e z).1 = mapA_fn a.1) ∧
+      (∀ (z : Fin M_ref.F) (b : Fin B.F) (hb1 : ¬ B.SameFace b1 b)
+        (hb2 : ¬ (M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1).SameFace
+          (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b2 hb12)
+          (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b hb1)),
+        z.1 = (Map.pasteInL (M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1).toMap M_R.toMap
+          (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b2 hb12) fR hP1 h2 hL2 hS2
+          (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b hb1) hb2).1 →
+        (φ.e z).1 = mapB_fn b.1) ∧
+      (∀ (z : Fin M_ref.F) (c : Fin M_R.F) (hc : ¬ M_R.SameFace fR c),
+        z.1 = (Map.pasteInR (M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1).toMap M_R.toMap
+          (Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b2 hb12) fR hP1 h2 hL2 hS2
+          c hc).1 →
+        (φ.e z).1 = mapR_fn c.1) := by
+  let P1_math := M_A.pasteSimpleFace B x1_math b1 h1 hB hL1 hSb1
+  let b2_math : Fin P1_math.F := Map.pasteInR M_A.toMap B.toMap x1_math b1 h1 hB hL1 hSb1 b2 hb12
+  let P1_det := NodeMap.pasteN M_A B x1_math b1 h1 hB hL1 hSb1
+  let e1 : NodeMapIso P1_math P1_det := pasteN_iso M_A B x1_math b1 h1 hB hL1 hSb1
+  let b2_det : Fin P1_det.F := e1.e b2_math
+  have hb2_det_val : b2_det.1 = NodeMap.pasteInRN M_A B x1_math b1 b2_n := by
+    have h := pasteN_iso_inR M_A B x1_math b1 h1 hB hL1 hSb1 b2 hb12
+    rw [hb2_n] at h; exact h
+  have hP1_det_cl : P1_det.toMap.IsClosed := e1.toMapIso.isClosed_iff.mp hP1
+  have hL2_det : P1_det.faceLength b2_det = M_R.faceLength fR :=
+    (e1.toMapIso.faceLength_eq b2_math).symm.trans hL2
+  let M_ref_mid := P1_det.pasteSimpleFace M_R b2_det fR hP1_det_cl h2 hL2_det hS2
+  let M_ref_det := NodeMap.pasteN P1_det M_R b2_det fR hP1_det_cl h2 hL2_det hS2
+  let e2 : NodeMapIso (P1_math.pasteSimpleFace M_R b2_math fR hP1 h2 hL2 hS2) M_ref_mid :=
+    pasteSimpleFace_iso_congr e1 (NodeMapIso.ofEq rfl) rfl rfl
+      hP1 h2 hP1_det_cl h2 hL2 hL2_det hS2 hS2
+  let e3 : NodeMapIso M_ref_mid M_ref_det := pasteN_iso P1_det M_R b2_det fR hP1_det_cl h2 hL2_det hS2
+  have hp2_eq : lcPasteNDet P1_det M_R (NodeMap.pasteInRN M_A B x1_math b1 b2_n) fR_n =
+      (M_ref_det, NodeMap.pasteInLN P1_det b2_det, NodeMap.pasteInRN P1_det M_R b2_det fR) := by
+    rw [← hb2_det_val, ← hfR_n]
+    exact lcPasteNDet_eq hP1_det_cl h2 hL2_det hS2
+  have hMref_eq : rb_M_ref = M_ref_det := by rw [hMref_det, hp2_eq]
+  let φ : NodeMapIso M_ref rb_M_ref :=
+    (NodeMapIso.ofEq hMref).trans (e2.trans (e3.trans (NodeMapIso.ofEq hMref_eq.symm)))
+  have hφ_val : ∀ (z : Fin M_ref.F) (z' : Fin (P1_math.pasteSimpleFace M_R b2_math fR hP1 h2 hL2 hS2).F),
+      z.1 = z'.1 → (φ.e z).1 = (e3.e (e2.e z')).1 := by
+    intro z z' hzz'
+    have h1' : (NodeMapIso.ofEq hMref).e z = z' := Fin.ext ((ofEq_e_val hMref z).trans hzz')
+    dsimp only [φ]
+    rw [trans_e, trans_e, trans_e, ofEq_e_val, h1']
+  refine ⟨φ, ?_, ?_, ?_⟩
+  · intro z a ha1 ha2 hz
+    dsimp only; rw [hp2_eq]; dsimp only
+    rw [hφ_val z _ hz]
+    have hs1 := pasteSimpleFace_iso_congr_inL e1 (NodeMapIso.ofEq rfl) rfl rfl
+      hP1 h2 hP1_det_cl h2 hL2 hL2_det hS2 hS2 _ ha2
+    have hs2 := pasteN_iso_inL P1_det M_R b2_det fR hP1_det_cl h2 hL2_det hS2
+      (e1.e _) (fun hsf => ha2 ((e1.sameFace_iff b2_math _).mp hsf))
+    have hs3 := pasteN_iso_inL M_A B x1_math b1 h1 hB hL1 hSb1 a ha1
+    exact ((congrArg (fun x => (e3.e x).1) hs1).trans hs2).trans
+      (congrArg (NodeMap.pasteInLN P1_det b2_det) hs3)
+  · intro z b hb1 hb2 hz
+    dsimp only; rw [hp2_eq]; dsimp only
+    rw [hφ_val z _ hz]
+    have hs1 := pasteSimpleFace_iso_congr_inL e1 (NodeMapIso.ofEq rfl) rfl rfl
+      hP1 h2 hP1_det_cl h2 hL2 hL2_det hS2 hS2 _ hb2
+    have hs2 := pasteN_iso_inL P1_det M_R b2_det fR hP1_det_cl h2 hL2_det hS2
+      (e1.e _) (fun hsf => hb2 ((e1.sameFace_iff b2_math _).mp hsf))
+    have hs3 := pasteN_iso_inR M_A B x1_math b1 h1 hB hL1 hSb1 b hb1
+    exact ((congrArg (fun x => (e3.e x).1) hs1).trans hs2).trans
+      (congrArg (NodeMap.pasteInLN P1_det b2_det) hs3)
+  · intro z c hc hz
+    dsimp only; rw [hp2_eq]; dsimp only
+    rw [hφ_val z _ hz]
+    have hs1 := pasteSimpleFace_iso_congr_inR e1 (NodeMapIso.ofEq rfl) rfl rfl
+      hP1 h2 hP1_det_cl h2 hL2 hL2_det hS2 hS2 c hc
+    have hs2 := pasteN_iso_inR P1_det M_R b2_det fR hP1_det_cl h2 hL2_det hS2 c hc
+    exact (congrArg (fun x => (e3.e x).1) hs1).trans hs2
+
+/-- Generic alignment for a concatenated mapped face-flag list (`surfFaceAs` and `surfFaceBs`). -/
+private lemma surfFaceList_eq {nA nR nS : ℕ} (hS : nS = nA + nR)
+    {listA listR surfList : List ℕ} {mapA mapR : ℕ → ℕ} {target : Fin nS → ℕ}
+    (hdet : surfList = listA.map mapA ++ listR.map mapR)
+    (hlenA : listA.length = nA) (hlenR : listR.length = nR)
+    (hL : ∀ k : Fin nS, k.1 < nA → mapA (listA.getD k.1 0) = target k)
+    (hR : ∀ k : Fin nS, nA ≤ k.1 → mapR (listR.getD (k.1 - nA) 0) = target k) :
+    ∀ k : Fin nS, surfList.getD k.1 0 = target k := by
+  intro k
+  have hlt : k.1 < surfList.length := by
+    rw [hdet, List.length_append, List.length_map, List.length_map, hlenA, hlenR, ← hS]; exact k.2
+  rw [List.getD_eq_getElem surfList 0 hlt]
+  by_cases hk : k.1 < nA
+  · have hkA : k.1 < listA.length := hlenA.symm ▸ hk
+    rw [getElem_eq_append_left hdet (by rw [List.length_map]; exact hkA) hlt, List.getElem_map,
+      ← List.getD_eq_getElem listA 0 hkA]
+    exact hL k hk
+  · have hkge : nA ≤ k.1 := not_lt.mp hk
+    have hkR : k.1 - nA < listR.length := by have := k.2; wr_omega
+    have hlenM : (listA.map mapA).length = nA := by rw [List.length_map, hlenA]
+    rw [getElem_eq_append_right hdet (by wr_omega) (by rw [hlenM, List.length_map]; exact hkR) hlt,
+      List.getElem_map]
+    simp only [hlenM]
+    rw [← List.getD_eq_getElem listR 0 hkR]
+    exact hR k hkge
+
+/-- Generic alignment for `surfCells[k]`. -/
+private lemma surfCells_get_eq {csA csR surfCells detCells : List Cell}
+    {faceAsA faceAsR : List ℕ} {mapA mapR : ℕ → ℕ} {target : Fin surfCells.length → ℕ}
+    (hsurf : surfCells = csA ++ csR)
+    (hdet : detCells =
+      ((List.range csA.length).map fun j =>
+        let c := csA.getD j emptyCell; { c with face := mapA (faceAsA.getD j 0) }) ++
+      ((List.range csR.length).map fun j =>
+        let c := csR.getD j emptyCell; { c with face := mapR (faceAsR.getD j 0) }))
+    (hlen : detCells.length = surfCells.length)
+    (hL : ∀ k : Fin surfCells.length, k.1 < csA.length → mapA (faceAsA.getD k.1 0) = target k)
+    (hR : ∀ k : Fin surfCells.length, csA.length ≤ k.1 →
+      mapR (faceAsR.getD (k.1 - csA.length) 0) = target k) :
+    ∀ k : Fin surfCells.length,
+      detCells[k.1]'(hlen.symm ▸ k.2) = { surfCells[k] with face := target k } := by
+  intro k
+  by_cases hk : k.1 < csA.length
+  · have hcell : surfCells[k] = csA[k.1]'hk := getElem_eq_append_left hsurf hk k.2
+    rw [getElem_eq_append_left hdet (by simp [hk]) (hlen.symm ▸ k.2)]
+    simp only [List.getElem_map, List.getElem_range]
+    rw [hL k hk, List.getD_eq_getElem csA emptyCell hk, hcell]
+  · have hkge : csA.length ≤ k.1 := not_lt.mp hk
+    have hk' : k.1 - csA.length < csR.length := by
+      have hl := congrArg List.length hsurf; rw [List.length_append] at hl; have := k.2; wr_omega
+    have hcell : surfCells[k] = csR[k.1 - csA.length]'hk' := getElem_eq_append_right hsurf hkge hk' k.2
+    rw [getElem_eq_append_right hdet (by simp [hkge]) (by simp [hk']) (hlen.symm ▸ k.2)]
+    simp only [List.getElem_map, List.getElem_range, List.length_map, List.length_range]
+    rw [hR k hkge, List.getD_eq_getElem csR emptyCell hk', hcell]
+
+private lemma abstract_goal {P : Prop} (h : ∀ G : Prop, G = P → G) : P := h P rfl
+
 set_option maxHeartbeats 800000 in
 /-- Core Stage 3 proof on opaque `cr`, `rc2`, and `rb_det = planarRefBandDet cr rc2`. -/
 private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pre lemma107PlanarD)
@@ -513,27 +677,52 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
     (rcert : PlanarRectCert cc (stripZ cc.rc.S_g st.M_Z) st_drawn rc2) :
     Nonempty (PlanarBandCertAt I st cc rc2 (planarRefBandDet cr rc2)) := by
   classical
-  obtain ⟨-, hn, hS, -, hCyl, hs, hc, hP, hc_room, hr, hblk, hL, hlink, hout, hgap, hin⟩ := hpre
+  refine abstract_goal fun Goal hGoal => ?_
+  have hp4 := hpre.2.2.2.2
+  have hp8 := hp4.2.2.2.2
+  have hp12 := hp8.2.2.2.2
+  have hS := hpre.2.2.1; have hCyl := hp4.1; have hc := hp4.2.2.1; have hP := hp4.2.2.2.1
+  have hblk := hp8.2.2.1; have hL := hp8.2.2.2.1
+  have hlink := hp12.1; have hout := hp12.2.1; have hgap := hp12.2.2.1; have hin := hp12.2.2.2
   let rb_det := planarRefBandDet cr rc2
   let Z_g := stripZ cc.rc.S_g st.M_Z
   -- Deterministic refinements of annulus and rectangle.
-  obtain ⟨ms_out, hms_out_eq, hkeep_out, hcl_out⟩ := letterRefineAnnulus_det cc.rc
+  obtain ⟨ms_out, hms_out⟩ := letterRefineAnnulus_det cc.rc
+  have hms_out_eq := hms_out.1; have hkeep_out := hms_out.2.1; have hcl_out := hms_out.2.2
+  clear hms_out
   let ms_out_sfs : MultiCellStepSfs { toNodeMap := cc.rc.M_out, real := fun _ => false } cc.rc.outerCells :=
     ⟨ms_out, hkeep_out.1, hkeep_out.2.1, hkeep_out.2.2⟩
-  obtain ⟨ms_r, hms_r_eq, hcl_r⟩ := letterRefineRect_det cc.rc rcert.rect
-  -- Invoke `PlanarGiven.ofChoices_detSkel`.
-  obtain ⟨G, inG1, inG2, shift, skel, rb, Γ1, Γ2, hG_Z, hG_g, hG_Vout, hG_Eout, hG_sel, hG_enter,
-    hG_rev, hrot, hports0, hports1, hrails1, hrails2, hD1_parts, hD2_parts, hD_det, hgap_sub, hΓ_all,
-    hskel_B, hskel_0, hskel_2, hskel_16, hskel_20, ⟨refExp⟩, ⟨peel0⟩, ⟨peel1⟩, ⟨peelHost⟩⟩ :=
+  obtain ⟨ms_r, hms_r⟩ := letterRefineRect_det cc.rc rcert.rect
+  have hms_r_eq := hms_r.1; have hcl_r := hms_r.2
+  clear hms_r
+  -- Invoke `PlanarGiven.ofChoices_detSkel` without 26-deep `And.rec` motives.
+  obtain ⟨G, inG1, inG2, shift, skel, rb, Γ1, Γ2, hOG⟩ :=
     PlanarGiven.ofChoices_detSkel cc.hn hS I.T I.hR hCyl I.arcChoice cc.hs I.hN I.P hP
       ⟨I.c, hc⟩ cc.hc_room I.r cc.hr I.blk hblk I.L I.Gd I.gpairs hL hlink hout I.nG I.gap hgap hin
       cc.rc cc.hM_out_node cc.hrings cc.bRay cc.hbRay Z_g sel st_drawn
       hZg_card hZg_props hsel_mono hst_paths hst_orig hX'_sub hY'_sub hgd_miss
       rcert.rect ms_out_sfs ms_r
+  have hOG4 := hOG.2.2.2.2
+  have hOG8 := hOG4.2.2.2.2
+  have hOG12 := hOG8.2.2.2.2
+  have hOG16 := hOG12.2.2.2.2
+  have hOG20 := hOG16.2.2.2.2
+  have hrot := hOG4.2.2.2.1
+  have hskel_B := hOG16.2.1; have hskel_0 := hOG16.2.2.1; have hskel_2 := hOG16.2.2.2.1
+  have hskel_16 := hOG20.1; have hskel_20 := hOG20.2.1
+  obtain ⟨refExp⟩ := hOG20.2.2.1
   -- Exact alignment of `M_A`, `M_R`, `faceAs/Bs`, `chordA/R` via `planarRefBandDet_fields`.
-  obtain ⟨hMA_f, hFA_f, hFB_f, hCA_f, hMR_f, hFR_f, hFBR_f, hCR_f, hsh_f, hG1_f, hG2_f, hB_f,
-    hMref_f, hout_f, hop1_f, hop2_f, hsc_f, hsfa_f, hsfb_f, hsch_f⟩ :=
-    planarRefBandDet_fields cr rc2
+  have hF := planarRefBandDet_fields cr rc2
+  have hMA_f := hF.1; have hFA_f := hF.2.1; have hFB_f := hF.2.2.1; have hCA_f := hF.2.2.2.1
+  have hF4 := hF.2.2.2.2
+  have hMR_f := hF4.1; have hFR_f := hF4.2.1; have hFBR_f := hF4.2.2.1; have hCR_f := hF4.2.2.2.1
+  have hF8 := hF4.2.2.2.2
+  have hsh_f := hF8.1; have hG1_f := hF8.2.1; have hG2_f := hF8.2.2.1; have hB_f := hF8.2.2.2.1
+  have hF12 := hF8.2.2.2.2
+  have hMref_f := hF12.1; have hout_f := hF12.2.1; have hop1_f := hF12.2.2.1; have hop2_f := hF12.2.2.2.1
+  have hF16 := hF12.2.2.2.2
+  have hsc_f := hF16.1; have hsfa_f := hF16.2.1; have hsfb_f := hF16.2.2.1; have hsch_f := hF16.2.2.2
+  clear hF16 hF12 hF8 hF4 hF
   have hM_A_eq : rb_det.M_A = ms_out.M'.toNodeMap := by
     rw [hMA_f, refineOrdCellsDet_self, hM_out_eq, houterCells_eq, hms_out_eq]
   have hM_R_eq : rb_det.M_R = ms_r.M'.toNodeMap := by
@@ -542,7 +731,11 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
     (fun c hc' => let ⟨hnd, _, _, hf, happ, _, _⟩ := cc.rc.houterCells_props c hc'
       ⟨hnd, cc.rc.houterCells_ord c hc', hf, happ⟩)
     cc.rc.houterCells_disj ms_out hms_out_eq hcl_out
-  obtain ⟨hMr_val, _, _, _, _, _, _, _, _, hcsr_props, hcsr_disj, _⟩ := rectMapLift_props cc.rc rcert.rect
+  have hRML := rectMapLift_props cc.rc rcert.rect
+  have hMr_val := hRML.1
+  have hRML9 := hRML.2.2.2.2.2.2.2.2.2
+  have hcsr_props := hRML9.1; have hcsr_disj := hRML9.2.1
+  clear hRML9 hRML
   have hmeta_R := lcRefineMeta_of_closed hMr_val (liftRectCells cc.rc rcert.rect)
     (fun c hc' => let ⟨hnd, hle, _, _, hf, happ, _⟩ := hcsr_props c hc'; ⟨hnd, hle, hf, happ⟩)
     hcsr_disj ms_r hms_r_eq hcl_r
@@ -579,7 +772,7 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
   have hB_eq : rb_det.B = skel.B := by
     rw [hB_f, rcert.hx1, rcert.hxR, rcert.hyR, rcert.hy1, rcert.hinX, hinG1_eq, rcert.hinY, hinG2_eq,
       rcert.hinR, rcert.hinL, hskel_B]
-  -- `x1_face` matches `ms_out.M'.toNodeMap.faceStep^[shift] hole_out`!
+  -- Double paste isomorphism `φ_ref : NodeMapIso rb.M_ref rb_det.M_ref` via `doublePasteDetIso`.
   let M_A := ms_out.M'.toNodeMap
   let holeA : Fin M_A.F := ⟨cc.rc.hole_out.1, Nat.lt_of_lt_of_le cc.rc.hole_out.2 ms_out.hF⟩
   let x1_math : Fin M_A.F := M_A.faceStep^[shift] holeA
@@ -597,34 +790,9 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
   have hx1_iter : M_A.faceStep^[rb_det.shift] holeA = x1_math := by
     dsimp only [x1_math]
     rw [hshift_det, ← hshift_mod, ← hfl_holeA, M_A.toMap.faceStep_iterate_mod_faceLength]
-  -- Double paste isomorphism `φ_ref : NodeMapIso rb.M_ref rb_det.M_ref`.
-  let P1_math := M_A.pasteSimpleFace skel.B x1_math skel.b₁ refExp.h1 refExp.hB refExp.hL1 refExp.hSb1
-  let b2_math : Fin P1_math.F := Map.pasteInR M_A.toMap skel.B.toMap x1_math skel.b₁
-    refExp.h1 refExp.hB refExp.hL1 refExp.hSb1 skel.b₂ skel.hb12
   let P1_det := NodeMap.pasteN M_A skel.B x1_math skel.b₁ refExp.h1 refExp.hB refExp.hL1 refExp.hSb1
-  let e1 : NodeMapIso P1_math P1_det :=
-    pasteN_iso M_A skel.B x1_math skel.b₁ refExp.h1 refExp.hB refExp.hL1 refExp.hSb1
-  let b2_det : Fin P1_det.F := e1.e b2_math
-  have hb2_det_val : b2_det.1 = NodeMap.pasteInRN M_A skel.B x1_math skel.b₁ 2 := by
-    have h := pasteN_iso_inR M_A skel.B x1_math skel.b₁ refExp.h1 refExp.hB refExp.hL1 refExp.hSb1
-      skel.b₂ skel.hb12
-    rw [hskel_2] at h; exact h
-  have hP1_det_cl : P1_det.toMap.IsClosed := e1.toMapIso.isClosed_iff.mp refExp.hP1
-  have hL2_det : P1_det.faceLength b2_det =
-      ms_r.M'.toNodeMap.faceLength ⟨rcert.rect.f_rect.1, Nat.lt_of_lt_of_le rcert.rect.f_rect.2 ms_r.hF⟩ := by
-    rw [← refExp.hL2]
-    exact (e1.toMapIso.faceLength_eq b2_math).symm
   let M_R := ms_r.M'.toNodeMap
   let fR : Fin M_R.F := ⟨rcert.rect.f_rect.1, Nat.lt_of_lt_of_le rcert.rect.f_rect.2 ms_r.hF⟩
-  let M_ref_mid := P1_det.pasteSimpleFace M_R b2_det fR hP1_det_cl refExp.h2 hL2_det refExp.hS2
-  let M_ref_det := NodeMap.pasteN P1_det M_R b2_det fR hP1_det_cl refExp.h2 hL2_det refExp.hS2
-  let e2 : NodeMapIso (P1_math.pasteSimpleFace M_R b2_math fR refExp.hP1 refExp.h2 refExp.hL2 refExp.hS2)
-      M_ref_mid :=
-    pasteSimpleFace_iso_congr e1 (NodeMapIso.ofEq rfl) rfl rfl
-      refExp.hP1 refExp.h2 hP1_det_cl refExp.h2 refExp.hL2 hL2_det refExp.hS2 refExp.hS2
-  let e3 : NodeMapIso M_ref_mid M_ref_det :=
-    pasteN_iso P1_det M_R b2_det fR hP1_det_cl refExp.h2 hL2_det refExp.hS2
-  -- Show `rb_det`'s two `lcPasteNDet` calls equal `(P1_det, inL1, inR1)` and `(M_ref_det, inL2, inR2)`.
   have hpaste1 : lcPasteNDet rb_det.M_A rb_det.B
       (if h : cr.hole_out < rb_det.M_A.F then (rb_det.M_A.faceStep^[rb_det.shift] ⟨cr.hole_out, h⟩).1 else 0) 0 =
       (P1_det, NodeMap.pasteInLN M_A x1_math, NodeMap.pasteInRN M_A skel.B x1_math skel.b₁) := by
@@ -636,89 +804,46 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
       rw [hfin, hx1_iter]
     rw [hx1_val, hM_A_eq, hB_eq, ← hskel_0]
     exact lcPasteNDet_eq refExp.h1 refExp.hB refExp.hL1 refExp.hSb1
-  have hpaste2 : lcPasteNDet P1_det rb_det.M_R (NodeMap.pasteInRN M_A skel.B x1_math skel.b₁ 2) rc2.f_rect =
-      (M_ref_det, NodeMap.pasteInLN P1_det b2_det, NodeMap.pasteInRN P1_det M_R b2_det fR) := by
-    rw [hM_R_eq, ← hb2_det_val, rcert.hf_rect]
-    exact lcPasteNDet_eq hP1_det_cl refExp.h2 hL2_det refExp.hS2
-  have hMref_det_eq : rb_det.M_ref = M_ref_det := by
-    rw [hMref_f, hpaste1, hpaste2]
-  let φ_ref : NodeMapIso rb.M_ref rb_det.M_ref :=
-    (NodeMapIso.ofEq refExp.hMref).trans (e2.trans (e3.trans (NodeMapIso.ofEq hMref_det_eq.symm)))
-  -- Helper lemmas for `φ_ref.e` on left-left, left-right, and right flags.
-  let inL1 := Map.pasteInL M_A.toMap skel.B.toMap x1_math skel.b₁ refExp.h1 refExp.hB refExp.hL1 refExp.hSb1
-  let inR1 := Map.pasteInR M_A.toMap skel.B.toMap x1_math skel.b₁ refExp.h1 refExp.hB refExp.hL1 refExp.hSb1
-  let inL2 := Map.pasteInL P1_math.toMap M_R.toMap b2_math fR refExp.hP1 refExp.h2 refExp.hL2 refExp.hS2
-  let inR2 := Map.pasteInR P1_math.toMap M_R.toMap b2_math fR refExp.hP1 refExp.h2 refExp.hL2 refExp.hS2
-  let mapA_fn (z : ℕ) : ℕ := NodeMap.pasteInLN P1_det b2_det (NodeMap.pasteInLN M_A x1_math z)
-  let mapB_fn (z : ℕ) : ℕ := NodeMap.pasteInLN P1_det b2_det (NodeMap.pasteInRN M_A skel.B x1_math skel.b₁ z)
-  let mapR_fn (z : ℕ) : ℕ := NodeMap.pasteInRN P1_det M_R b2_det fR z
-  have hφ_val : ∀ (z : Fin rb.M_ref.F) (z' : Fin (P1_math.pasteSimpleFace M_R b2_math fR
-      refExp.hP1 refExp.h2 refExp.hL2 refExp.hS2).F),
-      z.1 = z'.1 → (φ_ref.e z).1 = (e3.e (e2.e z')).1 := by
-    intro z z' hzz'
-    have h1 : (NodeMapIso.ofEq refExp.hMref).e z = z' :=
-      Fin.ext ((ofEq_e_val refExp.hMref z).trans hzz')
-    dsimp only [φ_ref]
-    rw [trans_e, trans_e, trans_e, ofEq_e_val, h1]
-  have hφ_inLL : ∀ (z : Fin M_A.F) (hz1 : ¬ M_A.SameFace x1_math z)
-      (hz2 : ¬ P1_math.SameFace b2_math (inL1 z hz1)),
-      (e3.e (e2.e (inL2 (inL1 z hz1) hz2))).1 = mapA_fn z.1 := by
-    intro z hz1 hz2
-    have hstep1 := pasteSimpleFace_iso_congr_inL e1 (NodeMapIso.ofEq rfl) rfl rfl
-      refExp.hP1 refExp.h2 hP1_det_cl refExp.h2 refExp.hL2 hL2_det refExp.hS2 refExp.hS2
-      (inL1 z hz1) hz2
-    have hstep2 := pasteN_iso_inL P1_det M_R b2_det fR hP1_det_cl refExp.h2 hL2_det refExp.hS2
-      (e1.e (inL1 z hz1)) (by intro hsf; exact hz2 ((e1.sameFace_iff b2_math (inL1 z hz1)).mp hsf))
-    have hstep3 := pasteN_iso_inL M_A skel.B x1_math skel.b₁ refExp.h1 refExp.hB refExp.hL1 refExp.hSb1 z hz1
-    exact ((congrArg (fun x => (e3.e x).1) hstep1).trans hstep2).trans
-      (congrArg (NodeMap.pasteInLN P1_det b2_det) hstep3)
-  have hφ_inLR : ∀ (z : Fin skel.B.F) (hz1 : ¬ skel.B.SameFace skel.b₁ z)
-      (hz2 : ¬ P1_math.SameFace b2_math (inR1 z hz1)),
-      (e3.e (e2.e (inL2 (inR1 z hz1) hz2))).1 = mapB_fn z.1 := by
-    intro z hz1 hz2
-    have hstep1 := pasteSimpleFace_iso_congr_inL e1 (NodeMapIso.ofEq rfl) rfl rfl
-      refExp.hP1 refExp.h2 hP1_det_cl refExp.h2 refExp.hL2 hL2_det refExp.hS2 refExp.hS2
-      (inR1 z hz1) hz2
-    have hstep2 := pasteN_iso_inL P1_det M_R b2_det fR hP1_det_cl refExp.h2 hL2_det refExp.hS2
-      (e1.e (inR1 z hz1)) (by intro hsf; exact hz2 ((e1.sameFace_iff b2_math (inR1 z hz1)).mp hsf))
-    have hstep3 := pasteN_iso_inR M_A skel.B x1_math skel.b₁ refExp.h1 refExp.hB refExp.hL1 refExp.hSb1 z hz1
-    exact ((congrArg (fun x => (e3.e x).1) hstep1).trans hstep2).trans
-      (congrArg (NodeMap.pasteInLN P1_det b2_det) hstep3)
-  have hφ_inR : ∀ (z : Fin M_R.F) (hz : ¬ M_R.SameFace fR z),
-      (e3.e (e2.e (inR2 z hz))).1 = mapR_fn z.1 := by
-    intro z hz
-    have hstep1 := pasteSimpleFace_iso_congr_inR e1 (NodeMapIso.ofEq rfl) rfl rfl
-      refExp.hP1 refExp.h2 hP1_det_cl refExp.h2 refExp.hL2 hL2_det refExp.hS2 refExp.hS2 z hz
-    have hstep2 := pasteN_iso_inR P1_det M_R b2_det fR hP1_det_cl refExp.h2 hL2_det refExp.hS2 z hz
-    exact (congrArg (fun x => (e3.e x).1) hstep1).trans hstep2
+  have hMref_p2 : rb_det.M_ref =
+      (lcPasteNDet P1_det M_R (NodeMap.pasteInRN M_A skel.B x1_math skel.b₁ 2) rc2.f_rect).1 := by
+    rw [hMref_f, hpaste1, hM_R_eq]
+  obtain ⟨φ_ref, hφ_inLL, hφ_inLR, hφ_inR⟩ :=
+    doublePasteDetIso refExp.h1 refExp.hB refExp.hL1 refExp.hSb1 skel.hb12 refExp.hP1 refExp.h2
+      refExp.hL2 refExp.hS2 refExp.hMref hskel_2 rcert.hf_rect.symm hMref_p2
   -- Align `rb_det` outputs with `mapA_fn`, `mapB_fn`, `mapR_fn`.
+  let p2 := lcPasteNDet P1_det M_R (NodeMap.pasteInRN M_A skel.B x1_math skel.b₁ 2) rc2.f_rect
+  let mapA_fn (z : ℕ) : ℕ := p2.2.1 (NodeMap.pasteInLN M_A x1_math z)
+  let mapB_fn (z : ℕ) : ℕ := p2.2.1 (NodeMap.pasteInRN M_A skel.B x1_math skel.b₁ z)
+  let mapR_fn (z : ℕ) : ℕ := p2.2.2 z
   have houter_det : rb_det.outer_ref = mapA_fn cc.rc.outer_out.1 := by
-    rw [hout_f, hpaste1, hpaste2, houter_out_eq]
+    rw [hout_f, hpaste1, hM_R_eq, houter_out_eq]
   have hfopen1_det : rb_det.f_open1 = mapB_fn 16 := by
-    rw [hop1_f, hpaste1, hpaste2]
+    rw [hop1_f, hpaste1, hM_R_eq]
   have hfopen2_det : rb_det.f_open2 = mapB_fn 20 := by
-    rw [hop2_f, hpaste1, hpaste2]
+    rw [hop2_f, hpaste1, hM_R_eq]
   have hsurfCells_det : rb_det.surfCells =
-      ((List.range cr.outerCells.length).map fun k =>
-        let c := cr.outerCells.getD k emptyCell
+      ((List.range cc.rc.outerCells.length).map fun k =>
+        let c := cc.rc.outerCells.getD k emptyCell
         { c with face := mapA_fn (rb_det.faceAs_A.getD k 0) }) ++
-      ((List.range rc2.rectCells.length).map fun k =>
-        let c := rc2.rectCells.getD k emptyCell
+      ((List.range (liftRectCells cc.rc rcert.rect).length).map fun k =>
+        let c := (liftRectCells cc.rc rcert.rect).getD k emptyCell
         { c with face := mapR_fn (rb_det.faceAs_R.getD k 0) }) := by
-    rw [hsc_f, hpaste1, hpaste2]
+    rw [hsc_f, hpaste1, hM_R_eq, houterCells_eq, rcert.hrectCells]
   have hsurfFaceAs_det : rb_det.surfFaceAs =
       rb_det.faceAs_A.map mapA_fn ++ rb_det.faceAs_R.map mapR_fn := by
-    rw [hsfa_f, hpaste1, hpaste2]
+    rw [hsfa_f, hpaste1, hM_R_eq]
   have hsurfFaceBs_det : rb_det.surfFaceBs =
       rb_det.faceBs_A.map mapA_fn ++ rb_det.faceBs_R.map mapR_fn := by
-    rw [hsfb_f, hpaste1, hpaste2]
+    rw [hsfb_f, hpaste1, hM_R_eq]
   have hsurfChord_det : ∀ k a b, rb_det.surfChord k a b =
       if k < cr.outerCells.length then mapA_fn (rb_det.chordA k a b)
       else mapR_fn (rb_det.chordR (k - cr.outerCells.length) a b) := fun k a b => by
-    rw [hsch_f, hpaste1, hpaste2]
+    rw [hsch_f, hpaste1, hM_R_eq]
+  have hsurf_len : rb.surfCells.length =
+      cc.rc.outerCells.length + (liftRectCells cc.rc rcert.rect).length := by
+    rw [refExp.hsurfCells, List.length_append]
   have hsurfCells_len : rb_det.surfCells.length = rb.surfCells.length := by
-    rw [hsurfCells_det, refExp.hsurfCells, houterCells_eq, rcert.hrectCells]
-    simp
+    rw [hsurfCells_det, refExp.hsurfCells]; simp
   have hfaceAs_A_len : rb_det.faceAs_A.length = cc.rc.outerCells.length := by
     rw [hFA_f]; simp only [lcRefineFaceAs, List.length_map, List.length_range]
     exact congrArg List.length houterCells_eq
@@ -731,57 +856,30 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
   have hfaceBs_R_len : rb_det.faceBs_R.length = (liftRectCells cc.rc rcert.rect).length := by
     rw [hFBR_f]; simp only [lcRefineFaceBs, List.length_map, List.length_range]
     exact congrArg List.length rcert.hrectCells
-  -- Prove per-cell `faceA`, `faceB`, `chord`, and `surfCells` equalities.
+  -- Prove per-cell `faceA`, `faceB`, `chord`, and `surfCells` equalities via factored helpers.
+  have hfaceA_L : ∀ k : Fin rb.surfCells.length, k.1 < cc.rc.outerCells.length →
+      mapA_fn (rb_det.faceAs_A.getD k.1 0) = (φ_ref.e (rb.surfRefs k).faceA).1 := fun k hk => by
+    obtain ⟨⟨hA1, hA2, hAeq⟩, -, -⟩ := refExp.hrefsL k hk
+    rw [hφ_inLL _ _ hA1 hA2 hAeq, hfaceAs_A ⟨k.1, hk⟩]
+  have hfaceA_R : ∀ k : Fin rb.surfCells.length, cc.rc.outerCells.length ≤ k.1 →
+      mapR_fn (rb_det.faceAs_R.getD (k.1 - cc.rc.outerCells.length) 0) =
+        (φ_ref.e (rb.surfRefs k).faceA).1 := fun k hkge => by
+    obtain ⟨⟨hA, hAeq⟩, -, -⟩ := refExp.hrefsR k hkge
+    have hk' := Nat.sub_lt_left_of_lt_add hkge (Nat.lt_of_lt_of_eq k.2 hsurf_len)
+    rw [hφ_inR _ _ hA hAeq, hfaceAs_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩]
   have hsurfFaceAs_eq : ∀ k : Fin rb.surfCells.length,
-      rb_det.surfFaceAs.getD k.1 0 = (φ_ref.e (rb.surfRefs k).faceA).1 := by
-    intro k
-    have hlt_tot : k.1 < rb_det.surfFaceAs.length := by
-      rw [hsurfFaceAs_det, List.length_append, List.length_map, List.length_map,
-        hfaceAs_A_len, hfaceAs_R_len, ← List.length_append, ← refExp.hsurfCells]; exact k.2
-    rw [List.getD_eq_getElem rb_det.surfFaceAs 0 hlt_tot]
-    by_cases hk : k.1 < cc.rc.outerCells.length
-    · obtain ⟨⟨hA1, hA2, hAeq⟩, -, -⟩ := refExp.hrefsL k hk
-      rw [hφ_val _ _ hAeq, hφ_inLL _ hA1 hA2, ← hfaceAs_A ⟨k.1, hk⟩]
-      have hkA : k.1 < rb_det.faceAs_A.length := hfaceAs_A_len.symm ▸ hk
-      rw [List.getD_eq_getElem rb_det.faceAs_A 0 hkA,
-        getElem_eq_append_left hsurfFaceAs_det (by rw [List.length_map]; exact hkA) hlt_tot, List.getElem_map]
-    · have hkge : cc.rc.outerCells.length ≤ k.1 := not_lt.mp hk
-      obtain ⟨⟨hA, hAeq⟩, -, -⟩ := refExp.hrefsR k hkge
-      have hk' : k.1 - cc.rc.outerCells.length < (liftRectCells cc.rc rcert.rect).length := by
-        have hlen := congrArg List.length refExp.hsurfCells
-        rw [List.length_append] at hlen; have := k.2; wr_omega
-      rw [hφ_val _ _ hAeq, hφ_inR _ hA, ← hfaceAs_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩]
-      have hkR : k.1 - cc.rc.outerCells.length < rb_det.faceAs_R.length := hfaceAs_R_len.symm ▸ hk'
-      have hlenA : (rb_det.faceAs_A.map mapA_fn).length = cc.rc.outerCells.length := by
-        rw [List.length_map, hfaceAs_A_len]
-      rw [List.getD_eq_getElem rb_det.faceAs_R 0 hkR,
-        getElem_eq_append_right hsurfFaceAs_det (by wr_omega) (by rw [hlenA, List.length_map]; exact hkR) hlt_tot,
-        List.getElem_map]; simp only [hlenA]
+      rb_det.surfFaceAs.getD k.1 0 = (φ_ref.e (rb.surfRefs k).faceA).1 :=
+    surfFaceList_eq hsurf_len hsurfFaceAs_det hfaceAs_A_len hfaceAs_R_len hfaceA_L hfaceA_R
   have hsurfFaceBs_eq : ∀ k : Fin rb.surfCells.length,
-      rb_det.surfFaceBs.getD k.1 0 = (φ_ref.e (rb.surfRefs k).faceB).1 := by
-    intro k
-    have hlt_tot : k.1 < rb_det.surfFaceBs.length := by
-      rw [hsurfFaceBs_det, List.length_append, List.length_map, List.length_map,
-        hfaceBs_A_len, hfaceBs_R_len, ← List.length_append, ← refExp.hsurfCells]; exact k.2
-    rw [List.getD_eq_getElem rb_det.surfFaceBs 0 hlt_tot]
-    by_cases hk : k.1 < cc.rc.outerCells.length
-    · obtain ⟨-, ⟨hB1, hB2, hBeq⟩, -⟩ := refExp.hrefsL k hk
-      rw [hφ_val _ _ hBeq, hφ_inLL _ hB1 hB2, ← hfaceBs_A ⟨k.1, hk⟩]
-      have hkA : k.1 < rb_det.faceBs_A.length := hfaceBs_A_len.symm ▸ hk
-      rw [List.getD_eq_getElem rb_det.faceBs_A 0 hkA,
-        getElem_eq_append_left hsurfFaceBs_det (by rw [List.length_map]; exact hkA) hlt_tot, List.getElem_map]
-    · have hkge : cc.rc.outerCells.length ≤ k.1 := not_lt.mp hk
-      obtain ⟨-, ⟨hB, hBeq⟩, -⟩ := refExp.hrefsR k hkge
-      have hk' : k.1 - cc.rc.outerCells.length < (liftRectCells cc.rc rcert.rect).length := by
-        have hlen := congrArg List.length refExp.hsurfCells
-        rw [List.length_append] at hlen; have := k.2; wr_omega
-      rw [hφ_val _ _ hBeq, hφ_inR _ hB, ← hfaceBs_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩]
-      have hkR : k.1 - cc.rc.outerCells.length < rb_det.faceBs_R.length := hfaceBs_R_len.symm ▸ hk'
-      have hlenA : (rb_det.faceBs_A.map mapA_fn).length = cc.rc.outerCells.length := by
-        rw [List.length_map, hfaceBs_A_len]
-      rw [List.getD_eq_getElem rb_det.faceBs_R 0 hkR,
-        getElem_eq_append_right hsurfFaceBs_det (by wr_omega) (by rw [hlenA, List.length_map]; exact hkR) hlt_tot,
-        List.getElem_map]; simp only [hlenA]
+      rb_det.surfFaceBs.getD k.1 0 = (φ_ref.e (rb.surfRefs k).faceB).1 :=
+    surfFaceList_eq hsurf_len hsurfFaceBs_det hfaceBs_A_len hfaceBs_R_len
+      (fun k hk => by
+        obtain ⟨-, ⟨hB1, hB2, hBeq⟩, -⟩ := refExp.hrefsL k hk
+        rw [hφ_inLL _ _ hB1 hB2 hBeq, hfaceBs_A ⟨k.1, hk⟩])
+      (fun k hkge => by
+        obtain ⟨-, ⟨hB, hBeq⟩, -⟩ := refExp.hrefsR k hkge
+        have hk' := Nat.sub_lt_left_of_lt_add hkge (Nat.lt_of_lt_of_eq k.2 hsurf_len)
+        rw [hφ_inR _ _ hB hBeq, hfaceBs_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩])
   have hsurfChord_eq : ∀ k : Fin rb.surfCells.length, ∀ a ∈ rb.surfCells[k].ports,
       ∀ b ∈ rb.surfCells[k].ports, a ≠ b →
         rb_det.surfChord k.1 a b = (φ_ref.e ((rb.surfRefs k).chord a b)).1 := by
@@ -794,69 +892,37 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
       rw [hcell_eq] at ha hb
       obtain ⟨-, -, hC⟩ := refExp.hrefsL k hk
       obtain ⟨hC1, hC2, hCeq⟩ := hC a ha b hb hab
-      rw [hφ_val _ _ hCeq, hφ_inLL _ hC1 hC2, hchord_A ⟨k.1, hk⟩ a ha b hb hab]
+      rw [hφ_inLL _ _ hC1 hC2 hCeq, hchord_A ⟨k.1, hk⟩ a ha b hb hab]
     · rw [ite_eq_right hk]
       have hkge : cc.rc.outerCells.length ≤ k.1 := not_lt.mp hk
-      have hk' : k.1 - cc.rc.outerCells.length < (liftRectCells cc.rc rcert.rect).length := by
-        have hlen := congrArg List.length refExp.hsurfCells
-        rw [List.length_append] at hlen; have := k.2; wr_omega
+      have hk' := Nat.sub_lt_left_of_lt_add hkge (Nat.lt_of_lt_of_eq k.2 hsurf_len)
       have hcell_eq : rb.surfCells[k] = (liftRectCells cc.rc rcert.rect)[k.1 - cc.rc.outerCells.length]'hk' :=
         getElem_eq_append_right refExp.hsurfCells hkge hk' k.2
       rw [hcell_eq] at ha hb
       obtain ⟨-, -, hC⟩ := refExp.hrefsR k hkge
       obtain ⟨hC1, hCeq⟩ := hC a ha b hb hab
-      rw [hφ_val _ _ hCeq, hφ_inR _ hC1, hchord_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩ a ha b hb hab]
+      rw [hφ_inR _ _ hC1 hCeq, hchord_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩ a ha b hb hab]
   have hsurfCells_get : ∀ k : Fin rb.surfCells.length,
       rb_det.surfCells[k.1]'(hsurfCells_len.symm ▸ k.2) =
-        { rb.surfCells[k] with face := (φ_ref.e (rb.surfRefs k).faceA).1 } := by
-    intro k
-    let csA := (List.range cr.outerCells.length).map fun j =>
-      let c := cr.outerCells.getD j emptyCell
-      { c with face := mapA_fn (rb_det.faceAs_A.getD j 0) }
-    let csR := (List.range rc2.rectCells.length).map fun j =>
-      let c := rc2.rectCells.getD j emptyCell
-      { c with face := mapR_fn (rb_det.faceAs_R.getD j 0) }
-    have hcsA_len : csA.length = cc.rc.outerCells.length := by
-      simp only [csA, List.length_map, List.length_range]
-      exact congrArg List.length houterCells_eq
-    have hcsR_len : csR.length = (liftRectCells cc.rc rcert.rect).length := by
-      simp only [csR, List.length_map, List.length_range]
-      exact congrArg List.length rcert.hrectCells
-    by_cases hk : k.1 < cc.rc.outerCells.length
-    · have hcell_eq : rb.surfCells[k] = cc.rc.outerCells[k.1]'hk :=
-        getElem_eq_append_left refExp.hsurfCells hk k.2
-      have hface : mapA_fn (rb_det.faceAs_A.getD k.1 0) = (φ_ref.e (rb.surfRefs k).faceA).1 := by
-        obtain ⟨⟨hA1, hA2, hAeq⟩, -, -⟩ := refExp.hrefsL k hk
-        rw [hφ_val _ _ hAeq, hφ_inLL _ hA1 hA2, hfaceAs_A ⟨k.1, hk⟩]
-      rw [getElem_eq_append_left hsurfCells_det (by rw [hcsA_len]; exact hk) (hsurfCells_len.symm ▸ k.2)]
-      simp only [List.getElem_map, List.getElem_range]
-      rw [← hface, houterCells_eq, List.getD_eq_getElem _ _ hk, hcell_eq]
-    · have hkge : cc.rc.outerCells.length ≤ k.1 := not_lt.mp hk
-      have hk' : k.1 - cc.rc.outerCells.length < (liftRectCells cc.rc rcert.rect).length := by
-        have hlen := congrArg List.length refExp.hsurfCells
-        rw [List.length_append] at hlen; have := k.2; wr_omega
-      have hcell_eq : rb.surfCells[k] = (liftRectCells cc.rc rcert.rect)[k.1 - cc.rc.outerCells.length]'hk' :=
-        getElem_eq_append_right refExp.hsurfCells hkge hk' k.2
-      have hface : mapR_fn (rb_det.faceAs_R.getD (k.1 - cc.rc.outerCells.length) 0) =
-          (φ_ref.e (rb.surfRefs k).faceA).1 := by
-        obtain ⟨⟨hA, hAeq⟩, -, -⟩ := refExp.hrefsR k hkge
-        rw [hφ_val _ _ hAeq, hφ_inR _ hA, hfaceAs_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩]
-      rw [getElem_eq_append_right hsurfCells_det (by rw [hcsA_len]; exact hkge)
-        (by rw [hcsR_len, hcsA_len]; exact hk') (hsurfCells_len.symm ▸ k.2)]
-      simp only [List.getElem_map, List.getElem_range, List.length_map, List.length_range]
-      rw [← hface, houterCells_eq, rcert.hrectCells, List.getD_eq_getElem _ _ hk', hcell_eq]
+        { rb.surfCells[k] with face := (φ_ref.e (rb.surfRefs k).faceA).1 } :=
+    surfCells_get_eq refExp.hsurfCells hsurfCells_det hsurfCells_len hfaceA_L hfaceA_R
+  obtain ⟨peel0⟩ := hOG20.2.2.2.1
+  obtain ⟨peel1⟩ := hOG20.2.2.2.2.1
+  obtain ⟨peelHost⟩ := hOG20.2.2.2.2.2
+  rw [hGoal]
   exact ⟨{
     sel := sel, st_drawn := st_drawn, rcert := rcert, G := G, inG1 := inG1, inG2 := inG2
     shift := shift, rb := rb, Γ1 := Γ1, Γ2 := Γ2, φ_ref := φ_ref
-    hG_Z := hG_Z, hG_g := hG_g, hG_Vout := hG_Vout, hG_Eout := hG_Eout, hG_sel := hG_sel
-    hG_enter := hG_enter, hG_rev := hG_rev, hports0 := hports0, hports1 := hports1
-    hrails1 := hrails1, hrails2 := hrails2, hD1_parts := hD1_parts, hD2_parts := hD2_parts
-    hD_det := hD_det, hgap_sub := hgap_sub, hΓ_all := hΓ_all, peel0 := peel0, peel1 := peel1, peelHost := peelHost
+    hG_Z := hOG.1, hG_g := hOG.2.1, hG_Vout := hOG.2.2.1, hG_Eout := hOG.2.2.2.1
+    hG_sel := hOG4.1, hG_enter := hOG4.2.1, hG_rev := hOG4.2.2.1
+    hports0 := hOG8.1, hports1 := hOG8.2.1, hrails1 := hOG8.2.2.1, hrails2 := hOG8.2.2.2.1
+    hD1_parts := hOG12.1, hD2_parts := hOG12.2.1, hD_det := hOG12.2.2.1, hgap_sub := hOG12.2.2.2.1
+    hΓ_all := hOG16.1, peel0 := peel0, peel1 := peel1, peelHost := peelHost
     hrails_S := hrails_S, hselAll := hselAll, hzMask_len := hzMask_len, hzMask_iff := hzMask_iff
     hinG1_eq := hinG1_eq, hinG2_eq := hinG2_eq
-    houter_ref := by rw [hφ_val _ _ refExp.houter, hφ_inLL, houter_det]
-    hfopen1 := by rw [hφ_val _ _ refExp.hfopen1, hφ_inLR, hskel_16, hfopen1_det]
-    hfopen2 := by rw [hφ_val _ _ refExp.hfopen2, hφ_inLR, hskel_20, hfopen2_det]
+    houter_ref := by rw [hφ_inLL _ _ _ _ refExp.houter, houter_det]
+    hfopen1 := by rw [hφ_inLR _ _ _ _ refExp.hfopen1, hskel_16, hfopen1_det]
+    hfopen2 := by rw [hφ_inLR _ _ _ _ refExp.hfopen2, hskel_20, hfopen2_det]
     hsurfCells_len := hsurfCells_len
     hsurfCells_get := hsurfCells_get
     hsurfFaceAs := hsurfFaceAs_eq

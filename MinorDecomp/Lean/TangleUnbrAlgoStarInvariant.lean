@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoStarInstall
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Invariant for the arena loop of Lemma 11.4's initial star

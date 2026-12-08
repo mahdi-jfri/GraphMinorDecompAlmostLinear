@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoLabelEncodedPath
 public import MinorDecomp.Wall.FlatTransAlgoTransactionContacts
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Labeling every inner transaction-path segment
@@ -220,7 +222,7 @@ theorem flatLabelTransactionMod_meets {w : ℕ} {p : Program} {idx : String → 
   exact flatLabelTransaction_meets
     (hp.get (n := "flat_label_transaction")
       (b := fun idx => flatLabelTransaction (idx "flat_inner_label_encoded"))
-      (by simp [flatLabelTransactionMod]))
+      (by first | mem_step | simp [flatLabelTransactionMod]))
     (flatLabelEncodedPathMod_meets he)
 
 /-- The transaction-labeling module is deterministic and has distinct names. -/

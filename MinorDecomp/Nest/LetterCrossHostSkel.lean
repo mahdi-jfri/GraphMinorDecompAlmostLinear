@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.LetterCrossHostGeom
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Skeleton face matching and label distinctness for the crosscap host (Lemma 10.7)
@@ -11,11 +12,170 @@ Continuing from `LetterCrossHostGeom`, this file proves:
 * `open_face_eq_ft_reverse`: `f_open` of `crosscapBandSkeleton_full` is a rotation of
   `I.ft.reverse`;
 * `skel_nodup`: the combined label list of `crosscapBandSkeleton_full` has no duplicates.
+Also provides shared skeleton-matching helpers reused by `LetterHandleHostSkel`.
 -/
 
 namespace MinorDecomp
 
 @[expose] public section
+
+/-! ## Shared skeleton-matching helpers (crosscap & handle hosts) -/
+
+theorem letterSkel_bank_seg_split3 {a b : ℕ} {mid : List ℕ} (hnd : ([a] ++ mid ++ [b]).Nodup)
+    {p cLo cHi q : ℕ} (hp : p ∈ mid) (hcLo : cLo ∈ mid) (hcHi : cHi ∈ mid) (hq : q ∈ mid)
+    (h1 : mid.idxOf p ≤ mid.idxOf cLo) (h2 : mid.idxOf cLo ≤ mid.idxOf cHi)
+    (h3 : mid.idxOf cHi ≤ mid.idxOf q) :
+    letterSeg ([a] ++ mid ++ [b]) p q =
+      letterSeg ([a] ++ mid ++ [b]) p cLo ++ letterSeg ([a] ++ mid ++ [b]) cLo cHi ++
+        letterSeg ([a] ++ mid ++ [b]) cHi q := by
+  rw [letterSeg_pad hnd hp hq, letterSeg_pad hnd hp hcLo, letterSeg_pad hnd hcLo hcHi,
+    letterSeg_pad hnd hcHi hq,
+    letterSeg_append_le h1 h2 hcHi, letterSeg_append_le (le_trans h1 h2) h3 hq]
+
+theorem letterSkel_getElem_max_eq_or {L : List ℕ} {a b : ℕ} (ha : a ∈ L) (hb : b ∈ L)
+    (hlt : max (L.idxOf a) (L.idxOf b) < L.length) :
+    L[max (L.idxOf a) (L.idxOf b)]'hlt = a ∨ L[max (L.idxOf a) (L.idxOf b)]'hlt = b := by
+  by_cases h : L.idxOf a ≤ L.idxOf b
+  · right; simp only [max_eq_right h]; exact List.getElem_idxOf (List.idxOf_lt_length_of_mem hb)
+  · left; simp only [max_eq_left (le_of_not_ge h)]; exact List.getElem_idxOf (List.idxOf_lt_length_of_mem ha)
+
+theorem letterSkel_getElem_min_eq_or {L : List ℕ} {a b : ℕ} (ha : a ∈ L) (hb : b ∈ L)
+    (hlt : min (L.idxOf a) (L.idxOf b) < L.length) :
+    L[min (L.idxOf a) (L.idxOf b)]'hlt = a ∨ L[min (L.idxOf a) (L.idxOf b)]'hlt = b := by
+  by_cases h : L.idxOf a ≤ L.idxOf b
+  · left; simp only [min_eq_left h]; exact List.getElem_idxOf (List.idxOf_lt_length_of_mem ha)
+  · right; simp only [min_eq_right (le_of_not_ge h)]; exact List.getElem_idxOf (List.idxOf_lt_length_of_mem hb)
+
+theorem letterSkel_rotate_two {p1 m1 q1 c1 p2 m2 q2 c2 : List ℕ} :
+    ((p1 ++ m1 ++ q1) ++ c1 ++ (p2 ++ m2 ++ q2) ++ c2).rotate p1.length =
+      m1 ++ (q1 ++ c1 ++ p2) ++ m2 ++ (q2 ++ c2 ++ p1) := by
+  have h1 : (p1 ++ m1 ++ q1) ++ c1 ++ (p2 ++ m2 ++ q2) ++ c2 =
+      p1 ++ (m1 ++ (q1 ++ c1 ++ p2) ++ m2 ++ (q2 ++ c2)) := by simp [List.append_assoc]
+  rw [h1, List.rotate_append_length_eq]; simp [List.append_assoc]
+
+theorem letterSkel_sG_rev {M : NodeMap} {f : Fin M.F} {Ω bank1 bank2 sG : List ℕ}
+    (ch : LetterChord M f Ω) (h1 : bank1.Nodup) (h2 : bank2.Nodup)
+    {cA cB : ℕ} (hcA : cA ∈ bank1) (hcB : cB ∈ bank2)
+    (he : ch.endLab ∈ bank1) (hs : ch.startLab ∈ bank2)
+    (hcons : [cA] ++ sG = letterSeg bank1 cA ch.endLab ++ ch.nds.reverse.dropLast ++ letterSeg bank2 ch.startLab cB) :
+    [cB] ++ sG.reverse = letterSeg bank2 cB ch.startLab ++ ch.nds.dropLast ++ letterSeg bank1 ch.endLab cA := by
+  have h := chord_seg_reverse ch h1 h2 hcA hcB he hs
+  rw [← hcons, show ([cA] ++ sG ++ [cB]).reverse = [cB] ++ sG.reverse ++ [cA] by simp] at h
+  exact List.append_cancel_right h
+
+theorem letterSkel_chord_head_eq {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch : LetterChord M f Ω) :
+    [ch.endLab] ++ ch.nds.reverse.dropLast.tail = ch.nds.reverse.dropLast ∧
+    [ch.startLab] ++ ch.nds.dropLast.tail = ch.nds.dropLast := by
+  constructor
+  · have hpos : 0 < ch.nds.reverse.dropLast.length := by simp [ch.hlen]; exact ch.hΦ
+    rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, hhd⟩
+    have h0 : ch.nds.reverse.dropLast[0]'hpos = ch.endLab := by
+      rw [List.getElem_dropLast, List.getElem_reverse]
+      refine (?_ : _ = ch.nds[ch.Φ.length]'(by have := ch.hlen; wr_omega)).trans ch.hlast
+      congr 1; have := ch.hlen; wr_omega
+    simp only [hhd, List.getElem_cons_zero] at h0; subst h0; rw [hhd]; simp
+  · have hpos : 0 < ch.nds.dropLast.length := by simp [ch.hlen]; exact ch.hΦ
+    rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, hhd⟩
+    have h0 : ch.nds.dropLast[0]'hpos = ch.startLab := by rw [List.getElem_dropLast]; exact ch.hfirst
+    simp only [hhd, List.getElem_cons_zero] at h0; subst h0; rw [hhd]; simp
+
+theorem letterSkel_rev_chain_step {A B Q1 Q2 : List ℕ} {x y z : ℕ}
+    (h1 : (A ++ [y]).reverse = Q1 ++ [x]) (h2 : (B ++ [z]).reverse = Q2 ++ [y]) :
+    ((A ++ B) ++ [z]).reverse = Q2 ++ Q1 ++ [x] := by
+  have h1' : [y] ++ A.reverse = Q1 ++ [x] := by simpa using h1
+  have h2' : [z] ++ B.reverse = Q2 ++ [y] := by simpa using h2
+  have : [z] ++ B.reverse ++ A.reverse = Q2 ++ Q1 ++ [x] := by
+    rw [h2', List.append_assoc, h1', ← List.append_assoc]
+  simpa [List.append_assoc] using this
+
+theorem letterSkel_open_rotate_finish {fop ft target : List ℕ} {k1 k2 : ℕ}
+    (hpos : 0 < ft.length) (hk1 : k1 ≤ fop.length)
+    (hfop : fop.rotate k1 = target)
+    (htarg : (ft.rotate 1).reverse.rotate k2 = target) :
+    ∃ r, fop = ft.reverse.rotate r := by
+  have hrev_rot : (ft.rotate 1).reverse = ft.reverse.rotate (ft.length - 1) := by
+    rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, heq⟩
+    rw [heq]; simp only [List.length_cons, Nat.add_sub_cancel]
+    rw [show (hd :: tl).rotate 1 = tl ++ [hd] from List.rotate_append_length_eq [hd] tl,
+      List.reverse_append, List.reverse_singleton, List.reverse_cons]
+    have hlen_tl : tl.reverse.length = tl.length := List.length_reverse
+    rw [← hlen_tl, List.rotate_append_length_eq]
+  refine ⟨((ft.length - 1) + k2) + (fop.length - k1), ?_⟩
+  rw [← List.rotate_rotate, ← List.rotate_rotate, ← hrev_rot, htarg, ← hfop, List.rotate_rotate,
+    show k1 + (fop.length - k1) = fop.length by wr_omega, List.rotate_length]
+
+theorem letterSkel_mem_chord_dl_ends {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
+    (ch : LetterChord M f Ω) {v : ℕ} (hvc : v ∈ ch.nds.reverse.dropLast) (hΩ : v ∈ Ω) :
+    v = ch.startLab ∨ v = ch.endLab := by
+  obtain ⟨k, _, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ hvc))
+  by_cases hk0 : k = 0
+  · subst hk0; rw [ch.hfirst] at hkeq; exact Or.inl hkeq.symm
+  by_cases hkl : k = ch.Φ.length
+  · subst hkl; rw [ch.hlast] at hkeq; exact Or.inr hkeq.symm
+  · exact absurd (hkeq.symm ▸ hΩ) (ch.hinner k (by wr_omega) (by have := ch.hlen; wr_omega))
+
+theorem letterSkel_mem_seg_le {a b : ℕ} {mid : List ℕ} (hndB : ([a] ++ mid ++ [b]).Nodup)
+    (hndM : mid.Nodup) {p q v : ℕ} (hp : p ∈ mid) (hq : q ∈ mid) (hlt : mid.idxOf p < mid.idxOf q)
+    (hv : v ∈ letterSeg ([a] ++ mid ++ [b]) p q) :
+    v ∈ mid ∧ mid.idxOf p ≤ mid.idxOf v ∧ mid.idxOf v ≤ mid.idxOf q := by
+  rw [letterSeg_pad hndB hp hq, mem_letterSeg_iff hndM hp hq] at hv
+  rcases hv.2 with ⟨_, h1, h2⟩ | ⟨hgt, _⟩
+  · exact ⟨hv.1, h1, le_of_lt h2⟩
+  · wr_omega
+
+theorem letterSkel_mem_rect_far_ν_in_Ω {M : NodeMap} {f : Fin M.F} {Ω inX inY : List ℕ}
+    {x1 xR yR y1 : ℕ} {S1 S2 : LetterChord M f Ω} {F : TwoChordFar S2 S1}
+    (hν : F.ν = letterSeg ([x1] ++ inX ++ [xR]) S1.startLab S2.endLab ++ S2.nds.reverse.dropLast ++
+      letterSeg ([yR] ++ inY ++ [y1]) S2.startLab S1.endLab ++ S1.nds.reverse.dropLast)
+    (hXb_nd : ([x1] ++ inX ++ [xR]).Nodup) (hYb_nd : ([yR] ++ inY ++ [y1]).Nodup)
+    (hinX_nd : inX.Nodup) (hinY_nd : inY.Nodup)
+    (hS1 : S1.startLab ∈ inX ∧ S1.endLab ∈ inY) (hS2 : S2.startLab ∈ inY ∧ S2.endLab ∈ inX)
+    (hX : inX.idxOf S1.startLab < inX.idxOf S2.endLab)
+    (hY : inY.idxOf S2.startLab < inY.idxOf S1.endLab)
+    {v : ℕ} (hv : v ∈ F.ν) (hΩ : v ∈ Ω) :
+    (v ∈ inX ∧ inX.idxOf S1.startLab ≤ inX.idxOf v ∧ inX.idxOf v ≤ inX.idxOf S2.endLab) ∨
+    (v ∈ inY ∧ inY.idxOf S2.startLab ≤ inY.idxOf v ∧ inY.idxOf v ≤ inY.idxOf S1.endLab) := by
+  rw [hν] at hv; simp only [List.mem_append] at hv
+  rcases hv with ((h | h) | h) | h
+  · exact Or.inl (letterSkel_mem_seg_le hXb_nd hinX_nd hS1.1 hS2.2 hX h)
+  · rcases letterSkel_mem_chord_dl_ends S2 h hΩ with rfl | rfl
+    · exact Or.inr ⟨hS2.1, le_rfl, le_of_lt hY⟩
+    · exact Or.inl ⟨hS2.2, le_of_lt hX, le_rfl⟩
+  · exact Or.inr (letterSkel_mem_seg_le hYb_nd hinY_nd hS2.1 hS1.2 hY h)
+  · rcases letterSkel_mem_chord_dl_ends S1 h hΩ with rfl | rfl
+    · exact Or.inl ⟨hS1.1, le_rfl, le_of_lt hX⟩
+    · exact Or.inr ⟨hS1.2, le_of_lt hY, le_rfl⟩
+
+theorem letterSkel_mem_seg_closed {mid : List ℕ} {i0 i1 : ℕ}
+    (h01 : i0 < i1) (h1lt : i1 < mid.length)
+    {v : ℕ} (hv : v ∈ mid) (hlo : i0 ≤ mid.idxOf v) (hhi : mid.idxOf v ≤ i1) :
+    v ∈ [mid[i0]'(Nat.lt_trans h01 h1lt)] ++ (mid.drop (i0 + 1)).take (i1 - i0 - 1) ++ [mid[i1]'h1lt] := by
+  have hvlt := List.idxOf_lt_length_of_mem hv
+  rcases eq_or_lt_of_le hlo with heq0 | hlt0
+  · have : v = mid[i0]'(Nat.lt_trans h01 h1lt) :=
+      (List.getElem_idxOf hvlt).symm.trans (by congr 1; exact heq0.symm)
+    simp [this]
+  · rcases eq_or_lt_of_le hhi with heq1 | hlt1
+    · have : v = mid[i1]'h1lt := (List.getElem_idxOf hvlt).symm.trans (by congr 1)
+      simp [this]
+    · refine List.mem_append_left _ (List.mem_append_right _ ?_)
+      rw [List.mem_iff_getElem]
+      refine ⟨mid.idxOf v - (i0 + 1), by simp; wr_omega, ?_⟩
+      rw [List.getElem_take, List.getElem_drop]
+      exact (show mid[i0 + 1 + (mid.idxOf v - (i0 + 1))]'_ = mid[mid.idxOf v]'hvlt by
+        congr 1; wr_omega).trans (List.getElem_idxOf hvlt)
+
+theorem letterSkel_perm_interleave :
+    ∀ (cs : List ℕ) (ss : List (List ℕ)), cs.length = ss.length →
+      (cs ++ ss.flatten).Perm ((cs.zipWith (fun c s => c :: s) ss).flatten)
+  | [], [], _ => List.Perm.refl _
+  | c :: cs, s :: ss, h => by
+    simp only [List.length_cons, Nat.add_right_cancel_iff] at h
+    simp only [List.cons_append, List.flatten_cons, List.zipWith_cons_cons]
+    refine List.Perm.cons c ?_
+    have h1 : (cs ++ (s ++ ss.flatten)).Perm (s ++ (cs ++ ss.flatten)) := by
+      simpa [List.append_assoc] using (List.perm_append_comm (l₁ := cs) (l₂ := s)).append_right ss.flatten
+    exact h1.trans ((letterSkel_perm_interleave cs ss h).append_left s)
 
 namespace LetterCrossHostInput
 
@@ -27,122 +187,46 @@ theorem farA_ν_rotate :
     I.farA.ν.rotate (letterSeg I.Xb I.W2.startLab I.c0).length =
       [I.c0] ++ I.sX ++ [I.c1] ++ I.sG1 ++ [I.c2] ++ I.sY ++ [I.c3] ++ I.sG2 := by
   have hX1 : letterSeg I.Xb I.W2.startLab I.W1.endLab =
-      letterSeg I.Xb I.W2.startLab I.c0 ++ letterSeg I.Xb I.c0 I.c1 ++
-        letterSeg I.Xb I.c1 I.W1.endLab := by
-    rw [Xb, letterSeg_pad I.Xb_nd I.W2_ends.1 I.W1_ends.2,
-      letterSeg_pad I.Xb_nd I.W2_ends.1 I.c0_mem_inX,
-      letterSeg_pad I.Xb_nd I.c0_mem_inX I.c1_mem_inX,
-      letterSeg_pad I.Xb_nd I.c1_mem_inX I.W1_ends.2]
-    rw [letterSeg_append_le (by rw [I.idxOf_c0]; exact le_max_left _ _)
-      (by rw [I.idxOf_c0, I.idxOf_c1]; exact le_of_lt I.order_X) I.c1_mem_inX,
-      letterSeg_append_le (by rw [I.idxOf_c1]; have := I.order_X; unfold iX1; wr_omega)
-      (by rw [I.idxOf_c1]; exact min_le_left _ _) I.W1_ends.2]
+      letterSeg I.Xb I.W2.startLab I.c0 ++ letterSeg I.Xb I.c0 I.c1 ++ letterSeg I.Xb I.c1 I.W1.endLab :=
+    letterSkel_bank_seg_split3 I.Xb_nd I.W2_ends.1 I.c0_mem_inX I.c1_mem_inX I.W1_ends.2
+      (by rw [I.idxOf_c0]; exact le_max_left _ _) (by rw [I.idxOf_c0, I.idxOf_c1]; exact le_of_lt I.order_X)
+      (by rw [I.idxOf_c1]; exact min_le_left _ _)
   have hY1 : letterSeg I.Yb I.W1.startLab I.W2.endLab =
-      letterSeg I.Yb I.W1.startLab I.c2 ++ letterSeg I.Yb I.c2 I.c3 ++
-        letterSeg I.Yb I.c3 I.W2.endLab := by
-    rw [Yb, letterSeg_pad I.Yb_nd I.W1_ends.1 I.W2_ends.2,
-      letterSeg_pad I.Yb_nd I.W1_ends.1 I.c2_mem_inY,
-      letterSeg_pad I.Yb_nd I.c2_mem_inY I.c3_mem_inY,
-      letterSeg_pad I.Yb_nd I.c3_mem_inY I.W2_ends.2]
-    rw [letterSeg_append_ge (by rw [I.idxOf_c2, I.idxOf_c3]; exact le_of_lt I.order_Y)
-      (by rw [I.idxOf_c2]; exact min_le_left _ _) I.W1_ends.1,
+      letterSeg I.Yb I.W1.startLab I.c2 ++ letterSeg I.Yb I.c2 I.c3 ++ letterSeg I.Yb I.c3 I.W2.endLab := by
+    rw [Yb, letterSeg_pad I.Yb_nd I.W1_ends.1 I.W2_ends.2, letterSeg_pad I.Yb_nd I.W1_ends.1 I.c2_mem_inY,
+      letterSeg_pad I.Yb_nd I.c2_mem_inY I.c3_mem_inY, letterSeg_pad I.Yb_nd I.c3_mem_inY I.W2_ends.2,
+      letterSeg_append_ge (by rw [I.idxOf_c2, I.idxOf_c3]; exact le_of_lt I.order_Y)
+        (by rw [I.idxOf_c2]; exact min_le_left _ _) I.W1_ends.1,
       letterSeg_append_ge (by rw [I.idxOf_c3]; exact le_max_left _ _)
-      (by rw [I.idxOf_c3]; have := I.order_Y; unfold iY0; wr_omega) I.W1_ends.1]
-  rw [I.farA_ν_eq, hX1, hY1]
-  have hre : letterSeg I.Xb I.W2.startLab I.c0 ++ letterSeg I.Xb I.c0 I.c1 ++
-        letterSeg I.Xb I.c1 I.W1.endLab ++ I.W1.nds.reverse.dropLast ++
-        (letterSeg I.Yb I.W1.startLab I.c2 ++ letterSeg I.Yb I.c2 I.c3 ++
-          letterSeg I.Yb I.c3 I.W2.endLab) ++ I.W2.nds.reverse.dropLast =
-      letterSeg I.Xb I.W2.startLab I.c0 ++
-        (letterSeg I.Xb I.c0 I.c1 ++
-          (letterSeg I.Xb I.c1 I.W1.endLab ++ I.W1.nds.reverse.dropLast ++
-            letterSeg I.Yb I.W1.startLab I.c2) ++
-          letterSeg I.Yb I.c2 I.c3 ++
-          (letterSeg I.Yb I.c3 I.W2.endLab ++ I.W2.nds.reverse.dropLast)) := by
-    simp [List.append_assoc]
-  rw [hre, List.rotate_append_length_eq]
-  rw [← I.cons_sX, ← I.cons_sY, ← I.cons_sG1]
-  have hG2 := I.cons_sG2
-  have : [I.c0] ++ I.sX ++ ([I.c1] ++ I.sG1) ++ ([I.c2] ++ I.sY) ++
-      (letterSeg I.Yb I.c3 I.W2.endLab ++ I.W2.nds.reverse.dropLast) ++
-      letterSeg I.Xb I.W2.startLab I.c0 =
-      [I.c0] ++ I.sX ++ [I.c1] ++ I.sG1 ++ [I.c2] ++ I.sY ++
-        (letterSeg I.Yb I.c3 I.W2.endLab ++ I.W2.nds.reverse.dropLast ++
-          letterSeg I.Xb I.W2.startLab I.c0) := by simp [List.append_assoc]
-  rw [this, ← hG2]; simp [List.append_assoc]
+        (by rw [I.idxOf_c3]; have := I.order_Y; unfold iY0; wr_omega) I.W1_ends.1]
+  rw [I.farA_ν_eq, hX1, hY1, letterSkel_rotate_two, ← I.cons_sX, ← I.cons_sY, ← I.cons_sG1, ← I.cons_sG2]
+  simp [List.append_assoc]
 
 /-- Rotating `I.farR.ν` matches `f_rect` of `crosscapBandSkeleton_full`. -/
 theorem farR_ν_rotate :
     I.farR.ν.rotate (letterSeg I.Xb I.S1.startLab I.c0).length =
       [I.c0] ++ I.sX ++ [I.c1] ++ I.sR ++ [I.c3] ++ I.sY.reverse ++ [I.c2] ++ I.sL := by
   have hX1 : letterSeg I.Xb I.S1.startLab I.S2.endLab =
-      letterSeg I.Xb I.S1.startLab I.c0 ++ letterSeg I.Xb I.c0 I.c1 ++
-        letterSeg I.Xb I.c1 I.S2.endLab := by
-    rw [Xb, letterSeg_pad I.Xb_nd I.S1_ends.1 I.S2_ends.2,
-      letterSeg_pad I.Xb_nd I.S1_ends.1 I.c0_mem_inX,
-      letterSeg_pad I.Xb_nd I.c0_mem_inX I.c1_mem_inX,
-      letterSeg_pad I.Xb_nd I.c1_mem_inX I.S2_ends.2]
-    rw [letterSeg_append_le (by rw [I.idxOf_c0]; exact le_max_right _ _)
-      (by rw [I.idxOf_c0, I.idxOf_c1]; exact le_of_lt I.order_X) I.c1_mem_inX,
-      letterSeg_append_le (by rw [I.idxOf_c1]; have := I.order_X; unfold iX1; wr_omega)
-      (by rw [I.idxOf_c1]; exact min_le_right _ _) I.S2_ends.2]
+      letterSeg I.Xb I.S1.startLab I.c0 ++ letterSeg I.Xb I.c0 I.c1 ++ letterSeg I.Xb I.c1 I.S2.endLab :=
+    letterSkel_bank_seg_split3 I.Xb_nd I.S1_ends.1 I.c0_mem_inX I.c1_mem_inX I.S2_ends.2
+      (by rw [I.idxOf_c0]; exact le_max_right _ _) (by rw [I.idxOf_c0, I.idxOf_c1]; exact le_of_lt I.order_X)
+      (by rw [I.idxOf_c1]; exact min_le_right _ _)
   have hY1 : letterSeg I.Yb I.S2.startLab I.S1.endLab =
-      letterSeg I.Yb I.S2.startLab I.c3 ++ letterSeg I.Yb I.c3 I.c2 ++
-        letterSeg I.Yb I.c2 I.S1.endLab := by
-    rw [Yb, letterSeg_pad I.Yb_nd I.S2_ends.1 I.S1_ends.2,
-      letterSeg_pad I.Yb_nd I.S2_ends.1 I.c3_mem_inY,
-      letterSeg_pad I.Yb_nd I.c3_mem_inY I.c2_mem_inY,
-      letterSeg_pad I.Yb_nd I.c2_mem_inY I.S1_ends.2]
-    rw [letterSeg_append_le (by rw [I.idxOf_c3]; exact le_max_right _ _)
-      (by rw [I.idxOf_c3, I.idxOf_c2]; exact le_of_lt I.order_Y) I.c2_mem_inY,
-      letterSeg_append_le (by rw [I.idxOf_c2]; have := I.order_Y; unfold iY1; wr_omega)
-      (by rw [I.idxOf_c2]; exact min_le_right _ _) I.S1_ends.2]
-  rw [I.farR_ν_eq, hX1, hY1]
-  have hre : letterSeg I.Xb I.S1.startLab I.c0 ++ letterSeg I.Xb I.c0 I.c1 ++
-        letterSeg I.Xb I.c1 I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-        (letterSeg I.Yb I.S2.startLab I.c3 ++ letterSeg I.Yb I.c3 I.c2 ++
-          letterSeg I.Yb I.c2 I.S1.endLab) ++ I.S1.nds.reverse.dropLast =
-      letterSeg I.Xb I.S1.startLab I.c0 ++
-        (letterSeg I.Xb I.c0 I.c1 ++
-          (letterSeg I.Xb I.c1 I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-            letterSeg I.Yb I.S2.startLab I.c3) ++
-          letterSeg I.Yb I.c3 I.c2 ++
-          (letterSeg I.Yb I.c2 I.S1.endLab ++ I.S1.nds.reverse.dropLast)) := by
-    simp [List.append_assoc]
-  rw [hre, List.rotate_append_length_eq]
-  rw [← I.cons_sX, ← I.cons_sY_rev, ← I.cons_sR]
-  have hL := I.cons_sL
-  have : [I.c0] ++ I.sX ++ ([I.c1] ++ I.sR) ++ ([I.c3] ++ I.sY.reverse) ++
-      (letterSeg I.Yb I.c2 I.S1.endLab ++ I.S1.nds.reverse.dropLast) ++
-      letterSeg I.Xb I.S1.startLab I.c0 =
-      [I.c0] ++ I.sX ++ [I.c1] ++ I.sR ++ [I.c3] ++ I.sY.reverse ++
-        (letterSeg I.Yb I.c2 I.S1.endLab ++ I.S1.nds.reverse.dropLast ++
-          letterSeg I.Xb I.S1.startLab I.c0) := by simp [List.append_assoc]
-  rw [this, ← hL]; simp [List.append_assoc]
+      letterSeg I.Yb I.S2.startLab I.c3 ++ letterSeg I.Yb I.c3 I.c2 ++ letterSeg I.Yb I.c2 I.S1.endLab :=
+    letterSkel_bank_seg_split3 I.Yb_nd I.S2_ends.1 I.c3_mem_inY I.c2_mem_inY I.S1_ends.2
+      (by rw [I.idxOf_c3]; exact le_max_right _ _) (by rw [I.idxOf_c3, I.idxOf_c2]; exact le_of_lt I.order_Y)
+      (by rw [I.idxOf_c2]; exact min_le_right _ _)
+  rw [I.farR_ν_eq, hX1, hY1, letterSkel_rotate_two, ← I.cons_sX, ← I.cons_sY_rev, ← I.cons_sR, ← I.cons_sL]
+  simp [List.append_assoc]
 
-theorem c0_eq_or : I.c0 = I.W2.startLab ∨ I.c0 = I.S1.startLab := by
-  unfold c0 iX0
-  by_cases h : I.inX.idxOf I.W2.startLab ≤ I.inX.idxOf I.S1.startLab
-  · right; simp only [max_eq_right h]; exact List.getElem_idxOf _
-  · left; simp only [max_eq_left (le_of_not_ge h)]; exact List.getElem_idxOf _
-
-theorem c1_eq_or : I.c1 = I.W1.endLab ∨ I.c1 = I.S2.endLab := by
-  unfold c1 iX1
-  by_cases h : I.inX.idxOf I.W1.endLab ≤ I.inX.idxOf I.S2.endLab
-  · left; simp only [min_eq_left h]; exact List.getElem_idxOf _
-  · right; simp only [min_eq_right (le_of_not_ge h)]; exact List.getElem_idxOf _
-
-theorem c2_eq_or : I.c2 = I.W1.startLab ∨ I.c2 = I.S1.endLab := by
-  unfold c2 iY1
-  by_cases h : I.inY.idxOf I.W1.startLab ≤ I.inY.idxOf I.S1.endLab
-  · left; simp only [min_eq_left h]; exact List.getElem_idxOf _
-  · right; simp only [min_eq_right (le_of_not_ge h)]; exact List.getElem_idxOf _
-
-theorem c3_eq_or : I.c3 = I.W2.endLab ∨ I.c3 = I.S2.startLab := by
-  unfold c3 iY0
-  by_cases h : I.inY.idxOf I.W2.endLab ≤ I.inY.idxOf I.S2.startLab
-  · right; simp only [max_eq_right h]; exact List.getElem_idxOf _
-  · left; simp only [max_eq_left (le_of_not_ge h)]; exact List.getElem_idxOf _
+theorem c0_eq_or : I.c0 = I.W2.startLab ∨ I.c0 = I.S1.startLab :=
+  letterSkel_getElem_max_eq_or I.W2_ends.1 I.S1_ends.1 I.iX0_lt
+theorem c1_eq_or : I.c1 = I.W1.endLab ∨ I.c1 = I.S2.endLab :=
+  letterSkel_getElem_min_eq_or I.W1_ends.2 I.S2_ends.2 I.iX1_lt
+theorem c2_eq_or : I.c2 = I.W1.startLab ∨ I.c2 = I.S1.endLab :=
+  letterSkel_getElem_min_eq_or I.W1_ends.1 I.S1_ends.2 I.iY1_lt
+theorem c3_eq_or : I.c3 = I.W2.endLab ∨ I.c3 = I.S2.startLab :=
+  letterSkel_getElem_max_eq_or I.W2_ends.2 I.S2_ends.1 I.iY0_lt
 
 /-- The opening face of the skeleton (`f_open`) is a rotation of `I.ft.reverse`. -/
 theorem open_face_eq_ft_reverse :
@@ -160,22 +244,8 @@ theorem open_face_eq_ft_reverse :
   have hW2e : I.W2.endLab ∈ I.Yb := by simp [Yb, I.W2_ends.2]
   have hS2s : I.S2.startLab ∈ I.Yb := by simp [Yb, I.S2_ends.1]
   have hS2e : I.S2.endLab ∈ I.Xb := by simp [Xb, I.S2_ends.2]
-  have hL_rev : [I.c0] ++ I.sL.reverse =
-      letterSeg I.Xb I.c0 I.S1.startLab ++ I.S1.nds.dropLast ++
-        letterSeg I.Yb I.S1.endLab I.c2 := by
-    have h := chord_seg_reverse I.S1 I.Yb_nd I.Xb_nd hc2 hc0 hS1e hS1s
-    rw [← I.cons_sL] at h
-    have h1 : ([I.c2] ++ I.sL ++ [I.c0]).reverse = [I.c0] ++ I.sL.reverse ++ [I.c2] := by simp
-    rw [h1] at h
-    exact List.append_cancel_right h
-  have hG1_rev : [I.c2] ++ I.sG1.reverse =
-      letterSeg I.Yb I.c2 I.W1.startLab ++ I.W1.nds.dropLast ++
-        letterSeg I.Xb I.W1.endLab I.c1 := by
-    have h := chord_seg_reverse I.W1 I.Xb_nd I.Yb_nd hc1 hc2 hW1e hW1s
-    rw [← I.cons_sG1] at h
-    have h1 : ([I.c1] ++ I.sG1 ++ [I.c2]).reverse = [I.c2] ++ I.sG1.reverse ++ [I.c1] := by simp
-    rw [h1] at h
-    exact List.append_cancel_right h
+  have hL_rev := letterSkel_sG_rev I.S1 I.Yb_nd I.Xb_nd hc2 hc0 hS1e hS1s I.cons_sL
+  have hG1_rev := letterSkel_sG_rev I.W1 I.Xb_nd I.Yb_nd hc1 hc2 hW1e hW1s I.cons_sG1
   let fop := [I.c1] ++ I.sR ++ [I.c3] ++ I.sG2 ++ [I.c0] ++ I.sL.reverse ++ [I.c2] ++ I.sG1.reverse
   let target := I.S2.nds.reverse.dropLast ++ letterSeg I.Yb I.S2.startLab I.W2.endLab ++
     I.W2.nds.reverse.dropLast ++ letterSeg I.Xb I.W2.startLab I.S1.startLab ++
@@ -186,191 +256,52 @@ theorem open_face_eq_ft_reverse :
         ([I.c1] ++ I.sR) ++ ([I.c3] ++ I.sG2) ++ ([I.c0] ++ I.sL.reverse) ++ ([I.c2] ++ I.sG1.reverse) := by
       simp [fop, List.append_assoc]
     rw [hfop_eq, I.cons_sR, I.cons_sG2, hL_rev, hG1_rev]
-    have hre : (letterSeg I.Xb I.c1 I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-          letterSeg I.Yb I.S2.startLab I.c3) ++
-        (letterSeg I.Yb I.c3 I.W2.endLab ++ I.W2.nds.reverse.dropLast ++
-          letterSeg I.Xb I.W2.startLab I.c0) ++
-        (letterSeg I.Xb I.c0 I.S1.startLab ++ I.S1.nds.dropLast ++
-          letterSeg I.Yb I.S1.endLab I.c2) ++
-        (letterSeg I.Yb I.c2 I.W1.startLab ++ I.W1.nds.dropLast ++
-          letterSeg I.Xb I.W1.endLab I.c1) =
+    have hre : (letterSeg I.Xb I.c1 I.S2.endLab ++ I.S2.nds.reverse.dropLast ++ letterSeg I.Yb I.S2.startLab I.c3) ++
+        (letterSeg I.Yb I.c3 I.W2.endLab ++ I.W2.nds.reverse.dropLast ++ letterSeg I.Xb I.W2.startLab I.c0) ++
+        (letterSeg I.Xb I.c0 I.S1.startLab ++ I.S1.nds.dropLast ++ letterSeg I.Yb I.S1.endLab I.c2) ++
+        (letterSeg I.Yb I.c2 I.W1.startLab ++ I.W1.nds.dropLast ++ letterSeg I.Xb I.W1.endLab I.c1) =
         letterSeg I.Xb I.c1 I.S2.endLab ++
-          (I.S2.nds.reverse.dropLast ++
-            (letterSeg I.Yb I.S2.startLab I.c3 ++ letterSeg I.Yb I.c3 I.W2.endLab) ++
-            I.W2.nds.reverse.dropLast ++
-            (letterSeg I.Xb I.W2.startLab I.c0 ++ letterSeg I.Xb I.c0 I.S1.startLab) ++
-            I.S1.nds.dropLast ++
-            (letterSeg I.Yb I.S1.endLab I.c2 ++ letterSeg I.Yb I.c2 I.W1.startLab) ++
-            I.W1.nds.dropLast ++
-            letterSeg I.Xb I.W1.endLab I.c1) := by
-      simp [List.append_assoc]
-    rw [hre, List.rotate_append_length_eq,
-      letterSeg_via_endpoint I.c3_eq_or.symm, letterSeg_via_endpoint I.c0_eq_or,
-      letterSeg_via_endpoint I.c2_eq_or.symm]
-    have hre2 : I.S2.nds.reverse.dropLast ++ letterSeg I.Yb I.S2.startLab I.W2.endLab ++
-        I.W2.nds.reverse.dropLast ++ letterSeg I.Xb I.W2.startLab I.S1.startLab ++
-        I.S1.nds.dropLast ++ letterSeg I.Yb I.S1.endLab I.W1.startLab ++
-        I.W1.nds.dropLast ++ letterSeg I.Xb I.W1.endLab I.c1 ++
-        letterSeg I.Xb I.c1 I.S2.endLab =
+          (I.S2.nds.reverse.dropLast ++ (letterSeg I.Yb I.S2.startLab I.c3 ++ letterSeg I.Yb I.c3 I.W2.endLab) ++
+            I.W2.nds.reverse.dropLast ++ (letterSeg I.Xb I.W2.startLab I.c0 ++ letterSeg I.Xb I.c0 I.S1.startLab) ++
+            I.S1.nds.dropLast ++ (letterSeg I.Yb I.S1.endLab I.c2 ++ letterSeg I.Yb I.c2 I.W1.startLab) ++
+            I.W1.nds.dropLast ++ letterSeg I.Xb I.W1.endLab I.c1) := by simp [List.append_assoc]
+    rw [hre, List.rotate_append_length_eq, letterSeg_via_endpoint I.c3_eq_or.symm,
+      letterSeg_via_endpoint I.c0_eq_or, letterSeg_via_endpoint I.c2_eq_or.symm]
+    simp only [List.append_assoc]; rw [letterSeg_via_endpoint I.c1_eq_or]; simp [target, List.append_assoc]
+  have h1 := chord_seg_reverse I.W1 I.Xb_nd I.Yb_nd hW1e hS1e hW1e hW1s
+  have h2 := chord_seg_reverse I.S1 I.Yb_nd I.Xb_nd hS1e hW2s hS1e hS1s
+  have h3 := chord_fwd_seg_reverse I.W2 I.Xb_nd I.Yb_nd hW2s hS2s hW2s hW2e
+  have h4 := chord_fwd_seg_reverse I.S2 I.Yb_nd I.Xb_nd hS2s hW1e hS2s hS2e
+  simp only [letterSeg_self, List.nil_append, List.append_nil] at h1 h2 h3 h4
+  have h1234 := letterSkel_rev_chain_step (letterSkel_rev_chain_step (letterSkel_rev_chain_step h1 h2) h3) h4
+  have hft_hd : [I.W1.endLab] ++ I.ft.tail = I.ft := by
+    unfold ft letterCrossFt; rw [← (letterSkel_chord_head_eq I.W1).1]; simp [List.append_assoc]
+  have hft_rot1 : I.ft.rotate 1 = I.ft.tail ++ [I.W1.endLab] := by
+    conv_lhs => rw [← hft_hd]; exact List.rotate_append_length_eq [I.W1.endLab] I.ft.tail
+  have hft_rev : (I.ft.rotate 1).reverse =
+      letterSeg I.Xb I.W1.endLab I.S2.endLab ++ target.take (target.length - (letterSeg I.Xb I.W1.endLab I.S2.endLab).length) := by
+    have hbig : ([I.W1.endLab] ++ I.ft.rotate 1).reverse =
+        (letterSeg I.Xb I.W1.endLab I.S2.endLab ++
+          (I.S2.nds.reverse.dropLast ++ letterSeg I.Yb I.S2.startLab I.W2.endLab ++
+           I.W2.nds.reverse.dropLast ++ letterSeg I.Xb I.W2.startLab I.S1.startLab ++
+           I.S1.nds.dropLast ++ letterSeg I.Yb I.S1.endLab I.W1.startLab ++ I.W1.nds.dropLast)) ++ [I.W1.endLab] := by
+      rw [hft_rot1, ← List.append_assoc, hft_hd]; simpa [ft, letterCrossFt, List.append_assoc] using h1234
+    rw [List.reverse_append, List.reverse_singleton] at hbig
+    have hEq := List.append_cancel_right hbig
+    have htake : target.take (target.length - (letterSeg I.Xb I.W1.endLab I.S2.endLab).length) =
         I.S2.nds.reverse.dropLast ++ letterSeg I.Yb I.S2.startLab I.W2.endLab ++
         I.W2.nds.reverse.dropLast ++ letterSeg I.Xb I.W2.startLab I.S1.startLab ++
-        I.S1.nds.dropLast ++ letterSeg I.Yb I.S1.endLab I.W1.startLab ++
-        I.W1.nds.dropLast ++ (letterSeg I.Xb I.W1.endLab I.c1 ++ letterSeg I.Xb I.c1 I.S2.endLab) := by
-      simp [List.append_assoc]
-    rw [hre2, letterSeg_via_endpoint I.c1_eq_or]
-  have hft_rev : (I.ft.rotate 1).reverse =
-      letterSeg I.Xb I.W1.endLab I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-        letterSeg I.Yb I.S2.startLab I.W2.endLab ++ I.W2.nds.reverse.dropLast ++
-        letterSeg I.Xb I.W2.startLab I.S1.startLab ++ I.S1.nds.dropLast ++
-        letterSeg I.Yb I.S1.endLab I.W1.startLab ++ I.W1.nds.dropLast := by
-    have h1 := chord_seg_reverse I.W1 I.Xb_nd I.Yb_nd hW1e hS1e hW1e hW1s
-    have h2 := chord_seg_reverse I.S1 I.Yb_nd I.Xb_nd hS1e hW2s hS1e hS1s
-    have h3 := chord_fwd_seg_reverse I.W2 I.Xb_nd I.Yb_nd hW2s hS2s hW2s hW2e
-    have h4 := chord_fwd_seg_reverse I.S2 I.Yb_nd I.Xb_nd hS2s hW1e hS2s hS2e
-    simp only [letterSeg_self, List.nil_append, List.append_nil] at h1 h2 h3 h4
-    have hc_head : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch : LetterChord M f Ω),
-        [ch.endLab] ++ ch.nds.reverse.dropLast.tail = ch.nds.reverse.dropLast ∧
-        [ch.startLab] ++ ch.nds.dropLast.tail = ch.nds.dropLast := fun ch => by
-      constructor
-      · have hpos : 0 < ch.nds.reverse.dropLast.length := by simp [ch.hlen]; exact ch.hΦ
-        rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, hhd⟩
-        have h0 : ch.nds.reverse.dropLast[0]'hpos = ch.endLab := by
-          rw [List.getElem_dropLast, List.getElem_reverse]
-          refine (?_ : _ = ch.nds[ch.Φ.length]'(by have := ch.hlen; wr_omega)).trans ch.hlast
-          congr 1; have := ch.hlen; wr_omega
-        simp only [hhd, List.getElem_cons_zero] at h0; subst h0; rw [hhd]; simp
-      · have hpos : 0 < ch.nds.dropLast.length := by simp [ch.hlen]; exact ch.hΦ
-        rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, hhd⟩
-        have h0 : ch.nds.dropLast[0]'hpos = ch.startLab := by
-          rw [List.getElem_dropLast]; exact ch.hfirst
-        simp only [hhd, List.getElem_cons_zero] at h0; subst h0; rw [hhd]; simp
-    have hW1h : [I.W1.endLab] ++ I.W1.nds.reverse.dropLast.tail = I.W1.nds.reverse.dropLast :=
-      (hc_head I.W1).1
-    have hS1h : [I.S1.endLab] ++ I.S1.nds.reverse.dropLast.tail = I.S1.nds.reverse.dropLast :=
-      (hc_head I.S1).1
-    have hW2h : [I.W2.startLab] ++ I.W2.nds.dropLast.tail = I.W2.nds.dropLast :=
-      (hc_head I.W2).2
-    have hS2h : [I.S2.startLab] ++ I.S2.nds.dropLast.tail = I.S2.nds.dropLast :=
-      (hc_head I.S2).2
-    have hft_hd : [I.W1.endLab] ++ I.ft.tail = I.ft := by
-      unfold ft letterCrossFt
-      rw [← hW1h]
-      simp [List.append_assoc]
-    have hft_rot1 : I.ft.rotate 1 = I.ft.tail ++ [I.W1.endLab] := by
-      conv_lhs => rw [← hft_hd]
-      exact List.rotate_append_length_eq [I.W1.endLab] I.ft.tail
-    have hcat : ∀ {P1 P2 Q1 Q2 : List ℕ} {x y : ℕ},
-        (P1 ++ [x]).reverse = Q1 ++ [y] →
-        ([x] ++ P2).reverse = Q2 ++ [x] →
-        (P1 ++ [x] ++ P2).reverse = Q2 ++ Q1 ++ [y] := by
-      intro P1 P2 Q1 Q2 x y hA hB
-      have hB' : [x] ++ P1.reverse = Q1 ++ [y] := by
-        rw [List.reverse_append, List.reverse_singleton] at hA; exact hA
-      rw [List.append_assoc P1 [x] P2, List.reverse_append, hB, List.append_assoc Q2 [x] P1.reverse,
-        hB', ← List.append_assoc]
-    have h34 : (([I.W2.startLab] ++ I.W2.nds.dropLast.tail ++ letterSeg I.Yb I.W2.endLab I.S2.startLab) ++
-        ([I.S2.startLab] ++ I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab])).reverse =
-        (letterSeg I.Xb I.W1.endLab I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-          letterSeg I.Yb I.S2.startLab I.W2.endLab ++ I.W2.nds.reverse.dropLast) ++ [I.W2.startLab] := by
-      have h4' : ([I.S2.startLab] ++ (I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++
-          [I.W1.endLab])).reverse =
-          (letterSeg I.Xb I.W1.endLab I.S2.endLab ++ I.S2.nds.reverse.dropLast) ++ [I.S2.startLab] := by
-        have hre : [I.S2.startLab] ++ (I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++
-            [I.W1.endLab]) = I.S2.nds.dropLast ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab] := by
-          rw [← hS2h]; simp [List.append_assoc]
-        rw [hre]; exact h4
-      have := hcat (P1 := [I.W2.startLab] ++ I.W2.nds.dropLast.tail ++ letterSeg I.Yb I.W2.endLab I.S2.startLab)
-        (P2 := I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab])
-        (x := I.S2.startLab) (y := I.W2.startLab)
-        (by rw [hW2h]; exact h3) h4'
-      simpa [List.append_assoc] using this
-    have h234 : (([I.S1.endLab] ++ I.S1.nds.reverse.dropLast.tail ++ letterSeg I.Xb I.S1.startLab I.W2.startLab) ++
-        ([I.W2.startLab] ++ I.W2.nds.dropLast.tail ++ letterSeg I.Yb I.W2.endLab I.S2.startLab ++
-          ([I.S2.startLab] ++ I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab]))).reverse =
-        (letterSeg I.Xb I.W1.endLab I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-          letterSeg I.Yb I.S2.startLab I.W2.endLab ++ I.W2.nds.reverse.dropLast ++
-          letterSeg I.Xb I.W2.startLab I.S1.startLab ++ I.S1.nds.dropLast) ++ [I.S1.endLab] := by
-      have h34' : ([I.W2.startLab] ++ (I.W2.nds.dropLast.tail ++ letterSeg I.Yb I.W2.endLab I.S2.startLab ++
-          ([I.S2.startLab] ++ I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab]))).reverse =
-          (letterSeg I.Xb I.W1.endLab I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-            letterSeg I.Yb I.S2.startLab I.W2.endLab ++ I.W2.nds.reverse.dropLast) ++ [I.W2.startLab] := by
-        simpa [List.append_assoc] using h34
-      have := hcat (P1 := [I.S1.endLab] ++ I.S1.nds.reverse.dropLast.tail ++ letterSeg I.Xb I.S1.startLab I.W2.startLab)
-        (P2 := I.W2.nds.dropLast.tail ++ letterSeg I.Yb I.W2.endLab I.S2.startLab ++
-          ([I.S2.startLab] ++ I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab]))
-        (x := I.W2.startLab) (y := I.S1.endLab)
-        (by rw [hS1h]; exact h2) h34'
-      simpa [List.append_assoc] using this
-    have h234' : ([I.S1.endLab] ++ (I.S1.nds.reverse.dropLast.tail ++ letterSeg I.Xb I.S1.startLab I.W2.startLab ++
-        ([I.W2.startLab] ++ I.W2.nds.dropLast.tail ++ letterSeg I.Yb I.W2.endLab I.S2.startLab ++
-          ([I.S2.startLab] ++ I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab])))).reverse =
-        (letterSeg I.Xb I.W1.endLab I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-          letterSeg I.Yb I.S2.startLab I.W2.endLab ++ I.W2.nds.reverse.dropLast ++
-          letterSeg I.Xb I.W2.startLab I.S1.startLab ++ I.S1.nds.dropLast) ++ [I.S1.endLab] := by
-      simpa [List.append_assoc] using h234
-    have h1234 := hcat (P1 := I.W1.nds.reverse.dropLast ++ letterSeg I.Yb I.W1.startLab I.S1.endLab)
-      (P2 := I.S1.nds.reverse.dropLast.tail ++ letterSeg I.Xb I.S1.startLab I.W2.startLab ++
-        ([I.W2.startLab] ++ I.W2.nds.dropLast.tail ++ letterSeg I.Yb I.W2.endLab I.S2.startLab ++
-          ([I.S2.startLab] ++ I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab])))
-      (x := I.S1.endLab) (y := I.W1.endLab)
-      h1 h234'
-    have hbig : ([I.W1.endLab] ++ I.ft.rotate 1).reverse =
-        (letterSeg I.Xb I.W1.endLab I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-          letterSeg I.Yb I.S2.startLab I.W2.endLab ++ I.W2.nds.reverse.dropLast ++
-          letterSeg I.Xb I.W2.startLab I.S1.startLab ++ I.S1.nds.dropLast ++
-          letterSeg I.Yb I.S1.endLab I.W1.startLab ++ I.W1.nds.dropLast) ++ [I.W1.endLab] := by
-      rw [hft_rot1, ← List.append_assoc, hft_hd]
-      have hre : I.ft ++ [I.W1.endLab] =
-          (I.W1.nds.reverse.dropLast ++ letterSeg I.Yb I.W1.startLab I.S1.endLab) ++
-          [I.S1.endLab] ++
-          (I.S1.nds.reverse.dropLast.tail ++ letterSeg I.Xb I.S1.startLab I.W2.startLab ++
-            ([I.W2.startLab] ++ I.W2.nds.dropLast.tail ++ letterSeg I.Yb I.W2.endLab I.S2.startLab ++
-              ([I.S2.startLab] ++ I.S2.nds.dropLast.tail ++ letterSeg I.Xb I.S2.endLab I.W1.endLab ++ [I.W1.endLab]))) := by
-        unfold ft letterCrossFt
-        rw [← hS1h, ← hW2h, ← hS2h]
-        simp [List.append_assoc]
-      rw [hre]
-      simpa [List.append_assoc] using h1234
-    rw [List.reverse_append, List.reverse_singleton] at hbig
-    exact List.append_cancel_right hbig
-  have hrev_rot : (I.ft.rotate 1).reverse = I.ft.reverse.rotate (I.ft.length - 1) := by
-    have hpos : 0 < I.ft.length := by
-      unfold ft letterCrossFt
-      simp only [List.length_append, List.length_dropLast, List.length_reverse, I.W1.hlen]
-      have := I.W1.hΦ; wr_omega
-    rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, heq⟩
-    rw [heq]; simp only [List.length_cons, Nat.add_sub_cancel]
-    rw [show (hd :: tl).rotate 1 = tl ++ [hd] from List.rotate_append_length_eq [hd] tl,
-      List.reverse_append, List.reverse_singleton, List.reverse_cons]
-    have hlen_tl : tl.reverse.length = tl.length := List.length_reverse
-    rw [← hlen_tl, List.rotate_append_length_eq]
-  have htarget_eq : (I.ft.rotate 1).reverse.rotate (letterSeg I.Xb I.W1.endLab I.S2.endLab).length =
-      target := by
-    rw [hft_rev]
-    have hre : letterSeg I.Xb I.W1.endLab I.S2.endLab ++ I.S2.nds.reverse.dropLast ++
-          letterSeg I.Yb I.S2.startLab I.W2.endLab ++ I.W2.nds.reverse.dropLast ++
-          letterSeg I.Xb I.W2.startLab I.S1.startLab ++ I.S1.nds.dropLast ++
-          letterSeg I.Yb I.S1.endLab I.W1.startLab ++ I.W1.nds.dropLast =
-        letterSeg I.Xb I.W1.endLab I.S2.endLab ++
-          (I.S2.nds.reverse.dropLast ++ letterSeg I.Yb I.S2.startLab I.W2.endLab ++
-            I.W2.nds.reverse.dropLast ++ letterSeg I.Xb I.W2.startLab I.S1.startLab ++
-            I.S1.nds.dropLast ++ letterSeg I.Yb I.S1.endLab I.W1.startLab ++
-            I.W1.nds.dropLast) := by
-      simp [List.append_assoc]
-    rw [hre, List.rotate_append_length_eq]
-  let k1 := (letterSeg I.Xb I.c1 I.S2.endLab).length
-  let k2 := (I.ft.length - 1) + (letterSeg I.Xb I.W1.endLab I.S2.endLab).length
-  have hk1_le : k1 ≤ fop.length := by
-    have h1 := congrArg List.length I.cons_sR
-    simp only [List.length_append, List.length_singleton] at h1
-    simp only [k1, fop, List.length_append, List.length_singleton]; wr_omega
-  refine ⟨k2 + (fop.length - k1), ?_⟩
-  rw [← List.rotate_rotate]
-  have h2 : I.ft.reverse.rotate k2 = target := by
-    dsimp only [k2]
-    rw [← List.rotate_rotate, ← hrev_rot, htarget_eq]
-  rw [h2, ← hfop_rot, List.rotate_rotate]
-  rw [show k1 + (fop.length - k1) = fop.length by wr_omega, List.rotate_length]
+        I.S1.nds.dropLast ++ letterSeg I.Yb I.S1.endLab I.W1.startLab ++ I.W1.nds.dropLast := by
+      dsimp only [target]; rw [List.length_append, Nat.add_sub_cancel]; exact List.take_left
+    rwa [htake]
+  have htarget_eq : (I.ft.rotate 1).reverse.rotate (letterSeg I.Xb I.W1.endLab I.S2.endLab).length = target := by
+    rw [hft_rev, List.rotate_append_length_eq]
+    dsimp only [target]; rw [List.length_append, Nat.add_sub_cancel, List.take_left]
+  refine letterSkel_open_rotate_finish ?_ ?_ hfop_rot htarget_eq
+  · unfold ft letterCrossFt; simp only [List.length_append, List.length_dropLast, List.length_reverse, I.W1.hlen]
+    have := I.W1.hΦ; wr_omega
+  · have h1' := congrArg List.length I.cons_sR; simp only [List.length_append, List.length_singleton] at h1'
+    simp only [List.length_append, List.length_singleton]; wr_omega
 
 /-! ## Distinctness of the skeleton labels (`skel_nodup`) -/
 
@@ -393,77 +324,33 @@ theorem mem_farA_ν_banks {v : ℕ} (hv : v ∈ I.farA.ν) (hb : v ∈ I.Xb ++ I
       I.inY.idxOf v ≤ I.inY.idxOf I.W1.startLab) := by
   have hb_Ωa : v ∈ I.Ωa := by
     rw [← List.mem_rotate (n := I.shift), I.Ωa_eq]
-    simp only [Xb, Yb, List.mem_append, List.mem_singleton, List.mem_reverse] at hb ⊢
-    tauto
-  rw [I.farA_ν_eq] at hv
-  simp only [List.mem_append] at hv
+    simp only [Xb, Yb, List.mem_append, List.mem_singleton, List.mem_reverse] at hb ⊢; tauto
+  have hX : I.inX.idxOf I.W2.startLab < I.inX.idxOf I.W1.endLab := by have := I.order_X; wr_omega
+  have hY : I.inY.idxOf I.W2.endLab < I.inY.idxOf I.W1.startLab := by have := I.order_Y; wr_omega
+  rw [I.farA_ν_eq] at hv; simp only [List.mem_append] at hv
   rcases hv with ((h | h) | h) | h
-  · rw [Xb, letterSeg_pad I.Xb_nd I.W2_ends.1 I.W1_ends.2,
-      mem_letterSeg_iff I.Ωr_sub_inX_nd I.W2_ends.1 I.W1_ends.2] at h
-    rcases h.2 with ⟨_, h1, h2⟩ | ⟨hgt, _⟩
-    · exact Or.inl ⟨h.1, h1, le_of_lt h2⟩
-    · have := I.order_X; wr_omega
-  · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ h))
-    by_cases hk0 : k = 0
-    · subst hk0; rw [I.W1.hfirst] at hkeq; change I.W1.startLab = v at hkeq; subst hkeq
-      exact Or.inr ⟨I.W1_ends.1, by have := I.order_Y; wr_omega, le_rfl⟩
-    by_cases hkl : k = I.W1.Φ.length
-    · subst hkl; rw [I.W1.hlast] at hkeq; change I.W1.endLab = v at hkeq; subst hkeq
-      exact Or.inl ⟨I.W1_ends.2, by have := I.order_X; wr_omega, le_rfl⟩
-    · exact absurd (hkeq.symm ▸ hb_Ωa) (I.W1.hinner k (by wr_omega) (by have := I.W1.hlen; wr_omega))
+  · exact Or.inl (letterSkel_mem_seg_le I.Xb_nd I.Ωr_sub_inX_nd I.W2_ends.1 I.W1_ends.2 hX h)
+  · rcases letterSkel_mem_chord_dl_ends I.W1 h hb_Ωa with rfl | rfl
+    · exact Or.inr ⟨I.W1_ends.1, le_of_lt hY, le_rfl⟩
+    · exact Or.inl ⟨I.W1_ends.2, le_of_lt hX, le_rfl⟩
   · rw [Yb, letterSeg_pad I.Yb_nd I.W1_ends.1 I.W2_ends.2,
       mem_letterSeg_iff I.Ωr_sub_inY_nd I.W1_ends.1 I.W2_ends.2] at h
     rcases h.2 with ⟨hle, _⟩ | ⟨_, h1, h2⟩
-    · have := I.order_Y; wr_omega
+    · wr_omega
     · exact Or.inr ⟨h.1, le_of_lt h1, h2⟩
-  · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ h))
-    by_cases hk0 : k = 0
-    · subst hk0; rw [I.W2.hfirst] at hkeq; change I.W2.startLab = v at hkeq; subst hkeq
-      exact Or.inl ⟨I.W2_ends.1, le_rfl, by have := I.order_X; wr_omega⟩
-    by_cases hkl : k = I.W2.Φ.length
-    · subst hkl; rw [I.W2.hlast] at hkeq; change I.W2.endLab = v at hkeq; subst hkeq
-      exact Or.inr ⟨I.W2_ends.2, le_rfl, by have := I.order_Y; wr_omega⟩
-    · exact absurd (hkeq.symm ▸ hb_Ωa) (I.W2.hinner k (by wr_omega) (by have := I.W2.hlen; wr_omega))
+  · rcases letterSkel_mem_chord_dl_ends I.W2 h hb_Ωa with rfl | rfl
+    · exact Or.inl ⟨I.W2_ends.1, le_rfl, le_of_lt hX⟩
+    · exact Or.inr ⟨I.W2_ends.2, le_rfl, le_of_lt hY⟩
 
 /-- Symmetric boundary range for `I.farR.ν`. -/
 theorem mem_farR_ν_banks {v : ℕ} (hv : v ∈ I.farR.ν) (hb : v ∈ I.Xb ++ I.Yb) :
     (v ∈ I.inX ∧ I.inX.idxOf I.S1.startLab ≤ I.inX.idxOf v ∧
       I.inX.idxOf v ≤ I.inX.idxOf I.S2.endLab) ∨
     (v ∈ I.inY ∧ I.inY.idxOf I.S2.startLab ≤ I.inY.idxOf v ∧
-      I.inY.idxOf v ≤ I.inY.idxOf I.S1.endLab) := by
-  have hb_Ωr : v ∈ I.Ωr := by
-    rw [I.Ωr_eq]
-    simp only [Xb, Yb, List.mem_append, List.mem_singleton] at hb ⊢
-    tauto
-  rw [I.farR_ν_eq] at hv
-  simp only [List.mem_append] at hv
-  rcases hv with ((h | h) | h) | h
-  · rw [Xb, letterSeg_pad I.Xb_nd I.S1_ends.1 I.S2_ends.2,
-      mem_letterSeg_iff I.Ωr_sub_inX_nd I.S1_ends.1 I.S2_ends.2] at h
-    rcases h.2 with ⟨_, h1, h2⟩ | ⟨hgt, _⟩
-    · exact Or.inl ⟨h.1, h1, le_of_lt h2⟩
-    · have := I.order_X; wr_omega
-  · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ h))
-    by_cases hk0 : k = 0
-    · subst hk0; rw [I.S2.hfirst] at hkeq; change I.S2.startLab = v at hkeq; subst hkeq
-      exact Or.inr ⟨I.S2_ends.1, le_rfl, by have := I.order_Y; wr_omega⟩
-    by_cases hkl : k = I.S2.Φ.length
-    · subst hkl; rw [I.S2.hlast] at hkeq; change I.S2.endLab = v at hkeq; subst hkeq
-      exact Or.inl ⟨I.S2_ends.2, by have := I.order_X; wr_omega, le_rfl⟩
-    · exact absurd (hkeq.symm ▸ hb_Ωr) (I.S2.hinner k (by wr_omega) (by have := I.S2.hlen; wr_omega))
-  · rw [Yb, letterSeg_pad I.Yb_nd I.S2_ends.1 I.S1_ends.2,
-      mem_letterSeg_iff I.Ωr_sub_inY_nd I.S2_ends.1 I.S1_ends.2] at h
-    rcases h.2 with ⟨_, h1, h2⟩ | ⟨hgt, _⟩
-    · exact Or.inr ⟨h.1, h1, le_of_lt h2⟩
-    · have := I.order_Y; wr_omega
-  · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ h))
-    by_cases hk0 : k = 0
-    · subst hk0; rw [I.S1.hfirst] at hkeq; change I.S1.startLab = v at hkeq; subst hkeq
-      exact Or.inl ⟨I.S1_ends.1, le_rfl, by have := I.order_X; wr_omega⟩
-    by_cases hkl : k = I.S1.Φ.length
-    · subst hkl; rw [I.S1.hlast] at hkeq; change I.S1.endLab = v at hkeq; subst hkeq
-      exact Or.inr ⟨I.S1_ends.2, by have := I.order_Y; wr_omega, le_rfl⟩
-    · exact absurd (hkeq.symm ▸ hb_Ωr) (I.S1.hinner k (by wr_omega) (by have := I.S1.hlen; wr_omega))
+      I.inY.idxOf v ≤ I.inY.idxOf I.S1.endLab) :=
+  letterSkel_mem_rect_far_ν_in_Ω I.farR_ν_eq I.Xb_nd I.Yb_nd I.Ωr_sub_inX_nd I.Ωr_sub_inY_nd
+    I.S1_ends I.S2_ends (by have := I.order_X; wr_omega) (by have := I.order_Y; wr_omega) hv
+    (by rw [I.Ωr_eq]; simp only [Xb, Yb, List.mem_append, List.mem_singleton] at hb ⊢; tauto)
 
 /-- The combined label list of `crosscapBandSkeleton_full` has no duplicates. -/
 theorem skel_nodup :
@@ -474,30 +361,16 @@ theorem skel_nodup :
     rw [← I.farR_ν_rotate]; exact List.nodup_rotate.mpr I.farR.ν_nodup
   have hperm : ([I.c0, I.c1, I.c2, I.c3] ++ I.sX ++ I.sG1 ++ I.sY ++ I.sG2).Perm
       ([I.c0] ++ I.sX ++ [I.c1] ++ I.sG1 ++ [I.c2] ++ I.sY ++ [I.c3] ++ I.sG2) := by
-    simp only [List.cons_append, List.nil_append, List.append_assoc]
-    refine List.Perm.cons I.c0 ?_
-    have h1 : (I.c1 :: I.c2 :: I.c3 :: (I.sX ++ (I.sG1 ++ (I.sY ++ I.sG2)))).Perm
-        (I.sX ++ (I.c1 :: I.c2 :: I.c3 :: (I.sG1 ++ (I.sY ++ I.sG2)))) := by
-      simpa [List.append_assoc] using
-        (List.perm_append_comm (l₁ := [I.c1, I.c2, I.c3]) (l₂ := I.sX)).append_right
-          (I.sG1 ++ (I.sY ++ I.sG2))
-    refine h1.trans (List.Perm.append_left I.sX (List.Perm.cons I.c1 ?_))
-    have h2 : (I.c2 :: I.c3 :: (I.sG1 ++ (I.sY ++ I.sG2))).Perm
-        (I.sG1 ++ (I.c2 :: I.c3 :: (I.sY ++ I.sG2))) := by
-      simpa [List.append_assoc] using
-        (List.perm_append_comm (l₁ := [I.c2, I.c3]) (l₂ := I.sG1)).append_right (I.sY ++ I.sG2)
-    refine h2.trans (List.Perm.append_left I.sG1 (List.Perm.cons I.c2 ?_))
-    simpa [List.append_assoc] using (List.perm_append_comm (l₁ := [I.c3]) (l₂ := I.sY)).append_right I.sG2
-  have hleft_nd : ([I.c0, I.c1, I.c2, I.c3] ++ I.sX ++ I.sG1 ++ I.sY ++ I.sG2).Nodup :=
-    hperm.nodup_iff.mpr houter_nd
-  have hRL_nd : (I.sR ++ I.sL).Nodup := by
-    have hsub1 : I.sR.Sublist ([I.c0] ++ I.sX ++ [I.c1] ++ I.sR) := List.sublist_append_right _ _
-    have hsub2 : I.sL.Sublist ([I.c3] ++ I.sY.reverse ++ [I.c2] ++ I.sL) := List.sublist_append_right _ _
-    exact (hsub1.append hsub2).nodup (by simpa [List.append_assoc] using hrect_nd)
+    simpa [List.append_assoc] using
+      letterSkel_perm_interleave [I.c0, I.c1, I.c2, I.c3] [I.sX, I.sG1, I.sY, I.sG2] rfl
+  have hRL_nd : (I.sR ++ I.sL).Nodup :=
+    ((List.sublist_append_right ([I.c0] ++ I.sX ++ [I.c1]) I.sR).append
+      (List.sublist_append_right ([I.c3] ++ I.sY.reverse ++ [I.c2]) I.sL)).nodup
+      (by simpa [List.append_assoc] using hrect_nd)
   rw [show [I.c0, I.c1, I.c2, I.c3] ++ I.sX ++ I.sG1 ++ I.sY ++ I.sG2 ++ I.sR ++ I.sL =
       ([I.c0, I.c1, I.c2, I.c3] ++ I.sX ++ I.sG1 ++ I.sY ++ I.sG2) ++ (I.sR ++ I.sL) by
         simp [List.append_assoc], List.nodup_append]
-  refine ⟨hleft_nd, hRL_nd, fun v hvL w hvR hvw => ?_⟩
+  refine ⟨hperm.nodup_iff.mpr houter_nd, hRL_nd, fun v hvL w hvR hvw => ?_⟩
   subst hvw
   have hvA : v ∈ I.farA.ν := by
     rw [← List.mem_rotate (n := (letterSeg I.Xb I.W2.startLab I.c0).length), I.farA_ν_rotate]
@@ -506,48 +379,20 @@ theorem skel_nodup :
     rw [← List.mem_rotate (n := (letterSeg I.Xb I.S1.startLab I.c0).length), I.farR_ν_rotate]
     rcases List.mem_append.mp hvR with h | h <;> simp [h]
   have hvb : v ∈ I.Xb ++ I.Yb := by
-    have hsh := I.shared v (Or.inl (I.mem_farA_ν_isNode hvA)) (Or.inl (I.mem_farR_ν_isNode hvR'))
-    simpa [Xb, Yb, List.append_assoc] using hsh
-  have hA := I.mem_farA_ν_banks hvA hvb
-  have hR := I.mem_farR_ν_banks hvR' hvb
+    simpa [Xb, Yb, List.append_assoc] using I.shared v (Or.inl (I.mem_farA_ν_isNode hvA)) (Or.inl (I.mem_farR_ν_isNode hvR'))
   have hv_in_common : v ∈ ([I.c0] ++ I.sX ++ [I.c1]) ∨ v ∈ ([I.c3] ++ I.sY.reverse ++ [I.c2]) := by
-    rcases hA with ⟨hx, hx1, hx2⟩ | ⟨hy, hy1, hy2⟩ <;> rcases hR with ⟨hx', hx1', hx2'⟩ | ⟨hy', hy1', hy2'⟩
-    · left
-      have hlo : I.iX0 ≤ I.inX.idxOf v := by unfold iX0; wr_omega
-      have hhi : I.inX.idxOf v ≤ I.iX1 := by unfold iX1; wr_omega
-      rcases eq_or_lt_of_le hhi with heq | hlt
-      · have hvc1 : v = I.c1 := by
-          unfold c1
-          exact (List.getElem_idxOf (List.idxOf_lt_length_of_mem hx)).symm.trans (by congr 1)
-        simp [hvc1]
-      · refine List.mem_append_left _ ?_
-        rw [I.cons_sX, Xb, letterSeg_pad I.Xb_nd I.c0_mem_inX I.c1_mem_inX,
-          mem_letterSeg_iff I.Ωr_sub_inX_nd I.c0_mem_inX I.c1_mem_inX]
-        exact ⟨hx, Or.inl ⟨by rw [I.idxOf_c0, I.idxOf_c1]; exact le_of_lt I.order_X,
-          by rw [I.idxOf_c0]; exact hlo, by rw [I.idxOf_c1]; exact hlt⟩⟩
+    rcases I.mem_farA_ν_banks hvA hvb with ⟨hx, hx1, hx2⟩ | ⟨hy, hy1, hy2⟩ <;>
+      rcases I.mem_farR_ν_banks hvR' hvb with ⟨hx', hx1', hx2'⟩ | ⟨hy', hy1', hy2'⟩
+    · exact Or.inl (letterSkel_mem_seg_closed I.order_X I.iX1_lt hx (by wr_omega) (by wr_omega))
     · exact absurd hy' (I.inX_disj_inY hx)
     · exact absurd hy (I.inX_disj_inY hx')
-    · right
-      have hlo : I.iY0 ≤ I.inY.idxOf v := by unfold iY0; wr_omega
-      have hhi : I.inY.idxOf v ≤ I.iY1 := by unfold iY1; wr_omega
-      rcases eq_or_lt_of_le hhi with heq | hlt
-      · have hvc2 : v = I.c2 := by
-          unfold c2
-          exact (List.getElem_idxOf (List.idxOf_lt_length_of_mem hy)).symm.trans (by congr 1)
-        simp [hvc2]
-      · refine List.mem_append_left _ ?_
-        rw [I.cons_sY_rev, Yb, letterSeg_pad I.Yb_nd I.c3_mem_inY I.c2_mem_inY,
-          mem_letterSeg_iff I.Ωr_sub_inY_nd I.c3_mem_inY I.c2_mem_inY]
-        exact ⟨hy, Or.inl ⟨by rw [I.idxOf_c3, I.idxOf_c2]; exact le_of_lt I.order_Y,
-          by rw [I.idxOf_c3]; exact hlo, by rw [I.idxOf_c2]; exact hlt⟩⟩
+    · exact Or.inr (by rw [sY, List.reverse_reverse]; exact letterSkel_mem_seg_closed I.order_Y I.iY1_lt hy (by wr_omega) (by wr_omega))
   have hrect_perm : (([I.c0] ++ I.sX ++ [I.c1]) ++ ([I.c3] ++ I.sY.reverse ++ [I.c2]) ++ (I.sR ++ I.sL)).Perm
       ([I.c0] ++ I.sX ++ [I.c1] ++ I.sR ++ [I.c3] ++ I.sY.reverse ++ [I.c2] ++ I.sL) := by
-    have h1 := List.perm_append_comm (l₁ := [I.c3] ++ I.sY.reverse ++ [I.c2]) (l₂ := I.sR)
-    have h2 := (h1.append_left ([I.c0] ++ I.sX ++ [I.c1])).append_right I.sL
-    simpa [List.append_assoc] using h2
-  have hnd_split := hrect_perm.nodup_iff.mpr hrect_nd
-  exact (List.nodup_append.mp hnd_split).2.2 v
-    (List.mem_append.mpr hv_in_common) v hvR rfl
+    simpa [List.append_assoc] using
+      ((List.perm_append_comm (l₁ := [I.c3] ++ I.sY.reverse ++ [I.c2]) (l₂ := I.sR)).append_left
+        ([I.c0] ++ I.sX ++ [I.c1])).append_right I.sL
+  exact (List.nodup_append.mp (hrect_perm.nodup_iff.mpr hrect_nd)).2.2 v (List.mem_append.mpr hv_in_common) v hvR rfl
 
 end LetterCrossHostInput
 

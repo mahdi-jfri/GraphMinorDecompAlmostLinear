@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereLvlSegs
 public import MinorDecomp.Nest.BandAlgoLayersMain
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunTabs2
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Sub-Procedures and Their Specifications (`BandAlgoLetterCrossRunSphereSpecs`)

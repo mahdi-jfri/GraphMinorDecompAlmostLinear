@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.CutGraph
 import MinorDecomp.Maps.KeepSurface
 import MinorDecomp.Maps.Surfaces
 import MinorDecomp.Planar.Statement
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cut-and-paste operations on cut-graphs (`CutData`)

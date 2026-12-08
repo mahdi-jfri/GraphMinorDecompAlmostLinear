@@ -5,6 +5,7 @@ public import MinorDecomp.Torso.Torso
 public import WordRAM.Std.Array
 public import WordRAM.Module
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time torso edge builder and edge-membership filter (`TorsoBuildAlgo`)

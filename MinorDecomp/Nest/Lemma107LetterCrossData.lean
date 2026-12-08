@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterGivenCross
 public import MinorDecomp.Nest.LetterCrossHost
 public import MinorDecomp.Nest.LetterCrossHostNodes
 import all MinorDecomp.Nest.Lemma107BandResult
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sphere data of a crosscap band

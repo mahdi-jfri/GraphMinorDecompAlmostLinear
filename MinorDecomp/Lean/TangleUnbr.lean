@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.TangleLemmas
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Nat.Factorial.Basic
 import Mathlib.Data.Finset.Powerset
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # From tangle-unbreakability to unbreakability (Korhonen, Section 13)

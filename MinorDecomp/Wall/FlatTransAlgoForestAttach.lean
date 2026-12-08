@@ -1,6 +1,7 @@
 module
 
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Recording an edge in the jump-search forest

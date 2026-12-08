@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineSubset
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bag Remapping Driver and Subset-Tree Expansion Verification (`WramRefineSubset2`)

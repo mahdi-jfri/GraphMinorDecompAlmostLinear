@@ -5,6 +5,7 @@ public import MinorDecomp.Wram.ComponentsOff
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Word-RAM Subwall Mask & Off-Wall Graph Helpers (Claim 13.A)

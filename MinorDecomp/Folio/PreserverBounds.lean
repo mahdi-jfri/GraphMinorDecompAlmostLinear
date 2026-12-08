@@ -5,6 +5,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Order and clique-minor bounds for minimal folio preservers (Parts A & B of `[KPS, Lemma 6.13]`)

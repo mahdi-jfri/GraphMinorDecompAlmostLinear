@@ -5,6 +5,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified `extractLocalRow` Part 2b (`emitOnePartLabel`, `emitLocalLabels`, `extractLocalRowDecomp`)

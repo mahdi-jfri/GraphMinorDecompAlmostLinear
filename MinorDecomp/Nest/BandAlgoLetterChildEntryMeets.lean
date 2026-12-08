@@ -8,8 +8,10 @@ public import MinorDecomp.Nest.BandAlgoLetterChildEntry
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import MinorDecomp.Nest.L107ChildCylBounds
 import MinorDecomp.Nest.BandAlgoLetterChildSets
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `letterChildCyl` meets its spec
@@ -194,7 +196,7 @@ theorem letterChildCyl_cost_le {n cl sl N : ℕ} (hN : N ≤ cl) :
 /-! ## 4. The proof -/
 
 set_option maxRecDepth 4000 in
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 1000000 in
 /-- **`letterChildCyl` meets `letterChildCylSpec`**, when the pack and the core meet theirs. -/
 theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
     (hp : p.procs[fn]? = some (letterChildCyl packP coreP))
@@ -204,12 +206,22 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
     Meets w p fn ((letterChildCylSpec w).withCost fun x _ =>
       letterChildCylCost x.s.n x.cylEnc.length (lpSphereWords x.sp).length x.s.n) := by
   sep_enter x with hparts hsphok hfits
+  -- Abstract the 30-atom, 32-quantifier postcondition into 1-node `Q'` BEFORE destructuring `x`!
+  refine se_abstract_post fun Q' hQ => ?_
   rcases x with ⟨⟨D, p0, n, S, R, T, hR, arcChoice, s0, C, hN, K, P, c, κ, r, blk, L, Gd, gpairs,
     nG, gap, d, hs, hP, hgap, m, q, hmq, Z₂, side, hA, o⟩, sp, chTab, coreVL, coreEL, voutL, eoutL,
     cutL, joinL⟩
-  obtain ⟨hm, hZ, hside, ho, hrev, hnG, hvalid, hwords, hDlen, hΓlen, hcoreV, hcoreE, hvout,
-    heout, hcut, hjoin⟩ := hparts
-  obtain ⟨hfCyl, hfGap, hfCV, hfCE, hfVo, hfEo, hfCut, hfJoin, hfH, hw10⟩ := hfits
+  have hp4 := hparts.2.2.2.2; have hp8 := hp4.2.2.2.2; have hp12 := hp8.2.2.2.2
+  have hm := hparts.1; have hZ := hparts.2.1; have hside := hparts.2.2.1; have ho := hparts.2.2.2.1
+  have hrev := hp4.1; have hnG := hp4.2.1; have hvalid := hp4.2.2.1; have hwords := hp4.2.2.2.1
+  have hDlen := hp8.1; have hΓlen := hp8.2.1; have hcoreV := hp8.2.2.1; have hcoreE := hp8.2.2.2.1
+  have hvout := hp12.1; have heout := hp12.2.1; have hcut := hp12.2.2.1; have hjoin := hp12.2.2.2
+  clear hp12 hp8 hp4 hparts
+  have hf4 := hfits.2.2.2.2; have hf8 := hf4.2.2.2.2
+  have hfCyl := hfits.1; have hfGap := hfits.2.1; have hfCV := hfits.2.2.1; have hfCE := hfits.2.2.2.1
+  have hfVo := hf4.1; have hfEo := hf4.2.1; have hfCut := hf4.2.2.1; have hfJoin := hf4.2.2.2.1
+  have hfH := hf8.1; have hw10 := hf8.2
+  clear hf8 hf4 hfits
   dsimp only [LetterChildCylInput.cylEnc, LetterChildCylInput.space, LetterChildCylInput.out,
     LetterChildCylInput.child] at *
   subst hm hZ hside
@@ -227,9 +239,9 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
     (sl := (lpSphereWords sp).length) hnle
   obtain ⟨h400, hTle⟩ := letterChildCyl_space_ge n (encodeCylinder T hR arcChoice hN P).length
     (lpSphereWords sp).length
-  sep_apply (letterChildCyl_free_split' pH _ (letterChildCylSphSpace sp + S.graph.n + S.graph.n)
-    (l107ChildCylCoreSpace n (encodeCylinder T hR arcChoice hN P).length
-      (lpSphereWords sp).length n) hsp)
+  -- Phase 1: 4 initial loads from `cylP` over ONLY 2 atoms (`[cylP, H1]`)!
+  refine se_hide_mask [true] fun H1 hH1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH1 ⊢
   sep_step
   sep_step
   sep_step
@@ -239,13 +251,42 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
   have hnv : nV = S.graph.n := by subst hgS; exact hnV.trans ec2
   subst hcl hnv
   clear hcylLen hnV hnParts hgS hW hME hc0 hc1 hc2 hc3 ec1 ec2
-  -- The pack: the sphere words, the zeros and the side words.
+  -- Unpack `H1` (index 1) and split `Assn.free pH x.space` (index 29).
+  refine se_unpack_idx 1 rfl hH1 ?_; clear hH1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  sep_apply (letterChildCyl_free_split' pH _ (letterChildCylSphSpace sp + S.graph.n + S.graph.n)
+    (l107ChildCylCoreSpace n (encodeCylinder T hR arcChoice hN P).length
+      (lpSphereWords sp).length n) hsp)
+  -- Hs = [0:cylP, 1:gapP, 2..22:21 sphere atoms, 23..28:6 core atoms,
+  --       29:pH↦0, 30:pH+1↦0, 31:free pack, 32:free core, 33:free tail]
+  -- Phase 2: `packP` call keeping ONLY 21 sphere atoms + `free pack` (23 atoms instead of 34).
+  refine se_hide_mask [false, false,
+    true, true, true, true, true, true, true, true, true, true, true,
+    true, true, true, true, true, true, true, true, true, true,
+    false, false, false, false, false, false, false, false, true, false, false] fun H2 hH2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH2 ⊢
   sep_step from (sp, chTab, S.graph.n)
   clear hsphok
+  -- After `packP`, Hs = [0:H2, 1..21:21 sphere atoms, 22:block, 23:pSph, 24:pZ, 25:pSide]
+  -- Hide the 21 sphere atoms ONCE into `Hsph` until the final `return`!
+  refine se_hide_mask [true,
+    false, false, false, false, false, false, false, false, false, false, false,
+    false, false, false, false, false, false, false, false, false, false,
+    true, true, true, true] fun Hsph hHsph => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHsph ⊢
+  -- Hs = [0:H2, 1:block, 2:pSph, 3:pZ, 4:pSide, 5:Hsph] (only 6 atoms!)
   sep_step
   sep_step
   sep_step
   sep_step
+  -- Phase 3: unpack `H2` (index 0) and keep ONLY the 12 core atoms + `H3` (13 atoms instead of 39!).
+  refine se_unpack_idx 0 rfl hH2 ?_; clear hH2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Hs = [0:cylP, 1:gapP, 2..7:coreV..join, 8:pH↦0, 9:pH+1↦0, 10:free core, 11:free tail,
+  --       12:block, 13:pSph, 14:pZ, 15:pSide, 16:Hsph]
+  refine se_hide_mask [true, true, true, true, true, true, true, true,
+    false, false, true, false, false, true, true, true, false] fun H3 hH3 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH3 ⊢
   -- The tables in the forms of the core.
   have hrevN : (d.rev o).toNat = 0 := by rw [hrev]; rfl
   have hwl : (d.sph o).words.length = (lpSphereWords sp).length := by rw [hwords]
@@ -285,12 +326,15 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
     rw [← chData.harc]
     exact d.letterChildCyl_encode_eq hP hmq o chData _
   have hlen := congrArg List.length hout
+  -- Unpack `H3` (index 0): `Hsph` stays packed (20 atoms total instead of 40!).
+  refine se_unpack_idx 0 rfl hH3 ?_; clear hH3
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   -- Read the place and the length of the child words, and store them at `pH`.
   sep_step
   sep_step
   sep_step
   sep_step
-  try simp only [List.getElem_cons_zero, List.getElem_cons_succ] at houtP houtLen
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at houtP houtLen
   -- The cells from `pH + 2` to the child words are one block, and so are the cells after them.
   sep_apply (letterChildCyl_merge_front (a := pH + 2) (n₀ := 1 + 4 * sp.M.F + 25) (b₁ := pSph)
     (b₂ := pSph + sphLen) (b₃ := pSide) (b₄ := hc) (k₇ := nG o))
@@ -302,6 +346,9 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
     Assn.list pVout (setMask S.graph.n d.Vout) by rw [d.regV_zero])
   sep_apply (show Assn.list pEout (setMask S.graph.m (d.regE 0)) =
     Assn.list pEout (setMask S.graph.m d.Eout) by rw [d.regE_zero])
+  -- Unpack `Hsph` (still at index 4: `merge_front` stayed at 3, `merge_back` at 2, `pVout/pEout` > 4).
+  refine se_unpack_idx 4 rfl hHsph ?_; clear hHsph
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   -- The return value and the time.
   have hspace : letterChildCylSpace n (encodeCylinder T hR arcChoice hN P).length
       (lpSphereWords sp).length n = 400 * (n + 1) *
@@ -309,6 +356,7 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
     rw [hsphLen]; rfl
   have hpc : letterChildCylPackCost sp S.graph.n =
       500 * (lpSphereWords sp).length + 1500 + 14 * S.graph.n + 200 := rfl
+  rw [hQ]
   sep_step
   all_goals first | rfl | wr_omega | simp only [List.length_ofFn] |
     (simp only [setMask, sideWords, List.length_ofFn]; wr_omega) |

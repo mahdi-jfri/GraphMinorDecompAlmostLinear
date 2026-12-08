@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Computability.Partrec
 public import Mathlib.Order.Filter.AtTopBot.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Almost-linear time bounds

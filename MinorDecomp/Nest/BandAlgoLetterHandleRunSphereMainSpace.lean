@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereMainFacts
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertSphere
 import all MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) (`lhRunSphere`): Linear Flag-Count and Bump-Space Bounds

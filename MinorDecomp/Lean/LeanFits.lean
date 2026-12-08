@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.LeanEntry
 public import MinorDecomp.Drivers.ForcingBound
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The threshold tester of `LeanContract`

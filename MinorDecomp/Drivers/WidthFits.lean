@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.WidthTest
 import WordRAM.Syntax
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The capacity test for the width routine

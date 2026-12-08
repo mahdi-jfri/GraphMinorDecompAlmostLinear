@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Folio.RocRowQueryDefs
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Single-row MSO₂ query and witness extraction (`RocRowQueryOne`)

@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramPrefixEngine
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Bridges for `dynShrink` (`[Dyn2023, §6 & Lemma 3.9]`)

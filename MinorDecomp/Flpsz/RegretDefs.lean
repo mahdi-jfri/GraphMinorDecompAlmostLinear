@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Flpsz.FewCrossings
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[FLPSZ]` Regret Definitions, Spanning Trees, and Disjoint-Interior Helpers

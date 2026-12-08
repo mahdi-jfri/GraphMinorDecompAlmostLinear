@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRootTraceTail
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Root-tracing context initialization (`RocRootTraceInit`)
@@ -103,6 +104,240 @@ def rocInitTraceCtxSpec (w : ℕ) (C_lean : ℕ → ℕ) (C'_lean : ℕ)
     Assn.free (outPtr + 2) (keptCnt * entryMax) *
     Assn.free liftStart (keptCnt * oneLift + inp.r) *
     rocCoreKeep coreKeep
+
+private lemma rt_collapse_blocks (hpCore endHp n m a d k : ℕ) (hle : hpCore ≤ endHp) :
+    let bCap := a + d
+    let mCap := bCap * bCap
+    let incLen := n + 1 + (m + m) + (m + m)
+    let brIdA := endHp + 39 + n + 1 + (m + m) + (m + m)
+    let visA := brIdA + n
+    let vBufA := visA + n
+    let teBufA := vBufA + n
+    let rootsA := teBufA + n
+    let qLensA := rootsA + bCap
+    let tLensA := qLensA + bCap
+    let jArrA := tLensA + bCap
+    let stkBagA := jArrA + mCap
+    let stkReqA := stkBagA + k
+    Assn.block hpCore (endHp - hpCore) *
+    Assn.block endHp 18 * Assn.block (endHp + 18) 13 *
+    Assn.block (endHp + 31) 4 * Assn.block (endHp + 35) 2 *
+    Assn.block (endHp + 37) 2 * Assn.block (endHp + 39) incLen *
+    Assn.block brIdA n * Assn.block visA n *
+    Assn.block vBufA n * Assn.block teBufA n *
+    Assn.block rootsA bCap * Assn.block qLensA bCap *
+    Assn.block tLensA bCap * Assn.block jArrA mCap *
+    Assn.block stkBagA k * Assn.block stkReqA k =
+    Assn.block hpCore (rocTraceOutPtr endHp n m a d k - hpCore) := by
+  intro bCap mCap incLen brIdA visA vBufA teBufA rootsA qLensA tLensA jArrA stkBagA stkReqA
+  have bm : ∀ {p q s t : ℕ}, p + s = q → Assn.block p s * Assn.block q t = Assn.block p (s + t) := by
+    intro p q s t h; subst h; exact (Assn.block_add p s t).symm
+  have h1 : Assn.block endHp 18 * Assn.block (endHp + 18) 13 *
+      Assn.block (endHp + 31) 4 * Assn.block (endHp + 35) 2 * Assn.block (endHp + 37) 2 =
+      Assn.block endHp 39 := by
+    rw [bm rfl, bm rfl, bm rfl, bm rfl]
+  have h2 : Assn.block endHp 39 * Assn.block (endHp + 39) incLen =
+      Assn.block endHp (39 + incLen) := bm rfl
+  have hbr : endHp + (39 + incLen) = brIdA := by
+    dsimp only [incLen, brIdA]; simp only [Nat.add_assoc]
+  have h3 : Assn.block endHp (39 + incLen) * Assn.block brIdA n * Assn.block visA n *
+      Assn.block vBufA n * Assn.block teBufA n *
+      Assn.block rootsA bCap * Assn.block qLensA bCap * Assn.block tLensA bCap *
+      Assn.block jArrA mCap * Assn.block stkBagA k * Assn.block stkReqA k =
+      Assn.block endHp (39 + incLen + n + n + n + n + bCap + bCap + bCap + mCap + k + k) := by
+    rw [bm hbr,
+      bm (by dsimp only [visA]; rw [← Nat.add_assoc, hbr]),
+      bm (by dsimp only [vBufA, visA]; rw [← Nat.add_assoc, ← Nat.add_assoc, hbr]),
+      bm (by dsimp only [teBufA, vBufA, visA]; rw [← Nat.add_assoc, ← Nat.add_assoc, ← Nat.add_assoc, hbr]),
+      bm (by dsimp only [rootsA, teBufA, vBufA, visA]; simp only [← Nat.add_assoc, hbr]),
+      bm (by dsimp only [qLensA, rootsA, teBufA, vBufA, visA]; simp only [← Nat.add_assoc, hbr]),
+      bm (by dsimp only [tLensA, qLensA, rootsA, teBufA, vBufA, visA]; simp only [← Nat.add_assoc, hbr]),
+      bm (by dsimp only [jArrA, tLensA, qLensA, rootsA, teBufA, vBufA, visA]; simp only [← Nat.add_assoc, hbr]),
+      bm (by dsimp only [stkBagA, jArrA, tLensA, qLensA, rootsA, teBufA, vBufA, visA]; simp only [← Nat.add_assoc, hbr]),
+      bm (by dsimp only [stkReqA, stkBagA, jArrA, tLensA, qLensA, rootsA, teBufA, vBufA, visA]; simp only [← Nat.add_assoc, hbr])]
+  have htail : Assn.block endHp 18 * Assn.block (endHp + 18) 13 *
+      Assn.block (endHp + 31) 4 * Assn.block (endHp + 35) 2 *
+      Assn.block (endHp + 37) 2 * Assn.block (endHp + 39) incLen *
+      Assn.block brIdA n * Assn.block visA n *
+      Assn.block vBufA n * Assn.block teBufA n *
+      Assn.block rootsA bCap * Assn.block qLensA bCap *
+      Assn.block tLensA bCap * Assn.block jArrA mCap *
+      Assn.block stkBagA k * Assn.block stkReqA k =
+      Assn.block endHp (39 + incLen + n + n + n + n + bCap + bCap + bCap + mCap + k + k) := by
+    rw [h1, h2, h3]
+  simp only [mul_assoc] at htail ⊢
+  rw [htail, bm (Nat.add_sub_of_le hle)]
+  congr 1
+  dsimp only [rocTraceOutPtr, incLen, bCap, mCap]
+  rw [← Nat.sub_add_comm hle]
+  simp only [Nat.add_assoc]
+
+private lemma rt_re_all_ac (gA dpA chA bdA coreA rtA trA stA s2A bmA incA
+    brA viA vbA teA roA qlA tlA jaA sbA srA : Assn) :
+    (gA * incA * dpA * chA * bdA * rtA) *
+    (brA * viA * vbA * teA * roA * qlA * tlA * jaA * bmA * sbA * srA * trA * s2A) *
+    stA * coreA =
+    gA * (dpA * chA * bdA * coreA) * rtA * trA * stA * s2A * bmA * incA *
+    brA * viA * vbA * teA * roA * qlA * tlA * jaA * sbA * srA := by
+  ac_rfl
+
+private lemma rt_mk_wordBounds {w : ℕ} {C_lean : ℕ → ℕ} {C'_lean : ℕ} {eBound C_tg : ℕ × ℕ → ℕ}
+    {T_bag : ℕ × ℕ × ℕ × ℕ × ℕ → ℕ → ℕ} {C_lift : ℕ × ℕ × ℕ → ℕ}
+    (inp : RocTraceTableInput C_lean C'_lean eBound C_tg T_bag)
+    (hk_le : inp.out.D.k ≤ C_lean (rowsOrCliqueM inp.h inp.X.length) * (inp.G.size + 1) +
+      C'_lean * (inp.G.size + inp.X.length * inp.X.length + 1))
+    (hb_le : totalBagSize inp.out.D ≤ C_lean (rowsOrCliqueM inp.h inp.X.length) * (inp.G.size + 1) +
+      C'_lean * (inp.G.size + inp.X.length * inp.X.length + 1))
+    (hgW : inp.gPtr + inp.G.encode.length < 2 ^ w)
+    (htr_lt : inp.st.curHp + rocRootTraceBud C_lean C'_lean eBound C_tg T_bag C_lift
+      (inp.h, inp.X.length, inp.d) inp.G.size + inp.r < 2 ^ w)
+    (hout_lt : rocTraceOutPtr inp.st.curHp inp.G.n inp.G.m inp.X.length inp.d inp.out.D.k < 2 ^ w)
+    (hbase : inp.hp2 + inp.G.n + inp.out.D.k + inp.out.D.k + 3 ≤ inp.st.curHp)
+    (hchOff : inp.out.chOff + inp.out.D.k + 1 ≤ inp.hp2)
+    (hchVal : inp.out.chVal + start (childrenFun inp.out.par inp.out.r.1 inp.out.D.k) inp.out.D.k ≤ inp.hp2)
+    (htrace_ge : 4 * (inp.G.n + inp.G.m) + 4 * (inp.X.length + inp.d) + 10 ≤
+      rocRootTraceBud C_lean C'_lean eBound C_tg T_bag C_lift (inp.h, inp.X.length, inp.d) inp.G.size)
+    (htblW : (inp.st.recs inp.out.r.1).tblPtr + (inp.st.recs inp.out.r.1).tbl.length < 2 ^ w)
+    (hdp_lt : RocAllBagDescWordBounds w inp.out inp.st)
+    (hw1 : 1 < 2 ^ w) :
+    RocRootWordBounds w (rocMakeRootEnv C_lift inp hk_le hb_le) := by
+  dsimp only [RocRootWordBounds, rocMakeRootEnv]
+  let endHp := inp.st.curHp; let n := inp.G.n; let m := inp.G.m; let k := inp.out.D.k
+  let bCap := inp.X.length + inp.d; let mCap := bCap * bCap
+  let traceBud := rocRootTraceBud C_lean C'_lean eBound C_tg T_bag C_lift (inp.h, inp.X.length, inp.d) inp.G.size
+  let brIdA := endHp + 39 + n + 1 + (m + m) + (m + m)
+  let visA := brIdA + n; let vBufA := visA + n; let teBufA := vBufA + n
+  let rootsA := teBufA + n; let qLensA := rootsA + bCap; let tLensA := qLensA + bCap
+  let jArrA := tLensA + bCap; let stkBagA := jArrA + mCap; let stkReqA := stkBagA + k
+  have hsr_lt : stkReqA + k < 2 ^ w := hout_lt
+  have hsb_lt : stkBagA + k < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hsr_lt
+  have hja_lt : jArrA + mCap < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hsb_lt
+  have htl_lt : tLensA + bCap < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hja_lt
+  have hql_lt : qLensA + bCap < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) htl_lt
+  have hro_lt : rootsA + bCap < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hql_lt
+  have hte_lt : teBufA + n < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hro_lt
+  have hvb_lt : vBufA + n < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hte_lt
+  have hvi_lt : visA + n < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hvb_lt
+  have hbr_lt : brIdA + n < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hvi_lt
+  have hbr0 : endHp + 39 ≤ brIdA :=
+    le_trans (le_trans (le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)) (Nat.le_add_right _ _)) (Nat.le_add_right _ _)
+  have h39_lt : endHp + 39 < 2 ^ w := Nat.lt_of_le_of_lt (le_trans hbr0 (Nat.le_add_right _ _)) hbr_lt
+  have hhp_lt : endHp < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) h39_lt
+  have hhp2_le : inp.hp2 ≤ endHp :=
+    le_trans (le_trans (le_trans (le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)) (Nat.le_add_right _ _)) (Nat.le_add_right _ _)) hbase
+  have hhp2_lt : inp.hp2 < 2 ^ w := Nat.lt_of_le_of_lt hhp2_le hhp_lt
+  have htr0 : traceBud < 2 ^ w := Nat.lt_of_le_of_lt (le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _)) htr_lt
+  exact ⟨hgW,
+    Nat.lt_of_le_of_lt (le_trans (Nat.le_add_right _ 3) hbase) hhp_lt,
+    Nat.lt_of_le_of_lt hchOff hhp2_lt,
+    Nat.lt_of_le_of_lt hchVal hhp2_lt,
+    hbr_lt, hvi_lt, hvb_lt, hte_lt, hro_lt, hql_lt, htl_lt, hja_lt,
+    h39_lt, hsb_lt, hsr_lt,
+    Nat.lt_of_le_of_lt (Nat.add_le_add_left (by decide : 18 ≤ 39) endHp) h39_lt,
+    Nat.lt_of_le_of_lt (by rw [Nat.add_assoc]; exact Nat.add_le_add_left (by decide : 31 ≤ 39) endHp) h39_lt,
+    Nat.lt_of_le_of_lt (by rw [Nat.add_assoc]; exact Nat.add_le_add_left (by decide : 37 ≤ 39) endHp) h39_lt,
+    htr_lt,
+    Nat.lt_of_le_of_lt (le_trans (le_trans (Nat.le_add_right n m) (Nat.le_mul_of_pos_left _ (by decide : 0 < 4)))
+      (le_trans (le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _)) htrace_ge)) htr0,
+    Nat.lt_of_le_of_lt (le_trans (Nat.add_le_add (Nat.le_mul_of_pos_left bCap (by decide : 0 < 4)) (by decide : 1 ≤ 10))
+      (le_trans (Nat.add_le_add_right (Nat.le_add_left _ _) 10) htrace_ge)) htr0,
+    htblW, hdp_lt, hw1⟩
+
+private lemma rt_tail_fold_ac (om br vi vb te ro ql tl ja sb sr o0 o1 fr1 fr2 : Assn) :
+    om * br * vi * vb * te * ro * ql * tl * ja * sb * sr * o0 * o1 * fr1 * fr2 =
+    br * vi * vb * te * ro * ql * tl * ja * om * sb * sr * o0 * o1 * fr1 * fr2 := by
+  ac_rfl
+
+private lemma rt_hdr_fold_ac (p0 p1 c4 c5 c6 c9 h0 h1 h2 l0 cfg ch dp bd cr tbl : Assn) :
+    p0 * p1 * c4 * c5 * c6 * c9 * h0 * h1 * h2 * l0 * (cfg * ch * dp * bd * cr) * tbl =
+    dp * ch * (tbl * bd) * (p0 * p1 * (c4 * c5 * c6 * c9 * cfg) * h0 * h1 * h2 * l0 * cr) := by
+  ac_rfl
+
+private lemma rt_main_fold_ac (gA incA dpA chA bdA ckA rtA trA s0 s1
+    br vi vb te ro ql tl ja om sb sr o0 o1 fr1 fr2 : Assn) :
+    gA * incA * (dpA * chA * bdA * ckA) * rtA * trA * s0 * s1 *
+      (br * vi * vb * te * ro * ql * tl * ja * om * sb * sr * o0 * o1 * fr1 * fr2) =
+    (gA * incA * dpA * chA * bdA * rtA) *
+      (br * vi * vb * te * ro * ql * tl * ja * om * sb * sr * trA * s0 * s1) *
+      o0 * o1 * fr1 * fr2 * ckA := by
+  ac_rfl
+
+private lemma rt_free_trim (endHp n m a d k keptCnt entryMax oneLift traceBud r : ℕ)
+    (htotal : 39 + (n + 1 + (m + m) + (m + m)) + 4 * n + 3 * (a + d) + (a + d) * (a + d) +
+      2 * k + 2 + keptCnt * entryMax + keptCnt * oneLift ≤ traceBud) :
+    let bCap := a + d
+    let mCap := bCap * bCap
+    let incLen := n + 1 + (m + m) + (m + m)
+    let outPtr := rocTraceOutPtr endHp n m a d k
+    let liftStart := outPtr + 2 + keptCnt * entryMax
+    let tailRest : Assn :=
+      Assn.list (endHp + 37) [0, 0] *
+      Assn.free (endHp + 39 + incLen) n *
+      Assn.free (endHp + 39 + incLen + n) n *
+      Assn.free (endHp + 39 + incLen + n + n) n *
+      Assn.free (endHp + 39 + incLen + n + n + n) n *
+      Assn.free (endHp + 39 + incLen + n + n + n + n) bCap *
+      Assn.free (endHp + 39 + incLen + n + n + n + n + bCap) bCap *
+      Assn.free (endHp + 39 + incLen + n + n + n + n + bCap + bCap) bCap *
+      Assn.free (endHp + 39 + incLen + n + n + n + n + bCap + bCap + bCap) mCap *
+      Assn.free (endHp + 39 + incLen + n + n + n + n + bCap + bCap + bCap + mCap) k *
+      Assn.free (endHp + 39 + incLen + n + n + n + n + bCap + bCap + bCap + mCap + k) k *
+      (outPtr ↦ 0) * ((outPtr + 1) ↦ 0) *
+      Assn.free (outPtr + 2) (keptCnt * entryMax) *
+      Assn.free liftStart (keptCnt * oneLift + r)
+    Assn.free endHp (traceBud + r) ≤
+      Assn.free endHp 18 * Assn.free (endHp + 18) 13 * Assn.free (endHp + 31) 4 *
+      ((endHp + 35) ↦ 0) * ((endHp + 36) ↦ 0) *
+      Assn.free (endHp + 39) incLen *
+      rocTopOp tailRest * Assn.gc := by
+  intro bCap mCap incLen outPtr liftStart tailRest
+  let scrLen := 4 * n + 3 * bCap + mCap + 2 * k
+  let usedLen := 39 + incLen + scrLen + 2 + keptCnt * entryMax + keptCnt * oneLift
+  have hsp1 : Assn.free endHp (traceBud + r) =
+      Assn.free endHp (usedLen + r) *
+      Assn.free (endHp + (usedLen + r)) (traceBud - usedLen) := by
+    rw [show traceBud + r = (usedLen + r) + (traceBud - usedLen) by
+      dsimp only [usedLen, incLen, scrLen, bCap, mCap]; wr_omega, Assn.free_add']
+  rw [hsp1]
+  refine Assn.mul_le_mul_of_le ?_ (Assn.noDebt_free _ _)
+  apply le_of_eq
+  have hf1 : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by
+    rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
+  have hsp_tail : ∀ (p x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 : ℕ),
+      Assn.free p (x1 + (x2 + (x3 + (x4 + (x5 + (x6 + (x7 + (x8 + (x9 +
+        (x10 + (x11 + (x12 + (x13 + (x14 + x15)))))))))))))) =
+      Assn.free p x1 * Assn.free (p + x1) x2 * Assn.free (p + x1 + x2) x3 *
+      Assn.free (p + x1 + x2 + x3) x4 * Assn.free (p + x1 + x2 + x3 + x4) x5 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5) x6 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6) x7 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7) x8 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8) x9 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9) x10 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10) x11 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11) x12 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11 + x12) x13 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11 + x12 + x13) x14 *
+      Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11 + x12 + x13 + x14) x15 := by
+    intro p x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15
+    rw [Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
+      Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
+      Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
+    simp only [mul_assoc]
+  rw [show usedLen + r = 39 + (incLen + (n + (n + (n + (n + (bCap + (bCap + (bCap +
+      (mCap + (k + (k + (1 + (1 + (keptCnt * entryMax + (keptCnt * oneLift + r))))))))))))))) by
+    dsimp only [usedLen, incLen, scrLen]; wr_omega]
+  rw [Assn.free_add' endHp 39 _, hsp_tail (endHp + 39) incLen n n n n bCap bCap bCap mCap k k 1 1
+      (keptCnt * entryMax) (keptCnt * oneLift + r)]
+  rw [rt_free39_chunks endHp, hf1, hf1, rocTopOp_eq]
+  have h1 : endHp + 39 + incLen + n + n + n + n + bCap + bCap + bCap + mCap + k + k = outPtr := by
+    dsimp only [outPtr, rocTraceOutPtr, incLen, bCap, mCap]; wr_omega
+  have h2 : outPtr + 2 + keptCnt * entryMax = liftStart := rfl
+  rw [h1, show outPtr + 1 + 1 = outPtr + 2 by wr_omega, h2]
+  dsimp only [tailRest]
+  simp only [mul_assoc]
+  congr 1; congr 1; congr 1; congr 1; congr 1
+  rw [← mul_assoc (Assn.list (endHp + 37) [0, 0]), mul_comm (Assn.list (endHp + 37) [0, 0]),
+    mul_assoc]
 
 /-- Collapse the preserved core, read-only root-tracing state, scratch arrays, and `rtSt` back into
 `Assn.list inp.gPtr inp.G.encode * Assn.block inp.hpCore (outPtr - inp.hpCore)`. -/
@@ -241,7 +476,8 @@ private theorem rocInitTraceCtx_collapse
       Assn.list renv.stkBagA sc1.stkBag * Assn.list renv.stkReqA sc1.stkReq := by
     unfold rocRootReadOnlyAssn rocRootScratchAssn
     dsimp only [renv, rocMakeRootEnv, d', eMax, n, m, a, d, k, endHp]
-    ac_rfl
+    rw [mul_assoc _ ((endHp + 35 ↦ sc1.s0)) ((endHp + 36) ↦ sc1.s1)]
+    exact rt_re_all_ac _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
   rw [hre_all, hcore_re]
   calc _ ≤ Assn.list inp.gPtr inp.G.encode *
         Assn.block inp.hpCore (endHp - inp.hpCore) *
@@ -258,22 +494,8 @@ private theorem rocInitTraceCtx_collapse
         simp only [mul_assoc]
         congr 1
         simp only [← mul_assoc]
-        have hba : ∀ {a b n k : ℕ}, a + n = b →
-            Assn.block a n * Assn.block b k = Assn.block a (n + k) := by
-          intro a b n k h; subst h; exact (Assn.block_add a n k).symm
         have hhpC_le : inp.hpCore ≤ endHp := by wr_omega
-        rw [hba (by wr_omega), hba (by wr_omega), hba (by wr_omega), hba (by wr_omega), hba (by wr_omega),
-          hba (by wr_omega), hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, n, m]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, n, m, a, d]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, mCap, n, m, a, d]; wr_omega),
-          hba (by dsimp only [renv, rocMakeRootEnv, endHp, incLen, bCap, mCap, n, m, a, d, k]; wr_omega)]
-        congr 1; dsimp only [outPtr, rocTraceOutPtr, endHp, incLen, bCap, mCap, n, m, a, d, k]; wr_omega
+        exact rt_collapse_blocks inp.hpCore endHp n m a d k hhpC_le
 
 set_option maxHeartbeats 600000 in
 theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
@@ -354,8 +576,6 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
         show inp.hpCore + 2 + 7 = inp.hpCore + 9 by wr_omega]
     dsimp only [a, d, d', eMax, n, m, k]; ac_rfl
   let incLen := n + 1 + (m + m) + (m + m)
-  let scrLen := 4 * n + 3 * bCap + mCap + 2 * k
-  let usedLen := 39 + incLen + scrLen + 2 + keptCnt * entryMax + keptCnt * oneLift
   let tailRest : Assn :=
     Assn.list (endHp + 37) [0, 0] *
     Assn.free (endHp + 39 + incLen) n *
@@ -375,55 +595,10 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
       Assn.free endHp 18 * Assn.free (endHp + 18) 13 * Assn.free (endHp + 31) 4 *
       ((endHp + 35) ↦ 0) * ((endHp + 36) ↦ 0) *
       Assn.free (endHp + 39) incLen *
-      rocTopOp tailRest * Assn.gc := by
-    have hsp1 : Assn.free endHp (traceBud + inp.r) =
-        Assn.free endHp (usedLen + inp.r) *
-        Assn.free (endHp + (usedLen + inp.r)) (traceBud - usedLen) := by
-      rw [show traceBud + inp.r = (usedLen + inp.r) + (traceBud - usedLen) by
-        dsimp only [usedLen, incLen, scrLen]; wr_omega, Assn.free_add']
-    rw [hsp1]
-    refine Assn.mul_le_mul_of_le ?_ (Assn.noDebt_free _ _)
-    apply le_of_eq
-    have hf1 : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by
-      rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
-    have hsp_tail : ∀ (p x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 : ℕ),
-        Assn.free p (x1 + (x2 + (x3 + (x4 + (x5 + (x6 + (x7 + (x8 + (x9 +
-          (x10 + (x11 + (x12 + (x13 + (x14 + x15)))))))))))))) =
-        Assn.free p x1 * Assn.free (p + x1) x2 * Assn.free (p + x1 + x2) x3 *
-        Assn.free (p + x1 + x2 + x3) x4 * Assn.free (p + x1 + x2 + x3 + x4) x5 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5) x6 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6) x7 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7) x8 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8) x9 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9) x10 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10) x11 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11) x12 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11 + x12) x13 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11 + x12 + x13) x14 *
-        Assn.free (p + x1 + x2 + x3 + x4 + x5 + x6 + x7 + x8 + x9 + x10 + x11 + x12 + x13 + x14) x15 := by
-      intro p x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15
-      rw [Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
-        Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
-        Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
-      simp only [mul_assoc]
-    rw [show usedLen + inp.r = 39 + (incLen + (n + (n + (n + (n + (bCap + (bCap + (bCap +
-        (mCap + (k + (k + (1 + (1 + (keptCnt * entryMax + (keptCnt * oneLift + inp.r))))))))))))))) by
-      dsimp only [usedLen, incLen, scrLen]; wr_omega]
-    rw [Assn.free_add' endHp 39 _, hsp_tail (endHp + 39) incLen n n n n bCap bCap bCap mCap k k 1 1
-        (keptCnt * entryMax) (keptCnt * oneLift + inp.r)]
-    rw [rt_free39_chunks endHp, hf1, hf1, rocTopOp_eq]
-    have h1 : endHp + 39 + incLen + n + n + n + n + bCap + bCap + bCap + mCap + k + k = outPtr := by
-      dsimp only [outPtr, rocTraceOutPtr, incLen, bCap, mCap, k]; wr_omega
-    have h2 : outPtr + 2 + keptCnt * entryMax = liftStart := rfl
-    rw [h1, show outPtr + 1 + 1 = outPtr + 2 by wr_omega, h2]
-    dsimp only [tailRest]
-    simp only [mul_assoc]
-    congr 1; congr 1; congr 1; congr 1; congr 1
-    rw [← mul_assoc (Assn.list (endHp + 37) [0, 0]), mul_comm (Assn.list (endHp + 37) [0, 0]),
-      mul_assoc]
+      rocTopOp tailRest * Assn.gc :=
+    rt_free_trim endHp n m a d k keptCnt entryMax oneLift traceBud inp.r htotal_space
   have hincF := rocIncBuild_meets_free hinc
   sep_apply hcore_un
-  sep_apply hfree_trim
   sep_step -- hp1
   sep_step -- hp2
   sep_step -- a
@@ -476,6 +651,7 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
         Assn.list (inp.hp2 + n + k) inp.st.descPtrs *
         bdRest * coreRest) = rocTopOp hdrFrame := (rocTopOp_eq _).symm
   sep_apply hhdrFr_eq
+  sep_apply hfree_trim
   have hg2 : inp.gPtr + 1 + 1 < 2 ^ w := by
     have hge := graph_encode_length inp.G; wr_omega
   have hinc_endW : endHp + 39 + inp.G.n + 1 + (inp.G.m + inp.G.m) + (inp.G.m + inp.G.m) < 2 ^ w := by
@@ -567,33 +743,12 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
             rw [hVr]; exact rocModelBagView_tbl_encode inp.hG inp.hXnd inp.out inp.hinv
               inp.hfl0 inp.out.r.2]
           exact htbl_end_lt
-        have hout_eq_def : outPtr =
-            endHp + 39 + n + 1 + (m + m) + (m + m) + n + n + n + n + bCap + bCap + bCap + mCap + k + k := rfl
         have htrace_ge : 4 * (n + m) + 4 * bCap + 10 ≤ traceBud := by
           have hGsz : inp.G.size = n + m := rfl
           unfold traceBud rocRootTraceBud
           dsimp only [bCap, a, d] at ⊢; wr_omega
-        refine ⟨hgW, by dsimp only [renv, rocMakeRootEnv, endHp] at htr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv]; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv]; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, a, d, k, bCap, mCap, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp] at hout_eq_def houtPtr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, endHp, traceBud] at htr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, n, m, endHp] at htrace_ge htr_lt ⊢; wr_omega,
-          by dsimp only [renv, rocMakeRootEnv, bCap, a, d, endHp] at htrace_ge htr_lt ⊢; wr_omega,
-          htblW, hdp_lt, hw1⟩
+        exact rt_mk_wordBounds inp hk_le hb_le hgW htr_lt houtPtr_lt hbase_end hch_off hch_val
+          htrace_ge htblW hdp_lt hw1
       have hcollapse : ∀ (sc1 : RocRootScratch) (rtL : List ℕ),
           RocRootScratchValid n a d k sc1 → rtL.length = 4 →
           rocRootReadOnlyAssn renv * rocRootScratchAssn renv sc1 *
@@ -628,7 +783,7 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
           (outPtr ↦ 0) * ((outPtr + 1) ↦ 0) *
           Assn.free (outPtr + 2) (keptCnt * entryMax) *
           Assn.free liftStart (keptCnt * oneLift + inp.r) = _
-        ac_rfl
+        exact rt_tail_fold_ac _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       have hhdr_fold :
           rocTopOp hdrFrame *
           Assn.list (inp.st.recs inp.out.r.1).tblPtr (encodeFolioTable Vr.tbl) =
@@ -652,7 +807,7 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
         unfold rocPrepHdr0 rocPrepHdr1 rocPrepHdr2
         rw [← hcfg', ← hbd']
         dsimp only [renv, rocMakeRootEnv, n, m, a, d, k]
-        ac_rfl
+        exact rt_hdr_fold_ac _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       have hmain_fold :
           Assn.list inp.gPtr inp.G.encode *
           Wram.incAssn (endHp + 39) (endHp + 39 + n + 1) (endHp + 39 + n + 1 + (m + m)) inp.G *
@@ -692,19 +847,11 @@ theorem rocInitTraceCtx_meets {w : ℕ} {p : Program} {f incP tailP : ℕ}
               inp.out.chOff, inp.out.chVal, renv.brIdA, renv.rootsA, renv.jArrA,
               renv.stkBagA, renv.stkReqA] *
             ((endHp + 35) ↦ Vr.tbl.length) * ((endHp + 36) ↦ s1) := rfl
-        rw [hro_eq, hsc_eq, htail_fold]
-        have hre :
-            Assn.list inp.gPtr inp.G.encode *
-            Wram.incAssn (endHp + 39) (endHp + 39 + n + 1) (endHp + 39 + n + 1 + (m + m)) inp.G *
-            rocTopOp hdrFrame *
-            Assn.list (inp.st.recs inp.out.r.1).tblPtr (encodeFolioTable Vr.tbl) =
-            Assn.list inp.gPtr inp.G.encode *
-            Wram.incAssn (endHp + 39) (endHp + 39 + n + 1) (endHp + 39 + n + 1 + (m + m)) inp.G *
-            (rocTopOp hdrFrame *
-              Assn.list (inp.st.recs inp.out.r.1).tblPtr (encodeFolioTable Vr.tbl)) := by
-          ac_rfl
-        rw [hre, hhdr_fold]
-        ac_rfl
+        rw [hro_eq, hsc_eq, htail_fold,
+          mul_assoc (Assn.list inp.gPtr inp.G.encode *
+            Wram.incAssn (endHp + 39) (endHp + 39 + n + 1) (endHp + 39 + n + 1 + (m + m)) inp.G)
+            (rocTopOp hdrFrame), hhdr_fold]
+        exact rt_main_fold_ac _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       refine SE.ret (v := outPtr) (EvalsTo.reg _) rfl rfl ?_
       dsimp only [argRegs, Outcome.value, rocInitTraceCtxSpec, Expr.size]
       refine le_trans ?_ (Assn.mul_le_mul_of_le

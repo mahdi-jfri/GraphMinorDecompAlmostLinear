@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanLoopAux
 public import MinorDecomp.Lean.UnbrLeanEnum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The loop of Korhonen's Lemma 15.12 as a program

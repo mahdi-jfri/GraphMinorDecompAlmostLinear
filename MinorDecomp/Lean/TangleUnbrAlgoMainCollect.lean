@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoDecompRun
 public import MinorDecomp.Lean.SBDRefine
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1 of Korhonen, Main Lemma 4.5: collecting per-torso decompositions (`tangleUnbrCollectRun`)

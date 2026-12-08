@@ -2,6 +2,7 @@ module
 
 public import WordRAM.Std.Adjacency
 public import WordRAM.Std.SortRec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stable linear-time counting sort on fixed-width records

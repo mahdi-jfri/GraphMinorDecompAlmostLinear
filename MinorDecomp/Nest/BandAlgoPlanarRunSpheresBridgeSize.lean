@@ -17,6 +17,7 @@ import MinorDecomp.Nest.BandAlgoPlanarRunMainAux
 import MinorDecomp.Nest.BandAlgoPlanarRunBase
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.Perm.Subperm
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Size of Stage (e) (`BandAlgoPlanarRunSpheresBridgeSize`)

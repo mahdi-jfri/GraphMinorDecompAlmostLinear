@@ -9,6 +9,7 @@ public import MinorDecomp.Grid.WallFlat
 public import MinorDecomp.Flpsz.SnapshotDefs
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Dynamic One-Free-Vertex MSO₂ Formula for the apex-or-folio step of Lemma 14.1 (`folioApexFormula`)

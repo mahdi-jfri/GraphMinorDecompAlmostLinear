@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.TubrAlgoBigHelpers
 public import MinorDecomp.Lean.SBDSplit
 
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen, Lemma 13.11 (`lem:tubrtoubralgremovebigchipsalg`)

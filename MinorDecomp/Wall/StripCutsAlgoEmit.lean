@@ -5,6 +5,8 @@ public import MinorDecomp.Wall.StripCutsAlgoMath
 public import MinorDecomp.Wall.FlatTransAlgoStripTestProg
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Drawn substrip emission and guard-block scanning for Lemma 10.6 (`lem:strip-cuts`)
@@ -715,11 +717,11 @@ theorem stripEmitCoreMod_meets {w C_disk : ℕ} {prog : Program} {idx : String �
   refine ⟨stripEmitDrawnSubstrip_meets
       (hpEmit.get (n := "sc_em_emit_drawn")
         (b := fun idx => stripEmitDrawnSubstrip (idx "sc_ss_extract_substrip") (idx "flat_draw_strip_soc"))
-        (by simp [stripEmitCoreMod])) hss.2.1 hdraw,
+        (by first | mem_step | simp [stripEmitCoreMod])) hss.2.1 hdraw,
     stripScanGuardBlocks_meets
       (hpEmit.get (n := "sc_em_scan_blocks")
         (b := fun idx => stripScanGuardBlocks (idx "sc_ss_extract_substrip") (idx "sc_ss_check_overlap"))
-        (by simp [stripEmitCoreMod])) hss.2.1 hss.1⟩
+        (by first | mem_step | simp [stripEmitCoreMod])) hss.2.1 hss.1⟩
 
 end
 

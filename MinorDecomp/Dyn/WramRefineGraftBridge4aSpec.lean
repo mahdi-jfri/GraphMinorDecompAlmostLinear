@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineGraftBridge4a
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Graft — Phase 4a Specification Theorem (`refGraft_phase4a_spec`)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildSphereMath
 public import MinorDecomp.Nest.L107ChildPeelLabN
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Encoding Layout and Linear Size Bounds for Lemma 10.7 Children (`L107ChildBounds`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanEnumMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Star decompositions and their refinement (Korhonen, Lemmas 15.19 and 15.20)

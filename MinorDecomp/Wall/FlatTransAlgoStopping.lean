@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoExtensionWitness
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The stopping certificate for a forest extension pass

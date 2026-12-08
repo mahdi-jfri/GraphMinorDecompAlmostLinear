@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Lemma131Exec4BMath
 public import MinorDecomp.Wall.Lemma131RunPhase4C
 public import MinorDecomp.Wall.Lemma131BudgetProof
 public import MinorDecomp.Wall.Lemma131Stage2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The top of the program of Lemma 13.1: the spec and the spec it asks of stage 4C

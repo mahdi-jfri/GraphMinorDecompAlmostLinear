@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelsIterProof
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereArcs
 public import MinorDecomp.Nest.BandAlgoGlueStrip
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d): the level loop (`lhRunSphereLevels_meets`)

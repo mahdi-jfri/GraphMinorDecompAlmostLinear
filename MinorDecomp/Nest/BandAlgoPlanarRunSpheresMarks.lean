@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoGlueRefineFilter
 public import MinorDecomp.Nest.L107ChildPeelLabN
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Three Masks of One Opening (`lpRunSpheresMarks`)

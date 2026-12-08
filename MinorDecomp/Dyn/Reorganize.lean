@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.TypicalSeq
 public import MinorDecomp.Dyn.Factors
 public import MinorDecomp.Dyn.ReducedForest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Spine reorganization for a single interior regular subpath (`[BP22, §7.5]`)

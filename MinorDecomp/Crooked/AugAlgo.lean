@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Crooked.GridAug
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Construction of the Augmented Grid and Rotated Crooked Matchings

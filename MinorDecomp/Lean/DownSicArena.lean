@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownWLSide
 public import MinorDecomp.Lean.DownSicMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The internal components of a torso in the arena (for Lemma 9.2)

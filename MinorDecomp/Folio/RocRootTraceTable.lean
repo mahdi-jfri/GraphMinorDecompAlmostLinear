@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRootTraceInit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Root-table tracing driver (`RocRootTraceTable`)

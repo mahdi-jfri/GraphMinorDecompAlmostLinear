@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanEnumTest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The search for a forced vertex (for Korhonen, Lemma 15.17)

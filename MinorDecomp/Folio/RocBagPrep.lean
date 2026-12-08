@@ -5,6 +5,7 @@ public import MinorDecomp.Folio.RocRowPrep
 public import MinorDecomp.Folio.RowsOrCliqueApex
 public import MinorDecomp.Grid.ApexGridSpec
 public import MinorDecomp.Wram.Induced
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Minor-model mapping and deduplication helpers for per-bag apex peeling (`RocBagPrep`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Society.DiskSuppliedFilter
 public import MinorDecomp.Society.DiskSuppliedPrep
 public import MinorDecomp.Society.DiskSuppliedPlanarWrap
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`, supplied `B`) — Top-level supplied-bag procedure

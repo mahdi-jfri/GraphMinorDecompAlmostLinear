@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107BandHoles
 public import MinorDecomp.Nest.SphereInnerMerge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child cylinder of one sphere

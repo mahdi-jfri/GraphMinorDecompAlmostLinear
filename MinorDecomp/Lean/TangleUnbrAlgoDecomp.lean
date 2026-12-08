@@ -5,8 +5,8 @@ public import MinorDecomp.Lean.TangleUnbrAlgoPrepareStarSpec
 public import MinorDecomp.Lean.TangleUnbrAlgoInitLabels
 public import MinorDecomp.Lean.TangleUnbrAlgoRefineMath
 import MinorDecomp.Lean.ConnChip
-import MinorDecomp.Lean.TangleUnbrAlgoStarResult
 import MinorDecomp.Lean.TangleUnbrAlgoStarValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Chipping loop, runtime parameter computation, and Lemma 11.4 invariants

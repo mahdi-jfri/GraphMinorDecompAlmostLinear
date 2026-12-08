@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCrop1A
 import all MinorDecomp.Nest.BandAlgoGlueChordTab
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 1B: Cell Tables, Edge Map, Chords, and Shrunk Faces (`BandAlgoPlanarRunCrop1B`)

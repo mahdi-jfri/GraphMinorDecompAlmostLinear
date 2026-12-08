@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma106
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.6 for one crosscap family, as a statement

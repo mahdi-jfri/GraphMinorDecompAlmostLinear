@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildCylStageSpecs
 import MinorDecomp.Nest.L107ChildCylStage5Facts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 5 of `l107ChildCylCore` (`L107ChildCylStage5`)

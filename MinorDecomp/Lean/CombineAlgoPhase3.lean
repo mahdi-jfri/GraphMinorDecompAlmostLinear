@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Lean.CombineAlgoPhase2
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Phases 3 & 4 for Main Lemma 4.8: emitting the combined `TreeDecomp`

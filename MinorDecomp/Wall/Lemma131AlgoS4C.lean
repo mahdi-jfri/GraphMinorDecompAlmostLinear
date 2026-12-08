@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131AlgoSpec
 public import MinorDecomp.Wall.Lemma131Exec4C
 public import WordRAM.Sep.Bridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 4C as the top of Lemma 13.1 calls it

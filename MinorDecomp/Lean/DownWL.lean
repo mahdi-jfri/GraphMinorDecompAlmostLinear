@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbr
 public import MinorDecomp.Lean.Superbranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Downwards well-linked decomposition (Korhonen, Section 9, mathematics)

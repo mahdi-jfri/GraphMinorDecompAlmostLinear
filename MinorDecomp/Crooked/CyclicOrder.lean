@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Statement.Society
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cyclic orders, cyclic sublists, segments and crossings

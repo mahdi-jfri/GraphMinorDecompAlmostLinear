@@ -12,6 +12,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossCertRing
 import MinorDecomp.Nest.BandAlgoLetterCrossCertSphereUnpack
 import MinorDecomp.Nest.BandAlgoLetterHostCert
 import MinorDecomp.Nest.BandAlgoGlueChordsRing
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) 4-Step Paste Witness and Sphere Chord-Table Proof (`BandAlgoLetterCrossRunSphereFacts3`)
@@ -202,6 +203,189 @@ private lemma chordLookup10_cat4
     rw [hKs3] at ha hb ⊢
     exact h3 (k - (n0 + n1 + n2)) (by wr_omega) a ha b hb hab
 
+private def LcPasteStepProp (A B P : NodeMap) (x1 x2 : ℕ) (l r : ℕ → ℕ) : Prop :=
+  ∃ (hx1 : x1 < A.F) (hx2 : x2 < B.F) (h1 : A.IsClosed) (h2 : B.IsClosed)
+    (hL : A.faceLength ⟨x1, hx1⟩ = B.faceLength ⟨x2, hx2⟩)
+    (hS2 : B.IsSimpleFace ⟨x2, hx2⟩),
+    A.IsSimpleFace ⟨x1, hx1⟩ ∧
+    P = A.pasteN B ⟨x1, hx1⟩ ⟨x2, hx2⟩ h1 h2 hL hS2 ∧
+    l = A.pasteInLN ⟨x1, hx1⟩ ∧ r = A.pasteInRN B ⟨x1, hx1⟩ ⟨x2, hx2⟩
+
+private lemma lcGlueFlag_of_iso {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
+    (W : LetterChord M f Ω) (pc : LetterCrossChordDet)
+    (ψ : NodeMapIso W.piece pc.piece) (hbdry : (ψ.e W.bdry).1 = pc.bdry)
+    {v r fl : ℕ} (hfl01 : fl = 0 ∨ fl = 1) (hr : r < W.ν.length) (hv : W.ν[r]'hr = v)
+    (g : Fin W.piece.F)
+    (hg : g = if fl = 1 then W.piece.t1 ((W.piece.faceStep^[r]) W.bdry)
+              else (W.piece.faceStep^[r]) W.bdry) :
+    (if h : pc.bdry < pc.piece.F then
+      lcGlueFlagVal pc.piece ⟨pc.bdry, h⟩ pc.piece.F v fl else 0) = (ψ.e g).1 := by
+  have hlt : pc.bdry < pc.piece.F := hbdry ▸ (ψ.e W.bdry).2
+  have hbeq : (⟨pc.bdry, hlt⟩ : Fin pc.piece.F) = ψ.e W.bdry := Fin.ext hbdry.symm
+  have hfl : W.piece.faceLabs W.bdry = W.ν.map some := by
+    have h := (W.piece_face 0).2.2.2; rw [List.rotate_zero] at h; exact h
+  have hrot : lcFindFaceRot pc.piece ⟨pc.bdry, hlt⟩ pc.piece.F v = r := by
+    rw [hbeq, ← hv]
+    exact lcFindFaceRot_spec (ψ.isValid_iff.mp W.piece_valid)
+      ((ψ.faceLabs_eq W.bdry).trans hfl) W.ν_nodup hr
+  rw [dite_eq_left hlt]; unfold lcGlueFlagVal; dsimp only
+  rcases hfl01 with rfl | rfl
+  · simp only [Nat.zero_ne_one, ↓reduceIte] at hg ⊢
+    rw [hrot, hbeq, hg, ψ.map_faceStep_iter]
+  · simp only [↓reduceIte] at hg ⊢
+    rw [hrot, hbeq, hg, ψ.map_faceStep_iter, ψ.map_t1]
+
+private lemma lcPasteStep_of_iso {M₁ M₂ M₁' M₂' P' : NodeMap}
+    (e₁ : NodeMapIso M₁ M₁') (e₂ : NodeMapIso M₂ M₂')
+    {x₁ : Fin M₁.F} {x₂ : Fin M₂.F} {x₁_n x₂_n : ℕ} {l r : ℕ → ℕ}
+    (hx₁ : (e₁.e x₁).1 = x₁_n) (hx₂ : (e₂.e x₂).1 = x₂_n)
+    (h1 : M₁.IsClosed) (h2 : M₂.IsClosed)
+    (hL : M₁.faceLength x₁ = M₂.faceLength x₂)
+    (hS₁ : M₁.IsSimpleFace x₁) (hS₂ : M₂.IsSimpleFace x₂)
+    (hP : 0 < (M₁.pasteSimpleFace M₂ x₁ x₂ h1 h2 hL hS₂).F)
+    (hdet : lcPasteNDet M₁' M₂' x₁_n x₂_n = (P', l, r)) :
+    LcPasteStepProp M₁' M₂' P' x₁_n x₂_n l r ∧ P'.F ≤ M₁'.F + M₂'.F ∧
+    ∃ e : NodeMapIso (M₁.pasteSimpleFace M₂ x₁ x₂ h1 h2 hL hS₂) P',
+      ∀ z, ¬ M₁.SameFace x₁ z →
+        (e.e ((letterLiftL h1 h2 hL hS₂ hP).f z)).1 = l (e₁.e z).1 := by
+  have hx1_lt : x₁_n < M₁'.F := hx₁ ▸ (e₁.e x₁).2
+  have hx2_lt : x₂_n < M₂'.F := hx₂ ▸ (e₂.e x₂).2
+  have h1' : M₁'.IsClosed := e₁.toMapIso.isClosed_iff.mp h1
+  have h2' : M₂'.IsClosed := e₂.toMapIso.isClosed_iff.mp h2
+  have hfin1 : e₁.e x₁ = ⟨x₁_n, hx1_lt⟩ := Fin.ext hx₁
+  have hfin2 : e₂.e x₂ = ⟨x₂_n, hx2_lt⟩ := Fin.ext hx₂
+  have hL' : M₁'.faceLength ⟨x₁_n, hx1_lt⟩ = M₂'.faceLength ⟨x₂_n, hx2_lt⟩ := by
+    rw [← hfin1, ← hfin2]
+    exact (e₁.faceLength_eq x₁).trans (hL.trans (e₂.faceLength_eq x₂).symm)
+  have hS1' : M₁'.IsSimpleFace ⟨x₁_n, hx1_lt⟩ := by
+    rw [← hfin1]; exact (e₁.isSimpleFace_iff x₁).mpr hS₁
+  have hS2' : M₂'.IsSimpleFace ⟨x₂_n, hx2_lt⟩ := by
+    rw [← hfin2]; exact (e₂.isSimpleFace_iff x₂).mpr hS₂
+  have htuple := hdet.symm.trans (LetterHostCert.lcPasteNDet_eq ⟨x₁_n, hx1_lt⟩ ⟨x₂_n, hx2_lt⟩ h1' h2' hL' hS2')
+  have hPeq : P' = M₁'.pasteN M₂' ⟨x₁_n, hx1_lt⟩ ⟨x₂_n, hx2_lt⟩ h1' h2' hL' hS2' :=
+    congrArg Prod.fst htuple
+  have hleq : l = M₁'.pasteInLN ⟨x₁_n, hx1_lt⟩ := congrArg (fun t => t.2.1) htuple
+  have hreq : r = M₁'.pasteInRN M₂' ⟨x₁_n, hx1_lt⟩ ⟨x₂_n, hx2_lt⟩ := congrArg (fun t => t.2.2) htuple
+  have hF : P'.F ≤ M₁'.F + M₂'.F := by
+    rw [hPeq]; exact lcRun_pasteN_F_le h1' h2' hL' hS2'
+  obtain ⟨e, heL, _⟩ := letterRing_pasteStep_iso e₁ e₂ hfin1 hfin2 h1 h2 h1' h2' hL hS₂ hP hdet
+  exact ⟨⟨hx1_lt, hx2_lt, h1', h2', hL', hS2', hS1', hPeq, hleq, hreq⟩, hF, ⟨e, heL⟩⟩
+
+private lemma lcPaste_four_steps
+    (D : LetterRingData 4)
+    {B4 Q0 Q1 Q2 Q3 P1 P2 P3 A_sph : NodeMap}
+    {g0 g1 g2 g3 : ℕ} {l1 r1 l2 r2 l3 r3 l4 r4 : ℕ → ℕ}
+    (hB4_eq : B4 = D.B)
+    (hfs2 : (D.q 0).1 = 2) (hfs3 : (D.q 1).1 = 6)
+    (hfs4 : (D.q 2).1 = 10) (hfs5 : (D.q 3).1 = 14)
+    (ψ0 : NodeMapIso (D.P 0) Q0) (ψ1 : NodeMapIso (D.P 1) Q1)
+    (ψ2 : NodeMapIso (D.P 2) Q2) (ψ3 : NodeMapIso (D.P 3) Q3)
+    (hg0 : (ψ0.e (D.g 0)).1 = g0) (hg1 : (ψ1.e (D.g 1)).1 = g1)
+    (hg2 : (ψ2.e (D.g 2)).1 = g2) (hg3 : (ψ3.e (D.g 3)).1 = g3)
+    (hp1 : lcPasteNDet B4 Q0 2 g0 = (P1, l1, r1))
+    (hp2 : lcPasteNDet P1 Q1 (l1 6) g1 = (P2, l2, r2))
+    (hp3 : lcPasteNDet P2 Q2 (l2 (l1 10)) g2 = (P3, l3, r3))
+    (hp4 : lcPasteNDet P3 Q3 (l3 (l2 (l1 14))) g3 = (A_sph, l4, r4)) :
+    LcPasteStepProp B4 Q0 P1 2 g0 l1 r1 ∧
+    LcPasteStepProp P1 Q1 P2 (l1 6) g1 l2 r2 ∧
+    LcPasteStepProp P2 Q2 P3 (l2 (l1 10)) g2 l3 r3 ∧
+    LcPasteStepProp P3 Q3 A_sph (l3 (l2 (l1 14))) g3 l4 r4 ∧
+    P1.F ≤ B4.F + Q0.F ∧ P2.F ≤ P1.F + Q1.F ∧
+    P3.F ≤ P2.F + Q2.F ∧ A_sph.F ≤ P3.F + Q3.F := by
+  let S0 := D.build 0 (by wr_omega)
+  let S1 := D.build 1 (by wr_omega)
+  let S2 := D.build 2 (by wr_omega)
+  let S3 := D.build 3 (by wr_omega)
+  let e0 : NodeMapIso S0.A B4 := NodeMapIso.ofEq hB4_eq.symm
+  have he0_val : ∀ z : Fin S0.A.F, (e0.e z).1 = z.1 := fun z => ofEq_val hB4_eq.symm z
+  obtain ⟨hs1, hF1, e1, he1L⟩ := lcPasteStep_of_iso e0 ψ0
+    ((he0_val _).trans hfs2) hg0 S0.valid.1 (D.hP 0).1
+    (S0.x1_faceLength (by wr_omega)) (S0.x1_simple (by wr_omega)) (D.hg_simple 0)
+    (S0.pasteMap_pos (by wr_omega)) hp1
+  have hS1_B : ∀ a : Fin D.B.F, ¬ D.glued 1 a → (e1.e (S1.liftB.f a)).1 = l1 a.1 := fun a ha => by
+    obtain ⟨_, h2⟩ := S0.not_x1_of_not_glued_succ (by wr_omega) ha
+    exact (he1L (S0.liftB.f a) h2).trans (congrArg l1 (he0_val _))
+  obtain ⟨hs2, hF2, e2, he2L⟩ := lcPasteStep_of_iso e1 ψ1
+    ((hS1_B (D.q 1) (D.not_glued_self (j := 1) (by wr_omega))).trans (congrArg l1 hfs3))
+    hg1 S1.valid.1 (D.hP 1).1
+    (S1.x1_faceLength (by wr_omega)) (S1.x1_simple (by wr_omega)) (D.hg_simple 1)
+    (S1.pasteMap_pos (by wr_omega)) hp2
+  have hS2_B : ∀ a : Fin D.B.F, ¬ D.glued 2 a → (e2.e (S2.liftB.f a)).1 = l2 (l1 a.1) := fun a ha => by
+    obtain ⟨h1, h2⟩ := S1.not_x1_of_not_glued_succ (by wr_omega) ha
+    exact (he2L (S1.liftB.f a) h2).trans (congrArg l2 (hS1_B a h1))
+  obtain ⟨hs3, hF3, e3, he3L⟩ := lcPasteStep_of_iso e2 ψ2
+    ((hS2_B (D.q 2) (D.not_glued_self (j := 2) (by wr_omega))).trans (congrArg (fun u => l2 (l1 u)) hfs4))
+    hg2 S2.valid.1 (D.hP 2).1
+    (S2.x1_faceLength (by wr_omega)) (S2.x1_simple (by wr_omega)) (D.hg_simple 2)
+    (S2.pasteMap_pos (by wr_omega)) hp3
+  have hS3_B : ∀ a : Fin D.B.F, ¬ D.glued 3 a → (e3.e (S3.liftB.f a)).1 = l3 (l2 (l1 a.1)) := fun a ha => by
+    obtain ⟨h1, h2⟩ := S2.not_x1_of_not_glued_succ (by wr_omega) ha
+    exact (he3L (S2.liftB.f a) h2).trans (congrArg l3 (hS2_B a h1))
+  obtain ⟨hs4, hF4, _, _⟩ := lcPasteStep_of_iso e3 ψ3
+    ((hS3_B (D.q 3) (D.not_glued_self (j := 3) (by wr_omega))).trans (congrArg (fun u => l3 (l2 (l1 u))) hfs5))
+    hg3 S3.valid.1 (D.hP 3).1
+    (S3.x1_faceLength (by wr_omega)) (S3.x1_simple (by wr_omega)) (D.hg_simple 3)
+    (S3.pasteMap_pos (by wr_omega)) hp4
+  exact ⟨hs1, hs2, hs3, hs4, hF1, hF2, hF3, hF4⟩
+
+private lemma lcPaste_cells_align
+    (cA : List Cell) (fAA fBA : List ℕ) (chA : List ℕ) (chAFn : ℕ → ℕ → ℕ → ℕ)
+    (cR : List Cell) (fAR fBR : List ℕ) (chR : List ℕ) (chRFn : ℕ → ℕ → ℕ → ℕ)
+    (s0 otn0 s1 otn1 s2 otn2 s3 otn3 : List ℕ)
+    (f0 f1 f2 f3 : ℕ → ℕ)
+    (h0 : ∀ k < cA.length, fAA.getD k 0 < otn0.length ∧ fBA.getD k 0 < otn0.length)
+    (h1 : ∀ k < cR.length, fAR.getD k 0 < otn1.length ∧ fBR.getD k 0 < otn1.length)
+    (h2 : ∀ k < cA.length, fAA.getD k 0 < otn2.length ∧ fBA.getD k 0 < otn2.length)
+    (h3 : ∀ k < cR.length, fAR.getD k 0 < otn3.length ∧ fBR.getD k 0 < otn3.length) :
+    let o1 := lcPieceRecPref [] cA fAA fBA s0 (otn0.map f0) chA cA.length
+    let o2 := lcPieceRecPref o1 cR fAR fBR s1 (otn1.map f1) chR cR.length
+    let o3 := lcPieceRecPref o2 cA fAA fBA s2 (otn2.map f2) chA cA.length
+    let o4 := lcPieceRecPref o3 cR fAR fBR s3 (otn3.map f3) chR cR.length
+    let K0 := lhKeepFrom cA fAA fBA s0 (fun z => f0 (otn0.getD z 0)) chAFn
+    let K1 := lhKeepFrom cR fAR fBR s1 (fun z => f1 (otn1.getD z 0)) chRFn
+    let K2 := lhKeepFrom cA fAA fBA s2 (fun z => f2 (otn2.getD z 0)) chAFn
+    let K3 := lhKeepFrom cR fAR fBR s3 (fun z => f3 (otn3.getD z 0)) chRFn
+    o4.map (·.1) = (K0 ++ K1 ++ K2 ++ K3).map (·.1) ∧
+    o4.map (·.2.1) = (K0 ++ K1 ++ K2 ++ K3).map (·.2.1) ∧
+    o4.map (·.2.2.1) = (K0 ++ K1 ++ K2 ++ K3).map (·.2.2.1) := by
+  intro o1 o2 o3 o4 K0 K1 K2 K3
+  have ho4 : o4 = lcPieceRecPref [] cA fAA fBA s0 (otn0.map f0) chA cA.length ++
+      lcPieceRecPref [] cR fAR fBR s1 (otn1.map f1) chR cR.length ++
+      lcPieceRecPref [] cA fAA fBA s2 (otn2.map f2) chA cA.length ++
+      lcPieceRecPref [] cR fAR fBR s3 (otn3.map f3) chR cR.length := by
+    dsimp only [o4, o3, o2, o1]
+    rw [lcPieceRecPref_append (lcPieceRecPref (lcPieceRecPref _ _ _ _ _ _ _ _) _ _ _ _ _ _ _),
+        lcPieceRecPref_append (lcPieceRecPref _ _ _ _ _ _ _ _),
+        lcPieceRecPref_append]
+  have hR0 := lcPieceRecPref_eq_lhKeepFrom cA fAA fBA s0 (otn0.map f0) chA chAFn
+  have hR1 := lcPieceRecPref_eq_lhKeepFrom cR fAR fBR s1 (otn1.map f1) chR chRFn
+  have hR2 := lcPieceRecPref_eq_lhKeepFrom cA fAA fBA s2 (otn2.map f2) chA chAFn
+  have hR3 := lcPieceRecPref_eq_lhKeepFrom cR fAR fBR s3 (otn3.map f3) chR chRFn
+  have hC0 := lcKeep_proj_congr cA fAA fBA s0 otn0 f0 chAFn h0
+  have hC1 := lcKeep_proj_congr cR fAR fBR s1 otn1 f1 chRFn h1
+  have hC2 := lcKeep_proj_congr cA fAA fBA s2 otn2 f2 chAFn h2
+  have hC3 := lcKeep_proj_congr cR fAR fBR s3 otn3 f3 chRFn h3
+  rw [ho4]
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [List.map_append]; rw [hR0.1.trans hC0.1, hR1.1.trans hC1.1, hR2.1.trans hC2.1, hR3.1.trans hC3.1]
+  · simp only [List.map_append]; rw [hR0.2.1.trans hC0.2.1, hR1.2.1.trans hC1.2.1, hR2.2.1.trans hC2.2.1, hR3.2.1.trans hC3.2.1]
+  · simp only [List.map_append]; rw [hR0.2.2.trans hC0.2.2, hR1.2.2.trans hC1.2.2, hR2.2.2.trans hC2.2.2, hR3.2.2.trans hC3.2.2]
+
+private lemma lcChord_ends_of_matches {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
+    {pc : LetterCrossChordDet} {W : LetterChord M f Ω} {v1 v2 : ℕ}
+    (hm : pc.Matches W) (hi1 : W.i₁ = Ω.idxOf v1) (hi2 : W.i₂ = Ω.idxOf v2) :
+    pc.nds.getD 0 0 = v1 ∧ pc.nds.getLastD 0 = v2 ∧ pc.nds.tail.dropLast = W.mid := by
+  have hgetIdx : ∀ {l : List ℕ} {i v : ℕ} (hi : i < l.length), i = l.idxOf v → l[i]'hi = v := by
+    intro l i v hi h; subst h; exact List.getElem_idxOf hi
+  have h1 := hgetIdx W.hi₁ hi1
+  have h2 := hgetIdx W.hi₂ hi2
+  refine ⟨?_, ?_, ?_⟩
+  · rw [hm.2.1, List.getD_eq_getElem _ _ (by have := W.hlen; wr_omega), W.hfirst, h1]
+  · have hlt : W.Φ.length < W.nds.length := by have := W.hlen; wr_omega
+    rw [hm.2.1, List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, W.hlen, Nat.add_sub_cancel,
+      List.getElem?_eq_getElem hlt, Option.getD_some, W.hlast, h2]
+  · rw [hm.2.1, ← letterChord_mid_eq_tail_dropLast W]
+
 private theorem lcPasteWitness_only_of_fvar
     {S : Society} {R : Rendition} {T : TracedMap S R} {hR : R.IsRendition S}
     {arcChoice : Fin R.cells.length → Bool} {s p n c : ℕ} {hn : 10 ≤ n} {hs : 0 < s}
@@ -239,213 +423,40 @@ private theorem lcPasteWitness_only_of_fvar
     (hPieceF_le : sp.W1.piece.F ≤ rf.M_A.F ∧ sp.S1.piece.F ≤ rf.M_R.F ∧
       sp.W2.piece.F ≤ rf.M_A.F ∧ sp.S2.piece.F ≤ rf.M_R.F) :
     LcRunSpherePasteWitnessOf cr rc2 rf sp S_sz := by
-  constructor
-  intro rIn corners edges B4 g0 g1 g2 g3
   obtain ⟨X, r0, r1, r2, r3, hr0, hr1, hr2, hr3, hXB, hXfs, hv0, hv1, hv2, hv3,
     hXg0, hXg1, hXg2, hXg3⟩ := pieceRing_of_skelDet su ch
   obtain ⟨P1, l1, r1f, P2, l2, r2f, P3, l3, r3f, A_sph, l4, r4f,
     hp1, hp2, hp3, hp4, hAsph_eq, hfOpen_eq, hfOut_eq, hsphCells_eq, hsphFaceAs_eq,
     hsphFaceBs_eq, _⟩ := hup
-  have hhead_of : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} {pc : LetterCrossChordDet}
-      {W : LetterChord M f Ω}, pc.Matches W → pc.nds.getD 0 0 = Ω[W.i₁]'W.hi₁ := fun {M f Ω pc W} h => by
-    rw [h.2.1, List.getD_eq_getElem _ _ (by have := W.hlen; wr_omega), W.hfirst]
-  have hlast_of : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} {pc : LetterCrossChordDet}
-      {W : LetterChord M f Ω}, pc.Matches W → pc.nds.getLastD 0 = Ω[W.i₂]'W.hi₂ := fun {M f Ω pc W} h => by
-    have hlt : W.Φ.length < W.nds.length := by have := W.hlen; wr_omega
-    rw [h.2.1, List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, W.hlen, Nat.add_sub_cancel,
-      List.getElem?_eq_getElem hlt]
-    exact W.hlast
-  have hgetIdx : ∀ {l : List ℕ} {i v : ℕ} (hi : i < l.length), i = l.idxOf v → l[i]'hi = v := by
-    intro l i v hi h; subst h; exact List.getElem_idxOf hi
-  have hW1_0 : sp.W1.nds.getD 0 0 = su.wY su.aS := (hhead_of hW1_m).trans (hgetIdx ch.W1.hi₁ ch.W1_i₁)
-  have hW1_L : sp.W1.nds.getLastD 0 = su.wX su.bS := (hlast_of hW1_m).trans (hgetIdx ch.W1.hi₂ ch.W1_i₂)
-  have hS1_0 : sp.S1.nds.getD 0 0 = su.cX su.aS := (hhead_of hS1_m).trans (hgetIdx ch.S1.hi₁ ch.S1_i₁)
-  have hS1_L : sp.S1.nds.getLastD 0 = su.cY su.aS := (hlast_of hS1_m).trans (hgetIdx ch.S1.hi₂ ch.S1_i₂)
-  have hW2_0 : sp.W2.nds.getD 0 0 = su.wX su.aS := (hhead_of hW2_m).trans (hgetIdx ch.W2.hi₁ ch.W2_i₁)
-  have hW2_L : sp.W2.nds.getLastD 0 = su.wY su.bS := (hlast_of hW2_m).trans (hgetIdx ch.W2.hi₂ ch.W2_i₂)
-  have hS2_0 : sp.S2.nds.getD 0 0 = su.cY su.bS := (hhead_of hS2_m).trans (hgetIdx ch.S2.hi₁ ch.S2_i₁)
-  have hS2_L : sp.S2.nds.getLastD 0 = su.cX su.bS := (hlast_of hS2_m).trans (hgetIdx ch.S2.hi₂ ch.S2_i₂)
-  have hW1_mid : sp.W1.nds.tail.dropLast = ch.W1.mid := by rw [hW1_m.2.1, ← letterChord_mid_eq_tail_dropLast ch.W1]
-  have hS1_mid : sp.S1.nds.tail.dropLast = ch.S1.mid := by rw [hS1_m.2.1, ← letterChord_mid_eq_tail_dropLast ch.S1]
-  have hW2_mid : sp.W2.nds.tail.dropLast = ch.W2.mid := by rw [hW2_m.2.1, ← letterChord_mid_eq_tail_dropLast ch.W2]
-  have hS2_mid : sp.S2.nds.tail.dropLast = ch.S2.mid := by rw [hS2_m.2.1, ← letterChord_mid_eq_tail_dropLast ch.S2]
-  have hbd0_lt : sp.W1.bdry < sp.W1.piece.F := hψ0_bdry ▸ (ψ0.e ch.W1.bdry).2
-  have hbd1_lt : sp.S1.bdry < sp.S1.piece.F := hψ1_bdry ▸ (ψ1.e ch.S1.bdry).2
-  have hbd2_lt : sp.W2.bdry < sp.W2.piece.F := hψ2_bdry ▸ (ψ2.e ch.W2.bdry).2
-  have hbd3_lt : sp.S2.bdry < sp.S2.piece.F := hψ3_bdry ▸ (ψ3.e ch.S2.bdry).2
-  have hbd0_eq : (⟨sp.W1.bdry, hbd0_lt⟩ : Fin sp.W1.piece.F) = ψ0.e ch.W1.bdry := Fin.ext hψ0_bdry.symm
-  have hbd1_eq : (⟨sp.S1.bdry, hbd1_lt⟩ : Fin sp.S1.piece.F) = ψ1.e ch.S1.bdry := Fin.ext hψ1_bdry.symm
-  have hbd2_eq : (⟨sp.W2.bdry, hbd2_lt⟩ : Fin sp.W2.piece.F) = ψ2.e ch.W2.bdry := Fin.ext hψ2_bdry.symm
-  have hbd3_eq : (⟨sp.S2.bdry, hbd3_lt⟩ : Fin sp.S2.piece.F) = ψ3.e ch.S2.bdry := Fin.ext hψ3_bdry.symm
-  have hfl_bdry : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (c0 : LetterChord M f Ω),
-      c0.piece.faceLabs c0.bdry = c0.ν.map some := fun c0 => by
-    have h := (c0.piece_face 0).2.2.2; rw [List.rotate_zero] at h; exact h
-  have hrot0 : lcFindFaceRot sp.W1.piece ⟨sp.W1.bdry, hbd0_lt⟩ sp.W1.piece.F rc2.xR = r0 := by
-    rw [hbd0_eq, hxR_eq]; change lcFindFaceRot sp.W1.piece (ψ0.e ch.W1.bdry) sp.W1.piece.F su.xR' = r0
-    rw [← hv0]
-    exact lcFindFaceRot_spec (ψ0.isValid_iff.mp ch.W1.piece_valid)
-      ((ψ0.faceLabs_eq ch.W1.bdry).trans (hfl_bdry ch.W1)) ch.W1.ν_nodup hr0
-  have hrot1 : lcFindFaceRot sp.S1.piece ⟨sp.S1.bdry, hbd1_lt⟩ sp.S1.piece.F rc2.y1 = r1 := by
-    rw [hbd1_eq, hy1_eq]; change lcFindFaceRot sp.S1.piece (ψ1.e ch.S1.bdry) sp.S1.piece.F su.y1' = r1
-    rw [← hv1]
-    exact lcFindFaceRot_spec (ψ1.isValid_iff.mp ch.S1.piece_valid)
-      ((ψ1.faceLabs_eq ch.S1.bdry).trans (hfl_bdry ch.S1)) ch.S1.ν_nodup hr1
-  have hrot2 : lcFindFaceRot sp.W2.piece ⟨sp.W2.bdry, hbd2_lt⟩ sp.W2.piece.F rc2.x1 = r2 := by
-    rw [hbd2_eq, hx1_eq]; change lcFindFaceRot sp.W2.piece (ψ2.e ch.W2.bdry) sp.W2.piece.F su.x1' = r2
-    rw [← hv2]
-    exact lcFindFaceRot_spec (ψ2.isValid_iff.mp ch.W2.piece_valid)
-      ((ψ2.faceLabs_eq ch.W2.bdry).trans (hfl_bdry ch.W2)) ch.W2.ν_nodup hr2
-  have hrot3 : lcFindFaceRot sp.S2.piece ⟨sp.S2.bdry, hbd3_lt⟩ sp.S2.piece.F rc2.yR = r3 := by
-    rw [hbd3_eq, hyR_eq]; change lcFindFaceRot sp.S2.piece (ψ3.e ch.S2.bdry) sp.S2.piece.F su.yR' = r3
-    rw [← hv3]
-    exact lcFindFaceRot_spec (ψ3.isValid_iff.mp ch.S2.piece_valid)
-      ((ψ3.faceLabs_eq ch.S2.bdry).trans (hfl_bdry ch.S2)) ch.S2.ν_nodup hr3
+  constructor
+  intro rIn corners edges B4 g0 g1 g2 g3
+  have hW1e := lcChord_ends_of_matches hW1_m ch.W1_i₁ ch.W1_i₂
+  have hS1e := lcChord_ends_of_matches hS1_m ch.S1_i₁ ch.S1_i₂
+  have hW2e := lcChord_ends_of_matches hW2_m ch.W2_i₁ ch.W2_i₂
+  have hS2e := lcChord_ends_of_matches hS2_m ch.S2_i₁ ch.S2_i₂
+  have hg0_eq : g0 = (ψ0.e (X.g 0)).1 :=
+    lcGlueFlag_of_iso ch.W1 sp.W1 ψ0 hψ0_bdry (Or.inl rfl) hr0 (hv0.trans hxR_eq.symm) (X.g 0) hXg0
+  have hg1_eq : g1 = (ψ1.e (X.g 1)).1 :=
+    lcGlueFlag_of_iso ch.S1 sp.S1 ψ1 hψ1_bdry (Or.inl rfl) hr1 (hv1.trans hy1_eq.symm) (X.g 1) hXg1
+  have hg2_eq : g2 = (ψ2.e (X.g 2)).1 :=
+    lcGlueFlag_of_iso ch.W2 sp.W2 ψ2 hψ2_bdry (Or.inr rfl) hr2 (hv2.trans hx1_eq.symm) (X.g 2) hXg2
+  have hg3_eq : g3 = (ψ3.e (X.g 3)).1 :=
+    lcGlueFlag_of_iso ch.S2 sp.S2 ψ3 hψ3_bdry (Or.inr rfl) hr3 (hv3.trans hyR_eq.symm) (X.g 3) hXg3
   have hB4_eq : B4 = X.B := by
     change letterRing4SkelDet rc2.xR rc2.y1 rc2.x1 rc2.yR _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ = X.B
     dsimp only [rIn]
     rw [hXB, hxR_eq, hy1_eq, hx1_eq, hyR_eq, hXb_eq, hYb_eq, hinG1_eq, hinG2_eq, hinL_eq, hinR_eq,
-      hW1_0, hW1_L, hS1_0, hS1_L, hW2_0, hW2_L, hS2_0, hS2_L, hW1_mid, hS1_mid, hW2_mid, hS2_mid]
+      hW1e.1, hW1e.2.1, hS1e.1, hS1e.2.1, hW2e.1, hW2e.2.1, hS2e.1, hS2e.2.1,
+      hW1e.2.2, hS1e.2.2, hW2e.2.2, hS2e.2.2]
     rfl
-  have hg0_eq : g0 = (ψ0.e (X.g 0)).1 := by
-    dsimp only [g0]; rw [dite_eq_left hbd0_lt]
-    unfold lcGlueFlagVal; dsimp only; rw [ite_eq_right (by wr_omega), hrot0, hbd0_eq, hXg0, ψ0.map_faceStep_iter]
-  have hg1_eq : g1 = (ψ1.e (X.g 1)).1 := by
-    dsimp only [g1]; rw [dite_eq_left hbd1_lt]
-    unfold lcGlueFlagVal; dsimp only; rw [ite_eq_right (by wr_omega), hrot1, hbd1_eq, hXg1, ψ1.map_faceStep_iter]
-  have hg2_eq : g2 = (ψ2.e (X.g 2)).1 := by
-    dsimp only [g2]; rw [dite_eq_left hbd2_lt]
-    unfold lcGlueFlagVal; dsimp only
-    rw [ite_eq_left rfl, hrot2, hbd2_eq, hXg2, ψ2.map_faceStep_iter, ψ2.map_t1]
-  have hg3_eq : g3 = (ψ3.e (X.g 3)).1 := by
-    dsimp only [g3]; rw [dite_eq_left hbd3_lt]
-    unfold lcGlueFlagVal; dsimp only
-    rw [ite_eq_left rfl, hrot3, hbd3_eq, hXg3, ψ3.map_faceStep_iter, ψ3.map_t1]
-  let D := X.toChordRing.toRing
-  let S0 := D.build 0 (by wr_omega)
-  let S1 := D.build 1 (by wr_omega)
-  let S2 := D.build 2 (by wr_omega)
-  let S3 := D.build 3 (by wr_omega)
-  have hfs2 : (D.q 0).1 = 2 := hXfs 2
-  have hfs3 : (D.q 1).1 = 6 := hXfs 3
-  have hfs4 : (D.q 2).1 = 10 := hXfs 4
-  have hfs5 : (D.q 3).1 = 14 := hXfs 5
-  have hp1_det : lcPasteNDet B4 sp.W1.piece 2 g0 = (P1, l1, r1f) := by
-    simpa [B4, corners, edges, g0, lcGlueFlagVal, letterRing4SkelDet, rIn,
-      lcCrossRing4Corners, lcCrossRing4Edges] using hp1
-  have hp2_det : lcPasteNDet P1 sp.S1.piece (l1 6) g1 = (P2, l2, r2f) := by
-    simpa [g1, lcGlueFlagVal] using hp2
-  have hp3_det : lcPasteNDet P2 sp.W2.piece (l2 (l1 10)) g2 = (P3, l3, r3f) := by
-    simpa [g2, lcGlueFlagVal] using hp3
-  have hp4_det : lcPasteNDet P3 sp.S2.piece (l3 (l2 (l1 14))) g3 = (A_sph, l4, r4f) := by
-    simpa [g3, lcGlueFlagVal] using hp4
-  let hB4_iso : NodeMapIso S0.A B4 := NodeMapIso.ofEq hB4_eq.symm
-  have hB4_iso_val : ∀ z : Fin S0.A.F, (hB4_iso.e z).1 = z.1 := fun z => ofEq_val hB4_eq.symm z
-  have h2_lt : 2 < B4.F := by rw [hB4_eq, ← hfs2]; exact (D.q 0).2
-  have hg0_lt : g0 < sp.W1.piece.F := hg0_eq ▸ (ψ0.e (X.g 0)).2
-  have hB4_cl : B4.IsClosed := hB4_eq ▸ X.hB.1
-  have hW1_cl : sp.W1.piece.IsClosed := (ψ0.isValid_iff.mp ch.W1.piece_valid).1
-  have hS0x1 : (hB4_iso.e (S0.x1 (by wr_omega))).1 = 2 := (hB4_iso_val _).trans hfs2
-  have hL1 : B4.faceLength ⟨2, h2_lt⟩ = sp.W1.piece.faceLength ⟨g0, hg0_lt⟩ := by
-    have hfin1 : hB4_iso.e (S0.x1 (by wr_omega)) = ⟨2, h2_lt⟩ := Fin.ext hS0x1
-    have hfin2 : ψ0.e (X.g 0) = ⟨g0, hg0_lt⟩ := Fin.ext hg0_eq.symm
-    rw [← hfin1, ← hfin2]
-    exact (hB4_iso.faceLength_eq _).trans ((S0.x1_faceLength (by wr_omega)).trans (ψ0.faceLength_eq _).symm)
-  have hS1_r : sp.W1.piece.IsSimpleFace ⟨g0, hg0_lt⟩ := by
-    rw [show (⟨g0, hg0_lt⟩ : Fin sp.W1.piece.F) = ψ0.e (X.g 0) from Fin.ext hg0_eq]
-    exact (ψ0.isSimpleFace_iff _).mpr (D.hg_simple 0)
-  have hS1_l : B4.IsSimpleFace ⟨2, h2_lt⟩ := by
-    rw [show (⟨2, h2_lt⟩ : Fin B4.F) = hB4_iso.e (S0.x1 (by wr_omega)) from Fin.ext hS0x1.symm]
-    exact (hB4_iso.isSimpleFace_iff _).mpr (S0.x1_simple (by wr_omega))
-  have hstep1 : P1 = B4.pasteN sp.W1.piece ⟨2, h2_lt⟩ ⟨g0, hg0_lt⟩ hB4_cl hW1_cl hL1 hS1_r ∧
-      l1 = B4.pasteInLN ⟨2, h2_lt⟩ ∧ r1f = B4.pasteInRN sp.W1.piece ⟨2, h2_lt⟩ ⟨g0, hg0_lt⟩ := by
-    cases hp1_det.symm.trans (LetterHostCert.lcPasteNDet_eq ⟨2, h2_lt⟩ ⟨g0, hg0_lt⟩ hB4_cl hW1_cl hL1 hS1_r); exact ⟨rfl, rfl, rfl⟩
-  obtain ⟨e1, he1L, _⟩ := letterRing_pasteStep_iso hB4_iso ψ0
-    (show hB4_iso.e (S0.x1 (by wr_omega)) = ⟨2, h2_lt⟩ from Fin.ext hS0x1)
-    (show ψ0.e (X.g 0) = ⟨g0, hg0_lt⟩ from Fin.ext hg0_eq.symm)
-    S0.valid.1 (D.hP 0).1 hB4_cl hW1_cl (S0.x1_faceLength (by wr_omega))
-    (D.hg_simple 0) (S0.pasteMap_pos (by wr_omega)) hp1_det
-  have hS1_B : ∀ a : Fin D.B.F, ¬ D.glued 1 a → (e1.e (S1.liftB.f a)).1 = l1 a.1 := fun a ha => by
-    obtain ⟨_, h2⟩ := S0.not_x1_of_not_glued_succ (by wr_omega) ha
-    exact (he1L (S0.liftB.f a) h2).trans (congrArg l1 (hB4_iso_val _))
-  -- Step 2
-  have hl1_6_eq : (e1.e (S1.x1 (by wr_omega))).1 = l1 6 :=
-    (hS1_B (D.q 1) (D.not_glued_self (j := 1) (by wr_omega))).trans (congrArg l1 hfs3)
-  have hl1_6_lt : l1 6 < P1.F := hl1_6_eq ▸ (e1.e (S1.x1 (by wr_omega))).2
-  have hg1_lt : g1 < sp.S1.piece.F := hg1_eq ▸ (ψ1.e (X.g 1)).2
-  have hP1_cl : P1.IsClosed := e1.toMapIso.isClosed_iff.mp S1.valid.1
-  have hS1_cl : sp.S1.piece.IsClosed := (ψ1.isValid_iff.mp ch.S1.piece_valid).1
-  have hL2 : P1.faceLength ⟨l1 6, hl1_6_lt⟩ = sp.S1.piece.faceLength ⟨g1, hg1_lt⟩ := by
-    have hfin1 : e1.e (S1.x1 (by wr_omega)) = ⟨l1 6, hl1_6_lt⟩ := Fin.ext hl1_6_eq
-    have hfin2 : ψ1.e (X.g 1) = ⟨g1, hg1_lt⟩ := Fin.ext hg1_eq.symm
-    rw [← hfin1, ← hfin2]
-    exact (e1.faceLength_eq _).trans ((S1.x1_faceLength (by wr_omega)).trans (ψ1.faceLength_eq _).symm)
-  have hS2_r : sp.S1.piece.IsSimpleFace ⟨g1, hg1_lt⟩ := by
-    rw [show (⟨g1, hg1_lt⟩ : Fin sp.S1.piece.F) = ψ1.e (X.g 1) from Fin.ext hg1_eq]
-    exact (ψ1.isSimpleFace_iff _).mpr (D.hg_simple 1)
-  have hS2_l : P1.IsSimpleFace ⟨l1 6, hl1_6_lt⟩ := by
-    rw [show (⟨l1 6, hl1_6_lt⟩ : Fin P1.F) = e1.e (S1.x1 (by wr_omega)) from Fin.ext hl1_6_eq.symm]
-    exact (e1.isSimpleFace_iff _).mpr (S1.x1_simple (by wr_omega))
-  have hstep2 : P2 = P1.pasteN sp.S1.piece ⟨l1 6, hl1_6_lt⟩ ⟨g1, hg1_lt⟩ hP1_cl hS1_cl hL2 hS2_r ∧
-      l2 = P1.pasteInLN ⟨l1 6, hl1_6_lt⟩ ∧ r2f = P1.pasteInRN sp.S1.piece ⟨l1 6, hl1_6_lt⟩ ⟨g1, hg1_lt⟩ := by
-    cases hp2_det.symm.trans (LetterHostCert.lcPasteNDet_eq ⟨l1 6, hl1_6_lt⟩ ⟨g1, hg1_lt⟩ hP1_cl hS1_cl hL2 hS2_r); exact ⟨rfl, rfl, rfl⟩
-  obtain ⟨e2, he2L, _⟩ := letterRing_pasteStep_iso e1 ψ1
-    (show e1.e (S1.x1 (by wr_omega)) = ⟨l1 6, hl1_6_lt⟩ from Fin.ext hl1_6_eq)
-    (show ψ1.e (X.g 1) = ⟨g1, hg1_lt⟩ from Fin.ext hg1_eq.symm)
-    S1.valid.1 (D.hP 1).1 hP1_cl hS1_cl (S1.x1_faceLength (by wr_omega))
-    (D.hg_simple 1) (S1.pasteMap_pos (by wr_omega)) hp2_det
-  have hS2_B : ∀ a : Fin D.B.F, ¬ D.glued 2 a → (e2.e (S2.liftB.f a)).1 = l2 (l1 a.1) := fun a ha => by
-    obtain ⟨h1, h2⟩ := S1.not_x1_of_not_glued_succ (by wr_omega) ha
-    exact (he2L (S1.liftB.f a) h2).trans (congrArg l2 (hS1_B a h1))
-  -- Step 3
-  have hl2_10_eq : (e2.e (S2.x1 (by wr_omega))).1 = l2 (l1 10) :=
-    (hS2_B (D.q 2) (D.not_glued_self (j := 2) (by wr_omega))).trans (congrArg (fun u => l2 (l1 u)) hfs4)
-  have hl2_10_lt : l2 (l1 10) < P2.F := hl2_10_eq ▸ (e2.e (S2.x1 (by wr_omega))).2
-  have hg2_lt : g2 < sp.W2.piece.F := hg2_eq ▸ (ψ2.e (X.g 2)).2
-  have hP2_cl : P2.IsClosed := e2.toMapIso.isClosed_iff.mp S2.valid.1
-  have hW2_cl : sp.W2.piece.IsClosed := (ψ2.isValid_iff.mp ch.W2.piece_valid).1
-  have hL3 : P2.faceLength ⟨l2 (l1 10), hl2_10_lt⟩ = sp.W2.piece.faceLength ⟨g2, hg2_lt⟩ := by
-    have hfin1 : e2.e (S2.x1 (by wr_omega)) = ⟨l2 (l1 10), hl2_10_lt⟩ := Fin.ext hl2_10_eq
-    have hfin2 : ψ2.e (X.g 2) = ⟨g2, hg2_lt⟩ := Fin.ext hg2_eq.symm
-    rw [← hfin1, ← hfin2]
-    exact (e2.faceLength_eq _).trans ((S2.x1_faceLength (by wr_omega)).trans (ψ2.faceLength_eq _).symm)
-  have hS3_r : sp.W2.piece.IsSimpleFace ⟨g2, hg2_lt⟩ := by
-    rw [show (⟨g2, hg2_lt⟩ : Fin sp.W2.piece.F) = ψ2.e (X.g 2) from Fin.ext hg2_eq]
-    exact (ψ2.isSimpleFace_iff _).mpr (D.hg_simple 2)
-  have hS3_l : P2.IsSimpleFace ⟨l2 (l1 10), hl2_10_lt⟩ := by
-    rw [show (⟨l2 (l1 10), hl2_10_lt⟩ : Fin P2.F) = e2.e (S2.x1 (by wr_omega)) from Fin.ext hl2_10_eq.symm]
-    exact (e2.isSimpleFace_iff _).mpr (S2.x1_simple (by wr_omega))
-  have hstep3 : P3 = P2.pasteN sp.W2.piece ⟨l2 (l1 10), hl2_10_lt⟩ ⟨g2, hg2_lt⟩ hP2_cl hW2_cl hL3 hS3_r ∧
-      l3 = P2.pasteInLN ⟨l2 (l1 10), hl2_10_lt⟩ ∧ r3f = P2.pasteInRN sp.W2.piece ⟨l2 (l1 10), hl2_10_lt⟩ ⟨g2, hg2_lt⟩ := by
-    cases hp3_det.symm.trans (LetterHostCert.lcPasteNDet_eq ⟨l2 (l1 10), hl2_10_lt⟩ ⟨g2, hg2_lt⟩ hP2_cl hW2_cl hL3 hS3_r); exact ⟨rfl, rfl, rfl⟩
-  obtain ⟨e3, he3L, _⟩ := letterRing_pasteStep_iso e2 ψ2
-    (show e2.e (S2.x1 (by wr_omega)) = ⟨l2 (l1 10), hl2_10_lt⟩ from Fin.ext hl2_10_eq)
-    (show ψ2.e (X.g 2) = ⟨g2, hg2_lt⟩ from Fin.ext hg2_eq.symm)
-    S2.valid.1 (D.hP 2).1 hP2_cl hW2_cl (S2.x1_faceLength (by wr_omega))
-    (D.hg_simple 2) (S2.pasteMap_pos (by wr_omega)) hp3_det
-  have hS3_B : ∀ a : Fin D.B.F, ¬ D.glued 3 a → (e3.e (S3.liftB.f a)).1 = l3 (l2 (l1 a.1)) := fun a ha => by
-    obtain ⟨h1, h2⟩ := S2.not_x1_of_not_glued_succ (by wr_omega) ha
-    exact (he3L (S2.liftB.f a) h2).trans (congrArg l3 (hS2_B a h1))
-  -- Step 4
-  have hl3_14_eq : (e3.e (S3.x1 (by wr_omega))).1 = l3 (l2 (l1 14)) :=
-    (hS3_B (D.q 3) (D.not_glued_self (j := 3) (by wr_omega))).trans (congrArg (fun u => l3 (l2 (l1 u))) hfs5)
-  have hl3_14_lt : l3 (l2 (l1 14)) < P3.F := hl3_14_eq ▸ (e3.e (S3.x1 (by wr_omega))).2
-  have hg3_lt : g3 < sp.S2.piece.F := hg3_eq ▸ (ψ3.e (X.g 3)).2
-  have hP3_cl : P3.IsClosed := e3.toMapIso.isClosed_iff.mp S3.valid.1
-  have hS2_cl : sp.S2.piece.IsClosed := (ψ3.isValid_iff.mp ch.S2.piece_valid).1
-  have hL4 : P3.faceLength ⟨l3 (l2 (l1 14)), hl3_14_lt⟩ = sp.S2.piece.faceLength ⟨g3, hg3_lt⟩ := by
-    have hfin1 : e3.e (S3.x1 (by wr_omega)) = ⟨l3 (l2 (l1 14)), hl3_14_lt⟩ := Fin.ext hl3_14_eq
-    have hfin2 : ψ3.e (X.g 3) = ⟨g3, hg3_lt⟩ := Fin.ext hg3_eq.symm
-    rw [← hfin1, ← hfin2]
-    exact (e3.faceLength_eq _).trans ((S3.x1_faceLength (by wr_omega)).trans (ψ3.faceLength_eq _).symm)
-  have hS4_r : sp.S2.piece.IsSimpleFace ⟨g3, hg3_lt⟩ := by
-    rw [show (⟨g3, hg3_lt⟩ : Fin sp.S2.piece.F) = ψ3.e (X.g 3) from Fin.ext hg3_eq]
-    exact (ψ3.isSimpleFace_iff _).mpr (D.hg_simple 3)
-  have hS4_l : P3.IsSimpleFace ⟨l3 (l2 (l1 14)), hl3_14_lt⟩ := by
-    rw [show (⟨l3 (l2 (l1 14)), hl3_14_lt⟩ : Fin P3.F) = e3.e (S3.x1 (by wr_omega)) from Fin.ext hl3_14_eq.symm]
-    exact (e3.isSimpleFace_iff _).mpr (S3.x1_simple (by wr_omega))
-  have hstep4 : A_sph = P3.pasteN sp.S2.piece ⟨l3 (l2 (l1 14)), hl3_14_lt⟩ ⟨g3, hg3_lt⟩ hP3_cl hS2_cl hL4 hS4_r ∧
-      l4 = P3.pasteInLN ⟨l3 (l2 (l1 14)), hl3_14_lt⟩ ∧ r4f = P3.pasteInRN sp.S2.piece ⟨l3 (l2 (l1 14)), hl3_14_lt⟩ ⟨g3, hg3_lt⟩ := by
-    cases hp4_det.symm.trans (LetterHostCert.lcPasteNDet_eq ⟨l3 (l2 (l1 14)), hl3_14_lt⟩ ⟨g3, hg3_lt⟩ hP3_cl hS2_cl hL4 hS4_r); exact ⟨rfl, rfl, rfl⟩
+  have hfour := lcPaste_four_steps X.toChordRing.toRing hB4_eq
+    (hXfs 2) (hXfs 3) (hXfs 4) (hXfs 5) ψ0 ψ1 ψ2 ψ3
+    hg0_eq.symm hg1_eq.symm hg2_eq.symm hg3_eq.symm
+    (by simpa [B4, corners, edges, g0, lcGlueFlagVal, letterRing4SkelDet, rIn,
+      lcCrossRing4Corners, lcCrossRing4Edges] using hp1)
+    (by simpa [g1, lcGlueFlagVal] using hp2)
+    (by simpa [g2, lcGlueFlagVal] using hp3)
+    (by simpa [g3, lcGlueFlagVal] using hp4)
   have hB4_F : B4.F ≤ 100 * S_sz := by
     have hF := lcRun_mkBandSkelDet_F letterRing4BaseMap letterRing4BaseVCls corners edges
       (by simp [edges, lcCrossRing4Edges])
@@ -454,70 +465,33 @@ private theorem lcPasteWitness_only_of_fvar
         ⟨rc2.xR, rc2.y1, rc2.x1, rc2.yR, sp.Xb, sp.Yb, sp.inG1, sp.inG2, rc2.inR, rc2.inL,
           sp.W1.nds, sp.S1.nds, sp.W2.nds, sp.S2.nds, 20 * S_sz⟩ := rfl
     rw [hF, hbase, heq]; wr_omega
-  have hP1_F : P1.F ≤ 110 * S_sz := by
-    rw [hstep1.1]; have := lcRun_pasteN_F_le hB4_cl hW1_cl hL1 hS1_r; wr_omega
-  have hP2_F : P2.F ≤ 115 * S_sz := by
-    rw [hstep2.1]; have := lcRun_pasteN_F_le hP1_cl hS1_cl hL2 hS2_r; wr_omega
-  have hP3_F : P3.F ≤ 118 * S_sz := by
-    rw [hstep3.1]; have := lcRun_pasteN_F_le hP2_cl hW2_cl hL3 hS3_r; wr_omega
-  have hA_F : A_sph.F ≤ 120 * S_sz := by
-    rw [hstep4.1]; have := lcRun_pasteN_F_le hP3_cl hS2_cl hL4 hS4_r; wr_omega
-  wr_set f0 : ℕ → ℕ := fun y => l4 (l3 (l2 (r1f y)))
-  wr_set f1 : ℕ → ℕ := fun y => l4 (l3 (r2f y))
-  wr_set f2 : ℕ → ℕ := fun y => l4 (r3f y)
-  wr_set f3 : ℕ → ℕ := fun y => r4f y
-  wr_set mp0 := sp.W1.otn.map f0; wr_set mp1 := sp.S1.otn.map f1
-  wr_set mp2 := sp.W2.otn.map f2; wr_set mp3 := sp.S2.otn.map f3
-  wr_set chA := lcRefineChordTabDet cr.M_out.F rf.M_A cr.outerCells cr.outerCells.length
-  wr_set chR := lcRefineChordTabDet rc2.M_rect.F rf.M_R rc2.rectCells rc2.rectCells.length
-  wr_set R0 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA cr.outerCells.length
-  wr_set R1 := lcPieceRecPref [] rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rc2.rectCells.length
-  wr_set R2 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA cr.outerCells.length
-  wr_set R3 := lcPieceRecPref [] rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rc2.rectCells.length
-  wr_set o1 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA cr.outerCells.length
-  wr_set o2 := lcPieceRecPref o1 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rc2.rectCells.length
-  wr_set o3 := lcPieceRecPref o2 cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA cr.outerCells.length
-  wr_set o4 := lcPieceRecPref o3 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rc2.rectCells.length
-  have ho4_eq : o4 = R0 ++ R1 ++ R2 ++ R3 := by
-    dsimp only [o4, o3, o2, o1, R0, R1, R2, R3]
-    rw [lcPieceRecPref_append (lcPieceRecPref (lcPieceRecPref _ _ _ _ _ _ _ _) _ _ _ _ _ _ _),
-        lcPieceRecPref_append (lcPieceRecPref _ _ _ _ _ _ _ _),
-        lcPieceRecPref_append]
-  have htab_eq : (o4.map (·.2.2.2)).flatten = lcRunSphChordTabOf cr rc2 rf sp := by
-    unfold lcRunSphChordTabOf
-    dsimp only
-    rw [show lcPasteNDet _ sp.W1.piece 2 _ = (P1, l1, r1f) from hp1]
-    rw [show lcPasteNDet P1 sp.S1.piece (l1 6) _ = (P2, l2, r2f) from hp2]
-    rw [show lcPasteNDet P2 sp.W2.piece (l2 (l1 10)) _ = (P3, l3, r3f) from hp3]
-    rw [show lcPasteNDet P3 sp.S2.piece (l3 (l2 (l1 14))) _ = (A_sph, l4, r4f) from hp4]
-  have hR0_K0 := lcPieceRecPref_eq_lhKeepFrom cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA rf.chordA
-  have hR1_K1 := lcPieceRecPref_eq_lhKeepFrom rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rf.chordR
-  have hR2_K2 := lcPieceRecPref_eq_lhKeepFrom cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA rf.chordA
-  have hR3_K3 := lcPieceRecPref_eq_lhKeepFrom rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rf.chordR
-  have hK0_c := lcKeep_proj_congr cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side sp.W1.otn f0 rf.chordA
+  have hP1_F : P1.F ≤ 110 * S_sz := by have := hfour.2.2.2.2.1; wr_omega
+  have hP2_F : P2.F ≤ 115 * S_sz := by have := hfour.2.2.2.2.2.1; wr_omega
+  have hP3_F : P3.F ≤ 118 * S_sz := by have := hfour.2.2.2.2.2.2.1; wr_omega
+  have hA_F : A_sph.F ≤ 120 * S_sz := by have := hfour.2.2.2.2.2.2.2; wr_omega
+  have hcells := lcPaste_cells_align
+    cr.outerCells rf.faceAs_A rf.faceBs_A
+      (lcRefineChordTabDet cr.M_out.F rf.M_A cr.outerCells cr.outerCells.length) rf.chordA
+    rc2.rectCells rf.faceAs_R rf.faceBs_R
+      (lcRefineChordTabDet rc2.M_rect.F rf.M_R rc2.rectCells rc2.rectCells.length) rf.chordR
+    sp.W1.side sp.W1.otn sp.S1.side sp.S1.otn sp.W2.side sp.W2.otn sp.S2.side sp.S2.otn
+    (fun y => l4 (l3 (l2 (r1f y)))) (fun y => l4 (l3 (r2f y))) (fun y => l4 (r3f y)) r4f
     (fun k hk => by rw [hW1_otn]; exact hfA_lt k hk)
-  have hK1_c := lcKeep_proj_congr rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side sp.S1.otn f1 rf.chordR
     (fun k hk => by rw [hS1_otn]; exact hfR_lt k hk)
-  have hK2_c := lcKeep_proj_congr cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side sp.W2.otn f2 rf.chordA
     (fun k hk => by rw [hW2_otn]; exact hfA_lt k hk)
-  have hK3_c := lcKeep_proj_congr rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side sp.S2.otn f3 rf.chordR
     (fun k hk => by rw [hS2_otn]; exact hfR_lt k hk)
-  have ho4_cells : o4.map (·.1) = sp.sphCells := by
-    rw [ho4_eq, hsphCells_eq]; simp only [List.map_append]
-    rw [hR0_K0.1.trans hK0_c.1, hR1_K1.1.trans hK1_c.1, hR2_K2.1.trans hK2_c.1, hR3_K3.1.trans hK3_c.1]; rfl
-  have ho4_fA : o4.map (·.2.1) = sp.sphFaceAs := by
-    rw [ho4_eq, hsphFaceAs_eq]; simp only [List.map_append]
-    rw [hR0_K0.2.1.trans hK0_c.2.1, hR1_K1.2.1.trans hK1_c.2.1, hR2_K2.2.1.trans hK2_c.2.1, hR3_K3.2.1.trans hK3_c.2.1]; rfl
-  have ho4_fB : o4.map (·.2.2.1) = sp.sphFaceBs := by
-    rw [ho4_eq, hsphFaceBs_eq]; simp only [List.map_append]
-    rw [hR0_K0.2.2.trans hK0_c.2.2, hR1_K1.2.2.trans hK1_c.2.2, hR2_K2.2.2.trans hK2_c.2.2, hR3_K3.2.2.trans hK3_c.2.2]; rfl
-  exact ⟨P1, l1, r1f, P2, l2, r2f, P3, l3, r3f, A_sph, l4, r4f,
-    ⟨h2_lt, hg0_lt, hB4_cl, hW1_cl, hL1, hS1_r, hS1_l, hstep1.1, hstep1.2.1, hstep1.2.2⟩,
-    ⟨hl1_6_lt, hg1_lt, hP1_cl, hS1_cl, hL2, hS2_r, hS2_l, hstep2.1, hstep2.2.1, hstep2.2.2⟩,
-    ⟨hl2_10_lt, hg2_lt, hP2_cl, hW2_cl, hL3, hS3_r, hS3_l, hstep3.1, hstep3.2.1, hstep3.2.2⟩,
-    ⟨hl3_14_lt, hg3_lt, hP3_cl, hS2_cl, hL4, hS4_r, hS4_l, hstep4.1, hstep4.2.1, hstep4.2.2⟩,
-    hAsph_eq, hfOpen_eq, hfOut_eq, ho4_cells, ho4_fA, ho4_fB, htab_eq,
-    hB4_F, hP1_F, hP2_F, hP3_F, hA_F⟩
+  refine ⟨P1, l1, r1f, P2, l2, r2f, P3, l3, r3f, A_sph, l4, r4f,
+    hfour.1, hfour.2.1, hfour.2.2.1, hfour.2.2.2.1,
+    hAsph_eq, hfOpen_eq, hfOut_eq,
+    hcells.1.trans hsphCells_eq.symm,
+    hcells.2.1.trans hsphFaceAs_eq.symm,
+    hcells.2.2.trans hsphFaceBs_eq.symm,
+    ?_, hB4_F, hP1_F, hP2_F, hP3_F, hA_F⟩
+  unfold lcRunSphChordTabOf; dsimp only
+  rw [show lcPasteNDet _ sp.W1.piece 2 _ = (P1, l1, r1f) from hp1]
+  rw [show lcPasteNDet P1 sp.S1.piece (l1 6) _ = (P2, l2, r2f) from hp2]
+  rw [show lcPasteNDet P2 sp.W2.piece (l2 (l1 10)) _ = (P3, l3, r3f) from hp3]
+  rw [show lcPasteNDet P3 sp.S2.piece (l3 (l2 (l1 14))) _ = (A_sph, l4, r4f) from hp4]
 
 private theorem lcSphChordTab_lookup_of_fvar
     (cr : LetterCrossCropDet) (rc2 : LetterCrossRectDet)

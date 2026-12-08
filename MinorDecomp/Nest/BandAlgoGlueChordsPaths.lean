@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueChordsArc
 public import MinorDecomp.Nest.BandAlgoLayersOutProcs
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue Procedures for Chord Pieces: Cross Chord Paths

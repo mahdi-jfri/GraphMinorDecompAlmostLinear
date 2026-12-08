@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.Claim13AEscapeAlgo
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linking the existing escape search for forest extensions
@@ -31,11 +33,11 @@ theorem flatEscapeMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   apply escapeBfs_meets
   · exact hp.get (n := "flat_escape_bfs")
       (b := fun idx => escapeBfs (idx "flat_escape_scan") (idx "flat_escape_reconstruct"))
-      (by simp [flatEscapeMod])
+      (by first | mem_step | simp [flatEscapeMod])
   · exact escapeScan_meets (hp.get (n := "flat_escape_scan")
-      (b := fun _ => escapeScan) (by simp [flatEscapeMod]))
+      (b := fun _ => escapeScan) (by first | mem_step | simp [flatEscapeMod]))
   · exact escapeReconstruct_meets (hp.get (n := "flat_escape_reconstruct")
-      (b := fun _ => escapeReconstruct) (by simp [flatEscapeMod]))
+      (b := fun _ => escapeReconstruct) (by first | mem_step | simp [flatEscapeMod]))
 
 /-- The escape module has no random instructions and has distinct names. -/
 theorem flatEscapeMod_deterministic : flatEscapeMod.NoRand ∧ flatEscapeMod.names.Nodup := by

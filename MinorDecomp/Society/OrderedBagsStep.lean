@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.OrderedBagsParts
 public import MinorDecomp.Flow.MainProof
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Composite leaf and split steps for the Lemma 11.1 algorithm

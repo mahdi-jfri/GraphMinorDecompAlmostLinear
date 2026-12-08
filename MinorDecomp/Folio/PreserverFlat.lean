@@ -11,6 +11,7 @@ import MinorDecomp.Society.LinkedBag
 import MinorDecomp.Society.Disk
 import MinorDecomp.Flpsz.FourWallCycles
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Treewidth Bound for `K_h`-Minor-Free Minimal Folio Preservers (`[KPS, Lemma 6.13]`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildEmitB
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Child Cylinder Emitters — Part C (`L107ChildEmitC`)

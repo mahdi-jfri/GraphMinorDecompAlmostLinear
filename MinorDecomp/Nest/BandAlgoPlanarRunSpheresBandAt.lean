@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresDescAt
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresBand
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Band Outputs from the Tables of Stages (a) to (e) (`lpRunSpheresBandAt`)

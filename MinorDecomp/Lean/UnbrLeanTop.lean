@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.UnbrLeanBig
 public import MinorDecomp.Lean.UnbrLeanSmall
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.9 as a program

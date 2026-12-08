@@ -15,6 +15,7 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 13.1 of `[FLPSZ]`: Snapshot Collections, Albums, Redundancy Stamps, and Terminal-Free Frames

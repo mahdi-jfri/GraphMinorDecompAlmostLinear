@@ -6,6 +6,7 @@ public import MinorDecomp.Lean.TubrAlgoRadix
 
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Greedy Maximal Smallchip Packing for Lemma 13.7

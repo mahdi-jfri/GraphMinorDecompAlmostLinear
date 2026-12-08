@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandRays
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child radial paths are radial paths of the child cylinder

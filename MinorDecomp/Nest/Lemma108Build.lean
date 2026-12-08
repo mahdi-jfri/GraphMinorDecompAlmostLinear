@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108Child
 public import MinorDecomp.Nest.Lemma108Statement
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The output of Lemma 10.8 from the children of Lemma 10.7

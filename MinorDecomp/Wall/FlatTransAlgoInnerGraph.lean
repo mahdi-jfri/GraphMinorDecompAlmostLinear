@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wram.Induced
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The native and finite versions of the inner graph

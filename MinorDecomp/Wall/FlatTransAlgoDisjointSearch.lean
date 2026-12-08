@@ -6,6 +6,8 @@ public import MinorDecomp.Wall.FlatTransAlgoResetTank
 public import MinorDecomp.Wall.FlatTransAlgoEdgeSearch
 public import MinorDecomp.Wall.FlatTransAlgoEdgeEscape
 public import MinorDecomp.Wall.FlatTransAlgoComponentEscape
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Searching for a disjoint forest extension
@@ -193,12 +195,12 @@ theorem flatDisjointSearchMod_meets {w : ℕ} {p : Program} {idx : String → �
   · exact hp.get (n := "flat_search_disjoint")
       (b := fun idx => flatSearchDisjoint (idx "flat_find_terminal_edge")
         (idx "flat_disjoint_reset") (idx "flat_component_select"))
-      (by simp [flatDisjointSearchMod])
+      (by first | mem_step | simp [flatDisjointSearchMod])
   · exact flatTerminalEdgeMod_meets he
   · apply flatResetTank_meets
     · exact hp.get (n := "flat_disjoint_reset")
         (b := fun idx => flatResetTank (idx "flat_attachment_fill"))
-        (by simp [flatDisjointSearchMod])
+        (by first | mem_step | simp [flatDisjointSearchMod])
     · exact flatFillBlock_meets (hc.get (n := "flat_attachment_fill")
         (b := fun _ => fill) (by simp [flatComponentSelectMod, flatSelectPairMod,
           flatAttachmentBlockMod, flatAttachmentSearchMod]))

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioUnmatched
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure `CliqueData` assembly helper for Phase 2d of `[KPS, Lemma 8.1]`
@@ -12,6 +13,67 @@ branches from the postconditions of `gfAssembleMatched` and `gfAssembleUnmatched
 namespace MinorDecomp
 
 @[expose] public section
+
+lemma branch_disj_at_W {G : Graph} {M : MinorModel} {h : ℕ} {W : List ℕ}
+    (hMod : M.IsModel (completeGraph h) G) (hWnd : W.Nodup) (hWlt : ∀ bi ∈ W, bi < h)
+    (a : ℕ) (ha : a < W.length) (b : ℕ) (hb : b < W.length) (hne : a ≠ b) :
+    Disjoint (M.branch.getD (W.getD a 0) []).toFinset (M.branch.getD (W.getD b 0) []).toFinset := by
+  rw [List.getD_eq_getElem W 0 ha, List.getD_eq_getElem W 0 hb, Finset.disjoint_left]
+  intro v h1 h2
+  have hWne : W[a]'ha ≠ W[b]'hb := fun heq => hne ((List.Nodup.getElem_inj_iff hWnd).mp heq)
+  exact Set.disjoint_left.mp (hMod.2.2.2.2.1 _ (hWlt _ (List.getElem_mem ha))
+    _ (hWlt _ (List.getElem_mem hb)) hWne) (List.mem_toFinset.mp h1) (List.mem_toFinset.mp h2)
+
+lemma path_dropLast_not_mem_branch {G : Graph} {M : MinorModel} {X : Finset ℕ}
+    {W : List ℕ} {ps : List Path}
+    (hWdisjX : ∀ bi ∈ W, Disjoint (M.branch.getD bi []).toFinset X)
+    (hps : Flow.IsDisjointABPaths (contractOnBranches G M W) (Finset.range G.n : Set ℕ)
+      (X : Set ℕ) (branchRepSet M W : Set ℕ) ps)
+    (i : ℕ) (hi : i < ps.length) (v : ℕ) (hv : v ∈ (ps.getD i ⟨[], []⟩).verts.dropLast)
+    (t : ℕ) (ht : t < W.length) :
+    v ∉ (M.branch.getD (W.getD t 0) []).toFinset := by
+  intro hvB
+  have hPi := hps.1 _ (List.getElem_mem hi)
+  rw [List.getD_eq_getElem ps _ hi] at hv
+  have hv_mem : v ∈ (ps[i]'hi).verts := List.mem_of_mem_dropLast hv
+  have hv_nelast : v ≠ (ps[i]'hi).last := by
+    have hne := hPi.1.1; have hnd := hPi.1.2.1
+    have hsplit := (List.dropLast_append_getLast hne).symm
+    have hlast_eq : (ps[i]'hi).last = (ps[i]'hi).verts.getLast hne := by
+      rw [Flow.path_last_eq_getElem hne, List.getLast_eq_getElem]
+    rw [hlast_eq]; intro heq; rw [hsplit] at hnd
+    exact (List.nodup_append.mp hnd).2.2 v hv _ (List.mem_singleton_self _) heq
+  have hv_notZ : v ∉ branchRepSet M W := fun hZ => hv_nelast (hPi.2.2.2.2 v hv_mem hZ)
+  have hWt_mem : W.getD t 0 ∈ W := by rw [List.getD_eq_getElem W 0 ht]; exact List.getElem_mem ht
+  have hv_notX : v ∉ X := fun hX => Finset.disjoint_left.mp (hWdisjX _ hWt_mem) hvB hX
+  have hv_nefirst : v ≠ (ps[i]'hi).first := fun heq => hv_notX (heq ▸ hPi.2.1)
+  obtain ⟨idx, hidx, hveq⟩ := List.getElem_of_mem hv_mem
+  have hidx_pos : 0 < idx := by
+    by_contra h0; have : idx = 0 := by wr_omega
+    subst this; exact hv_nefirst (by rw [Flow.path_first_eq_getElem hPi.1.1, hveq])
+  have he_lt : idx - 1 < (ps[i]'hi).edges.length := by have := hPi.1.2.2.1; wr_omega
+  obtain ⟨hm, _, hjoin⟩ := hPi.1.2.2.2.2 ⟨idx - 1, he_lt⟩
+  have hmG : (ps[i]'hi).edges[idx - 1]'he_lt < G.m := by
+    simpa [contractOnBranches, redirectGraph, Graph.m] using hm
+  have hedge_eq : (contractOnBranches G M W).edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hm⟩ =
+      (branchContractMap M W (G.edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hmG⟩).1,
+       branchContractMap M W (G.edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hmG⟩).2) := by
+    simp [contractOnBranches, redirectGraph, Graph.edge]; exact ⟨rfl, rfl⟩
+  change Joins ((contractOnBranches G M W).edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hm⟩)
+    ((ps[i]'hi).verts.getD (idx - 1) 0) ((ps[i]'hi).verts.getD ((idx - 1) + 1) 0) at hjoin
+  rw [hedge_eq, Nat.sub_add_cancel hidx_pos, List.getD_eq_getElem _ _ hidx, hveq] at hjoin
+  have hφ_ne : ∀ u, branchContractMap M W u ≠ v := by
+    intro u heq; unfold branchContractMap at heq
+    cases hf : W.find? (fun j => decide (u ∈ M.branch.getD j [])) with
+    | none =>
+      rw [hf] at heq; subst heq
+      exact absurd (decide_eq_true (List.mem_toFinset.mp hvB)) (List.find?_eq_none.mp hf _ hWt_mem)
+    | some j =>
+      rw [hf] at heq
+      exact hv_notZ (List.mem_toFinset.mpr (List.mem_map.mpr ⟨j, List.mem_of_find?_eq_some hf, heq⟩))
+  rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩
+  · exact hφ_ne _ h2
+  · exact hφ_ne _ h1
 
 lemma matched_unmatched_total_verts_le
     {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ} {W : List ℕ} {ps : List Path}
@@ -40,58 +102,8 @@ lemma matched_unmatched_total_verts_le
     exact ⟨ht.1, (hm_matched_0 t ht.1).mp ht.2⟩
   have htot_m := matched_total_verts_le hG hMod hWnd hWlt hWdisjX hps
     hvL_spec (le_refl ps.length) (fun i hi => ⟨(hm_done i hi).1, (hm_done i hi).2.1⟩)
-  have hWdisj_idx : ∀ a < W.length, ∀ b < W.length, a ≠ b →
-      Disjoint (M.branch.getD (W.getD a 0) []).toFinset (M.branch.getD (W.getD b 0) []).toFinset := by
-    intro a ha b hb hne
-    rw [List.getD_eq_getElem W 0 ha, List.getD_eq_getElem W 0 hb, Finset.disjoint_left]
-    intro v h1 h2
-    have hWne : W[a]'ha ≠ W[b]'hb := fun heq => hne ((List.Nodup.getElem_inj_iff hWnd).mp heq)
-    exact Set.disjoint_left.mp (hMod.2.2.2.2.1 _ (hWlt _ (List.getElem_mem ha))
-      _ (hWlt _ (List.getElem_mem hb)) hWne) (List.mem_toFinset.mp h1) (List.mem_toFinset.mp h2)
-  have hdrop_notB : ∀ i < ps.length, ∀ v ∈ (ps.getD i ⟨[], []⟩).verts.dropLast, ∀ t < W.length,
-      v ∉ (M.branch.getD (W.getD t 0) []).toFinset := by
-    intro i hi v hv t ht hvB
-    have hPi := hps.1 _ (List.getElem_mem hi)
-    rw [List.getD_eq_getElem ps _ hi] at hv
-    have hv_mem : v ∈ (ps[i]'hi).verts := List.mem_of_mem_dropLast hv
-    have hv_nelast : v ≠ (ps[i]'hi).last := by
-      have hne := hPi.1.1; have hnd := hPi.1.2.1
-      have hsplit := (List.dropLast_append_getLast hne).symm
-      have hlast_eq : (ps[i]'hi).last = (ps[i]'hi).verts.getLast hne := by
-        rw [Flow.path_last_eq_getElem hne, List.getLast_eq_getElem]
-      rw [hlast_eq]; intro heq; rw [hsplit] at hnd
-      exact (List.nodup_append.mp hnd).2.2 v hv _ (List.mem_singleton_self _) heq
-    have hv_notZ : v ∉ branchRepSet M W := fun hZ => hv_nelast (hPi.2.2.2.2 v hv_mem hZ)
-    have hWt_mem : W.getD t 0 ∈ W := by rw [List.getD_eq_getElem W 0 ht]; exact List.getElem_mem ht
-    have hv_notX : v ∉ X := fun hX => Finset.disjoint_left.mp (hWdisjX _ hWt_mem) hvB hX
-    have hv_nefirst : v ≠ (ps[i]'hi).first := fun heq => hv_notX (heq ▸ hPi.2.1)
-    obtain ⟨idx, hidx, hveq⟩ := List.getElem_of_mem hv_mem
-    have hidx_pos : 0 < idx := by
-      by_contra h0; have : idx = 0 := by wr_omega
-      subst this; exact hv_nefirst (by rw [Flow.path_first_eq_getElem hPi.1.1, hveq])
-    have he_lt : idx - 1 < (ps[i]'hi).edges.length := by have := hPi.1.2.2.1; wr_omega
-    obtain ⟨hm, _, hjoin⟩ := hPi.1.2.2.2.2 ⟨idx - 1, he_lt⟩
-    have hmG : (ps[i]'hi).edges[idx - 1]'he_lt < G.m := by
-      simpa [contractOnBranches, redirectGraph, Graph.m] using hm
-    have hedge_eq : (contractOnBranches G M W).edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hm⟩ =
-        (branchContractMap M W (G.edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hmG⟩).1,
-         branchContractMap M W (G.edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hmG⟩).2) := by
-      simp [contractOnBranches, redirectGraph, Graph.edge]; exact ⟨rfl, rfl⟩
-    change Joins ((contractOnBranches G M W).edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hm⟩)
-      ((ps[i]'hi).verts.getD (idx - 1) 0) ((ps[i]'hi).verts.getD ((idx - 1) + 1) 0) at hjoin
-    rw [hedge_eq, Nat.sub_add_cancel hidx_pos, List.getD_eq_getElem _ _ hidx, hveq] at hjoin
-    have hφ_ne : ∀ u, branchContractMap M W u ≠ v := by
-      intro u heq; unfold branchContractMap at heq
-      cases hf : W.find? (fun j => decide (u ∈ M.branch.getD j [])) with
-      | none =>
-        rw [hf] at heq; subst heq
-        exact absurd (decide_eq_true (List.mem_toFinset.mp hvB)) (List.find?_eq_none.mp hf _ hWt_mem)
-      | some j =>
-        rw [hf] at heq
-        exact hv_notZ (List.mem_toFinset.mpr (List.mem_map.mpr ⟨j, List.mem_of_find?_eq_some hf, heq⟩))
-    rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩
-    · exact hφ_ne _ h2
-    · exact hφ_ne _ h1
+  have hWdisj_idx := branch_disj_at_W hMod hWnd hWlt
+  have hdrop_notB := path_dropLast_not_mem_branch hWdisjX hps
   have hcVLs_nd : cVLs.flatten.Nodup := by
     rw [List.nodup_flatten]
     refine ⟨fun l hl => ?_, ?_⟩
@@ -215,58 +227,8 @@ def mkAssembledCliqueData
   have htot_m := matched_total_verts_le hG hMod hWnd hWlt hWdisjX hps
     (fun t ht => ⟨(hvL_spec t ht).1, (hvL_spec t ht).2.1⟩) (le_refl ps.length)
     (fun i hi => ⟨(hm_done i hi).1, (hm_done i hi).2.1⟩)
-  have hWdisj_idx : ∀ a < W.length, ∀ b < W.length, a ≠ b →
-      Disjoint (M.branch.getD (W.getD a 0) []).toFinset (M.branch.getD (W.getD b 0) []).toFinset := by
-    intro a ha b hb hne
-    rw [List.getD_eq_getElem W 0 ha, List.getD_eq_getElem W 0 hb, Finset.disjoint_left]
-    intro v h1 h2
-    have hWne : W[a]'ha ≠ W[b]'hb := fun heq => hne ((List.Nodup.getElem_inj_iff hWnd).mp heq)
-    exact Set.disjoint_left.mp (hMod.2.2.2.2.1 _ (hWlt _ (List.getElem_mem ha))
-      _ (hWlt _ (List.getElem_mem hb)) hWne) (List.mem_toFinset.mp h1) (List.mem_toFinset.mp h2)
-  have hdrop_notB : ∀ i < ps.length, ∀ v ∈ (ps.getD i ⟨[], []⟩).verts.dropLast, ∀ t < W.length,
-      v ∉ (M.branch.getD (W.getD t 0) []).toFinset := by
-    intro i hi v hv t ht hvB
-    have hPi := hps.1 _ (List.getElem_mem hi)
-    rw [List.getD_eq_getElem ps _ hi] at hv
-    have hv_mem : v ∈ (ps[i]'hi).verts := List.mem_of_mem_dropLast hv
-    have hv_nelast : v ≠ (ps[i]'hi).last := by
-      have hne := hPi.1.1; have hnd := hPi.1.2.1
-      have hsplit := (List.dropLast_append_getLast hne).symm
-      have hlast_eq : (ps[i]'hi).last = (ps[i]'hi).verts.getLast hne := by
-        rw [Flow.path_last_eq_getElem hne, List.getLast_eq_getElem]
-      rw [hlast_eq]; intro heq; rw [hsplit] at hnd
-      exact (List.nodup_append.mp hnd).2.2 v hv _ (List.mem_singleton_self _) heq
-    have hv_notZ : v ∉ branchRepSet M W := fun hZ => hv_nelast (hPi.2.2.2.2 v hv_mem hZ)
-    have hWt_mem : W.getD t 0 ∈ W := by rw [List.getD_eq_getElem W 0 ht]; exact List.getElem_mem ht
-    have hv_notX : v ∉ X := fun hX => Finset.disjoint_left.mp (hWdisjX _ hWt_mem) hvB hX
-    have hv_nefirst : v ≠ (ps[i]'hi).first := fun heq => hv_notX (heq ▸ hPi.2.1)
-    obtain ⟨idx, hidx, hveq⟩ := List.getElem_of_mem hv_mem
-    have hidx_pos : 0 < idx := by
-      by_contra h0; have : idx = 0 := by wr_omega
-      subst this; exact hv_nefirst (by rw [Flow.path_first_eq_getElem hPi.1.1, hveq])
-    have he_lt : idx - 1 < (ps[i]'hi).edges.length := by have := hPi.1.2.2.1; wr_omega
-    obtain ⟨hm, _, hjoin⟩ := hPi.1.2.2.2.2 ⟨idx - 1, he_lt⟩
-    have hmG : (ps[i]'hi).edges[idx - 1]'he_lt < G.m := by
-      simpa [contractOnBranches, redirectGraph, Graph.m] using hm
-    have hedge_eq : (contractOnBranches G M W).edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hm⟩ =
-        (branchContractMap M W (G.edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hmG⟩).1,
-         branchContractMap M W (G.edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hmG⟩).2) := by
-      simp [contractOnBranches, redirectGraph, Graph.edge]; exact ⟨rfl, rfl⟩
-    change Joins ((contractOnBranches G M W).edge ⟨(ps[i]'hi).edges[idx - 1]'he_lt, hm⟩)
-      ((ps[i]'hi).verts.getD (idx - 1) 0) ((ps[i]'hi).verts.getD ((idx - 1) + 1) 0) at hjoin
-    rw [hedge_eq, Nat.sub_add_cancel hidx_pos, List.getD_eq_getElem _ _ hidx, hveq] at hjoin
-    have hφ_ne : ∀ u, branchContractMap M W u ≠ v := by
-      intro u heq; unfold branchContractMap at heq
-      cases hf : W.find? (fun j => decide (u ∈ M.branch.getD j [])) with
-      | none =>
-        rw [hf] at heq; subst heq
-        exact absurd (decide_eq_true (List.mem_toFinset.mp hvB)) (List.find?_eq_none.mp hf _ hWt_mem)
-      | some j =>
-        rw [hf] at heq
-        exact hv_notZ (List.mem_toFinset.mpr (List.mem_map.mpr ⟨j, List.mem_of_find?_eq_some hf, heq⟩))
-    rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩
-    · exact hφ_ne _ h2
-    · exact hφ_ne _ h1
+  have hWdisj_idx := branch_disj_at_W hMod hWnd hWlt
+  have hdrop_notB := path_dropLast_not_mem_branch hWdisjX hps
   have hslot1_lt : ∀ x ∈ slot1.take ps.length, x < W.length := by
     intro x hx
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
@@ -297,32 +259,52 @@ def mkAssembledCliqueData
     intro a ha b hb hne
     rw [List.getD_eq_getElem slotFull 0 (by wr_omega), List.getD_eq_getElem slotFull 0 (by wr_omega)]
     exact fun heq => hne ((List.Nodup.getElem_inj_iff hslotFull_nd).mp heq)
+  have hcV_lt : ∀ a < ps.length,
+      cVAll.getD a [] = (ps.getD a ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD a 0) := fun a ha => by
+    rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
+      ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done a ha).2.2.1]
+  have hcV_ge : ∀ (a : ℕ) (ha_ge : ps.length ≤ a) (ha_lt : a < ps.length + δ),
+      cVAll.getD a [] = vL (unm[a - ps.length]'(by wr_omega)) := fun a ha_ge ha_lt => by
+    rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
+    simp only [List.getElem_map, hcVLs_len]
+  have hslot_lt : ∀ a < ps.length, slotFull.getD a 0 = slot1.getD a 0 := fun a ha => by
+    rw [List.getD_eq_getElem slotFull 0 (by wr_omega),
+      List.getElem_append_left (by simp [ha]; wr_omega),
+      List.getElem_take, ← List.getD_eq_getElem slot1 0 (by wr_omega)]
+  have hslot_ge : ∀ (a : ℕ) (ha_ge : ps.length ≤ a) (ha_lt : a < ps.length + δ),
+      slotFull.getD a 0 = unm[a - ps.length]'(by wr_omega) := fun a ha_ge ha_lt => by
+    rw [List.getD_eq_getElem slotFull 0 (by wr_omega),
+      List.getElem_append_right (by simp; wr_omega)]
+    simp only [List.length_take_of_le (by wr_omega : ps.length ≤ slot1.length)]
   have hbranch_sub_cV : ∀ a < ps.length + δ,
       (M.branch.getD (W.getD (slotFull.getD a 0) 0) []).toFinset ⊆ (cVFn a).toFinset := by
     intro a ha v hv
     rw [hu_cVFn a (by wr_omega)]
     by_cases hak : a < ps.length
-    · have hslot_eq : slotFull.getD a 0 = slot1.getD a 0 := by
-        rw [List.getD_eq_getElem slotFull 0 (by wr_omega),
-          List.getElem_append_left (by simp [hak]; wr_omega),
-          List.getElem_take, ← List.getD_eq_getElem slot1 0 (by wr_omega)]
-      rw [hslot_eq] at hv
-      have hcV_eq : cVAll.getD a [] = (ps.getD a ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD a 0) := by
-        rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
-          ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done a hak).2.2.1]
-      rw [hcV_eq, List.toFinset_append]
+    · rw [hslot_lt a hak] at hv
+      rw [hcV_lt a hak, List.toFinset_append]
       exact Finset.mem_union_right _ ((hvL_spec _ (hm_done a hak).1).2.1.symm ▸ hv)
     · have ha_unm : a - ps.length < unm.length := by wr_omega
-      have hslot_eq : slotFull.getD a 0 = unm[a - ps.length]'ha_unm := by
-        rw [List.getD_eq_getElem slotFull 0 (by wr_omega),
-          List.getElem_append_right (by simp; wr_omega)]
-        simp only [List.length_take_of_le (by wr_omega : ps.length ≤ slot1.length)]
-      rw [hslot_eq] at hv
-      have hcV_eq : cVAll.getD a [] = vL (unm[a - ps.length]'ha_unm) := by
-        rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
-        simp only [List.getElem_map, hcVLs_len]
-      rw [hcV_eq, (hvL_spec _ (hunm_sub _ (List.getElem_mem ha_unm)).1).2.1]
+      rw [hslot_ge a (by wr_omega) ha] at hv
+      rw [hcV_ge a (by wr_omega) ha, (hvL_spec _ (hunm_sub _ (List.getElem_mem ha_unm)).1).2.1]
       exact hv
+  have hcV_disj_mixed : ∀ a < ps.length, ∀ b < ps.length + δ, ¬ b < ps.length →
+      Disjoint (cVAll.getD a []).toFinset (cVAll.getD b []).toFinset := by
+    intro a hak b hb hbk
+    have hb_unm : b - ps.length < unm.length := by wr_omega
+    rw [hcV_lt a hak, hcV_ge b (by wr_omega) hb, Finset.disjoint_left]
+    intro v hv1 hv2
+    have htb := (hunm_sub _ (List.getElem_mem hb_unm)).1
+    have hvBb : v ∈ (M.branch.getD (W.getD (unm[b - ps.length]'hb_unm) 0) []).toFinset :=
+      (hvL_spec _ htb).2.1 ▸ hv2
+    simp only [List.toFinset_append, Finset.mem_union, List.mem_toFinset] at hv1
+    rcases hv1 with hv1 | hv1
+    · exact hdrop_notB a hak v hv1 _ htb hvBb
+    · have hne : slot1.getD a 0 ≠ unm[b - ps.length]'hb_unm := by
+        have := hslotFull_inj a (by wr_omega) b hb (by wr_omega)
+        rwa [hslot_lt a hak, hslot_ge b (by wr_omega) hb] at this
+      exact Finset.disjoint_left.mp (hWdisj_idx _ (hm_done a hak).1 _ htb hne)
+        ((hvL_spec _ (hm_done a hak).1).2.1 ▸ List.mem_toFinset.mpr hv1) hvBb
   exact
     { names := ps.map Path.first
       names_len := List.length_map ..
@@ -349,31 +331,22 @@ def mkAssembledCliqueData
         intro c hc
         rw [hu_cVFn c (by wr_omega)]
         by_cases hck : c < ps.length
-        · have hcV_eq : cVAll.getD c [] = (ps.getD c ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD c 0) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
-              ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done c hck).2.2.1]
-          rw [hcV_eq, List.nodup_append]
+        · rw [hcV_lt c hck, List.nodup_append]
           have hPc := hps.1 _ (List.getElem_mem hck)
           refine ⟨by rw [List.getD_eq_getElem ps _ hck, List.dropLast_eq_take]; exact hPc.1.2.1.take,
             (hvL_spec _ (hm_done c hck).1).1, fun a ha b hb heq => ?_⟩
           subst heq
           exact hdrop_notB c hck a ha _ (hm_done c hck).1 ((hvL_spec _ (hm_done c hck).1).2.1 ▸ List.mem_toFinset.mpr hb)
         · have hc_unm : c - ps.length < unm.length := by wr_omega
-          have hcV_eq : cVAll.getD c [] = vL (unm[c - ps.length]'hc_unm) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
-            simp only [List.getElem_map, hcVLs_len]
-          rw [hcV_eq]; exact (hvL_spec _ (hunm_sub _ (List.getElem_mem hc_unm)).1).1
+          rw [hcV_ge c (by wr_omega) hc]; exact (hvL_spec _ (hunm_sub _ (List.getElem_mem hc_unm)).1).1
       cV_tree := by
         intro c hc
         rw [hu_cVFn c (by wr_omega), hu_cTFn c (by wr_omega)]
         by_cases hck : c < ps.length
-        · have hcV_eq : cVAll.getD c [] = (ps.getD c ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD c 0) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
-              ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done c hck).2.2.1]
-          have hcT_eq : cTAll.getD c [] = (ps.getD c ⟨[], []⟩).edges ++ teL (slot1.getD c 0) := by
+        · have hcT_eq : cTAll.getD c [] = (ps.getD c ⟨[], []⟩).edges ++ teL (slot1.getD c 0) := by
             rw [List.getD_eq_getElem cTAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
               ← List.getD_eq_getElem cTLs [] (by wr_omega), (hm_done c hck).2.2.2]
-          rw [hcV_eq, hcT_eq, List.toFinset_append, (hvL_spec _ (hm_done c hck).1).2.1]
+          rw [hcV_lt c hck, hcT_eq, List.toFinset_append, (hvL_spec _ (hm_done c hck).1).2.1]
           have ht := (hm_done c hck).1
           have hWt_mem : W.getD (slot1.getD c 0) 0 ∈ W := by
             rw [List.getD_eq_getElem W 0 ht]; exact List.getElem_mem ht
@@ -383,101 +356,29 @@ def mkAssembledCliqueData
             (hvL_spec _ ht).2.2 hPc (by have h1 := (hm_done c hck).2.1; rwa [List.getD_eq_getElem ps _ hck] at h1)).2
         · have hc_unm : c - ps.length < unm.length := by wr_omega
           have ht_lt := (hunm_sub _ (List.getElem_mem hc_unm)).1
-          have hcV_eq : cVAll.getD c [] = vL (unm[c - ps.length]'hc_unm) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
-            simp only [List.getElem_map, hcVLs_len]
           have hcT_eq : cTAll.getD c [] = teL (unm[c - ps.length]'hc_unm) := by
             rw [List.getD_eq_getElem cTAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
             simp only [List.getElem_map, hcTLs_len]
-          rw [hcV_eq, hcT_eq, (hvL_spec _ ht_lt).2.1]
+          rw [hcV_ge c (by wr_omega) hc, hcT_eq, (hvL_spec _ ht_lt).2.1]
           exact (hvL_spec _ ht_lt).2.2
       cV_disj := by
         intro a ha b hb hab
         rw [hu_cVFn a (by wr_omega), hu_cVFn b (by wr_omega)]
         by_cases hak : a < ps.length <;> by_cases hbk : b < ps.length
-        · have h1 : cVAll.getD a [] = (ps.getD a ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD a 0) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
-              ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done a hak).2.2.1]
-          have h2 : cVAll.getD b [] = (ps.getD b ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD b 0) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
-              ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done b hbk).2.2.1]
-          rw [h1, h2]; exact (htot_m.2 a hak b hbk hab).1
-        · have hb_unm : b - ps.length < unm.length := by wr_omega
-          have h1 : cVAll.getD a [] = (ps.getD a ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD a 0) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
-              ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done a hak).2.2.1]
-          have h2 : cVAll.getD b [] = vL (unm[b - ps.length]'hb_unm) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
-            simp only [List.getElem_map, hcVLs_len]
-          rw [h1, h2, Finset.disjoint_left]
-          intro v hv1 hv2
-          have htb := (hunm_sub _ (List.getElem_mem hb_unm)).1
-          have hvBb : v ∈ (M.branch.getD (W.getD (unm[b - ps.length]'hb_unm) 0) []).toFinset :=
-            (hvL_spec _ htb).2.1 ▸ hv2
-          simp only [List.toFinset_append, Finset.mem_union, List.mem_toFinset] at hv1
-          rcases hv1 with hv1 | hv1
-          · exact hdrop_notB a hak v hv1 _ htb hvBb
-          · have hne : slot1.getD a 0 ≠ unm[b - ps.length]'hb_unm := by
-              have := hslotFull_inj a ha b hb hab
-              have hsa : slotFull.getD a 0 = slot1.getD a 0 := by
-                rw [List.getD_eq_getElem slotFull 0 (by wr_omega),
-                  List.getElem_append_left (by simp [hak]; wr_omega),
-                  List.getElem_take, ← List.getD_eq_getElem slot1 0 (by wr_omega)]
-              have hsb : slotFull.getD b 0 = unm[b - ps.length]'hb_unm := by
-                rw [List.getD_eq_getElem slotFull 0 (by wr_omega),
-                  List.getElem_append_right (by simp; wr_omega)]
-                simp only [List.length_take_of_le (by wr_omega : ps.length ≤ slot1.length)]
-              rwa [hsa, hsb] at this
-            exact Finset.disjoint_left.mp (hWdisj_idx _ (hm_done a hak).1 _ htb hne)
-              ((hvL_spec _ (hm_done a hak).1).2.1 ▸ List.mem_toFinset.mpr hv1) hvBb
-        · have ha_unm : a - ps.length < unm.length := by wr_omega
-          have h1 : cVAll.getD a [] = vL (unm[a - ps.length]'ha_unm) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
-            simp only [List.getElem_map, hcVLs_len]
-          have h2 : cVAll.getD b [] = (ps.getD b ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD b 0) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
-              ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done b hbk).2.2.1]
-          rw [h1, h2, Finset.disjoint_left]
-          intro v hv1 hv2
-          have hta := (hunm_sub _ (List.getElem_mem ha_unm)).1
-          have hvBa : v ∈ (M.branch.getD (W.getD (unm[a - ps.length]'ha_unm) 0) []).toFinset :=
-            (hvL_spec _ hta).2.1 ▸ hv1
-          simp only [List.toFinset_append, Finset.mem_union, List.mem_toFinset] at hv2
-          rcases hv2 with hv2 | hv2
-          · exact hdrop_notB b hbk v hv2 _ hta hvBa
-          · have hne : unm[a - ps.length]'ha_unm ≠ slot1.getD b 0 := by
-              have := hslotFull_inj a ha b hb hab
-              have hsa : slotFull.getD a 0 = unm[a - ps.length]'ha_unm := by
-                rw [List.getD_eq_getElem slotFull 0 (by wr_omega),
-                  List.getElem_append_right (by simp; wr_omega)]
-                simp only [List.length_take_of_le (by wr_omega : ps.length ≤ slot1.length)]
-              have hsb : slotFull.getD b 0 = slot1.getD b 0 := by
-                rw [List.getD_eq_getElem slotFull 0 (by wr_omega),
-                  List.getElem_append_left (by simp [hbk]; wr_omega),
-                  List.getElem_take, ← List.getD_eq_getElem slot1 0 (by wr_omega)]
-              rwa [hsa, hsb] at this
-            exact Finset.disjoint_left.mp (hWdisj_idx _ hta _ (hm_done b hbk).1 hne)
-              hvBa ((hvL_spec _ (hm_done b hbk).1).2.1 ▸ List.mem_toFinset.mpr hv2)
+        · rw [hcV_lt a hak, hcV_lt b hbk]; exact (htot_m.2 a hak b hbk hab).1
+        · exact hcV_disj_mixed a hak b hb hbk
+        · exact (hcV_disj_mixed b hbk a ha hak).symm
         · have ha_unm : a - ps.length < unm.length := by wr_omega
           have hb_unm : b - ps.length < unm.length := by wr_omega
-          have h1 : cVAll.getD a [] = vL (unm[a - ps.length]'ha_unm) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
-            simp only [List.getElem_map, hcVLs_len]
-          have h2 : cVAll.getD b [] = vL (unm[b - ps.length]'hb_unm) := by
-            rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_right (by wr_omega)]
-            simp only [List.getElem_map, hcVLs_len]
           have hta := (hunm_sub _ (List.getElem_mem ha_unm)).1
           have htb := (hunm_sub _ (List.getElem_mem hb_unm)).1
           have hne : unm[a - ps.length]'ha_unm ≠ unm[b - ps.length]'hb_unm := fun heq =>
             hab (by have := (List.Nodup.getElem_inj_iff (List.nodup_range.filter _)).mp heq; wr_omega)
-          rw [h1, h2, (hvL_spec _ hta).2.1, (hvL_spec _ htb).2.1]
+          rw [hcV_ge a (by wr_omega) ha, hcV_ge b (by wr_omega) hb, (hvL_spec _ hta).2.1, (hvL_spec _ htb).2.1]
           exact hWdisj_idx _ hta _ htb hne
       cV_named := by
         intro r hr
         rw [hu_cVFn r (by wr_omega)]
-        have hcV_eq : cVAll.getD r [] = (ps.getD r ⟨[], []⟩).verts.dropLast ++ vL (slot1.getD r 0) := by
-          rw [List.getD_eq_getElem cVAll [] (by wr_omega), List.getElem_append_left (by wr_omega),
-            ← List.getD_eq_getElem cVLs [] (by wr_omega), (hm_done r hr).2.2.1]
         have hname_eq : (ps.map Path.first).getD r 0 = (ps[r]'hr).first := by
           rw [List.getD_eq_getElem _ _ (by simp [hr]), List.getElem_map]
         have hPr := hps.1 _ (List.getElem_mem hr)
@@ -486,7 +387,7 @@ def mkAssembledCliqueData
           rw [List.getD_eq_getElem W 0 ht]; exact List.getElem_mem ht
         have hB_disjX : Disjoint (vL (slot1.getD r 0)).toFinset X := by
           rw [(hvL_spec _ ht).2.1]; exact hWdisjX _ hWt_mem
-        rw [hcV_eq, hname_eq, List.getD_eq_getElem ps _ hr]
+        rw [hcV_lt r hr, hname_eq, List.getD_eq_getElem ps _ hr]
         ext v
         simp only [List.toFinset_append, Finset.mem_inter, Finset.mem_union, List.mem_toFinset,
           Finset.mem_singleton]

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TDToSBDMath
 public import MinorDecomp.Lean.Centroid
 public import MinorDecomp.Lean.HGraphStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The counts and flags behind the pruning of Main Lemma 4.2

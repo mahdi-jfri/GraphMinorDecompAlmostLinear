@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPasteProcs
 public import MinorDecomp.Surface.PasteMain
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Band Skeleton Driver & Single-Face Paste (`bandBuildSkelMain`, `bandPasteTwo`)

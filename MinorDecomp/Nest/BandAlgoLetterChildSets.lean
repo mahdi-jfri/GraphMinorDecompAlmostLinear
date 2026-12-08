@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterChildRays
 public import MinorDecomp.Nest.BandAlgoPlanarCertSpheresHelpers
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sets of the child of a letter band at level `0` (Lemma 10.7)

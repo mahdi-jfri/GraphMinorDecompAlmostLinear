@@ -13,6 +13,7 @@ import MinorDecomp.Nest.BandAlgoGlueChordsDefs
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Per-Level Segment Builder — First Half (`BandAlgoLetterCrossRunSphereLvlSegsA`)

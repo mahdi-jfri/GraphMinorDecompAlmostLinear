@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107Full
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The levels of a picture of Lemma 10.7

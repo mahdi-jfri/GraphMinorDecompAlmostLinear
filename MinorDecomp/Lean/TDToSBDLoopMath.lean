@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TDToSBDSplitOne
 public import MinorDecomp.Lean.TDToSBDStep
 public import MinorDecomp.Lean.TDToSBDStar
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The facts behind the split loop of Main Lemma 4.2

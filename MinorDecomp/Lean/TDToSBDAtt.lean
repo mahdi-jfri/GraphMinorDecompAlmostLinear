@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.CliqTD
 public import MinorDecomp.Lean.SBDMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The leaves of Main Lemma 4.2, by the query of Lemma 3.16

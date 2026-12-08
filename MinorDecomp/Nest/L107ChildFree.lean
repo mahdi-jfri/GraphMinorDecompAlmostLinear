@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildFreeFacts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The free vertices and edges of the planar children step

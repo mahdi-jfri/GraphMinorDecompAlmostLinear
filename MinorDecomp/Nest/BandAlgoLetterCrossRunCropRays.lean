@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropA
 public import MinorDecomp.Nest.BandAlgoCropProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Radial path path-Contact Scanner (Call 7) for Crosscap Lemma 10.7

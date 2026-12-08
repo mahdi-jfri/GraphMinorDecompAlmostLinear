@@ -1,7 +1,8 @@
 module
 
-public import MinorDecomp.Drivers.SmallSocietySearchBounds
+public import MinorDecomp.Drivers.SmallSocietySearchTime
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The small society fallback

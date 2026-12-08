@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineDriverZeta
 public import MinorDecomp.Dyn.WramRefineTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # From the closure stage to the torso stage of `refRefine`

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDReplaceGlue
 import MinorDecomp.Lean.SBDReplaceValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Node replacement in a stored superbranch decomposition (Korhonen, Lemma 8.5)

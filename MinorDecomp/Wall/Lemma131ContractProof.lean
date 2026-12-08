@@ -5,6 +5,7 @@ import MinorDecomp.Wall.Lemma131ModuleMain
 import MinorDecomp.Wall.L131CylModule
 import MinorDecomp.Society.DiskAlgo
 import MinorDecomp.Lean.TubrAlgoLeanContract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unconditional Proof of `Lemma131Contract` (Lemma 13.1)

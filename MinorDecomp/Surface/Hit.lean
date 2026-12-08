@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Surface.HitInv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A hit gives the next stage

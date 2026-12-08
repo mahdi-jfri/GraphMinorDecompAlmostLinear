@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildCylStageSpecs
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Plain Specification and Heap-Split Helpers for Stage 5 (`L107ChildCylStage5Facts`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.ML44Lay
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sizes of Main Lemma 4.4 in closed form

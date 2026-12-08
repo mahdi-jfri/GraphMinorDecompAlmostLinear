@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131WorkDriver
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-4A Working-Society Composed Drivers for Lemma 13.1

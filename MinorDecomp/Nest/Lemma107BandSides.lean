@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107BandData
 public import MinorDecomp.Nest.PlanarSplitHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sides of the traces of a band sphere

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Combine
 import MinorDecomp.Lean.Bodlaender
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Correctness of stitching torso tree decompositions (Korhonen, Main Lemma 4.8)

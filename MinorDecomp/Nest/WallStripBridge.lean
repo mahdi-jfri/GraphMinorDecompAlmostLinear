@@ -7,6 +7,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Sublists
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bridging `Wall.Lemma106` and Cycle Restricting to `DrawnIsolatedStrip`

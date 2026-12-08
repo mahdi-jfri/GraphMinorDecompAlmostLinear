@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.UnbrLeanMergeTD
 public import MinorDecomp.Lean.UnbrLeanEnumMath
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The graph of a leaf (Main Lemma 4.9)

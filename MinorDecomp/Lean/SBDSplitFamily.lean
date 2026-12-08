@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Family splitting on dynamic superbranch decompositions (Korhonen, Lemma 8.3)

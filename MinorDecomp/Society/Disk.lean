@@ -12,6 +12,7 @@ import MinorDecomp.Torso.AddChords
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Tactic.IntervalCases
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (A vortex-free disk test) — mathematical part

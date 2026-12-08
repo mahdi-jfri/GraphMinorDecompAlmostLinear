@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.LeanContractMain
 public import MinorDecomp.Lean.ML44Main
 public import MinorDecomp.Lean.ML45Main
 public import MinorDecomp.Lean.ML48Main
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `LeanContract` from Main Lemma 4.7

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Child
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The legs of the gap radial paths

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UpWLMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The time of Main Lemma 4.4 in closed form

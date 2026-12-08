@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.DynMSO2Rep
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical Bridge and Shared-Bag Check for `dynAddEdge`

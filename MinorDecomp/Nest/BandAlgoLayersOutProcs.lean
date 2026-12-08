@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLayersMaskMath
 public import MinorDecomp.Nest.BandAlgoPasteTwo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Linear-Time Word-RAM Procedures for Band Outputs (`Vout`, `Eout`, `opening`, `cut`, `join`, `sel`)

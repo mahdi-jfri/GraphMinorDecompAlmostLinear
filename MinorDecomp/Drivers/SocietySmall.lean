@@ -6,6 +6,7 @@ public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Small-input helper `societySmall`, block fill, and overlapping copy

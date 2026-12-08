@@ -13,6 +13,7 @@ import MinorDecomp.Nest.BandAlgoGluePlanar2
 import all MinorDecomp.Nest.CycleSplit
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Pure Mathematical Facts Derivation (`BandAlgoLetterHandleRunHostFacts`)

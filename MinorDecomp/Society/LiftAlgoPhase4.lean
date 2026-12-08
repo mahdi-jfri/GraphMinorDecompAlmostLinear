@@ -7,6 +7,7 @@ public import MinorDecomp.Society.LiftAlgoDrivers
 public import MinorDecomp.Society.LiftAlgoFrame
 public import MinorDecomp.Society.LiftAlgoEmit
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 4 Word-RAM drivers for Lemma 8.7 (`Lift`)

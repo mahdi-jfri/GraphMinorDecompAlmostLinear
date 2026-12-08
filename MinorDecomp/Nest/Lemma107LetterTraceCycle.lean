@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.ChildMapLemmas
 public import MinorDecomp.Nest.Lemma107Layers
 public import MinorDecomp.Nest.Lemma107LetterChord
 public import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Tracing a cycle through the cells of a sphere

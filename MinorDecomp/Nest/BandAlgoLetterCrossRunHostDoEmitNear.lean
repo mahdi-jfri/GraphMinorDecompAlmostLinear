@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDefs
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostEmit
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Emitter Wrapper 1: Top Nodes and Near Sphere Cells (`lcRunHostDoEmitNear`)

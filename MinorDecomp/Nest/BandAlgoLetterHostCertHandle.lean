@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHostCertNear
 public import MinorDecomp.Nest.LetterHandleHostCells
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of a handle band, from the program's map: the program in the terms of the proof

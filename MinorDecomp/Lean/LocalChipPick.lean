@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalChipRecMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The choice of the branching vertex (for Korhonen's Lemma 7.3)

@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.SmallSocietyChecker
 import MinorDecomp.Maps.Basic
 import Mathlib.Data.Finset.Max
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Testing two-table flag orbits

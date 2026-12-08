@@ -8,6 +8,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM generator for `topRowGridAllowed g a` (`SplitAllowedAlgo`)

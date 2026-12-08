@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineGraftModChain5
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The lengths of the work arrays of the graft

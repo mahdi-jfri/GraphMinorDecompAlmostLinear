@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHostCertCross
 import all MinorDecomp.Nest.CycleSplit
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of a crosscap band, from the program's map: the pasted map
@@ -66,6 +67,8 @@ theorem flagN_eq : flagN I = nearFlag sph (I.fOpenLabs.getD 0 0) (I.fOpenLabs.ge
 
 /-! ## 2. The pasted map -/
 
+private lemma abstract_goal {P : Prop} (h : ∀ G : Prop, G = P → G) : P := h P rfl
+
 /-- **The pasted map of the program** (`buildCrossHostMap`, with the objects of the program):
 there is a `CrossHostMapData I` whose map is the map of the program, and whose outer face, hole
 and embeddings take the values of the flag tables of the program. -/
@@ -77,6 +80,7 @@ theorem exists_crossHostMapData :
       (∀ f hf, (D.embFarA f hf).1 =
         (st3 I).2.1 ((st2 I).2.1 ((st1 I).2.2 ((peelA I).2.2.1.getD f.1 0)))) ∧
       (∀ f hf, (D.embFarR f hf).1 = (st3 I).2.1 ((st2 I).2.2 ((peelR I).2.2.1.getD f.1 0))) := by
+  refine abstract_goal fun Goal hGoal => ?_
   -- 0. The three cuts of the program, each isomorphic to the cut of the proof, and the skeleton
   obtain ⟨-, ψA, hψA, hψAb⟩ :=
     lcPeelDet_spec I.farA.hM I.farA.hχ I.farA.isCycle I.farA.side
@@ -88,9 +92,13 @@ theorem exists_crossHostMapData :
     NodeMap.splitSide_isValid sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n))
   have hNχ : (nearOrig sph).eulerChar = 2 :=
     NodeMap.splitSide_eulerChar_eq_two sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n))
-  obtain ⟨f_outer, f_rect, f_open, hfo, hfr, hfop, hB_val, hB_chi, hB_nonori, hB_node,
-    hS_outer, hS_rect, hS_open, hne_or, hne_oo, hne_ro, hl_outer, hl_rect, hl_open, _⟩ :=
+  obtain ⟨f_outer, f_rect, f_open, hsk⟩ :=
     crosscapBandSkelDet_spec I.c0 I.c1 I.c2 I.c3 I.sX I.sG1 I.sY I.sG2 I.sR I.sL I.skel_nodup
+  have hsk1 := hsk.2.2.2.2.2.2.2
+  have hsk2 := hsk1.2.2.2.2.2.2
+  obtain ⟨hfo, hfr, hfop, hB_val, hB_chi, hB_nonori, hB_node, -⟩ := hsk
+  obtain ⟨hS_outer, hS_rect, hS_open, hne_or, hne_oo, hne_ro, -⟩ := hsk1
+  obtain ⟨hl_outer, hl_rect, hl_open, -⟩ := hsk2
   -- 1. Paste 1: the far side of the annulus into the face `0`
   let rA := (letterSeg I.Xb I.W2.startLab I.c0).length
   let xA : Fin I.farA.farMap.F := I.farA.farMap.faceStep^[rA] I.farA.bdry
@@ -102,11 +110,13 @@ theorem exists_crossHostMapData :
     intro v hBv hAv
     rw [hl_outer]
     exact List.mem_map.mpr ⟨v, I.paste1_disj ((hB_node v).mp hBv) ((ψA.isNode_iff v).mp hAv), rfl⟩
-  obtain ⟨inL1, inR1, hvL1, hvR1, hP1_val, hP1_chi, hP1_ori, hP1_node, hP1_L, hP1_R,
-    hSF1_L, hSF1_R, hSF1_LR⟩ :=
+  obtain ⟨inL1, inR1, hp1⟩ :=
     lcPasteNDet_spec (r := st1 I) (by rw [hfo, hxA_val]; rfl) hB_val
       (ψA.isValid_of I.farA.farMap_valid) hS_outer
       ((ψA.isSimpleFace_iff xA).mpr (I.farA.farMap_bdry_rotate rA).1) hxA_labs hdisj1
+  have hp1b := hp1.2.2.2.2.2.2
+  obtain ⟨hvL1, hvR1, hP1_val, hP1_chi, hP1_ori, hP1_node, -⟩ := hp1
+  obtain ⟨hP1_L, hP1_R, hSF1_L, hSF1_R, hSF1_LR⟩ := hp1b
   -- 2. Paste 2: the middle of the rectangle into the face `2`
   let f_rect1 := inL1 f_rect hne_or
   let rR := (letterSeg I.Xb I.S1.startLab I.c0).length
@@ -122,13 +132,15 @@ theorem exists_crossHostMapData :
     have h1' : v ∈ I.skelLabs ∨ I.farA.farMap.IsNode v :=
       ((hP1_node v).mp h1v).imp (hB_node v).mp (ψA.isNode_iff v).mp
     exact List.mem_map.mpr ⟨v, I.paste2_disj h1' ((ψR.isNode_iff v).mp hRv), rfl⟩
-  obtain ⟨inL2, inR2, hvL2, hvR2, hP2_val, hP2_chi, hP2_ori, hP2_node, hP2_L, hP2_R,
-    hSF2_L, hSF2_R, hSF2_LR⟩ :=
+  obtain ⟨inL2, inR2, hp2⟩ :=
     lcPasteNDet_spec (r := st2 I)
       (by rw [show f_rect1.1 = (st1 I).2.1 2 from (hvL1 _ _).trans (congrArg _ hfr), hxR_val]
           rfl)
       hP1_val (ψR.isValid_of I.farR.farMap_valid) ((hP1_L f_rect hne_or).2.1 hS_rect)
       ((ψR.isSimpleFace_iff xR).mpr (I.farR.farMap_bdry_rotate rR).1) hxR_labs hdisj2
+  have hp2b := hp2.2.2.2.2.2.2
+  obtain ⟨hvL2, hvR2, hP2_val, hP2_chi, hP2_ori, hP2_node, -⟩ := hp2
+  obtain ⟨hP2_L, hP2_R, hSF2_L, hSF2_R, hSF2_LR⟩ := hp2b
   -- 3. Paste 3: the near side of the sphere into the face `16`
   let f_open1 := inL1 f_open hne_oo
   have hf_open1_ne : ¬ (st1 I).1.SameFace f_rect1 f_open1 := fun h =>
@@ -152,8 +164,7 @@ theorem exists_crossHostMapData :
       · exact Or.inr (Or.inr ((ψR.isNode_iff v).mp hRv))
     exact List.mem_map.mpr ⟨v, I.paste3_disj h2'
       (I.nearMap_isNode_imp ((nearOrig_isNode_iff e v).mp ((ψN.isNode_iff v).mp hNv))), rfl⟩
-  obtain ⟨inL3, inR3, hvL3, hvR3, hP3_val, hP3_chi, hP3_ori, hP3_node, hP3_L, hP3_R,
-    hSF3_L, hSF3_R, hSF3_LR⟩ :=
+  obtain ⟨inL3, inR3, hp3⟩ :=
     lcPasteNDet_spec (r := st3 I)
       (by rw [show f_open2.1 = (st2 I).2.1 ((st1 I).2.1 16) from
             (hvL2 _ _).trans (congrArg _ ((hvL1 _ _).trans (congrArg _ hfop))), hxN_val]
@@ -161,6 +172,9 @@ theorem exists_crossHostMapData :
       hP2_val (ψN.isValid_of hNval)
       ((hP2_L f_open1 hf_open1_ne).2.1 ((hP1_L f_open hne_oo).2.1 hS_open))
       hxN_S hfOut_labs_eq hdisj3
+  have hp3b := hp3.2.2.2.2.2.2
+  obtain ⟨hvL3, hvR3, hP3_val, hP3_chi, hP3_ori, hP3_node, -⟩ := hp3
+  obtain ⟨hP3_L, hP3_R, hSF3_L, hSF3_R, hSF3_LR⟩ := hp3b
   -- 4. The three embeddings
   have hfsite_far : onChosenSide I.Ma.M.toMap I.farA.C I.farA.side I.fsite :=
     I.farA.onChosenSide_of_far I.fa_fsite I.far_W1 I.far_W2
@@ -304,6 +318,7 @@ theorem exists_crossHostMapData :
     embNear_ne_embFarR := fun f1 h1a h1b f2 h2 h => hSF3_LR _ _ _ _ h.symm
     embFarA_ne_embFarR := fun f1 h1 f2 h2 h => hSF2_LR _ _ _ _ ((hSF3_L _ _ _ _).mp h)
   }
+  rw [hGoal]
   refine ⟨D, rfl, by rw [hembA_val I.fsite hfsite_far], by rw [← hψNb]; exact hvR3 _ hhole_ne,
     hembN_val, hembA_val, hembR_val⟩
 

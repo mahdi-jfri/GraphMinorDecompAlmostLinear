@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UpWLFilter
 import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One step of Korhonen's Lemma 10.1

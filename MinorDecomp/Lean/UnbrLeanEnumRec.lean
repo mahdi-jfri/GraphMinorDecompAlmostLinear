@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanEnumBranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The recursion of Korhonen, Lemma 15.17

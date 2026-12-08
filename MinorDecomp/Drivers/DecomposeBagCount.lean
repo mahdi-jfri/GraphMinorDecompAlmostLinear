@@ -3,6 +3,7 @@ module
 public import MinorDecomp.TreeDecomp.BagOwnershipCorrect
 import MinorDecomp.Drivers.Contracts
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Counting bag entries

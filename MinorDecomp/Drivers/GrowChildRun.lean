@@ -1,8 +1,9 @@
 module
 
-public import MinorDecomp.Drivers.GrowChildCall
+public import MinorDecomp.Drivers.GrowChildPrepare
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Running Grow on one component bucket

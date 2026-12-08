@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueCrop
 public import MinorDecomp.Nest.BandAlgoGlueCells
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The lengths of written paths and cells (`bandRectTxLen`, `bandRectCellsLen`)

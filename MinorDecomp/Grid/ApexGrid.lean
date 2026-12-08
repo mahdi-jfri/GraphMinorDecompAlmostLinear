@@ -5,6 +5,7 @@ public import MinorDecomp.Grid.MarkedRows
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Apex grids to top-apex grids or clique minors (`[KPS, Lemma 5.7]`)

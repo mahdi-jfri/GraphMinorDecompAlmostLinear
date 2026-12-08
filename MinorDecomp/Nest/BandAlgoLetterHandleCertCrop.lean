@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.Lemma107LetterHandleRun
 import all MinorDecomp.Nest.InnerCropRing
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The computed restriction of a handle band is the restriction of Lemma 10.7

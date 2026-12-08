@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramLeanShallowInv
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Compress Preservation and the Loop Invariant for `rcShallowLoop`

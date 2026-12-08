@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterSphere
 public import MinorDecomp.Nest.Lemma107LetterHost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of the host of a crosscap band, as a statement

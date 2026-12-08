@@ -12,6 +12,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossRunRectFacts
 import MinorDecomp.Nest.BandAlgoLetterHandleCertLevels
 import all MinorDecomp.Nest.BandAlgoLetterHandleStrip
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Strip Facts for Stage (b) (`BandAlgoPlanarRunRectFacts`)

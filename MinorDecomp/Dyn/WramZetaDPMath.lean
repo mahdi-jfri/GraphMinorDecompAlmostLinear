@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramClAutWrap
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Per-Node `zetaDP` Transition Loops (`zetaStepApp`, `zetaStepLeaf`, `zetaStepOne`, `zetaStepTwo`)

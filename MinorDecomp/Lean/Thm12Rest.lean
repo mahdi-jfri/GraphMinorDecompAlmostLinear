@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.Thm12Stages
 public import MinorDecomp.Lean.Thm12Torsos
 public import MinorDecomp.Lean.Thm12PipeMath
 public import MinorDecomp.Lean.Thm12Rate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: Main Lemmas 4.3 to 4.9 and 4.8 on the store

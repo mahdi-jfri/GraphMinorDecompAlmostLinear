@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Mso.RuntimeExec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime `BagQuery` entry procedure (`bagQueryRuntime`, `bagQueryRuntime_meets`)

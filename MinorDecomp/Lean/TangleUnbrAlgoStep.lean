@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoDoSplit
 import MinorDecomp.Lean.TangleUnbrAlgoPairQueue
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified loop step (`connChipLoopStep`) for Korhonen's Lemma 11.4

@@ -8,6 +8,7 @@ public import MinorDecomp.Dyn.WramDynamicTD
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[Lean]` (`LeanContract`) Compatibility with `[Dyn2023]` Refinement and Shrinking

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Bodlaender
 public import MinorDecomp.Lean.UnbrLeanMergeEquiv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Lemma 5.7, for the decomposition that the program builds

@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Nat.Bitwise
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # MSO on finite labelled binary trees and deterministic bottom-up tree automata

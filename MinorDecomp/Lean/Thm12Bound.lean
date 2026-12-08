@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Thm12RT
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: a closed form bound of the rate `RT(k)`

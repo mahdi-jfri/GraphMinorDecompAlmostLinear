@@ -5,6 +5,9 @@ public import MinorDecomp.Wall.Lemma131ModuleStages4
 public import MinorDecomp.Wall.Lemma131AlgoS4C
 public import MinorDecomp.Wall.Claim13AAlgo
 public import MinorDecomp.Drivers.Contracts
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of the program of Lemma 13.1
@@ -127,12 +130,10 @@ set_option maxRecDepth 8000 in
 public theorem l131OwnMod_names (caEntry : String) : (l131OwnMod caEntry).names = l131OwnNames := rfl
 
 set_option maxRecDepth 8000 in
-private theorem l131OwnNames_nodup : l131OwnNames.Nodup :=
-  nodup_of_check (by decide)
-
-set_option maxRecDepth 8000 in
-private theorem l131OwnNames_not_ca : ∀ y ∈ l131OwnNames, y.toList.take 5 ≠ "c1ca.".toList := by
-  decide
+private theorem l131OwnNames_nodup_and_not_ca :
+    l131OwnNames.Nodup ∧
+    ∀ y ∈ l131OwnNames, ∀ s, y ≠ "c1ca." ++ s := by
+  refine ⟨by fast_names_nodup, by fast_names_no_prefix⟩
 
 set_option maxHeartbeats 2000000 in
 /-- The entry `"c1top.l131TopMain"` of `l131OwnMod` meets `l131TopSpec`, given Claim 13.A at
@@ -141,29 +142,29 @@ public theorem l131OwnMod_meets {w C_disk : ℕ} {p : Program} {idx : String →
     {caEntry : String} (hw16 : 16 < 2 ^ w) (hpl : (l131OwnMod caEntry).Placed p idx)
     (hCA : Meets w p (idx ("c1ca." ++ caEntry)) (claim13ASpec w C_disk)) :
     Meets w p (idx "c1top.l131TopMain") (l131TopSpec w C_disk) := by
-  have hpT : l131TopTopMod.Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
-  have hpSl : l131SliceMod.Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
-  have hpRC : (l131RunCAMod caEntry).Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
-  have hpS2 : l131S2Mod.Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
-  have hpS3A : l131S3AMod.Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
-  have hpS3B : l131S3BMod.Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
-  have hpS4A : l131S4AMod.Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
-  have hpS4B : l131S4BMod.Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
-  have hpS4C : l131S4CMod.Placed p idx := fun n b hq => hpl n b (by simp [l131OwnMod, hq])
+  have hpT : l131TopTopMod.Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
+  have hpSl : l131SliceMod.Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
+  have hpRC : (l131RunCAMod caEntry).Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
+  have hpS2 : l131S2Mod.Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
+  have hpS3A : l131S3AMod.Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
+  have hpS3B : l131S3BMod.Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
+  have hpS4A : l131S4AMod.Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
+  have hpS4B : l131S4BMod.Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
+  have hpS4C : l131S4CMod.Placed p idx := fun n b hq => hpl n b (by first | mem_step | simp [l131OwnMod, hq])
   have hTail := l131TopTail_meets (w := w) (hpT.get (n := "c1top.l131TopTail")
     (b := fun idx => l131TopTail (idx "c1s3b.l131Stage3B") (idx "c1s4a.l131Stage4A")
-      (idx "c1s4b.l131Stage4B") (idx "c1s4c.l131Stage4C")) (by simp [l131TopTopMod]))
+      (idx "c1s4b.l131Stage4B") (idx "c1s4c.l131Stage4C")) (by first | mem_step | simp [l131TopTopMod]))
     (l131S3BMod_meets hw16 hpS3B) (l131S4AMod_meets hw16 hpS4A) (l131S4BMod_meets hw16 hpS4B)
     (l131S4C_meets_of_stage4C (l131S4CMod_meets hw16 hpS4C))
   have hRest := l131TopRest_meets (w := w) (hpT.get (n := "c1top.l131TopRest")
     (b := fun idx => l131TopRest (idx "c1s2.l131Stage2") (idx "c1s3a.l131Stage3A")
-      (idx "c1top.l131TopTail")) (by simp [l131TopTopMod]))
+      (idx "c1top.l131TopTail")) (by first | mem_step | simp [l131TopTopMod]))
     (l131S2Mod_meets hw16 hpS2) (l131S3AMod_meets hw16 hpS3A) hTail
   have hFin := l131TopFin_meets (w := w) (C_disk := C_disk) (hpT.get (n := "c1top.l131TopFin")
-    (b := fun idx => l131TopFin (idx "c1top.l131TopRest")) (by simp [l131TopTopMod])) hRest
+    (b := fun idx => l131TopFin (idx "c1top.l131TopRest")) (by first | mem_step | simp [l131TopTopMod])) hRest
   exact l131TopMain_meets (w := w) (hpT.get (n := "c1top.l131TopMain")
     (b := fun idx => l131TopMain (idx "c1sl.l131SliceWallToQ") (idx "c1rc.l131Phase1RunCA")
-      (idx "c1top.l131TopFin")) (by simp [l131TopTopMod]))
+      (idx "c1top.l131TopFin")) (by first | mem_step | simp [l131TopTopMod]))
     (l131SliceMod_meets hw16 hpSl) (l131RunCAMod_meets hw16 hpRC hCA) hFin
 
 /-- **The program of Lemma 13.1 (`lem:wall-state`, Section 13), as one module.**
@@ -190,13 +191,11 @@ public theorem l131Top_algo (hDisk : DiskContract) :
     fun a b h => by simpa using h
   have hNodup : mAll.names.Nodup := by
     rw [hnames, List.nodup_append]
-    refine ⟨l131OwnNames_nodup, renameModule_names_nodup hInjCA hCANodup, ?_⟩
+    refine ⟨l131OwnNames_nodup_and_not_ca.1, renameModule_names_nodup hInjCA hCANodup, ?_⟩
     intro a ha b hb hab
     rw [renameModule_names, List.mem_map] at hb
     obtain ⟨s, -, rfl⟩ := hb
-    apply l131OwnNames_not_ca a ha
-    rw [hab]
-    simp [String.toList_append]
+    exact l131OwnNames_nodup_and_not_ca.2 a ha s hab
   refine ⟨C_disk, mAll, "c1top.l131TopMain", hNoRand, hNodup,
     by simp [mAll, l131OwnMod, l131TopTopMod, Module.names], ?_⟩
   intro w p idx hpl
@@ -206,7 +205,7 @@ public theorem l131Top_algo (hDisk : DiskContract) :
     exact l131OwnMod_meets hw16 hpOwn (hCAMeets w p _ (placed_of_renameModule hpCA'))
   · have hproc := hpOwn.get (n := "c1top.l131TopMain")
       (b := fun idx => l131TopMain (idx "c1sl.l131SliceWallToQ") (idx "c1rc.l131Phase1RunCA")
-        (idx "c1top.l131TopFin")) (by simp [l131OwnMod, l131TopTopMod])
+        (idx "c1top.l131TopFin")) (by first | mem_step | simp [l131OwnMod, l131TopTopMod])
     sep_enter x with _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hB _
     have h1000 : 1000 ≤ lemma131Budget C_disk x.p x.σ x.G := by
       unfold lemma131Budget lemma131BudgetNM; wr_omega

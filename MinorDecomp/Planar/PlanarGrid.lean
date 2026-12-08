@@ -4,6 +4,7 @@ public import MinorDecomp.Planar.BookGrid
 public import MinorDecomp.Planar.OriMap
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar graphs are minors of `2h × 2h` grids

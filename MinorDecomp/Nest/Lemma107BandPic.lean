@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandSides
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The band picture from the traced spheres

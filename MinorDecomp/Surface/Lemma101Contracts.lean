@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.CylEncode
 public import MinorDecomp.Surface.Lemma101Hyps
 public import MinorDecomp.Drivers.Contracts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The contracts of the programs of Lemmas 13.1 and 10.7

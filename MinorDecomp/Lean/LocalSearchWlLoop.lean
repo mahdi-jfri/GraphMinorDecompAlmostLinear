@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalSearchWlRow
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The search of Korhonen's Lemma 7.2

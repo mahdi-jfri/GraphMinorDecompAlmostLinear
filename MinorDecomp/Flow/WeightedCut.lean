@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Flow.WeightedCutAns
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The vertex-weighted minimum cut of a small graph

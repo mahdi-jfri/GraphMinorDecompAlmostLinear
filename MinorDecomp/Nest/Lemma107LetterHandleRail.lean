@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterCrossRail
 public import MinorDecomp.Nest.Lemma107LetterHandleEnc
 public import MinorDecomp.Nest.LetterHandleInput
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The middle paths of a handle miss the top closed inside (Lemma 10.7)

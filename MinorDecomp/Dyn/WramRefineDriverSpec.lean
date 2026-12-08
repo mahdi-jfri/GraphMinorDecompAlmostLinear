@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.WramZetaTrace
 public import MinorDecomp.Dyn.WramRefineDFS3
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The specification of the refinement driver (`refRefineSpec`)

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropPeel
 public import MinorDecomp.Nest.BandAlgoGlueOuter
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Family-B Boundaries, Restricted Transactions, `r0Verts`, and Outer Cells

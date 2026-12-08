@@ -5,6 +5,7 @@ public import WordRAM.Std.Array
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pass-level components for linear-time `BaseMap` compression (`MapCompressPass`)

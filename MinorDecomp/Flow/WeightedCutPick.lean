@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Flow.WeightedCutMarks
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the weighted cut off the separator of the blow-up

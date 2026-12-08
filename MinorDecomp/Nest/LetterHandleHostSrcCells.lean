@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleRail
 import MinorDecomp.Nest.LetterHandleHostExcl
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cells of the sources of a handle (Lemma 10.7)

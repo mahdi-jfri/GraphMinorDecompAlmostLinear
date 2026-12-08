@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.TangleUnbrAlgoPrepareStar
 public import MinorDecomp.Lean.TangleUnbrAlgoInitLabels
 public import MinorDecomp.Lean.TangleUnbrAlgoCopyMod
 public import MinorDecomp.Lean.TangleUnbrAlgoStarMod
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linking torso copying and fresh initial-star construction
@@ -81,64 +82,16 @@ def connChipPrepareStarMod : Module String :=
 private theorem copy_placed {prog : Program} {idx : String → ℕ}
     (hM : connChipPrepareStarMod.Placed prog idx) : connChipCopyMod.Placed prog idx := by
   intro n b hb
-  simp only [connChipCopyMod,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at hb
+  simp only [connChipCopyMod, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hb
   rcases hb with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  all_goals rcases h with ⟨rfl,rfl⟩
-  · exact hM.get (n := "connChipPrepareNext") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipHGEnd") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipPrepareTorso") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipCollectTorso") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "dwCollect") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipParentEdge") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipInitLocal") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipCopyLocal") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipCopyEdges") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipMapEdges") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "sbdMapGlobList") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipCopyIncCapacity") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipContractCompl") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgDelEdge") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgComputeBd") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgMarkEdge") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgCollectBd") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgMarkCompact") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgInit") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgAddEdge") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgCopyEdgeMapped") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgAddMappedList") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgClearMarks") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgAddInc") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgUnlinkSlot") (by unfold connChipPrepareStarMod; wram_module_mem)
+  all_goals rcases h with ⟨rfl, rfl⟩; apply hM.get; unfold connChipPrepareStarMod; wram_module_mem
 
 private theorem star_placed {prog : Program} {idx : String → ℕ}
     (hM : connChipPrepareStarMod.Placed prog idx) : connChipStarArraysMod.Placed prog idx := by
   intro n b hb
-  simp only [connChipStarArraysMod,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq] at hb
+  simp only [connChipStarArraysMod, List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hb
   rcases hb with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-  all_goals rcases h with ⟨rfl,rfl⟩
-  · exact hM.get (n := "connChipStarArraysInit") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "tdsStarArr") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "tdsStarNodes") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "tdsStarHalves") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "affWrite") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "copySlice") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipStarBoundary") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgComputeBd") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgMarkEdge") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgCollectBd") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipStarInstall") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgAddEdge") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgAddIncList") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgAddInc") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "sbdMapGlobList") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "sbdAddAdhList") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipStarFinish") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipStarLoop") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipStarInit") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipStarBuild") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "connChipStarAlloc") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "sbdInit") (by unfold connChipPrepareStarMod; wram_module_mem)
-  · exact hM.get (n := "hgInit") (by unfold connChipPrepareStarMod; wram_module_mem)
+  all_goals rcases h with ⟨rfl, rfl⟩; apply hM.get; unfold connChipPrepareStarMod; wram_module_mem
 
 /-- The linked caller's exact copying and initial-star cost. -/
 theorem connChipPrepareStarMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}

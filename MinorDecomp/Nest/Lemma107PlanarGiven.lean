@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarKind
 public import MinorDecomp.Nest.Lemma107PlanarData
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sphere data of a planar band, at given spheres, radial paths, and host (`Lemma107PlanarGiven`)

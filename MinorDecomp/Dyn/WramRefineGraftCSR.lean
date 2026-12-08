@@ -5,6 +5,8 @@ public import MinorDecomp.Dyn.WramRefineGraftExtract2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Phase 1c of Refinement Grafting: CSR Construction & `H - X` BFS Components (`WramRefineGraftCSR`)

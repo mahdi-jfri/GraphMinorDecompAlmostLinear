@@ -9,6 +9,8 @@ public import MinorDecomp.Dyn.WramLeanShallow
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Dynamic Treewidth Fixed Memory Layout, Invariant, and Witness-Rebuild Wrapper (`[Dyn2023, Lemma 3.9]`)
@@ -454,25 +456,25 @@ theorem witPrefixMod_meetsO :
     fun {ws evalName prog idx} hpd hwa hwe hwp => ?_⟩
   have hget : Meets ws prog (idx "tdGetOrZero") ((tdGetOrZeroSpec ws).withCost fun _ _ => 30 * 1) :=
     (tdGetOrZero_meets (hpd "tdGetOrZero" (fun _ => tdGetOrZero)
-      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
+      (by first | mem_step | simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
   have hwcmp : Meets ws prog (idx "tdWriteCmp") ((tdWriteCmpSpec ws).withCost fun _ _ => 20 * 1) :=
     (tdWriteCmp_meets (hpd "tdWriteCmp" (fun _ => tdWriteCmp)
-      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
+      (by first | mem_step | simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
   have hinter : Meets ws prog (idx "tdSortedInter")
       ((tdSortedInterSpec ws).withCost fun (as, bs, _) _ => 80 * (as.length + bs.length + 1)) :=
     (tdSortedInter_meets (hpd "tdSortedInter" (fun _ => tdSortedInter)
-      (by simp [prefixDataMod]))).withCost_mono fun (as, bs, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [prefixDataMod]))).withCost_mono fun (as, bs, _) _ => by dsimp only; wr_omega
   have hK2 : Meets ws prog (idx "tdAdhesion")
       ((tdAdhesionSpec ws).withCost fun (_, B, _, _, _, _, _, _) _ => K2 * (B + 1)) :=
     (tdAdhesion_meets (Tinter := fun a b => 80 * (a + b + 1))
-      (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by simp [prefixDataMod]))
+      (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by first | mem_step | simp [prefixDataMod]))
       hinter (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by wr_omega))).withCost_mono
       fun (_, B, _, _, _, _, _, _) _ => by dsimp only [K2]; wr_omega
   have hK1 : Meets ws prog (idx "tdRecomputeStats")
       ((tdRecomputeStatsSpec ws).withCost fun d _ => K1 * (d.B + 1)) :=
     (tdRecomputeStats_meets (Tget := 30 * 1) (Twcmp := 20 * 1) (Tadh := fun B => K2 * (B + 1))
       (hpd "tdRecomputeStats" (fun i => tdRecomputeStats (i "tdGetOrZero") (i "tdAdhesion")
-        (i "tdWriteCmp")) (by simp [prefixDataMod])) hget hK2 hwcmp).withCost_mono
+        (i "tdWriteCmp")) (by first | mem_step | simp [prefixDataMod])) hget hK2 hwcmp).withCost_mono
       fun d _ => by dsimp only [K1, K2]; wr_omega
   have hnode : ∀ (ℓ₀ numColors n : ℕ) (vcol : ℕ → Fin (2 ^ numColors))
       (A : Mso.DTA (Fin (treeAlphabetSize ℓ₀ (2 ^ numColors) 1) × (Fin 1 → Bool))),
@@ -484,12 +486,12 @@ theorem witPrefixMod_meetsO :
     fun ℓ₀ numColors n vcol A => tdRecomputeNode_meets_const
       (TevalCost := fun _ => witEvalCost ℓ₀ A.numStates)
       (hwp "witRecomputeNode" (fun i => tdRecomputeNode (i "tdRecomputeStats")
-        (i "witEvalLeaf") (i "witEvalUnary") (i "witEvalBinary")) (by simp [witPrefixMod]))
-      (hwp "witEvalLeaf" (fun i => tdEvalLeaf (i "witEval")) (by simp [witPrefixMod]))
+        (i "witEvalLeaf") (i "witEvalUnary") (i "witEvalBinary")) (by first | mem_step | simp [witPrefixMod]))
+      (hwp "witEvalLeaf" (fun i => tdEvalLeaf (i "witEval")) (by first | mem_step | simp [witPrefixMod]))
       (hwp "witEvalUnary" (fun i => tdEvalUnary (i "tdAdhesion") (i "witEval"))
-        (by simp [witPrefixMod]))
+        (by first | mem_step | simp [witPrefixMod]))
       (hwp "witEvalBinary" (fun i => tdEvalBinary (i "tdAdhesion") (i "witEval"))
-        (by simp [witPrefixMod]))
+        (by first | mem_step | simp [witPrefixMod]))
       (hK1.withCost_mono fun _ _ => le_rfl)
       (hK2.withCost_mono fun (_, _, _, _, _, _, _, _) _ => le_rfl)
       (hK3 hwa hwe ℓ₀ numColors n vcol A)
@@ -497,7 +499,7 @@ theorem witPrefixMod_meetsO :
   exact tdRebuildBottomUp_meets_const (C := fun ell => witEvalCost ℓ₀ A.numStates + ell + 2)
     (fun _ => by wr_omega)
     (hwp "witTdRebuildBottomUp" (fun i => tdRebuildBottomUp (i "witRecomputeNode"))
-      (by simp [witPrefixMod]))
+      (by first | mem_step | simp [witPrefixMod]))
     (hnode ℓ₀ numColors n vcol A)
 
 end WitPrefixMod

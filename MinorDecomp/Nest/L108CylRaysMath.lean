@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.CylEncode
 public import MinorDecomp.Surface.LetterAlgo
 import WordRAM.Sep.Layout
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinatorics of cylinder radial path reindexing (a step of `splitEntry`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlRecSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1, Case 2: the choice of `I'`

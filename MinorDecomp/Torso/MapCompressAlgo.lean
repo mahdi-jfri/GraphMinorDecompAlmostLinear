@@ -4,6 +4,7 @@ public import MinorDecomp.Torso.MapCompressPassProcs
 public import WordRAM.Std.Array
 public import WordRAM.Module
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time, linear-size `BaseMap` compression (`MapCompressAlgo`)
@@ -59,29 +60,25 @@ private lemma labCode_injective : Function.Injective labCode := by
   cases a <;> cases b <;> simp [labCode] at h ⊢
   exact h
 
+private lemma card_quot_eq_of_iso {M₁ M₂ : Map} (e : Map.Iso M₁ M₂)
+    {R₁ : Fin M₁.F → Fin M₁.F → Prop} {R₂ : Fin M₂.F → Fin M₂.F → Prop}
+    (hiff : ∀ x y : Fin M₁.F, Quot.mk R₁ x = Quot.mk R₁ y ↔ Quot.mk R₂ (e.equiv x) = Quot.mk R₂ (e.equiv y)) :
+    Nat.card (Quot R₁) = Nat.card (Quot R₂) :=
+  Nat.card_congr
+    { toFun := Quot.lift (fun x => Quot.mk R₂ (e.equiv x)) (fun _ _ h => (hiff _ _).mp (Quot.sound h))
+      invFun := Quot.lift (fun y => Quot.mk R₁ (e.equiv.symm y)) (fun _ _ h => (hiff _ _).mpr (by
+        show Quot.mk R₂ (e.equiv (e.equiv.symm _)) = Quot.mk R₂ (e.equiv (e.equiv.symm _))
+        rw [e.equiv.apply_symm_apply, e.equiv.apply_symm_apply]; exact Quot.sound h))
+      left_inv := fun q => Quot.inductionOn q fun _ => by simp
+      right_inv := fun q => Quot.inductionOn q fun _ => by simp }
+
 private lemma card_vStep_eq_of_iso {M₁ M₂ : Map} (e : Map.Iso M₁ M₂) :
-    Nat.card (Quot M₁.vStep) = Nat.card (Quot M₂.vStep) := by
-  refine Nat.card_congr
-    { toFun := Quot.lift (fun x => Quot.mk M₂.vStep (e.equiv x))
-        (fun _ _ h => e.sameVertex_iff.mp (Quot.sound h))
-      invFun := Quot.lift (fun y => Quot.mk M₁.vStep (e.equiv.symm y))
-        (fun _ _ h => e.sameVertex_iff.mpr (by
-          show Quot.mk M₂.vStep (e.equiv (e.equiv.symm _)) = Quot.mk M₂.vStep (e.equiv (e.equiv.symm _))
-          rw [e.equiv.apply_symm_apply, e.equiv.apply_symm_apply]; exact Quot.sound h))
-      left_inv := fun q => Quot.inductionOn q fun x => by simp
-      right_inv := fun q => Quot.inductionOn q fun y => by simp }
+    Nat.card (Quot M₁.vStep) = Nat.card (Quot M₂.vStep) :=
+  card_quot_eq_of_iso e fun _ _ => e.sameVertex_iff
 
 private lemma card_fStep_eq_of_iso {M₁ M₂ : Map} (e : Map.Iso M₁ M₂) :
-    Nat.card (Quot M₁.fStep) = Nat.card (Quot M₂.fStep) := by
-  refine Nat.card_congr
-    { toFun := Quot.lift (fun x => Quot.mk M₂.fStep (e.equiv x))
-        (fun _ _ h => e.sameFace_iff.mp (Quot.sound h))
-      invFun := Quot.lift (fun y => Quot.mk M₁.fStep (e.equiv.symm y))
-        (fun _ _ h => e.sameFace_iff.mpr (by
-          show Quot.mk M₂.fStep (e.equiv (e.equiv.symm _)) = Quot.mk M₂.fStep (e.equiv (e.equiv.symm _))
-          rw [e.equiv.apply_symm_apply, e.equiv.apply_symm_apply]; exact Quot.sound h))
-      left_inv := fun q => Quot.inductionOn q fun x => by simp
-      right_inv := fun q => Quot.inductionOn q fun y => by simp }
+    Nat.card (Quot M₁.fStep) = Nat.card (Quot M₂.fStep) :=
+  card_quot_eq_of_iso e fun _ _ => e.sameFace_iff
 
 private lemma baseMap_iso_of_liveGeom {F : ℕ} {t0 t1 t2 lab real dead newIdx : List ℕ}
     {M M_out : BaseMap}
@@ -387,6 +384,147 @@ private lemma pass1_seed_facts {M : BaseMap} (hM : M.IsValid)
     have hmem := (hgood.2.2.2.2.2 z.1 z.2).mp hvz
     rw [htl0] at hmem; simp at hmem
 
+private lemma vis_closed_eqvGen {F : ℕ} (g1 g2 : Fin F → Fin F)
+    (hg1 : ∀ u, g1 (g1 u) = u) (hg2 : ∀ u, g2 (g2 u) = u)
+    {vis : List ℕ}
+    (hcl : ∀ i < F, vis.getD i 0 ≠ 0 →
+      vis.getD ((List.ofFn fun j : Fin F => (g1 j : ℕ)).getD i 0) 0 ≠ 0 ∧
+      vis.getD ((List.ofFn fun j : Fin F => (g2 j : ℕ)).getD i 0) 0 ≠ 0)
+    {R : Fin F → Fin F → Prop} (hR : ∀ u v, R u v → v = g1 u ∨ v = g2 u)
+    {a b : Fin F} (hab : Quot.mk R a = Quot.mk R b) :
+    decide (vis.getD a.1 0 ≠ 0) = decide (vis.getD b.1 0 ≠ 0) := by
+  let visB : Fin F → Bool := fun z => decide (vis.getD z.1 0 ≠ 0)
+  have hstep : ∀ u v : Fin F, R u v → visB u = visB v := fun u v huv => by
+    have hpair : ∀ (g : Fin F → Fin F), (∀ w, g (g w) = w) →
+        (∀ w : Fin F, vis.getD w.1 0 ≠ 0 → vis.getD (g w).1 0 ≠ 0) → visB u = visB (g u) := by
+      intro g hinv hclg
+      cases hu : visB u
+      · cases hg : visB (g u)
+        · rfl
+        · have h1 := hclg (g u) (of_decide_eq_true hg)
+          rw [hinv u] at h1
+          have : visB u = true := decide_eq_true h1; rw [this] at hu; cases hu
+      · exact (decide_eq_true (hclg u (of_decide_eq_true hu))).symm
+    rcases hR u v huv with rfl | rfl
+    · exact hpair g1 hg1 fun w hw => by simpa [getD_ofFn' _ w.2] using (hcl w.1 w.2 hw).1
+    · exact hpair g2 hg2 fun w hw => by simpa [getD_ofFn' _ w.2] using (hcl w.1 w.2 hw).2
+  exact eqvGen_cls_eq visB hstep (Quot.eq.mp hab)
+
+private theorem bfs_forest_complete_gen {M : BaseMap}
+    (g1 g2 cross : Fin M.F → Fin M.F)
+    (hg1 : ∀ u, g1 (g1 u) = u) (hg2 : ∀ u, g2 (g2 u) = u)
+    (R : Fin M.F → Fin M.F → Prop) (hR : ∀ u v, R u v → v = g1 u ∨ v = g2 u)
+    {vis0 val0 q0 eList0 orbLo0 orbHi0 vis val q eList orbLo orbHi : List ℕ} {tl0 eCnt : ℕ}
+    (htl0_pos : 0 < tl0)
+    (hseed_cl : ∀ i < M.F, vis0.getD i 0 ≠ 0 →
+      vis0.getD ((List.ofFn fun j : Fin M.F => (g1 j : ℕ)).getD i 0) 0 ≠ 0 ∧
+      vis0.getD ((List.ofFn fun j : Fin M.F => (g2 j : ℕ)).getD i 0) 0 ≠ 0)
+    (hseed_good : FloodQueueGood M.F vis0 q0 tl0)
+    (hbfs : ∃ tl', BfsForestInv
+      ⟨M.F,
+        List.ofFn fun j : Fin M.F => (g1 j : ℕ),
+        List.ofFn fun j : Fin M.F => (g2 j : ℕ),
+        List.ofFn fun j : Fin M.F => (cross j : ℕ),
+        List.ofFn fun j : Fin M.F => (M.real j).toNat,
+        vis0, val0, q0, tl0, eList0, orbLo0, orbHi0⟩
+      vis val q eList orbLo orbHi tl' tl' eCnt)
+    (hstep : ∀ i < M.F, vis.getD i 0 ≠ 0 →
+      (List.ofFn fun j : Fin M.F => (M.real j).toNat).getD i 0 = 0 →
+      vis.getD ((List.ofFn fun j : Fin M.F => (cross j : ℕ)).getD i 0) 0 ≠ 0)
+    (hcomplete : ∀ visB : Fin M.F → Bool,
+      (∃ z : Fin M.F, visB z = true) →
+      (∀ a b : Fin M.F, Quot.mk R a = Quot.mk R b → visB a = visB b) →
+      (∀ z : Fin M.F, vis0.getD z.1 0 ≠ 0 → visB z = true) →
+      (∀ z : Fin M.F, M.real z = false → visB z = true → visB (cross z) = true) →
+      ∀ z : Fin M.F, visB z = true) :
+    ForestData M.F
+      (List.ofFn fun j : Fin M.F => (g1 j : ℕ))
+      (List.ofFn fun j : Fin M.F => (g2 j : ℕ))
+      (List.ofFn fun j : Fin M.F => (cross j : ℕ))
+      (List.ofFn fun j : Fin M.F => (M.real j).toNat)
+      tl0 q eList orbLo orbHi eCnt ∧
+    (∀ z : Fin M.F, z.1 ∈ q.take tl0 ↔ vis0.getD z.1 0 ≠ 0) ∧
+    (∀ a b : Fin M.F, Quot.mk R a = Quot.mk R b → (a.1 ∈ q.take tl0 ↔ b.1 ∈ q.take tl0)) := by
+  obtain ⟨tl', hinv⟩ := hbfs
+  have hgood := hinv.good
+  have htl_le : tl' ≤ M.F := hgood.2.2.1
+  have htl_pos : 0 < tl' := lt_of_lt_of_le htl0_pos hinv.tl_ge
+  let visB : Fin M.F → Bool := fun z => decide (vis.getD z.1 0 ≠ 0)
+  have hne : ∃ z : Fin M.F, visB z = true := by
+    have h0_lt := hgood.2.2.2.2.1 0 htl_pos
+    have hmem : q.getD 0 0 ∈ q.take tl' := by
+      rw [getD_eq_getElem' (by rw [hgood.2.1]; wr_omega)]
+      have hidx : 0 < (q.take tl').length := by simp [hgood.2.1]; wr_omega
+      have := List.getElem_mem hidx; rwa [List.getElem_take] at this
+    exact ⟨⟨q.getD 0 0, h0_lt⟩, decide_eq_true ((hgood.2.2.2.2.2 _ h0_lt).mpr hmem)⟩
+  have hq0_iff : ∀ z : Fin M.F, z.1 ∈ q.take tl0 ↔ vis0.getD z.1 0 ≠ 0 := fun z => by
+    rw [hinv.q_pref, ← hseed_good.2.2.2.2.2 z.1 z.2]
+  have hallB : ∀ z : Fin M.F, visB z = true :=
+    hcomplete visB hne
+      (fun a b hab => vis_closed_eqvGen g1 g2 hg1 hg2 hinv.closed hR hab)
+      (fun z hz => by
+        have hmem0 := (hq0_iff z).mpr hz
+        have h1 : q.take tl0 = (q.take tl').take tl0 := by rw [List.take_take, Nat.min_eq_left hinv.tl_ge]
+        rw [h1] at hmem0
+        exact decide_eq_true ((hgood.2.2.2.2.2 z.1 z.2).mpr (List.mem_of_mem_take hmem0)))
+      (fun z hrz hvz => by
+        have hrz' : (List.ofFn fun j : Fin M.F => (M.real j).toNat).getD z.1 0 = 0 := by
+          rw [getD_ofFn' _ z.2, hrz]; rfl
+        have h0 := hstep z.1 z.2 (of_decide_eq_true hvz) hrz'
+        simp only [getD_ofFn' _ z.2] at h0; exact decide_eq_true h0)
+  have htl_eq : tl' = M.F := by
+    by_contra hneF
+    have hcard_le : (q.take tl').toFinset.card ≤ tl' :=
+      (List.toFinset_card_le _).trans (by simp [hgood.2.1])
+    have hsub : Finset.range M.F ⊆ (q.take tl').toFinset := fun z hz => by
+      have hz' : z < M.F := Finset.mem_range.mp hz
+      exact List.mem_toFinset.mpr ((hgood.2.2.2.2.2 z hz').mp (of_decide_eq_true (hallB ⟨z, hz'⟩)))
+    have hle := Finset.card_le_card hsub; rw [Finset.card_range] at hle; wr_omega
+  subst htl_eq
+  refine ⟨bfsForestInv_to_forestData hinv htl0_pos, hq0_iff, fun a b hab => ?_⟩
+  rw [hq0_iff a, hq0_iff b]
+  have heq := vis_closed_eqvGen g1 g2 hg1 hg2 hseed_cl hR hab
+  exact ⟨fun h => of_decide_eq_true (heq.symm.trans (decide_eq_true h)),
+         fun h => of_decide_eq_true (heq.trans (decide_eq_true h))⟩
+
+private lemma forest_edge_not_prev {F tl0 eCnt k : ℕ} {g1 g2 cross real q eList orbLo orbHi : List ℕ}
+    (hf : ForestData F g1 g2 cross real tl0 q eList orbLo orbHi eCnt) (hk : k < eCnt)
+    (hcross_lt : ∀ i < F, cross.getD i 0 < F) :
+    eList.getD k 0 < F ∧ cross.getD (eList.getD k 0) 0 < F ∧
+    cross.getD (eList.getD k 0) 0 ∉ q.take (forestPrefix tl0 orbHi k) := by
+  have hlo_eq := forestPrefix_eq_lo hf hk
+  have hlo_lt_hi := (hf.slice_bounds k hk).1
+  have hhi_le := (hf.slice_bounds k hk).2
+  have hzx_lt : eList.getD k 0 < F := by
+    obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp (hf.edge_in_prev k hk)
+    simp only [List.length_take, hf.q_len] at hidx
+    rw [List.getElem_take] at heq
+    rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; wr_omega)]
+    exact hf.q_lt idx (by wr_omega)
+  have hzy_lt := hcross_lt _ hzx_lt
+  have hzy_in_slice := (hf.slice_is_orb k hk ⟨_, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
+  refine ⟨hzx_lt, hzy_lt, ?_⟩
+  rw [hlo_eq]
+  exact fun hm => q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) hm hzy_in_slice
+
+private lemma forestPrefix_end {F tl0 eCnt : ℕ} {g1 g2 cross real q eList orbLo orbHi : List ℕ}
+    (hf : ForestData F g1 g2 cross real tl0 q eList orbLo orbHi eCnt) :
+    forestPrefix tl0 orbHi eCnt = F := by
+  cases eCnt with
+  | zero => exact hf.slice_empty rfl
+  | succ e => exact hf.slice_last (Nat.zero_lt_succ e)
+
+private lemma liveGeom_card_le {F : ℕ} {t0 t1 t2 real dead : List ℕ} {Mk M_out : BaseMap}
+    (lg : LiveGeom F t0 t1 t2 real dead Mk) (e : BaseMap.Iso Mk M_out) :
+    M_out.F = Mk.F ∧ M_out.F ≤ F := by
+  have hF : M_out.F = Mk.F := by have := Fintype.card_congr e.equiv; simpa using this.symm
+  refine ⟨hF, ?_⟩
+  rw [hF]
+  have := Fintype.card_congr lg.equiv; rw [Fintype.card_fin] at this
+  calc Mk.F = Fintype.card {z : Fin F // dead.getD z.1 0 = 0} := this
+    _ ≤ Fintype.card (Fin F) := Fintype.card_subtype_le _
+    _ = F := Fintype.card_fin F
+
 /-- Completed Pass-1 BFS forest facts: proves `tl' = M.F` (by `primal_forest_complete`) and
 extracts `ForestData` plus the seed hypotheses required by `pass1_forest_ind`. -/
 private theorem pass1_bfs_complete {M : BaseMap} (hM : M.IsValid)
@@ -420,114 +558,11 @@ private theorem pass1_bfs_complete {M : BaseMap} (hM : M.IsValid)
     (∀ z : Fin M.F, M.lab z ≠ none → z.1 ∈ q.take tl0) ∧
     ((∀ z : Fin M.F, z.1 ∈ q.take tl0 → M.lab z ≠ none) ∨
       (∀ a b : Fin M.F, a.1 ∈ q.take tl0 → b.1 ∈ q.take tl0 → M.SameVertex a b)) := by
-  intro t0 t1 t2 real
-  obtain ⟨tl', hinv⟩ := hbfs
-  have hgood := hinv.good
-  have htl_le : tl' ≤ M.F := hgood.2.2.1
-  have htl_pos : 0 < tl' := lt_of_lt_of_le htl0_pos hinv.tl_ge
-  let visB : Fin M.F → Bool := fun z => decide (vis.getD z.1 0 ≠ 0)
-  have hne : ∃ z : Fin M.F, visB z = true := by
-    have h0_lt := hgood.2.2.2.2.1 0 htl_pos
-    have hmem : q.getD 0 0 ∈ q.take tl' := by
-      rw [getD_eq_getElem' (by rw [hgood.2.1]; wr_omega)]
-      have hidx : 0 < (q.take tl').length := by simp [hgood.2.1]; wr_omega
-      have := List.getElem_mem hidx
-      rwa [List.getElem_take] at this
-    exact ⟨⟨q.getD 0 0, h0_lt⟩, decide_eq_true ((hgood.2.2.2.2.2 _ h0_lt).mpr hmem)⟩
-  have hinvB : ∀ a b : Fin M.F, M.SameVertex a b → visB a = visB b := by
-    intro a b hab
-    have hcl_step : ∀ u v : Fin M.F, M.vStep u v → visB u = visB v := by
-      rintro u _ (rfl | rfl)
-      · cases hu : visB u
-        · cases h1 : visB (M.t1 u)
-          · rfl
-          · have h1' : vis.getD (M.t1 u).1 0 ≠ 0 := of_decide_eq_true h1
-            have h2 := (hinv.closed (M.t1 u).1 (M.t1 u).2 h1').1
-            simp only [getD_ofFn' _ (M.t1 u).2, hM.1.1.2.1 u] at h2
-            have : visB u = true := decide_eq_true h2; rw [this] at hu; cases hu
-        · have hu' : vis.getD u.1 0 ≠ 0 := of_decide_eq_true hu
-          have h1 := (hinv.closed u.1 u.2 hu').1
-          simp only [getD_ofFn' _ u.2] at h1
-          exact (decide_eq_true h1).symm
-      · cases hu : visB u
-        · cases h2 : visB (M.t2 u)
-          · rfl
-          · have h2' : vis.getD (M.t2 u).1 0 ≠ 0 := of_decide_eq_true h2
-            have h3 := (hinv.closed (M.t2 u).1 (M.t2 u).2 h2').2
-            simp only [getD_ofFn' _ (M.t2 u).2, hM.1.1.2.1 u] at h3
-            have : visB u = true := decide_eq_true h3; rw [this] at hu; cases hu
-        · have hu' : vis.getD u.1 0 ≠ 0 := of_decide_eq_true hu
-          have h2 := (hinv.closed u.1 u.2 hu').2
-          simp only [getD_ofFn' _ u.2] at h2
-          exact (decide_eq_true h2).symm
-    exact eqvGen_cls_eq visB hcl_step (Quot.eq.mp hab)
-  have hq0_iff : ∀ z : Fin M.F, z.1 ∈ q.take tl0 ↔ vis0.getD z.1 0 ≠ 0 := fun z => by
-    rw [hinv.q_pref, ← hseed_good.2.2.2.2.2 z.1 z.2]
-  have hlabB : ∀ z : Fin M.F, M.lab z ≠ none → visB z = true := by
-    intro z hlab
-    have hmem0 : z.1 ∈ q.take tl0 := (hq0_iff z).mpr (hseed_lab z hlab)
-    have hmem : z.1 ∈ q.take tl' := by
-      have h1 : q.take tl0 = (q.take tl').take tl0 := by
-        rw [List.take_take, Nat.min_eq_left hinv.tl_ge]
-      rw [h1] at hmem0
-      exact List.mem_of_mem_take hmem0
-    exact decide_eq_true ((hgood.2.2.2.2.2 z.1 z.2).mpr hmem)
-  have hstepB : ∀ z : Fin M.F, M.real z = false → visB z = true → visB (M.t0 z) = true := by
-    intro z hrz hvz
-    have hvz' : vis.getD z.1 0 ≠ 0 := of_decide_eq_true hvz
-    have hrz' : real.getD z.1 0 = 0 := by rw [getD_ofFn' _ z.2, hrz]; rfl
-    have h0 := hstep z.1 z.2 hvz' hrz'
-    simp only [getD_ofFn' _ z.2] at h0
-    exact decide_eq_true h0
-  have hallB : ∀ z : Fin M.F, visB z = true :=
-    primal_forest_complete hM hne hinvB hlabB hstepB
-  have htl_eq : tl' = M.F := by
-    by_contra hneF
-    have hltF : tl' < M.F := by wr_omega
-    have hcard_le : (q.take tl').toFinset.card ≤ tl' :=
-      (List.toFinset_card_le _).trans (by simp [hgood.2.1])
-    have hsub : Finset.range M.F ⊆ (q.take tl').toFinset := by
-      intro z hz
-      have hz' : z < M.F := Finset.mem_range.mp hz
-      exact List.mem_toFinset.mpr ((hgood.2.2.2.2.2 z hz').mp (of_decide_eq_true (hallB ⟨z, hz'⟩)))
-    have hle := Finset.card_le_card hsub
-    rw [Finset.card_range] at hle
-    wr_omega
-  subst htl_eq
-  have hfd : ForestData M.F t1 t2 t0 real tl0 q eList orbLo orbHi eCnt :=
-    bfsForestInv_to_forestData hinv htl0_pos
-  have hseed_closed : ∀ a b : Fin M.F, M.SameVertex a b → (a.1 ∈ q.take tl0 ↔ b.1 ∈ q.take tl0) := by
-    intro a b hab
-    rw [hq0_iff a, hq0_iff b]
-    let vis0B : Fin M.F → Bool := fun z => decide (vis0.getD z.1 0 ≠ 0)
-    have hcl0_step : ∀ u v : Fin M.F, M.vStep u v → vis0B u = vis0B v := by
-      rintro u _ (rfl | rfl)
-      · cases hu : vis0B u
-        · cases h1 : vis0B (M.t1 u)
-          · rfl
-          · have h1' : vis0.getD (M.t1 u).1 0 ≠ 0 := of_decide_eq_true h1
-            have h2 := (hseed_cl (M.t1 u).1 (M.t1 u).2 h1').1
-            simp only [getD_ofFn' _ (M.t1 u).2, hM.1.1.2.1 u] at h2
-            have : vis0B u = true := decide_eq_true h2; rw [this] at hu; cases hu
-        · have hu' : vis0.getD u.1 0 ≠ 0 := of_decide_eq_true hu
-          have h1 := (hseed_cl u.1 u.2 hu').1
-          simp only [getD_ofFn' _ u.2] at h1
-          exact (decide_eq_true h1).symm
-      · cases hu : vis0B u
-        · cases h2 : vis0B (M.t2 u)
-          · rfl
-          · have h2' : vis0.getD (M.t2 u).1 0 ≠ 0 := of_decide_eq_true h2
-            have h3 := (hseed_cl (M.t2 u).1 (M.t2 u).2 h2').2
-            simp only [getD_ofFn' _ (M.t2 u).2, hM.1.1.2.1 u] at h3
-            have : vis0B u = true := decide_eq_true h3; rw [this] at hu; cases hu
-        · have hu' : vis0.getD u.1 0 ≠ 0 := of_decide_eq_true hu
-          have h2 := (hseed_cl u.1 u.2 hu').2
-          simp only [getD_ofFn' _ u.2] at h2
-          exact (decide_eq_true h2).symm
-    have heq := eqvGen_cls_eq vis0B hcl0_step (Quot.eq.mp hab)
-    constructor <;> intro h
-    · exact of_decide_eq_true (heq.symm.trans (decide_eq_true h))
-    · exact of_decide_eq_true (heq.trans (decide_eq_true h))
+  obtain ⟨hfd, hq0_iff, hseed_closed⟩ := bfs_forest_complete_gen M.t1 M.t2 M.t0
+    (fun u => (hM.1.1.2.1 u).2.1) (fun u => (hM.1.1.2.1 u).2.2) M.vStep
+    (fun _ _ h => by rcases h with rfl | rfl; exact Or.inl rfl; exact Or.inr rfl)
+    htl0_pos hseed_cl hseed_good hbfs hstep
+    (fun visB hne hinvB hv0 hstB => primal_forest_complete hM hne hinvB (fun z hl => hv0 z (hseed_lab z hl)) hstB)
   refine ⟨hfd, hseed_closed, fun z hz => (hq0_iff z).mpr (hseed_lab z hz), ?_⟩
   rcases hseed_kind with hA | hB
   · exact Or.inl fun z hz => hA z ((hq0_iff z).mp hz)
@@ -560,36 +595,15 @@ private theorem pass1_apply_pre {M : BaseMap} (hM : M.IsValid) {tl0 eCnt : ℕ}
         (∀ i < M.F, st.1.getD i 0 < M.F) ∧
         ∃ (Mk : BaseMap) (xk : Fin Mk.F) (lg : LiveGeom M.F t0 st.1 t2 real st.2.1 Mk),
           Mk.IsClosed ∧ eList.getD k 0 = (lg.equiv xk).1.1 := by
-  intro t0 t1 t2 lab real dead0 k hk st hal
-  have hlo_eq : forestPrefix tl0 orbHi k = orbLo.getD k 0 := forestPrefix_eq_lo hf hk
-  have hlo_lt_hi : orbLo.getD k 0 < orbHi.getD k 0 := (hf.slice_bounds k hk).1
-  have hhi_le : orbHi.getD k 0 ≤ M.F := (hf.slice_bounds k hk).2
-  have hzx_in_prev : eList.getD k 0 ∈ q.take (orbLo.getD k 0) := hf.edge_in_prev k hk
-  have hzx_lt : eList.getD k 0 < M.F := by
-    obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp hzx_in_prev
-    simp only [List.length_take, hf.q_len] at hidx
-    rw [List.getElem_take] at heq
-    rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; wr_omega)]
-    exact hf.q_lt idx (by wr_omega)
-  have hzy_lt : t0.getD (eList.getD k 0) 0 < M.F := by
-    simp only [t0, getD_ofFn' _ hzx_lt]; exact (M.t0 ⟨eList.getD k 0, hzx_lt⟩).2
-  have hzy_in_slice : t0.getD (eList.getD k 0) 0 ∈
-      (q.drop (orbLo.getD k 0)).take (orbHi.getD k 0 - orbLo.getD k 0) :=
-    (hf.slice_is_orb k hk ⟨t0.getD (eList.getD k 0) 0, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
-  have hzy_not_prev : t0.getD (eList.getD k 0) 0 ∉ q.take (orbLo.getD k 0) := fun hm =>
-    q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) hm hzy_in_slice
+  intro t0 t1 t2 lab real dead0 k hk st _
+  obtain ⟨hzx_lt, hzy_lt, hzy_not_prev⟩ :=
+    forest_edge_not_prev hf hk (fun i hi => ((baseMap_arr_facts hM).1 i hi).1)
   obtain ⟨Mk, lg, hMk, _, _, _, _, _, ht1_lt, hval_len, _, hdead_out, _, _, _, _, _, _⟩ :=
     pass1_forest_ind hM hf hseed_closed (fun z hz => by_contra fun hne => hz (hseed_lab z hne)) hseed_kind (Nat.le_of_lt hk)
-  have hzy_alive : st.2.1.getD (t0.getD (eList.getD k 0) 0) 0 = 0 :=
-    hdead_out ⟨t0.getD (eList.getD k 0) 0, hzy_lt⟩ (hlo_eq.symm ▸ hzy_not_prev)
-  let yk : Fin Mk.F := lg.equiv.symm ⟨⟨t0.getD (eList.getD k 0) 0, hzy_lt⟩, hzy_alive⟩
-  let xk : Fin Mk.F := Mk.t0 yk
-  have hxk_eq : (lg.equiv xk).1.1 = eList.getD k 0 := by
-    rw [lg.map_t0 yk]
-    have hyk_eq : (lg.equiv yk).1.1 = t0.getD (eList.getD k 0) 0 := by simp [yk]
-    rw [hyk_eq]
-    exact ((baseMap_arr_facts hM).2 (eList.getD k 0) hzx_lt).1
-  exact ⟨hzx_lt, hval_len, ht1_lt, Mk, xk, lg, hMk.1.1, hxk_eq.symm⟩
+  let yk : Fin Mk.F := lg.equiv.symm ⟨⟨t0.getD (eList.getD k 0) 0, hzy_lt⟩, hdead_out ⟨_, hzy_lt⟩ hzy_not_prev⟩
+  refine ⟨hzx_lt, hval_len, ht1_lt, Mk, Mk.t0 yk, lg, hMk.1.1, ?_⟩
+  rw [lg.map_t0 yk]; simp only [yk, Equiv.apply_symm_apply]
+  exact ((baseMap_arr_facts hM).2 (eList.getD k 0) hzx_lt).1.symm
 
 /-- Full Pass-1 correctness after `applyForestState`, `mapCompact`, and `mapRemapFaces`. -/
 private theorem pass1_finish_correct {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt : ℕ}
@@ -640,12 +654,7 @@ private theorem pass1_finish_correct {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt 
   intro t0 t1 t2 lab real dead0 st
   obtain ⟨Mk, lg, hMk, hMkF, hχ, hor, hnode, hadj, _, hval_len, hlab_eq, _, hsf_eq, hFcard, happ, _, _, hcol_in⟩ :=
     pass1_forest_ind hM hf hseed_closed (fun z hz => by_contra fun hne => hz (hseed_lab z hne)) hseed_kind (le_refl eCnt)
-  have hpref_F : forestPrefix tl0 orbHi eCnt = M.F := by
-    by_cases he0 : eCnt = 0
-    · subst he0; exact hf.slice_empty rfl
-    · cases eCnt with
-      | zero => exact absurd rfl he0
-      | succ e => exact hf.slice_last (Nat.zero_lt_succ e)
+  have hpref_F := forestPrefix_end hf
   have hsurv_face : ∀ i : Fin b, ∃ z : Fin Mk.F, M.SameFace (faces i) (lg.equiv z).1 := by
     classical
     have _ : Finite (Quot Mk.fStep) := Finite.of_surjective (Quot.mk Mk.fStep) Quot.exists_rep
@@ -676,14 +685,7 @@ private theorem pass1_finish_correct {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt 
   · intro M1 newIdx vFaces1 hiso _ hremap
     obtain ⟨iso, lg', hidx', hlab'⟩ := hiso
     obtain ⟨e1, he1⟩ := baseMap_iso_of_liveGeom lg hlab_eq iso lg' hidx' hlab'
-    have hM1_F : M1.F = Mk.F := by
-      have := Fintype.card_congr e1.equiv; simpa using this.symm
-    have hM1_le : M1.F ≤ M.F := by
-      rw [hM1_F]
-      have := Fintype.card_congr lg.equiv; rw [Fintype.card_fin] at this
-      calc Mk.F = Fintype.card {z : Fin M.F // st.2.1.getD z.1 0 = 0} := this
-        _ ≤ Fintype.card (Fin M.F) := Fintype.card_subtype_le _
-        _ = M.F := Fintype.card_fin M.F
+    obtain ⟨hM1_F, hM1_le⟩ := liveGeom_card_le lg e1
     have hM1_val : M1.IsValid := e1.isValid_iff.mp hMk
     have hV_cond : 4 < M1.F → Nat.card (Quot M1.vStep) ≤ 1 ∨ ∀ z : Fin M1.F, M1.lab z ≠ none := by
       intro hgt
@@ -823,114 +825,11 @@ private theorem pass2_bfs_complete {M : BaseMap} (hM : M.IsValid) {b : ℕ}
     ((∀ z : Fin M.F, z.1 ∈ q.take tl0 →
       (∃ i : Fin b, M.SameFace (faces i) z) ∨ (∃ w : Fin M.F, M.SameFace z w ∧ M.real w = true)) ∨
       (∀ a b : Fin M.F, a.1 ∈ q.take tl0 → b.1 ∈ q.take tl0 → M.SameFace a b)) := by
-  intro t0 t1 t2 real
-  obtain ⟨tl', hinv⟩ := hbfs
-  have hgood := hinv.good
-  have htl_le : tl' ≤ M.F := hgood.2.2.1
-  have htl_pos : 0 < tl' := lt_of_lt_of_le htl0_pos hinv.tl_ge
-  let visB : Fin M.F → Bool := fun z => decide (vis.getD z.1 0 ≠ 0)
-  have hne : ∃ z : Fin M.F, visB z = true := by
-    have h0_lt := hgood.2.2.2.2.1 0 htl_pos
-    have hmem : q.getD 0 0 ∈ q.take tl' := by
-      rw [getD_eq_getElem' (by rw [hgood.2.1]; wr_omega)]
-      have hidx : 0 < (q.take tl').length := by simp [hgood.2.1]; wr_omega
-      have := List.getElem_mem hidx
-      rwa [List.getElem_take] at this
-    exact ⟨⟨q.getD 0 0, h0_lt⟩, decide_eq_true ((hgood.2.2.2.2.2 _ h0_lt).mpr hmem)⟩
-  have hinvB : ∀ a b : Fin M.F, M.SameFace a b → visB a = visB b := by
-    intro a b hab
-    have hcl_step : ∀ u v : Fin M.F, M.fStep u v → visB u = visB v := by
-      rintro u _ (rfl | rfl)
-      · cases hu : visB u
-        · cases h0 : visB (M.t0 u)
-          · rfl
-          · have h0' : vis.getD (M.t0 u).1 0 ≠ 0 := of_decide_eq_true h0
-            have h2 := (hinv.closed (M.t0 u).1 (M.t0 u).2 h0').1
-            simp only [getD_ofFn' _ (M.t0 u).2, hM.1.1.2.1 u] at h2
-            have : visB u = true := decide_eq_true h2; rw [this] at hu; cases hu
-        · have hu' : vis.getD u.1 0 ≠ 0 := of_decide_eq_true hu
-          have h0 := (hinv.closed u.1 u.2 hu').1
-          simp only [getD_ofFn' _ u.2] at h0
-          exact (decide_eq_true h0).symm
-      · cases hu : visB u
-        · cases h1 : visB (M.t1 u)
-          · rfl
-          · have h1' : vis.getD (M.t1 u).1 0 ≠ 0 := of_decide_eq_true h1
-            have h2 := (hinv.closed (M.t1 u).1 (M.t1 u).2 h1').2
-            simp only [getD_ofFn' _ (M.t1 u).2, hM.1.1.2.1 u] at h2
-            have : visB u = true := decide_eq_true h2; rw [this] at hu; cases hu
-        · have hu' : vis.getD u.1 0 ≠ 0 := of_decide_eq_true hu
-          have h1 := (hinv.closed u.1 u.2 hu').2
-          simp only [getD_ofFn' _ u.2] at h1
-          exact (decide_eq_true h1).symm
-    exact eqvGen_cls_eq visB hcl_step (Quot.eq.mp hab)
-  have hq0_iff : ∀ z : Fin M.F, z.1 ∈ q.take tl0 ↔ vis0.getD z.1 0 ≠ 0 := fun z => by
-    rw [hinv.q_pref, ← hseed_good.2.2.2.2.2 z.1 z.2]
-  have hrealB : ∀ z : Fin M.F, M.real z = true → visB z = true := by
-    intro z hrz
-    have hmem0 : z.1 ∈ q.take tl0 := (hq0_iff z).mpr (hseed_real z hrz)
-    have hmem : z.1 ∈ q.take tl' := by
-      have h1 : q.take tl0 = (q.take tl').take tl0 := by
-        rw [List.take_take, Nat.min_eq_left hinv.tl_ge]
-      rw [h1] at hmem0
-      exact List.mem_of_mem_take hmem0
-    exact decide_eq_true ((hgood.2.2.2.2.2 z.1 z.2).mpr hmem)
-  have hstepB : ∀ z : Fin M.F, M.real z = false → visB z = true → visB (M.t2 z) = true := by
-    intro z hrz hvz
-    have hvz' : vis.getD z.1 0 ≠ 0 := of_decide_eq_true hvz
-    have hrz' : real.getD z.1 0 = 0 := by rw [getD_ofFn' _ z.2, hrz]; rfl
-    have h2 := hstep z.1 z.2 hvz' hrz'
-    simp only [getD_ofFn' _ z.2] at h2
-    exact decide_eq_true h2
-  have hallB : ∀ z : Fin M.F, visB z = true :=
-    dual_forest_complete hM hne hinvB hrealB hstepB
-  have htl_eq : tl' = M.F := by
-    by_contra hneF
-    have hltF : tl' < M.F := by wr_omega
-    have hcard_le : (q.take tl').toFinset.card ≤ tl' :=
-      (List.toFinset_card_le _).trans (by simp [hgood.2.1])
-    have hsub : Finset.range M.F ⊆ (q.take tl').toFinset := by
-      intro z hz
-      have hz' : z < M.F := Finset.mem_range.mp hz
-      exact List.mem_toFinset.mpr ((hgood.2.2.2.2.2 z hz').mp (of_decide_eq_true (hallB ⟨z, hz'⟩)))
-    have hle := Finset.card_le_card hsub
-    rw [Finset.card_range] at hle
-    wr_omega
-  subst htl_eq
-  have hfd : ForestData M.F t0 t1 t2 real tl0 q eList orbLo orbHi eCnt :=
-    bfsForestInv_to_forestData hinv htl0_pos
-  have hseed_closed : ∀ a b : Fin M.F, M.SameFace a b → (a.1 ∈ q.take tl0 ↔ b.1 ∈ q.take tl0) := by
-    intro a b hab
-    rw [hq0_iff a, hq0_iff b]
-    let vis0B : Fin M.F → Bool := fun z => decide (vis0.getD z.1 0 ≠ 0)
-    have hcl0_step : ∀ u v : Fin M.F, M.fStep u v → vis0B u = vis0B v := by
-      rintro u _ (rfl | rfl)
-      · cases hu : vis0B u
-        · cases h0 : vis0B (M.t0 u)
-          · rfl
-          · have h0' : vis0.getD (M.t0 u).1 0 ≠ 0 := of_decide_eq_true h0
-            have h2 := (hseed_cl (M.t0 u).1 (M.t0 u).2 h0').1
-            simp only [getD_ofFn' _ (M.t0 u).2, hM.1.1.2.1 u] at h2
-            have : vis0B u = true := decide_eq_true h2; rw [this] at hu; cases hu
-        · have hu' : vis0.getD u.1 0 ≠ 0 := of_decide_eq_true hu
-          have h0 := (hseed_cl u.1 u.2 hu').1
-          simp only [getD_ofFn' _ u.2] at h0
-          exact (decide_eq_true h0).symm
-      · cases hu : vis0B u
-        · cases h1 : vis0B (M.t1 u)
-          · rfl
-          · have h1' : vis0.getD (M.t1 u).1 0 ≠ 0 := of_decide_eq_true h1
-            have h2 := (hseed_cl (M.t1 u).1 (M.t1 u).2 h1').2
-            simp only [getD_ofFn' _ (M.t1 u).2, hM.1.1.2.1 u] at h2
-            have : vis0B u = true := decide_eq_true h2; rw [this] at hu; cases hu
-        · have hu' : vis0.getD u.1 0 ≠ 0 := of_decide_eq_true hu
-          have h1 := (hseed_cl u.1 u.2 hu').2
-          simp only [getD_ofFn' _ u.2] at h1
-          exact (decide_eq_true h1).symm
-    have heq := eqvGen_cls_eq vis0B hcl0_step (Quot.eq.mp hab)
-    constructor <;> intro h
-    · exact of_decide_eq_true (heq.symm.trans (decide_eq_true h))
-    · exact of_decide_eq_true (heq.trans (decide_eq_true h))
+  obtain ⟨hfd, hq0_iff, hseed_closed⟩ := bfs_forest_complete_gen M.t0 M.t1 M.t2
+    (fun u => (hM.1.1.2.1 u).1) (fun u => (hM.1.1.2.1 u).2.1) M.fStep
+    (fun _ _ h => by rcases h with rfl | rfl; exact Or.inl rfl; exact Or.inr rfl)
+    htl0_pos hseed_cl hseed_good hbfs hstep
+    (fun visB hne hinvB hv0 hstB => dual_forest_complete hM hne hinvB (fun z hr => hv0 z (hseed_real z hr)) hstB)
   refine ⟨hfd, hseed_closed, fun i => (hq0_iff (faces i)).mpr (hseed_faces i), ?_⟩
   rcases hseed_kind with hA | hB
   · exact Or.inl fun z hz => hA z ((hq0_iff z).mp hz)
@@ -970,37 +869,16 @@ private theorem pass2_apply_pre {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt : ℕ
         (∀ i < M.F, st.1.getD i 0 < M.F) ∧
         ∃ (Mk : BaseMap) (xk : Fin Mk.F) (lg : LiveGeom M.F t0 st.1 t2 real st.2.1 Mk),
           Mk.IsClosed ∧ eList.getD k 0 = (lg.equiv xk).1.1 := by
-  intro t0 t1 t2 real dead0 k hk st hal
-  have hlo_eq : forestPrefix tl0 orbHi k = orbLo.getD k 0 := forestPrefix_eq_lo hf hk
-  have hlo_lt_hi : orbLo.getD k 0 < orbHi.getD k 0 := (hf.slice_bounds k hk).1
-  have hhi_le : orbHi.getD k 0 ≤ M.F := (hf.slice_bounds k hk).2
-  have hzx_in_prev : eList.getD k 0 ∈ q.take (orbLo.getD k 0) := hf.edge_in_prev k hk
-  have hzx_lt : eList.getD k 0 < M.F := by
-    obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp hzx_in_prev
-    simp only [List.length_take, hf.q_len] at hidx
-    rw [List.getElem_take] at heq
-    rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; wr_omega)]
-    exact hf.q_lt idx (by wr_omega)
-  have hzy_lt : t2.getD (eList.getD k 0) 0 < M.F := by
-    simp only [t2, getD_ofFn' _ hzx_lt]; exact (M.t2 ⟨eList.getD k 0, hzx_lt⟩).2
-  have hzy_in_slice : t2.getD (eList.getD k 0) 0 ∈
-      (q.drop (orbLo.getD k 0)).take (orbHi.getD k 0 - orbLo.getD k 0) :=
-    (hf.slice_is_orb k hk ⟨t2.getD (eList.getD k 0) 0, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
-  have hzy_not_prev : t2.getD (eList.getD k 0) 0 ∉ q.take (orbLo.getD k 0) := fun hm =>
-    q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) hm hzy_in_slice
+  intro t0 t1 t2 real dead0 k hk st _
+  obtain ⟨hzx_lt, hzy_lt, hzy_not_prev⟩ :=
+    forest_edge_not_prev hf hk (fun i hi => ((baseMap_arr_facts hM).1 i hi).2.2)
   obtain ⟨Mk, lg, hMk, _, _, _, _, _, _, _, _, ht1_lt, hval_len, _, _, _, hdead_out, _, _, _, _⟩ :=
     pass2_forest_ind hM hω_nd hω_app hfaces_disj hfaceId_len hfaceId_lt hfaceId_iff
       hf hseed_closed hseed_faces hseed_kind (Nat.le_of_lt hk)
-  have hzy_alive : st.2.1.getD (t2.getD (eList.getD k 0) 0) 0 = 0 :=
-    hdead_out ⟨t2.getD (eList.getD k 0) 0, hzy_lt⟩ (hlo_eq.symm ▸ hzy_not_prev)
-  let yk : Fin Mk.F := lg.equiv.symm ⟨⟨t2.getD (eList.getD k 0) 0, hzy_lt⟩, hzy_alive⟩
-  let xk : Fin Mk.F := Mk.t2 yk
-  have hxk_eq : (lg.equiv xk).1.1 = eList.getD k 0 := by
-    rw [lg.map_t2 yk]
-    have hyk_eq : (lg.equiv yk).1.1 = t2.getD (eList.getD k 0) 0 := by simp [yk]
-    rw [hyk_eq]
-    exact ((baseMap_arr_facts hM).2 (eList.getD k 0) hzx_lt).2.2
-  exact ⟨hzx_lt, hval_len, ht1_lt, Mk, xk, lg, hMk.1.1, hxk_eq.symm⟩
+  let yk : Fin Mk.F := lg.equiv.symm ⟨⟨t2.getD (eList.getD k 0) 0, hzy_lt⟩, hdead_out ⟨_, hzy_lt⟩ hzy_not_prev⟩
+  refine ⟨hzx_lt, hval_len, ht1_lt, Mk, Mk.t2 yk, lg, hMk.1.1, ?_⟩
+  rw [lg.map_t2 yk]; simp only [yk, Equiv.apply_symm_apply]
+  exact ((baseMap_arr_facts hM).2 (eList.getD k 0) hzx_lt).2.2.symm
 
 /-- Full Pass-2 correctness after `applyForestState`, `mapCompact`, and `mapRemapFaces`. -/
 private theorem pass2_finish_correct {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt : ℕ}
@@ -1061,12 +939,7 @@ private theorem pass2_finish_correct {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt 
     hval_len, hval_lt, hval_tl0, hval_sf, _, _, hface_surv, hface_app, hcol_in⟩ :=
     pass2_forest_ind hM hω_nd hω_app hfaces_disj hfaceId_len hfaceId_lt hfaceId_iff
       hf hseed_closed hseed_faces hseed_kind (le_refl eCnt)
-  have hpref_F : forestPrefix tl0 orbHi eCnt = M.F := by
-    by_cases he0 : eCnt = 0
-    · subst he0; exact hf.slice_empty rfl
-    · cases eCnt with
-      | zero => exact absurd rfl he0
-      | succ e => exact hf.slice_last (Nat.zero_lt_succ e)
+  have hpref_F := forestPrefix_end hf
   have hlab_eq : ∀ i : Fin Mk.F, labCode (Mk.lab i) = lab.getD (lg.equiv i).1.1 0 := fun i => by
     rw [hlab_pres i, getD_ofFn' (fun j : Fin M.F => labCode (M.lab j)) (lg.equiv i).1.2]
   have hfi_val : ∀ i : Fin b, st.2.2.1.getD (faces i).1 0 = faceId.getD (faces i).1 0 :=
@@ -1078,14 +951,7 @@ private theorem pass2_finish_correct {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt 
   · intro M2 newIdx vFaces2 hiso _ hremap
     obtain ⟨iso, lg', hidx', hlab'⟩ := hiso
     obtain ⟨e2, he2⟩ := baseMap_iso_of_liveGeom lg hlab_eq iso lg' hidx' hlab'
-    have hM2_F : M2.F = Mk.F := by
-      have := Fintype.card_congr e2.equiv; simpa using this.symm
-    have hM2_le : M2.F ≤ M.F := by
-      rw [hM2_F]
-      have := Fintype.card_congr lg.equiv; rw [Fintype.card_fin] at this
-      calc Mk.F = Fintype.card {z : Fin M.F // st.2.1.getD z.1 0 = 0} := this
-        _ ≤ Fintype.card (Fin M.F) := Fintype.card_subtype_le _
-        _ = M.F := Fintype.card_fin M.F
+    obtain ⟨hM2_F, hM2_le⟩ := liveGeom_card_le lg e2
     have hM2_val : M2.IsValid := e2.isValid_iff.mp hMk
     have hfaces2_ex : ∀ i : Fin b, ∃ f2 : Fin M2.F,
         f2.1 = vFaces2.getD i.1 0 ∧ M2.AppearsAround f2 (ωs i) ∧
@@ -1141,7 +1007,137 @@ private theorem pass2_finish_correct {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt 
           exact hB a b (hall_q (lg.equiv a).1) (hall_q (lg.equiv b).1)⟩
         rw [Nat.card_of_subsingleton (Quot.mk Mk.fStep ⟨0, hMk.1.1.1⟩)]
 
-/-! ## 3. Pass 1 Word-RAM procedures (`mapPass1Setup`, `mapPass1Finish`, `mapPass1`) -/
+/-! ## 3. Shared input bundles, spec abbreviations, and Pass 1 & 2 macros -/
+
+/-- Input bundle for `mapCompress` (and `mapPass1`, `mapPass2`). -/
+structure MapCompressInput where
+  M : BaseMap
+  b : ℕ
+  faces : Fin b → Fin M.F
+  ωs : Fin b → List ℕ
+  vFaces : List ℕ
+
+abbrev MapPass1Input := MapCompressInput
+abbrev MapPass2Input := MapCompressInput
+
+/-- Input bundle for `mapPass1Finish` and `mapPass2Finish`. -/
+structure MapPass1FinishInput where
+  M : BaseMap
+  b : ℕ
+  faces : Fin b → Fin M.F
+  ωs : Fin b → List ℕ
+  vFaces : List ℕ
+  out0 : List ℕ
+  newIdx0 : List ℕ
+  vis : List ℕ
+  q : List ℕ
+  eList : List ℕ
+  orbLo : List ℕ
+  orbHi : List ℕ
+  faceId : List ℕ
+  surv0 : List ℕ
+  eCnt : ℕ
+
+abbrev MapPass2FinishInput := MapPass1FinishInput
+
+abbrev MapFaceIdOk (M : BaseMap) (faceId : List ℕ) : Prop :=
+  (∀ z < M.F, faceId.getD z 0 < M.F) ∧
+  (∀ a b : Fin M.F, faceId.getD a.1 0 = faceId.getD b.1 0 ↔ M.SameFace a b)
+
+abbrev MapPass1ForestOk (M : BaseMap) (q eList orbLo orbHi : List ℕ) (eCnt : ℕ) : Prop :=
+  ∃ tl0,
+    ForestData M.F
+      (List.ofFn fun j : Fin M.F => (M.t1 j : ℕ))
+      (List.ofFn fun j : Fin M.F => (M.t2 j : ℕ))
+      (List.ofFn fun j : Fin M.F => (M.t0 j : ℕ))
+      (List.ofFn fun j : Fin M.F => (M.real j).toNat)
+      tl0 q eList orbLo orbHi eCnt ∧
+    (∀ a b : Fin M.F, M.SameVertex a b → (a.1 ∈ q.take tl0 ↔ b.1 ∈ q.take tl0)) ∧
+    (∀ z : Fin M.F, M.lab z ≠ none → z.1 ∈ q.take tl0) ∧
+    ((∀ z : Fin M.F, z.1 ∈ q.take tl0 → M.lab z ≠ none) ∨
+      (∀ a b : Fin M.F, a.1 ∈ q.take tl0 → b.1 ∈ q.take tl0 → M.SameVertex a b))
+
+abbrev MapPass2ForestOk (M : BaseMap) (b : ℕ) (faces : Fin b → Fin M.F)
+    (q eList orbLo orbHi : List ℕ) (eCnt : ℕ) : Prop :=
+  ∃ tl0,
+    ForestData M.F
+      (List.ofFn fun j : Fin M.F => (M.t0 j : ℕ))
+      (List.ofFn fun j : Fin M.F => (M.t1 j : ℕ))
+      (List.ofFn fun j : Fin M.F => (M.t2 j : ℕ))
+      (List.ofFn fun j : Fin M.F => (M.real j).toNat)
+      tl0 q eList orbLo orbHi eCnt ∧
+    (∀ a b : Fin M.F, M.SameFace a b → (a.1 ∈ q.take tl0 ↔ b.1 ∈ q.take tl0)) ∧
+    (∀ i : Fin b, (faces i).1 ∈ q.take tl0) ∧
+    ((∀ z : Fin M.F, z.1 ∈ q.take tl0 →
+      (∃ i : Fin b, M.SameFace (faces i) z) ∨ (∃ w : Fin M.F, M.SameFace z w ∧ M.real w = true)) ∨
+      (∀ a b : Fin M.F, a.1 ∈ q.take tl0 → b.1 ∈ q.take tl0 → M.SameFace a b))
+
+set_option hygiene false in
+local macro "mc_step_ptrs" : tactic => `(tactic| (
+  sep_step
+  sep_step with h_p1; subst h_p1; sep_step with h_p2; subst h_p2; sep_step with h_p3; subst h_p3
+  sep_step with h_p4; subst h_p4; sep_step with h_p5; subst h_p5; sep_step with h_p6; subst h_p6
+  sep_step with h_p7; subst h_p7; sep_step with h_p8; subst h_p8; sep_step with h_p9; subst h_p9
+  sep_step with h_p10; subst h_p10; sep_step with h_p11; subst h_p11
+  sep_step with h_p12; subst h_p12; sep_step with h_p13; subst h_p13))
+
+set_option hygiene false in
+local macro "mc_bind_arrs" : tactic => `(tactic| (
+  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
+  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
+  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
+  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
+  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
+  have ht0_l : t0.length = s.M.F := by simp [t0]
+  have ht1_l : t1.length = s.M.F := by simp [t1]
+  have ht2_l : t2.length = s.M.F := by simp [t2]
+  have hlb_l : lab.length = s.M.F := by simp [lab]
+  have hrl_l : real.length = s.M.F := by simp [real]))
+
+set_option hygiene false in
+local macro "mc_setup_prefix" : tactic => `(tactic| (
+  mc_step_ptrs
+  sep_apply block_le_work14 pW s.M.F
+  have h0 := wSlice_len h (k := 0) (by wr_omega); have h1 := wSlice_len h (k := 1) (by wr_omega)
+  have h2 := wSlice_len h (k := 2) (by wr_omega); have h3 := wSlice_len h (k := 3) (by wr_omega)
+  have h4 := wSlice_len h (k := 4) (by wr_omega); have h5 := wSlice_len h (k := 5) (by wr_omega)
+  have h6 := wSlice_len h (k := 6) (by wr_omega); have h7 := wSlice_len h (k := 7) (by wr_omega)
+  have h8 := wSlice_len h (k := 8) (by wr_omega); have h9 := wSlice_len h (k := 9) (by wr_omega)
+  have h10 := wSlice_len h (k := 10) (by wr_omega); have h11 := wSlice_len h (k := 11) (by wr_omega)
+  have h12 := wSlice_len h (k := 12) (by wr_omega); have h13 := wSlice_len h (k := 13) (by wr_omega)
+  sep_apply work14_unfold pW s.M.F (wSlice l 0 s.M.F) (wSlice l 1 s.M.F) (wSlice l 2 s.M.F)
+    (wSlice l 3 s.M.F) (wSlice l 4 s.M.F) (wSlice l 5 s.M.F) (wSlice l 6 s.M.F) (wSlice l 7 s.M.F)
+    (wSlice l 8 s.M.F) (wSlice l 9 s.M.F) (wSlice l 10 s.M.F) (wSlice l 11 s.M.F) (wSlice l 12 s.M.F)
+    (wSlice l 13 s.M.F)
+  sep_step from ⟨s.M, wSlice l 0 s.M.F, wSlice l 1 s.M.F, wSlice l 2 s.M.F, wSlice l 3 s.M.F, wSlice l 4 s.M.F⟩
+  sep_step from (wSlice l 5 s.M.F, 0)
+  rw [h5]
+  sep_step from ⟨s.M.F, t0, t1, wSlice l 7 s.M.F, wSlice l 12 s.M.F, wSlice l 8 s.M.F⟩
+    with hvis1_l hfid_l hq1_l hfid_lt hfid_orb
+  have hfid_sf : ∀ a b : Fin s.M.F, val'.getD a.1 0 = val'.getD b.1 0 ↔ s.M.SameFace a b := fun a b =>
+    (hfid_orb a b).trans (sameOrb_face_iff s.M.toMap a b)
+  have hfid_ok : MapFaceIdOk s.M val' := ⟨hfid_lt, hfid_sf⟩
+  sep_step from (vis', 0) <;> try exact hvis1_l.symm
+  rw [hvis1_l]
+  have hgood0 : FloodQueueGood s.M.F (List.replicate s.M.F 0) q' 0 := floodQueueGood_zero' hq1_l))
+
+set_option hygiene false in
+local macro "mc_finish_prep" : tactic => `(tactic| (
+  obtain ⟨hw1, hF_fit, _, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
+    work14_fits hW_fit hw4
+  mc_bind_arrs
+  wr_set dead0 := List.replicate s.M.F 0
+  have hdead0_l : dead0.length = s.M.F := by simp [dead0]
+  have hq_l := hf.q_len; have he_l := hf.eList_len; have hlo_l := hf.orbLo_len; have hhi_l := hf.orbHi_len
+  have heCnt_le := hf.eCnt_le
+  have hlt02 : ∀ i < s.M.F, t0.getD i 0 < s.M.F ∧ t2.getD i 0 < s.M.F := fun i hi =>
+    ⟨((baseMap_arr_facts hM).1 i hi).1, ((baseMap_arr_facts hM).1 i hi).2.2⟩
+  have hq_lt := hf.q_lt
+  have hbd := hf.slice_bounds
+  have hchain : ∀ k, k + 1 < s.eCnt → s.orbHi.getD k 0 ≤ s.orbLo.getD (k + 1) 0 :=
+    fun k hk => le_of_eq (hf.slice_chain k hk).symm))
+
+/-! ## 4. Pass 1 Word-RAM procedures (`mapPass1Setup`, `mapPass1Finish`, `mapPass1`) -/
 
 /-- Pass-1 setup: load `M.encode`, zero `dead`, label faces into `faceId`, seed labeled vertices
 (or flag `0`), and compute the primal non-real BFS forest. Returns `eCnt`. -/
@@ -1192,14 +1188,7 @@ def mapPass1SetupSpec (w : ℕ) : Spec MapPass1SetupInput where
     let real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
     ⌜args = [s.M.F, pIn, pW] ∧
       newIdx0.length = s.M.F ∧ vis'.length = s.M.F ∧ dummy.length = s.M.F ∧ faceId.length = s.M.F ∧
-      (∀ z < s.M.F, faceId.getD z 0 < s.M.F) ∧
-      (∀ a b : Fin s.M.F, faceId.getD a.1 0 = faceId.getD b.1 0 ↔ s.M.SameFace a b) ∧
-      (∃ tl0,
-        ForestData s.M.F t1 t2 t0 real tl0 q' eList' orbLo' orbHi' eCnt ∧
-        (∀ a b : Fin s.M.F, s.M.SameVertex a b → (a.1 ∈ q'.take tl0 ↔ b.1 ∈ q'.take tl0)) ∧
-        (∀ z : Fin s.M.F, s.M.lab z ≠ none → z.1 ∈ q'.take tl0) ∧
-        ((∀ z : Fin s.M.F, z.1 ∈ q'.take tl0 → s.M.lab z ≠ none) ∨
-          (∀ a b : Fin s.M.F, a.1 ∈ q'.take tl0 → b.1 ∈ q'.take tl0 → s.M.SameVertex a b)))⌝ *
+      MapFaceIdOk s.M faceId ∧ MapPass1ForestOk s.M q' eList' orbLo' orbHi' eCnt⌝ *
     Assn.list pIn s.M.encode *
     work14Assn pW s.M.F t0 t1 t2 lab real (List.replicate s.M.F 0) newIdx0
       vis' q' eList' orbLo' orbHi' faceId dummy
@@ -1226,57 +1215,13 @@ theorem mapPass1Setup_meets {w : ℕ} {p : Program} {f loadP fillP labelP seedPr
   obtain ⟨hw1, hF_fit, h0_fit, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
     work14_fits hW_fit hw4
   obtain ⟨hlt_all, hinv_all⟩ := baseMap_arr_facts hM
-  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
-  have ht0_l : t0.length = s.M.F := by simp [t0]
-  have ht1_l : t1.length = s.M.F := by simp [t1]
-  have ht2_l : t2.length = s.M.F := by simp [t2]
-  have hlb_l : lab.length = s.M.F := by simp [lab]
-  have hrl_l : real.length = s.M.F := by simp [real]
+  mc_bind_arrs
   have hlt01 : ∀ i < s.M.F, t0.getD i 0 < s.M.F ∧ t1.getD i 0 < s.M.F := fun i hi => ⟨(hlt_all i hi).1, (hlt_all i hi).2.1⟩
   have hinv01 : ∀ i < s.M.F, t0.getD (t0.getD i 0) 0 = i ∧ t1.getD (t1.getD i 0) 0 = i := fun i hi => ⟨(hinv_all i hi).1, (hinv_all i hi).2.1⟩
   have hlt12 : ∀ i < s.M.F, t1.getD i 0 < s.M.F ∧ t2.getD i 0 < s.M.F := fun i hi => ⟨(hlt_all i hi).2.1, (hlt_all i hi).2.2⟩
   have hinv12 : ∀ i < s.M.F, t1.getD (t1.getD i 0) 0 = i ∧ t2.getD (t2.getD i 0) 0 = i := fun i hi => ⟨(hinv_all i hi).2.1, (hinv_all i hi).2.2⟩
   have hlt120 : ∀ i < s.M.F, t1.getD i 0 < s.M.F ∧ t2.getD i 0 < s.M.F ∧ t0.getD i 0 < s.M.F := fun i hi => ⟨(hlt_all i hi).2.1, (hlt_all i hi).2.2, (hlt_all i hi).1⟩
-  sep_step -- p0 := work
-  sep_step with h_p1; subst h_p1
-  sep_step with h_p2; subst h_p2
-  sep_step with h_p3; subst h_p3
-  sep_step with h_p4; subst h_p4
-  sep_step with h_p5; subst h_p5
-  sep_step with h_p6; subst h_p6
-  sep_step with h_p7; subst h_p7
-  sep_step with h_p8; subst h_p8
-  sep_step with h_p9; subst h_p9
-  sep_step with h_p10; subst h_p10
-  sep_step with h_p11; subst h_p11
-  sep_step with h_p12; subst h_p12
-  sep_step with h_p13; subst h_p13
-  sep_apply block_le_work14 pW s.M.F
-  have h0 := wSlice_len h (k := 0) (by wr_omega); have h1 := wSlice_len h (k := 1) (by wr_omega)
-  have h2 := wSlice_len h (k := 2) (by wr_omega); have h3 := wSlice_len h (k := 3) (by wr_omega)
-  have h4 := wSlice_len h (k := 4) (by wr_omega); have h5 := wSlice_len h (k := 5) (by wr_omega)
-  have h6 := wSlice_len h (k := 6) (by wr_omega); have h7 := wSlice_len h (k := 7) (by wr_omega)
-  have h8 := wSlice_len h (k := 8) (by wr_omega); have h9 := wSlice_len h (k := 9) (by wr_omega)
-  have h10 := wSlice_len h (k := 10) (by wr_omega); have h11 := wSlice_len h (k := 11) (by wr_omega)
-  have h12 := wSlice_len h (k := 12) (by wr_omega); have h13 := wSlice_len h (k := 13) (by wr_omega)
-  sep_apply work14_unfold pW s.M.F (wSlice l 0 s.M.F) (wSlice l 1 s.M.F) (wSlice l 2 s.M.F)
-    (wSlice l 3 s.M.F) (wSlice l 4 s.M.F) (wSlice l 5 s.M.F) (wSlice l 6 s.M.F) (wSlice l 7 s.M.F)
-    (wSlice l 8 s.M.F) (wSlice l 9 s.M.F) (wSlice l 10 s.M.F) (wSlice l 11 s.M.F) (wSlice l 12 s.M.F)
-    (wSlice l 13 s.M.F)
-  sep_step from ⟨s.M, wSlice l 0 s.M.F, wSlice l 1 s.M.F, wSlice l 2 s.M.F, wSlice l 3 s.M.F, wSlice l 4 s.M.F⟩ -- loadP
-  sep_step from (wSlice l 5 s.M.F, 0) -- fill(dead, F, 0)
-  rw [h5]
-  sep_step from ⟨s.M.F, t0, t1, wSlice l 7 s.M.F, wSlice l 12 s.M.F, wSlice l 8 s.M.F⟩
-    with hvis1_l hfid_l hq1_l hfid_lt hfid_orb -- labelP
-  have hfid_sf : ∀ a b : Fin s.M.F, val'.getD a.1 0 = val'.getD b.1 0 ↔ s.M.SameFace a b := fun a b =>
-    (hfid_orb a b).trans (sameOrb_face_iff s.M.toMap a b)
-  sep_step from (vis', 0) <;> try exact hvis1_l.symm -- fill(vis, F, 0)
-  rw [hvis1_l]
-  have hgood0 : FloodQueueGood s.M.F (List.replicate s.M.F 0) q' 0 := floodQueueGood_zero' hq1_l
+  mc_setup_prefix
   have hcl0 : ∀ i < s.M.F, (List.replicate s.M.F 0).getD i 0 ≠ 0 →
       (List.replicate s.M.F 0).getD (t1.getD i 0) 0 ≠ 0 ∧ (List.replicate s.M.F 0).getD (t2.getD i 0) 0 ≠ 0 :=
     fun i _ h => absurd (replicate_zero_getD s.M.F i) h
@@ -1292,27 +1237,16 @@ theorem mapPass1Setup_meets {w : ℕ} {p : Program} {f loadP fillP labelP seedPr
     have hseed_fb_lab : ∀ z : Fin s.M.F, s.M.lab z ≠ none → vis'_2.getD z.1 0 ≠ 0 :=
       fun z hz => absurd (hs_zero rfl z) hz
     have hseed_fb_same : ∀ a b : Fin s.M.F, vis'_2.getD a.1 0 ≠ 0 → vis'_2.getD b.1 0 ≠ 0 →
-        s.M.SameVertex a b := by
-      intro a b ha hb
-      have hma : a.1 ∈ (q'_2.drop 0).take (tl - 0) := by
-        simpa using (hgood_fb.2.2.2.2.2 a.1 a.2).mp ha
-      have hmb : b.1 ∈ (q'_2.drop 0).take (tl - 0) := by
-        simpa using (hgood_fb.2.2.2.2.2 b.1 b.2).mp hb
-      have h0a := (sameOrb_vertex_iff s.M.toMap ⟨0, hF_pos⟩ a).mp ((hnew_fb a hF_pos).mp hma)
-      have h0b := (sameOrb_vertex_iff s.M.toMap ⟨0, hF_pos⟩ b).mp ((hnew_fb b hF_pos).mp hmb)
-      exact h0a.symm.trans h0b
+        s.M.SameVertex a b := fun a b ha hb =>
+      ((sameOrb_vertex_iff s.M.toMap ⟨0, hF_pos⟩ a).mp ((hnew_fb a hF_pos).mp (by simpa using (hgood_fb.2.2.2.2.2 a.1 a.2).mp ha))).symm.trans
+      ((sameOrb_vertex_iff s.M.toMap ⟨0, hF_pos⟩ b).mp ((hnew_fb b hF_pos).mp (by simpa using (hgood_fb.2.2.2.2.2 b.1 b.2).mp hb)))
     sep_step from ⟨s.M.F, t1, t2, t0, real, vis'_2, val'_2, q'_2, tl, wSlice l 9 s.M.F, wSlice l 10 s.M.F, wSlice l 11 s.M.F⟩
       with hbfs_ex hbfs_step -- bfsP
     have hcomp := pass1_bfs_complete hM htl_fb_pos hcl_fb hgood_fb hseed_fb_lab (Or.inr hseed_fb_same)
       hbfs_ex hbfs_step
     have hvis_fin_l : vis'_3.length = s.M.F := by obtain ⟨_, h⟩ := hbfs_ex; exact h.good.1
     have hval_fin_l : val'_3.length = s.M.F := by obtain ⟨_, h⟩ := hbfs_ex; exact h.val_len
-    have hex_tl0 : ∃ tl0, ForestData s.M.F t1 t2 t0 real tl0 q'_3 eList' orbLo' orbHi' eCnt ∧
-        (∀ a b : Fin s.M.F, s.M.SameVertex a b → (a.1 ∈ q'_3.take tl0 ↔ b.1 ∈ q'_3.take tl0)) ∧
-        (∀ z : Fin s.M.F, s.M.lab z ≠ none → z.1 ∈ q'_3.take tl0) ∧
-        ((∀ z : Fin s.M.F, z.1 ∈ q'_3.take tl0 → s.M.lab z ≠ none) ∨
-          (∀ a b : Fin s.M.F, a.1 ∈ q'_3.take tl0 → b.1 ∈ q'_3.take tl0 → s.M.SameVertex a b)) :=
-      ⟨tl, hcomp⟩
+    have hex_tl0 : MapPass1ForestOk s.M q'_3 eList' orbLo' orbHi' eCnt := ⟨tl, hcomp⟩
     have htl_fb_le : tl ≤ s.M.F := hgood_fb.2.2.1
     clear hbfs_ex hbfs_step hcomp hseed_fb_lab hseed_fb_same hnew_fb hcl_fb hgood_fb
       hvo_fb hvalo_fb hvaln_fb hqp_fb hs_lab hs_pos hs_zero hgood_s hcl_s hvo_s hdp_s hos_s
@@ -1330,12 +1264,7 @@ theorem mapPass1Setup_meets {w : ℕ} {p : Program} {f loadP fillP labelP seedPr
       hbfs_ex hbfs_step
     have hvis_fin_l : vis'_2.length = s.M.F := by obtain ⟨_, h⟩ := hbfs_ex; exact h.good.1
     have hval_fin_l : val'_2.length = s.M.F := by obtain ⟨_, h⟩ := hbfs_ex; exact h.val_len
-    have hex_tl0 : ∃ tl0, ForestData s.M.F t1 t2 t0 real tl0 q'_2 eList' orbLo' orbHi' eCnt ∧
-        (∀ a b : Fin s.M.F, s.M.SameVertex a b → (a.1 ∈ q'_2.take tl0 ↔ b.1 ∈ q'_2.take tl0)) ∧
-        (∀ z : Fin s.M.F, s.M.lab z ≠ none → z.1 ∈ q'_2.take tl0) ∧
-        ((∀ z : Fin s.M.F, z.1 ∈ q'_2.take tl0 → s.M.lab z ≠ none) ∨
-          (∀ a b : Fin s.M.F, a.1 ∈ q'_2.take tl0 → b.1 ∈ q'_2.take tl0 → s.M.SameVertex a b)) :=
-      ⟨tl, hcomp⟩
+    have hex_tl0 : MapPass1ForestOk s.M q'_2 eList' orbLo' orbHi' eCnt := ⟨tl, hcomp⟩
     have htl_s_le : tl ≤ s.M.F := hgood_s.2.2.1
     clear hbfs_ex hbfs_step hcomp hs_lab hs_pos hs_zero hgood_s hcl_s hvo_s hdp_s hos_s
       hqp_s hgood0 hcl0 hfid_orb hlt_all hinv_all hlt01 hinv01 hlt12 hinv12 hlt120
@@ -1367,24 +1296,6 @@ wram_def mapPass1Finish (applyP compactP remapP : ℕ) (F, b, mapOut, vFaces, wo
   return nf
 }
 
-/-- Input bundle for `mapPass1Finish`. -/
-structure MapPass1FinishInput where
-  M : BaseMap
-  b : ℕ
-  faces : Fin b → Fin M.F
-  ωs : Fin b → List ℕ
-  vFaces : List ℕ
-  out0 : List ℕ
-  newIdx0 : List ℕ
-  vis : List ℕ
-  q : List ℕ
-  eList : List ℕ
-  orbLo : List ℕ
-  orbHi : List ℕ
-  faceId : List ℕ
-  surv0 : List ℕ
-  eCnt : ℕ
-
 /-- Specification for `mapPass1Finish`. -/
 def mapPass1FinishSpec (w : ℕ) : Spec MapPass1FinishInput where
   pre := fun s args => ⨆ (pOut : ℕ) (pVF : ℕ) (pW : ℕ),
@@ -1400,14 +1311,7 @@ def mapPass1FinishSpec (w : ℕ) : Spec MapPass1FinishInput where
       s.vFaces.length = s.b ∧ (∀ i : Fin s.b, s.vFaces.getD i.1 0 = (s.faces i).1) ∧
       s.out0.length = 1 + 5 * s.M.F ∧
       s.newIdx0.length = s.M.F ∧ s.vis.length = s.M.F ∧ s.faceId.length = s.M.F ∧ s.surv0.length = s.M.F ∧
-      (∀ z < s.M.F, s.faceId.getD z 0 < s.M.F) ∧
-      (∀ a b : Fin s.M.F, s.faceId.getD a.1 0 = s.faceId.getD b.1 0 ↔ s.M.SameFace a b) ∧
-      (∃ tl0,
-        ForestData s.M.F t1 t2 t0 real tl0 s.q s.eList s.orbLo s.orbHi s.eCnt ∧
-        (∀ a b : Fin s.M.F, s.M.SameVertex a b → (a.1 ∈ s.q.take tl0 ↔ b.1 ∈ s.q.take tl0)) ∧
-        (∀ z : Fin s.M.F, s.M.lab z ≠ none → z.1 ∈ s.q.take tl0) ∧
-        ((∀ z : Fin s.M.F, z.1 ∈ s.q.take tl0 → s.M.lab z ≠ none) ∨
-          (∀ a b : Fin s.M.F, a.1 ∈ s.q.take tl0 → b.1 ∈ s.q.take tl0 → s.M.SameVertex a b))) ∧
+      MapFaceIdOk s.M s.faceId ∧ MapPass1ForestOk s.M s.q s.eList s.orbLo s.orbHi s.eCnt ∧
       pOut + (1 + 5 * s.M.F) < 2 ^ w ∧ pW + 14 * s.M.F < 2 ^ w ∧ 4 < 2 ^ w⌝ *
     Assn.list pOut s.out0 * Assn.list pVF s.vFaces *
     work14Assn pW s.M.F t0 t1 t2 lab real (List.replicate s.M.F 0) s.newIdx0
@@ -1435,30 +1339,10 @@ theorem mapPass1Finish_meets {w : ℕ} {p : Program} {f applyP compactP remapP :
     (hremap : Meets w p remapP ((mapRemapFacesSpec w).withCost fun s _ => 50 * s.F + 50 * s.vFaces0.length + 50)) :
     Meets w p f ((mapPass1FinishSpec w).withCost fun s _ => 1300 * s.M.F + 60 * s.b + 600) := by
   sep_enter s with hM hω_nd hω_app hfaces_disj hvf_len hvf_eq hout_len hidx_len hvis_len hfid_len
-    hsurv_len hfid_lt hfid_sf hfor_ex hOut_fit hW_fit hw4
+    hsurv_len hfid_ok hfor_ex hOut_fit hW_fit hw4
+  obtain ⟨hfid_lt, hfid_sf⟩ := hfid_ok
   obtain ⟨tl0, hf, hseed_cl, hseed_lab, hseed_kind⟩ := hfor_ex
-  obtain ⟨hw1, hF_fit, _, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
-    work14_fits hW_fit hw4
-  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
-  wr_set dead0 := List.replicate s.M.F 0
-  have ht0_l : t0.length = s.M.F := by simp [t0]
-  have ht1_l : t1.length = s.M.F := by simp [t1]
-  have ht2_l : t2.length = s.M.F := by simp [t2]
-  have hlb_l : lab.length = s.M.F := by simp [lab]
-  have hrl_l : real.length = s.M.F := by simp [real]
-  have hdead0_l : dead0.length = s.M.F := by simp [dead0]
-  have hq_l := hf.q_len; have he_l := hf.eList_len; have hlo_l := hf.orbLo_len; have hhi_l := hf.orbHi_len
-  have heCnt_le := hf.eCnt_le
-  have hlt02 : ∀ i < s.M.F, t0.getD i 0 < s.M.F ∧ t2.getD i 0 < s.M.F := fun i hi =>
-    ⟨((baseMap_arr_facts hM).1 i hi).1, ((baseMap_arr_facts hM).1 i hi).2.2⟩
-  have hq_lt := hf.q_lt
-  have hbd := hf.slice_bounds
-  have hchain : ∀ k, k + 1 < s.eCnt → s.orbHi.getD k 0 ≤ s.orbLo.getD (k + 1) 0 :=
-    fun k hk => le_of_eq (hf.slice_chain k hk).symm
+  mc_finish_prep
   have hok := pass1_apply_pre hM hf hseed_cl hseed_lab hseed_kind
   have hfin_raw := pass1_finish_correct hM hω_nd hω_app hfaces_disj hfid_sf hf hseed_cl hseed_lab hseed_kind
   dsimp only at hfin_raw
@@ -1477,20 +1361,7 @@ theorem mapPass1Finish_meets {w : ℕ} {p : Program} {f applyP compactP remapP :
   have hlg_ex : ∃ lg : LiveGeom s.M.F t0 st1 t2 real st2 M_mid,
       ∀ i : Fin M_mid.F, labCode (M_mid.lab i) = st3.getD (lg.equiv i).1.1 0 :=
     ⟨lg_mid, hlab_mid⟩
-  sep_step -- p0 := work
-  sep_step with h_p1; subst h_p1
-  sep_step with h_p2; subst h_p2
-  sep_step with h_p3; subst h_p3
-  sep_step with h_p4; subst h_p4
-  sep_step with h_p5; subst h_p5
-  sep_step with h_p6; subst h_p6
-  sep_step with h_p7; subst h_p7
-  sep_step with h_p8; subst h_p8
-  sep_step with h_p9; subst h_p9
-  sep_step with h_p10; subst h_p10
-  sep_step with h_p11; subst h_p11
-  sep_step with h_p12; subst h_p12
-  sep_step with h_p13; subst h_p13
+  mc_step_ptrs
   sep_apply work14_unfold pW s.M.F t0 t1 t2 lab real dead0 s.newIdx0 s.vis s.q s.eList s.orbLo s.orbHi s.faceId s.surv0
   sep_step from ⟨s.M.F, t0, t1, t2, real, dead0, lab, s.q, s.eList, s.orbLo, s.orbHi, s.eCnt, 0⟩ -- applyP
   rw [hst]
@@ -1522,14 +1393,6 @@ wram_def mapPass1 (setupP finishP : ℕ) (F, b, mapIn, mapOut, vFaces, work) {
   nf := finishP(F, b, mapOut, vFaces, work, eCnt)
   return nf
 }
-
-/-- Input bundle for `mapPass1`. -/
-structure MapPass1Input where
-  M : BaseMap
-  b : ℕ
-  faces : Fin b → Fin M.F
-  ωs : Fin b → List ℕ
-  vFaces : List ℕ
 
 /-- Specification for `mapPass1`. -/
 def mapPass1Spec (w : ℕ) : Spec MapPass1Input where
@@ -1570,13 +1433,13 @@ theorem mapPass1_meets {w : ℕ} {p : Program} {f setupP finishP : ℕ}
   sep_enter s with hM hω_nd hω_app hfaces_disj hvf_len hvf_eq hIn_fit hOut_fit hW_fit hw4
   sep_apply block_to_list pOut (1 + 5 * s.M.F)
   sep_step from ⟨s.M⟩
-    with hidx0_l hvis_l hdummy_l hfid_l hfid_lt hfid_sf hfor_ex
+    with hidx0_l hvis_l hdummy_l hfid_l hfid_ok hfor_ex
   sep_step from ⟨s.M, s.b, s.faces, s.ωs, s.vFaces, l, newIdx0, vis', q', eList', orbLo', orbHi', faceId, dummy, eCnt⟩
     with hM1_val hM1_le hχ1 hor1 hnode1 hadj1 hV1 hvf1_l hfaces1_ex hnf_eq
   subst hnf_eq
   sep_run
 
-/-! ## 4. Pass 2 Word-RAM procedures (`mapPass2Setup`, `mapPass2Finish`, `mapPass2`) -/
+/-! ## 5. Pass 2 Word-RAM procedures (`mapPass2Setup`, `mapPass2Finish`, `mapPass2`) -/
 
 /-- Pass-2 setup: load `M.encode`, zero `dead`, label faces into `curFace` (`p12`), zero `vis`,
 seed all marked vortex faces (`vFaces`) and real-edge faces (`real ≠ 0`) with fallback flag `0`,
@@ -1636,15 +1499,7 @@ def mapPass2SetupSpec (w : ℕ) : Spec MapPass2SetupInput where
     ⌜args = [s.M.F, s.b, pIn, pVF, pW] ∧
       newIdx0.length = s.M.F ∧
       vis'.length = s.M.F ∧ dummy.length = s.M.F ∧ faceId.length = s.M.F ∧
-      (∀ z < s.M.F, faceId.getD z 0 < s.M.F) ∧
-      (∀ a b : Fin s.M.F, faceId.getD a.1 0 = faceId.getD b.1 0 ↔ s.M.SameFace a b) ∧
-      (∃ tl0,
-        ForestData s.M.F t0 t1 t2 real tl0 q' eList' orbLo' orbHi' eCnt ∧
-        (∀ a b : Fin s.M.F, s.M.SameFace a b → (a.1 ∈ q'.take tl0 ↔ b.1 ∈ q'.take tl0)) ∧
-        (∀ i : Fin s.b, (s.faces i).1 ∈ q'.take tl0) ∧
-        ((∀ z : Fin s.M.F, z.1 ∈ q'.take tl0 →
-          (∃ i : Fin s.b, s.M.SameFace (s.faces i) z) ∨ (∃ w : Fin s.M.F, s.M.SameFace z w ∧ s.M.real w = true)) ∨
-          (∀ a b : Fin s.M.F, a.1 ∈ q'.take tl0 → b.1 ∈ q'.take tl0 → s.M.SameFace a b)))⌝ *
+      MapFaceIdOk s.M faceId ∧ MapPass2ForestOk s.M s.b s.faces q' eList' orbLo' orbHi' eCnt⌝ *
     Assn.list pIn s.M.encode * Assn.list pVF s.vFaces *
     work14Assn pW s.M.F t0 t1 t2 lab real (List.replicate s.M.F 0) newIdx0
       vis' q' eList' orbLo' orbHi' faceId dummy
@@ -1666,55 +1521,12 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
   obtain ⟨hw1, hF_fit, h0_fit, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
     work14_fits hW_fit hw4
   obtain ⟨hlt_all, hinv_all⟩ := baseMap_arr_facts hM
-  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
-  have ht0_l : t0.length = s.M.F := by simp [t0]
-  have ht1_l : t1.length = s.M.F := by simp [t1]
-  have ht2_l : t2.length = s.M.F := by simp [t2]
-  have hlb_l : lab.length = s.M.F := by simp [lab]
-  have hrl_l : real.length = s.M.F := by simp [real]
+  mc_bind_arrs
   have hlt01 : ∀ i < s.M.F, t0.getD i 0 < s.M.F ∧ t1.getD i 0 < s.M.F := fun i hi => ⟨(hlt_all i hi).1, (hlt_all i hi).2.1⟩
   have hinv01 : ∀ i < s.M.F, t0.getD (t0.getD i 0) 0 = i ∧ t1.getD (t1.getD i 0) 0 = i := fun i hi => ⟨(hinv_all i hi).1, (hinv_all i hi).2.1⟩
   have hvf_lt : ∀ j < s.vFaces.length, s.vFaces.getD j 0 < s.M.F := fun j hj => by
     rw [hvf_eq ⟨j, hvf_len ▸ hj⟩]; exact (s.faces ⟨j, hvf_len ▸ hj⟩).2
-  sep_step
-  sep_step with h_p1; subst h_p1
-  sep_step with h_p2; subst h_p2
-  sep_step with h_p3; subst h_p3
-  sep_step with h_p4; subst h_p4
-  sep_step with h_p5; subst h_p5
-  sep_step with h_p6; subst h_p6
-  sep_step with h_p7; subst h_p7
-  sep_step with h_p8; subst h_p8
-  sep_step with h_p9; subst h_p9
-  sep_step with h_p10; subst h_p10
-  sep_step with h_p11; subst h_p11
-  sep_step with h_p12; subst h_p12
-  sep_step with h_p13; subst h_p13
-  sep_apply block_le_work14 pW s.M.F
-  have h0 := wSlice_len h (k := 0) (by wr_omega); have h1 := wSlice_len h (k := 1) (by wr_omega)
-  have h2 := wSlice_len h (k := 2) (by wr_omega); have h3 := wSlice_len h (k := 3) (by wr_omega)
-  have h4 := wSlice_len h (k := 4) (by wr_omega); have h5 := wSlice_len h (k := 5) (by wr_omega)
-  have h6 := wSlice_len h (k := 6) (by wr_omega); have h7 := wSlice_len h (k := 7) (by wr_omega)
-  have h8 := wSlice_len h (k := 8) (by wr_omega); have h9 := wSlice_len h (k := 9) (by wr_omega)
-  have h10 := wSlice_len h (k := 10) (by wr_omega); have h11 := wSlice_len h (k := 11) (by wr_omega)
-  have h12 := wSlice_len h (k := 12) (by wr_omega); have h13 := wSlice_len h (k := 13) (by wr_omega)
-  sep_apply work14_unfold pW s.M.F (wSlice l 0 s.M.F) (wSlice l 1 s.M.F) (wSlice l 2 s.M.F)
-    (wSlice l 3 s.M.F) (wSlice l 4 s.M.F) (wSlice l 5 s.M.F) (wSlice l 6 s.M.F) (wSlice l 7 s.M.F)
-    (wSlice l 8 s.M.F) (wSlice l 9 s.M.F) (wSlice l 10 s.M.F) (wSlice l 11 s.M.F) (wSlice l 12 s.M.F)
-    (wSlice l 13 s.M.F)
-  sep_step from ⟨s.M, wSlice l 0 s.M.F, wSlice l 1 s.M.F, wSlice l 2 s.M.F, wSlice l 3 s.M.F, wSlice l 4 s.M.F⟩ -- loadP
-  sep_step from (wSlice l 5 s.M.F, 0) -- fill(dead, F, 0)
-  rw [h5]
-  sep_step from ⟨s.M.F, t0, t1, wSlice l 7 s.M.F, wSlice l 12 s.M.F, wSlice l 8 s.M.F⟩ with hvis1_l hfid_l hq1_l hfid_lt hfid_orb -- labelP
-  have hfid_sf : ∀ a b : Fin s.M.F, val'.getD a.1 0 = val'.getD b.1 0 ↔ s.M.SameFace a b := fun a b =>
-    (hfid_orb a b).trans (sameOrb_face_iff s.M.toMap a b)
-  sep_step from (vis', 0) <;> try exact hvis1_l.symm -- fill(vis, F, 0)
-  rw [hvis1_l]
-  have hgood0 : FloodQueueGood s.M.F (List.replicate s.M.F 0) q' 0 := floodQueueGood_zero' hq1_l
+  mc_setup_prefix
   have hcl0 : ∀ i < s.M.F, (List.replicate s.M.F 0).getD i 0 ≠ 0 →
       (List.replicate s.M.F 0).getD (t0.getD i 0) 0 ≠ 0 ∧ (List.replicate s.M.F 0).getD (t1.getD i 0) 0 ≠ 0 :=
     fun i _ h => absurd (replicate_zero_getD s.M.F i) h
@@ -1726,8 +1538,7 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
   have hos1' : ∀ a : Fin s.M.F, vis'_1.getD a.1 0 ≠ 0 →
       (List.replicate s.M.F 0).getD a.1 0 ≠ 0 ∨
       ∃ (j : Fin s.b) (hj : s.vFaces.getD j.1 0 < s.M.F),
-        SameOrb s.M.F t0 t1 ⟨s.vFaces.getD j.1 0, hj⟩ a := by
-    intro a ha
+        SameOrb s.M.F t0 t1 ⟨s.vFaces.getD j.1 0, hj⟩ a := fun a ha => by
     rcases hos1 a ha with h0 | ⟨j, hj, horb⟩
     · exact Or.inl h0
     · exact Or.inr ⟨⟨j.1, hvf_len ▸ j.2⟩, hj, horb⟩
@@ -1745,28 +1556,16 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
     have hseed_fb_real : ∀ z : Fin s.M.F, s.M.real z = true → vis'_3.getD z.1 0 ≠ 0 :=
       fun z hz => by rw [hreal0 z] at hz; cases hz
     have hseed_fb_same : ∀ a b : Fin s.M.F, vis'_3.getD a.1 0 ≠ 0 → vis'_3.getD b.1 0 ≠ 0 →
-        s.M.SameFace a b := by
-      intro a b ha hb
-      have hma : a.1 ∈ (q'_3.drop 0).take (tl_1 - 0) := by
-        simpa using (hgood_fb.2.2.2.2.2 a.1 a.2).mp ha
-      have hmb : b.1 ∈ (q'_3.drop 0).take (tl_1 - 0) := by
-        simpa using (hgood_fb.2.2.2.2.2 b.1 b.2).mp hb
-      have h0a := (sameOrb_face_iff s.M.toMap ⟨0, hF_pos⟩ a).mp ((hnew_fb a hF_pos).mp hma)
-      have h0b := (sameOrb_face_iff s.M.toMap ⟨0, hF_pos⟩ b).mp ((hnew_fb b hF_pos).mp hmb)
-      exact h0a.symm.trans h0b
+        s.M.SameFace a b := fun a b ha hb =>
+      ((sameOrb_face_iff s.M.toMap ⟨0, hF_pos⟩ a).mp ((hnew_fb a hF_pos).mp (by simpa using (hgood_fb.2.2.2.2.2 a.1 a.2).mp ha))).symm.trans
+      ((sameOrb_face_iff s.M.toMap ⟨0, hF_pos⟩ b).mp ((hnew_fb b hF_pos).mp (by simpa using (hgood_fb.2.2.2.2.2 b.1 b.2).mp hb)))
     sep_step from ⟨s.M.F, t0, t1, t2, real, vis'_3, val'_3, q'_3, tl_1, wSlice l 9 s.M.F, wSlice l 10 s.M.F, wSlice l 11 s.M.F⟩
       with hbfs_ex hbfs_step -- bfsP
     have hcomp := pass2_bfs_complete hM htl_fb_pos hcl_fb hgood_fb hseed_fb_faces hseed_fb_real
       (Or.inr hseed_fb_same) hbfs_ex hbfs_step
     have hvis_fin_l : vis'_4.length = s.M.F := by obtain ⟨_, h⟩ := hbfs_ex; exact h.good.1
     have hval_fin_l : val'_4.length = s.M.F := by obtain ⟨_, h⟩ := hbfs_ex; exact h.val_len
-    have hex_tl0 : ∃ tl0, ForestData s.M.F t0 t1 t2 real tl0 q'_4 eList' orbLo' orbHi' eCnt ∧
-        (∀ a b : Fin s.M.F, s.M.SameFace a b → (a.1 ∈ q'_4.take tl0 ↔ b.1 ∈ q'_4.take tl0)) ∧
-        (∀ i : Fin s.b, (s.faces i).1 ∈ q'_4.take tl0) ∧
-        ((∀ z : Fin s.M.F, z.1 ∈ q'_4.take tl0 →
-          (∃ i : Fin s.b, s.M.SameFace (s.faces i) z) ∨ (∃ w : Fin s.M.F, s.M.SameFace z w ∧ s.M.real w = true)) ∨
-          (∀ a b : Fin s.M.F, a.1 ∈ q'_4.take tl0 → b.1 ∈ q'_4.take tl0 → s.M.SameFace a b)) :=
-      ⟨tl_1, hcomp⟩
+    have hex_tl0 : MapPass2ForestOk s.M s.b s.faces q'_4 eList' orbLo' orbHi' eCnt := ⟨tl_1, hcomp⟩
     have htl_fb_le : tl_1 ≤ s.M.F := hgood_fb.2.2.1
     clear hbfs_ex hbfs_step hcomp hseed_fb_faces hseed_fb_real hseed_fb_same hnew_fb hcl_fb hgood_fb
       hvo_fb hvalo_fb hvaln_fb hqp_fb hs_faces hs_real hs_pos hs_zero hgood2 hcl2 hvo2 hdp2 hos2
@@ -1785,13 +1584,7 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
       (Or.inl (hs_pos htl_pos)) hbfs_ex hbfs_step
     have hvis_fin_l : vis'_3.length = s.M.F := by obtain ⟨_, h⟩ := hbfs_ex; exact h.good.1
     have hval_fin_l : val'_3.length = s.M.F := by obtain ⟨_, h⟩ := hbfs_ex; exact h.val_len
-    have hex_tl0 : ∃ tl0, ForestData s.M.F t0 t1 t2 real tl0 q'_3 eList' orbLo' orbHi' eCnt ∧
-        (∀ a b : Fin s.M.F, s.M.SameFace a b → (a.1 ∈ q'_3.take tl0 ↔ b.1 ∈ q'_3.take tl0)) ∧
-        (∀ i : Fin s.b, (s.faces i).1 ∈ q'_3.take tl0) ∧
-        ((∀ z : Fin s.M.F, z.1 ∈ q'_3.take tl0 →
-          (∃ i : Fin s.b, s.M.SameFace (s.faces i) z) ∨ (∃ w : Fin s.M.F, s.M.SameFace z w ∧ s.M.real w = true)) ∨
-          (∀ a b : Fin s.M.F, a.1 ∈ q'_3.take tl0 → b.1 ∈ q'_3.take tl0 → s.M.SameFace a b)) :=
-      ⟨tl_1, hcomp⟩
+    have hex_tl0 : MapPass2ForestOk s.M s.b s.faces q'_3 eList' orbLo' orbHi' eCnt := ⟨tl_1, hcomp⟩
     have htl2_le : tl_1 ≤ s.M.F := hgood2.2.2.1
     clear hbfs_ex hbfs_step hcomp hs_faces hs_real hs_pos hs_zero hgood2 hcl2 hvo2 hdp2 hos2
       hqp2 hgood1 hcl1 hvo1 hdv1 hdv1' hos1 hos1' hgood0 hcl0 hfid_orb hlt_all hinv_all hlt01 hinv01
@@ -1825,24 +1618,6 @@ wram_def mapPass2Finish (applyP compactP remapP : ℕ) (F, b, mapOut, vFaces, wo
   return nf
 }
 
-/-- Input bundle for `mapPass2Finish`. -/
-structure MapPass2FinishInput where
-  M : BaseMap
-  b : ℕ
-  faces : Fin b → Fin M.F
-  ωs : Fin b → List ℕ
-  vFaces : List ℕ
-  out0 : List ℕ
-  newIdx0 : List ℕ
-  vis : List ℕ
-  q : List ℕ
-  eList : List ℕ
-  orbLo : List ℕ
-  orbHi : List ℕ
-  faceId : List ℕ
-  surv0 : List ℕ
-  eCnt : ℕ
-
 /-- Specification for `mapPass2Finish`. -/
 def mapPass2FinishSpec (w : ℕ) : Spec MapPass2FinishInput where
   pre := fun s args => ⨆ (pOut : ℕ) (pVF : ℕ) (pW : ℕ),
@@ -1858,15 +1633,7 @@ def mapPass2FinishSpec (w : ℕ) : Spec MapPass2FinishInput where
       s.vFaces.length = s.b ∧ (∀ i : Fin s.b, s.vFaces.getD i.1 0 = (s.faces i).1) ∧
       s.out0.length = 1 + 5 * s.M.F ∧
       s.newIdx0.length = s.M.F ∧ s.vis.length = s.M.F ∧ s.faceId.length = s.M.F ∧ s.surv0.length = s.M.F ∧
-      (∀ z < s.M.F, s.faceId.getD z 0 < s.M.F) ∧
-      (∀ a b : Fin s.M.F, s.faceId.getD a.1 0 = s.faceId.getD b.1 0 ↔ s.M.SameFace a b) ∧
-      (∃ tl0,
-        ForestData s.M.F t0 t1 t2 real tl0 s.q s.eList s.orbLo s.orbHi s.eCnt ∧
-        (∀ a b : Fin s.M.F, s.M.SameFace a b → (a.1 ∈ s.q.take tl0 ↔ b.1 ∈ s.q.take tl0)) ∧
-        (∀ i : Fin s.b, (s.faces i).1 ∈ s.q.take tl0) ∧
-        ((∀ z : Fin s.M.F, z.1 ∈ s.q.take tl0 →
-          (∃ i : Fin s.b, s.M.SameFace (s.faces i) z) ∨ (∃ w : Fin s.M.F, s.M.SameFace z w ∧ s.M.real w = true)) ∨
-          (∀ a b : Fin s.M.F, a.1 ∈ s.q.take tl0 → b.1 ∈ s.q.take tl0 → s.M.SameFace a b))) ∧
+      MapFaceIdOk s.M s.faceId ∧ MapPass2ForestOk s.M s.b s.faces s.q s.eList s.orbLo s.orbHi s.eCnt ∧
       pOut + (1 + 5 * s.M.F) < 2 ^ w ∧ pW + 14 * s.M.F < 2 ^ w ∧ 4 < 2 ^ w⌝ *
     Assn.list pOut s.out0 * Assn.list pVF s.vFaces *
     work14Assn pW s.M.F t0 t1 t2 lab real (List.replicate s.M.F 0) s.newIdx0
@@ -1898,30 +1665,10 @@ theorem mapPass2Finish_meets {w : ℕ} {p : Program} {f applyP compactP remapP :
     (hremap : Meets w p remapP ((mapRemapFacesSpec w).withCost fun s _ => 50 * s.F + 50 * s.vFaces0.length + 50)) :
     Meets w p f ((mapPass2FinishSpec w).withCost fun s _ => 1300 * s.M.F + 60 * s.b + 600) := by
   sep_enter s with hM hω_nd hω_app hfaces_disj hvf_len hvf_eq hout_len hidx_len hvis_len hfid_len
-    hsurv_len hfid_lt hfid_sf hfor_ex hOut_fit hW_fit hw4
+    hsurv_len hfid_ok hfor_ex hOut_fit hW_fit hw4
+  obtain ⟨hfid_lt, hfid_sf⟩ := hfid_ok
   obtain ⟨tl0, hf, hseed_cl, hseed_faces, hseed_kind⟩ := hfor_ex
-  obtain ⟨hw1, hF_fit, _, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
-    work14_fits hW_fit hw4
-  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
-  wr_set dead0 := List.replicate s.M.F 0
-  have ht0_l : t0.length = s.M.F := by simp [t0]
-  have ht1_l : t1.length = s.M.F := by simp [t1]
-  have ht2_l : t2.length = s.M.F := by simp [t2]
-  have hlb_l : lab.length = s.M.F := by simp [lab]
-  have hrl_l : real.length = s.M.F := by simp [real]
-  have hdead0_l : dead0.length = s.M.F := by simp [dead0]
-  have hq_l := hf.q_len; have he_l := hf.eList_len; have hlo_l := hf.orbLo_len; have hhi_l := hf.orbHi_len
-  have heCnt_le := hf.eCnt_le
-  have hlt02 : ∀ i < s.M.F, t0.getD i 0 < s.M.F ∧ t2.getD i 0 < s.M.F := fun i hi =>
-    ⟨((baseMap_arr_facts hM).1 i hi).1, ((baseMap_arr_facts hM).1 i hi).2.2⟩
-  have hq_lt := hf.q_lt
-  have hbd := hf.slice_bounds
-  have hchain : ∀ k, k + 1 < s.eCnt → s.orbHi.getD k 0 ≤ s.orbLo.getD (k + 1) 0 :=
-    fun k hk => le_of_eq (hf.slice_chain k hk).symm
+  mc_finish_prep
   have hok := pass2_apply_pre hM hω_nd hω_app hfaces_disj hfid_len hfid_lt hfid_sf
     hf hseed_cl hseed_faces hseed_kind
   have hfin_raw := pass2_finish_correct hM hω_nd hω_app hfaces_disj hfid_len hfid_lt hfid_sf
@@ -1942,20 +1689,7 @@ theorem mapPass2Finish_meets {w : ℕ} {p : Program} {f applyP compactP remapP :
   have hlg_ex : ∃ lg : LiveGeom s.M.F t0 st1 t2 real st2 M_mid,
       ∀ i : Fin M_mid.F, labCode (M_mid.lab i) = lab.getD (lg.equiv i).1.1 0 :=
     ⟨lg_mid, hlab_mid⟩
-  sep_step -- p0 := work
-  sep_step with h_p1; subst h_p1
-  sep_step with h_p2; subst h_p2
-  sep_step with h_p3; subst h_p3
-  sep_step with h_p4; subst h_p4
-  sep_step with h_p5; subst h_p5
-  sep_step with h_p6; subst h_p6
-  sep_step with h_p7; subst h_p7
-  sep_step with h_p8; subst h_p8
-  sep_step with h_p9; subst h_p9
-  sep_step with h_p10; subst h_p10
-  sep_step with h_p11; subst h_p11
-  sep_step with h_p12; subst h_p12
-  sep_step with h_p13; subst h_p13
+  mc_step_ptrs
   sep_apply work14_unfold pW s.M.F t0 t1 t2 lab real dead0 s.newIdx0 s.vis s.q s.eList s.orbLo s.orbHi s.faceId s.surv0
   sep_step from ⟨s.M.F, t0, t1, t2, real, dead0, s.faceId, s.q, s.eList, s.orbLo, s.orbHi, s.eCnt, 1⟩ -- applyP
   rw [hst]
@@ -1987,14 +1721,6 @@ wram_def mapPass2 (setupP finishP : ℕ) (F, b, mapIn, mapOut, vFaces, work) {
   nf := finishP(F, b, mapOut, vFaces, work, eCnt)
   return nf
 }
-
-/-- Input bundle for `mapPass2`. -/
-structure MapPass2Input where
-  M : BaseMap
-  b : ℕ
-  faces : Fin b → Fin M.F
-  ωs : Fin b → List ℕ
-  vFaces : List ℕ
 
 /-- Specification for `mapPass2`. -/
 def mapPass2Spec (w : ℕ) : Spec MapPass2Input where
@@ -2036,7 +1762,7 @@ theorem mapPass2_meets {w : ℕ} {p : Program} {f setupP finishP : ℕ}
   sep_enter s with hM hω_nd hω_app hfaces_disj hvf_len hvf_eq hIn_fit hOut_fit hW_fit hw4
   sep_apply block_to_list pOut (1 + 5 * s.M.F)
   sep_step from ⟨s.M, s.b, s.faces, s.vFaces⟩
-    with hidx0_l hvis_l hdummy_l hfid_l hfid_lt hfid_sf hfor_ex
+    with hidx0_l hvis_l hdummy_l hfid_l hfid_ok hfor_ex
   sep_step from ⟨s.M, s.b, s.faces, s.ωs, s.vFaces, l, newIdx0, vis', q', eList', orbLo', orbHi', faceId, dummy, eCnt⟩
     with hM2_val hM2_le hχ2 hor2 hnode2 hadj2 hVcard2 hall_lab2 hvf2_l hfaces2_ex hnf_eq
   subst hnf_eq
@@ -2056,14 +1782,6 @@ wram_def mapCompress (pass1P pass2P : ℕ) (F, b, mapIn, mapOut, vFaces, scr) {
   nf2 := pass2P(nf1, b, scr, mapOut, vFaces, work)
   return nf2
 }
-
-/-- Input bundle for `mapCompress`. -/
-structure MapCompressInput where
-  M : BaseMap
-  b : ℕ
-  faces : Fin b → Fin M.F
-  ωs : Fin b → List ℕ
-  vFaces : List ℕ
 
 /-- Post-compression structural invariants of `M'` (preserving surface, nodes, real edges, vortex
 faces, and satisfying both Pass-1 vertex and Pass-2 face compression conditions). -/

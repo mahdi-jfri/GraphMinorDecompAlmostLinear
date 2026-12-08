@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.PasteEmit
 public import MinorDecomp.Surface.PasteContract
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The parts of the paste program

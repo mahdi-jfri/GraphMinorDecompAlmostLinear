@@ -4,6 +4,8 @@ public import MinorDecomp.Drivers.DecomposeMain
 public import MinorDecomp.Drivers.DecomposeSmall
 public import MinorDecomp.Wram.DepthRules
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level entry procedure `decomposeTop` and full program linking for Theorem 2.1
@@ -427,9 +429,9 @@ theorem decomposeSmallPartMod_placed {E dF_wt : ℕ}
   rcases hmem with h | h
   · injection h with hn hb; subst hn; subst hb
     exact hpl "dec:small" (fun i => decomposeSmall (i "sm:fallback") (i "dec:copy"))
-      (by simp [decomposeMod])
+      (by first | mem_step | simp [decomposeMod])
   · injection h with hn hb; subst hn; subst hb
-    exact hpl "dec:copy" (fun _ => WordRAM.Std.copy) (by simp [decomposeMod])
+    exact hpl "dec:copy" (fun _ => WordRAM.Std.copy) (by first | mem_step | simp [decomposeMod])
 
 /-- Every procedure reachable from `"dec:small"` only calls procedures strictly later in
 `decomposeSmallCallOrder`, so the small-input branch has no cycle of calls. -/

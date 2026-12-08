@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossLabels
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The labels of the cycle skeleton of a crosscap band are distinct

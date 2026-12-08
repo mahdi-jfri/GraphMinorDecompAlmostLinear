@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.DynMSO2Rep
 public import MinorDecomp.Dyn.WramDynInitPre
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-Size Bridge from `dynRep` to `refRefineSpec` (`DynMSO2RepWs`)

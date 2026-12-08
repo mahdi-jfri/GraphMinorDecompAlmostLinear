@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Balancing marked vertices (`balancing_marked`) and Lemma 5.3 (`lemma_5_3_certificate`)

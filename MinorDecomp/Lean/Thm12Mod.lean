@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.Thm12Imp
 public import MinorDecomp.Lean.UnbrLeanMod
 public import MinorDecomp.Lean.TangleUnbrAlgoDecompMod
 public import MinorDecomp.Lean.BodlRecMod
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the modules of the step `𝒜`

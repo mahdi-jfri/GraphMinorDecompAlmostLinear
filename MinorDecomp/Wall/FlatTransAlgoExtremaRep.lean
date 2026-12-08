@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoExtrema
 public import MinorDecomp.Wall.GallaiJumps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Meaning of the component attachment tables

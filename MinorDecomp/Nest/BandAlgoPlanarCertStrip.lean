@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleCertStrip
 import all MinorDecomp.Nest.CropFamily
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Strip Certification for Planar Lemma 10.7 (`BandAlgoPlanarCertStrip`)

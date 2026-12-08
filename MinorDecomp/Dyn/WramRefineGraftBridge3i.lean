@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineGraftBridge3g
 public import MinorDecomp.Dyn.WramRefineGraftBridge3h
 public import MinorDecomp.Dyn.WramRefineGraftSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3b-6 Pure Semantic Bridge: Local TD Bundle & Per-Unit `BTree` Realization

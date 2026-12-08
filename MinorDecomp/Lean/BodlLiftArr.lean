@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlLiftBags
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The bags as adjacency arrays

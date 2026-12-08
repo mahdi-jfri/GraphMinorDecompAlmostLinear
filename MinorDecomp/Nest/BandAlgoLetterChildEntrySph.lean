@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.L107ChildPeelLabN
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sphere words of the child cylinder entry

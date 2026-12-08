@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131SphereAlgo
 public import MinorDecomp.Wall.Lemma131WorkMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Working-Cylinder Assembly Procedures for Lemma 13.1

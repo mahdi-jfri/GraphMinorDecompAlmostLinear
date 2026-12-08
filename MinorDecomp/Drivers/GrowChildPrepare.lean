@@ -4,13 +4,7 @@ public import MinorDecomp.Drivers.GrowChildLabels
 import MinorDecomp.Drivers.Contracts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
-
-/-!
-# Preparing the inputs of a recursive Grow call
-
-The three writers use the same boundary-first numbering for the child graph,
-its vertex lookup table, and its boundary and private marks.
--/
+import MinorDecomp.Wram.FastArithHook
 
 @[expose] public section
 
@@ -334,5 +328,167 @@ wram_def clearGrowChildInputs (fillP : ℕ) (h, b, u, m) {
   tmp := fillP(h, size, 0)
   return 0
 }
+
+wram_def callPreparedGrowChild (growP : ℕ) (h, privateCount, context) {
+  n := mem[h]
+  m := mem[h + 1]
+  boundaryCount := n - privateCount
+  len := 2 + m + m
+  labels := h + len
+  boundary := labels + n
+  marks := boundary + boundaryCount
+  tail := marks + n
+  result := growP(h, len, labels, boundary, boundaryCount, marks, privateCount, context, tail)
+  return result
+}
+
+def preparedGrowChildArgs (J : Graph) (h b u context : ℕ) : List ℕ :=
+  let len := 2 + (J.m + J.m)
+  let d := h + len
+  let x := d + (b + u)
+  let z := x + b
+  [h, len, d, x, b, z, u, context, z + (b + u)]
+
+def preparedGrowChildMemory (J : Graph) (labels : List ℕ) (h b u : ℕ) : Assn :=
+  let d := h + (2 + (J.m + J.m))
+  let x := d + (b + u)
+  Assn.list h J.encode * Assn.list d labels *
+    Assn.list x (List.range b) * Assn.list (x + b) (growChildBits b u)
+
+abbrev GrowChildInput := Graph × List ℕ × ℕ × ℕ
+
+def preparedGrowChildCallSpec (w : ℕ)
+    (before : GrowChildInput → ℕ → ℕ → Assn) (after : GrowChildInput → ℕ → ℕ → ℕ → Assn) :
+    Spec (Graph × List ℕ × ℕ × ℕ) where
+  pre := fun (J, labels, b, u) args => ⨆ (h : ℕ) (context : ℕ),
+    ⌜args = preparedGrowChildArgs J h b u context ∧ J.n = b + u ∧ 2 < 2 ^ w ∧
+      h + growChildInputWords b u J.m < 2 ^ w⌝ *
+    preparedGrowChildMemory J labels h b u * before (J, labels, b, u) h context
+  post := fun (J, labels, b, u) args ret => ⨆ (h : ℕ) (context : ℕ),
+    ⌜args = preparedGrowChildArgs J h b u context ∧ ret < 2 ^ w⌝ *
+    preparedGrowChildMemory J labels h b u * after (J, labels, b, u) h context ret
+
+def callPreparedGrowChildSpec (w : ℕ)
+    (before : GrowChildInput → ℕ → ℕ → Assn) (after : GrowChildInput → ℕ → ℕ → ℕ → Assn) :
+    Spec (Graph × List ℕ × ℕ × ℕ) where
+  pre := fun (J, labels, b, u) args => ⨆ (h : ℕ) (context : ℕ),
+    ⌜args = [h, u, context] ∧ J.n = b + u ∧ 2 < 2 ^ w ∧
+      h + growChildInputWords b u J.m < 2 ^ w⌝ *
+    preparedGrowChildMemory J labels h b u * before (J, labels, b, u) h context
+  post := fun (J, labels, b, u) args ret => ⨆ (h : ℕ) (context : ℕ),
+    ⌜args = [h, u, context] ∧ ret < 2 ^ w⌝ *
+    preparedGrowChildMemory J labels h b u * after (J, labels, b, u) h context ret
+
+
+/-- Decoding a child's input layout adds constant cost to its Grow call. -/
+theorem callPreparedGrowChild_meets {w : ℕ} {p : Program} {f growP : ℕ}
+    {before : GrowChildInput → ℕ → ℕ → Assn} {after : GrowChildInput → ℕ → ℕ → ℕ → Assn}
+    {cost : Graph × List ℕ × ℕ × ℕ → ℕ}
+    (hp : p.procs[f]? = some (callPreparedGrowChild growP))
+    (hg : Meets w p growP ((preparedGrowChildCallSpec w before after).withCost fun x _ => cost x)) :
+    Meets w p f ((callPreparedGrowChildSpec w before after).withCost fun x _ => cost x + 150) := by
+  sep_enter ⟨J, labels, b, u⟩ with hn hw hfit
+  let k := 2 + (J.m + J.m)
+  let d := h + k
+  let x := d + (b + u)
+  let z := x + b
+  -- keep the original input-size bound for the child call
+  have hfit0 : h + growChildInputWords b u J.m < 2 ^ w := hfit
+  change h + (k + (b + u) + b + (b + u)) < 2 ^ w at hfit
+  have h₀ : 0 < J.encode.length := by rw [graph_encode_length]; wr_omega
+  have h₁ : 1 < J.encode.length := by rw [graph_encode_length]; wr_omega
+  have hfirst : J.encode[0]'h₀ = J.n := rfl
+  have hsecond : J.encode[1]'h₁ = J.m := rfl
+  unfold preparedGrowChildMemory
+  sep_step
+  rw [hfirst, hn] at hn_1
+  rw [hn_1]
+  sep_step
+  rw [hsecond] at hm
+  rw [hm]
+  sep_step
+  rw [Nat.add_sub_cancel] at hboundaryCount
+  rw [hboundaryCount]
+  sep_step
+  have hk : len = k := by dsimp [k]; wr_omega
+  rw [hk]
+  sep_step
+  sep_step
+  sep_step
+  sep_step
+  have hpack : preparedGrowChildMemory J labels h b u =
+      Assn.list h J.encode * Assn.list (h + (2 + (J.m + J.m))) labels *
+      Assn.list (h + (2 + (J.m + J.m)) + (b + u)) (List.range b) *
+      Assn.list (h + (2 + (J.m + J.m)) + (b + u) + b) (growChildBits b u) := by
+    unfold preparedGrowChildMemory
+    rfl
+  sep_apply hpack.symm
+  sep_step from (J, labels, b, u)
+  have hh : h = h_1 := congrArg (fun xs : List ℕ => xs.getD 0 0) h_2
+  have hc : context = context_1 := congrArg (fun xs : List ℕ => xs.getD 7 0) h_2
+  subst h_1
+  subst context_1
+  sep_run
+
+/-- Read the size of a child's input block from its bucket offsets (Lemma 5.2). -/
+wram_def growChildSize (no, vo, eo, c) {
+  lo := mem[no + c]
+  b := mem[no + c + 1] - lo
+  vlo := mem[vo + c]
+  u := mem[vo + c + 1] - vlo
+  elo := mem[eo + c]
+  m := mem[eo + c + 1] - elo
+  n := b + u
+  return 2 + (m + m) + n + b + n
+}
+
+def growChildSizeSpec (w : ℕ) :
+    Spec ((ℕ → List ℕ) × (ℕ → List ℕ) × (ℕ → List ℕ) × ℕ × ℕ) where
+  pre := fun (N, V, E, count, c) args => ⨆ (no : ℕ) (vo : ℕ) (eo : ℕ),
+    ⌜args = [no, vo, eo, c] ∧ c < count ∧
+      growChildInputWords (N c).length (V c).length (E c).length < 2 ^ w⌝ *
+    Assn.list no (offsets count N) * Assn.list vo (offsets (count + 1) V) *
+    Assn.list eo (offsets (count + 1) E)
+  post := fun (N, V, E, count, c) args ret => ⨆ (no : ℕ) (vo : ℕ) (eo : ℕ),
+    ⌜args = [no, vo, eo, c] ∧
+      ret = growChildInputWords (N c).length (V c).length (E c).length⌝ *
+    Assn.list no (offsets count N) * Assn.list vo (offsets (count + 1) V) *
+    Assn.list eo (offsets (count + 1) E)
+
+/-- The workspace size is computed in constant time without scanning any bucket. -/
+theorem growChildSize_meets {w : ℕ} {p : Program} {f : ℕ}
+    (hp : p.procs[f]? = some growChildSize) :
+    Meets w p f ((growChildSizeSpec w).withCost fun _ _ => 150) := by
+  sep_enter ⟨N, V, E, count, c⟩ with hc hfit
+  have hc' : c < count + 1 := by wr_omega
+  have hnlen := length_offsets count N
+  have hvlen := length_offsets (count + 1) V
+  have helen := length_offsets (count + 1) E
+  have hN := grow_offsets_getElem_start count N hc
+  have hV := grow_offsets_getElem_start (count + 1) V hc'
+  have hE := grow_offsets_getElem_start (count + 1) E hc'
+  unfold growChildInputWords at hfit
+  dsimp only at hfit
+  sep_step
+  rw [hN.1] at hlo
+  rw [hlo]
+  sep_step
+  rw [hN.2, Nat.add_sub_cancel_left] at hb
+  rw [hb]
+  sep_step
+  rw [hV.1] at hvlo
+  rw [hvlo]
+  sep_step
+  rw [hV.2, Nat.add_sub_cancel_left] at hu
+  rw [hu]
+  sep_step
+  rw [hE.1] at helo
+  rw [helo]
+  sep_step
+  rw [hE.2, Nat.add_sub_cancel_left] at hm
+  rw [hm]
+  sep_step
+  rw [hn]
+  sep_run
 
 end MinorDecomp

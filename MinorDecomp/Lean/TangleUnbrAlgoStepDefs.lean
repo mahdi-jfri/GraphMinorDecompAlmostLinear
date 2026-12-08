@@ -2,7 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoLoopInv
 public import MinorDecomp.Lean.TangleUnbrAlgoSeedDefs
-public import MinorDecomp.Lean.TangleUnbrAlgoSkipDefs
+public import MinorDecomp.Lean.TangleUnbrAlgoStoredQueue
 public import MinorDecomp.Lean.TangleUnbrAlgoSplitStepDefs
 public import MinorDecomp.Lean.TangleUnbrAlgoChild
 public import MinorDecomp.Lean.TangleUnbrAlgoContractLocal
@@ -10,6 +10,7 @@ public import MinorDecomp.Lean.TangleUnbrAlgoMapEdges
 public import MinorDecomp.Lean.TangleUnbrAlgoEnqueueEdges
 public import MinorDecomp.Lean.TangleUnbrAlgoCopyBudget
 public import MinorDecomp.Lean.LocalChip
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Definitions and heap invariants for one chipping step of Korhonen's Lemma 11.4

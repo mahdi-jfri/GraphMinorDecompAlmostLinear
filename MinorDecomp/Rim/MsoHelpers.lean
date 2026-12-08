@@ -4,6 +4,7 @@ public import MinorDecomp.Mso.Formula
 public import MinorDecomp.Rim.Defs
 public import MinorDecomp.Grid.Basic
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reusable MSO₂ formula combinators for Section 9

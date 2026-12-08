@@ -8,6 +8,7 @@ import MinorDecomp.Rim.PlanarOps
 import MinorDecomp.Bridge.Wagner
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 9.1 (Finding a vortex boundary) and the `FindRim` module contract

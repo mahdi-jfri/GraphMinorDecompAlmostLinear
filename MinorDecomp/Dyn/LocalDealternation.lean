@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.Reorganize
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Local Dealternation Lemma (`[BP22, Lemma 7.13, §7.5]`)

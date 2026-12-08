@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalChipPick
 import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The first part of a call of the recursion of Korhonen's Lemma 7.3

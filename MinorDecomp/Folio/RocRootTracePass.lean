@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRootTraceTable
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Model-mode postorder pass and root-tracing top module (`RocRootTracePass`)

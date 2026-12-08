@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropS2A
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropRing3
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Assembly Part 2B & Combined Stage 2 (`BandAlgoLetterHandleRunCropS2`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownSicMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Semi-internal connectivity of the new sides of Lemma 9.4

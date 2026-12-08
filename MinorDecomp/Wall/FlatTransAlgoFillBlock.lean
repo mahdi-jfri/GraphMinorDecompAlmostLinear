@@ -2,6 +2,7 @@ module
 
 public import WordRAM.Std.Array
 public import WordRAM.Sep.Layouts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Filling a workspace with unknown contents

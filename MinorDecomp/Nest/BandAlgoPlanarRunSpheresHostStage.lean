@@ -6,6 +6,8 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresHostMod
 public import MinorDecomp.Nest.BandAlgoPlanarPictureMod
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) in the Form of the Closing Theorem (`BandAlgoPlanarRunSpheresHostStage`)
@@ -49,8 +51,8 @@ public theorem lpRunSpheresHostMod_stage_meets
           planarPictureCost (lpRunSpheresC lpStripFactor) x.1) := by
   intro w p idx idxBase hpl hpic hag
   exact lpRunSpheresHostMod_main_meets hO hS hH hB hE hC hZ hpl
-    (bandPlanarPictureMod_sub_placed hpic (by simp [lpFixedMods]))
-    (bandPlanarPictureMod_sub_placed hpic (by simp [lpFixedMods]))
-    (bandPlanarPictureMod_sub_placed hpic (by simp [lpFixedMods])) hag
+    (bandPlanarPictureMod_sub_placed hpic (by first | mem_step | simp [lpFixedMods]))
+    (bandPlanarPictureMod_sub_placed hpic (by first | mem_step | simp [lpFixedMods]))
+    (bandPlanarPictureMod_sub_placed hpic (by first | mem_step | simp [lpFixedMods])) hag
 
 end MinorDecomp

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Basic
 public import WordRAM.Std.Bfs
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical invariants for linear-time weighted centroid computation

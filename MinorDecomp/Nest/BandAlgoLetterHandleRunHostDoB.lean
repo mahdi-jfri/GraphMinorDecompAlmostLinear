@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostPeelNear
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Slice 3, Slice 4, & Slice 5 Wrappers (`BandAlgoLetterHandleRunHostDoB`)

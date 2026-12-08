@@ -5,6 +5,9 @@ public import MinorDecomp.Crooked.FitsAlgo
 public import MinorDecomp.Crooked.PostAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # End-to-End Word-RAM Implementation of Lemma 12.1 (`CrookedPathsContract`)
@@ -532,11 +535,12 @@ private theorem cp_pref_ne_rm_nest (a b : String) : "rm." ++ a ≠ "nest." ++ b 
   intro h; have := congrArg (fun s : String => s.toList.head?) h; simp [String.toList_append] at this
 
 private theorem cp_nest_names_nodup :
-    (arrayMod.names ++ incMod.names ++ trimMod.names).Nodup := by decide
+    (arrayMod.names ++ incMod.names ++ trimMod.names).Nodup := by
+  fast_names_nodup
 
 private theorem cpAlgoMod_names_nodup (q f : String) : (cpAlgoMod q f).names.Nodup := by
   simp only [cpAlgoMod, Module.names, List.map_cons, List.map_nil]
-  decide
+  fast_names_nodup
 
 private theorem cpAlgoMod_noRand (q f : String) : (cpAlgoMod q f).NoRand := by
   unfold cpAlgoMod; wram_no_rand
@@ -644,7 +648,7 @@ public theorem crookedPathsContract_of_contracts (hRM : RootedMinorContract) :
     exact pathsOnAllowedPairs_meets
       (hpl_cp.get (n := "cp.pathsOnAllowedPairs") (b := fun i => pathsOnAllowedPairs
         (i "nest.encodeMatchingRows") (i ("rm." ++ queryEntry)) (i "nest.trimWitnessToPaths"))
-        (by simp [cpAlgoMod]))
+        (by first | mem_step | simp [cpAlgoMod]))
       hTrim.1 hQ hTrim.2.1
   have hBuild : 1 < 2 ^ w → Meets w p (idx "cp.buildAugGrid")
       ((buildAugGridSpec w).withCost fun x _ => buildAugGridCost x.1 x.2.1) := by
@@ -652,88 +656,88 @@ public theorem crookedPathsContract_of_contracts (hRM : RootedMinorContract) :
     exact buildAugGrid_meets hw1
       (hpl_cp.get (n := "cp.buildAugGrid") (b := fun i => buildAugGrid
         (i "cp.copyAugWords") (i "cp.writeAugHoriz") (i "cp.writeAugVert")
-        (i "cp.writeAugTermEdges") (i "cp.writeAugBotEdges") (i "cp.writeAugTerms")) (by simp [cpAlgoMod]))
-      (copyAugWords_meets hw1 (hpl_cp.get (n := "cp.copyAugWords") (b := fun _ => copyAugWords) (by simp [cpAlgoMod])))
+        (i "cp.writeAugTermEdges") (i "cp.writeAugBotEdges") (i "cp.writeAugTerms")) (by first | mem_step | simp [cpAlgoMod]))
+      (copyAugWords_meets hw1 (hpl_cp.get (n := "cp.copyAugWords") (b := fun _ => copyAugWords) (by first | mem_step | simp [cpAlgoMod])))
       (writeAugHoriz_meets hw1
-        (hpl_cp.get (n := "cp.writeAugHoriz") (b := fun i => writeAugHoriz (i "cp.writeAugHorizRow")) (by simp [cpAlgoMod]))
-        (writeAugHorizRow_meets hw1 (hpl_cp.get (n := "cp.writeAugHorizRow") (b := fun _ => writeAugHorizRow) (by simp [cpAlgoMod]))))
+        (hpl_cp.get (n := "cp.writeAugHoriz") (b := fun i => writeAugHoriz (i "cp.writeAugHorizRow")) (by first | mem_step | simp [cpAlgoMod]))
+        (writeAugHorizRow_meets hw1 (hpl_cp.get (n := "cp.writeAugHorizRow") (b := fun _ => writeAugHorizRow) (by first | mem_step | simp [cpAlgoMod]))))
       (writeAugVert_meets hw1
-        (hpl_cp.get (n := "cp.writeAugVert") (b := fun i => writeAugVert (i "cp.writeAugVertRow")) (by simp [cpAlgoMod]))
-        (writeAugVertRow_meets hw1 (hpl_cp.get (n := "cp.writeAugVertRow") (b := fun _ => writeAugVertRow) (by simp [cpAlgoMod]))))
-      (writeAugTermEdges_meets hw1 (hpl_cp.get (n := "cp.writeAugTermEdges") (b := fun _ => writeAugTermEdges) (by simp [cpAlgoMod])))
-      (writeAugBotEdges_meets hw1 (hpl_cp.get (n := "cp.writeAugBotEdges") (b := fun _ => writeAugBotEdges) (by simp [cpAlgoMod])))
-      (writeAugTerms_meets hw1 (hpl_cp.get (n := "cp.writeAugTerms") (b := fun _ => writeAugTerms) (by simp [cpAlgoMod])))
+        (hpl_cp.get (n := "cp.writeAugVert") (b := fun i => writeAugVert (i "cp.writeAugVertRow")) (by first | mem_step | simp [cpAlgoMod]))
+        (writeAugVertRow_meets hw1 (hpl_cp.get (n := "cp.writeAugVertRow") (b := fun _ => writeAugVertRow) (by first | mem_step | simp [cpAlgoMod]))))
+      (writeAugTermEdges_meets hw1 (hpl_cp.get (n := "cp.writeAugTermEdges") (b := fun _ => writeAugTermEdges) (by first | mem_step | simp [cpAlgoMod])))
+      (writeAugBotEdges_meets hw1 (hpl_cp.get (n := "cp.writeAugBotEdges") (b := fun _ => writeAugBotEdges) (by first | mem_step | simp [cpAlgoMod])))
+      (writeAugTerms_meets hw1 (hpl_cp.get (n := "cp.writeAugTerms") (b := fun _ => writeAugTerms) (by first | mem_step | simp [cpAlgoMod])))
   have hGen : 1 < 2 ^ w → Meets w p (idx "cp.genRotCrookedMatchings")
       ((genRotCrookedMatchingsSpec w).withCost fun x _ => genRotCrookedMatchingsCost x.1) := by
     intro hw1
     exact genRotCrookedMatchings_meets hw1
-      (hpl_cp.get (n := "cp.genRotCrookedMatchings") (b := fun i => genRotCrookedMatchings (i "cp.genRotCrookedShift")) (by simp [cpAlgoMod]))
+      (hpl_cp.get (n := "cp.genRotCrookedMatchings") (b := fun i => genRotCrookedMatchings (i "cp.genRotCrookedShift")) (by first | mem_step | simp [cpAlgoMod]))
       (genRotCrookedShift_meets hw1
         (hpl_cp.get (n := "cp.genRotCrookedShift") (b := fun i => genRotCrookedShift
-          (i "cp.unrankOnePerm") (i "cp.emitRotCrookedPerm")) (by simp [cpAlgoMod]))
-        (unrankOnePerm_meets hw1 (hpl_cp.get (n := "cp.unrankOnePerm") (b := fun _ => unrankOnePerm) (by simp [cpAlgoMod])))
-        (emitRotCrookedPerm_meets hw1 (hpl_cp.get (n := "cp.emitRotCrookedPerm") (b := fun _ => emitRotCrookedPerm) (by simp [cpAlgoMod]))))
+          (i "cp.unrankOnePerm") (i "cp.emitRotCrookedPerm")) (by first | mem_step | simp [cpAlgoMod]))
+        (unrankOnePerm_meets hw1 (hpl_cp.get (n := "cp.unrankOnePerm") (b := fun _ => unrankOnePerm) (by first | mem_step | simp [cpAlgoMod])))
+        (emitRotCrookedPerm_meets hw1 (hpl_cp.get (n := "cp.emitRotCrookedPerm") (b := fun _ => emitRotCrookedPerm) (by first | mem_step | simp [cpAlgoMod]))))
   have hFind : 1 < 2 ^ w → Meets w p (idx "cp.findCrookedSplit")
       ((findCrookedSplitSpec w).withCost fun x _ => findCrookedSplitCost x.1.length) := by
     intro hw1
     exact findCrookedSplit_meets hw1
       (hpl_cp.get (n := "cp.findCrookedSplit") (b := fun i => findCrookedSplit
-        (i "cp.sortArr") (i "cp.checkCrookedSplitAt")) (by simp [cpAlgoMod]))
+        (i "cp.sortArr") (i "cp.checkCrookedSplitAt")) (by first | mem_step | simp [cpAlgoMod]))
       (sortArr_meets hw1
-        (hpl_cp.get (n := "cp.sortArr") (b := fun i => sortArr (i "cp.insertOne")) (by simp [cpAlgoMod]))
-        (insertOne_meets hw1 (hpl_cp.get (n := "cp.insertOne") (b := fun _ => insertOne) (by simp [cpAlgoMod]))))
+        (hpl_cp.get (n := "cp.sortArr") (b := fun i => sortArr (i "cp.insertOne")) (by first | mem_step | simp [cpAlgoMod]))
+        (insertOne_meets hw1 (hpl_cp.get (n := "cp.insertOne") (b := fun _ => insertOne) (by first | mem_step | simp [cpAlgoMod]))))
       (checkCrookedSplitAt_meets hw1
-        (hpl_cp.get (n := "cp.checkCrookedSplitAt") (b := fun i => checkCrookedSplitAt (i "cp.checkPairSplit")) (by simp [cpAlgoMod]))
+        (hpl_cp.get (n := "cp.checkCrookedSplitAt") (b := fun i => checkCrookedSplitAt (i "cp.checkPairSplit")) (by first | mem_step | simp [cpAlgoMod]))
         (checkPairSplit_meets hw1
-          (hpl_cp.get (n := "cp.checkPairSplit") (b := fun i => checkPairSplit (i "cp.inRangeW") (i "cp.eqPairW")) (by simp [cpAlgoMod]))
-          (inRangeW_meets hw1 (hpl_cp.get (n := "cp.inRangeW") (b := fun _ => inRangeW) (by simp [cpAlgoMod])))
-          (eqPairW_meets hw1 (hpl_cp.get (n := "cp.eqPairW") (b := fun _ => eqPairW) (by simp [cpAlgoMod])))))
+          (hpl_cp.get (n := "cp.checkPairSplit") (b := fun i => checkPairSplit (i "cp.inRangeW") (i "cp.eqPairW")) (by first | mem_step | simp [cpAlgoMod]))
+          (inRangeW_meets hw1 (hpl_cp.get (n := "cp.inRangeW") (b := fun _ => inRangeW) (by first | mem_step | simp [cpAlgoMod])))
+          (eqPairW_meets hw1 (hpl_cp.get (n := "cp.eqPairW") (b := fun _ => eqPairW) (by first | mem_step | simp [cpAlgoMod])))))
   have hCrossW : 1 < 2 ^ w → Meets w p (idx "cp.crossesPosW")
       ((crossesPosWSpec w).withCost fun _ _ => crossesPosWCost) := by
     intro hw1
     exact crossesPosW_meets hw1
-      (hpl_cp.get (n := "cp.crossesPosW") (b := fun i => crossesPosW (i "cp.betweenPosW")) (by simp [cpAlgoMod]))
-      (betweenPosW_meets hw1 (hpl_cp.get (n := "cp.betweenPosW") (b := fun _ => betweenPosW) (by simp [cpAlgoMod])))
+      (hpl_cp.get (n := "cp.crossesPosW") (b := fun i => crossesPosW (i "cp.betweenPosW")) (by first | mem_step | simp [cpAlgoMod]))
+      (betweenPosW_meets hw1 (hpl_cp.get (n := "cp.betweenPosW") (b := fun _ => betweenPosW) (by first | mem_step | simp [cpAlgoMod])))
   have hSitePos : 1 < 2 ^ w → Meets w p (idx "cp.buildSitePos")
       ((buildSitePosSpec w).withCost fun x _ => buildSitePosCost x.1.graph.n x.1.sites.length) := by
     intro hw1
-    exact buildSitePos_meets hw1 (hpl_cp.get (n := "cp.buildSitePos") (b := fun _ => buildSitePos) (by simp [cpAlgoMod]))
+    exact buildSitePos_meets hw1 (hpl_cp.get (n := "cp.buildSitePos") (b := fun _ => buildSitePos) (by first | mem_step | simp [cpAlgoMod]))
   have hExtSeg : 1 < 2 ^ w → Meets w p (idx "cp.extractSegments")
       ((extractSegmentsSpec w).withCost fun inp _ =>
         extractSegmentsCost inp.S.sites.length (Transaction.mk inp.Ps).encode.length inp.u) := by
     intro hw1
     exact extractSegments_meets hw1
-      (hpl_cp.get (n := "cp.extractSegments") (b := fun i => extractSegments (i "cp.extractSegStep")) (by simp [cpAlgoMod]))
+      (hpl_cp.get (n := "cp.extractSegments") (b := fun i => extractSegments (i "cp.extractSegStep")) (by first | mem_step | simp [cpAlgoMod]))
       (extractSegStep_meets hw1
-        (hpl_cp.get (n := "cp.extractSegStep") (b := fun i => extractSegStep (i "cp.extractOnePathSegs")) (by simp [cpAlgoMod]))
+        (hpl_cp.get (n := "cp.extractSegStep") (b := fun i => extractSegStep (i "cp.extractOnePathSegs")) (by first | mem_step | simp [cpAlgoMod]))
         (extractOnePathSegs_meets hw1
           (hpl_cp.get (n := "cp.extractOnePathSegs") (b := fun i => extractOnePathSegs
-            (i "cp.findFirstOrigBuf") (i "cp.findLastOrigBuf") (i "cp.writeOneSegRec")) (by simp [cpAlgoMod]))
-          (findFirstOrigBuf_meets hw1 (hpl_cp.get (n := "cp.findFirstOrigBuf") (b := fun _ => findFirstOrigBuf) (by simp [cpAlgoMod])))
-          (findLastOrigBuf_meets hw1 (hpl_cp.get (n := "cp.findLastOrigBuf") (b := fun _ => findLastOrigBuf) (by simp [cpAlgoMod])))
-          (writeOneSegRec_meets hw1 (hpl_cp.get (n := "cp.writeOneSegRec") (b := fun _ => writeOneSegRec) (by simp [cpAlgoMod])))))
+            (i "cp.findFirstOrigBuf") (i "cp.findLastOrigBuf") (i "cp.writeOneSegRec")) (by first | mem_step | simp [cpAlgoMod]))
+          (findFirstOrigBuf_meets hw1 (hpl_cp.get (n := "cp.findFirstOrigBuf") (b := fun _ => findFirstOrigBuf) (by first | mem_step | simp [cpAlgoMod])))
+          (findLastOrigBuf_meets hw1 (hpl_cp.get (n := "cp.findLastOrigBuf") (b := fun _ => findLastOrigBuf) (by first | mem_step | simp [cpAlgoMod])))
+          (writeOneSegRec_meets hw1 (hpl_cp.get (n := "cp.writeOneSegRec") (b := fun _ => writeOneSegRec) (by first | mem_step | simp [cpAlgoMod])))))
   have hSingle : 1 < 2 ^ w → Meets w p (idx "cp.trySingleCrop")
       ((trySingleCropSpec w).withCost fun x _ => trySingleCropCost x.1.length) := by
     intro hw1
     exact trySingleCrop_meets hw1
-      (hpl_cp.get (n := "cp.trySingleCrop") (b := fun i => trySingleCrop (i "cp.findCrookedSplit")) (by simp [cpAlgoMod]))
+      (hpl_cp.get (n := "cp.trySingleCrop") (b := fun i => trySingleCrop (i "cp.findCrookedSplit")) (by first | mem_step | simp [cpAlgoMod]))
       (hFind hw1)
   have hDouble : 1 < 2 ^ w → Meets w p (idx "cp.doDoubleCrop")
       ((doDoubleCropSpec w).withCost fun x _ => doDoubleCropCost x.1.length) := by
     intro hw1
     exact doDoubleCrop_meets hw1
-      (hpl_cp.get (n := "cp.doDoubleCrop") (b := fun i => doDoubleCrop (i "cp.findCrookedSplit")) (by simp [cpAlgoMod]))
+      (hpl_cp.get (n := "cp.doDoubleCrop") (b := fun i => doDoubleCrop (i "cp.findCrookedSplit")) (by first | mem_step | simp [cpAlgoMod]))
       (hFind hw1)
   have hCapLoop : 1 < 2 ^ w → Meets w p (idx "cp.cropCapsLoop")
       ((cropCapsLoopSpec w).withCost fun inp _ =>
         cropCapsLoopCost inp.S.sites.length inp.segs.length inp.u) := by
     intro hw1
     exact cropCapsLoop_meets hw1
-      (hpl_cp.get (n := "cp.cropCapsLoop") (b := fun i => cropCapsLoop (i "cp.cropCapStep")) (by simp [cpAlgoMod]))
+      (hpl_cp.get (n := "cp.cropCapsLoop") (b := fun i => cropCapsLoop (i "cp.cropCapStep")) (by first | mem_step | simp [cpAlgoMod]))
       (cropCapStep_meets hw1
         (hpl_cp.get (n := "cp.cropCapStep") (b := fun i => cropCapStep
-          (i "cp.findActiveSlice") (i "cp.trySingleCrop") (i "cp.doDoubleCrop")) (by simp [cpAlgoMod]))
-        (findActiveSlice_meets hw1 (hpl_cp.get (n := "cp.findActiveSlice") (b := fun _ => findActiveSlice) (by simp [cpAlgoMod])))
+          (i "cp.findActiveSlice") (i "cp.trySingleCrop") (i "cp.doDoubleCrop")) (by first | mem_step | simp [cpAlgoMod]))
+        (findActiveSlice_meets hw1 (hpl_cp.get (n := "cp.findActiveSlice") (b := fun _ => findActiveSlice) (by first | mem_step | simp [cpAlgoMod])))
         (hSingle hw1) (hDouble hw1))
   have hVisLoop : 1 < 2 ^ w → Meets w p (idx "cp.cropVisitsLoop")
       ((cropVisitsLoopSpec w).withCost fun inp _ =>
@@ -741,11 +745,11 @@ public theorem crookedPathsContract_of_contracts (hRM : RootedMinorContract) :
     intro hw1
     exact cropVisitsLoop_meets hw1
       (hpl_cp.get (n := "cp.cropVisitsLoop") (b := fun i => cropVisitsLoop
-        (i "cp.findTwoVisits") (i "cp.cropVisitStep")) (by simp [cpAlgoMod]))
-      (findTwoVisits_meets hw1 (hpl_cp.get (n := "cp.findTwoVisits") (b := fun _ => findTwoVisits) (by simp [cpAlgoMod])))
+        (i "cp.findTwoVisits") (i "cp.cropVisitStep")) (by first | mem_step | simp [cpAlgoMod]))
+      (findTwoVisits_meets hw1 (hpl_cp.get (n := "cp.findTwoVisits") (b := fun _ => findTwoVisits) (by first | mem_step | simp [cpAlgoMod])))
       (cropVisitStep_meets hw1
         (hpl_cp.get (n := "cp.cropVisitStep") (b := fun i => cropVisitStep
-          (i "cp.trySingleCrop") (i "cp.doDoubleCrop")) (by simp [cpAlgoMod]))
+          (i "cp.trySingleCrop") (i "cp.doDoubleCrop")) (by first | mem_step | simp [cpAlgoMod]))
         (hSingle hw1) (hDouble hw1))
   have hFin : 1 < 2 ^ w → Meets w p (idx "cp.finalizeTx")
       ((finalizeTxSpec w).withCost fun inp _ =>
@@ -753,37 +757,37 @@ public theorem crookedPathsContract_of_contracts (hRM : RootedMinorContract) :
     intro hw1
     exact finalizeTx_meets hw1
       (hpl_cp.get (n := "cp.finalizeTx") (b := fun i => finalizeTx
-        (i "cp.trySingleCrop") (i "cp.finalizeThin") (i "cp.finalizeCross") (i "cp.emitFinalTx")) (by simp [cpAlgoMod]))
+        (i "cp.trySingleCrop") (i "cp.finalizeThin") (i "cp.finalizeCross") (i "cp.emitFinalTx")) (by first | mem_step | simp [cpAlgoMod]))
       (hSingle hw1)
       (finalizeThin_meets hw1
         (hpl_cp.get (n := "cp.finalizeThin") (b := fun i => finalizeThin
-          (i "cp.findCrookedSplit") (i "cp.touches4") (i "cp.prevMod2u")) (by simp [cpAlgoMod]))
+          (i "cp.findCrookedSplit") (i "cp.touches4") (i "cp.prevMod2u")) (by first | mem_step | simp [cpAlgoMod]))
         (hFind hw1)
-        (touches4_meets hw1 (hpl_cp.get (n := "cp.touches4") (b := fun _ => touches4) (by simp [cpAlgoMod])))
-        (prevMod2u_meets hw1 (hpl_cp.get (n := "cp.prevMod2u") (b := fun _ => prevMod2u) (by simp [cpAlgoMod]))))
+        (touches4_meets hw1 (hpl_cp.get (n := "cp.touches4") (b := fun _ => touches4) (by first | mem_step | simp [cpAlgoMod])))
+        (prevMod2u_meets hw1 (hpl_cp.get (n := "cp.prevMod2u") (b := fun _ => prevMod2u) (by first | mem_step | simp [cpAlgoMod]))))
       (finalizeCross_meets hw1
-        (hpl_cp.get (n := "cp.finalizeCross") (b := fun i => finalizeCross (i "cp.crossesPosW")) (by simp [cpAlgoMod]))
+        (hpl_cp.get (n := "cp.finalizeCross") (b := fun i => finalizeCross (i "cp.crossesPosW")) (by first | mem_step | simp [cpAlgoMod]))
         (hCrossW hw1))
       (emitFinalTx_meets hw1
-        (hpl_cp.get (n := "cp.emitFinalTx") (b := fun i => emitFinalTx (i "cp.copySliceWords")) (by simp [cpAlgoMod]))
-        (copySliceWords_meets hw1 (hpl_cp.get (n := "cp.copySliceWords") (b := fun _ => copySliceWords) (by simp [cpAlgoMod]))))
+        (hpl_cp.get (n := "cp.emitFinalTx") (b := fun i => emitFinalTx (i "cp.copySliceWords")) (by first | mem_step | simp [cpAlgoMod]))
+        (copySliceWords_meets hw1 (hpl_cp.get (n := "cp.copySliceWords") (b := fun _ => copySliceWords) (by first | mem_step | simp [cpAlgoMod]))))
   have hPost : 1 < 2 ^ w → Meets w p (idx "cp.crookedPathsPost")
       ((crookedPathsPostSpec w).withCost fun inp _ => crookedPathsPostCost inp.q inp.S.size) := by
     intro _
     exact crookedPathsPost_meets
       (hpl_cp.get (n := "cp.crookedPathsPost") (b := fun i => crookedPathsPost
         (i "cp.buildSitePos") (i "cp.extractSegments") (i "cp.cropCapsLoop")
-        (i "cp.cropVisitsLoop") (i "cp.finalizeTx")) (by simp [cpAlgoMod]))
+        (i "cp.cropVisitsLoop") (i "cp.finalizeTx")) (by first | mem_step | simp [cpAlgoMod]))
       hSitePos hExtSeg hCapLoop hVisLoop hFin
   refine ⟨?_, ?_⟩
   · exact crookedPathsMain_meets
       (hpl_cp.get (n := "cp.crookedPathsMain") (b := fun i => crookedPathsMain
         (i "cp.buildAugGrid") (i "cp.genRotCrookedMatchings") (i "cp.pathsOnAllowedPairs")
-        (i "cp.crookedPathsPost")) (by simp [cpAlgoMod]))
+        (i "cp.crookedPathsPost")) (by first | mem_step | simp [cpAlgoMod]))
       hBuild hGen hPairs hPost
   · exact crookedPathsFits_meets
       (hpl_cp.get (n := "cp.crookedPathsFits") (b := fun i => crookedPathsFits (i ("rm." ++ fitsEntry)))
-        (by simp [cpAlgoMod]))
+        (by first | mem_step | simp [cpAlgoMod]))
       hRMFits
 
 end MinorDecomp

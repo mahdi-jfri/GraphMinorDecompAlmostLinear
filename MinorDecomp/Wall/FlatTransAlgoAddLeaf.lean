@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.GallaiJumps
 public import Mathlib.Combinatorics.SimpleGraph.Operations
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Adding one new vertex to a forest

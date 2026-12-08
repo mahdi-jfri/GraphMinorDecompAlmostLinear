@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.PlanarAnswer
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Decompose on a planar-target miss

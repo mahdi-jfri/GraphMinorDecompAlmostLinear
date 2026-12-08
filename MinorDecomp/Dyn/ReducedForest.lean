@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.Dealternation
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reduced elimination forests (`[BP22, §7.3]`)

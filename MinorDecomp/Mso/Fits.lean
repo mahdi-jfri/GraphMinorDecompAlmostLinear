@@ -5,6 +5,8 @@ public import WordRAM.Module
 import Mathlib.Computability.Primrec.List
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Capped-evaluation threshold tester (`bagQueryFits`) and `tower2` bounds
@@ -193,6 +195,7 @@ theorem bagQueryFitsTime_le_fitsSpace2 (k : ℕ) (code : List ℕ) (N : ℕ) :
   have hX2 : 2 ≤ X := by dsimp only [X]; wr_omega
   have hL : code.length ≤ X := by dsimp only [X]; wr_omega
   have hN : N ≤ X := by dsimp only [X]; wr_omega
+  clear_value X
   have h1 : (90 * (8 * code.length + 24) + 100) * N ≤ (720 * X + 2260) * X :=
     Nat.mul_le_mul (by wr_omega) hN
   have h2 : 720 * X + 2260 ≤ 2980 * X := by wr_omega
@@ -399,24 +402,19 @@ private theorem min_tower2_step (a N : ℕ) :
     have h2 : N + 1 ≤ 2 ^ a := le_trans ha (le_two_pow a)
     exact (min_eq_right h2).symm
 
+private theorem fitsSpace2_5_bounds_aux (s len : ℕ) (hs : 2 ≤ s) (hlen : len + 2 ≤ s) :
+    64 ≤ s ^ 6 ∧ 8 * len + 24 < s ^ 6 ∧ s ≤ s ^ 6 := by
+  have h64 : 64 ≤ s ^ 6 := Nat.pow_le_pow_left hs 6
+  have hs6 : 32 * s ≤ s ^ 6 := by
+    rw [Nat.pow_succ]
+    exact Nat.mul_le_mul_right s (Nat.pow_le_pow_left hs 5)
+  exact ⟨h64, lt_of_lt_of_le (by omega) hs6, le_trans (by omega) hs6⟩
+
 private theorem fitsSpace2_5_bounds (k len N : ℕ) :
     64 ≤ fitsSpace2 5 k len N ∧
     8 * len + 24 < fitsSpace2 5 k len N ∧
-    k + len + N + 2 ≤ fitsSpace2 5 k len N := by
-  unfold fitsSpace2
-  wr_set s := k + len + N + 2
-  have hs : 2 ≤ s := by wr_omega
-  have h64 : 64 ≤ s ^ 6 := by
-    calc (64 : ℕ) = 2 ^ 6 := by decide
-      _ ≤ s ^ 6 := Nat.pow_le_pow_left hs 6
-  have h2 : 8 * len + 24 < s ^ 6 := by
-    have hs4 : 16 * s ≤ s ^ 6 := by
-      calc 16 * s ≤ 2 ^ 5 * s := by wr_omega
-        _ ≤ s ^ 5 * s := Nat.mul_le_mul_right s (Nat.pow_le_pow_left hs 5)
-        _ = s ^ 6 := by ring
-    wr_omega
-  have h3 : s ≤ s ^ 6 := le_self_pow₀ (by wr_omega) (by wr_omega)
-  exact ⟨h64, h2, h3⟩
+    k + len + N + 2 ≤ fitsSpace2 5 k len N :=
+  fitsSpace2_5_bounds_aux (k + len + N + 2) len (by omega) (by omega)
 
 theorem bagQueryFits_meets {w : ℕ} {p : Program} {f addP powP getP : ℕ}
     (hp : p.procs[f]? = some (bagQueryFits addP powP getP))
@@ -551,15 +549,15 @@ theorem bagQueryFits_placed_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hP : bagQueryFitsMod.Placed p idx) :
     Meets w p (idx "bagQueryFits") (bagQueryFitsSpec w bagQueryTheta 5 bagQueryFitsTime) := by
   have hadd := cappedAdd_meets (w := w)
-    (hP.get (n := "cappedAdd") (b := fun _ => cappedAdd) (by simp [bagQueryFitsMod]))
+    (hP.get (n := "cappedAdd") (b := fun _ => cappedAdd) (by first | mem_step | simp [bagQueryFitsMod]))
   have hpow := cappedPow2_meets (w := w)
-    (hP.get (n := "cappedPow2") (b := fun _ => cappedPow2) (by simp [bagQueryFitsMod]))
+    (hP.get (n := "cappedPow2") (b := fun _ => cappedPow2) (by first | mem_step | simp [bagQueryFitsMod]))
   have hget := readGetD_meets (w := w)
-    (hP.get (n := "readGetD") (b := fun _ => readGetD) (by simp [bagQueryFitsMod]))
+    (hP.get (n := "readGetD") (b := fun _ => readGetD) (by first | mem_step | simp [bagQueryFitsMod]))
   exact bagQueryFits_meets
     (hP.get (n := "bagQueryFits")
       (b := fun idx => bagQueryFits (idx "cappedAdd") (idx "cappedPow2") (idx "readGetD"))
-      (by simp [bagQueryFitsMod]))
+      (by first | mem_step | simp [bagQueryFitsMod]))
     hadd hpow hget
 
 end MinorDecomp.Mso

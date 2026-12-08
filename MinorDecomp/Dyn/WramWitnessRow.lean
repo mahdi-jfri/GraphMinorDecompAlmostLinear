@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramWitnessLocal2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Witness Row Updaters (`witUpdateBorn`, `witUpdateChild1`, `witUpdateChild2`)
@@ -455,11 +456,14 @@ theorem witUpdateBorn_meets {ws : ℕ} {prog : Program} {f runChainP minUpdP : �
 
 end WramWitUpdateBorn
 
-/-! ## Section 3: Verified `witUpdateChild1` and `witUpdateChild2` (`O(Q + 1)`) -/
+/-! ## Section 3: Verified Unified Child Updater (`witUpdateChild1`, `O(Q + 1)`) -/
 
 section WramWitUpdateChildren
 
-/-- Folds child-1 witnesses `pWitChild1[0..Q)` into `pWitRow[0..Q)` for `arity = 1` or `arity = 2`. -/
+/-- Folds child witnesses `pWitChild[0..Q)` into `pWitRow[0..Q)`:
+* `arity = 1`: unary node (`qR := s`);
+* `arity = 2`: binary child-1 (`qR := delta(pow3, s, qOther)`);
+* `arity = 3`: binary child-2 (`qR := delta(pow3, qOther, s)`). -/
 wram_def witUpdateChild1 (minUpdP : ℕ)
     (arity, pWitChild1, pDelta, Q, pow3, bagCode, qL0, qB2, n, pWitRow) {
   s1 := 0
@@ -469,7 +473,11 @@ wram_def witUpdateChild1 (minUpdP : ℕ)
       if arity == 1 {
         qR1 := s1
       } else {
-        idx1 := ((pow3 * 2) * Q + s1) * Q + qB2
+        if arity == 2 {
+          idx1 := ((pow3 * 2) * Q + s1) * Q + qB2
+        } else {
+          idx1 := ((pow3 * 2) * Q + qB2) * Q + s1
+        }
         qR1 := mem[pDelta + idx1]
       }
       idx2 := ((bagCode * 2) * Q + qL0) * Q + qR1
@@ -481,14 +489,20 @@ wram_def witUpdateChild1 (minUpdP : ℕ)
   return 0
 }
 
-/-- Pure list of `(tgt, cand)` updates emitted by `witUpdateChild1` for `s1 < k`. -/
-def child1UpdList (arity : ℕ) (witC1 delta : List ℕ) (Q pow3 bagCode qL0 qB2 n k : ℕ) :
+/-- Alias preserving module layout (`witUpdateChild2` uses `witUpdateChild1` with `arity = 3`). -/
+abbrev witUpdateChild2 := witUpdateChild1
+
+/-- Pure list of `(tgt, cand)` updates emitted by `witUpdateChild1` for `s < k`
+(`arity = 1`: unary, `arity = 2`: binary child 1, `arity = 3`: binary child 2). -/
+def child1UpdList (arity : ℕ) (witC delta : List ℕ) (Q pow3 bagCode qL0 qOther n k : ℕ) :
     List (ℕ × ℕ) :=
-  (List.range k).filterMap fun s1 =>
-    let cand := witC1.getD s1 n
+  (List.range k).filterMap fun s =>
+    let cand := witC.getD s n
     if cand < n then
-      let qR1 := if arity = 1 then s1 else delta.getD (dtaDeltaIdx Q pow3 0 s1 qB2) 0
-      let tgt := delta.getD (dtaDeltaIdx Q bagCode 0 qL0 qR1) 0
+      let qR := if arity = 1 then s
+        else if arity = 2 then delta.getD (dtaDeltaIdx Q pow3 0 s qOther) 0
+        else delta.getD (dtaDeltaIdx Q pow3 0 qOther s) 0
+      let tgt := delta.getD (dtaDeltaIdx Q bagCode 0 qL0 qR) 0
       some (tgt, cand)
     else none
 
@@ -509,7 +523,7 @@ def witUpdateChild1Spec (ws : ℕ) : Spec WitUpdChild1In where
   pre := fun d args =>
     ⨆ (pWitChild1 : ℕ) (pDelta : ℕ) (pWitRow : ℕ),
       ⌜args = [d.arity, pWitChild1, pDelta, d.Q, d.pow3, d.bagCode, d.qL0, d.qB2, d.n, pWitRow] ∧
-        (d.arity = 1 ∨ d.arity = 2) ∧
+        (d.arity = 1 ∨ d.arity = 2 ∨ d.arity = 3) ∧
         d.witC1.length = d.Q ∧
         d.delta.length = d.σ * 2 * d.Q * d.Q ∧
         d.initRow.length = d.Q ∧
@@ -528,16 +542,46 @@ def witUpdateChild1Spec (ws : ℕ) : Spec WitUpdChild1In where
       Assn.list pWitRow (applyWitUpdates d.initRow
         (child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n d.Q))
 
-set_option maxHeartbeats 1400000 in
+private lemma witDelta_idx_bounds {σ Q a b c ws : ℕ} {delta : List ℕ}
+    (hdel : delta.length = σ * 2 * Q * Q) (ha : a < σ) (hb : b < Q) (hc : c < Q)
+    (hws : σ * 2 * Q * Q + 32 < 2 ^ ws) :
+    let idx := ((a * 2) * Q + b) * Q + c
+    a * 2 < 2 ^ ws ∧ (a * 2) * Q < 2 ^ ws ∧ (a * 2) * Q + b < 2 ^ ws ∧
+    ((a * 2) * Q + b) * Q < 2 ^ ws ∧ idx < 2 ^ ws ∧ idx < delta.length := by
+  have hQ_pos : 0 < Q := by wr_omega
+  have h1 : a * 2 < σ * 2 := by wr_omega
+  have h2 : (a * 2) * Q + b < σ * 2 * Q := by
+    have h1' : (a * 2 + 1) * Q ≤ σ * 2 * Q := Nat.mul_le_mul_right Q h1
+    have h2' : (a * 2) * Q + Q = (a * 2 + 1) * Q := by ring
+    wr_omega
+  have h3 : ((a * 2) * Q + b) * Q + c < σ * 2 * Q * Q := by
+    simpa [dtaDeltaIdx] using dtaDeltaIdx_lt (σ := σ) ha (by wr_omega : 0 < 2) hb hc
+  have hle1 : σ * 2 ≤ σ * 2 * Q := Nat.le_mul_of_pos_right _ hQ_pos
+  have hle2 : σ * 2 * Q ≤ σ * 2 * Q * Q := Nat.le_mul_of_pos_right _ hQ_pos
+  have h2Q : ((a * 2) * Q + b) * Q ≤ σ * 2 * Q * Q := Nat.mul_le_mul_right Q (le_of_lt h2)
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by rw [hdel]; exact h3⟩
+
+private lemma witChild_se_with_tail {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s1 t : Stmt} {Q : Outcome → Regs → Assn}
+    (vQR : ℕ) (c' : ℤ)
+    (htail : ∀ vIdx1 : ℕ, SE ws p names ((l.set 12 vQR).set 13 vIdx1) c' Hs t Q)
+    (hmain : (∀ (vIdx1 : ℕ) (c'' : ℤ), c' ≤ c'' →
+      SE ws p names ((l.set 12 vQR).set 13 vIdx1) c'' Hs t Q) →
+      SE ws p names l c Hs (.seq s1 t) Q) :
+    SE ws p names l c Hs (.seq s1 t) Q :=
+  hmain (fun vIdx1 _ hc => (htail vIdx1).credits_le hc)
+
+set_option maxHeartbeats 1200000 in
 theorem witUpdateChild1_meets {ws : ℕ} {prog : Program} {f minUpdP : ℕ}
     (hp_proc : prog.procs[f]? = some (witUpdateChild1 minUpdP))
     (hmu : Meets ws prog minUpdP ((witMinUpdateSpec ws).withCost fun _ _ => 35)) :
-    Meets ws prog f ((witUpdateChild1Spec ws).withCost fun d _ => 170 * d.Q + 60) := by
+    Meets ws prog f ((witUpdateChild1Spec ws).withCost fun d _ => 165 * d.Q + 60) := by
   change Meets ws prog minUpdP ((witMinUpdateSpec ws).withCost fun d _ => cMinUpd d) at hmu
   sep_enter d with har hc1_len hdel_len hrow_len hpow3 hbag hqL0 hqB2 hdel_lt hws
   sep_words
   have hQ_pos : 0 < d.Q := by wr_omega
   have hσ_pos : 0 < d.σ := by wr_omega
+  have hws_del : d.σ * 2 * d.Q * d.Q + 32 < 2 ^ ws := by wr_omega
   have hpC_end : pWitChild1 + d.Q ≤ 2 ^ ws := by
     have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpD_end : pDelta + d.σ * 2 * d.Q * d.Q ≤ 2 ^ ws := by
@@ -545,9 +589,8 @@ theorem witUpdateChild1_meets {ws : ℕ} {prog : Program} {f minUpdP : ℕ}
     have := hwords_2 (List.ne_nil_of_length_pos hpos); wr_omega
   have hpW_end : pWitRow + d.Q ≤ 2 ^ ws := by
     have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
-  have hσ2Q_le : d.σ * 2 * d.Q ≤ d.σ * 2 * d.Q * d.Q := Nat.le_mul_of_pos_right _ hQ_pos
-  have hσ2_le : d.σ * 2 ≤ d.σ * 2 * d.Q := Nat.le_mul_of_pos_right _ hQ_pos
   have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
   sep_step -- s1 := 0
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
     let k := st.1
@@ -556,7 +599,7 @@ theorem witUpdateChild1_meets {ws : ℕ} {prog : Program} {f minUpdP : ℕ}
     (⟨[d.arity, pWitChild1, pDelta, d.Q, d.pow3, d.bagCode, d.qL0, d.qB2, d.n, pWitRow,
         k, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2.1, st.2.2.2.2.2.2],
       k ≤ d.Q,
-      170 * (d.Q - k) + 30,
+      165 * (d.Q - k) + 30,
       [Assn.list pWitChild1 d.witC1, Assn.list pDelta d.delta, Assn.list pWitRow row]⟩ : SInv))
     (fun st => d.Q - st.1)
     from (0, 0, 0, 0, 0, 0, 0) with st
@@ -571,122 +614,81 @@ theorem witUpdateChild1_meets {ws : ℕ} {prog : Program} {f minUpdP : ℕ}
     sep_step -- cand := mem[pWitChild1 + s1]
     sep_step -- if cand < n
     · have hcand_lt : d.witC1[k]'hk_c1 < d.n := by wr_omega
-      have hbag2 : d.bagCode * 2 < d.σ * 2 := by wr_omega
-      have hbag2Q : (d.bagCode * 2) * d.Q + d.qL0 < d.σ * 2 * d.Q := by
-        have h1' : (d.bagCode * 2 + 1) * d.Q ≤ d.σ * 2 * d.Q := Nat.mul_le_mul_right d.Q hbag2
-        have h2' : (d.bagCode * 2) * d.Q + d.Q = (d.bagCode * 2 + 1) * d.Q := by ring
-        wr_omega
-      have hbag2_ws : d.bagCode * 2 < 2 ^ ws := by wr_omega
-      have hbag2Qa_ws : (d.bagCode * 2) * d.Q < 2 ^ ws := by wr_omega
-      have hbag2Q_ws : (d.bagCode * 2) * d.Q + d.qL0 < 2 ^ ws := by wr_omega
-      have hbag2Q2_ws : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q < 2 ^ ws := by
-        have h1' : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q ≤ d.σ * 2 * d.Q * d.Q :=
-          Nat.mul_le_mul_right d.Q (le_of_lt hbag2Q)
-        wr_omega
-      sep_step; sep_step -- seq_assoc, if arity == 1
-      · have har1 : d.arity = 1 := hcond_2
-        have hidx2_lt : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k < d.σ * 2 * d.Q * d.Q := by
-          simpa [dtaDeltaIdx] using dtaDeltaIdx_lt (σ := d.σ) hbag (by wr_omega : 0 < 2) hqL0 hk_lt
-        have hidx2_dlen : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k < d.delta.length := by
-          rw [hdel_len]; exact hidx2_lt
-        have hidx2_ws : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k < 2 ^ ws := by wr_omega
-        sep_step -- qR1 := s1
-        sep_step -- seq_assoc
-        sep_step -- idx2 := ...
-        sep_step -- seq_assoc
-        sep_step -- tgt := mem[pDelta + idx2]
+      wr_set qRv := if d.arity = 1 then k
+        else if d.arity = 2 then d.delta.getD (dtaDeltaIdx d.Q d.pow3 0 k d.qB2) 0
+        else d.delta.getD (dtaDeltaIdx d.Q d.pow3 0 d.qB2 k) 0
+      have hqRv_lt : qRv < d.Q := by
+        dsimp only [qRv]; split_ifs
+        · exact hk_lt
+        · have h := (witDelta_idx_bounds hdel_len hpow3 hk_lt hqB2 hws_del).2.2.2.2.2
+          simp only [dtaDeltaIdx, Nat.add_zero]; rw [List.getD_eq_getElem _ 0 h]
+          exact hdel_lt _ (List.getElem_mem h)
+        · have h := (witDelta_idx_bounds hdel_len hpow3 hqB2 hk_lt hws_del).2.2.2.2.2
+          simp only [dtaDeltaIdx, Nat.add_zero]; rw [List.getD_eq_getElem _ 0 h]
+          exact hdel_lt _ (List.getElem_mem h)
+      sep_step -- seq_assoc
+      refine witChild_se_with_tail qRv (165 * ((d.Q : ℤ) - ((k + 1 : ℕ) : ℤ)) + 125)
+        (fun vIdx1 => ?_) (fun htail => ?_)
+      · dsimp only [List.set]
+        obtain ⟨h2, h2Q, h2Qb, h2QbQ, hidx2_ws, hidx2_dlen⟩ :=
+          witDelta_idx_bounds hdel_len hbag hqL0 hqRv_lt hws_del
+        sep_step; sep_step -- seq_assoc, idx2 := ...
+        sep_step; sep_step -- seq_assoc, tgt := mem[pDelta + idx2]
         try subst idx2; try subst tgt; try subst cand
-        have htgt_lt : d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k]'hidx2_dlen < curRow.length := by
+        have htgt_lt : d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qRv]'hidx2_dlen < curRow.length := by
           rw [hcur_len]; exact hdel_lt _ (List.getElem_mem hidx2_dlen)
-        have hcMU : cMinUpd (curRow, d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k]'hidx2_dlen,
+        have hcMU : cMinUpd (curRow, d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qRv]'hidx2_dlen,
             d.witC1[k]'hk_c1) = 35 := rfl
-        sep_step from (curRow, d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k]'hidx2_dlen, d.witC1[k]'hk_c1)
+        sep_step from (curRow, d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qRv]'hidx2_dlen, d.witC1[k]'hk_c1)
         have hupd_succ : child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n (k + 1) =
             child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n k ++
-              [(d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k]'hidx2_dlen, d.witC1[k]'hk_c1)] := by
+              [(d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qRv]'hidx2_dlen, d.witC1[k]'hk_c1)] := by
           unfold child1UpdList
           rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
           congr 1; dsimp only
           rw [List.getD_eq_getElem d.witC1 d.n hk_c1]
-          simp only [hcand_lt, har1, ↓reduceIte, dtaDeltaIdx, Nat.add_zero]
+          simp only [hcand_lt, ↓reduceIte, dtaDeltaIdx, Nat.add_zero]
+          change [((d.delta.getD (((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qRv) 0), d.witC1[k]'hk_c1)] = _
           rw [List.getD_eq_getElem d.delta 0 hidx2_dlen]
-        have hrow_succ : curRow.set (d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k]'hidx2_dlen)
-              (min (curRow.getD (d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + k]'hidx2_dlen) 0)
+        have hrow_succ : curRow.set (d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qRv]'hidx2_dlen)
+              (min (curRow.getD (d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qRv]'hidx2_dlen) 0)
                 (d.witC1[k]'hk_c1)) =
             applyWitUpdates d.initRow
               (child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n (k + 1)) := by
           rw [hupd_succ, applyWitUpdates_append]; rfl
         sep_apply (congrArg (Assn.list pWitRow) hrow_succ)
         sep_step -- s1 := s1 + 1
-      · have harne : d.arity ≠ 1 := hcond_2
-        have hp3_2 : d.pow3 * 2 < d.σ * 2 := by wr_omega
-        have hp3_2Q : (d.pow3 * 2) * d.Q + k < d.σ * 2 * d.Q := by
-          have h1' : (d.pow3 * 2 + 1) * d.Q ≤ d.σ * 2 * d.Q := Nat.mul_le_mul_right d.Q hp3_2
-          have h2' : (d.pow3 * 2) * d.Q + d.Q = (d.pow3 * 2 + 1) * d.Q := by ring
-          wr_omega
-        have hidx1_lt : ((d.pow3 * 2) * d.Q + k) * d.Q + d.qB2 < d.σ * 2 * d.Q * d.Q := by
-          simpa [dtaDeltaIdx] using dtaDeltaIdx_lt (σ := d.σ) hpow3 (by wr_omega : 0 < 2) hk_lt hqB2
-        have hidx1_dlen : ((d.pow3 * 2) * d.Q + k) * d.Q + d.qB2 < d.delta.length := by
-          rw [hdel_len]; exact hidx1_lt
-        have hp3_2_ws : d.pow3 * 2 < 2 ^ ws := by wr_omega
-        have hp3_2Qa_ws : (d.pow3 * 2) * d.Q < 2 ^ ws := by wr_omega
-        have hp3_2Q_ws : (d.pow3 * 2) * d.Q + k < 2 ^ ws := by wr_omega
-        have hp3_2Q2_ws : ((d.pow3 * 2) * d.Q + k) * d.Q < 2 ^ ws := by wr_omega
-        have hidx1_ws : ((d.pow3 * 2) * d.Q + k) * d.Q + d.qB2 < 2 ^ ws := by wr_omega
-        wr_set qR1v := d.delta[((d.pow3 * 2) * d.Q + k) * d.Q + d.qB2]'hidx1_dlen
-        have hqR1_lt : qR1v < d.Q := hdel_lt _ (List.getElem_mem hidx1_dlen)
-        have hidx2_lt : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v < d.σ * 2 * d.Q * d.Q := by
-          simpa [dtaDeltaIdx] using dtaDeltaIdx_lt (σ := d.σ) hbag (by wr_omega : 0 < 2) hqL0 hqR1_lt
-        have hidx2_dlen : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v < d.delta.length := by
-          rw [hdel_len]; exact hidx2_lt
-        have hbag2 : d.bagCode * 2 < d.σ * 2 := by wr_omega
-        have hbag2Q : (d.bagCode * 2) * d.Q + d.qL0 < d.σ * 2 * d.Q := by
-          have h1' : (d.bagCode * 2 + 1) * d.Q ≤ d.σ * 2 * d.Q := Nat.mul_le_mul_right d.Q hbag2
-          have h2' : (d.bagCode * 2) * d.Q + d.Q = (d.bagCode * 2 + 1) * d.Q := by ring
-          wr_omega
-        have hbag2_ws : d.bagCode * 2 < 2 ^ ws := by wr_omega
-        have hbag2Qa_ws : (d.bagCode * 2) * d.Q < 2 ^ ws := by wr_omega
-        have hbag2Q_ws : (d.bagCode * 2) * d.Q + d.qL0 < 2 ^ ws := by wr_omega
-        have hbag2Q2_ws : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q < 2 ^ ws := by wr_omega
-        have hidx2_ws : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v < 2 ^ ws := by wr_omega
-        sep_step; sep_step -- seq_assoc, idx1 := ...
-        sep_step -- qR1 := mem[pDelta + idx1]
-        sep_step -- seq_assoc
-        sep_step -- idx2 := ...
-        sep_step -- seq_assoc
-        sep_step -- tgt := mem[pDelta + idx2]
-        try subst idx1; try subst qR1; try subst idx2; try subst tgt; try subst cand
-        have htgt_lt : d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v]'hidx2_dlen < curRow.length := by
-          rw [hcur_len]; exact hdel_lt _ (List.getElem_mem hidx2_dlen)
-        have hcMU : cMinUpd (curRow, d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v]'hidx2_dlen,
-            d.witC1[k]'hk_c1) = 35 := rfl
-        sep_step from (curRow, d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v]'hidx2_dlen, d.witC1[k]'hk_c1)
-        have hupd_succ : child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n (k + 1) =
-            child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n k ++
-              [(d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v]'hidx2_dlen, d.witC1[k]'hk_c1)] := by
-          unfold child1UpdList
-          rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
-          congr 1; dsimp only
-          rw [List.getD_eq_getElem d.witC1 d.n hk_c1]
-          simp only [hcand_lt, harne, ↓reduceIte, dtaDeltaIdx, Nat.add_zero]
-          rw [List.getD_eq_getElem d.delta 0 hidx1_dlen]
-          change [((d.delta.getD (((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v) 0), d.witC1[k]'hk_c1)] = _
-          rw [List.getD_eq_getElem d.delta 0 hidx2_dlen]
-        have hrow_succ : curRow.set (d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v]'hidx2_dlen)
-              (min (curRow.getD (d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR1v]'hidx2_dlen) 0)
-                (d.witC1[k]'hk_c1)) =
-            applyWitUpdates d.initRow
-              (child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n (k + 1)) := by
-          rw [hupd_succ, applyWitUpdates_append]; rfl
-        sep_apply (congrArg (Assn.list pWitRow) hrow_succ)
-        sep_step -- s1 := s1 + 1
+      · sep_step -- if arity == 1
+        · have har1 : d.arity = 1 := hcond_2
+          have hqRv1 : k = qRv := by dsimp only [qRv]; simp [har1]
+          sep_step -- qR1 := s1
+          rw [← hqRv1] at htail; refine htail _ _ ?_; wr_omega
+        · have harne : d.arity ≠ 1 := hcond_2
+          sep_step; sep_step -- seq_assoc, if arity == 2
+          · have har2 : d.arity = 2 := hcond_3
+            obtain ⟨h2, h2Q, h2Qb, h2QbQ, hidx1_ws, hidx1_dlen⟩ :=
+              witDelta_idx_bounds hdel_len hpow3 hk_lt hqB2 hws_del
+            sep_step -- idx1 := ...
+            sep_step -- qR1 := mem[pDelta + idx1]
+            have hqRv2 : qR1 = qRv := by
+              dsimp only [qRv]; simp only [har2, show (2 : ℕ) ≠ 1 by decide, ↓reduceIte, dtaDeltaIdx, Nat.add_zero]
+              subst idx1; rw [hqR1, List.getD_eq_getElem d.delta 0 hidx1_dlen]
+            rw [hqRv2]; refine htail _ _ ?_; wr_omega
+          · have harne2 : d.arity ≠ 2 := hcond_3
+            obtain ⟨h2, h2Q, h2Qb, h2QbQ, hidx1_ws, hidx1_dlen⟩ :=
+              witDelta_idx_bounds hdel_len hpow3 hqB2 hk_lt hws_del
+            sep_step -- idx1 := ...
+            sep_step -- qR1 := mem[pDelta + idx1]
+            have hqRv3 : qR1 = qRv := by
+              dsimp only [qRv]; simp only [harne, harne2, ↓reduceIte, dtaDeltaIdx, Nat.add_zero]
+              subst idx1; rw [hqR1, List.getD_eq_getElem d.delta 0 hidx1_dlen]
+            rw [hqRv3]; refine htail _ _ ?_; wr_omega
     · have hcand_ge : ¬ d.witC1[k]'hk_c1 < d.n := by wr_omega
       have hupd_succ : child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n (k + 1) =
           child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n k := by
         unfold child1UpdList
         rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
-        dsimp only
-        rw [List.getD_eq_getElem d.witC1 d.n hk_c1]
+        dsimp only; rw [List.getD_eq_getElem d.witC1 d.n hk_c1]
         simp only [hcand_ge, ↓reduceIte, List.append_nil]
       sep_step -- skip
       sep_apply (show Assn.list pWitRow curRow =
@@ -694,191 +696,6 @@ theorem witUpdateChild1_meets {ws : ℕ} {prog : Program} {f minUpdP : ℕ}
             (child1UpdList d.arity d.witC1 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB2 d.n (k + 1))) by
         rw [hupd_succ])
       sep_step -- s1 := s1 + 1
-  · rcases st with ⟨k, _, _, _, _, _, _⟩
-    dsimp only at hinv hcond ⊢
-    have hk_eq : k = d.Q := by wr_omega
-    subst hk_eq
-    sep_step -- return 0
-
-/-- Folds child-2 witnesses `pWitChild2[0..Q)` into `pWitRow[0..Q)` for `arity = 2`. -/
-wram_def witUpdateChild2 (minUpdP : ℕ)
-    (pWitChild2, pDelta, Q, pow3, bagCode, qL0, qB1, n, pWitRow) {
-  s2 := 0
-  while s2 < Q {
-    cand := mem[pWitChild2 + s2]
-    if cand < n {
-      idx1 := ((pow3 * 2) * Q + qB1) * Q + s2
-      qR2 := mem[pDelta + idx1]
-      idx2 := ((bagCode * 2) * Q + qL0) * Q + qR2
-      tgt := mem[pDelta + idx2]
-      _r := minUpdP(pWitRow, tgt, cand)
-    }
-    s2 := s2 + 1
-  }
-  return 0
-}
-
-/-- Pure list of `(tgt, cand)` updates emitted by `witUpdateChild2` for `s2 < k`. -/
-def child2UpdList (witC2 delta : List ℕ) (Q pow3 bagCode qL0 qB1 n k : ℕ) :
-    List (ℕ × ℕ) :=
-  (List.range k).filterMap fun s2 =>
-    let cand := witC2.getD s2 n
-    if cand < n then
-      let qR2 := delta.getD (dtaDeltaIdx Q pow3 0 qB1 s2) 0
-      let tgt := delta.getD (dtaDeltaIdx Q bagCode 0 qL0 qR2) 0
-      some (tgt, cand)
-    else none
-
-structure WitUpdChild2In where
-  σ : ℕ
-  Q : ℕ
-  pow3 : ℕ
-  bagCode : ℕ
-  qL0 : ℕ
-  qB1 : ℕ
-  n : ℕ
-  witC2 : List ℕ
-  delta : List ℕ
-  initRow : List ℕ
-
-def witUpdateChild2Spec (ws : ℕ) : Spec WitUpdChild2In where
-  pre := fun d args =>
-    ⨆ (pWitChild2 : ℕ) (pDelta : ℕ) (pWitRow : ℕ),
-      ⌜args = [pWitChild2, pDelta, d.Q, d.pow3, d.bagCode, d.qL0, d.qB1, d.n, pWitRow] ∧
-        d.witC2.length = d.Q ∧
-        d.delta.length = d.σ * 2 * d.Q * d.Q ∧
-        d.initRow.length = d.Q ∧
-        d.pow3 < d.σ ∧ d.bagCode < d.σ ∧ d.qL0 < d.Q ∧ d.qB1 < d.Q ∧
-        (∀ v ∈ d.delta, v < d.Q) ∧
-        d.n + d.σ * 2 * d.Q * d.Q + 32 < 2 ^ ws⌝ *
-      Assn.list pWitChild2 d.witC2 *
-      Assn.list pDelta d.delta *
-      Assn.list pWitRow d.initRow
-  post := fun d args o =>
-    ⨆ (pWitChild2 : ℕ) (pDelta : ℕ) (pWitRow : ℕ),
-      ⌜args = [pWitChild2, pDelta, d.Q, d.pow3, d.bagCode, d.qL0, d.qB1, d.n, pWitRow] ∧
-        o = 0⌝ *
-      Assn.list pWitChild2 d.witC2 *
-      Assn.list pDelta d.delta *
-      Assn.list pWitRow (applyWitUpdates d.initRow
-        (child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n d.Q))
-
-set_option maxHeartbeats 1200000 in
-theorem witUpdateChild2_meets {ws : ℕ} {prog : Program} {f minUpdP : ℕ}
-    (hp_proc : prog.procs[f]? = some (witUpdateChild2 minUpdP))
-    (hmu : Meets ws prog minUpdP ((witMinUpdateSpec ws).withCost fun _ _ => 35)) :
-    Meets ws prog f ((witUpdateChild2Spec ws).withCost fun d _ => 160 * d.Q + 60) := by
-  change Meets ws prog minUpdP ((witMinUpdateSpec ws).withCost fun d _ => cMinUpd d) at hmu
-  sep_enter d with hc2_len hdel_len hrow_len hpow3 hbag hqL0 hqB1 hdel_lt hws
-  sep_words
-  have hQ_pos : 0 < d.Q := by wr_omega
-  have hσ_pos : 0 < d.σ := by wr_omega
-  have hpC_end : pWitChild2 + d.Q ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
-  have hpD_end : pDelta + d.σ * 2 * d.Q * d.Q ≤ 2 ^ ws := by
-    have hpos : 0 < d.delta.length := by rw [hdel_len]; positivity
-    have := hwords_2 (List.ne_nil_of_length_pos hpos); wr_omega
-  have hpW_end : pWitRow + d.Q ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
-  have hσ2Q_le : d.σ * 2 * d.Q ≤ d.σ * 2 * d.Q * d.Q := Nat.le_mul_of_pos_right _ hQ_pos
-  have hσ2_le : d.σ * 2 ≤ d.σ * 2 * d.Q := Nat.le_mul_of_pos_right _ hQ_pos
-  have h1 : 1 < 2 ^ ws := by wr_omega
-  sep_step -- s2 := 0
-  sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
-    let k := st.1
-    let row := applyWitUpdates d.initRow
-      (child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n k)
-    (⟨[pWitChild2, pDelta, d.Q, d.pow3, d.bagCode, d.qL0, d.qB1, d.n, pWitRow,
-        k, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2.1, st.2.2.2.2.2.2],
-      k ≤ d.Q,
-      160 * (d.Q - k) + 30,
-      [Assn.list pWitChild2 d.witC2, Assn.list pDelta d.delta, Assn.list pWitRow row]⟩ : SInv))
-    (fun st => d.Q - st.1)
-    from (0, 0, 0, 0, 0, 0, 0) with st
-  · rcases st with ⟨k, _, _, _, _, _, _⟩
-    dsimp only at hinv hcond ⊢
-    have hk_lt : k < d.Q := by wr_omega
-    have hk_c2 : k < d.witC2.length := by rw [hc2_len]; exact hk_lt
-    wr_set curRow := applyWitUpdates d.initRow
-      (child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n k)
-    have hcur_len : curRow.length = d.Q := by rw [applyWitUpdates_length, hrow_len]
-    have hcand_ws : d.witC2[k]'hk_c2 < 2 ^ ws := hwords_1 _ (List.getElem_mem hk_c2)
-    sep_step -- cand := mem[pWitChild2 + s2]
-    sep_step -- if cand < n
-    · have hcand_lt : d.witC2[k]'hk_c2 < d.n := by wr_omega
-      have hp3_2 : d.pow3 * 2 < d.σ * 2 := by wr_omega
-      have hp3_2Q : (d.pow3 * 2) * d.Q + d.qB1 < d.σ * 2 * d.Q := by
-        have h1' : (d.pow3 * 2 + 1) * d.Q ≤ d.σ * 2 * d.Q := Nat.mul_le_mul_right d.Q hp3_2
-        have h2' : (d.pow3 * 2) * d.Q + d.Q = (d.pow3 * 2 + 1) * d.Q := by ring
-        wr_omega
-      have hidx1_lt : ((d.pow3 * 2) * d.Q + d.qB1) * d.Q + k < d.σ * 2 * d.Q * d.Q := by
-        simpa [dtaDeltaIdx] using dtaDeltaIdx_lt (σ := d.σ) hpow3 (by wr_omega : 0 < 2) hqB1 hk_lt
-      have hidx1_dlen : ((d.pow3 * 2) * d.Q + d.qB1) * d.Q + k < d.delta.length := by
-        rw [hdel_len]; exact hidx1_lt
-      have hp3_2_ws : d.pow3 * 2 < 2 ^ ws := by wr_omega
-      have hp3_2Qa_ws : (d.pow3 * 2) * d.Q < 2 ^ ws := by wr_omega
-      have hp3_2Q_ws : (d.pow3 * 2) * d.Q + d.qB1 < 2 ^ ws := by wr_omega
-      have hp3_2Q2_ws : ((d.pow3 * 2) * d.Q + d.qB1) * d.Q < 2 ^ ws := by wr_omega
-      have hidx1_ws : ((d.pow3 * 2) * d.Q + d.qB1) * d.Q + k < 2 ^ ws := by wr_omega
-      wr_set qR2v := d.delta[((d.pow3 * 2) * d.Q + d.qB1) * d.Q + k]'hidx1_dlen
-      have hqR2_lt : qR2v < d.Q := hdel_lt _ (List.getElem_mem hidx1_dlen)
-      have hbag2 : d.bagCode * 2 < d.σ * 2 := by wr_omega
-      have hbag2Q : (d.bagCode * 2) * d.Q + d.qL0 < d.σ * 2 * d.Q := by
-        have h1' : (d.bagCode * 2 + 1) * d.Q ≤ d.σ * 2 * d.Q := Nat.mul_le_mul_right d.Q hbag2
-        have h2' : (d.bagCode * 2) * d.Q + d.Q = (d.bagCode * 2 + 1) * d.Q := by ring
-        wr_omega
-      have hidx2_lt : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v < d.σ * 2 * d.Q * d.Q := by
-        simpa [dtaDeltaIdx] using dtaDeltaIdx_lt (σ := d.σ) hbag (by wr_omega : 0 < 2) hqL0 hqR2_lt
-      have hidx2_dlen : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v < d.delta.length := by
-        rw [hdel_len]; exact hidx2_lt
-      have hbag2_ws : d.bagCode * 2 < 2 ^ ws := by wr_omega
-      have hbag2Qa_ws : (d.bagCode * 2) * d.Q < 2 ^ ws := by wr_omega
-      have hbag2Q_ws : (d.bagCode * 2) * d.Q + d.qL0 < 2 ^ ws := by wr_omega
-      have hbag2Q2_ws : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q < 2 ^ ws := by wr_omega
-      have hidx2_ws : ((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v < 2 ^ ws := by wr_omega
-      sep_step; sep_step -- seq_assoc, idx1 := ...
-      sep_step; sep_step -- seq_assoc, qR2 := mem[pDelta + idx1]
-      sep_step; sep_step -- seq_assoc, idx2 := ...
-      sep_step; sep_step -- seq_assoc, tgt := mem[pDelta + idx2]
-      try subst idx1; try subst qR2; try subst idx2; try subst tgt; try subst cand
-      have htgt_lt : d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v]'hidx2_dlen < curRow.length := by
-        rw [hcur_len]; exact hdel_lt _ (List.getElem_mem hidx2_dlen)
-      have hcMU : cMinUpd (curRow, d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v]'hidx2_dlen,
-          d.witC2[k]'hk_c2) = 35 := rfl
-      sep_step from (curRow, d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v]'hidx2_dlen, d.witC2[k]'hk_c2)
-      have hupd_succ : child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n (k + 1) =
-          child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n k ++
-            [(d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v]'hidx2_dlen, d.witC2[k]'hk_c2)] := by
-        unfold child2UpdList
-        rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
-        congr 1; dsimp only
-        rw [List.getD_eq_getElem d.witC2 d.n hk_c2]
-        simp only [hcand_lt, ↓reduceIte, dtaDeltaIdx, Nat.add_zero]
-        rw [List.getD_eq_getElem d.delta 0 hidx1_dlen]
-        change [((d.delta.getD (((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v) 0), d.witC2[k]'hk_c2)] = _
-        rw [List.getD_eq_getElem d.delta 0 hidx2_dlen]
-      have hrow_succ : curRow.set (d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v]'hidx2_dlen)
-            (min (curRow.getD (d.delta[((d.bagCode * 2) * d.Q + d.qL0) * d.Q + qR2v]'hidx2_dlen) 0)
-              (d.witC2[k]'hk_c2)) =
-          applyWitUpdates d.initRow
-            (child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n (k + 1)) := by
-        rw [hupd_succ, applyWitUpdates_append]; rfl
-      sep_apply (congrArg (Assn.list pWitRow) hrow_succ)
-      sep_step -- s2 := s2 + 1
-    · have hcand_ge : ¬ d.witC2[k]'hk_c2 < d.n := by wr_omega
-      have hupd_succ : child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n (k + 1) =
-          child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n k := by
-        unfold child2UpdList
-        rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
-        dsimp only
-        rw [List.getD_eq_getElem d.witC2 d.n hk_c2]
-        simp only [hcand_ge, ↓reduceIte, List.append_nil]
-      sep_step -- skip
-      sep_apply (show Assn.list pWitRow curRow =
-          Assn.list pWitRow (applyWitUpdates d.initRow
-            (child2UpdList d.witC2 d.delta d.Q d.pow3 d.bagCode d.qL0 d.qB1 d.n (k + 1))) by
-        rw [hupd_succ])
-      sep_step -- s2 := s2 + 1
   · rcases st with ⟨k, _, _, _, _, _, _⟩
     dsimp only at hinv hcond ⊢
     have hk_eq : k = d.Q := by wr_omega

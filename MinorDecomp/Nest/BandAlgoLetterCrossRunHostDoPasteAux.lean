@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostPaste
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostWriteHdr
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Step 5 Abstract Core: `lcRunHostDoPaste` and `lcRunHostDoPasteAux_meets`

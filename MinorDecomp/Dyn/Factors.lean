@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.Dealternation
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Forest factors, context factors, and maximal factorizations (`[BP22, §3 & §7.2]`)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildCylCoreMod1
 public import MinorDecomp.Nest.L107ChildPrepAlgo2
 import MinorDecomp.Nest.L107ChildCylStage3
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 3 Sub-Module of `l107ChildCylCore` (`L107ChildCylCoreMod3`)

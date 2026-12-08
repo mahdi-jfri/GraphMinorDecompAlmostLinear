@@ -5,6 +5,7 @@ public import GraphMinor.GM16.Explicit
 import GraphMinor.GM12.Primrec
 import GraphMinor.GM16.SpanTransport
 import GraphMinor.GM17.PasteCuff
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Explicit computable bounds from Graph Minors XVI

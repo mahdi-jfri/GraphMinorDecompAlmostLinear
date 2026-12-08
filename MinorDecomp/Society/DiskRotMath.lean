@@ -4,6 +4,7 @@ public import MinorDecomp.Planarity.Spec
 public import MinorDecomp.Maps.Basic
 import MinorDecomp.Society.Peel
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Positive rotation systems, planarity bridge, and edge filtering

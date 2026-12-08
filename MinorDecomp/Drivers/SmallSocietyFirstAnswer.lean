@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.SmallSocietyDepthSearch
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Searching lengths and digit ranks

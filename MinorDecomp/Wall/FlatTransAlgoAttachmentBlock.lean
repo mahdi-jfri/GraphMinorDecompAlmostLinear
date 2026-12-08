@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoAttachmentSearch
 public import MinorDecomp.Wall.FlatTransAlgoFillBlock
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reusing the component attachment workspace
@@ -91,9 +93,9 @@ theorem flatAttachmentBlockMod_meets {w : ℕ} {p : Program} {idx : String → �
   apply flatSearchAttachmentsBlock_meets
   · exact hp.get (n := "flat_search_attachments_block")
       (b := fun idx => flatSearchAttachmentsBlock (idx "flat_attachment_fill")
-        (idx "flat_search_attachments")) (by simp [flatAttachmentBlockMod])
+        (idx "flat_search_attachments")) (by first | mem_step | simp [flatAttachmentBlockMod])
   · exact flatFillBlock_meets (hs.get (n := "flat_attachment_fill")
-      (b := fun _ => fill) (by simp [flatAttachmentSearchMod]))
+      (b := fun _ => fill) (by first | mem_step | simp [flatAttachmentSearchMod]))
   · exact flatAttachmentSearchMod_meets hs
 
 /-- Resetting and searching have no random instructions and distinct procedure names. -/

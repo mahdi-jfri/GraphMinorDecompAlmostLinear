@@ -5,6 +5,8 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.BlockLayout
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`, supplied `B`) — `diskPrepTestGraph`
@@ -165,19 +167,9 @@ private lemma diskTest_free_split {buf nB mB numC omLen hInc1 hSh hInc2 : ℕ}
       Assn.free hSh (3 + nB + 3 * capE) *
       Assn.free hInc2 (nB + 2 + 4 * capE) := by
   intro capE
-  have hcap_eq : diskTestRawCap mB numC omLen = 2 + 2 * capE := by
-    unfold diskTestRawCap; dsimp only [capE, diskTestCapE]; ring
-  have htot : diskTestPrepSpace nB mB numC omLen =
-      (2 + 2 * capE) + ((nB + 2 + 4 * capE) + ((3 + nB + 3 * capE) + (nB + 2 + 4 * capE))) := by
-    unfold diskTestPrepSpace diskTestInc2Off; dsimp only [capE]; ring
-  conv_lhs =>
-    rw [htot, free_split buf (2 + 2 * capE),
-      free_split (buf + (2 + 2 * capE)) (nB + 2 + 4 * capE),
-      free_split (buf + (2 + 2 * capE) + (nB + 2 + 4 * capE)) (3 + nB + 3 * capE)]
-  rw [show buf + (2 + 2 * capE) = hInc1 by wr_omega,
-      show hInc1 + (nB + 2 + 4 * capE) = hSh by wr_omega,
-      show hSh + (3 + nB + 3 * capE) = hInc2 by wr_omega, ← hcap_eq]
-  simp only [mul_assoc]
+  unfold diskTestPrepSpace diskTestInc2Off diskTestRawCap
+  dsimp only [capE, diskTestCapE] at h1 h2 h3 ⊢
+  free_split_chain
 
 private lemma diskTest_collapse_blocks {buf hInc1 hSh nB mB numC omLen : ℕ}
     {H_raw H_test : Graph} {origE_sh : List ℕ}
@@ -201,18 +193,12 @@ private lemma diskTest_collapse_blocks {buf hInc1 hSh nB mB numC omLen : ℕ}
     Assn.block buf (diskTestInc2Off nB mB numC omLen) := by
   intro capE
   have hraw_enc : H_raw.encode.length = 2 + 2 * H_raw.m := graph_encode_length H_raw
-  have hb1 := Assn.list_le_block (a := buf) (l := H_raw.encode) rfl
-  have hb2 := Assn.free_le_block (buf + H_raw.encode.length) (diskTestRawCap mB numC omLen - H_raw.encode.length)
   have hb3 : Wram.incAssn hInc1 (hInc1 + nB + 2) (hInc1 + nB + 2 + H_raw.m + H_raw.m) H_raw ≤
       Assn.block hInc1 (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) := by
     have h := incAssn_le_block (h := hInc1) hraw_val
     rw [show hInc1 + nB + 2 = hInc1 + H_raw.n + 1 by wr_omega,
         show hInc1 + H_raw.n + 1 + H_raw.m + H_raw.m = hInc1 + H_raw.n + 1 + (H_raw.m + H_raw.m) by wr_omega]
     exact h
-  have hb4 := Assn.free_le_block (hInc1 + (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))) (4 * capE - 4 * H_raw.m)
-  have hb5 := Assn.list_le_block (a := hSh) (l := H_test.encode) (n := 2 + 2 * H_test.m) (by rw [graph_encode_length])
-  have hb6 := Assn.list_le_block (a := hSh + 1 + 1 + (H_raw.m + H_raw.m)) (l := origE_sh) hoe_len
-  have hb7 := Assn.free_le_block (hSh + (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)) (3 * capE - 3 * H_raw.m)
   calc _ ≤ Assn.block buf H_raw.encode.length *
            Assn.block (buf + H_raw.encode.length) (diskTestRawCap mB numC omLen - H_raw.encode.length) *
            Assn.block hInc1 (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) *
@@ -224,13 +210,16 @@ private lemma diskTest_collapse_blocks {buf hInc1 hSh nB mB numC omLen : ℕ}
            Assn.block (hSh + 1 + 1 + (H_raw.m + H_raw.m) + H_raw.m) H_raw.n *
            Assn.block (hSh + (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)) (3 * capE - 3 * H_raw.m) := by
         gcongr
+        · exact Assn.list_le_block rfl
+        · exact Assn.free_le_block _ _
+        · exact Assn.free_le_block _ _
+        · exact Assn.list_le_block (graph_encode_length H_test)
+        · exact Assn.list_le_block hoe_len
+        · exact Assn.free_le_block _ _
     _ = Assn.block buf (diskTestInc2Off nB mB numC omLen) := by
         unfold diskTestInc2Off diskTestRawCap at *
         dsimp only [capE, diskTestCapE] at *
-        rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
-            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
-            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
-        exact congrArg (Assn.block buf) (by wr_omega)
+        block_merge_chain
 
 theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP : ℕ}
     (hw1 : 1 < 2 ^ w)

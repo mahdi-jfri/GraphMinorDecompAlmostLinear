@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108GuardHit
 public import MinorDecomp.Nest.Lemma108SideArm
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cut of a side (a step of `splitEntry`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma103
 public import MinorDecomp.Grid.Basic
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.3 (Part 4 and combined statement): Cylindrical grid minor with matching

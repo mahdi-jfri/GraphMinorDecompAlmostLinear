@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.TDToSBDStarArr
 public import WordRAM.Std.Array
 import MinorDecomp.Lean.SBDContractHelpers
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Labelled star arrays for the initialization of Lemma 11.4

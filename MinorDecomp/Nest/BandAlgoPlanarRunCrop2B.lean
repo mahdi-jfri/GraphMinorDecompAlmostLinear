@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCrop2B2
 public import MinorDecomp.Nest.BandAlgoPlanarRunCrop2B3
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 2B: Combined Orientation Sub-Stage (`BandAlgoPlanarRunCrop2B`)

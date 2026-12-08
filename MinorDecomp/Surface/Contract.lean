@@ -8,6 +8,7 @@ public import MinorDecomp.Lean.Reclaim
 public import MinorDecomp.Drivers.CappedFits
 import WordRAM.Sep.Tactic
 import all MinorDecomp.Grid.WallBuild
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `Surface` from the contracts of its parts

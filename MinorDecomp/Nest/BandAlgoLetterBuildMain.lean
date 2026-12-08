@@ -7,6 +7,8 @@ public import WordRAM.Module
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Self-Contained Deterministic Word-RAM Module for the letter build (`BandAlgoLetterBuildMain`)
@@ -626,35 +628,35 @@ public theorem bandLetterBuildMod_meets {w : ℕ} {p : Program} {idx : String �
       lbEmitEncParts5Cost x.W0.length x.W1.length x.W2.length x.W3.length x.W4.length) := by
   have hSplit : Meets w p (idx "lb.splitChild")
       ((lbSplitChildSpec w).withCost fun x _ => lbSplitChildCost x) := by
-    refine lbSplitChild_meets (hpl.get (n := "lb.splitChild") (by simp [bandLetterBuildMod]; rfl))
+    refine lbSplitChild_meets (get_proc hpl "lb.splitChild")
       ?_ ?_ ?_ ?_ ?_
     · intro hw2
       have hw1 : 1 < 2 ^ w := by wr_omega
-      refine peelMapSide_meets (hpl.get (n := "lb.peelMapSide") (by simp [bandLetterBuildMod]; rfl)) ?_ ?_
-      · refine peelMapScan_meets (hpl.get (n := "lb.peelMapScan") (by simp [bandLetterBuildMod]; rfl))
-          (markCycleFlags_meets hw2 (hpl.get (n := "lb.markCycleFlags") (by simp [bandLetterBuildMod]; rfl)))
-          (traceSideScan_meets hw1 (hpl.get (n := "lb.traceSideScan") (by simp [bandLetterBuildMod]; rfl))
-            (traceRelaxFlag_meets hw1 (hpl.get (n := "lb.traceRelaxFlag") (by simp [bandLetterBuildMod]; rfl))))
-          (alignCycleBySide_meets hw2 (hpl.get (n := "lb.alignCycleBySide") (by simp [bandLetterBuildMod]; rfl)))
-      · refine peelMapBuild_meets hw2 (hpl.get (n := "lb.peelMapBuild") (by simp [bandLetterBuildMod]; rfl))
-          (collectKeptFlags_meets hw2 (hpl.get (n := "lb.collectKeptFlags") (by simp [bandLetterBuildMod]; rfl)))
-          (copyPeeledTables_meets hw1 (hpl.get (n := "lb.copyPeeledTables") (by simp [bandLetterBuildMod]; rfl)))
-          (rewirePeelT1_meets hw1 (hpl.get (n := "lb.rewirePeelT1") (by simp [bandLetterBuildMod]; rfl)))
+      refine peelMapSide_meets (get_proc hpl "lb.peelMapSide") ?_ ?_
+      · refine peelMapScan_meets (get_proc hpl "lb.peelMapScan")
+          (markCycleFlags_meets hw2 (get_proc hpl "lb.markCycleFlags"))
+          (traceSideScan_meets hw1 (get_proc hpl "lb.traceSideScan")
+            (traceRelaxFlag_meets hw1 (get_proc hpl "lb.traceRelaxFlag")))
+          (alignCycleBySide_meets hw2 (get_proc hpl "lb.alignCycleBySide"))
+      · refine peelMapBuild_meets hw2 (get_proc hpl "lb.peelMapBuild")
+          (collectKeptFlags_meets hw2 (get_proc hpl "lb.collectKeptFlags"))
+          (copyPeeledTables_meets hw1 (get_proc hpl "lb.copyPeeledTables"))
+          (rewirePeelT1_meets hw1 (get_proc hpl "lb.rewirePeelT1"))
     · intro hw2
-      exact cropAscCompact_meets (by wr_omega) (hpl.get (n := "lb.ascCompact") (by simp [bandLetterBuildMod]; rfl))
+      exact cropAscCompact_meets (by wr_omega) (get_proc hpl "lb.ascCompact")
     · intro hw2
-      exact cropCompactGraph_meets (by wr_omega) (hpl.get (n := "lb.compactGraph") (by simp [bandLetterBuildMod]; rfl))
+      exact cropCompactGraph_meets (by wr_omega) (get_proc hpl "lb.compactGraph")
     · intro hw2
-      exact cropMapIdxSlice_meets (by wr_omega) (hpl.get (n := "lb.mapIdxSlice") (by simp [bandLetterBuildMod]; rfl))
-    · exact rectRelabelLab_meets (w := w) (hpl.get (n := "lb.relabelLab") (by simp [bandLetterBuildMod]; rfl))
-  have hCopy := lbCopySlice_meets (w := w) (hpl.get (n := "lb.copySlice") (by simp [bandLetterBuildMod]; rfl))
-  have hLoc := pcLocate_meets (w := w) (hpl.get (n := "lb.pcLocate") (by simp [bandLetterBuildMod]; rfl))
+      exact cropMapIdxSlice_meets (by wr_omega) (get_proc hpl "lb.mapIdxSlice")
+    · exact rectRelabelLab_meets (w := w) (get_proc hpl "lb.relabelLab")
+  have hCopy := lbCopySlice_meets (w := w) (get_proc hpl "lb.copySlice")
+  have hLoc := pcLocate_meets (w := w) (get_proc hpl "lb.pcLocate")
   have hFill := lbFillHostHole_meets (w := w)
-    (hpl.get (n := "lb.fillHostHole") (by simp [bandLetterBuildMod]; rfl)) hLoc hCopy
+    (get_proc hpl "lb.fillHostHole") hLoc hCopy
   have hEmit5 := lbEmitEncParts5_meets (w := w)
-    (hpl.get (n := "lb.emitEncParts5") (by simp [bandLetterBuildMod]; rfl)) hCopy
+    (get_proc hpl "lb.emitEncParts5") hCopy
   have hMain := bandLetterBuild_meets (w := w)
-    (hpl.get (n := "bandLetterBuild") (by simp [bandLetterBuildMod]; rfl)) hSplit hFill hEmit5
+    (get_proc hpl "bandLetterBuild") hSplit hFill hEmit5
   exact ⟨hMain, hSplit, hFill, hEmit5⟩
 
 /-! ## 6. End-to-End Certification: Item 1 + `bandLetterBuild` → `IsLemma107Answer` -/

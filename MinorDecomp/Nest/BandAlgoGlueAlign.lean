@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueChordTab
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: the restriction cycle, turned and aligned

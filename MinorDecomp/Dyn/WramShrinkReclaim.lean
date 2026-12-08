@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramShrinkProcs
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Scratch Reclamation, Cost Bounds, and `DynHdr` Helpers for `dynShrink` (`[Dyn2023, Lemma 3.9]`)

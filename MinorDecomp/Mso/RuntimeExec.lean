@@ -4,6 +4,7 @@ public import MinorDecomp.Mso.RuntimeCompile
 public import MinorDecomp.Mso.Program
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Compiled-automaton execution helper (`bagQueryExecCompiled`)

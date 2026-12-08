@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Sep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sides after the separation

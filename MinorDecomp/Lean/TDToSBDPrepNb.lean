@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDPrep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The deepest key node above each node, as a program

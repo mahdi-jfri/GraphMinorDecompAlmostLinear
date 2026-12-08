@@ -5,6 +5,7 @@ public import GraphMinor.Surface.WordSurface
 import MinorDecomp.Maps.Surfaces
 import Mathlib.Data.Fintype.Card
 import Mathlib.Analysis.Complex.Convex
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Polygonal quotient surface `WordSpace W` of an orientable closed map

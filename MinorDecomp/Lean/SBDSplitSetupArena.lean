@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two new arena hyperedges of a split (Korhonen, Lemma 8.2)

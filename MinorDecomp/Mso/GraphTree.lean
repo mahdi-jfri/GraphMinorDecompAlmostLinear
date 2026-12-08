@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Mso.Formula
 public import MinorDecomp.Mso.TreeAutomata
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Translating MSO₂ on graphs into Tree MSO on binary tree encodings

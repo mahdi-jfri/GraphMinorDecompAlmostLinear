@@ -1,8 +1,8 @@
 module
 
-public import MinorDecomp.Lean.TangleUnbrAlgoCandidateCost
 public import MinorDecomp.Lean.TangleUnbrAlgoCandidates
 public import MinorDecomp.Lean.TangleUnbrAlgoPair
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The encoded candidate scan in Claim 2 of Lemma 11.4

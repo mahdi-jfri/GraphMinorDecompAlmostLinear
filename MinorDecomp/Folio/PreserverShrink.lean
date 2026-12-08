@@ -9,6 +9,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Folio preserver shrinking: foundations & separation replacement

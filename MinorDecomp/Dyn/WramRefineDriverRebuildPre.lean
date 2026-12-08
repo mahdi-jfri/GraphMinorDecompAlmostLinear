@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramShrinkRebuild
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rebuild after the graft: its precondition and its result

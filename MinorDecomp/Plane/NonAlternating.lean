@@ -5,6 +5,7 @@ public import MinorDecomp.Society.Depth
 public import MinorDecomp.Crooked.CyclicOrder
 import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # No alternating contacts on a face of a sphere map
@@ -1077,6 +1078,87 @@ around `inner` (`I.Nodup`). Suppose `A' ⊆ A`, `B' ⊆ B`, and `K₁, K₂` are
 that every vertex of `K₁` can reach `M.labVert A'` inside `K₁` (with `M.labVert A' ⊆ K₁`) and
 every vertex of `K₂` can reach `M.labVert B'` inside `K₂` (with `M.labVert B' ⊆ K₂`). Then `K₁`
 and `K₂` cannot alternate along `I`. -/
+private lemma walk_conn_of_chords {M : NodeMap} {M' : Map} {ι : Quot M.vStep → Quot M'.vStep}
+    (hι_adj : ∀ u v, M.toMap.graph.Adj u v → M'.graph.Adj (ι u) (ι v))
+    {S : Set ℕ} {K : Set (Quot M.vStep)} (hS_sub : M.labVert S ⊆ K)
+    (hK : ∀ u ∈ K, ∃ a ∈ M.labVert S, ∃ w : M.toMap.graph.Walk u a, ∀ z ∈ w.support, z ∈ K)
+    (hconn : ∀ u ∈ M.labVert S, ∀ v ∈ M.labVert S,
+      ∃ w : M'.graph.Walk (ι u) (ι v), ∀ z ∈ w.support, ∃ q ∈ M.labVert S, z = ι q) :
+    ∀ u ∈ ι '' K, ∀ v ∈ ι '' K, ∃ w : M'.graph.Walk u v, ∀ z ∈ w.support, z ∈ ι '' K := by
+  rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
+  obtain ⟨au, hau, wu, hwu⟩ := hK u hu
+  obtain ⟨av, hav, wv, hwv⟩ := hK v hv
+  obtain ⟨wu', hwu'_s⟩ := Map.walk_map_support ι hι_adj wu
+  obtain ⟨wv', hwv'_s⟩ := Map.walk_map_support ι hι_adj wv
+  obtain ⟨wm, hwm⟩ := hconn au hau av hav
+  refine ⟨(wu'.append wm).append wv'.reverse, fun z hz => ?_⟩
+  rcases (SimpleGraph.Walk.mem_support_append_iff (wu'.append wm) wv'.reverse).mp hz with hz1 | hz2
+  · rcases (SimpleGraph.Walk.mem_support_append_iff wu' wm).mp hz1 with hz1a | hz1b
+    · rw [hwu'_s, List.mem_map] at hz1a
+      rcases hz1a with ⟨y, hy, rfl⟩; exact ⟨y, hwu y hy, rfl⟩
+    · obtain ⟨q, hq, rfl⟩ := hwm z hz1b; exact ⟨q, hS_sub hq, rfl⟩
+  · rw [SimpleGraph.Walk.support_reverse, List.mem_reverse, hwv'_s, List.mem_map] at hz2
+    rcases hz2 with ⟨y, hy, rfl⟩; exact ⟨y, hwv y hy, rfl⟩
+
+private lemma no_alternating_contacts_of_chord_map {M : NodeMap} {M' : Map}
+    (hM' : M'.IsClosed) (hχ' : M'.eulerChar = 2)
+    {x : Fin M.F} {x' : Fin M'.F} {ι : Quot M.vStep → Quot M'.vStep}
+    (hι_inj : Function.Injective ι)
+    (hL' : M'.faceLength x' = M.faceLength x)
+    (hstep' : ∀ k, Quot.mk M'.vStep (M'.faceStep^[k] x') = ι (Quot.mk M.vStep (M.faceStep^[k] x)))
+    {I : List ℕ} {pos : Fin I.length → ℕ}
+    (hmono : StrictMono pos) (hlt : ∀ i, pos i < M.faceLength x)
+    (hlab : ∀ i : Fin I.length, M.lab (M.faceStep^[pos i] x) = some I[i.1])
+    {K₁ K₂ : Set (Quot M.vStep)} (hdisj : Disjoint K₁ K₂)
+    (hK₁' : ∀ u ∈ ι '' K₁, ∀ v ∈ ι '' K₁, ∃ w : M'.graph.Walk u v, ∀ z ∈ w.support, z ∈ ι '' K₁)
+    (hK₂' : ∀ u ∈ ι '' K₂, ∀ v ∈ ι '' K₂, ∃ w : M'.graph.Walk u v, ∀ z ∈ w.support, z ∈ ι '' K₂)
+    {a₁ a₂ b₁ b₂ : ℕ} (ha₁ : a₁ ∈ I) (ha₂ : a₂ ∈ I) (hb₁ : b₁ ∈ I) (hb₂ : b₂ ∈ I)
+    (ha_ne : a₁ ≠ a₂)
+    (hKa₁ : ∀ z, M.lab z = some a₁ → Quot.mk M.vStep z ∈ K₁)
+    (hKa₂ : ∀ z, M.lab z = some a₂ → Quot.mk M.vStep z ∈ K₁)
+    (hKb₁ : ∀ z, M.lab z = some b₁ → Quot.mk M.vStep z ∈ K₂)
+    (hKb₂ : ∀ z, M.lab z = some b₂ → Quot.mk M.vStep z ∈ K₂)
+    (hcross : Crosses I a₁ a₂ b₁ b₂) : False := by
+  have hdisj' : Disjoint (ι '' K₁) (ι '' K₂) := Set.disjoint_image_of_injective hι_inj hdisj
+  let ia₁ : Fin I.length := ⟨I.idxOf a₁, List.idxOf_lt_length_iff.mpr ha₁⟩
+  let ia₂ : Fin I.length := ⟨I.idxOf a₂, List.idxOf_lt_length_iff.mpr ha₂⟩
+  let ib₁ : Fin I.length := ⟨I.idxOf b₁, List.idxOf_lt_length_iff.mpr hb₁⟩
+  let ib₂ : Fin I.length := ⟨I.idxOf b₂, List.idxOf_lt_length_iff.mpr hb₂⟩
+  have hia_ne : pos ia₁ ≠ pos ia₂ := fun h =>
+    ha_ne (by
+      have hidx : I.idxOf a₁ = I.idxOf a₂ := congrArg Fin.val (hmono.injective h)
+      have h1 : I[I.idxOf a₁]'ia₁.2 = a₁ := List.getElem_idxOf ia₁.2
+      have h2 : I[I.idxOf a₂]'ia₂.2 = a₂ := List.getElem_idxOf ia₂.2
+      rw [← h1, ← h2]; congr 1)
+  have hcb_pos : ∀ (i j k : Fin I.length),
+      CyclicBetween i.1 j.1 k.1 → CyclicBetween (pos i) (pos j) (pos k) := by
+    intro i j k hc
+    unfold CyclicBetween at hc ⊢
+    by_cases hij : i.1 < j.1
+    · have hij' : pos i < pos j := hmono hij
+      simp only [hij, hij', ↓reduceIte] at hc ⊢
+      exact ⟨hmono hc.1, hmono hc.2⟩
+    · have hij' : ¬ pos i < pos j := fun h => hij (hmono.lt_iff_lt.mp h)
+      simp only [hij, hij', ↓reduceIte] at hc ⊢
+      exact hc.imp (fun h => hmono h) (fun h => hmono h)
+  have hmem_K : ∀ {K : Set (Quot M.vStep)} (v : ℕ) (hv : v ∈ I),
+      (∀ z, M.lab z = some v → Quot.mk M.vStep z ∈ K) →
+      Quot.mk M'.vStep (M'.faceStep^[pos ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩] x') ∈ ι '' K := by
+    intro K v hv hKv
+    rw [hstep']
+    refine ⟨_, hKv _ ?_, rfl⟩
+    rw [hlab ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩]
+    simp [List.getElem_idxOf]
+  rcases hcross with ⟨hc1, hc2⟩ | ⟨hc1, hc2⟩
+  · exact Map.no_alternating_contacts_cyclic hM' hχ' x' hdisj' hK₁' hK₂'
+      (hL'.symm ▸ hlt ia₁) (hL'.symm ▸ hlt ia₂) (hL'.symm ▸ hlt ib₁) (hL'.symm ▸ hlt ib₂) hia_ne
+      (hcb_pos ia₁ ia₂ ib₁ hc1) (hcb_pos ia₂ ia₁ ib₂ hc2)
+      (hmem_K a₁ ha₁ hKa₁) (hmem_K a₂ ha₂ hKa₂) (hmem_K b₁ hb₁ hKb₁) (hmem_K b₂ hb₂ hKb₂)
+  · exact Map.no_alternating_contacts_cyclic hM' hχ' x' hdisj' hK₁' hK₂'
+      (hL'.symm ▸ hlt ia₁) (hL'.symm ▸ hlt ia₂) (hL'.symm ▸ hlt ib₂) (hL'.symm ▸ hlt ib₁) hia_ne
+      (hcb_pos ia₁ ia₂ ib₂ hc1) (hcb_pos ia₂ ia₁ ib₁ hc2)
+      (hmem_K a₁ ha₁ hKa₁) (hmem_K a₂ ha₂ hKa₂) (hmem_K b₂ hb₂ hKb₂) (hmem_K b₁ hb₁ hKb₁)
+
 theorem no_alternating_contacts_interval_vs_interval {M : NodeMap} (hM : M.IsValid)
     (hχ : M.eulerChar = 2) {outer inner : Fin M.F} (hfaces : ¬ M.SameFace outer inner)
     {O I : List ℕ} (hO : M.AppearsAround outer O) (hO_nd : O.Nodup)
@@ -1095,87 +1177,12 @@ theorem no_alternating_contacts_interval_vs_interval {M : NodeMap} (hM : M.IsVal
     (hKb₂ : ∀ z, M.lab z = some b₂ → Quot.mk M.vStep z ∈ K₂)
     (hcross : Crosses I a₁ a₂ b₁ b₂) : False := by
   obtain ⟨x, hfx, pos, hmono, hlt, hlab⟩ := hI
-  have hfaces' : ¬ M.SameFace outer x := fun h => hfaces (h.trans hfx.symm)
   obtain ⟨M', x', ι, hM', hχ', hι_inj, hι_adj, hL', hstep', hconn_A', hconn_B'⟩ :=
-    addChords_of_intervalPartition hM hχ hfaces' hO hO_nd hpart hA' hB'
-  have hdisj' : Disjoint (ι '' K₁) (ι '' K₂) := Set.disjoint_image_of_injective hι_inj hdisj
-  have hK₁' : ∀ u ∈ ι '' K₁, ∀ v ∈ ι '' K₁, ∃ w : M'.graph.Walk u v, ∀ z ∈ w.support, z ∈ ι '' K₁ := by
-    rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
-    obtain ⟨au, hau, wu, hwu⟩ := hK₁ u hu
-    obtain ⟨av, hav, wv, hwv⟩ := hK₁ v hv
-    obtain ⟨wu', hwu'_s⟩ := Map.walk_map_support ι hι_adj wu
-    obtain ⟨wv', hwv'_s⟩ := Map.walk_map_support ι hι_adj wv
-    obtain ⟨wm, hwm⟩ := hconn_A' au hau av hav
-    refine ⟨(wu'.append wm).append wv'.reverse, fun z hz => ?_⟩
-    rcases (SimpleGraph.Walk.mem_support_append_iff (wu'.append wm) wv'.reverse).mp hz with hz1 | hz2
-    · rcases (SimpleGraph.Walk.mem_support_append_iff wu' wm).mp hz1 with hz1a | hz1b
-      · rw [hwu'_s, List.mem_map] at hz1a
-        rcases hz1a with ⟨y, hy, rfl⟩; exact ⟨y, hwu y hy, rfl⟩
-      · obtain ⟨q, hq, rfl⟩ := hwm z hz1b; exact ⟨q, hA'_sub hq, rfl⟩
-    · rw [SimpleGraph.Walk.support_reverse, List.mem_reverse, hwv'_s, List.mem_map] at hz2
-      rcases hz2 with ⟨y, hy, rfl⟩; exact ⟨y, hwv y hy, rfl⟩
-  have hK₂' : ∀ u ∈ ι '' K₂, ∀ v ∈ ι '' K₂, ∃ w : M'.graph.Walk u v, ∀ z ∈ w.support, z ∈ ι '' K₂ := by
-    rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
-    obtain ⟨bu, hbu, wu, hwu⟩ := hK₂ u hu
-    obtain ⟨bv, hbv, wv, hwv⟩ := hK₂ v hv
-    obtain ⟨wu', hwu'_s⟩ := Map.walk_map_support ι hι_adj wu
-    obtain ⟨wv', hwv'_s⟩ := Map.walk_map_support ι hι_adj wv
-    obtain ⟨wm, hwm⟩ := hconn_B' bu hbu bv hbv
-    refine ⟨(wu'.append wm).append wv'.reverse, fun z hz => ?_⟩
-    rcases (SimpleGraph.Walk.mem_support_append_iff (wu'.append wm) wv'.reverse).mp hz with hz1 | hz2
-    · rcases (SimpleGraph.Walk.mem_support_append_iff wu' wm).mp hz1 with hz1a | hz1b
-      · rw [hwu'_s, List.mem_map] at hz1a
-        rcases hz1a with ⟨y, hy, rfl⟩; exact ⟨y, hwu y hy, rfl⟩
-      · obtain ⟨q, hq, rfl⟩ := hwm z hz1b; exact ⟨q, hB'_sub hq, rfl⟩
-    · rw [SimpleGraph.Walk.support_reverse, List.mem_reverse, hwv'_s, List.mem_map] at hz2
-      rcases hz2 with ⟨y, hy, rfl⟩; exact ⟨y, hwv y hy, rfl⟩
-  let ia₁ : Fin I.length := ⟨I.idxOf a₁, List.idxOf_lt_length_iff.mpr ha₁⟩
-  let ia₂ : Fin I.length := ⟨I.idxOf a₂, List.idxOf_lt_length_iff.mpr ha₂⟩
-  let ib₁ : Fin I.length := ⟨I.idxOf b₁, List.idxOf_lt_length_iff.mpr hb₁⟩
-  let ib₂ : Fin I.length := ⟨I.idxOf b₂, List.idxOf_lt_length_iff.mpr hb₂⟩
-  have hia_ne : pos ia₁ ≠ pos ia₂ := fun h =>
-    ha_ne (by
-      have hidx : I.idxOf a₁ = I.idxOf a₂ := congrArg Fin.val (hmono.injective h)
-      have h1 : I[I.idxOf a₁]'ia₁.2 = a₁ := List.getElem_idxOf ia₁.2
-      have h2 : I[I.idxOf a₂]'ia₂.2 = a₂ := List.getElem_idxOf ia₂.2
-      rw [← h1, ← h2]; congr 1)
-  have hlab_idx : ∀ (v : ℕ) (hv : v ∈ I),
-      M.lab (M.faceStep^[pos ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩] x) = some v := by
-    intro v hv
-    rw [hlab ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩]
-    simp [List.getElem_idxOf]
-  have hcb_pos : ∀ (i j k : Fin I.length),
-      CyclicBetween i.1 j.1 k.1 → CyclicBetween (pos i) (pos j) (pos k) := by
-    intro i j k hc
-    unfold CyclicBetween at hc ⊢
-    by_cases hij : i.1 < j.1
-    · have hij' : pos i < pos j := hmono hij
-      simp only [hij, hij', ↓reduceIte] at hc ⊢
-      exact ⟨hmono hc.1, hmono hc.2⟩
-    · have hij' : ¬ pos i < pos j := fun h => hij (hmono.lt_iff_lt.mp h)
-      simp only [hij, hij', ↓reduceIte] at hc ⊢
-      exact hc.imp (fun h => hmono h) (fun h => hmono h)
-  have hmem_K₁ : ∀ (v : ℕ) (hv : v ∈ I),
-      (∀ z, M.lab z = some v → Quot.mk M.vStep z ∈ K₁) →
-      Quot.mk M'.vStep (M'.faceStep^[pos ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩] x') ∈ ι '' K₁ := by
-    intro v hv hKv
-    rw [hstep']
-    exact ⟨_, hKv _ (hlab_idx v hv), rfl⟩
-  have hmem_K₂ : ∀ (v : ℕ) (hv : v ∈ I),
-      (∀ z, M.lab z = some v → Quot.mk M.vStep z ∈ K₂) →
-      Quot.mk M'.vStep (M'.faceStep^[pos ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩] x') ∈ ι '' K₂ := by
-    intro v hv hKv
-    rw [hstep']
-    exact ⟨_, hKv _ (hlab_idx v hv), rfl⟩
-  rcases hcross with ⟨hc1, hc2⟩ | ⟨hc1, hc2⟩
-  · exact Map.no_alternating_contacts_cyclic hM' hχ' x' hdisj' hK₁' hK₂'
-      (hL'.symm ▸ hlt ia₁) (hL'.symm ▸ hlt ia₂) (hL'.symm ▸ hlt ib₁) (hL'.symm ▸ hlt ib₂) hia_ne
-      (hcb_pos ia₁ ia₂ ib₁ hc1) (hcb_pos ia₂ ia₁ ib₂ hc2)
-      (hmem_K₁ a₁ ha₁ hKa₁) (hmem_K₁ a₂ ha₂ hKa₂) (hmem_K₂ b₁ hb₁ hKb₁) (hmem_K₂ b₂ hb₂ hKb₂)
-  · exact Map.no_alternating_contacts_cyclic hM' hχ' x' hdisj' hK₁' hK₂'
-      (hL'.symm ▸ hlt ia₁) (hL'.symm ▸ hlt ia₂) (hL'.symm ▸ hlt ib₂) (hL'.symm ▸ hlt ib₁) hia_ne
-      (hcb_pos ia₁ ia₂ ib₂ hc1) (hcb_pos ia₂ ia₁ ib₁ hc2)
-      (hmem_K₁ a₁ ha₁ hKa₁) (hmem_K₁ a₂ ha₂ hKa₂) (hmem_K₂ b₂ hb₂ hKb₂) (hmem_K₂ b₁ hb₁ hKb₁)
+    addChords_of_intervalPartition hM hχ (fun h => hfaces (h.trans hfx.symm)) hO hO_nd hpart hA' hB'
+  exact no_alternating_contacts_of_chord_map hM' hχ' hι_inj hL' hstep' hmono hlt hlab hdisj
+    (walk_conn_of_chords hι_adj hA'_sub hK₁ hconn_A')
+    (walk_conn_of_chords hι_adj hB'_sub hK₂ hconn_B')
+    ha₁ ha₂ hb₁ hb₂ ha_ne hKa₁ hKa₂ hKb₁ hKb₂ hcross
 
 /-- **Interval-partition form of no alternating contacts (interval vs. connected component)**:
 Same setting as `no_alternating_contacts_interval_vs_interval`, except `K₂` is an arbitrary
@@ -1198,79 +1205,15 @@ theorem no_alternating_contacts_interval_vs_connected {M : NodeMap} (hM : M.IsVa
     (hKb₂ : ∀ z, M.lab z = some b₂ → Quot.mk M.vStep z ∈ K₂)
     (hcross : Crosses I a₁ a₂ b₁ b₂) : False := by
   obtain ⟨x, hfx, pos, hmono, hlt, hlab⟩ := hI
-  have hfaces' : ¬ M.SameFace outer x := fun h => hfaces (h.trans hfx.symm)
   obtain ⟨M', x', ι, hM', hχ', hι_inj, hι_adj, hL', hstep', hconn_A', _⟩ :=
-    addChords_of_intervalPartition hM hχ hfaces' hO hO_nd hpart hA' (Set.empty_subset (B : Set ℕ))
-  have hdisj' : Disjoint (ι '' K₁) (ι '' K₂) := Set.disjoint_image_of_injective hι_inj hdisj
-  have hK₁' : ∀ u ∈ ι '' K₁, ∀ v ∈ ι '' K₁, ∃ w : M'.graph.Walk u v, ∀ z ∈ w.support, z ∈ ι '' K₁ := by
-    rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
-    obtain ⟨au, hau, wu, hwu⟩ := hK₁ u hu
-    obtain ⟨av, hav, wv, hwv⟩ := hK₁ v hv
-    obtain ⟨wu', hwu'_s⟩ := Map.walk_map_support ι hι_adj wu
-    obtain ⟨wv', hwv'_s⟩ := Map.walk_map_support ι hι_adj wv
-    obtain ⟨wm, hwm⟩ := hconn_A' au hau av hav
-    refine ⟨(wu'.append wm).append wv'.reverse, fun z hz => ?_⟩
-    rcases (SimpleGraph.Walk.mem_support_append_iff (wu'.append wm) wv'.reverse).mp hz with hz1 | hz2
-    · rcases (SimpleGraph.Walk.mem_support_append_iff wu' wm).mp hz1 with hz1a | hz1b
-      · rw [hwu'_s, List.mem_map] at hz1a
-        rcases hz1a with ⟨y, hy, rfl⟩; exact ⟨y, hwu y hy, rfl⟩
-      · obtain ⟨q, hq, rfl⟩ := hwm z hz1b; exact ⟨q, hA'_sub hq, rfl⟩
-    · rw [SimpleGraph.Walk.support_reverse, List.mem_reverse, hwv'_s, List.mem_map] at hz2
-      rcases hz2 with ⟨y, hy, rfl⟩; exact ⟨y, hwv y hy, rfl⟩
-  have hK₂' : ∀ u ∈ ι '' K₂, ∀ v ∈ ι '' K₂, ∃ w : M'.graph.Walk u v, ∀ z ∈ w.support, z ∈ ι '' K₂ := by
-    rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
-    obtain ⟨w, hw⟩ := hK₂ u hu v hv
-    obtain ⟨w', hw'_s⟩ := Map.walk_map_support ι hι_adj w
-    refine ⟨w', fun z hz => ?_⟩
-    rw [hw'_s, List.mem_map] at hz
-    rcases hz with ⟨y, hy, rfl⟩; exact ⟨y, hw y hy, rfl⟩
-  let ia₁ : Fin I.length := ⟨I.idxOf a₁, List.idxOf_lt_length_iff.mpr ha₁⟩
-  let ia₂ : Fin I.length := ⟨I.idxOf a₂, List.idxOf_lt_length_iff.mpr ha₂⟩
-  let ib₁ : Fin I.length := ⟨I.idxOf b₁, List.idxOf_lt_length_iff.mpr hb₁⟩
-  let ib₂ : Fin I.length := ⟨I.idxOf b₂, List.idxOf_lt_length_iff.mpr hb₂⟩
-  have hia_ne : pos ia₁ ≠ pos ia₂ := fun h =>
-    ha_ne (by
-      have hidx : I.idxOf a₁ = I.idxOf a₂ := congrArg Fin.val (hmono.injective h)
-      have h1 : I[I.idxOf a₁]'ia₁.2 = a₁ := List.getElem_idxOf ia₁.2
-      have h2 : I[I.idxOf a₂]'ia₂.2 = a₂ := List.getElem_idxOf ia₂.2
-      rw [← h1, ← h2]; congr 1)
-  have hlab_idx : ∀ (v : ℕ) (hv : v ∈ I),
-      M.lab (M.faceStep^[pos ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩] x) = some v := by
-    intro v hv
-    rw [hlab ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩]
-    simp [List.getElem_idxOf]
-  have hcb_pos : ∀ (i j k : Fin I.length),
-      CyclicBetween i.1 j.1 k.1 → CyclicBetween (pos i) (pos j) (pos k) := by
-    intro i j k hc
-    unfold CyclicBetween at hc ⊢
-    by_cases hij : i.1 < j.1
-    · have hij' : pos i < pos j := hmono hij
-      simp only [hij, hij', ↓reduceIte] at hc ⊢
-      exact ⟨hmono hc.1, hmono hc.2⟩
-    · have hij' : ¬ pos i < pos j := fun h => hij (hmono.lt_iff_lt.mp h)
-      simp only [hij, hij', ↓reduceIte] at hc ⊢
-      exact hc.imp (fun h => hmono h) (fun h => hmono h)
-  have hmem_K₁ : ∀ (v : ℕ) (hv : v ∈ I),
-      (∀ z, M.lab z = some v → Quot.mk M.vStep z ∈ K₁) →
-      Quot.mk M'.vStep (M'.faceStep^[pos ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩] x') ∈ ι '' K₁ := by
-    intro v hv hKv
-    rw [hstep']
-    exact ⟨_, hKv _ (hlab_idx v hv), rfl⟩
-  have hmem_K₂ : ∀ (v : ℕ) (hv : v ∈ I),
-      (∀ z, M.lab z = some v → Quot.mk M.vStep z ∈ K₂) →
-      Quot.mk M'.vStep (M'.faceStep^[pos ⟨I.idxOf v, List.idxOf_lt_length_iff.mpr hv⟩] x') ∈ ι '' K₂ := by
-    intro v hv hKv
-    rw [hstep']
-    exact ⟨_, hKv _ (hlab_idx v hv), rfl⟩
-  rcases hcross with ⟨hc1, hc2⟩ | ⟨hc1, hc2⟩
-  · exact Map.no_alternating_contacts_cyclic hM' hχ' x' hdisj' hK₁' hK₂'
-      (hL'.symm ▸ hlt ia₁) (hL'.symm ▸ hlt ia₂) (hL'.symm ▸ hlt ib₁) (hL'.symm ▸ hlt ib₂) hia_ne
-      (hcb_pos ia₁ ia₂ ib₁ hc1) (hcb_pos ia₂ ia₁ ib₂ hc2)
-      (hmem_K₁ a₁ ha₁ hKa₁) (hmem_K₁ a₂ ha₂ hKa₂) (hmem_K₂ b₁ hb₁ hKb₁) (hmem_K₂ b₂ hb₂ hKb₂)
-  · exact Map.no_alternating_contacts_cyclic hM' hχ' x' hdisj' hK₁' hK₂'
-      (hL'.symm ▸ hlt ia₁) (hL'.symm ▸ hlt ia₂) (hL'.symm ▸ hlt ib₂) (hL'.symm ▸ hlt ib₁) hia_ne
-      (hcb_pos ia₁ ia₂ ib₂ hc1) (hcb_pos ia₂ ia₁ ib₁ hc2)
-      (hmem_K₁ a₁ ha₁ hKa₁) (hmem_K₁ a₂ ha₂ hKa₂) (hmem_K₂ b₂ hb₂ hKb₂) (hmem_K₂ b₁ hb₁ hKb₁)
+    addChords_of_intervalPartition hM hχ (fun h => hfaces (h.trans hfx.symm)) hO hO_nd hpart hA' (Set.empty_subset _)
+  refine no_alternating_contacts_of_chord_map hM' hχ' hι_inj hL' hstep' hmono hlt hlab hdisj
+    (walk_conn_of_chords hι_adj hA'_sub hK₁ hconn_A') ?_
+    ha₁ ha₂ hb₁ hb₂ ha_ne hKa₁ hKa₂ hKb₁ hKb₂ hcross
+  rintro _ ⟨u, hu, rfl⟩ _ ⟨v, hv, rfl⟩
+  obtain ⟨w, hw⟩ := hK₂ u hu v hv
+  obtain ⟨w', hw'_s⟩ := Map.walk_map_support ι hι_adj w
+  exact ⟨w', fun z hz => by rw [hw'_s, List.mem_map] at hz; rcases hz with ⟨y, hy, rfl⟩; exact ⟨y, hw y hy, rfl⟩⟩
 
 end
 

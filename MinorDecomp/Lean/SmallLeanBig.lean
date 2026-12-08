@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.SmallLeanNbr
 public import MinorDecomp.Lean.SmallLeanSmall
 public import MinorDecomp.Lean.UnbrLeanEnum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The test of the big bag (Lemma 15.22)

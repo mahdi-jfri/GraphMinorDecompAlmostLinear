@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoRecordExtension
 public import MinorDecomp.Wall.FlatTransAlgoRegisterLeaf
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Storing a forest extension and its new leaf columns

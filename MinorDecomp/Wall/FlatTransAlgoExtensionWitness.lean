@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoGraftComplete
 public import MinorDecomp.Wall.FlatTransAlgoDisjointDetect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A witness for one of the forest extension searches

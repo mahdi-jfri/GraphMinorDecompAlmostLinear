@@ -4,6 +4,7 @@ public import MinorDecomp.Surface.StageProg
 public import MinorDecomp.Surface.StageOpen
 public import MinorDecomp.Surface.BoundsAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The program of Lemma 10.1

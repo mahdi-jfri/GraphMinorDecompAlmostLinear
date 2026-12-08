@@ -9,6 +9,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM helper procedures for `Disk` (Lemma 8.3), Part 1
@@ -620,6 +621,16 @@ private lemma society_encode_split (a : ℕ) (S : Society) :
   have haddr : a + (2 + 2 * S.graph.m) = a + 2 + S.graph.m + S.graph.m := by wr_omega
   rw [haddr, show a + 1 + 1 = a + 2 by wr_omega]
 
+private theorem se_seq_join_reg_d1 {w : ℕ} {p : Program} {names : List String}
+    {l : List ℕ} {c c' : ℤ} {Hs : List Assn} {s t : Stmt} {Q : Outcome → Regs → Assn}
+    (idx val : ℕ)
+    (h₁ : SE w p names l (c - 1) Hs s (fun o ρ => ⌜o = .normal ∧ ρ = argRegs (l.set idx val)⌝ * $ c' * Hs.prod))
+    (h₂ : SE w p names (l.set idx val) c' Hs t Q) :
+    SE w p names l c Hs (.seq s t) Q := by
+  refine (Tri.seq_normal (R := fun ρ => ⌜ρ = argRegs (l.set idx val)⌝ * $ c' * Hs.prod)
+    (h₁.mono_post fun o ρ => le_of_eq (by rw [Assn.pure_and]; ac_rfl)) h₂).mono_pre fun ρ => ?_
+  rw [Assn.pre_pay _ _ c 1]
+
 set_option maxHeartbeats 400000 in
 theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP : ℕ}
     (hproc : p.procs[f]? = some (emitSmallDisk markP map2P map3P tailP))
@@ -630,6 +641,8 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
       20 * x.1.sites.length + 35 * x.1.graph.n + 35 * x.1.graph.m + 180)) :
     Meets w p f ((emitSmallDiskSpec w).withCost fun x _ => smallDiskBudget * (x.1.size + 1)) := by
   sep_enter ⟨S, r⟩ with hS hΩ3 ha hhp
+  generalize hPost :
+    (fun (o : Outcome) (_ : Regs) => (emitSmallDiskSpec w).post (S, r) [a, hp] o.value) = postFn
   have hsz : S.size = S.graph.n + S.graph.m := rfl
   have hbud : smallDiskBudget = 1200 := rfl
   have hw12 : 12 < 2 ^ w := by rw [hbud] at hhp; wr_omega
@@ -680,165 +693,106 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
   sep_step from (S.sites, S.graph.n) -- markP
   sep_step -- outPtr
   sep_step -- l0 := 0
-  sep_step -- if 0 < omLen
-  · have h0v := hlt_n 0 hcond
-    sep_step; sep_step -- l1 := 0
+  have hl0_lt : labCode S.sites[0]? < 2 ^ w := by
+    by_cases h0 : 0 < S.sites.length
+    · rw [List.getElem?_eq_getElem h0]; have := hlt_n 0 h0; change S.sites[0] + 1 < 2 ^ w; rw [hbud, hsz] at hhp; wr_omega
+    · rw [List.getElem?_eq_none (by wr_omega)]; change 0 < 2 ^ w; wr_omega
+  have hl1_lt : labCode S.sites[1]? < 2 ^ w := by
+    by_cases h1 : 1 < S.sites.length
+    · rw [List.getElem?_eq_getElem h1]; have := hlt_n 1 h1; change S.sites[1] + 1 < 2 ^ w; rw [hbud, hsz] at hhp; wr_omega
+    · rw [List.getElem?_eq_none (by wr_omega)]; change 0 < 2 ^ w; wr_omega
+  -- Join `if 0 < omLen { l0 := mem[omPtr] + 1 } else { skip }` on `l0 = labCode S.sites[0]?`
+  refine se_seq_join_reg_d1 10 (labCode S.sites[0]?) (c' := ↑(smallDiskBudget * (S.size + 1)) - ↑(35 * S.sites.length + 20) - 60) ?_ ?_
+  · dsimp only [List.set]
+    sep_step -- if 0 < omLen
+    · have h0v := hlt_n 0 hcond
+      have h0' : labCode S.sites[0]? = S.sites[0] + 1 := by rw [List.getElem?_eq_getElem hcond]; rfl
+      rw [h0']; sep_run
+    · have h0' : labCode S.sites[0]? = 0 := by rw [List.getElem?_eq_none (by wr_omega)]; rfl
+      rw [h0']; sep_run
+  dsimp only [List.set]
+  sep_step -- l1 := 0
+  -- Join `if 1 < omLen { l1 := mem[omPtr + 1] + 1 } else { skip }` on `l1 = labCode S.sites[1]?`
+  refine se_seq_join_reg_d1 11 (labCode S.sites[1]?) (c' := ↑(smallDiskBudget * (S.size + 1)) - ↑(35 * S.sites.length + 20) - 90) ?_ ?_
+  · dsimp only [List.set]
     sep_step -- if 1 < omLen
-    · have h1v := hlt_n 1 hcond_1
-      sep_step; sep_step; sep_step -- cur := outPtr, faceId := 4
-      sep_step -- if omLen < 3
-      · -- `omLen = 2`
-        have hlt2 : S.sites.length ≤ 2 := by wr_omega
-        have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; wr_omega
-        rw [hhdr]
-        sep_step from (S.sites[0] + 1, S.sites[1] + 1) -- map2P
-        sep_apply (show (a + 2 + S.graph.m + S.graph.m ↦ S.sites.length) *
-            Assn.list (a + 2 + S.graph.m + S.graph.m + 1) S.sites =
-            Assn.list (a + 2 + S.graph.m + S.graph.m) (encList S.sites) by rw [henc_sites, Assn.list_cons])
-        sep_step from (S, 4, hp + 4, outPtr) -- tailP
-        have hRenc : (smallDiskRendition S).encode =
-            smallMapPrefixLe2 (S.sites[0] + 1) (S.sites[1] + 1) ++
-            (encList S.sites ++ encList (List.range S.graph.n) ++
-              encList (List.range S.graph.m) ++ [4, 0]) := by
-          rw [smallDiskRendition_encode_le2 hlt2]
-          have h0' : labCode S.sites[0]? = S.sites[0] + 1 := by rw [List.getElem?_eq_getElem hcond]; rfl
-          have h1' : labCode S.sites[1]? = S.sites[1] + 1 := by rw [List.getElem?_eq_getElem hcond_1]; rfl
-          rw [h0', h1']; simp [smallMapPrefixLe2, List.append_assoc]
-        have hRlen : (smallDiskRendition S).encode.length = outLen := by
-          rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; wr_omega
-        have hdiff : outPtr + 35 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
-            (smallDiskRendition S).encode.length := by
-          dsimp only [outLen, tailLen] at hRlen; wr_omega
-        sep_apply hsplit_s.symm
-        sep_apply (show Assn.list outPtr (smallMapPrefixLe2 (S.sites[0] + 1) (S.sites[1] + 1)) *
-            Assn.list (outPtr + 35) (encList S.sites ++ encList (List.range S.graph.n) ++
-              encList (List.range S.graph.m) ++ [4, 0]) =
-            Assn.list outPtr (smallDiskRendition S).encode by
-          rw [hRenc, show outPtr + 35 = outPtr + (smallMapPrefixLe2 (S.sites[0] + 1) (S.sites[1] + 1)).length from rfl,
-            ← Assn.list_append])
-        rw [hdiff]
-        sep_run
-        simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
-        have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega
-        have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by wr_omega
-        rw [h1, h2]; simp only [Assn.block_zero, mul_one]
-        sep_entail
-        simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; wr_omega
-      · -- `omLen = 3`
-        have h3 : S.sites.length = 3 := by wr_omega
-        have h2lt : 2 < S.sites.length := by wr_omega
-        have h2v : S.sites[2]'h2lt < S.graph.n := hlt_n 2 h2lt
-        have hhdr : hdrLen = 51 := by dsimp only [hdrLen]; rw [ite_eq_right_iff]; wr_omega
-        rw [hhdr]
-        sep_step; sep_step; sep_step -- re-assoc + l2 + re-assoc
-        sep_step from (S.sites[0] + 1, S.sites[1] + 1, S.sites[2] + 1) -- map3P
-        sep_step -- faceId := 1
-        sep_apply (show (a + 2 + S.graph.m + S.graph.m ↦ S.sites.length) *
-            Assn.list (a + 2 + S.graph.m + S.graph.m + 1) S.sites =
-            Assn.list (a + 2 + S.graph.m + S.graph.m) (encList S.sites) by rw [henc_sites, Assn.list_cons])
-        sep_step from (S, 1, hp + 4, outPtr) -- tailP
-        have hRenc : (smallDiskRendition S).encode =
-            smallMapPrefixEq3 (S.sites[0] + 1) (S.sites[1] + 1) (S.sites[2] + 1) ++
-            (encList S.sites ++ encList (List.range S.graph.n) ++
-              encList (List.range S.graph.m) ++ [1, 0]) := by
-          rw [smallDiskRendition_encode_eq3 h3]
-          have h0' : labCode S.sites[0]? = S.sites[0] + 1 := by rw [List.getElem?_eq_getElem hcond]; rfl
-          have h1' : labCode S.sites[1]? = S.sites[1] + 1 := by rw [List.getElem?_eq_getElem hcond_1]; rfl
-          have h2' : labCode S.sites[2]? = S.sites[2] + 1 := by rw [List.getElem?_eq_getElem h2lt]; rfl
-          rw [h0', h1', h2']; simp [smallMapPrefixEq3, List.append_assoc]
-        have hRlen : (smallDiskRendition S).encode.length = outLen := by
-          rw [hRenc]; simp [smallMapPrefixEq3, encList, outLen, tailLen, hhdr]; wr_omega
-        have hdiff : outPtr + 51 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
-            (smallDiskRendition S).encode.length := by
-          dsimp only [outLen, tailLen] at hRlen; wr_omega
-        sep_apply hsplit_s.symm
-        sep_apply (show Assn.list outPtr (smallMapPrefixEq3 (S.sites[0] + 1) (S.sites[1] + 1) (S.sites[2] + 1)) *
-            Assn.list (outPtr + 51) (encList S.sites ++ encList (List.range S.graph.n) ++
-              encList (List.range S.graph.m) ++ [1, 0]) =
-            Assn.list outPtr (smallDiskRendition S).encode by
-          rw [hRenc, show outPtr + 51 = outPtr + (smallMapPrefixEq3 (S.sites[0] + 1) (S.sites[1] + 1) (S.sites[2] + 1)).length from rfl,
-            ← Assn.list_append])
-        rw [hdiff]
-        sep_run
-        simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
-        have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega
-        have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by wr_omega
-        rw [h1, h2]; simp only [Assn.block_zero, mul_one]
-        sep_entail
-        simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; wr_omega
-    · -- `omLen = 1`
-      have hlt2 : S.sites.length ≤ 2 := by wr_omega
-      have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; wr_omega
-      rw [hhdr]
-      sep_step; sep_step; sep_step -- skip, cur := outPtr, faceId := 4
-      sep_step -- if omLen < 3 (prunes else)
-      sep_step from (S.sites[0] + 1, 0) -- map2P
-      sep_apply (show (a + 2 + S.graph.m + S.graph.m ↦ S.sites.length) *
-          Assn.list (a + 2 + S.graph.m + S.graph.m + 1) S.sites =
-          Assn.list (a + 2 + S.graph.m + S.graph.m) (encList S.sites) by rw [henc_sites, Assn.list_cons])
-      sep_step from (S, 4, hp + 4, outPtr) -- tailP
-      have hRenc : (smallDiskRendition S).encode =
-          smallMapPrefixLe2 (S.sites[0] + 1) 0 ++
-          (encList S.sites ++ encList (List.range S.graph.n) ++
-            encList (List.range S.graph.m) ++ [4, 0]) := by
-        rw [smallDiskRendition_encode_le2 hlt2]
-        have h0' : labCode S.sites[0]? = S.sites[0] + 1 := by rw [List.getElem?_eq_getElem hcond]; rfl
-        have h1' : labCode S.sites[1]? = 0 := by rw [List.getElem?_eq_none (by wr_omega)]; rfl
-        rw [h0', h1']; simp [smallMapPrefixLe2, List.append_assoc]
-      have hRlen : (smallDiskRendition S).encode.length = outLen := by
-        rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; wr_omega
-      have hdiff : outPtr + 35 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
-          (smallDiskRendition S).encode.length := by
-        dsimp only [outLen, tailLen] at hRlen; wr_omega
-      sep_apply hsplit_s.symm
-      sep_apply (show Assn.list outPtr (smallMapPrefixLe2 (S.sites[0] + 1) 0) *
-          Assn.list (outPtr + 35) (encList S.sites ++ encList (List.range S.graph.n) ++
-            encList (List.range S.graph.m) ++ [4, 0]) =
-          Assn.list outPtr (smallDiskRendition S).encode by
-        rw [hRenc, show outPtr + 35 = outPtr + (smallMapPrefixLe2 (S.sites[0] + 1) 0).length from rfl,
-          ← Assn.list_append])
-      rw [hdiff]
-      sep_run
-      simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
-      have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega
-      have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by wr_omega
-      rw [h1, h2]; simp only [Assn.block_zero, mul_one]
-      sep_entail
-      simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; wr_omega
-  · -- `omLen = 0`
+    · have h1v := hlt_n 1 hcond
+      have h1' : labCode S.sites[1]? = S.sites[1] + 1 := by rw [List.getElem?_eq_getElem hcond]; rfl
+      rw [h1']; sep_run
+    · have h1' : labCode S.sites[1]? = 0 := by rw [List.getElem?_eq_none (by wr_omega)]; rfl
+      rw [h1']; sep_run
+  dsimp only [List.set]
+  sep_step; sep_step -- cur := outPtr, faceId := 4
+  sep_step -- if omLen < 3
+  · -- `omLen ≤ 2`
     have hlt2 : S.sites.length ≤ 2 := by wr_omega
     have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; wr_omega
     rw [hhdr]
-    sep_step; sep_step -- skip, l1 := 0
-    sep_step -- if 1 < omLen (prunes then)
-    sep_step; sep_step; sep_step -- skip, cur := outPtr, faceId := 4
-    sep_step -- if omLen < 3 (prunes else)
-    sep_step from (0, 0) -- map2P
+    sep_step from (labCode S.sites[0]?, labCode S.sites[1]?) -- map2P
     sep_apply (show (a + 2 + S.graph.m + S.graph.m ↦ S.sites.length) *
         Assn.list (a + 2 + S.graph.m + S.graph.m + 1) S.sites =
         Assn.list (a + 2 + S.graph.m + S.graph.m) (encList S.sites) by rw [henc_sites, Assn.list_cons])
     sep_step from (S, 4, hp + 4, outPtr) -- tailP
     have hRenc : (smallDiskRendition S).encode =
-        smallMapPrefixLe2 0 0 ++
+        smallMapPrefixLe2 (labCode S.sites[0]?) (labCode S.sites[1]?) ++
         (encList S.sites ++ encList (List.range S.graph.n) ++
           encList (List.range S.graph.m) ++ [4, 0]) := by
-      rw [smallDiskRendition_encode_le2 hlt2]
-      have h0' : labCode S.sites[0]? = 0 := by rw [List.getElem?_eq_none (by wr_omega)]; rfl
-      have h1' : labCode S.sites[1]? = 0 := by rw [List.getElem?_eq_none (by wr_omega)]; rfl
-      rw [h0', h1']; simp [smallMapPrefixLe2, List.append_assoc]
+      rw [smallDiskRendition_encode_le2 hlt2]; simp [smallMapPrefixLe2, List.append_assoc]
     have hRlen : (smallDiskRendition S).encode.length = outLen := by
       rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; wr_omega
     have hdiff : outPtr + 35 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
         (smallDiskRendition S).encode.length := by
       dsimp only [outLen, tailLen] at hRlen; wr_omega
     sep_apply hsplit_s.symm
-    sep_apply (show Assn.list outPtr (smallMapPrefixLe2 0 0) *
+    sep_apply (show Assn.list outPtr (smallMapPrefixLe2 (labCode S.sites[0]?) (labCode S.sites[1]?)) *
         Assn.list (outPtr + 35) (encList S.sites ++ encList (List.range S.graph.n) ++
           encList (List.range S.graph.m) ++ [4, 0]) =
         Assn.list outPtr (smallDiskRendition S).encode by
-      rw [hRenc, show outPtr + 35 = outPtr + (smallMapPrefixLe2 0 0).length from rfl,
+      rw [hRenc, show outPtr + 35 = outPtr + (smallMapPrefixLe2 (labCode S.sites[0]?) (labCode S.sites[1]?)).length from rfl,
         ← Assn.list_append])
     rw [hdiff]
+    subst hPost
+    sep_run
+    simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
+    have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega
+    have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by wr_omega
+    rw [h1, h2]; simp only [Assn.block_zero, mul_one]
+    sep_entail
+    simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; wr_omega
+  · -- `omLen = 3`
+    have h3 : S.sites.length = 3 := by wr_omega
+    have h2lt : 2 < S.sites.length := by wr_omega
+    have h2v : S.sites[2]'h2lt < S.graph.n := hlt_n 2 h2lt
+    have hhdr : hdrLen = 51 := by dsimp only [hdrLen]; rw [ite_eq_right_iff]; wr_omega
+    rw [hhdr]
+    sep_step; sep_step; sep_step -- re-assoc + l2 + re-assoc
+    sep_step from (labCode S.sites[0]?, labCode S.sites[1]?, S.sites[2] + 1) -- map3P
+    sep_step -- faceId := 1
+    sep_apply (show (a + 2 + S.graph.m + S.graph.m ↦ S.sites.length) *
+        Assn.list (a + 2 + S.graph.m + S.graph.m + 1) S.sites =
+        Assn.list (a + 2 + S.graph.m + S.graph.m) (encList S.sites) by rw [henc_sites, Assn.list_cons])
+    sep_step from (S, 1, hp + 4, outPtr) -- tailP
+    have hRenc : (smallDiskRendition S).encode =
+        smallMapPrefixEq3 (labCode S.sites[0]?) (labCode S.sites[1]?) (S.sites[2] + 1) ++
+        (encList S.sites ++ encList (List.range S.graph.n) ++
+          encList (List.range S.graph.m) ++ [1, 0]) := by
+      rw [smallDiskRendition_encode_eq3 h3]
+      have h2' : labCode S.sites[2]? = S.sites[2] + 1 := by rw [List.getElem?_eq_getElem h2lt]; rfl
+      rw [h2']; simp [smallMapPrefixEq3, List.append_assoc]
+    have hRlen : (smallDiskRendition S).encode.length = outLen := by
+      rw [hRenc]; simp [smallMapPrefixEq3, encList, outLen, tailLen, hhdr]; wr_omega
+    have hdiff : outPtr + 51 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
+        (smallDiskRendition S).encode.length := by
+      dsimp only [outLen, tailLen] at hRlen; wr_omega
+    sep_apply hsplit_s.symm
+    sep_apply (show Assn.list outPtr (smallMapPrefixEq3 (labCode S.sites[0]?) (labCode S.sites[1]?) (S.sites[2] + 1)) *
+        Assn.list (outPtr + 51) (encList S.sites ++ encList (List.range S.graph.n) ++
+          encList (List.range S.graph.m) ++ [1, 0]) =
+        Assn.list outPtr (smallDiskRendition S).encode by
+      rw [hRenc, show outPtr + 51 = outPtr + (smallMapPrefixEq3 (labCode S.sites[0]?) (labCode S.sites[1]?) (S.sites[2] + 1)).length from rfl,
+        ← Assn.list_append])
+    rw [hdiff]
+    subst hPost
     sep_run
     simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
     have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega

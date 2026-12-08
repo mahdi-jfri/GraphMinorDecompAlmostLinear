@@ -6,6 +6,8 @@ public import MinorDecomp.Wall.FlatTransAlgoTxSlice
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Pure mathematical bridges for the Lemma 10.6 (`lem:strip-cuts`) Word-RAM algorithm

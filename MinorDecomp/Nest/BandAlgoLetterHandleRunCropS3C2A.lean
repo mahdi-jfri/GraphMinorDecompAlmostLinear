@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropS3C1
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Assembly Part 3C2A: Descriptor Scalars (`BandAlgoLetterHandleRunCropS3C2A`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Substrip
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Substrips of flat, isolated transactions (Lemma 10.6, "Take substrips")

@@ -6,6 +6,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Spider-Forest Memory Invariant and Core Operations (Claim 13.A)

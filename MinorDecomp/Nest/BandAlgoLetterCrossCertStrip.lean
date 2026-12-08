@@ -13,6 +13,7 @@ import all MinorDecomp.Nest.CropFamily
 import all MinorDecomp.Nest.Lemma107LetterCrop
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 2a Certification for Crosscap Lemma 10.7 (`BandAlgoLetterCrossCertStrip`)

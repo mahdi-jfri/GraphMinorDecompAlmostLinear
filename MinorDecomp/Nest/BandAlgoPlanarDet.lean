@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLayersTraceMath
 public import MinorDecomp.Nest.BandAlgoLayersMaskMath
 public import MinorDecomp.Wall.StripCutsAlgoSingle
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Pipeline for Planar Lemma 10.7 (`BandAlgoPlanarDet`)

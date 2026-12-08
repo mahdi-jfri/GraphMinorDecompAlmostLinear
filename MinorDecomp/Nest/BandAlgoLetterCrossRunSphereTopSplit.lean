@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereTopFactsB
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Separation-Logic Splitting and Repacking Helpers (`BandAlgoLetterCrossRunSphereTopSplit`)

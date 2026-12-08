@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Mso.WramAutomataDP
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-down witness recovery for Word-RAM tree-automaton evaluation (`recoverNode`, `recoverTopDown`)

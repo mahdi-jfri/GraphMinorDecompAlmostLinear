@@ -2,7 +2,9 @@ module
 
 public import MinorDecomp.Rim.RimFits
 public import MinorDecomp.Drivers.DecomposeContracts
+import MinorDecomp.Wram.PackAtom
 import WordRAM.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 9.1 Phases A and B (`rimPrep` and `rimPostWidth`)
@@ -223,21 +225,72 @@ private lemma se_pull_free_to_tank {w : ℕ} {P : Program} {ns : List String} {l
 private lemma tank_zero_eq_one {a : ℕ} : Assn.tank a 0 = 1 := by
   simp [Assn.tank, Assn.free]
 
-private lemma block_merge_sub2 {a m n : ℕ} (h : m ≤ n) :
-    Assn.block a (1 + 1 + m) * Assn.block (a + 1 + 1 + m) (n - m) = Assn.block a (1 + 1 + n) := by
-  rw [show a + 1 + 1 + m = a + (1 + 1 + m) by wr_omega, ← Assn.block_add, Nat.add_assoc, Nat.add_sub_of_le h]
+private lemma simpleShadow_parts_le_block {a : ℕ} {G G_simp : Graph} {origE : List ℕ}
+    (hSh : IsSimpleShadow G G_simp origE) (hm : G_simp.m ≤ G.m) :
+    Assn.list a G_simp.encode *
+    Assn.block (a + 1 + 1 + (G_simp.m + G_simp.m)) (G.m + G.m - (G_simp.m + G_simp.m)) *
+    Assn.list (a + 1 + 1 + (G.m + G.m)) origE *
+    Assn.block (a + 1 + 1 + (G.m + G.m) + G_simp.m) (G.m - G_simp.m) *
+    Assn.block (a + 1 + 1 + (G.m + G.m) + G.m) G.n ≤
+    Assn.block a (1 + 1 + (G.m + G.m) + G.m + G.n) := by
+  have h1 : Assn.list a G_simp.encode ≤ Assn.block a (1 + 1 + (G_simp.m + G_simp.m)) :=
+    Assn.list_le_block (by rw [graph_encode_length]; omega)
+  have h2 : Assn.list (a + 1 + 1 + (G.m + G.m)) origE ≤
+      Assn.block (a + 1 + 1 + (G.m + G.m)) G_simp.m :=
+    Assn.list_le_block hSh.2.2.2.1
+  calc _ ≤ Assn.block a (1 + 1 + (G_simp.m + G_simp.m)) *
+            Assn.block (a + 1 + 1 + (G_simp.m + G_simp.m)) (G.m + G.m - (G_simp.m + G_simp.m)) *
+            Assn.block (a + 1 + 1 + (G.m + G.m)) G_simp.m *
+            Assn.block (a + 1 + 1 + (G.m + G.m) + G_simp.m) (G.m - G_simp.m) *
+            Assn.block (a + 1 + 1 + (G.m + G.m) + G.m) G.n :=
+        Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+          (Assn.mul_le_mul_of_le h1 le_rfl) h2) le_rfl) le_rfl
+    _ = Assn.block a (1 + 1 + (G.m + G.m) + G.m + G.n) := by
+        rw [show a + 1 + 1 + (G_simp.m + G_simp.m) = a + (1 + 1 + (G_simp.m + G_simp.m)) by omega,
+            ← Assn.block_add,
+            show 1 + 1 + (G_simp.m + G_simp.m) + (G.m + G.m - (G_simp.m + G_simp.m)) =
+              1 + 1 + (G.m + G.m) by omega,
+            show a + 1 + 1 + (G.m + G.m) = a + (1 + 1 + (G.m + G.m)) by omega,
+            ← Assn.block_add,
+            show a + (1 + 1 + (G.m + G.m)) + G_simp.m = a + (1 + 1 + (G.m + G.m) + G_simp.m) by omega,
+            ← Assn.block_add,
+            show 1 + 1 + (G.m + G.m) + G_simp.m + (G.m - G_simp.m) =
+              1 + 1 + (G.m + G.m) + G.m by omega,
+            show a + (1 + 1 + (G.m + G.m)) + G.m = a + (1 + 1 + (G.m + G.m) + G.m) by omega,
+            ← Assn.block_add]
 
-private lemma block_merge_sub3 {a p m n : ℕ} (h : m ≤ n) :
-    Assn.block a (1 + 1 + p + m) * Assn.block (a + 1 + 1 + p + m) (n - m) = Assn.block a (1 + 1 + p + n) := by
-  rw [show a + 1 + 1 + p + m = a + (1 + 1 + p + m) by wr_omega, ← Assn.block_add, Nat.add_assoc, Nat.add_sub_of_le h]
+private lemma se_swap_head {w : ℕ} {P : Program} {ns : List String} {l : List ℕ} {c : ℤ}
+    {A B : Assn} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : SE w P ns l c (B :: A :: Hs) s Q) : SE w P ns l c (A :: B :: Hs) s Q := by
+  unfold SE at h ⊢
+  have heq : (A :: B :: Hs).prod = (B :: A :: Hs).prod := by simp only [List.prod_cons]; ac_rfl
+  rwa [heq]
 
-private lemma finish_with_gc {A B : Assn} {c : ℤ} {a n : ℕ}
-    (hAB : A ≤ B * Assn.free a n) (hc : 0 ≤ c) :
-    $ c * A ≤ B * Assn.gc := by
-  calc $ c * A ≤ $ c * (B * Assn.free a n) := Assn.mul_le_mul_of_le le_rfl hAB
-    _ = B * (Assn.free a n * $ c) := by ac_rfl
-    _ ≤ B * Assn.gc :=
-        Assn.mul_le_mul_of_le le_rfl ((Assn.noDebt_free a n).mul (Assn.noDebt_credits hc))
+private lemma se_pull_list4 {w : ℕ} {P : Program} {ns : List String} {l : List ℕ} {c : ℤ}
+    {a v0 v1 v2 v3 : ℕ} {Hs Hs' : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hperm : Hs.prod = Assn.list a [v0, v1, v2, v3] * Hs'.prod)
+    (h : SE w P ns l c (Assn.list a [v0, v1, v2, v3] :: Hs') s Q) :
+    SE w P ns l c Hs s Q := by
+  unfold SE at h ⊢
+  rw [hperm, ← List.prod_cons]; exact h
+
+private lemma se_pull_list5 {w : ℕ} {P : Program} {ns : List String} {l : List ℕ} {c : ℤ}
+    {a v0 v1 v2 v3 v4 : ℕ} {Hs Hs' : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hperm : Hs.prod = Assn.list a [v0, v1, v2, v3, v4] * Hs'.prod)
+    (h : SE w P ns l c (Assn.list a [v0, v1, v2, v3, v4] :: Hs') s Q) :
+    SE w P ns l c Hs s Q := by
+  unfold SE at h ⊢
+  rw [hperm, ← List.prod_cons]; exact h
+
+private lemma rimPrep_gap2_merge (ebS0 n m : ℕ) :
+    Assn.block ebS0 (m + m) *
+    Assn.block (ebS0 + (m + m)) n *
+    Assn.block (ebS0 + (m + m) + n) n *
+    Assn.block (ebS0 + (m + m) + n + n) (n + 1) =
+    Assn.block ebS0 (m + m + n + n + (n + 1)) := by
+  rw [← Assn.block_add,
+      show ebS0 + (m + m) + n = ebS0 + (m + m + n) by omega, ← Assn.block_add,
+      show ebS0 + (m + m + n) + n = ebS0 + (m + m + n + n) by omega, ← Assn.block_add]
 
 private lemma simpleShadowAssn_unfold (h : ℕ) (G : Graph) :
     simpleShadowAssn h G =
@@ -301,6 +354,34 @@ public lemma block_merge_le {a b c n : ℕ} (hn : a + n = b) (hbc : b ≤ c) :
   have hb := Assn.block_add a n (c - (a + n))
   rw [show n + (c - (a + n)) = c - a by wr_omega] at hb
   exact hb.symm
+
+private lemma fres_blk_le {a k : ℕ} {l : List ℕ} (h : l.length ≤ k) :
+    Assn.list a l * Assn.block (a + l.length) (k - l.length) ≤ Assn.block a k := by
+  calc _ ≤ Assn.block a l.length * Assn.block (a + l.length) (k - l.length) :=
+        Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
+    _ = Assn.block a k := by rw [block_merge_len, Nat.add_sub_of_le h]
+
+private lemma wtOut_le_block {a p e : ℕ} {l : List ℕ}
+    (h1 : a + 2 ≤ p) (h2 : p + l.length ≤ e) :
+    (a ↦ p) * (a + 1 ↦ l.length) * Assn.block (a + 2) (p - (a + 2)) *
+    Assn.list p l * Assn.block (p + l.length) (e - (p + l.length)) ≤
+    Assn.block a (e - a) := by
+  calc _ ≤ Assn.block a 1 * Assn.block (a + 1) 1 * Assn.block (a + 2) (p - (a + 2)) *
+           Assn.block p l.length * Assn.block (p + l.length) (e - (p + l.length)) :=
+        Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+          (Assn.mul_le_mul_of_le (pt_le_block1 _ _) (pt_le_block1 _ _)) le_rfl)
+          (Assn.list_le_block rfl)) le_rfl
+    _ = Assn.block a (e - a) := by
+        rw [block_merge_len a 1 1,
+            block_merge_le (a := a) (b := a + 2) (c := p) (n := 1 + 1) (by omega) h1,
+            block_merge_eq (a := a) (b := p) (n := p - a) (m := l.length) (by omega),
+            block_merge_le (a := a) (b := p + l.length) (c := e) (n := p - a + l.length) (by omega) h2]
+
+private lemma rimPostWidth_ac_merge
+    {H9 A_in G_pre BQ_td G_bo G_be G_te_raw G_p14 BQ_q G_e G_el G_orig L_orig F_r F_rem : Assn} :
+    H9 * ((G_pre * BQ_td * G_bo * G_be * G_te_raw) * A_in * BQ_q * G_e * G_el * G_p14 * G_orig * L_orig * (F_r * F_rem)) =
+    A_in * (H9 * G_pre * G_bo * G_be * (G_te_raw * G_p14) * G_e * G_el * G_orig) * (BQ_q * BQ_td) * L_orig * F_r * F_rem := by
+  ac_rfl
 
 public lemma bagQueryOutAssn_of_exists {lv le nV nE : ℕ} {φ : Formula lv le 0 0 nV nE}
     {outAddr : ℕ} {L : LabelledGraph} {hit : ℕ}
@@ -416,10 +497,207 @@ def rimPrepSpec (w d b : ℕ) : Spec (Society × ℕ) where
 
 end
 
-private lemma exists_split_add {A B : ℕ} (h : B ≤ A) : ∃ rem, A = B + rem :=
-  ⟨A - B, (Nat.add_sub_of_le h).symm⟩
+private lemma rimPrep_tail {w d b : ℕ} {P : Program}
+    {bfsP revOrdP lastPosP : ℕ}
+    (hBfs : Meets w P bfsP ((bfsSpec w).withCost fun x _ => bfsCost x.1 (start x.2.1 x.1)))
+    (hRev : Meets w P revOrdP (revDistOrderSpec w))
+    (hLP : Meets w P lastPosP (computeLastPosSpec w))
+    {J : Graph} {Ω : List ℕ} {F₀ G_simp : Graph}
+    {a h p1 p2 p3 p4 sInc0 sShad0 sIncS rem4 r : ℕ} {c : ℤ} {F_hdr F_p3 : Assn}
+    (hH : RimHypotheses J Ω d b)
+    (hhF : h + rimPrepSpace J.n J.m Ω.length + r < 2 ^ w)
+    (hF0_def : rimAugGraph J Ω = F₀)
+    (hF0_n : F₀.n = J.n + 1)
+    (hsp_def : rimPrepSpace J.n J.m Ω.length = 9 * (J.n + 1) + 13 * F₀.m + 14)
+    (hp1_def : h + 7 + F₀.encode.length = p1)
+    (hp2_def : p1 + sInc0 = p2) (hp3_def : p2 + sShad0 = p3)
+    (hsIncS_def : G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m) = sIncS)
+    (hp4_def : p3 + sIncS = p4) (hp4_end : p4 + rem4 = h + rimPrepSpace J.n J.m Ω.length)
+    (hrem4_lb : 6 * G_simp.n + 1 ≤ rem4)
+    (hSh_s : G_simp.IsSimple) (hSh_n : G_simp.n = F₀.n)
+    (hSh_adj : G_simp.adj = F₀.adj) (hmSh0 : G_simp.m ≤ F₀.m)
+    (hF_hdr : Assn.free h 7 * Assn.list a (Society.mk J Ω).encode = packAssn F_hdr)
+    (hF_p3 : packAssn F_hdr * Assn.list (h + 7) F₀.encode * Assn.block p1 sInc0 *
+      Assn.block p2 sShad0 *
+      Assn.block (p3 + G_simp.n + 1 + (G_simp.m + G_simp.m)) (G_simp.m + G_simp.m) = packAssn F_p3)
+    (hc : 0 ≤ c - ↑(G_simp.n + G_simp.n) - ↑(bfsCost G_simp.n (start (incNbrList G_simp) G_simp.n)) -
+      7 - ↑(160 * G_simp.n + 200) - 17 -
+      ↑(50 * G_simp.n + 45 * start (incNbrList G_simp) G_simp.n + 100) - 7 - ↑(6 * 7 + 2)) :
+    SE w P ["a", "h", "nJ", "n0", "f0Ptr", "hp1", "m0", "hp2", "oF0", "nbF0", "ebF0",
+            "hp3", "hp4", "oS", "nbS", "hp5", "hp6", "ordPtr", "posPtr", "hp7"]
+      [a, h, J.n, F₀.n, h + 7, p1, F₀.m, p2, p1, p1 + F₀.n + 1, p1 + F₀.n + 1 + (F₀.m + F₀.m),
+       p3, p4, p3, p3 + G_simp.n + 1, 0, 0, 0, 0, 0]
+      c [packAssn F_p3, Assn.free p4 (rem4 + r), Assn.adj p3 (p3 + G_simp.n + 1) G_simp.n (incNbrList G_simp)]
+      (Stmt.call 15 bfsP [Expr.reg 13, Expr.reg 14, Expr.reg 3, Expr.reg 2, Expr.reg 12] ;;
+       Stmt.call 16 revOrdP [Expr.reg 12, Expr.reg 3, Expr.reg 15] ;;
+       Stmt.assign 17 (Expr.bin BinOp.add (Expr.bin BinOp.add (Expr.reg 15) (Expr.reg 3)) (Expr.const 1)) ;;
+       Stmt.assign 18 (Expr.bin BinOp.add (Expr.reg 17) (Expr.reg 3)) ;;
+       Stmt.call 19 lastPosP [Expr.reg 13, Expr.reg 14, Expr.reg 18, Expr.reg 3, Expr.reg 16] ;;
+       storeHdrStmt 1 0 [4, 13, 14, 17, 16, 3, 6] (.ret (.reg 19)))
+      (fun o _ => (rimPrepSpec w d b).post ({ graph := J, sites := Ω }, r) [a, h] o.value) := by
+  have hS : (Society.mk J Ω).IsValid := hH.1
+  have hOm4 : 4 ≤ Ω.length := hH.2.1
+  -- 5. `hp5 := bfsP(oS, nbS, n0, nJ, hp4)`
+  obtain ⟨rem5, hrem5⟩ := MinorDecomp.Wram.exists_split_add (A := rem4) (B := G_simp.n + G_simp.n)
+    (by wr_linarith only [hrem4_lb])
+  sep_apply free_split_eq (a := p4) (b := G_simp.n + G_simp.n) (c := rem5 + r) (by wr_linarith only [hrem5])
+  apply se_pull_free_to_tank (a := p4) (n := G_simp.n + G_simp.n)
+  have hGlt : ∀ u < G_simp.n, ∀ v ∈ incNbrList G_simp u, v < G_simp.n := fun _ _ _ hv =>
+    incNbrList_lt hSh_s.1 hv
+  have hstartS : start (incNbrList G_simp) G_simp.n = G_simp.m + G_simp.m :=
+    start_incNbrList_eq hSh_s.1
+  have hJn_ltS : J.n < G_simp.n := by wr_linarith only [hSh_n, hF0_n]
+  have hbfs_fit : p4 + G_simp.n + G_simp.n < 2 ^ w := by wr_linarith only [hhF, hp4_end, hrem5]
+  sep_step from (G_simp.n, incNbrList G_simp, J.n, 0)
+  clear hBfs hJn_ltS hbfs_fit
+  sep_apply MinorDecomp.tank_zero_eq_one
+  let p5 := p4 + G_simp.n + G_simp.n
+  have hp5_end : p5 + rem5 = h + rimPrepSpace J.n J.m Ω.length := by dsimp only [p5]; wr_linarith only [hp4_end, hrem5]
+  rw [show hp5 = p5 from hhp5, show p4 + (G_simp.n + G_simp.n) = p5 by dsimp only [p5]; wr_linarith only]
+  sep_apply dists_unfold p4 G_simp.n (incNbrList G_simp) J.n
+  have hD_bfs : BfsDist G_simp.n (incNbrList G_simp) J.n D_bfs := by assumption
+  have hConn : G_simp.IsConnectedSet {v | v < G_simp.n} :=
+    rimAugGraph_connected_of_hyp hH (by rw [hF0_def]; exact hSh_n) (by rw [hF0_def]; exact hSh_adj)
+  have hhub_ltS : outerHub J < G_simp.n := by unfold outerHub; wr_linarith only [hSh_n, hF0_n]
+  have hD_props := bfsDist_of_connected hSh_s hConn hhub_ltS hD_bfs
+  -- 6. `hp6 := revOrdP(hp4, n0, hp5)`
+  obtain ⟨rem6, hrem6⟩ := MinorDecomp.Wram.exists_split_add (A := rem5) (B := G_simp.n + 1 + G_simp.n + G_simp.n)
+    (by wr_linarith only [hrem4_lb, hrem5])
+  rw [show rem5 + r = G_simp.n + 1 + G_simp.n + G_simp.n + (rem6 + r) by wr_linarith only [hrem6]]
+  have hD_len : D_bfs.length = G_simp.n := hD_bfs.1
+  have hG_n_pos : 0 < G_simp.n := by wr_linarith only [hSh_n, hF0_n]
+  have hD_lt : ∀ v < G_simp.n, D_bfs.getD v 0 < G_simp.n := hD_props.1
+  have hrev_fit : p5 + G_simp.n + 1 + G_simp.n + G_simp.n < 2 ^ w := by wr_linarith only [hhF, hp5_end, hrem6]
+  sep_step from (D_bfs, G_simp.n, rem6 + r)
+  clear hRev hD_len hG_n_pos hD_lt hrev_fit
+  let p6 := p5 + G_simp.n + 1 + G_simp.n + G_simp.n
+  have hp6_end : p6 + rem6 = h + rimPrepSpace J.n J.m Ω.length := by dsimp only [p6]; wr_linarith only [hp5_end, hrem6]
+  rw [show hp6 = p6 from hhp6]
+  sep_apply Assn.list_le_block hD_bfs.1
+  -- `ordPtr := hp5 + n0 + 1; posPtr := ordPtr + n0`
+  have hord_w1 : p5 + F₀.n < 2 ^ w := by dsimp only [p6] at hp6_end; wr_linarith only [hhF, hp6_end, hSh_n]
+  have hord_w2 : p5 + F₀.n + 1 < 2 ^ w := by dsimp only [p6] at hp6_end; wr_linarith only [hhF, hp6_end, hSh_n]
+  have hpos_w : p5 + F₀.n + 1 + F₀.n < 2 ^ w := by dsimp only [p6] at hp6_end; wr_linarith only [hhF, hp6_end, hSh_n]
+  sep_step; sep_step
+  clear hord_w1 hord_w2 hpos_w
+  let ordP := p5 + G_simp.n + 1
+  have hordP_eq : ordPtr = ordP := by dsimp only [ordP]; wr_linarith only [hordPtr, hSh_n]
+  have hposP_eq : posPtr = ordP + G_simp.n := by wr_linarith only [hposPtr, hordP_eq, hSh_n]
+  rw [hordP_eq, hposP_eq]
+  -- 7. `hp7 := lastPosP(oS, nbS, posPtr, n0, hp6)`
+  have hOm_le : Ω.length ≤ J.n := sites_length_le_n hS
+  have hJ_n_pos : 1 ≤ J.n := by wr_linarith only [hOm4, hOm_le]
+  have hG_n_ge2 : 2 ≤ G_simp.n := by wr_linarith only [hJ_n_pos, hF0_n, hSh_n]
+  have hpos_len : (revBucketScatter D_bfs G_simp.n G_simp.n).2.2.length = G_simp.n :=
+    (revBucketScatter_inv D_bfs G_simp.n hD_props.1 G_simp.n le_rfl).2.2.1
+  have hRDO_raw : RevDistOrder G_simp (outerHub J)
+      (revBucketScatter D_bfs G_simp.n G_simp.n).2.1
+      (revBucketScatter D_bfs G_simp.n G_simp.n).2.2
+      (lastPosList (incNbrList G_simp) (revBucketScatter D_bfs G_simp.n G_simp.n).2.2 G_simp.n) :=
+    revDistOrder_of_scatter hSh_s hConn hG_n_ge2 hhub_ltS hD_bfs
+      (lastPosList_length _ _ _) (fun u hu => lastPosList_getD hu)
+  obtain ⟨ord, hord_def⟩ : ∃ ord, (revBucketScatter D_bfs G_simp.n G_simp.n).2.1 = ord := ⟨_, rfl⟩
+  obtain ⟨pos, hpos_def⟩ : ∃ pos, (revBucketScatter D_bfs G_simp.n G_simp.n).2.2 = pos := ⟨_, rfl⟩
+  rw [hord_def, hpos_def] at hRDO_raw ⊢
+  rw [hpos_def] at hpos_len
+  clear hord_def hpos_def hD_bfs hD_props hConn hhub_ltS
+  obtain ⟨rem7, hrem7⟩ := MinorDecomp.Wram.exists_split_add (A := rem6) (B := G_simp.n)
+    (by wr_linarith only [hrem4_lb, hrem5, hrem6])
+  rw [show rem6 + r = G_simp.n + (rem7 + r) by wr_linarith only [hrem7]]
+  have hlp_fit : p6 + G_simp.n < 2 ^ w := by wr_linarith only [hhF, hp6_end, hrem7]
+  have hlp_stfit : start (incNbrList G_simp) G_simp.n < 2 ^ w := by
+    rw [hstartS]; wr_linarith only [hhF, hp4_end, hp4_def, hsIncS_def]
+  sep_step from (incNbrList G_simp, pos, G_simp.n, rem7 + r)
+  clear hLP hGlt hlp_fit hlp_stfit
+  let p7 := p6 + G_simp.n
+  have hhp7_eq : hp7 = p7 := by dsimp only [p7]; wr_linarith only [hhp7]
+  have hp7_end : p7 + rem7 = h + rimPrepSpace J.n J.m Ω.length := by dsimp only [p7]; wr_linarith only [hp6_end, hrem7]
+  rw [hhp7_eq]
+  sep_apply Assn.list_le_block hpos_len
+  obtain ⟨lastPos, hlp_def⟩ : ∃ lp, lastPosList (incNbrList G_simp) pos G_simp.n = lp := ⟨_, rfl⟩
+  rw [hlp_def] at hRDO_raw ⊢
+  clear hlp_def
+  -- Unpack `F_p3` and `F_hdr` and put `Assn.free h 7` at head, then ONE `se_store_hdr_ret` call!!
+  sep_apply hF_p3.symm
+  sep_apply hF_hdr.symm
+  obtain ⟨F_all, hF_all⟩ := pack_exists
+    (Assn.list a (Society.mk J Ω).encode * Assn.list (h + 7) F₀.encode *
+     Assn.block p1 sInc0 * Assn.block p2 sShad0 *
+     Assn.block (p3 + G_simp.n + 1 + (G_simp.m + G_simp.m)) (G_simp.m + G_simp.m) *
+     Assn.block (p4 + G_simp.n) G_simp.n * Assn.block p4 G_simp.n *
+     Assn.block p5 (G_simp.n + 1) * Assn.list ordP ord *
+     Assn.adj p3 (p3 + G_simp.n + 1) G_simp.n (incNbrList G_simp) *
+     Assn.block (ordP + G_simp.n) G_simp.n * Assn.list p6 lastPos *
+     Assn.free p7 (rem7 + r))
+  sep_apply hF_all
+  refine se_store_hdr_ret (rBase := 1) (h := h) (rRet := 19) (rs := [4, 13, 14, 17, 16, 3, 6])
+    rfl (show h + 7 < 2 ^ w by wr_linarith only [hhF, hsp_def]) ?_
+  dsimp only [List.map, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
+    List.prod_cons, List.prod_nil, rimPrepSpec, Outcome.value]
+  rw [mul_one, hF0_def]
+  have hgap1 : Assn.block p1 sInc0 * Assn.block p2 sShad0 = Assn.block p1 (p3 - p1) := by
+    rw [← hp2_def, block_merge_len]; congr 1
+    exact (Nat.sub_eq_of_eq_add (by wr_linarith only [hp2_def, hp3_def])).symm
+  have hgap2 :
+      Assn.block (p3 + G_simp.n + 1 + (G_simp.m + G_simp.m)) (G_simp.m + G_simp.m) *
+      Assn.block p4 G_simp.n * Assn.block (p4 + G_simp.n) G_simp.n * Assn.block p5 (G_simp.n + 1) =
+      Assn.block (p3 + G_simp.n + 1 + 2 * G_simp.m) (ordP - (p3 + G_simp.n + 1 + 2 * G_simp.m)) := by
+    have h4 : p4 = p3 + G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m) := by
+      wr_linarith only [hp4_def, hsIncS_def]
+    have h5 : p5 = p3 + G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m) + G_simp.n + G_simp.n := by
+      dsimp only [p5]; wr_linarith only [h4]
+    rw [h4, h5, rimPrep_gap2_merge,
+        show p3 + G_simp.n + 1 + (G_simp.m + G_simp.m) = p3 + G_simp.n + 1 + 2 * G_simp.m by wr_linarith only]
+    congr 1
+    exact (Nat.sub_eq_of_eq_add (by dsimp only [ordP]; wr_linarith only [h5])).symm
+  have hgap3 : Assn.block (ordP + G_simp.n) G_simp.n =
+      Assn.block (ordP + F₀.n) (p6 - (ordP + F₀.n)) := by
+    rw [hSh_n]; congr 1
+    exact (Nat.sub_eq_of_eq_add (by dsimp only [p6, ordP]; wr_linarith only [hSh_n])).symm
+  have hgapP : h + 7 = h + 7 ∧ h + 7 + F₀.encode.length ≤ p3 ∧ p3 + G_simp.n + 1 = p3 + F₀.n + 1 ∧
+      p3 + G_simp.n + 1 + 2 * G_simp.m ≤ ordP ∧ ordP + F₀.n ≤ p6 ∧ p7 = p6 + F₀.n :=
+    ⟨rfl, by wr_linarith only [hp1_def, hp2_def, hp3_def], by wr_linarith only [hSh_n],
+     by dsimp only [ordP, p5]; wr_linarith only [hp4_def, hsIncS_def],
+     by dsimp only [p6, ordP]; wr_linarith only [hSh_n], by dsimp only [p7]; wr_linarith only [hSh_n]⟩
+  have hfold_gap :
+      Assn.list h [h + 7, p3, p3 + G_simp.n + 1, ordP, p6, F₀.n, F₀.m] *
+      Assn.block p1 (p3 - p1) *
+      Assn.block (p3 + G_simp.n + 1 + 2 * G_simp.m) (ordP - (p3 + G_simp.n + 1 + 2 * G_simp.m)) *
+      Assn.block (ordP + F₀.n) (p6 - (ordP + F₀.n)) =
+      rimPrepGapAssn h (h + 7) p3 (p3 + G_simp.n + 1) ordP p6 p7 F₀ G_simp := by
+    unfold rimPrepGapAssn
+    rw [list7_eq_pts, Assn.pure_of_holds hgapP, mul_one, hp1_def]
+  refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of a (Assn.le_iSup_of h (Assn.le_iSup_of (h + 7)
+    (Assn.le_iSup_of p3 (Assn.le_iSup_of (p3 + G_simp.n + 1) (Assn.le_iSup_of ordP
+      (Assn.le_iSup_of p6 (Assn.le_iSup_of G_simp (Assn.le_iSup_of ord
+        (Assn.le_iSup_of pos (Assn.le_iSup_of lastPos le_rfl))))))))))) le_rfl)
+  have hfacts :
+      [a, h] = [a, h] ∧
+      h + 7 ≤ p7 ∧ p7 ≤ h + rimPrepSpace J.n J.m Ω.length ∧
+      G_simp.IsSimple ∧ G_simp.n = F₀.n ∧ G_simp.adj = F₀.adj ∧ G_simp.m ≤ F₀.m ∧
+      RevDistOrder G_simp (outerHub J) ord pos lastPos ∧
+      h + 7 + F₀.encode.length ≤ p7 ∧
+      p3 + F₀.n + 1 ≤ p7 ∧
+      p3 + G_simp.n + 1 + 2 * G_simp.m ≤ p7 ∧
+      ordP + F₀.n ≤ p7 ∧
+      p6 + F₀.n ≤ p7 :=
+    ⟨rfl, by dsimp only [p7, p6, p5]; wr_linarith only [hp1_def, hp2_def, hp3_def, hp4_def],
+     by wr_linarith only [hp7_end], hSh_s, hSh_n, hSh_adj, hmSh0, hRDO_raw,
+     by dsimp only [p7, p6, p5]; wr_linarith only [hp1_def, hp2_def, hp3_def, hp4_def],
+     by dsimp only [p7, p6, p5]; wr_linarith only [hp4_def, hsIncS_def, hSh_n],
+     by dsimp only [p7, p6, p5]; wr_linarith only [hp4_def, hsIncS_def],
+     by dsimp only [p7, p6, ordP]; wr_linarith only [hSh_n],
+     by dsimp only [p7]; wr_linarith only [hSh_n]⟩
+  rw [Assn.pure_of_holds hfacts, one_mul]
+  refine finish_with_gc_free (a := p7 + r) (n := rem7) ?_ hc
+  refine le_of_eq ?_
+  rw [← hF_all, show rem7 + r = r + rem7 from Nat.add_comm rem7 r,
+      Assn.free_add' p7 r rem7,
+      ← hfold_gap, ← hgap1, ← hgap2, ← hgap3,
+      show Assn.adj p3 (p3 + G_simp.n + 1) G_simp.n (incNbrList G_simp) =
+        Assn.adj p3 (p3 + G_simp.n + 1) F₀.n (incNbrList G_simp) by rw [hSh_n]]
+  ac_rfl
 
-set_option maxHeartbeats 1200000 in
 public theorem rimPrep_meets {w d b : ℕ} {P : Program}
     {f buildAugP incP shadP bfsP revOrdP lastPosP : ℕ}
     (hp : P.procs[f]? = some (rimPrep buildAugP incP shadP bfsP revOrdP lastPosP))
@@ -441,364 +719,124 @@ public theorem rimPrep_meets {w d b : ℕ} {P : Program}
   have hF0_enc : F₀.encode.length = 2 + 2 * F₀.m := graph_encode_length F₀
   have hsp_def : rimPrepSpace J.n J.m Ω.length = 9 * (J.n + 1) + 13 * F₀.m + 14 := by
     unfold rimPrepSpace; rw [hF0_m]
-  have hcost_def : rimPrepCost J.n J.m Ω.length = 80 * J.m + 180 * Ω.length + 475 * (J.n + 1) + 750 * F₀.m + 1240 := by
-    unfold rimPrepCost; rw [hF0_m]
   have hw1 : 1 < 2 ^ w := by wr_omega
   have hInc' := hInc hw1
   have hShad' := hShad hw1
   clear hInc hShad
   have ha0 : 0 < (Society.mk J Ω).encode.length := by rw [society_encode_length]; wr_omega
-  -- `nJ := mem[a]; n0 := nJ + 1; f0Ptr := h + 7`
   sep_step
   rw [society_encode_get0 (Society.mk J Ω)] at hnJ; subst hnJ
   sep_step; sep_step
-  -- Reserve 7 header cells (kept as one `Assn.free h 7` atom until the final stores)
-  obtain ⟨rem1, hrem1⟩ := exists_split_add (A := rimPrepSpace J.n J.m Ω.length)
+  have hn0_F0 : n0 = F₀.n := by wr_linarith only [hn0, hF0_n]
+  obtain ⟨rem1, hrem1⟩ := MinorDecomp.Wram.exists_split_add (A := rimPrepSpace J.n J.m Ω.length)
     (B := 7 + F₀.encode.length) (by wr_linarith only [hF0_n, hF0_enc, hsp_def])
-  rw [show rimPrepSpace J.n J.m Ω.length + r = 7 + (F₀.encode.length + (rem1 + r)) by wr_linarith only [hrem1]]
-  sep_apply Assn.free_add' h 7 (F₀.encode.length + (rem1 + r))
-  -- 1. `hp1 := buildAugP(a, f0Ptr)`
+  sep_apply free_split_eq (a := h) (b := 7) (c := F₀.encode.length + (rem1 + r)) (by wr_linarith only [hrem1])
   rw [← hF0_def] at hF0_enc ⊢
   sep_step from (Society.mk J Ω, rem1 + r)
   clear hAug
   rw [hF0_def] at hF0_enc hhp1 ⊢
-  have hhp1_eq : hp1 = h + 7 + F₀.encode.length := hhp1
-  rw [hhp1_eq]
-  -- `m0 := mem[f0Ptr + 1]`
+  let p1 := h + 7 + F₀.encode.length
+  have hp1_end : p1 + rem1 = h + rimPrepSpace J.n J.m Ω.length := by dsimp only [p1]; wr_linarith only [hrem1]
+  rw [show hp1 = p1 from hhp1]
+  obtain ⟨F_hdr, hF_hdr⟩ := pack_exists (Assn.free h 7 * Assn.list a (Society.mk J Ω).encode)
+  sep_apply hF_hdr
   have hf0_1 : 1 < F₀.encode.length := by wr_linarith only [hF0_enc]
   sep_step
   rw [graph_encode_get1 F₀] at hm0; subst hm0
-  -- 2. `hp2 := incP(f0Ptr, hp1)` (takes `Assn.tank` with `r = 0`)
-  wr_set sInc0 := F₀.n + 1 + (F₀.m + F₀.m) + (F₀.m + F₀.m)
-  have hsInc0_def : sInc0 = F₀.n + 1 + 4 * F₀.m := by dsimp only [sInc0]; wr_linarith only
-  obtain ⟨rem2, hrem2⟩ := exists_split_add (A := rem1) (B := sInc0)
-    (by wr_linarith only [hrem1, hF0_n, hF0_enc, hsp_def, hsInc0_def])
-  rw [show rem1 + r = sInc0 + (rem2 + r) by wr_linarith only [hrem2]]
-  sep_apply Assn.free_add' (h + 7 + F₀.encode.length) sInc0 (rem2 + r)
-  apply se_pull_free_to_tank (a := h + 7 + F₀.encode.length) (n := sInc0)
-  have hinc0_g : h + 7 + 1 + 1 < 2 ^ w := by wr_linarith only [hhF, hsp_def, hF0_enc]
-  have hinc0_h : h + 7 + F₀.encode.length + F₀.n + 1 + (F₀.m + F₀.m) + (F₀.m + F₀.m) < 2 ^ w := by
-    wr_linarith only [hhF, hrem1, hrem2, hsInc0_def]
+  let sInc0 := F₀.n + 1 + (F₀.m + F₀.m) + (F₀.m + F₀.m)
+  obtain ⟨rem2, hrem2⟩ := MinorDecomp.Wram.exists_split_add (A := rem1) (B := sInc0)
+    (by dsimp only [sInc0]; wr_linarith only [hrem1, hF0_n, hF0_enc, hsp_def])
+  sep_apply free_split_eq (a := p1) (b := sInc0) (c := rem2 + r) (by wr_linarith only [hrem2])
+  apply se_pull_free_to_tank (a := p1) (n := sInc0)
+  have hinc0_g : h + 7 + 1 + 1 < 2 ^ w := by wr_linarith only [hhF, hsp_def]
+  have hinc0_h : p1 + F₀.n + 1 + (F₀.m + F₀.m) + (F₀.m + F₀.m) < 2 ^ w := by
+    dsimp only [sInc0] at hrem2; wr_linarith only [hhF, hp1_end, hrem2]
   sep_step from (F₀, 0)
   clear hinc0_g hinc0_h
-  sep_apply tank_zero_eq_one
-  have hhp2_eq : hp2 = h + 7 + F₀.encode.length + sInc0 := by
-    rw [hhp2]; dsimp only [sInc0]; simp only [Nat.add_assoc]
-  rw [hhp2_eq]
-  -- `oF0 := hp1; nbF0 := hp1 + n0 + 1; ebF0 := nbF0 + m0 + m0`
-  have hnbF0_w1 : h + 7 + F₀.encode.length + n0 < 2 ^ w := by wr_linarith only [hhF, hrem1, hrem2, hsInc0_def, hn0, hF0_n]
-  have hnbF0_w2 : h + 7 + F₀.encode.length + n0 + 1 < 2 ^ w := by wr_linarith only [hhF, hrem1, hrem2, hsInc0_def, hn0, hF0_n]
-  have hebF0_w1 : h + 7 + F₀.encode.length + n0 + 1 + F₀.m < 2 ^ w := by wr_linarith only [hhF, hrem1, hrem2, hsInc0_def, hn0, hF0_n]
-  have hebF0_w2 : h + 7 + F₀.encode.length + n0 + 1 + F₀.m + F₀.m < 2 ^ w := by wr_linarith only [hhF, hrem1, hrem2, hsInc0_def, hn0, hF0_n]
+  sep_apply MinorDecomp.tank_zero_eq_one
+  let p2 := p1 + sInc0
+  have hp2_end : p2 + rem2 = h + rimPrepSpace J.n J.m Ω.length := by dsimp only [p2]; wr_linarith only [hp1_end, hrem2]
+  rw [show hp2 = p2 by dsimp only [p2, sInc0]; wr_linarith only [hhp2]]
+  have hnbF0_w1 : p1 + n0 < 2 ^ w := by dsimp only [p2, sInc0] at hp2_end; wr_linarith only [hhF, hp2_end, hn0_F0]
+  have hnbF0_w2 : p1 + n0 + 1 < 2 ^ w := by dsimp only [p2, sInc0] at hp2_end; wr_linarith only [hhF, hp2_end, hn0_F0]
+  have hebF0_w1 : p1 + n0 + 1 + F₀.m < 2 ^ w := by dsimp only [p2, sInc0] at hp2_end; wr_linarith only [hhF, hp2_end, hn0_F0]
+  have hebF0_w2 : p1 + n0 + 1 + F₀.m + F₀.m < 2 ^ w := by dsimp only [p2, sInc0] at hp2_end; wr_linarith only [hhF, hp2_end, hn0_F0]
   sep_step; sep_step; sep_step
   clear hnbF0_w1 hnbF0_w2 hebF0_w1 hebF0_w2
-  have hnbF0_eq : nbF0 = h + 7 + F₀.encode.length + F₀.n + 1 := by
-    rw [hnbF0, hn0, ← hF0_n]
-  have hebF0_eq : ebF0 = h + 7 + F₀.encode.length + F₀.n + 1 + (F₀.m + F₀.m) := by
-    rw [hebF0, hnbF0_eq]; wr_linarith only
+  have hnbF0_eq : nbF0 = p1 + F₀.n + 1 := by wr_linarith only [hnbF0, hn0_F0]
+  have hebF0_eq : ebF0 = p1 + F₀.n + 1 + (F₀.m + F₀.m) := by wr_linarith only [hebF0, hnbF0_eq]
   rw [hnbF0_eq, hebF0_eq]
-  -- 3. `hp3 := shadP(oF0, nbF0, ebF0, n0, m0, hp2)` (takes `Assn.tank` with `r = 0`)
-  wr_set sShad0 := 1 + 1 + (F₀.m + F₀.m) + F₀.m + F₀.n
-  have hsShad0_def : sShad0 = 2 + 3 * F₀.m + F₀.n := by dsimp only [sShad0]; wr_linarith only
-  obtain ⟨rem3, hrem3⟩ := exists_split_add (A := rem2) (B := sShad0)
-    (by wr_linarith only [hrem1, hrem2, hF0_n, hF0_enc, hsp_def, hsInc0_def, hsShad0_def])
-  rw [show rem2 + r = sShad0 + (rem3 + r) by wr_linarith only [hrem3]]
-  sep_apply Assn.free_add' (h + 7 + F₀.encode.length + sInc0) sShad0 (rem3 + r)
-  apply se_pull_free_to_tank (a := h + 7 + F₀.encode.length + sInc0) (n := sShad0)
-  have hshad0_fit : h + 7 + F₀.encode.length + sInc0 + 1 + 1 + (F₀.m + F₀.m) + F₀.m + F₀.n < 2 ^ w := by
-    wr_linarith only [hhF, hrem1, hrem2, hrem3, hsShad0_def]
+  let sShad0 := 1 + 1 + (F₀.m + F₀.m) + F₀.m + F₀.n
+  obtain ⟨rem3, hrem3⟩ := MinorDecomp.Wram.exists_split_add (A := rem2) (B := sShad0)
+    (by dsimp only [sInc0, sShad0] at hrem2 ⊢; wr_linarith only [hrem1, hrem2, hF0_n, hF0_enc, hsp_def])
+  sep_apply free_split_eq (a := p2) (b := sShad0) (c := rem3 + r) (by wr_linarith only [hrem3])
+  apply se_pull_free_to_tank (a := p2) (n := sShad0)
+  have hshad0_fit : p2 + 1 + 1 + (F₀.m + F₀.m) + F₀.m + F₀.n < 2 ^ w := by
+    dsimp only [sShad0] at hrem3; wr_linarith only [hhF, hp2_end, hrem3]
   sep_step from (F₀, 0)
   clear hShad' hshad0_fit
-  sep_apply tank_zero_eq_one
-  have hhp3_eq : hp3 = h + 7 + F₀.encode.length + sInc0 + sShad0 := by
-    rw [hhp3]; dsimp only [sShad0]; simp only [Nat.add_assoc]
-  rw [hhp3_eq]
-  -- Immediately fold `incAssn` of `F₀` into a block, and unpack `simpleShadowAssn`!
+  sep_apply MinorDecomp.tank_zero_eq_one
+  let p3 := p2 + sShad0
+  have hp3_end : p3 + rem3 = h + rimPrepSpace J.n J.m Ω.length := by dsimp only [p3]; wr_linarith only [hp2_end, hrem3]
+  rw [show hp3 = p3 by dsimp only [p3, sShad0]; wr_linarith only [hhp3]]
   sep_apply incAssn_le_block hF0_val
-  sep_apply simpleShadowAssn_unfold (h + 7 + F₀.encode.length + sInc0) F₀
+  sep_apply simpleShadowAssn_unfold p2 F₀
   have hSh0 : IsSimpleShadow F₀ G_simp origE := by assumption
   have hmSh0 : G_simp.m ≤ F₀.m := by assumption
   have hSh_n : G_simp.n = F₀.n := hSh0.1
   have hSh_s : G_simp.IsSimple := hSh0.2.1
   have hSh_adj : G_simp.adj = F₀.adj := hSh0.2.2.1
-  -- 4. `hp4 := incP(hp2, hp3)` (takes `Assn.tank` with `r = 0`)
+  let sIncS := G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m)
+  have hrem3_lb : sIncS + 6 * G_simp.n + 1 ≤ rem3 := by
+    dsimp only [sInc0, sShad0, sIncS] at hrem2 hrem3 ⊢
+    wr_linarith only [hrem1, hrem2, hrem3, hF0_n, hF0_enc, hsp_def, hSh_n, hmSh0]
+  obtain ⟨rem4, hrem4⟩ := MinorDecomp.Wram.exists_split_add (A := rem3) (B := sIncS) (by wr_linarith only [hrem3_lb])
+  sep_apply free_split_eq (a := p3) (b := sIncS) (c := rem4 + r) (by wr_linarith only [hrem4])
+  apply se_pull_free_to_tank (a := p3) (n := sIncS)
+  have hincS_g : p2 + 1 + 1 < 2 ^ w := by dsimp only [p3, sShad0] at hp3_end; wr_linarith only [hhF, hp3_end]
+  have hincS_h : p3 + G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m) < 2 ^ w := by
+    dsimp only [sIncS] at hrem4; wr_linarith only [hhF, hp3_end, hrem4]
   have hG_val : G_simp.IsValid := hSh_s.1
-  wr_set sIncS := G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m)
-  have hsIncS_def : sIncS = G_simp.n + 1 + 4 * G_simp.m := by dsimp only [sIncS]; wr_linarith only
-  have htot_le : 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + 6 * G_simp.n + 1 ≤
-      rimPrepSpace J.n J.m Ω.length := by
-    wr_linarith only [hF0_n, hF0_enc, hsp_def, hSh_n, hmSh0, hsInc0_def, hsShad0_def, hsIncS_def]
-  obtain ⟨rem4, hrem4⟩ := exists_split_add (A := rem3) (B := sIncS)
-    (by wr_linarith only [hrem1, hrem2, hrem3, htot_le])
-  rw [show rem3 + r = sIncS + (rem4 + r) by wr_linarith only [hrem4]]
-  sep_apply Assn.free_add' (h + 7 + F₀.encode.length + sInc0 + sShad0) sIncS (rem4 + r)
-  apply se_pull_free_to_tank (a := h + 7 + F₀.encode.length + sInc0 + sShad0) (n := sIncS)
-  have hincS_g : h + 7 + F₀.encode.length + sInc0 + 1 + 1 < 2 ^ w := by
-    wr_linarith only [hhF, htot_le, hsShad0_def]
-  have hincS_h : h + 7 + F₀.encode.length + sInc0 + sShad0 + G_simp.n + 1 + (G_simp.m + G_simp.m) +
-      (G_simp.m + G_simp.m) < 2 ^ w := by
-    wr_linarith only [hhF, htot_le, hsIncS_def]
   sep_step from (G_simp, 0)
   clear hInc' hG_val hincS_g hincS_h
-  sep_apply tank_zero_eq_one
-  have hhp4_eq : hp4 = h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS := by
-    rw [hhp4]; dsimp only [sIncS]; simp only [Nat.add_assoc]
-  rw [hhp4_eq]
-  -- Fold `simpleShadowAssn` of `F₀` into a block (1–2 atoms per `sep_apply`, exact syntactic match!)
-  sep_apply Assn.list_le_block (show G_simp.encode.length = 1 + 1 + (G_simp.m + G_simp.m) by
-    rw [graph_encode_length]; wr_linarith only)
-  sep_apply Assn.list_le_block hSh0.2.2.2.1
-  sep_apply block_merge_sub2 (a := h + 7 + F₀.encode.length + sInc0)
-    (show G_simp.m + G_simp.m ≤ F₀.m + F₀.m by wr_linarith only [hmSh0])
-  sep_apply block_merge_eq (a := h + 7 + F₀.encode.length + sInc0)
-    (b := h + 7 + F₀.encode.length + sInc0 + 1 + 1 + (F₀.m + F₀.m))
-    (n := 1 + 1 + (F₀.m + F₀.m)) (m := G_simp.m) (by wr_linarith only)
-  sep_apply block_merge_sub3 (a := h + 7 + F₀.encode.length + sInc0) (p := F₀.m + F₀.m) hmSh0
-  sep_apply block_merge_eq (a := h + 7 + F₀.encode.length + sInc0)
-    (b := h + 7 + F₀.encode.length + sInc0 + 1 + 1 + (F₀.m + F₀.m) + F₀.m)
-    (n := 1 + 1 + (F₀.m + F₀.m) + F₀.m) (m := F₀.n) (by wr_linarith only)
-  -- Split `incAssn` of `G_simp` into `Assn.adj` + `ebS` block
+  sep_apply MinorDecomp.tank_zero_eq_one
+  let p4 := p3 + sIncS
+  have hp4_end : p4 + rem4 = h + rimPrepSpace J.n J.m Ω.length := by dsimp only [p4]; wr_linarith only [hp3_end, hrem4]
+  rw [show hp4 = p4 by dsimp only [p4, sIncS]; wr_linarith only [hhp4]]
+  sep_apply simpleShadow_parts_le_block hSh0 hmSh0
   unfold incAssn
-  have hebS_blk : Assn.list (h + 7 + F₀.encode.length + sInc0 + sShad0 + G_simp.n + 1 + (G_simp.m + G_simp.m))
+  have hebS_blk : Assn.list (p3 + G_simp.n + 1 + (G_simp.m + G_simp.m))
       (targets G_simp.n (incEidList G_simp)) ≤
-      Assn.block (h + 7 + F₀.encode.length + sInc0 + sShad0 + G_simp.n + 1 + (G_simp.m + G_simp.m)) (G_simp.m + G_simp.m) :=
+      Assn.block (p3 + G_simp.n + 1 + (G_simp.m + G_simp.m)) (G_simp.m + G_simp.m) :=
     Assn.list_le_block (length_targets_incEidList hSh_s.1)
   sep_apply hebS_blk
-  -- `oS := hp3; nbS := hp3 + n0 + 1`
-  have hnbS_w1 : h + 7 + F₀.encode.length + sInc0 + sShad0 + n0 < 2 ^ w := by
-    wr_linarith only [hhF, htot_le, hsIncS_def, hn0, hF0_n, hSh_n]
-  have hnbS_w2 : h + 7 + F₀.encode.length + sInc0 + sShad0 + n0 + 1 < 2 ^ w := by
-    wr_linarith only [hhF, htot_le, hsIncS_def, hn0, hF0_n, hSh_n]
+  obtain ⟨F_p3, hF_p3⟩ := pack_exists
+    (packAssn F_hdr * Assn.list (h + 7) F₀.encode * Assn.block p1 sInc0 * Assn.block p2 sShad0 *
+      Assn.block (p3 + G_simp.n + 1 + (G_simp.m + G_simp.m)) (G_simp.m + G_simp.m))
+  sep_apply hF_p3
+  have hnbS_w1 : p3 + n0 < 2 ^ w := by dsimp only [p4, sIncS] at hp4_end; wr_linarith only [hhF, hp4_end, hn0_F0, hSh_n]
+  have hnbS_w2 : p3 + n0 + 1 < 2 ^ w := by dsimp only [p4, sIncS] at hp4_end; wr_linarith only [hhF, hp4_end, hn0_F0, hSh_n]
   sep_step; sep_step
   clear hnbS_w1 hnbS_w2
-  have hnbS_eq : nbS = h + 7 + F₀.encode.length + sInc0 + sShad0 + G_simp.n + 1 := by
-    wr_linarith only [hnbS, hSh_n, hF0_n, hn0]
-  rw [hnbS_eq]
-  -- 5. `hp5 := bfsP(oS, nbS, n0, nJ, hp4)` (takes `Assn.tank` with `r = 0`)
-  obtain ⟨rem5, hrem5⟩ := exists_split_add (A := rem4) (B := G_simp.n + G_simp.n)
-    (by wr_linarith only [hrem1, hrem2, hrem3, hrem4, htot_le])
-  rw [show rem4 + r = G_simp.n + G_simp.n + (rem5 + r) by wr_linarith only [hrem5]]
-  sep_apply Assn.free_add' (h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS) (G_simp.n + G_simp.n) (rem5 + r)
-  apply se_pull_free_to_tank (a := h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS) (n := G_simp.n + G_simp.n)
-  have hGlt : ∀ u < G_simp.n, ∀ v ∈ incNbrList G_simp u, v < G_simp.n := fun _ _ _ hv =>
-    incNbrList_lt hSh_s.1 hv
-  have hstartS : start (incNbrList G_simp) G_simp.n = G_simp.m + G_simp.m :=
-    start_incNbrList_eq hSh_s.1
-  have hJn_ltS : J.n < G_simp.n := by wr_linarith only [hSh_n, hF0_n]
-  have hbfs_fit : h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n < 2 ^ w := by
-    wr_linarith only [hhF, htot_le]
-  sep_step from (G_simp.n, incNbrList G_simp, J.n, 0)
-  clear hBfs hJn_ltS hbfs_fit
-  sep_apply tank_zero_eq_one
-  have hhp5_eq : hp5 = h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n := by
-    wr_linarith only [hhp5]
-  rw [hhp5_eq]
-  -- Unpack `Assn.dists`!
-  sep_apply dists_unfold (h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS) G_simp.n (incNbrList G_simp) J.n
-  have hD_bfs : BfsDist G_simp.n (incNbrList G_simp) J.n D_bfs := by assumption
-  have hConn : G_simp.IsConnectedSet {v | v < G_simp.n} :=
-    rimAugGraph_connected_of_hyp hH (by rw [hF0_def]; exact hSh_n) (by rw [hF0_def]; exact hSh_adj)
-  have hhub_ltS : outerHub J < G_simp.n := by unfold outerHub; wr_linarith only [hSh_n, hF0_n]
-  have hD_props := bfsDist_of_connected hSh_s hConn hhub_ltS hD_bfs
-  -- 6. `hp6 := revOrdP(hp4, n0, hp5)`
-  obtain ⟨rem6, hrem6⟩ := exists_split_add (A := rem5) (B := G_simp.n + 1 + G_simp.n + G_simp.n)
-    (by wr_linarith only [hrem1, hrem2, hrem3, hrem4, hrem5, htot_le])
-  rw [show rem5 + r = G_simp.n + 1 + G_simp.n + G_simp.n + (rem6 + r) by wr_linarith only [hrem6]]
-  have hD_len : D_bfs.length = G_simp.n := hD_bfs.1
-  have hG_n_pos : 0 < G_simp.n := by wr_linarith only [hSh_n, hF0_n]
-  have hD_lt : ∀ v < G_simp.n, D_bfs.getD v 0 < G_simp.n := hD_props.1
-  have hrev_fit : h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n +
-      G_simp.n + 1 + G_simp.n + G_simp.n < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  sep_step from (D_bfs, G_simp.n, rem6 + r)
-  clear hRev hD_len hG_n_pos hD_lt hrev_fit
-  have hhp6_eq : hp6 = h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n +
-      G_simp.n + 1 + G_simp.n + G_simp.n := by wr_linarith only [hhp6]
-  rw [hhp6_eq]
-  -- Fold `D_bfs` into a block!
-  sep_apply Assn.list_le_block hD_bfs.1
-  -- `ordPtr := hp5 + n0 + 1; posPtr := ordPtr + n0`
-  have hord_w1 : h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n + n0 < 2 ^ w := by
-    wr_linarith only [hhF, htot_le, hn0, hF0_n, hSh_n]
-  have hord_w2 : h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n + n0 + 1 < 2 ^ w := by
-    wr_linarith only [hhF, htot_le, hn0, hF0_n, hSh_n]
-  have hpos_w : h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n + n0 + 1 + n0 < 2 ^ w := by
-    wr_linarith only [hhF, htot_le, hn0, hF0_n, hSh_n]
-  sep_step; sep_step
-  clear hord_w1 hord_w2 hpos_w
-  have hordP_eq : ordPtr = h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n +
-      G_simp.n + 1 := by wr_linarith only [hordPtr, hSh_n, hF0_n, hn0]
-  rw [hordP_eq]
-  -- 7. `hp7 := lastPosP(oS, nbS, posPtr, n0, hp6)`
-  have hOm_le : Ω.length ≤ J.n := sites_length_le_n hS
-  have hJ_n_pos : 1 ≤ J.n := by wr_linarith only [hOm4, hOm_le]
-  have hG_n_ge2 : 2 ≤ G_simp.n := by wr_linarith only [hJ_n_pos, hF0_n, hSh_n]
-  have hpos_len : (revBucketScatter D_bfs G_simp.n G_simp.n).2.2.length = G_simp.n :=
-    (revBucketScatter_inv D_bfs G_simp.n hD_props.1 G_simp.n le_rfl).2.2.1
-  have hRDO_raw : RevDistOrder G_simp (outerHub J)
-      (revBucketScatter D_bfs G_simp.n G_simp.n).2.1
-      (revBucketScatter D_bfs G_simp.n G_simp.n).2.2
-      (lastPosList (incNbrList G_simp) (revBucketScatter D_bfs G_simp.n G_simp.n).2.2 G_simp.n) :=
-    revDistOrder_of_scatter hSh_s hConn hG_n_ge2 hhub_ltS hD_bfs
-      (lastPosList_length _ _ _) (fun u hu => lastPosList_getD hu)
-  obtain ⟨ord, hord_def⟩ : ∃ ord, (revBucketScatter D_bfs G_simp.n G_simp.n).2.1 = ord := ⟨_, rfl⟩
-  obtain ⟨pos, hpos_def⟩ : ∃ pos, (revBucketScatter D_bfs G_simp.n G_simp.n).2.2 = pos := ⟨_, rfl⟩
-  rw [hord_def, hpos_def] at hRDO_raw ⊢
-  rw [hpos_def] at hpos_len
-  clear hord_def hpos_def hD_bfs hD_props hConn hhub_ltS hSh0
-  obtain ⟨rem7, hrem7⟩ := exists_split_add (A := rem6) (B := G_simp.n)
-    (by wr_linarith only [hrem1, hrem2, hrem3, hrem4, hrem5, hrem6, htot_le])
-  rw [show rem6 + r = G_simp.n + (rem7 + r) by wr_linarith only [hrem7]]
-  have hlp_fit : h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n +
-      G_simp.n + 1 + G_simp.n + G_simp.n + G_simp.n < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  have hlp_stfit : start (incNbrList G_simp) G_simp.n < 2 ^ w := by
-    rw [hstartS]; wr_linarith only [hhF, htot_le, hsIncS_def]
-  sep_step from (incNbrList G_simp, pos, G_simp.n, rem7 + r)
-  clear hLP hGlt hlp_fit hlp_stfit
-  have hhp7_eq : hp7 = h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n +
-      G_simp.n + 1 + G_simp.n + G_simp.n + G_simp.n := by wr_linarith only [hhp7]
-  rw [hhp7_eq]
-  -- Fold `pos` into a block and abstract `lastPos`!
-  sep_apply Assn.list_le_block hpos_len
-  obtain ⟨lastPos, hlp_def⟩ : ∃ lp, lastPosList (incNbrList G_simp) pos G_simp.n = lp := ⟨_, rfl⟩
-  rw [hlp_def] at hRDO_raw ⊢
-  clear hlp_def
-  -- Pre-prove `< 2 ^ w` bounds cleanly (using `linarith only` so `omega`/`nlinarith` never blow up!)
-  have hst_w1 : h + 1 < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  have hst_w2 : h + 2 < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  have hst_w3 : h + 3 < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  have hst_w4 : h + 4 < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  have hst_w5 : h + 5 < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  have hst_w6 : h + 6 < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  have hst_v0 : h + 7 < 2 ^ w := by wr_linarith only [hhF, htot_le]
-  have hst_v1 : oS < 2 ^ w := by wr_linarith only [hhF, htot_le, hoS, hhp3_eq]
-  have hst_v2 : h + 7 + F₀.encode.length + sInc0 + sShad0 + G_simp.n + 1 < 2 ^ w := by
-    wr_linarith only [hhF, htot_le, hsIncS_def]
-  have hst_v3 : h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n + G_simp.n + 1 < 2 ^ w := by
-    wr_linarith only [hhF, htot_le]
-  have hst_v4 : h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n +
-      G_simp.n + 1 + G_simp.n + G_simp.n < 2 ^ w := by
-    wr_linarith only [hhF, htot_le]
-  have hst_v5 : n0 < 2 ^ w := by wr_linarith only [hhF, htot_le, hn0, hF0_n, hSh_n]
-  have hst_v6 : F₀.m < 2 ^ w := by wr_linarith only [hhF, htot_le, hF0_enc]
-  -- Unpack `Assn.free h 7` right before the 7 header stores
-  have hhdr_split : Assn.free h 7 =
-      (h ↦ 0) * (h + 1 ↦ 0) * (h + 2 ↦ 0) * (h + 3 ↦ 0) * (h + 4 ↦ 0) * (h + 5 ↦ 0) * (h + 6 ↦ 0) := by
-    simp only [Assn.free, List.replicate, Assn.list_cons, Assn.list_nil, mul_one, Nat.add_assoc]
-    ac_rfl
-  sep_apply hhdr_split
-  -- Store 7-word header at `h .. h + 6`
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  -- Split trailing `Assn.free endA (rem7 + r)` into `Assn.free endA r * Assn.free (endA + r) rem7`
-  rw [show rem7 + r = r + rem7 from Nat.add_comm rem7 r]
-  sep_apply Assn.free_add' (h + 7 + F₀.encode.length + sInc0 + sShad0 + sIncS + G_simp.n + G_simp.n +
-      G_simp.n + 1 + G_simp.n + G_simp.n + G_simp.n) r rem7
-  sep_run
-  rw [hF0_def]
-  wr_set p0 := h + 7 + F₀.encode.length
-  wr_set oS0 := p0 + sInc0 + sShad0
-  wr_set nbS0 := oS0 + G_simp.n + 1
-  wr_set ebS0 := nbS0 + (G_simp.m + G_simp.m)
-  wr_set ordP0 := ebS0 + (G_simp.m + G_simp.m) + G_simp.n + G_simp.n + G_simp.n + 1
-  wr_set lpP0 := ordP0 + G_simp.n + G_simp.n
-  have hgap1 : Assn.block p0 sInc0 * Assn.block (p0 + sInc0) sShad0 =
-      Assn.block p0 (oS0 - p0) := by
-    rw [block_merge_len]
-    congr 1
-    exact (Nat.sub_eq_of_eq_add (by dsimp only [oS0]; wr_linarith only)).symm
-  have hgap2 : Assn.block ebS0 (G_simp.m + G_simp.m) *
-      Assn.block (ebS0 + (G_simp.m + G_simp.m)) G_simp.n *
-      Assn.block (ebS0 + (G_simp.m + G_simp.m) + G_simp.n) G_simp.n *
-      Assn.block (ebS0 + (G_simp.m + G_simp.m) + G_simp.n + G_simp.n) (G_simp.n + 1) =
-      Assn.block (nbS0 + 2 * G_simp.m) (ordP0 - (nbS0 + 2 * G_simp.m)) := by
-    have h1 := block_merge_len ebS0 (G_simp.m + G_simp.m) G_simp.n
-    have h2 := block_merge_len ebS0 (G_simp.m + G_simp.m + G_simp.n) G_simp.n
-    have h3 := block_merge_len ebS0 (G_simp.m + G_simp.m + G_simp.n + G_simp.n) (G_simp.n + 1)
-    rw [show ebS0 + (G_simp.m + G_simp.m + G_simp.n) = ebS0 + (G_simp.m + G_simp.m) + G_simp.n by wr_linarith only] at h2
-    rw [show ebS0 + (G_simp.m + G_simp.m + G_simp.n + G_simp.n) =
-        ebS0 + (G_simp.m + G_simp.m) + G_simp.n + G_simp.n by wr_linarith only] at h3
-    rw [h1, h2, h3, show ebS0 = nbS0 + 2 * G_simp.m by dsimp only [ebS0]; wr_linarith only]
-    congr 1
-    exact (Nat.sub_eq_of_eq_add (by dsimp only [ordP0, ebS0]; wr_linarith only)).symm
-  have hgap3 : Assn.block (ordP0 + G_simp.n) G_simp.n =
-      Assn.block (ordP0 + F₀.n) (lpP0 - (ordP0 + F₀.n)) := by
-    rw [hSh_n]
-    congr 1
-    exact (Nat.sub_eq_of_eq_add (by dsimp only [lpP0]; wr_linarith only [hSh_n])).symm
-  have hoS_eq : oS = oS0 := hoS
-  have hn0_eq : n0 = F₀.n := by wr_linarith only [hn0, hF0_n]
-  have hord_raw : oS0 + sIncS + G_simp.n + G_simp.n + G_simp.n + 1 = ordP0 := by
-    dsimp only [ordP0, ebS0, nbS0, sIncS]; wr_linarith only
-  have hlp_raw : ordP0 + G_simp.n + G_simp.n = lpP0 := rfl
-  have hend_raw : oS0 + sIncS + G_simp.n + G_simp.n + G_simp.n + 1 + G_simp.n + G_simp.n + G_simp.n = lpP0 + F₀.n := by
-    rw [hord_raw, hlp_raw, hSh_n]
-  have hgapP : h + 7 = h + 7 ∧ h + 7 + F₀.encode.length ≤ oS0 ∧ nbS0 = oS0 + F₀.n + 1 ∧
-      nbS0 + 2 * G_simp.m ≤ ordP0 ∧ ordP0 + F₀.n ≤ lpP0 ∧ lpP0 + F₀.n = lpP0 + F₀.n := by
-    refine ⟨rfl, ?_, ?_, ?_, ?_, rfl⟩
-    · dsimp only [oS0, p0]; wr_linarith only
-    · dsimp only [nbS0]; rw [hSh_n]
-    · dsimp only [ordP0, ebS0]; wr_linarith only
-    · dsimp only [lpP0]; wr_linarith only [hSh_n]
-  have hfold_gap :
-      (h ↦ h + 7) * (h + 1 ↦ oS0) * (h + 2 ↦ nbS0) * (h + 3 ↦ ordP0) * (h + 4 ↦ lpP0) *
-      (h + 5 ↦ F₀.n) * (h + 6 ↦ F₀.m) *
-      Assn.block p0 (oS0 - p0) *
-      Assn.block (nbS0 + 2 * G_simp.m) (ordP0 - (nbS0 + 2 * G_simp.m)) *
-      Assn.block (ordP0 + F₀.n) (lpP0 - (ordP0 + F₀.n)) =
-      rimPrepGapAssn h (h + 7) oS0 nbS0 ordP0 lpP0 (lpP0 + F₀.n) F₀ G_simp := by
-    unfold rimPrepGapAssn
-    rw [Assn.pure_of_holds hgapP, mul_one]
-  refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of a (Assn.le_iSup_of h (Assn.le_iSup_of (h + 7)
-    (Assn.le_iSup_of oS0 (Assn.le_iSup_of nbS0 (Assn.le_iSup_of ordP0
-      (Assn.le_iSup_of lpP0 (Assn.le_iSup_of G_simp (Assn.le_iSup_of ord
-        (Assn.le_iSup_of pos (Assn.le_iSup_of lastPos le_rfl))))))))))) le_rfl)
-  rw [hend_raw]
-  have hfacts :
-      [a, h] = [a, h] ∧
-      h + 7 ≤ lpP0 + F₀.n ∧ lpP0 + F₀.n ≤ h + rimPrepSpace J.n J.m Ω.length ∧
-      G_simp.IsSimple ∧ G_simp.n = F₀.n ∧ G_simp.adj = F₀.adj ∧ G_simp.m ≤ F₀.m ∧
-      RevDistOrder G_simp (outerHub J) ord pos lastPos ∧
-      h + 7 + F₀.encode.length ≤ lpP0 + F₀.n ∧
-      oS0 + F₀.n + 1 ≤ lpP0 + F₀.n ∧
-      nbS0 + 2 * G_simp.m ≤ lpP0 + F₀.n ∧
-      ordP0 + F₀.n ≤ lpP0 + F₀.n ∧
-      lpP0 + F₀.n ≤ lpP0 + F₀.n := by
-    refine ⟨rfl, ?_, ?_, hSh_s, hSh_n, hSh_adj, hmSh0, hRDO_raw, ?_, ?_, ?_, ?_, le_rfl⟩
-    · dsimp only [lpP0, ordP0, ebS0, nbS0, oS0, p0]; wr_linarith only
-    · dsimp only [lpP0, ordP0, ebS0, nbS0, oS0, p0]; wr_linarith only [htot_le, hsIncS_def, hSh_n]
-    · dsimp only [lpP0, ordP0, ebS0, nbS0, oS0, p0]; wr_linarith only
-    · dsimp only [lpP0, ordP0, ebS0, nbS0]; wr_linarith only [hSh_n]
-    · dsimp only [lpP0, ordP0, ebS0]; wr_linarith only
-    · dsimp only [lpP0]; wr_linarith only [hSh_n]
-  rw [Assn.pure_of_holds hfacts, one_mul]
-  refine finish_with_gc (a := lpP0 + F₀.n + r) (n := rem7) ?_ ?_
-  · refine le_of_eq ?_
-    simp only [List.prod_cons, List.prod_nil, mul_one]
-    have hnb_raw : oS0 + sIncS = ebS0 + (G_simp.m + G_simp.m) := by
-      dsimp only [ebS0, nbS0, sIncS]; wr_linarith only
-    have hord_raw2 : oS0 + sIncS + G_simp.n + G_simp.n + G_simp.n + 1 = ordP0 := hord_raw
-    have hlp_raw2 : oS0 + sIncS + G_simp.n + G_simp.n + G_simp.n + 1 + G_simp.n + G_simp.n = lpP0 := by
-      rw [hord_raw, hlp_raw]
-    rw [hoS_eq, hn0_eq, hoF0, hlp_raw2, hord_raw2, hnb_raw,
-        ← hfold_gap, ← hgap1, ← hgap2, ← hgap3,
-        show Assn.adj oS0 nbS0 G_simp.n (incNbrList G_simp) = Assn.adj oS0 nbS0 F₀.n (incNbrList G_simp) by rw [hSh_n],
-        show Assn.block (ordP0 + F₀.n) G_simp.n = Assn.block (ordP0 + G_simp.n) G_simp.n by rw [hSh_n]]
-    dsimp only [sInc0, sShad0]
-    ac_rfl
-  · have hsInc0_z : (sInc0 : ℤ) = (F₀.n : ℤ) + 1 + 4 * (F₀.m : ℤ) := by exact_mod_cast hsInc0_def
-    have hsShad0_z : (sShad0 : ℤ) = 2 + 3 * (F₀.m : ℤ) + (F₀.n : ℤ) := by exact_mod_cast hsShad0_def
-    have hsIncS_z : (sIncS : ℤ) = (G_simp.n : ℤ) + 1 + 4 * (G_simp.m : ℤ) := by exact_mod_cast hsIncS_def
-    have hFn_z : (F₀.n : ℤ) = (J.n : ℤ) + 1 := by exact_mod_cast hF0_n
-    have hShn_z : (G_simp.n : ℤ) = (F₀.n : ℤ) := by exact_mod_cast hSh_n
-    have hShm_z : (G_simp.m : ℤ) ≤ (F₀.m : ℤ) := by exact_mod_cast hmSh0
-    have hst_z : (start (incNbrList G_simp) G_simp.n : ℤ) = 2 * (G_simp.m : ℤ) := by
-      have : start (incNbrList G_simp) G_simp.n = 2 * G_simp.m := by rw [hstartS]; wr_linarith only
-      exact_mod_cast this
-    have hcost_z : (rimPrepCost J.n J.m Ω.length : ℤ) =
-        80 * (J.m : ℤ) + 180 * (Ω.length : ℤ) + 475 * ((J.n : ℤ) + 1) + 750 * (F₀.m : ℤ) + 1240 := by
-      exact_mod_cast hcost_def
-    unfold incBuildCost simpleShadowCost bfsCost
-    push_cast
-    wr_linarith only [hsInc0_z, hsShad0_z, hsIncS_z, hFn_z, hShn_z, hShm_z, hst_z, hcost_z]
+  rw [show nbS = p3 + G_simp.n + 1 by wr_linarith only [hnbS, hn0_F0, hSh_n], hn0_F0]
+  refine rimPrep_tail hBfs hRev hLP hH hhF hF0_def hF0_n hsp_def rfl rfl rfl rfl rfl hp4_end
+    (by wr_linarith only [hrem3_lb, hrem4]) hSh_s hSh_n hSh_adj hmSh0 hF_hdr hF_p3 ?_
+  have hcost_z : (rimPrepCost J.n J.m Ω.length : ℤ) =
+      80 * (J.m : ℤ) + 180 * (Ω.length : ℤ) + 475 * ((J.n : ℤ) + 1) + 750 * (F₀.m : ℤ) + 1240 := by
+    have : rimPrepCost J.n J.m Ω.length = 80 * J.m + 180 * Ω.length + 475 * (J.n + 1) + 750 * F₀.m + 1240 := by
+      unfold rimPrepCost; rw [hF0_m]
+    exact_mod_cast this
+  have hFn_z : (F₀.n : ℤ) = (J.n : ℤ) + 1 := by exact_mod_cast hF0_n
+  have hShn_z : (G_simp.n : ℤ) = (F₀.n : ℤ) := by exact_mod_cast hSh_n
+  have hShm_z : (G_simp.m : ℤ) ≤ (F₀.m : ℤ) := by exact_mod_cast hmSh0
+  have hst_z : (start (incNbrList G_simp) G_simp.n : ℤ) = 2 * (G_simp.m : ℤ) := by
+    have : start (incNbrList G_simp) G_simp.n = 2 * G_simp.m := by rw [start_incNbrList_eq hSh_s.1]; wr_linarith only
+    exact_mod_cast this
+  dsimp only [sInc0, sShad0, sIncS]
+  unfold incBuildCost simpleShadowCost bfsCost
+  push_cast
+  wr_linarith only [hcost_z, hFn_z, hShn_z, hShm_z, hst_z]
+
 
 /-! ## Part 3: Phase B (`rimPostWidth`) — residual shadow, `WidthTest`, `extendTreeDecomp`, `buildRimQuery` -/
 
@@ -957,7 +995,306 @@ noncomputable def rimPostWidthSpec (w : ℕ) (C_wt : ℕ → ℕ) : Spec PostWid
 
 end
 
-set_option maxHeartbeats 1200000 in
+private lemma rimPostWidth_tail {w : ℕ} {C_wt : ℕ → ℕ} {P : Program}
+    {extTdP buildQP : ℕ}
+    (hTd : Meets w P extTdP (extendTreeDecompSpec w))
+    (hBQ : Meets w P buildQP (buildRimQuerySpec w))
+    {J : Graph} {Ω : List ℕ} {F₀ F₀_simp F_res G_simp : Graph} {V_F : Finset ℕ}
+    {alive : List ℕ} {D : TreeDecomp}
+    {kDyn r a f0Ptr oS nbS alivePtr h fResLen p10 p11 p12 hp13 p sIncR sShadR wtB rem13 : ℕ}
+    {c : ℤ} {F_hdr9 F_in : Assn}
+    (hS : (Society.mk J Ω).IsValid) (hSh_s : F₀_simp.IsSimple)
+    (hSh_n : F₀_simp.n = F₀.n) (hSh_adj : F₀_simp.adj = F₀.adj)
+    (hal_len : alive.length = F₀.n)
+    (hal_bin : ∀ v < F₀.n, alive.getD v 0 = 0 ∨ alive.getD v 0 = 1)
+    (haF : a + (Society.mk J Ω).encode.length < 2 ^ w)
+    (hf0F : f0Ptr + F₀.encode.length < 2 ^ w)
+    (hoSF : oS + F₀.n + 1 < 2 ^ w)
+    (hnbSF : nbS + 2 * F₀_simp.m < 2 ^ w)
+    (halF : alivePtr + F₀.n < 2 ^ w)
+    (hhF : h + rimPostWidthSpace J.n F₀.m wtB + r < 2 ^ w)
+    (hm2F : 2 * F₀_simp.m + 1 < 2 ^ w) (hw6 : 6 < 2 ^ w)
+    (hF0_def : rimAugGraph J Ω = F₀)
+    (hF0_n : F₀.n = J.n + 1) (hF0m_le : F₀.m ≤ 3 * (Society.mk J Ω).size)
+    (hVF_def : aliveFinset alive F₀.n = V_F)
+    (hFres_def : residualGraph F₀ V_F = F_res)
+    (hwtB_def : C_wt kDyn * (4 * (Society.mk J Ω).size + 2) = wtB)
+    (hSimp_n : G_simp.n = F₀.n) (hSimp_adj : G_simp.adj = F_res.adj)
+    (hD_td : D.IsTreeDecomposition G_simp)
+    (hD_w : ∀ t : Fin D.k, (D.bag t).card ≤ widthTestBound kDyn)
+    (hp10_def : h + 9 + (2 + 2 * F₀.m) = p10)
+    (hp11_def : p10 + sIncR = p11) (hp12_def : p11 + sShadR = p12)
+    (hwt_p_ge : p12 + 2 ≤ p) (hwt_p_le : p + D.encode.length ≤ hp13)
+    (hhp13_end : hp13 + rem13 ≤ h + rimPostWidthSpace J.n F₀.m wtB)
+    (hrem13_lb : 4 + 3 * D.encode.length + (7 + 4 * F₀.m + 5 * J.n) ≤ rem13)
+    (hD_enc_le : D.encode.length ≤ wtB)
+    (hF_hdr9 : Assn.free h 9 = packAssn F_hdr9)
+    (hF_in : Assn.list a (Society.mk J Ω).encode * Assn.adj oS nbS F₀.n (incNbrList F₀_simp) *
+      Assn.list f0Ptr F₀.encode * Assn.list alivePtr alive = packAssn F_in)
+    (hc : 0 ≤ c - ↑(120 * D.encode.length + 120) - 24 - ↑(buildRimQueryCost J Ω F₀_simp) - 30 - 56 - 20) :
+    SE w P ["a", "f0Ptr", "oS", "nbS", "alivePtr", "kDyn", "h", "n0", "m0", "fResPtr", "fResLen",
+            "hp10", "mRes", "hp11", "oR", "nbR", "ebR", "hp12", "mSimp", "fSimpLen", "hp13",
+            "tdEncPtr", "tdEncLen", "hp14", "kBags", "boAddr", "beAddr", "teAddr", "hp15",
+            "mSurv", "eAddr", "vlAddr", "elAddr", "origAddr"]
+      [a, f0Ptr, oS, nbS, alivePtr, kDyn, h, F₀.n, F₀.m, h + 9, fResLen, p10, F_res.m, p11, p10,
+       p10 + F_res.n + 1, p10 + F_res.n + 1 + (F_res.m + F_res.m), p12, G_simp.m,
+       G_simp.encode.length, hp13, p, D.encode.length, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      c [packAssn F_in, packAssn F_hdr9, Assn.block (h + 9) (2 + 2 * F₀.m + sIncR + sShadR),
+         (p12 ↦ p), (p12 + 1 ↦ D.encode.length), Assn.block (p12 + 2) (p - (p12 + 2)),
+         Assn.list p D.encode, Assn.block (p + D.encode.length) (hp13 - (p + D.encode.length)),
+         Assn.free hp13 (rem13 + r)]
+      (Stmt.call 23 extTdP [Expr.reg 21, Expr.reg 22, Expr.reg 7, Expr.reg 20] ;;
+       loadHdrStmt 20 0 [24, 25, 26, 27]
+         (Stmt.call 28 buildQP [Expr.reg 0, Expr.reg 1, Expr.reg 2, Expr.reg 3, Expr.reg 4, Expr.reg 23] ;;
+          loadHdrStmt 23 0 [29, 30, 31, 32, 33]
+            (storeHdrStmt 6 0 [24, 25, 26, 27, 29, 30, 31, 32, 33] (.ret (.reg 28)))))
+      (fun o _ => (rimPostWidthSpec w C_wt).post
+        { S := { graph := J, sites := Ω }, F₀_simp := F₀_simp, alive := alive, kDyn := kDyn, r := r }
+        [a, f0Ptr, oS, nbS, alivePtr, kDyn, h] o.value) := by
+  have hN_def : (Society.mk J Ω).size = J.n + J.m := rfl
+  have hsp_def : rimPostWidthSpace J.n F₀.m wtB = 7 * J.n + 13 * F₀.m + 4 * wtB + 27 := rfl
+  -- 5. `hp14 := extTdP(tdEncPtr, tdEncLen, n0, hp13)`
+  let sTd := extendTDSpace D.encode.length
+  have hsTd_eq : sTd = 4 + 3 * D.encode.length := rfl
+  obtain ⟨rem14, hrem14⟩ := MinorDecomp.Wram.exists_split_add (A := rem13) (B := sTd)
+    (by wr_linarith only [hrem13_lb, hsTd_eq])
+  rw [show rem13 + r = sTd + (rem14 + r) by wr_linarith only [hrem14]]
+  sep_step from (D, F₀.n, rem14 + r)
+  clear hTd
+  let p14 := hp13 + sTd
+  have hp14_end : p14 + rem14 ≤ h + rimPostWidthSpace J.n F₀.m wtB := by
+    dsimp only [p14]; wr_linarith only [hhp13_end, hrem14]
+  rw [show hp14 = p14 from hhp14]
+  -- Fold `[p12, hp13)` into `Assn.block (h + 9) (hp13 - (h + 9))`
+  sep_apply wtOut_le_block hwt_p_ge hwt_p_le
+  have hp12_le_hp13 : p12 ≤ hp13 := by wr_linarith only [hwt_p_ge, hwt_p_le]
+  sep_apply block_merge_le (a := h + 9) (b := p12) (c := hp13)
+    (n := 2 + 2 * F₀.m + sIncR + sShadR) (by wr_linarith only [hp10_def, hp11_def, hp12_def]) hp12_le_hp13
+  -- Load 4 words `kBags, boAddr, beAddr, teAddr` from `hp13 .. hp13 + 3` in ONE `se_load_hdr` step!
+  have hD'_eq : D.addVertexAll F₀.n = D.addVertexAll (freshHub J) := by rw [hF0_n]; rfl
+  have hD'_k_le : (D.addVertexAll (freshHub J)).k + 1 ≤ D.encode.length := by rwa [← hD'_eq]
+  have hD'_bag_le : bagTotalSize (D.addVertexAll (freshHub J)) ≤ D.encode.length := by rwa [← hD'_eq]
+  have hD'_te_le : 2 * (D.addVertexAll (freshHub J)).treeEdges.length ≤ D.encode.length := by rwa [← hD'_eq]
+  have hds_raw : decompSize (D.addVertexAll (freshHub J)) ≤ 2 * D.encode.length :=
+    decompSize_addVertexAll_le D (freshHub J)
+  obtain ⟨D', hD'_def⟩ : ∃ D', D.addVertexAll (freshHub J) = D' := ⟨_, rfl⟩
+  rw [hD'_eq]
+  rw [hD'_def] at hD'_k_le hD'_bag_le hD'_te_le hds_raw ⊢
+  let boA := hp13 + 4
+  let beA := boA + D.encode.length
+  let teA := beA + D.encode.length
+  sep_apply (list4_eq_pts hp13 D'.k boA beA teA).symm
+  refine se_pull_list4 (a := hp13) (v0 := D'.k) (v1 := boA) (v2 := beA) (v3 := teA)
+    (Hs' := [packAssn F_in, packAssn F_hdr9, Assn.block (h + 9) (hp13 - (h + 9)),
+      Assn.list boA (bagOffsets D'), Assn.block (boA + (D'.k + 1)) (D.encode.length - (D'.k + 1)),
+      Assn.list beA D'.bags.flatten, Assn.block (beA + bagTotalSize D') (D.encode.length - bagTotalSize D'),
+      Assn.list teA (edgeCells D'.treeEdges),
+      Assn.block (teA + 2 * D'.treeEdges.length) (D.encode.length - 2 * D'.treeEdges.length),
+      Assn.free p14 (rem14 + r)])
+    (by simp only [List.prod_cons, List.prod_nil, mul_one]; dsimp only [boA, beA, teA, p14]; ac_rfl) ?_
+  refine se_load_hdr (rBase := 20) (a := hp13) (off := 0) (ds := [24, 25, 26, 27])
+    (vs := [D'.k, boA, beA, teA]) rfl (by decide) rfl
+    (by simp only [List.length_cons, List.length_nil]; decide)
+    (show hp13 + 0 + 4 < 2 ^ w by dsimp only [p14] at hp14_end; wr_linarith only [hhF, hp14_end, hsTd_eq]) ?_
+  dsimp only [setRegs, List.set, List.length_cons, List.length_nil, Nat.add_zero]
+  -- Fold `Assn.list hp13 [..]` into `Assn.block hp13 4` and merge into `Assn.block (h + 9) (hp13 - (h + 9) + 4)`
+  sep_apply Assn.list_le_block (a := hp13) (l := [D'.k, boA, beA, teA]) (n := 4) rfl
+  have hh9_le_hp13 : h + 9 ≤ hp13 := by wr_linarith only [hp10_def, hp11_def, hp12_def, hp12_le_hp13]
+  sep_apply block_merge_eq (a := h + 9) (b := hp13) (n := hp13 - (h + 9)) (m := 4)
+    (by have := Nat.add_sub_of_le hh9_le_hp13; wr_linarith only [this])
+  obtain ⟨F_td, hF_td⟩ := pack_exists
+    (Assn.block (h + 9) (hp13 - (h + 9) + 4) *
+     (Assn.list boA (bagOffsets D') * Assn.list beA D'.bags.flatten * Assn.list teA (edgeCells D'.treeEdges)) *
+     Assn.block (boA + (D'.k + 1)) (D.encode.length - (D'.k + 1)) *
+     Assn.block (beA + bagTotalSize D') (D.encode.length - bagTotalSize D') *
+     Assn.block (teA + 2 * D'.treeEdges.length) (D.encode.length - 2 * D'.treeEdges.length))
+  sep_apply hF_td
+  sep_apply hF_in.symm
+  -- 6. `hp15 := buildQP(a, f0Ptr, oS, nbS, alivePtr, hp14)`
+  let sBQ := buildRimQuerySpace J Ω
+  have hsBQ_eq : sBQ = 7 + 4 * F₀.m + 5 * J.n := by unfold sBQ buildRimQuerySpace; rw [hF0_def]
+  obtain ⟨rem15, hrem15⟩ := MinorDecomp.Wram.exists_split_add (A := rem14) (B := sBQ)
+    (by wr_linarith only [hrem13_lb, hrem14, hsTd_eq, hsBQ_eq])
+  rw [show rem14 + r = sBQ + (rem15 + r) by wr_linarith only [hrem15]]
+  sep_apply (show Assn.list f0Ptr F₀.encode = Assn.list f0Ptr (rimAugGraph J Ω).encode by rw [hF0_def])
+  sep_apply (show Assn.adj oS nbS F₀.n (incNbrList F₀_simp) = Assn.adj oS nbS (rimAugGraph J Ω).n (incNbrList F₀_simp) by rw [hF0_def])
+  have hSh_n_raw : F₀_simp.n = (rimAugGraph J Ω).n := by rw [hF0_def]; exact hSh_n
+  have hSh_adj_raw : F₀_simp.adj = (rimAugGraph J Ω).adj := by rw [hF0_def]; exact hSh_adj
+  have hal_len_raw : alive.length = (rimAugGraph J Ω).n := by rw [hF0_def]; exact hal_len
+  have hal_bin_raw : ∀ v < (rimAugGraph J Ω).n, alive.getD v 0 = 0 ∨ alive.getD v 0 = 1 := by
+    rw [hF0_def]; exact hal_bin
+  have hf0F_raw : f0Ptr + (rimAugGraph J Ω).encode.length < 2 ^ w := by rw [hF0_def]; exact hf0F
+  have hoSF_raw : oS + (rimAugGraph J Ω).n + 1 < 2 ^ w := by rw [hF0_def]; exact hoSF
+  have halF_raw : alivePtr + (rimAugGraph J Ω).n < 2 ^ w := by rw [hF0_def]; exact halF
+  sep_step from (⟨Society.mk J Ω, F₀_simp, alive, rem15 + r⟩ : BuildQueryArg)
+  clear hBQ hSh_n_raw hSh_adj_raw hal_len_raw hal_bin_raw hf0F_raw hoSF_raw halF_raw
+  let p15 := p14 + sBQ
+  have hp15_end : p15 + rem15 ≤ h + rimPostWidthSpace J.n F₀.m wtB := by
+    dsimp only [p15]; wr_linarith only [hp14_end, hrem15]
+  rw [show hp15 = p15 from hhp15]
+  have hD'_td_w := extendTreeDecomp_isValid hS (by rw [hF0_def]; exact hSimp_n)
+    (by rw [hSimp_adj, ← hFres_def, ← hVF_def, ← hF0_def]) hD_td hD_w
+  obtain ⟨hD'_td, hD'_w⟩ := hD'_td_w
+  have hsurv_le : (survivingRimEdges J Ω V_F).length ≤ F₀.m := by rwa [← hVF_def, ← hF0_def]
+  have hLm_eq : (rimQueryLabelled J Ω V_F).graph.m = (survivingRimEdges J Ω V_F).length + J.n := by
+    rwa [← hVF_def, ← hF0_def]
+  have hLn_raw : (rimQueryLabelled J Ω V_F).graph.n = J.n + 2 := rfl
+  obtain ⟨L, hL_def⟩ : ∃ L, rimQueryLabelled J Ω V_F = L := ⟨_, rfl⟩
+  obtain ⟨mSurv, hmSurv_def⟩ : ∃ mSurv, (survivingRimEdges J Ω V_F).length = mSurv := ⟨_, rfl⟩
+  obtain ⟨survVals, hsurvVals_def⟩ : ∃ sv, List.map Fin.val (survivingRimEdges J Ω V_F) = sv := ⟨_, rfl⟩
+  have hVF_raw : aliveFinset alive (rimAugGraph J Ω).n = V_F := by rw [hF0_def]; exact hVF_def
+  have hF0_m_raw : (rimAugGraph J Ω).m = F₀.m := congrArg Graph.m hF0_def
+  sep_apply (show Assn.list f0Ptr (rimAugGraph J Ω).encode = Assn.list f0Ptr F₀.encode by rw [hF0_def])
+  sep_apply (show Assn.adj oS nbS (rimAugGraph J Ω).n (incNbrList F₀_simp) = Assn.adj oS nbS F₀.n (incNbrList F₀_simp) by rw [hF0_def])
+  rw [hVF_raw] at hD'_td ⊢
+  rw [hmSurv_def] at hsurv_le hLm_eq ⊢
+  rw [hsurvVals_def, hF0_m_raw]
+  rw [hD'_def] at hD'_td hD'_w
+  rw [hL_def] at hD'_td hLm_eq hLn_raw ⊢
+  let mMax := F₀.m + J.n
+  let eA := p14 + 5
+  let vlA := eA + mMax + mMax
+  let elA := vlA + J.n + 2
+  let origA := elA + mMax
+  -- Load 5 words `mSurv, eAddr, vlAddr, elAddr, origAddr` from `p14 .. p14 + 4` in ONE `se_load_hdr` step!
+  sep_apply (list5_eq_pts p14 mSurv eA vlA elA origA).symm
+  refine se_pull_list5 (a := p14) (v0 := mSurv) (v1 := eA) (v2 := vlA) (v3 := elA) (v4 := origA)
+    (Hs' := [packAssn F_hdr9, packAssn F_td,
+      Assn.list a (Society.mk J Ω).encode, Assn.list f0Ptr F₀.encode,
+      Assn.adj oS nbS F₀.n (incNbrList F₀_simp), Assn.list alivePtr alive,
+      Assn.list eA (edgeCells L.graph.edges), Assn.block (eA + 2 * L.graph.m) (2 * mMax - 2 * L.graph.m),
+      Assn.list vlA L.vLabel, Assn.list elA L.eLabel, Assn.block (elA + L.graph.m) (mMax - L.graph.m),
+      Assn.list origA survVals, Assn.block (origA + mSurv) (F₀.m - mSurv),
+      Assn.block (origA + F₀.m) J.n, Assn.free p15 (rem15 + r)])
+    (by simp only [List.prod_cons, List.prod_nil, mul_one]; dsimp only [mMax, eA, vlA, elA, origA, p15]; ac_rfl) ?_
+  refine se_load_hdr (rBase := 23) (a := p14) (off := 0) (ds := [29, 30, 31, 32, 33])
+    (vs := [mSurv, eA, vlA, elA, origA]) rfl (by decide) rfl
+    (by simp only [List.length_cons, List.length_nil]; decide)
+    (show p14 + 0 + 5 < 2 ^ w by dsimp only [p15] at hp15_end; wr_linarith only [hhF, hp15_end, hsBQ_eq]) ?_
+  dsimp only [setRegs, List.set, List.length_cons, List.length_nil, Nat.add_zero]
+  sep_apply Assn.list_le_block (a := p14) (l := [mSurv, eA, vlA, elA, origA]) (n := 5) rfl
+  obtain ⟨F_all, hF_all⟩ := pack_exists
+    (packAssn F_td *
+     (Assn.list a (Society.mk J Ω).encode * Assn.list f0Ptr F₀.encode *
+      Assn.adj oS nbS F₀.n (incNbrList F₀_simp) * Assn.list alivePtr alive) *
+     (Assn.list eA (edgeCells L.graph.edges) * Assn.list vlA L.vLabel * Assn.list elA L.eLabel) *
+     Assn.block (eA + 2 * L.graph.m) (2 * mMax - 2 * L.graph.m) *
+     Assn.block (elA + L.graph.m) (mMax - L.graph.m) *
+     Assn.block p14 5 *
+     (Assn.block (origA + mSurv) (F₀.m - mSurv) * Assn.block (origA + F₀.m) J.n) *
+     Assn.list origA survVals *
+     Assn.free p15 (rem15 + r))
+  sep_apply hF_all
+  sep_apply hF_hdr9.symm
+  apply se_swap_head
+  -- Store 9-word header at `h .. h + 8` and `return hp15` in ONE `se_store_hdr_ret` step!
+  refine se_store_hdr_ret (rBase := 6) (h := h) (rRet := 28) (rs := [24, 25, 26, 27, 29, 30, 31, 32, 33])
+    rfl (show h + 9 < 2 ^ w by wr_linarith only [hhF, hsp_def]) ?_
+  dsimp only [List.map, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
+    List.prod_cons, List.prod_nil, rimPostWidthSpec, Outcome.value]
+  have hF0_enc_raw : (rimAugGraph J Ω).encode = F₀.encode := congrArg Graph.encode hF0_def
+  have hF0_n_raw : (rimAugGraph J Ω).n = F₀.n := congrArg Graph.n hF0_def
+  rw [mul_one, hVF_raw, hmSurv_def, hsurvVals_def, hF0_m_raw, hF0_n_raw, hF0_enc_raw, hL_def, hwtB_def]
+  have hpw_tot : p15 ≤ h + rimPostWidthSpace J.n F₀.m wtB := by wr_linarith only [hp15_end]
+  have hg_pre : Assn.block (h + 9) (hp13 - (h + 9) + 4) = Assn.block (h + 9) (boA - (h + 9)) := by
+    congr 1; have := Nat.add_sub_of_le hh9_le_hp13
+    exact (Nat.sub_eq_of_eq_add (by dsimp only [boA]; wr_linarith only [this])).symm
+  have hg_te :
+      Assn.block (teA + 2 * D'.treeEdges.length) (D.encode.length - 2 * D'.treeEdges.length) *
+      Assn.block p14 5 =
+      Assn.block (teA + 2 * D'.treeEdges.length) (eA - (teA + 2 * D'.treeEdges.length)) := by
+    have hte_sum : 2 * D'.treeEdges.length + (D.encode.length - 2 * D'.treeEdges.length) = D.encode.length :=
+      Nat.add_sub_of_le hD'_te_le
+    rw [block_merge_eq (by dsimp only [p14, teA, beA, boA]; wr_linarith only [hsTd_eq, hte_sum])]
+    congr 1
+    exact (Nat.sub_eq_of_eq_add (by dsimp only [eA, p14, teA, beA, boA]; wr_linarith only [hsTd_eq, hte_sum])).symm
+  have hg_orig :
+      Assn.block (origA + mSurv) (F₀.m - mSurv) * Assn.block (origA + F₀.m) J.n =
+      Assn.block (origA + mSurv) (p15 - (origA + mSurv)) := by
+    have hms_sum : mSurv + (F₀.m - mSurv) = F₀.m := Nat.add_sub_of_le hsurv_le
+    rw [block_merge_eq (by wr_linarith only [hms_sum])]
+    congr 1
+    exact (Nat.sub_eq_of_eq_add (by dsimp only [p15, origA, elA, vlA, eA, mMax]; wr_linarith only [hsBQ_eq, hms_sum])).symm
+  have hbqIn_le : bagQueryInputSize L D' ≤ 5 * (Society.mk J Ω).size + 2 * wtB + 5 := by
+    unfold bagQueryInputSize
+    wr_linarith only [hLn_raw, hLm_eq, hsurv_le, hF0m_le, hN_def, hds_raw, hD_enc_le]
+  have hgapP : h + 9 ≤ boA ∧ boA + (D'.k + 1) ≤ beA ∧ beA + bagTotalSize D' ≤ teA ∧
+      teA + 2 * D'.treeEdges.length ≤ eA ∧ eA + 2 * L.graph.m ≤ vlA ∧
+      vlA + L.graph.n ≤ elA ∧ elA + L.graph.m ≤ origA ∧ origA + mSurv ≤ p15 :=
+    ⟨by dsimp only [boA]; wr_linarith only [hh9_le_hp13],
+     by dsimp only [beA]; wr_linarith only [hD'_k_le],
+     by dsimp only [teA]; wr_linarith only [hD'_bag_le],
+     by dsimp only [eA, p14, teA, beA, boA]; wr_linarith only [hsTd_eq, hD'_te_le],
+     by dsimp only [vlA, mMax]; wr_linarith only [hLm_eq, hsurv_le],
+     by dsimp only [elA]; wr_linarith only [hLn_raw],
+     by dsimp only [origA, mMax]; wr_linarith only [hLm_eq, hsurv_le],
+     by dsimp only [p15, origA, elA, vlA, eA, mMax]; wr_linarith only [hsBQ_eq, hsurv_le]⟩
+  have hvl_gap : Assn.block (vlA + L.graph.n) (elA - (vlA + L.graph.n)) = 1 := by
+    rw [Nat.sub_eq_zero_of_le (by dsimp only [elA]; wr_linarith only [hLn_raw]), Assn.block_zero]
+  have hfold_gap :
+      Assn.list h [D'.k, boA, beA, teA, mSurv, eA, vlA, elA, origA] *
+      Assn.block (h + 9) (boA - (h + 9)) *
+      Assn.block (boA + (D'.k + 1)) (D.encode.length - (D'.k + 1)) *
+      Assn.block (beA + bagTotalSize D') (D.encode.length - bagTotalSize D') *
+      Assn.block (teA + 2 * D'.treeEdges.length) (eA - (teA + 2 * D'.treeEdges.length)) *
+      Assn.block (eA + 2 * L.graph.m) (2 * mMax - 2 * L.graph.m) *
+      Assn.block (elA + L.graph.m) (mMax - L.graph.m) *
+      Assn.block (origA + mSurv) (p15 - (origA + mSurv)) =
+      rimPostWidthGapAssn h D'.k boA beA teA mSurv eA vlA elA origA p15 L D' := by
+    unfold rimPostWidthGapAssn
+    rw [list9_eq_pts, Assn.pure_of_holds hgapP, mul_one, hvl_gap, mul_one,
+        show D.encode.length - (D'.k + 1) = beA - (boA + (D'.k + 1)) by
+          dsimp only [beA]; exact (Nat.add_sub_add_left boA D.encode.length (D'.k + 1)).symm,
+        show D.encode.length - bagTotalSize D' = teA - (beA + bagTotalSize D') by
+          dsimp only [teA]; exact (Nat.add_sub_add_left beA D.encode.length (bagTotalSize D')).symm,
+        show 2 * mMax - 2 * L.graph.m = vlA - (eA + 2 * L.graph.m) by
+          have : vlA = eA + 2 * mMax := by dsimp only [vlA]; wr_linarith only
+          rw [this]; exact (Nat.add_sub_add_left eA (2 * mMax) (2 * L.graph.m)).symm,
+        show mMax - L.graph.m = origA - (elA + L.graph.m) by
+          dsimp only [origA]; exact (Nat.add_sub_add_left elA mMax L.graph.m).symm]
+  have hfold_bq :
+      (Assn.list eA (edgeCells L.graph.edges) * Assn.list vlA L.vLabel * Assn.list elA L.eLabel) *
+      (Assn.list boA (bagOffsets D') * Assn.list beA D'.bags.flatten * Assn.list teA (edgeCells D'.treeEdges)) =
+      bagQueryInputAssn eA vlA elA boA beA teA L D' := by
+    unfold bagQueryInputAssn; ac_rfl
+  refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of a (Assn.le_iSup_of f0Ptr (Assn.le_iSup_of oS
+    (Assn.le_iSup_of nbS (Assn.le_iSup_of alivePtr (Assn.le_iSup_of h
+      (Assn.le_iSup_of boA (Assn.le_iSup_of beA (Assn.le_iSup_of teA
+        (Assn.le_iSup_of eA (Assn.le_iSup_of vlA (Assn.le_iSup_of elA
+          (Assn.le_iSup_of origA (Assn.le_iSup_of D' le_rfl)))))))))))))) le_rfl)
+  have hpost_p :
+      [a, f0Ptr, oS, nbS, alivePtr, kDyn, h] = [a, f0Ptr, oS, nbS, alivePtr, kDyn, h] ∧
+      h + 9 ≤ p15 ∧ p15 ≤ h + rimPostWidthSpace J.n F₀.m wtB ∧
+      D'.IsTreeDecomposition L.graph ∧
+      Mso.WidthAtMost D' (widthTestBound kDyn) ∧
+      bagQueryInputSize L D' ≤ 5 * (Society.mk J Ω).size + 2 * wtB + 5 ∧
+      mSurv ≤ F₀.m ∧ L.graph.m = mSurv + J.n ∧
+      boA + (D'.k + 1) ≤ p15 ∧
+      beA + bagTotalSize D' ≤ p15 ∧
+      teA + 2 * D'.treeEdges.length ≤ p15 ∧
+      eA + 2 * L.graph.m ≤ p15 ∧
+      vlA + L.graph.n ≤ p15 ∧
+      elA + L.graph.m ≤ p15 ∧
+      origA + mSurv ≤ p15 :=
+    ⟨rfl, by dsimp only [p15, p14]; wr_linarith only [hh9_le_hp13], hpw_tot, hD'_td, hD'_w, hbqIn_le,
+     hsurv_le, hLm_eq,
+     by dsimp only [p15, p14, boA]; wr_linarith only [hsTd_eq, hD'_k_le],
+     by dsimp only [p15, p14, beA, boA]; wr_linarith only [hsTd_eq, hD'_bag_le],
+     by dsimp only [p15, p14, teA, beA, boA]; wr_linarith only [hsTd_eq, hD'_te_le],
+     by dsimp only [p15, eA]; wr_linarith only [hsBQ_eq, hLm_eq, hsurv_le],
+     by dsimp only [p15, vlA, eA, mMax]; wr_linarith only [hsBQ_eq, hLn_raw],
+     by dsimp only [p15, elA, vlA, eA, mMax]; wr_linarith only [hsBQ_eq, hLm_eq, hsurv_le],
+     by dsimp only [p15, origA, elA, vlA, eA, mMax]; wr_linarith only [hsBQ_eq, hsurv_le]⟩
+  rw [Assn.pure_of_holds hpost_p, one_mul]
+  refine finish_with_gc_free (a := p15 + r) (n := rem15) ?_ ?_
+  · refine le_of_eq ?_
+    rw [← hF_all, ← hF_td, show rem15 + r = r + rem15 from Nat.add_comm rem15 r,
+        Assn.free_add' p15 r rem15, rimPostWidth_ac_merge,
+        hg_pre, hg_te, hg_orig, hfold_gap, hfold_bq]
+  · change (0 : ℤ) ≤ _ - ↑(6 * 9 + 2)
+    push_cast at hc ⊢
+    wr_linarith only [hc]
+
 public theorem rimPostWidth_meets {w : ℕ} {C_wt : ℕ → ℕ} {P : Program}
     {f extResP incP shadP wtP extTdP buildQP : ℕ}
     (hp : P.procs[f]? = some (rimPostWidth extResP incP shadP wtP extTdP buildQP))
@@ -975,7 +1312,6 @@ public theorem rimPostWidth_meets {w : ℕ} {C_wt : ℕ → ℕ} {P : Program}
   have hF0_m : (rimAugGraph J Ω).m = J.m + 2 * Ω.length := by rw [rimAugGraph_m]; wr_omega
   have hOm_le : Ω.length ≤ J.n := sites_length_le_n hS
   have hN_def : (Society.mk J Ω).size = J.n + J.m := rfl
-  -- Abstract `F₀`, `V_F`, `F_res`, `wtB` as opaque variables so kernel `whnf` never unfolds them!
   obtain ⟨F₀, hF0_def⟩ : ∃ F₀, rimAugGraph J Ω = F₀ := ⟨_, rfl⟩
   rw [hF0_def] at hF0_val hF0_n hF0_m hSh_n hSh_adj hSh_m hal_len hal_bin htw_cert hf0F hoSF halF hhF ⊢
   obtain ⟨V_F, hVF_def⟩ : ∃ V_F, aliveFinset alive F₀.n = V_F := ⟨_, rfl⟩
@@ -993,89 +1329,73 @@ public theorem rimPostWidth_meets {w : ℕ} {C_wt : ℕ → ℕ} {P : Program}
   have hF0m_le : F₀.m ≤ 3 * (Society.mk J Ω).size := by wr_omega
   have hFres_enc : F_res.encode.length = 2 + 2 * F_res.m := graph_encode_length F_res
   have hsp_def : rimPostWidthSpace J.n F₀.m wtB = 7 * J.n + 13 * F₀.m + 4 * wtB + 27 := rfl
-  have hcost_def : rimPostWidthCost J.n F₀.m Ω.length wtB =
-      330 * J.n + 870 * F₀.m + 200 * Ω.length + 121 * wtB + 1300 := rfl
-  -- `n0 := mem[f0Ptr]; m0 := mem[f0Ptr + 1]; fResPtr := h + 9`
   have hf0_0 : 0 < F₀.encode.length := by rw [graph_encode_length]; wr_omega
   have hf0_1 : 1 < F₀.encode.length := by rw [graph_encode_length]; wr_omega
   sep_step; rw [graph_encode_get0 F₀] at hn0; subst hn0
   sep_step; rw [graph_encode_get1 F₀] at hm0; subst hm0
   sep_step
-  -- Reserve 9 header cells (kept as one `Assn.free h 9` atom until the final stores)
-  obtain ⟨sp1, hsp1⟩ := exists_split_add (A := rimPostWidthSpace J.n F₀.m wtB) (B := 9)
+  obtain ⟨sp1, hsp1⟩ := MinorDecomp.Wram.exists_split_add (A := rimPostWidthSpace J.n F₀.m wtB) (B := 9)
     (by wr_linarith only [hsp_def])
-  rw [show rimPostWidthSpace J.n F₀.m wtB + r = 9 + (sp1 + r) by wr_linarith only [hsp1]]
-  sep_apply Assn.free_add' h 9 (sp1 + r)
-  -- 1. `fResLen := extResP(f0Ptr, alivePtr, fResPtr)`
-  obtain ⟨rem10, hrem10⟩ := exists_split_add (A := sp1) (B := 2 + 2 * F₀.m)
+  sep_apply free_split_eq (a := h) (b := 9) (c := sp1 + r) (by wr_linarith only [hsp1])
+  obtain ⟨F_hdr9, hF_hdr9⟩ := pack_exists (Assn.free h 9)
+  sep_apply hF_hdr9
+  obtain ⟨rem10, hrem10⟩ := MinorDecomp.Wram.exists_split_add (A := sp1) (B := 2 + 2 * F₀.m)
     (by wr_linarith only [hsp1, hsp_def])
   rw [show sp1 + r = 2 + 2 * F₀.m + (rem10 + r) by wr_linarith only [hrem10]]
   sep_step from (F₀, alive, rem10 + r)
   clear hExt
   rw [hVF_def, hFres_def] at hfResLen ⊢
   have hFres_enc_le : F_res.encode.length ≤ 2 + 2 * F₀.m := by wr_linarith only [hFres_enc, hFres_m_le]
-  -- `hp10 := fResPtr + 2 + m0 + m0; mRes := mem[fResPtr + 1]`
+  obtain ⟨F_in, hF_in⟩ := pack_exists
+    (Assn.list a (Society.mk J Ω).encode * Assn.adj oS nbS F₀.n (incNbrList F₀_simp) *
+     Assn.list f0Ptr F₀.encode * Assn.list alivePtr alive)
+  sep_apply hF_in
+  let p10 := h + 9 + (2 + 2 * F₀.m)
+  have hp10_end : p10 + rem10 = h + rimPostWidthSpace J.n F₀.m wtB := by dsimp only [p10]; wr_linarith only [hsp1, hrem10]
   sep_step
-  have hhp10_eq : hp10 = h + 9 + (2 + 2 * F₀.m) := by wr_linarith only [hhp10]
-  rw [hhp10_eq]
+  rw [show hp10 = p10 by dsimp only [p10]; wr_linarith only [hhp10]]
   have hfres_1 : 1 < F_res.encode.length := by wr_linarith only [hFres_enc]
   sep_step; rw [graph_encode_get1 F_res] at hmRes; subst hmRes
-  -- 2. `hp11 := incP(fResPtr, hp10)` (takes `Assn.tank` with `r = 0`)
-  wr_set sIncR := F_res.n + 1 + (F_res.m + F_res.m) + (F_res.m + F_res.m)
-  have hsIncR_def : sIncR = F_res.n + 1 + 4 * F_res.m := by dsimp only [sIncR]; wr_linarith only
-  obtain ⟨rem11, hrem11⟩ := exists_split_add (A := rem10) (B := sIncR)
-    (by wr_linarith only [hsp1, hrem10, hsp_def, hsIncR_def, hFres_n, hFres_m_le, hF0_n])
-  rw [show rem10 + r = sIncR + (rem11 + r) by wr_linarith only [hrem11]]
-  sep_apply Assn.free_add' (h + 9 + (2 + 2 * F₀.m)) sIncR (rem11 + r)
-  apply se_pull_free_to_tank (a := h + 9 + (2 + 2 * F₀.m)) (n := sIncR)
+  let sIncR := F_res.n + 1 + (F_res.m + F_res.m) + (F_res.m + F_res.m)
+  obtain ⟨rem11, hrem11⟩ := MinorDecomp.Wram.exists_split_add (A := rem10) (B := sIncR)
+    (by dsimp only [sIncR]; wr_linarith only [hsp1, hrem10, hsp_def, hFres_n, hFres_m_le, hF0_n])
+  sep_apply free_split_eq (a := p10) (b := sIncR) (c := rem11 + r) (by wr_linarith only [hrem11])
+  apply se_pull_free_to_tank (a := p10) (n := sIncR)
   have hincR_g : h + 9 + 1 + 1 < 2 ^ w := by wr_linarith only [hhF, hsp_def]
-  have hincR_h : h + 9 + (2 + 2 * F₀.m) + F_res.n + 1 + (F_res.m + F_res.m) + (F_res.m + F_res.m) < 2 ^ w := by
-    wr_linarith only [hhF, hsp1, hrem10, hrem11, hsIncR_def]
+  have hincR_h : p10 + F_res.n + 1 + (F_res.m + F_res.m) + (F_res.m + F_res.m) < 2 ^ w := by
+    dsimp only [sIncR] at hrem11; wr_linarith only [hhF, hp10_end, hrem11]
   sep_step from (F_res, 0)
   clear hInc' hincR_g hincR_h
-  sep_apply tank_zero_eq_one
-  have hhp11_eq : hp11 = h + 9 + (2 + 2 * F₀.m) + sIncR := by
-    rw [hhp11]; dsimp only [sIncR]; simp only [Nat.add_assoc]
-  rw [hhp11_eq]
-  -- Fold `F_res.encode` + its pad into `Assn.block (h + 9) (2 + 2 * F₀.m)`
-  have hfres_blk : Assn.list (h + 9) F_res.encode *
-      Assn.block (h + 9 + F_res.encode.length) (2 + 2 * F₀.m - F_res.encode.length) ≤
-      Assn.block (h + 9) (2 + 2 * F₀.m) := by
-    calc _ ≤ Assn.block (h + 9) F_res.encode.length *
-          Assn.block (h + 9 + F_res.encode.length) (2 + 2 * F₀.m - F_res.encode.length) :=
-        Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-      _ = Assn.block (h + 9) (2 + 2 * F₀.m) := by
-        rw [block_merge_len, Nat.add_sub_of_le hFres_enc_le]
-  sep_apply hfres_blk
-  -- `oR := hp10; nbR := hp10 + n0 + 1; ebR := nbR + mRes + mRes`
-  have hnbR_w1 : h + 9 + (2 + 2 * F₀.m) + F₀.n < 2 ^ w := by wr_linarith only [hhF, hsp1, hrem10, hrem11, hsIncR_def, hFres_n]
-  have hnbR_w2 : h + 9 + (2 + 2 * F₀.m) + F₀.n + 1 < 2 ^ w := by wr_linarith only [hhF, hsp1, hrem10, hrem11, hsIncR_def, hFres_n]
-  have hebR_w1 : h + 9 + (2 + 2 * F₀.m) + F₀.n + 1 + F_res.m < 2 ^ w := by wr_linarith only [hhF, hsp1, hrem10, hrem11, hsIncR_def, hFres_n]
-  have hebR_w2 : h + 9 + (2 + 2 * F₀.m) + F₀.n + 1 + F_res.m + F_res.m < 2 ^ w := by wr_linarith only [hhF, hsp1, hrem10, hrem11, hsIncR_def, hFres_n]
+  sep_apply MinorDecomp.tank_zero_eq_one
+  let p11 := p10 + sIncR
+  have hp11_end : p11 + rem11 = h + rimPostWidthSpace J.n F₀.m wtB := by dsimp only [p11]; wr_linarith only [hp10_end, hrem11]
+  rw [show hp11 = p11 by dsimp only [p11, sIncR]; wr_linarith only [hhp11]]
+  sep_apply fres_blk_le hFres_enc_le
+  have hnbR_w1 : p10 + F₀.n < 2 ^ w := by dsimp only [p11, sIncR] at hp11_end; wr_linarith only [hhF, hp11_end, hFres_n]
+  have hnbR_w2 : p10 + F₀.n + 1 < 2 ^ w := by dsimp only [p11, sIncR] at hp11_end; wr_linarith only [hhF, hp11_end, hFres_n]
+  have hebR_w1 : p10 + F₀.n + 1 + F_res.m < 2 ^ w := by dsimp only [p11, sIncR] at hp11_end; wr_linarith only [hhF, hp11_end, hFres_n]
+  have hebR_w2 : p10 + F₀.n + 1 + F_res.m + F_res.m < 2 ^ w := by dsimp only [p11, sIncR] at hp11_end; wr_linarith only [hhF, hp11_end, hFres_n]
   sep_step; sep_step; sep_step
   clear hnbR_w1 hnbR_w2 hebR_w1 hebR_w2
-  have hnbR_eq : nbR = h + 9 + (2 + 2 * F₀.m) + F_res.n + 1 := by wr_linarith only [hnbR, hFres_n]
-  have hebR_eq : ebR = h + 9 + (2 + 2 * F₀.m) + F_res.n + 1 + (F_res.m + F_res.m) := by wr_linarith only [hebR, hnbR_eq]
+  have hnbR_eq : nbR = p10 + F_res.n + 1 := by wr_linarith only [hnbR, hFres_n]
+  have hebR_eq : ebR = p10 + F_res.n + 1 + (F_res.m + F_res.m) := by wr_linarith only [hebR, hnbR_eq]
   rw [hnbR_eq, hebR_eq]
-  -- 3. `hp12 := shadP(oR, nbR, ebR, n0, mRes, hp11)` (takes `Assn.tank` with `r = 0`)
-  wr_set sShadR := 1 + 1 + (F_res.m + F_res.m) + F_res.m + F_res.n
-  have hsShadR_def : sShadR = 2 + 3 * F_res.m + F_res.n := by dsimp only [sShadR]; wr_linarith only
-  obtain ⟨rem12, hrem12⟩ := exists_split_add (A := rem11) (B := sShadR)
-    (by wr_linarith only [hsp1, hrem10, hrem11, hsp_def, hsIncR_def, hsShadR_def, hFres_n, hFres_m_le, hF0_n])
-  rw [show rem11 + r = sShadR + (rem12 + r) by wr_linarith only [hrem12]]
-  sep_apply Assn.free_add' (h + 9 + (2 + 2 * F₀.m) + sIncR) sShadR (rem12 + r)
-  apply se_pull_free_to_tank (a := h + 9 + (2 + 2 * F₀.m) + sIncR) (n := sShadR)
-  have hshadR_fit : h + 9 + (2 + 2 * F₀.m) + sIncR + 1 + 1 + (F_res.m + F_res.m) + F_res.m + F_res.n < 2 ^ w := by
-    wr_linarith only [hhF, hsp1, hrem10, hrem11, hrem12, hsShadR_def]
+  let sShadR := 1 + 1 + (F_res.m + F_res.m) + F_res.m + F_res.n
+  obtain ⟨rem12, hrem12⟩ := MinorDecomp.Wram.exists_split_add (A := rem11) (B := sShadR)
+    (by dsimp only [sIncR, sShadR] at hrem11 ⊢; wr_linarith only [hsp1, hrem10, hrem11, hsp_def, hFres_n, hFres_m_le, hF0_n])
+  sep_apply free_split_eq (a := p11) (b := sShadR) (c := rem12 + r) (by wr_linarith only [hrem12])
+  apply se_pull_free_to_tank (a := p11) (n := sShadR)
+  have hshadR_fit : p11 + 1 + 1 + (F_res.m + F_res.m) + F_res.m + F_res.n < 2 ^ w := by
+    dsimp only [sShadR] at hrem12; wr_linarith only [hhF, hp11_end, hrem12]
   sep_step from (F_res, 0)
   clear hShad' hshadR_fit
-  sep_apply tank_zero_eq_one
-  have hhp12_eq : hp12 = h + 9 + (2 + 2 * F₀.m) + sIncR + sShadR := by
-    rw [hhp12]; dsimp only [sShadR]; simp only [Nat.add_assoc]
-  rw [hhp12_eq]
-  -- Fold `incAssn` of `F_res` and unpack `simpleShadowAssn` of `F_res`
+  sep_apply MinorDecomp.tank_zero_eq_one
+  let p12 := p11 + sShadR
+  have hp12_end : p12 + rem12 = h + rimPostWidthSpace J.n F₀.m wtB := by dsimp only [p12]; wr_linarith only [hp11_end, hrem12]
+  rw [show hp12 = p12 by dsimp only [p12, sShadR]; wr_linarith only [hhp12]]
   sep_apply incAssn_le_block hFres_val
-  sep_apply simpleShadowAssn_unfold (h + 9 + (2 + 2 * F₀.m) + sIncR) F_res
+  sep_apply block_merge_eq (a := h + 9) (b := p10) (n := 2 + 2 * F₀.m) (m := sIncR) rfl
+  sep_apply simpleShadowAssn_unfold p11 F_res
   have hShR : IsSimpleShadow F_res G_simp origE := by assumption
   have hmShR : G_simp.m ≤ F_res.m := by assumption
   have hSimp_n : G_simp.n = F₀.n := hShR.1.trans hFres_n
@@ -1086,24 +1406,20 @@ public theorem rimPostWidth_meets {w : ℕ} {C_wt : ℕ → ℕ} {P : Program}
     unfold Graph.size; wr_linarith only [hSimp_n, hF0_n, hmShR, hFres_m_le, hF0m_le, hN_def]
   have hwt_budget_le : C_wt kDyn * (G_simp.size + 1) ≤ wtB :=
     Nat.mul_le_mul_left (C_wt kDyn) hSimp_sz
-  -- `mSimp := mem[hp11 + 1]; fSimpLen := 2 + mSimp + mSimp`
   have hfsimp_1 : 1 < G_simp.encode.length := by wr_linarith only [hSimp_enc]
   sep_step; rw [graph_encode_get1 G_simp] at hmSimp; subst hmSimp
   sep_step
-  have hfsimpL_eq : fSimpLen = G_simp.encode.length := by wr_linarith only [hfSimpLen, hSimp_enc]
-  rw [hfsimpL_eq]
-  -- 4. `hp13 := wtP(kDyn, hp11, fSimpLen, hp12)`
-  wr_set wtUsed := C_wt kDyn * (G_simp.size + 1)
-  obtain ⟨rem13, hrem13⟩ := exists_split_add (A := rem12) (B := wtUsed)
-    (by wr_linarith only [hsp1, hrem10, hrem11, hrem12, hsp_def, hsIncR_def, hsShadR_def, hFres_n, hFres_m_le, hF0_n, hwt_budget_le])
+  rw [show fSimpLen = G_simp.encode.length by wr_linarith only [hfSimpLen, hSimp_enc]]
+  let wtUsed := C_wt kDyn * (G_simp.size + 1)
+  obtain ⟨rem13, hrem13⟩ := MinorDecomp.Wram.exists_split_add (A := rem12) (B := wtUsed)
+    (by dsimp only [sIncR, sShadR, wtUsed] at hrem11 hrem12 ⊢; wr_linarith only [hsp1, hrem10, hrem11, hrem12, hsp_def, hFres_n, hFres_m_le, hF0_n, hwt_budget_le])
   rw [show rem12 + r = wtUsed + (rem13 + r) by wr_linarith only [hrem13]]
-  have hwt_a_fit : h + 9 + (2 + 2 * F₀.m) + sIncR + G_simp.encode.length < 2 ^ w := by
-    wr_linarith only [hhF, hsp1, hrem10, hrem11, hrem12, hsShadR_def, hSimp_enc, hmShR]
-  have hwt_h_fit : h + 9 + (2 + 2 * F₀.m) + sIncR + sShadR + wtUsed + (rem13 + r) < 2 ^ w := by
-    wr_linarith only [hhF, hsp1, hrem10, hrem11, hrem12, hrem13]
+  have hwt_a_fit : p11 + G_simp.encode.length < 2 ^ w := by
+    dsimp only [p12, sShadR] at hp12_end; wr_linarith only [hhF, hp12_end, hSimp_enc, hmShR]
+  have hwt_h_fit : p12 + C_wt kDyn * (G_simp.size + 1) + (rem13 + r) < 2 ^ w := by
+    dsimp only [wtUsed] at hrem13; wr_linarith only [hhF, hp12_end, hrem13]
   sep_step from (kDyn, G_simp, rem13 + r)
   clear hWt hwt_a_fit hwt_h_fit
-  -- Rule out `res = none` using `htw_cert`!
   have hres_wt : WidthTestResult G_simp kDyn res := by assumption
   have hres_some : ∃ D : TreeDecomp, res = some D := by
     cases res with
@@ -1117,328 +1433,40 @@ public theorem rimPostWidth_meets {w : ℕ} {C_wt : ℕ → ℕ} {P : Program}
   obtain ⟨D, rfl⟩ := hres_some
   dsimp only [WidthTestResult, widthTestWords] at hres_wt ⊢
   obtain ⟨hD_td, hD_w⟩ := hres_wt
-  -- Fold `simpleShadowAssn` of `F_res` into a block (1–2 atoms per `sep_apply`, exact syntactic match!)
-  sep_apply Assn.list_le_block (show G_simp.encode.length = 1 + 1 + (G_simp.m + G_simp.m) by
-    rw [graph_encode_length]; wr_linarith only)
-  sep_apply Assn.list_le_block hShR.2.2.2.1
-  sep_apply block_merge_sub2 (a := h + 9 + (2 + 2 * F₀.m) + sIncR)
-    (show G_simp.m + G_simp.m ≤ F_res.m + F_res.m by wr_linarith only [hmShR])
-  sep_apply block_merge_eq (a := h + 9 + (2 + 2 * F₀.m) + sIncR)
-    (b := h + 9 + (2 + 2 * F₀.m) + sIncR + 1 + 1 + (F_res.m + F_res.m))
-    (n := 1 + 1 + (F_res.m + F_res.m)) (m := G_simp.m) (by wr_linarith only)
-  sep_apply block_merge_sub3 (a := h + 9 + (2 + 2 * F₀.m) + sIncR) (p := F_res.m + F_res.m) hmShR
-  sep_apply block_merge_eq (a := h + 9 + (2 + 2 * F₀.m) + sIncR)
-    (b := h + 9 + (2 + 2 * F₀.m) + sIncR + 1 + 1 + (F_res.m + F_res.m) + F_res.m)
-    (n := 1 + 1 + (F_res.m + F_res.m) + F_res.m) (m := F_res.n) (by wr_linarith only)
-  -- `tdEncPtr := mem[hp12]; tdEncLen := mem[hp12 + 1]`
+  sep_apply simpleShadow_parts_le_block hShR hmShR
+  sep_apply block_merge_eq (a := h + 9) (b := p11) (n := 2 + 2 * F₀.m + sIncR) (m := sShadR)
+    (by dsimp only [p11, p10]; wr_linarith only)
   sep_step; sep_step
   have hwtW_len : (widthTestWords (some D)).length = D.encode.length := rfl
-  have hwt_p_ge : h + 9 + (2 + 2 * F₀.m) + sIncR + sShadR + 2 ≤ p := by assumption
-  have hwt_p_le : p + (widthTestWords (some D)).length ≤ hp13 := by assumption
-  have hwt_hp_le : hp13 ≤ h + 9 + (2 + 2 * F₀.m) + sIncR + sShadR + wtUsed := by assumption
+  have hwt_p_ge : p12 + 2 ≤ p := by assumption
+  have hwt_p_le : p + D.encode.length ≤ hp13 := by assumption
+  have hwt_hp_le : hp13 ≤ p12 + C_wt kDyn * (G_simp.size + 1) := by assumption
+  have hhp13_end : hp13 + rem13 ≤ h + rimPostWidthSpace J.n F₀.m wtB := by
+    dsimp only [wtUsed] at hrem13; wr_linarith only [hwt_hp_le, hp12_end, hrem13]
   have hD_enc_le : D.encode.length ≤ wtB := by
-    wr_linarith only [hwt_budget_le, hwtW_len, hwt_p_ge, hwt_p_le, hwt_hp_le]
-  -- 5. `hp14 := extTdP(tdEncPtr, tdEncLen, n0, hp13)`
-  wr_set sTd := extendTDSpace D.encode.length
-  have hsTd_def : sTd = 4 + 3 * D.encode.length := rfl
-  obtain ⟨rem14, hrem14⟩ := exists_split_add (A := rem13) (B := sTd)
-    (by wr_linarith only [hsp1, hrem10, hrem11, hrem12, hrem13, hsp_def, hsIncR_def, hsShadR_def, hsTd_def, hFres_n, hFres_m_le, hF0_n, hwt_budget_le, hD_enc_le])
-  rw [show rem13 + r = sTd + (rem14 + r) by wr_linarith only [hrem14]]
-  sep_step from (D, F₀.n, rem14 + r)
-  clear hTd
-  have hhp14_eq : hp14 = hp13 + sTd := by assumption
-  rw [hhp14_eq]
-  -- Fold `[hp12, hp13)` (`WidthTest` output) into `Assn.block hp12 (hp13 - hp12)` (1–2 atoms per `sep_apply`!)
-  wr_set hp12_0 := h + 9 + (2 + 2 * F₀.m) + sIncR + sShadR
-  sep_apply pt_le_block1 hp12_0 p
-  sep_apply pt_le_block1 (hp12_0 + 1) D.encode.length
-  sep_apply Assn.list_le_block (a := p) (l := D.encode) rfl
-  sep_apply block_merge_len hp12_0 1 1
-  sep_apply block_merge_le (a := hp12_0) (b := hp12_0 + 2) (c := p) (n := 1 + 1) (by wr_omega) (by wr_omega)
-  sep_apply block_merge_eq (a := hp12_0) (b := p) (n := p - hp12_0) (m := D.encode.length) (by wr_omega)
-  sep_apply block_merge_le (a := hp12_0) (b := p + D.encode.length) (c := hp13)
-    (n := p - hp12_0 + D.encode.length) (by wr_omega) (by wr_omega)
-  -- `kBags := mem[hp13]; boAddr := mem[hp13 + 1]; beAddr := mem[hp13 + 2]; teAddr := mem[hp13 + 3]`
-  sep_step; sep_step; sep_step; sep_step
-  -- 6. `hp15 := buildQP(a, f0Ptr, oS, nbS, alivePtr, hp14)`
-  wr_set sBQ := buildRimQuerySpace J Ω
-  have hsBQ_eq : sBQ = 7 + 4 * F₀.m + 5 * J.n := by unfold sBQ buildRimQuerySpace; rw [hF0_def]
-  obtain ⟨rem15, hrem15⟩ := exists_split_add (A := rem14) (B := sBQ)
-    (by wr_linarith only [hsp1, hrem10, hrem11, hrem12, hrem13, hrem14, hsp_def, hsIncR_def, hsShadR_def, hsTd_def, hsBQ_eq, hFres_n, hFres_m_le, hF0_n, hwt_budget_le, hD_enc_le])
-  rw [show rem14 + r = sBQ + (rem15 + r) by wr_linarith only [hrem15]]
-  sep_apply (show Assn.list f0Ptr F₀.encode = Assn.list f0Ptr (rimAugGraph J Ω).encode by rw [hF0_def])
-  sep_apply (show Assn.adj oS nbS F₀.n (incNbrList F₀_simp) = Assn.adj oS nbS (rimAugGraph J Ω).n (incNbrList F₀_simp) by rw [hF0_def])
-  have hSh_n_raw : F₀_simp.n = (rimAugGraph J Ω).n := by rw [hF0_def]; exact hSh_n
-  have hSh_adj_raw : F₀_simp.adj = (rimAugGraph J Ω).adj := by rw [hF0_def]; exact hSh_adj
-  have hal_len_raw : alive.length = (rimAugGraph J Ω).n := by rw [hF0_def]; exact hal_len
-  have hal_bin_raw : ∀ v < (rimAugGraph J Ω).n, alive.getD v 0 = 0 ∨ alive.getD v 0 = 1 := by
-    rw [hF0_def]; exact hal_bin
-  have hf0F_raw : f0Ptr + (rimAugGraph J Ω).encode.length < 2 ^ w := by rw [hF0_def]; exact hf0F
-  have hoSF_raw : oS + (rimAugGraph J Ω).n + 1 < 2 ^ w := by rw [hF0_def]; exact hoSF
-  have halF_raw : alivePtr + (rimAugGraph J Ω).n < 2 ^ w := by rw [hF0_def]; exact halF
-  sep_step from (⟨Society.mk J Ω, F₀_simp, alive, rem15 + r⟩ : BuildQueryArg)
-  clear hBQ hSh_n_raw hSh_adj_raw hal_len_raw hal_bin_raw hf0F_raw hoSF_raw halF_raw
-  have hhp15_eq : hp15 = hp13 + sTd + sBQ := by assumption
-  rw [hhp15_eq]
-  -- Abstract `D'`, `L`, `surv` as opaque variables right away!
-  have hD'_td_w := extendTreeDecomp_isValid hS (by rw [hF0_def]; exact hSimp_n) (by rw [hSimp_adj, ← hFres_def, ← hVF_def, ← hF0_def]) hD_td hD_w
-  obtain ⟨hD'_td, hD'_w⟩ := hD'_td_w
-  have hD'_eq : D.addVertexAll F₀.n = D.addVertexAll (freshHub J) := by rw [hF0_n]; rfl
-  have hD'_k_le : (D.addVertexAll (freshHub J)).k + 1 ≤ D.encode.length := by rw [← hD'_eq]; assumption
-  have hD'_bag_le : bagTotalSize (D.addVertexAll (freshHub J)) ≤ D.encode.length := by rw [← hD'_eq]; assumption
-  have hD'_te_le : 2 * (D.addVertexAll (freshHub J)).treeEdges.length ≤ D.encode.length := by rw [← hD'_eq]; assumption
-  have hsurv_le : (survivingRimEdges J Ω V_F).length ≤ F₀.m := by rw [← hVF_def, ← hF0_def]; assumption
-  have hLm_eq : (rimQueryLabelled J Ω V_F).graph.m = (survivingRimEdges J Ω V_F).length + J.n := by
-    rw [← hVF_def, ← hF0_def]; assumption
-  have hds_raw : decompSize (D.addVertexAll (freshHub J)) ≤ 2 * D.encode.length :=
-    decompSize_addVertexAll_le D (freshHub J)
-  have hLn_raw : (rimQueryLabelled J Ω V_F).graph.n = J.n + 2 := rfl
-  obtain ⟨D', hD'_def⟩ : ∃ D', D.addVertexAll (freshHub J) = D' := ⟨_, rfl⟩
-  obtain ⟨L, hL_def⟩ : ∃ L, rimQueryLabelled J Ω V_F = L := ⟨_, rfl⟩
-  obtain ⟨mSurv, hmSurv_def⟩ : ∃ mSurv, (survivingRimEdges J Ω V_F).length = mSurv := ⟨_, rfl⟩
-  obtain ⟨survVals, hsurvVals_def⟩ : ∃ sv, List.map Fin.val (survivingRimEdges J Ω V_F) = sv := ⟨_, rfl⟩
-  have hVF_raw : aliveFinset alive (rimAugGraph J Ω).n = V_F := by rw [hF0_def]; exact hVF_def
-  have hF0_m_raw : (rimAugGraph J Ω).m = F₀.m := congrArg Graph.m hF0_def
-  sep_apply (show Assn.list f0Ptr (rimAugGraph J Ω).encode = Assn.list f0Ptr F₀.encode by rw [hF0_def])
-  sep_apply (show Assn.adj oS nbS (rimAugGraph J Ω).n (incNbrList F₀_simp) = Assn.adj oS nbS F₀.n (incNbrList F₀_simp) by rw [hF0_def])
-  rw [hVF_raw] at hD'_td ⊢
-  rw [hmSurv_def] at hsurv_le hLm_eq ⊢
-  rw [hsurvVals_def]
-  rw [hF0_m_raw]
-  rw [hD'_eq]
-  rw [hD'_def] at hD'_td hD'_w hD'_k_le hD'_bag_le hD'_te_le hds_raw ⊢
-  rw [hL_def] at hD'_td hLm_eq hLn_raw ⊢
-  -- `mSurv := mem[hp14]; eAddr := mem[hp14 + 1]; vlAddr := mem[hp14 + 2]; elAddr := mem[hp14 + 3]; origAddr := mem[hp14 + 4]`
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  -- Pre-prove `< 2 ^ w` bounds for the 9 header stores so `sep_step` never falls back to `nlinarith`
-  have hpw_tot : hp13 + sTd + sBQ ≤ h + rimPostWidthSpace J.n F₀.m wtB := by
-    dsimp only [hp12_0] at hwt_hp_le
-    wr_linarith only [hwt_hp_le, hsp1, hrem10, hrem11, hrem12, hrem13, hrem14, hrem15]
-  have hpw_c7 : 7 < 2 ^ w := by wr_linarith only [hhF, hsp_def]
-  have hpw_c8 : 8 < 2 ^ w := by wr_linarith only [hhF, hsp_def]
-  have hpw_w1 : h + 1 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsp_def]
-  have hpw_w2 : h + 2 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsp_def]
-  have hpw_w3 : h + 3 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsp_def]
-  have hpw_w4 : h + 4 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsp_def]
-  have hpw_w5 : h + 5 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsp_def]
-  have hpw_w6 : h + 6 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsp_def]
-  have hpw_w7 : h + 7 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsp_def]
-  have hpw_w8 : h + 8 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsp_def]
-  have hpw_v0 : D'.k < 2 ^ w := by dsimp only [sTd, extendTDSpace] at hpw_tot; wr_linarith only [hhF, hpw_tot, hD'_k_le]
-  have hpw_v1 : hp13 + 4 < 2 ^ w := by dsimp only [sTd, extendTDSpace] at hpw_tot; wr_linarith only [hhF, hpw_tot]
-  have hpw_v2 : hp13 + 4 + D.encode.length < 2 ^ w := by dsimp only [sTd, extendTDSpace] at hpw_tot; wr_linarith only [hhF, hpw_tot]
-  have hpw_v3 : hp13 + 4 + D.encode.length + D.encode.length < 2 ^ w := by dsimp only [sTd, extendTDSpace] at hpw_tot; wr_linarith only [hhF, hpw_tot]
-  have hpw_v4 : mSurv < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsBQ_eq, hsurv_le]
-  have hpw_v5 : hp13 + sTd + 5 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsBQ_eq]
-  have hpw_v6 : hp13 + sTd + 5 + (F₀.m + J.n) + (F₀.m + J.n) < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsBQ_eq]
-  have hpw_v7 : hp13 + sTd + 5 + (F₀.m + J.n) + (F₀.m + J.n) + J.n + 2 < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsBQ_eq]
-  have hpw_v8 : hp13 + sTd + 5 + (F₀.m + J.n) + (F₀.m + J.n) + J.n + 2 + (F₀.m + J.n) < 2 ^ w := by wr_linarith only [hhF, hpw_tot, hsBQ_eq]
-  -- Unpack `Assn.free h 9` right before the 9 header stores
-  have hhdr_split : Assn.free h 9 =
-      (h ↦ 0) * (h + 1 ↦ 0) * (h + 2 ↦ 0) * (h + 3 ↦ 0) * (h + 4 ↦ 0) *
-      (h + 5 ↦ 0) * (h + 6 ↦ 0) * (h + 7 ↦ 0) * (h + 8 ↦ 0) := by
-    simp only [Assn.free, List.replicate, Assn.list_cons, Assn.list_nil, mul_one, Nat.add_assoc]
-    ac_rfl
-  sep_apply hhdr_split
-  -- Store 9-word header at `h .. h + 8`
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  -- Split trailing `Assn.free hp15 (rem15 + r)` into `Assn.free hp15 r * Assn.free _ rem15`
-  rw [show rem15 + r = r + rem15 from Nat.add_comm rem15 r]
-  sep_apply Assn.free_add' (hp13 + sTd + sBQ) r rem15
-  sep_run
-  have hF0_enc_raw : (rimAugGraph J Ω).encode = F₀.encode := congrArg Graph.encode hF0_def
-  have hF0_n_raw : (rimAugGraph J Ω).n = F₀.n := congrArg Graph.n hF0_def
-  rw [hVF_raw, hmSurv_def, hsurvVals_def, hF0_m_raw, hF0_n_raw, hF0_enc_raw, hL_def]
-  wr_set boA := hp13 + 4
-  wr_set beA := boA + D.encode.length
-  wr_set teA := beA + D.encode.length
-  wr_set mMax := F₀.m + J.n
-  wr_set eA := hp13 + sTd + 5
-  wr_set vlA := eA + mMax + mMax
-  wr_set elA := vlA + J.n + 2
-  wr_set origA := elA + mMax
-  have hhdrTd : (hp13 ↦ D'.k) * (hp13 + 1 ↦ boA) * (hp13 + 2 ↦ beA) * (hp13 + 3 ↦ teA) ≤
-      Assn.block hp13 4 := by
-    calc
-      (hp13 ↦ D'.k) * (hp13 + 1 ↦ boA) * (hp13 + 2 ↦ beA) * (hp13 + 3 ↦ teA)
-        ≤ Assn.block hp13 1 * Assn.block (hp13 + 1) 1 * Assn.block (hp13 + 2) 1 * Assn.block (hp13 + 3) 1 :=
-            Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-              (pt_le_block1 _ _) (pt_le_block1 _ _)) (pt_le_block1 _ _)) (pt_le_block1 _ _)
-      _ = Assn.block hp13 4 := by
-          simp only [block_merge_len]
-  have hhdrBQ : (hp13 + sTd ↦ mSurv) * (hp13 + sTd + 1 ↦ eA) * (hp13 + sTd + 2 ↦ vlA) *
-      (hp13 + sTd + 3 ↦ elA) * (hp13 + sTd + 4 ↦ origA) ≤ Assn.block (hp13 + sTd) 5 := by
-    calc
-      (hp13 + sTd ↦ mSurv) * (hp13 + sTd + 1 ↦ eA) * (hp13 + sTd + 2 ↦ vlA) *
-          (hp13 + sTd + 3 ↦ elA) * (hp13 + sTd + 4 ↦ origA)
-        ≤ Assn.block (hp13 + sTd) 1 * Assn.block (hp13 + sTd + 1) 1 * Assn.block (hp13 + sTd + 2) 1 *
-          Assn.block (hp13 + sTd + 3) 1 * Assn.block (hp13 + sTd + 4) 1 :=
-            Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-              (Assn.mul_le_mul_of_le (pt_le_block1 _ _) (pt_le_block1 _ _)) (pt_le_block1 _ _))
-              (pt_le_block1 _ _)) (pt_le_block1 _ _)
-      _ = Assn.block (hp13 + sTd) 5 := by
-          simp only [block_merge_len]
-  have hhp12_le_hp13 : hp12_0 ≤ hp13 := by wr_linarith only [hwt_p_ge, hwt_p_le]
-  have hg_pre :
-      Assn.block (h + 9) (2 + 2 * F₀.m) *
-      Assn.block (h + 9 + (2 + 2 * F₀.m)) sIncR *
-      Assn.block (h + 9 + (2 + 2 * F₀.m) + sIncR) sShadR *
-      Assn.block hp12_0 (hp13 - hp12_0) *
-      Assn.block hp13 4 =
-      Assn.block (h + 9) (boA - (h + 9)) := by
-    rw [block_merge_eq (by wr_linarith only),
-        block_merge_eq (by wr_linarith only),
-        block_merge_le (by dsimp only [hp12_0]; wr_linarith only) hhp12_le_hp13,
-        block_merge_eq (by have := Nat.add_sub_of_le (show h + 9 ≤ hp13 by dsimp only [hp12_0] at hhp12_le_hp13; wr_linarith only [hhp12_le_hp13]); wr_linarith only [this])]
-    congr 1
-    exact (Nat.sub_eq_of_eq_add (by
-      have := Nat.add_sub_of_le (show h + 9 ≤ hp13 by dsimp only [hp12_0] at hhp12_le_hp13; wr_linarith only [hhp12_le_hp13])
-      dsimp only [boA]; wr_linarith only [this])).symm
-  have hg_te :
-      Assn.block (teA + 2 * D'.treeEdges.length) (D.encode.length - 2 * D'.treeEdges.length) *
-      Assn.block (hp13 + sTd) 5 =
-      Assn.block (teA + 2 * D'.treeEdges.length) (eA - (teA + 2 * D'.treeEdges.length)) := by
-    have hte_sum : 2 * D'.treeEdges.length + (D.encode.length - 2 * D'.treeEdges.length) = D.encode.length :=
-      Nat.add_sub_of_le hD'_te_le
-    rw [block_merge_eq (by dsimp only [sTd, extendTDSpace, teA, beA, boA]; wr_linarith only [hte_sum])]
-    congr 1
-    exact (Nat.sub_eq_of_eq_add (by dsimp only [eA, sTd, extendTDSpace, teA, beA, boA]; wr_linarith only [hte_sum])).symm
-  have hg_orig :
-      Assn.block (origA + mSurv) (F₀.m - mSurv) *
-      Assn.block (origA + F₀.m) J.n =
-      Assn.block (origA + mSurv) (hp13 + sTd + sBQ - (origA + mSurv)) := by
-    have hms_sum : mSurv + (F₀.m - mSurv) = F₀.m := Nat.add_sub_of_le hsurv_le
-    rw [block_merge_eq (by wr_linarith only [hms_sum])]
-    congr 1
-    exact (Nat.sub_eq_of_eq_add (by dsimp only [origA, elA, vlA, eA, mMax]; rw [hsBQ_eq]; wr_linarith only [hms_sum])).symm
-  have hbqIn_le : bagQueryInputSize L D' ≤ 5 * (Society.mk J Ω).size + 2 * wtB + 5 := by
-    unfold bagQueryInputSize
-    wr_linarith only [hLn_raw, hLm_eq, hsurv_le, hF0m_le, hN_def, hds_raw, hD_enc_le]
-  have hgapP : h + 9 ≤ boA ∧ boA + (D'.k + 1) ≤ beA ∧ beA + bagTotalSize D' ≤ teA ∧
-      teA + 2 * D'.treeEdges.length ≤ eA ∧ eA + 2 * L.graph.m ≤ vlA ∧
-      vlA + L.graph.n ≤ elA ∧ elA + L.graph.m ≤ origA ∧ origA + mSurv ≤ hp13 + sTd + sBQ := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · dsimp only [boA]; dsimp only [hp12_0] at hhp12_le_hp13; wr_linarith only [hhp12_le_hp13]
-    · dsimp only [beA]; wr_linarith only [hD'_k_le]
-    · dsimp only [teA]; wr_linarith only [hD'_bag_le]
-    · dsimp only [eA, sTd, extendTDSpace, teA, beA, boA]; wr_linarith only [hD'_te_le]
-    · dsimp only [vlA, mMax]; wr_linarith only [hLm_eq, hsurv_le]
-    · dsimp only [elA]; rw [hLn_raw]; wr_linarith only
-    · dsimp only [origA, mMax]; wr_linarith only [hLm_eq, hsurv_le]
-    · dsimp only [origA, elA, vlA, eA, mMax]; rw [hsBQ_eq]; wr_linarith only [hsurv_le]
-  have hvl_gap : Assn.block (vlA + L.graph.n) (elA - (vlA + L.graph.n)) = 1 := by
-    have : elA - (vlA + L.graph.n) = 0 :=
-      Nat.sub_eq_zero_of_le (by dsimp only [elA, vlA]; rw [hLn_raw]; wr_linarith only)
-    rw [this, Assn.block_zero]
-  have hfold_gap :
-      (h ↦ D'.k) * (h + 1 ↦ boA) * (h + 2 ↦ beA) * (h + 3 ↦ teA) *
-      (h + 4 ↦ mSurv) * (h + 5 ↦ eA) * (h + 6 ↦ vlA) * (h + 7 ↦ elA) * (h + 8 ↦ origA) *
-      Assn.block (h + 9) (boA - (h + 9)) *
-      Assn.block (boA + (D'.k + 1)) (D.encode.length - (D'.k + 1)) *
-      Assn.block (beA + bagTotalSize D') (D.encode.length - bagTotalSize D') *
-      Assn.block (teA + 2 * D'.treeEdges.length) (eA - (teA + 2 * D'.treeEdges.length)) *
-      Assn.block (eA + 2 * L.graph.m) (2 * mMax - 2 * L.graph.m) *
-      Assn.block (elA + L.graph.m) (mMax - L.graph.m) *
-      Assn.block (origA + mSurv) (hp13 + sTd + sBQ - (origA + mSurv)) =
-      rimPostWidthGapAssn h D'.k boA beA teA mSurv eA vlA elA origA (hp13 + sTd + sBQ) L D' := by
-    unfold rimPostWidthGapAssn
-    rw [Assn.pure_of_holds hgapP, mul_one, hvl_gap, mul_one,
-        show D.encode.length - (D'.k + 1) = beA - (boA + (D'.k + 1)) by
-          dsimp only [beA]; exact (Nat.add_sub_add_left boA D.encode.length (D'.k + 1)).symm,
-        show D.encode.length - bagTotalSize D' = teA - (beA + bagTotalSize D') by
-          dsimp only [teA]; exact (Nat.add_sub_add_left beA D.encode.length (bagTotalSize D')).symm,
-        show 2 * mMax - 2 * L.graph.m = vlA - (eA + 2 * L.graph.m) by
-          have : vlA = eA + 2 * mMax := by dsimp only [vlA]; wr_linarith only
-          rw [this]; exact (Nat.add_sub_add_left eA (2 * mMax) (2 * L.graph.m)).symm,
-        show mMax - L.graph.m = origA - (elA + L.graph.m) by
-          dsimp only [origA]; exact (Nat.add_sub_add_left elA mMax L.graph.m).symm]
-  have hfold_bq :
-      Assn.list eA (edgeCells L.graph.edges) * Assn.list vlA L.vLabel * Assn.list elA L.eLabel *
-      Assn.list boA (bagOffsets D') * Assn.list beA D'.bags.flatten *
-      Assn.list teA (edgeCells D'.treeEdges) =
-      bagQueryInputAssn eA vlA elA boA beA teA L D' := rfl
-  refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of a (Assn.le_iSup_of f0Ptr (Assn.le_iSup_of oS
-    (Assn.le_iSup_of nbS (Assn.le_iSup_of alivePtr (Assn.le_iSup_of h
-      (Assn.le_iSup_of boA (Assn.le_iSup_of beA (Assn.le_iSup_of teA
-        (Assn.le_iSup_of eA (Assn.le_iSup_of vlA (Assn.le_iSup_of elA
-          (Assn.le_iSup_of origA (Assn.le_iSup_of D' le_rfl)))))))))))))) le_rfl)
-  have hpost_p :
-      [a, f0Ptr, oS, nbS, alivePtr, kDyn, h] = [a, f0Ptr, oS, nbS, alivePtr, kDyn, h] ∧
-      h + 9 ≤ hp13 + sTd + sBQ ∧ hp13 + sTd + sBQ ≤ h + rimPostWidthSpace J.n F₀.m wtB ∧
-      D'.IsTreeDecomposition L.graph ∧
-      Mso.WidthAtMost D' (widthTestBound kDyn) ∧
-      bagQueryInputSize L D' ≤ 5 * (Society.mk J Ω).size + 2 * wtB + 5 ∧
-      mSurv ≤ F₀.m ∧ L.graph.m = mSurv + J.n ∧
-      boA + (D'.k + 1) ≤ hp13 + sTd + sBQ ∧
-      beA + bagTotalSize D' ≤ hp13 + sTd + sBQ ∧
-      teA + 2 * D'.treeEdges.length ≤ hp13 + sTd + sBQ ∧
-      eA + 2 * L.graph.m ≤ hp13 + sTd + sBQ ∧
-      vlA + L.graph.n ≤ hp13 + sTd + sBQ ∧
-      elA + L.graph.m ≤ hp13 + sTd + sBQ ∧
-      origA + mSurv ≤ hp13 + sTd + sBQ := by
-    refine ⟨rfl, ?_, hpw_tot, hD'_td, hD'_w, hbqIn_le, hsurv_le, hLm_eq, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · dsimp only [hp12_0] at hhp12_le_hp13; wr_linarith only [hhp12_le_hp13]
-    · dsimp only [sTd, extendTDSpace, boA]; wr_linarith only [hD'_k_le]
-    · dsimp only [sTd, extendTDSpace, beA, boA]; wr_linarith only [hD'_bag_le]
-    · dsimp only [sTd, extendTDSpace, teA, beA, boA]; wr_linarith only [hD'_te_le]
-    · dsimp only [eA, mMax]; rw [hsBQ_eq]; wr_linarith only [hLm_eq, hsurv_le]
-    · dsimp only [vlA, eA, mMax]; rw [hsBQ_eq, hLn_raw]; wr_linarith only
-    · dsimp only [elA, vlA, eA, mMax]; rw [hsBQ_eq]; wr_linarith only [hLm_eq, hsurv_le]
-    · dsimp only [origA, elA, vlA, eA, mMax]; rw [hsBQ_eq]; wr_linarith only [hsurv_le]
-  rw [Assn.pure_of_holds hpost_p, one_mul]
-  refine finish_with_gc (a := hp13 + sTd + sBQ + r) (n := rem15) ?_ ?_
-  · simp only [List.prod_cons, List.prod_nil, mul_one]
-    rw [← hfold_gap, ← hfold_bq, ← hg_pre, ← hg_te, ← hg_orig]
-    calc
-      _ = ((hp13 ↦ D'.k) * (hp13 + 1 ↦ boA) * (hp13 + 2 ↦ beA) * (hp13 + 3 ↦ teA)) *
-          ((hp13 + sTd ↦ mSurv) * (hp13 + sTd + 1 ↦ eA) * (hp13 + sTd + 2 ↦ vlA) *
-            (hp13 + sTd + 3 ↦ elA) * (hp13 + sTd + 4 ↦ origA)) *
-          (Assn.list a (Society.mk J Ω).encode * Assn.list f0Ptr F₀.encode *
-            Assn.adj oS nbS F₀.n (incNbrList F₀_simp) * Assn.list alivePtr alive *
-            (h ↦ D'.k) * (h + 1 ↦ boA) * (h + 2 ↦ beA) * (h + 3 ↦ teA) *
-            (h + 4 ↦ mSurv) * (h + 5 ↦ eA) * (h + 6 ↦ vlA) * (h + 7 ↦ elA) * (h + 8 ↦ origA) *
-            Assn.block (h + 9) (2 + 2 * F₀.m) *
-            Assn.block (h + 9 + (2 + 2 * F₀.m)) sIncR *
-            Assn.block (h + 9 + (2 + 2 * F₀.m) + sIncR) sShadR *
-            Assn.block hp12_0 (hp13 - hp12_0) *
-            Assn.block (boA + (D'.k + 1)) (D.encode.length - (D'.k + 1)) *
-            Assn.block (beA + bagTotalSize D') (D.encode.length - bagTotalSize D') *
-            Assn.block (teA + 2 * D'.treeEdges.length) (D.encode.length - 2 * D'.treeEdges.length) *
-            Assn.block (eA + 2 * L.graph.m) (2 * mMax - 2 * L.graph.m) *
-            Assn.block (elA + L.graph.m) (mMax - L.graph.m) *
-            Assn.block (origA + mSurv) (F₀.m - mSurv) *
-            Assn.block (origA + F₀.m) J.n *
-            Assn.list eA (edgeCells L.graph.edges) * Assn.list vlA L.vLabel * Assn.list elA L.eLabel *
-            Assn.list boA (bagOffsets D') * Assn.list beA D'.bags.flatten *
-            Assn.list teA (edgeCells D'.treeEdges) *
-            Assn.list origA survVals *
-            Assn.free (hp13 + sTd + sBQ) r * Assn.free (hp13 + sTd + sBQ + r) rem15) := by
-          rw [show oR = h + 9 + (2 + 2 * F₀.m) from hoR, hkBags, hD'_eq, hD'_def, hbeAddr, hteAddr,
-              heAddr, hvlAddr, helAddr, horigAddr]
-          dsimp only [sIncR, sShadR]
-          ac_rfl
-      _ ≤ Assn.block hp13 4 * Assn.block (hp13 + sTd) 5 * _ :=
-          Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hhdrTd hhdrBQ) le_rfl
-      _ = _ := by ac_rfl
-  · have hsIncR_z : (sIncR : ℤ) = (F_res.n : ℤ) + 1 + 4 * (F_res.m : ℤ) := by exact_mod_cast hsIncR_def
-    have hsShadR_z : (sShadR : ℤ) = 2 + 3 * (F_res.m : ℤ) + (F_res.n : ℤ) := by exact_mod_cast hsShadR_def
-    have hwt_z : (C_wt kDyn : ℤ) * ((G_simp.size : ℤ) + 1) ≤ (wtB : ℤ) := by
-      have : (C_wt kDyn * (G_simp.size + 1) : ℤ) ≤ (wtB : ℤ) := by exact_mod_cast hwt_budget_le
-      exact this
-    have hDenc_z : (D.encode.length : ℤ) ≤ (wtB : ℤ) := by exact_mod_cast hD_enc_le
-    have hFres_n_z : (F_res.n : ℤ) = (F₀.n : ℤ) := by exact_mod_cast hFres_n
-    have hFres_m_z : (F_res.m : ℤ) ≤ (F₀.m : ℤ) := by exact_mod_cast hFres_m_le
-    have hF0n_z : (F₀.n : ℤ) = (J.n : ℤ) + 1 := by exact_mod_cast hF0_n
-    have hShm_z : (F₀_simp.m : ℤ) ≤ (F₀.m : ℤ) := by exact_mod_cast hSh_m
-    have hcost_z : (rimPostWidthCost J.n F₀.m Ω.length wtB : ℤ) =
-        330 * (J.n : ℤ) + 870 * (F₀.m : ℤ) + 200 * (Ω.length : ℤ) + 121 * (wtB : ℤ) + 1300 := by
-      exact_mod_cast hcost_def
-    have hbq_z : (buildRimQueryCost J Ω F₀_simp : ℤ) =
-        200 * ((J.n : ℤ) + (F₀.m : ℤ) + (F₀_simp.m : ℤ) + (Ω.length : ℤ) + 1) + 300 := by
-      unfold buildRimQueryCost; rw [hF0_def]; push_cast; ring
-    unfold incBuildCost simpleShadowCost
-    push_cast
-    wr_linarith only [hsIncR_z, hsShadR_z, hwt_z, hDenc_z, hFres_n_z, hFres_m_z, hF0n_z, hShm_z, hcost_z, hbq_z]
+    wr_linarith only [hwt_budget_le, hwt_p_ge, hwt_p_le, hwt_hp_le]
+  have hrem13_lb : 4 + 3 * D.encode.length + (7 + 4 * F₀.m + 5 * J.n) ≤ rem13 := by
+    dsimp only [sIncR, sShadR, wtUsed] at hrem11 hrem12 hrem13
+    wr_linarith only [hsp1, hrem10, hrem11, hrem12, hrem13, hsp_def, hFres_n, hFres_m_le, hF0_n, hwt_budget_le, hD_enc_le]
+  rw [show tdEncLen = D.encode.length from htdEncLen]
+  refine rimPostWidth_tail hTd hBQ hS hSh_s hSh_n hSh_adj hal_len hal_bin haF hf0F hoSF hnbSF halF
+    hhF hm2F hw6 hF0_def hF0_n hF0m_le hVF_def hFres_def rfl hSimp_n hSimp_adj hD_td hD_w rfl rfl rfl
+    hwt_p_ge hwt_p_le hhp13_end hrem13_lb hD_enc_le hF_hdr9 hF_in ?_
+  have hwt_z : (C_wt kDyn : ℤ) * ((G_simp.size : ℤ) + 1) ≤ (wtB : ℤ) := by exact_mod_cast hwt_budget_le
+  have hDenc_z : (D.encode.length : ℤ) ≤ (wtB : ℤ) := by exact_mod_cast hD_enc_le
+  have hFres_n_z : (F_res.n : ℤ) = (F₀.n : ℤ) := by exact_mod_cast hFres_n
+  have hFres_m_z : (F_res.m : ℤ) ≤ (F₀.m : ℤ) := by exact_mod_cast hFres_m_le
+  have hF0n_z : (F₀.n : ℤ) = (J.n : ℤ) + 1 := by exact_mod_cast hF0_n
+  have hShm_z : (F₀_simp.m : ℤ) ≤ (F₀.m : ℤ) := by exact_mod_cast hSh_m
+  have hcost_z : (rimPostWidthCost J.n F₀.m Ω.length wtB : ℤ) =
+      330 * (J.n : ℤ) + 870 * (F₀.m : ℤ) + 200 * (Ω.length : ℤ) + 121 * (wtB : ℤ) + 1300 := rfl
+  have hbq_z : (buildRimQueryCost J Ω F₀_simp : ℤ) =
+      200 * ((J.n : ℤ) + (F₀.m : ℤ) + (F₀_simp.m : ℤ) + (Ω.length : ℤ) + 1) + 300 := by
+    unfold buildRimQueryCost; rw [hF0_def]; push_cast; ring
+  dsimp only [sIncR, sShadR]
+  unfold incBuildCost simpleShadowCost
+  push_cast
+  wr_linarith only [hwt_z, hDenc_z, hFres_n_z, hFres_m_z, hF0n_z, hShm_z, hcost_z, hbq_z]
 
 
 end MinorDecomp

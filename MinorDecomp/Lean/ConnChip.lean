@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleLemmas
 public import MinorDecomp.Lean.WellLinked
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Connchips and tangle-unbreakable torsos (Korhonen, Section 11, mathematics)

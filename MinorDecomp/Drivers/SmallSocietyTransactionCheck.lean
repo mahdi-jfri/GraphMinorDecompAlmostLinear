@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SmallSocietyCrooked
 public import MinorDecomp.Drivers.SmallSocietyTransactionSegments
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking a decoded crooked transaction

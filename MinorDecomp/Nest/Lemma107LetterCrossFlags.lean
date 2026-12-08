@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107LetterTraceCycle
 public import MinorDecomp.Nest.Lemma107LetterLevelSep
 import all MinorDecomp.Nest.Lemma107LetterOfChords
 import all MinorDecomp.Nest.Lemma107LetterRingCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The flags of the traces of a crosscap

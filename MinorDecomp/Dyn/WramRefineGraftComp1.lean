@@ -6,6 +6,7 @@ public import WordRAM.Std.Array
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2a of Refinement Grafting: Sorted Interface Computation (`WramRefineGraftComp1`)

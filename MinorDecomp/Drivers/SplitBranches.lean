@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SplitSmallBranch
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Large-bag branch for Lemma 5.1 (`SplitBranches`)

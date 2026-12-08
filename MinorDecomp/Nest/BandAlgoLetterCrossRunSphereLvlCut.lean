@@ -11,6 +11,7 @@ import MinorDecomp.Nest.BandAlgoGlueAlign
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Per-Level Cycle Cut Indices (`BandAlgoLetterCrossRunSphereLvlCut`)

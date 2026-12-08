@@ -7,6 +7,7 @@ public import MinorDecomp.Grid.WallBuild
 public import MinorDecomp.Rim.PlanarOps
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contract for the surface rendition module (`Surface`)

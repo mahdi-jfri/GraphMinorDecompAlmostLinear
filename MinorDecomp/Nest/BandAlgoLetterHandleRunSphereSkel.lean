@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereSkelA
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereSkelB
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 1d: Composed Sphere Skeleton + 8-Piece Paste (`lhRunSphereSkelPaste`)

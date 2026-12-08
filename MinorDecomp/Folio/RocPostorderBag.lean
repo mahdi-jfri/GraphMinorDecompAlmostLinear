@@ -4,6 +4,8 @@ public import MinorDecomp.Folio.RocPrepTree
 public import MinorDecomp.Folio.RocPostorderMath
 public import MinorDecomp.Folio.RocBagLoop
 public import MinorDecomp.Wram.PartrecEval
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Runtime parameters and per-bag postorder stages for the rows-or-clique step of Lemma 14.1

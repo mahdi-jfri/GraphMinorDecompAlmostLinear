@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineDriverCore
 public import MinorDecomp.Dyn.WramRefineDriverTop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `refRefine` meets its specification

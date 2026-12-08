@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.PasteMaps
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing the words of the paste

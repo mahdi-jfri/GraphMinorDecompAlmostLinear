@@ -7,6 +7,8 @@ import MinorDecomp.Dyn.WramDynOpsUnifShrink
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shrinking Driver Correctness and Module (`dynShrink_meets`, `shrinkDriverMod`, `[Dyn2023, Lemma 3.9]`)
@@ -70,6 +72,85 @@ private noncomputable def dynShrinkFlatSpec (ws : ℕ) (C : ℕ → ℕ) (C' : �
       Assn.block (pScr + dynScrZeroWords h') (dynShrinkScrWords d.M d.k d.s.n - dynScrZeroWords h')
 
 set_option maxHeartbeats 800000 in
+private lemma sd_se_hide_Q {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Qpost : Outcome → Regs → Assn, Qpost = Q → SE ws p names l c Hs s Qpost) :
+    SE ws p names l c Hs s Q :=
+  h Q rfl
+
+private lemma sd_se_hide_Hs {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ F : Assn, F = Hs.prod → SE ws p names l c [F] s Q) :
+    SE ws p names l c Hs s Q :=
+  (h Hs.prod rfl).tri.mono_pre fun _ => by simp only [List.prod_cons, List.prod_nil, mul_one]; exact le_rfl
+
+private lemma sd_se_unhide_Hs {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {F : Assn} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hF : F = Hs.prod) (h : SE ws p names l c Hs s Q) :
+    SE ws p names l c [F] s Q :=
+  h.tri.mono_pre fun _ => by simp only [List.prod_cons, List.prod_nil, mul_one, hF]; exact le_rfl
+
+private lemma sd_se_focus1 {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {A : Assn} {rest : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ F : Assn, F = rest.prod → SE ws p names l c [A, F] s Q) :
+    SE ws p names l c (A :: rest) s Q :=
+  (h rest.prod rfl).tri.mono_pre fun _ => by simp only [List.prod_cons, List.prod_nil, mul_one]; exact le_rfl
+
+private lemma sd_se_unfocus1 {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {A F : Assn} {rest : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hF : F = rest.prod) (h : SE ws p names l c (A :: rest) s Q) :
+    SE ws p names l c [A, F] s Q :=
+  h.tri.mono_pre fun _ => by simp only [List.prod_cons, List.prod_nil, mul_one, hF]; exact le_rfl
+
+private lemma sd_scr_split4 {pScr z0 scrTotW scr1 cap autScrW : ℕ}
+    (hz : z0 ≤ scrTotW) (hsum : scrTotW = scr1 + cap + cap + autScrW) :
+    Assn.list pScr (List.replicate z0 0) * Assn.block (pScr + z0) (scrTotW - z0) ≤
+      Assn.block pScr scr1 * Assn.block (pScr + scr1) cap *
+      Assn.block (pScr + scr1 + cap) cap * Assn.block (pScr + scr1 + cap + cap) autScrW := by
+  have h0 : Assn.list pScr (List.replicate z0 0) * Assn.block (pScr + z0) (scrTotW - z0) ≤
+      Assn.block pScr scrTotW := by
+    refine le_trans (mul_le_mul' (list_le_block_lb pScr _) le_rfl) ?_
+    rw [List.length_replicate, ← Assn.block_add]
+    exact le_of_eq (congrArg (Assn.block pScr) (by omega))
+  refine le_trans h0 (le_of_eq ?_)
+  rw [hsum, Assn.block_add, Assn.block_add, Assn.block_add]
+  simp only [Nat.add_assoc]
+
+private lemma sd_scr_rejoin4 {pScr scr1 cap autScrW ms scrTotW z0 : ℕ} {botOrd : List ℕ}
+    (hbot : botOrd.length = ms) (hms : ms ≤ cap)
+    (hsum : scrTotW = scr1 + cap + cap + autScrW) (hz : z0 ≤ scrTotW) :
+    Assn.block pScr scr1 * Assn.block (pScr + scr1) cap *
+      Assn.list (pScr + scr1 + cap) botOrd *
+      Assn.block (pScr + scr1 + cap + ms) (cap - ms) *
+      Assn.block (pScr + scr1 + cap + cap) autScrW ≤
+    Assn.block pScr z0 * Assn.block (pScr + z0) (scrTotW - z0) := by
+  have hb : Assn.list (pScr + scr1 + cap) botOrd *
+      Assn.block (pScr + scr1 + cap + ms) (cap - ms) ≤
+      Assn.block (pScr + scr1 + cap) cap := by
+    refine le_trans (mul_le_mul' (list_le_block_lb _ botOrd) le_rfl) ?_
+    rw [hbot, ← Assn.block_add]; exact le_of_eq (congrArg (Assn.block _) (by omega))
+  have hle : Assn.block pScr scr1 * Assn.block (pScr + scr1) cap *
+      Assn.list (pScr + scr1 + cap) botOrd *
+      Assn.block (pScr + scr1 + cap + ms) (cap - ms) *
+      Assn.block (pScr + scr1 + cap + cap) autScrW ≤
+      Assn.block pScr scr1 * Assn.block (pScr + scr1) cap *
+      Assn.block (pScr + scr1 + cap) cap * Assn.block (pScr + scr1 + cap + cap) autScrW := by
+    have hre : ∀ (a b c d e : Assn), a * b * c * d * e = (a * b) * (c * d) * e := fun _ _ _ _ _ => by ac_rfl
+    rw [hre]
+    exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hb) le_rfl
+  refine le_trans hle (le_of_eq ?_)
+  have h1 : Assn.block pScr scr1 * Assn.block (pScr + scr1) cap = Assn.block pScr (scr1 + cap) :=
+    (Assn.block_add pScr scr1 cap).symm
+  have h2 : Assn.block pScr (scr1 + cap) * Assn.block (pScr + scr1 + cap) cap =
+      Assn.block pScr (scr1 + cap + cap) := by
+    rw [Nat.add_assoc pScr scr1 cap, ← Assn.block_add]
+  have h3 : Assn.block pScr (scr1 + cap + cap) * Assn.block (pScr + scr1 + cap + cap) autScrW =
+      Assn.block pScr scrTotW := by
+    rw [show pScr + scr1 + cap + cap = pScr + (scr1 + cap + cap) by omega, ← Assn.block_add, ← hsum]
+  rw [h1, h2, h3, ← Assn.block_add]
+  exact congrArg (Assn.block pScr) (by omega)
+
+set_option maxHeartbeats 800000 in
 private theorem dynShrink_meets_flat {ws : ℕ} {prog : Program} {f phase1P phase2aP phase2bP fillP : ℕ}
     {C : ℕ → ℕ} {C' K1 K2a K2b Kfill : ℕ}
     (hf : prog.procs[f]? = some (dynShrink phase1P phase2aP phase2bP fillP))
@@ -130,25 +211,13 @@ private theorem dynShrink_meets_flat {ws : ℕ} {prog : Program} {f phase1P phas
   have hkeepEq : Unit → _ := fun () => And.intro hScrTot (And.intro hAutScrW (And.intro hCCW
     (And.intro hwc (And.intro hwa (And.intro hcap_eq (And.intro hcCl_eq hlnW))))))
   clear hScrTot hAutScrW hCCW hwc hwa hcap_eq hcCl_eq hlnW hz_le hz_le_raw
-  -- Merge zero prefix + tail into `Assn.block pScr scrTotW` and split into 4 regions (2-atom steps):
-  sep_apply (show Assn.list pScr (List.replicate (dynScrZeroWords d.hdr) 0) *
-      Assn.block (pScr + dynScrZeroWords d.hdr) (scrTotW - dynScrZeroWords d.hdr) ≤
-      Assn.block pScr scrTotW by
-    refine le_trans (mul_le_mul' (list_le_block_lb pScr _) le_rfl) ?_
-    rw [List.length_replicate, ← Assn.block_add]
-    exact le_of_eq (congrArg (Assn.block pScr) (by wr_omega)))
+  refine sd_se_hide_Q fun Qpost hQpost => ?_
+  -- Merge zero prefix + tail into `Assn.block pScr scrTotW` and split into 4 regions in ONE step:
   wr_set scr1 := (2 + 2 * (d.k * d.s.n + 1)) + 9 + lnW
-  sep_apply (show Assn.block pScr scrTotW =
-      Assn.block pScr scr1 * Assn.block (pScr + scr1) (d.hdr.cap + d.hdr.cap + autScrW) by
-    rw [← Assn.block_add]; exact congrArg (Assn.block pScr) (by wr_omega))
-  sep_apply (show Assn.block (pScr + scr1) (d.hdr.cap + d.hdr.cap + autScrW) =
-      Assn.block (pScr + scr1) d.hdr.cap * Assn.block (pScr + scr1 + d.hdr.cap) (d.hdr.cap + autScrW) by
-    rw [← Assn.block_add]; exact congrArg (Assn.block _) (by wr_omega))
-  sep_apply (show Assn.block (pScr + scr1 + d.hdr.cap) (d.hdr.cap + autScrW) =
-      Assn.block (pScr + scr1 + d.hdr.cap) d.hdr.cap *
-      Assn.block (pScr + scr1 + d.hdr.cap + d.hdr.cap) autScrW by
-    rw [← Assn.block_add])
-  -- Read 4 header fields (keeping `d.hdr.toList` folded):
+  sep_apply (sd_scr_split4 (pScr := pScr) (scr1 := scr1) (cap := d.hdr.cap) (autScrW := autScrW)
+    hz_le' hscr_sum)
+  -- Read 4 header fields (focusing `d.hdr.toList`, only 2 live atoms and hidden Q):
+  refine sd_se_focus1 fun Fhdr hFhdr => ?_
   sep_step -- n := mem[pActiveHdr]
   sep_step -- k := mem[pActiveHdr + 1]
   sep_step -- cap := mem[pActiveHdr + 6]
@@ -156,7 +225,9 @@ private theorem dynShrink_meets_flat {ws : ℕ} {prog : Program} {f phase1P phas
   subst n k cap M
   simp only [dynHdr_get_0, dynHdr_get_1, dynHdr_get_6, dynHdr_get_35]
   rw [hn_eq, hk_eq, hM_eq]
+  refine sd_se_unfocus1 hFhdr ?_
   sep_words
+  refine sd_se_hide_Hs fun Farith hFarith => ?_
   sep_step -- capPairs := k * n + 1
   sep_step -- bBud := M * (n + 1)
   sep_step -- b0 := 3 * k + 3
@@ -188,6 +259,7 @@ private theorem dynShrink_meets_flat {ws : ℕ} {prog : Program} {f phase1P phas
   subst pBotOrd
   sep_step -- pAutScr := pBotOrd + cap
   subst pAutScr
+  refine sd_se_unhide_Hs hFarith ?_
   -- Call Phase 1:
   sep_apply (show Assn.block pScr scr1 =
       Assn.block pScr ((2 + 2 * (d.k * d.s.n + 1)) + 9 + dynShrinkLeanNeed d.M d.k d.s.n) by
@@ -316,27 +388,8 @@ private theorem dynShrink_meets_flat {ws : ℕ} {prog : Program} {f phase1P phas
   sep_apply (show Assn.list h'.pWitCtx (witCtxList (dynEllAut d.k) d.s.n d.numColors d.s.colorMask
       (witnessDTA (dynEllAut d.k) d.numColors d.φ)) =
       Assn.list h'.pWitCtx witCtxL by rw [← (hkeepEq ()).2.2.2.1, hk_eq])
-  sep_apply (show Assn.list (pScr + scr1 + d.hdr.cap) botOrd *
-      Assn.block (pScr + scr1 + d.hdr.cap + ms) (d.hdr.cap - ms) ≤
-      Assn.block (pScr + scr1 + d.hdr.cap) d.hdr.cap by
-    refine le_trans (mul_le_mul' (list_le_block_lb _ botOrd) le_rfl) ?_
-    rw [hbot_len, ← Assn.block_add]; exact le_of_eq (congrArg (Assn.block _) (by wr_omega)))
-  sep_apply (show Assn.block pScr scr1 * Assn.block (pScr + scr1) d.hdr.cap =
-      Assn.block pScr (scr1 + d.hdr.cap) by rw [← Assn.block_add])
-  sep_apply (show Assn.block pScr (scr1 + d.hdr.cap) * Assn.block (pScr + scr1 + d.hdr.cap) d.hdr.cap =
-      Assn.block pScr (scr1 + d.hdr.cap + d.hdr.cap) by
-    have heq : pScr + scr1 + d.hdr.cap = pScr + (scr1 + d.hdr.cap) := by wr_omega
-    rw [heq, ← Assn.block_add])
-  sep_apply (show Assn.block pScr (scr1 + d.hdr.cap + d.hdr.cap) *
-      Assn.block (pScr + scr1 + d.hdr.cap + d.hdr.cap) autScrW =
-      Assn.block pScr scrTotW by
-    have heq : pScr + scr1 + d.hdr.cap + d.hdr.cap = pScr + (scr1 + d.hdr.cap + d.hdr.cap) := by wr_omega
-    rw [heq, ← Assn.block_add]; exact congrArg (Assn.block pScr) (by wr_omega))
-  sep_apply (show Assn.block pScr scrTotW =
-      Assn.block pScr (2 * (d.s.n + d.hdr.cap)) *
-      Assn.block (pScr + 2 * (d.s.n + d.hdr.cap)) (scrTotW - 2 * (d.s.n + d.hdr.cap)) by
-    rw [← Assn.block_add]
-    exact congrArg (Assn.block pScr) (by wr_omega))
+  sep_apply (sd_scr_rejoin4 (pScr := pScr) (scr1 := scr1) (cap := d.hdr.cap) (autScrW := autScrW)
+    (scrTotW := scrTotW) (z0 := 2 * (d.s.n + d.hdr.cap)) hbot_len hms_le hscr_sum (by wr_omega))
   sep_apply (show Assn.block pScr (2 * (d.s.n + d.hdr.cap)) =
       ⨆ lZ : List ℕ, ⌜lZ.length = 2 * (d.s.n + d.hdr.cap)⌝ * Assn.list pScr lZ from rfl)
   -- Zero the first `2 * (n + cap) = dynScrZeroWords h'` words of `pScr`:
@@ -358,11 +411,7 @@ private theorem dynShrink_meets_flat {ws : ℕ} {prog : Program} {f phase1P phas
   have hAT_ht : AT.tree.height AT.tree.root < leanHeightLimitLin d.M d.k d.s.n := (hthresh ()).2.1
   have hAT_pot : 2 * tdPotential (leanDynWidth d.k) AT.toRootedTD ≤ leanShrinkThreshLin d.M d.k d.s.n := (hthresh ()).2.2
   clear hthresh hkeepEq hfill
-  revert hms_th hAT_ht hAT_pot
-  generalize leanShrinkThreshLin d.M d.k d.s.n = thW
-  generalize leanHeightLimitLin d.M d.k d.s.n = htW
-  generalize dynShrinkScrWords d.M d.k d.s.n = scrG
-  intro hms_th hAT_ht hAT_pot
+  subst hQpost
   -- Close `return 0` directly via `SE.ret` with explicit existential witnesses:
   refine SE.ret (EvalsTo.const (Nat.two_pow_pos ws)) rfl rfl ?_
   rw [mul_comm]
@@ -375,6 +424,11 @@ private theorem dynShrink_meets_flat {ws : ℕ} {prog : Program} {f phase1P phas
   refine le_trans ?_ (le_iSup _ AT)
   dsimp only [Outcome.value]
   simp only [mul_assoc, true_and]
+  revert hms_th hAT_ht hAT_pot
+  generalize leanShrinkThreshLin d.M d.k d.s.n = thW
+  generalize leanHeightLimitLin d.M d.k d.s.n = htW
+  generalize dynShrinkScrWords d.M d.k d.s.n = scrG
+  intro hms_th hAT_ht hAT_pot
   refine Assn.le_pure_mul ⟨hfixed, hv', hms_th, hAT_ht, hAT_pot⟩ ?_
   simp only [List.prod_cons, List.prod_nil, mul_one]
   dsimp only [a']
@@ -490,19 +544,19 @@ theorem shrinkDriverMod_meetsO :
   intro ws prog idx leanName C C' ha ht hadj hbfs hdb hdt hbin hli hs hsd hls hge
     hclC hclT hclA hclW hpe hpd hpr hwa hwe hwp hsdr hlean
   have hp_sh := hsdr "dynShrink" (fun i => dynShrink (i "dynShrinkPhase1") (i "dynShrinkPhase2a")
-    (i "dynShrinkPhase2b") (i "fill")) (by simp [shrinkDriverMod])
+    (i "dynShrinkPhase2b") (i "fill")) (by first | mem_step | simp [shrinkDriverMod])
   by_cases hw : 1 < 2 ^ ws
   · have hcopy := copy_meets_unif (ws := ws) ha
     have hfillM := fill_meets_unif (ws := ws) ha
     have hrem : Meets ws prog (idx "tdCopyRemapCap")
         ((tdCopyRemapCapSpec ws).withCost fun (_, _, ms, _, _) _ => 60 * (ms + 1)) :=
       (tdCopyRemapCap_meets (hsdr "tdCopyRemapCap" (fun _ => tdCopyRemapCap)
-        (by simp [shrinkDriverMod]))).withCost_mono fun (_, _, ms, _, _) _ => by dsimp only; wr_omega
+        (by first | mem_step | simp [shrinkDriverMod]))).withCost_mono fun (_, _, ms, _, _) _ => by dsimp only; wr_omega
     have hwid : Meets ws prog (idx "tdWidenBags")
         ((tdWidenBagsSpec ws).withCost fun d _ =>
           (kUnifCopy + kUnifFill + 70) * (d.ms * (d.B + 1) + 1)) :=
       (tdWidenBags_meets
-        (hsdr "tdWidenBags" (fun i => tdWidenBags (i "copy") (i "fill")) (by simp [shrinkDriverMod]))
+        (hsdr "tdWidenBags" (fun i => tdWidenBags (i "copy") (i "fill")) (by first | mem_step | simp [shrinkDriverMod]))
         hcopy hfillM).withCost_mono fun d _ => by
           have h1 : (kUnifCopy + kUnifFill) * (d.B + 1) + 70 ≤
               (kUnifCopy + kUnifFill + 70) * (d.B + 1) := by wr_nlinarith
@@ -511,25 +565,25 @@ theorem shrinkDriverMod_meetsO :
     have hfree : Meets ws prog (idx "tdInitFreeSuffix")
         ((tdInitFreeSuffixSpec ws).withCost fun (_, _, cap) _ => 40 * (cap + 1)) :=
       (tdInitFreeSuffix_meets (hsdr "tdInitFreeSuffix" (fun _ => tdInitFreeSuffix)
-        (by simp [shrinkDriverMod]))).withCost_mono fun (_, _, cap) _ => by dsimp only; wr_omega
+        (by first | mem_step | simp [shrinkDriverMod]))).withCost_mono fun (_, _, cap) _ => by dsimp only; wr_omega
     have hinstM : Meets ws prog (idx "tdShrinkInstall")
         ((tdShrinkInstallSpec ws).withCost fun d _ => Kinst * (d.cap * (d.B * d.B) + 1)) :=
       tdShrinkInstall_meets
         (hsdr "tdShrinkInstall" (fun i => tdShrinkInstall (i "fill") (i "copy")
           (i "tdCopyRemapCap") (i "tdWidenBags") (i "tdInitFreeSuffix"))
-          (by simp [shrinkDriverMod]))
+          (by first | mem_step | simp [shrinkDriverMod]))
         hfillM hcopy hrem hwid hfree
     have hexM := tdExtractGraph_meets_unif (ws := ws) hge
     have hleanM := hleanUnif hw ha hadj hbfs hdb hdt hbin hli hs hsd hls hlean
     have hleanRec := tdLeanToShallow_reclaim hleanM
     have hp1M := dynShrinkPhase1_meets
       (hsdr "dynShrinkPhase1" (fun i => dynShrinkPhase1 (i "tdExtractGraph") (i "fill")
-        (i "tdLeanToShallow") (i "tdShrinkInstall")) (by simp [shrinkDriverMod]))
+        (i "tdLeanToShallow") (i "tdShrinkInstall")) (by first | mem_step | simp [shrinkDriverMod]))
       hexM hfillM hleanRec hinstM
     have hbfsM : Meets ws prog (idx "tdBfsOrders")
         ((tdBfsOrdersSpec ws).withCost fun d _ => 140 * (d.ms + 1)) :=
       (tdBfsOrders_meets (hsdr "tdBfsOrders" (fun _ => tdBfsOrders)
-        (by simp [shrinkDriverMod]))).withCost_mono fun d _ => by wr_omega
+        (by first | mem_step | simp [shrinkDriverMod]))).withCost_mono fun d _ => by wr_omega
     have hdepM := tdComputeDepths_meets_unif (ws := ws) hpe
     have hpl1M := tdPlaceEdge_meets_unif (ws := ws) ha ht hclC hpe
     have hplM : Meets ws prog (idx "tdPlaceAllEdges")
@@ -537,20 +591,20 @@ theorem shrinkDriverMod_meetsO :
           (kTdPlaceEdge + 60) * (d.G0.m * (d.B + 1) + 1)) :=
       (tdPlaceAllEdges_meets
         (hsdr "tdPlaceAllEdges" (fun i => tdPlaceAllEdges (i "tdPlaceEdge"))
-          (by simp [shrinkDriverMod])) hpl1M).withCost_mono fun d _ => by
+          (by first | mem_step | simp [shrinkDriverMod])) hpl1M).withCost_mono fun d _ => by
         have h1 : kTdPlaceEdge * (d.B + 1) + 60 ≤ (kTdPlaceEdge + 60) * (d.B + 1) := by wr_nlinarith
         have h2 := Nat.mul_le_mul_left d.G0.m h1
         wr_nlinarith
     have hupdM := tdUpdateTopList_meets_unif (ws := ws) ha ht hclC hpe hpr
     have hp2aM := dynShrinkPhase2a_meets
       (hsdr "dynShrinkPhase2a" (fun i => dynShrinkPhase2a (i "tdBfsOrders") (i "tdComputeDepths")
-        (i "tdUpdateTopList") (i "tdPlaceAllEdges")) (by simp [shrinkDriverMod]))
+        (i "tdUpdateTopList") (i "tdPlaceAllEdges")) (by first | mem_step | simp [shrinkDriverMod]))
       hbfsM hdepM hupdM hplM
     have hclM := clRebuildBottomUp_meets_unif (ws := ws) ha ht hclC hclT hclA hclW hpd hpr
     have hwitM := witRebuildBottomUp_meets_unif (ws := ws) hpd hwa hwe hwp
     have hp2bM := dynShrinkPhase2b_meets
       (hsdr "dynShrinkPhase2b" (fun i => dynShrinkPhase2b (i "tdRebuildBottomUp")
-        (i "witTdRebuildBottomUp")) (by simp [shrinkDriverMod]))
+        (i "witTdRebuildBottomUp")) (by first | mem_step | simp [shrinkDriverMod]))
       hclM hwitM
     exact dynShrink_meets hp_sh hp1M hp2aM hp2bM hfillM
   · -- Vacuous case (`ws = 0`, where `pActiveHdr + 36 < 2 ^ ws = 1` is impossible).

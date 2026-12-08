@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownMultNum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Classes by partition refinement (Lemma 9.4)

@@ -6,6 +6,7 @@ import MinorDecomp.Wall.CrosscapFlipCylinder
 import MinorDecomp.Wall.CrosscapNonFlatDetours
 import MinorDecomp.Wall.NonFlatRawCross
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]` for crosscap transactions: non-flat isolated blocks

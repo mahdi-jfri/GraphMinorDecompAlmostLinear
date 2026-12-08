@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.SmallAdhesionBfsMath
 public import MinorDecomp.Lean.SBDContractHelpers
 import MinorDecomp.Lean.SmallAdhesionStep
 import MinorDecomp.Lean.SBDContractValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The invariant of the contraction loop (Main Lemma 4.6)

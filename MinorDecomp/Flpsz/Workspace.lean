@@ -5,6 +5,7 @@ import MinorDecomp.Flpsz.Section9Flat
 import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 10 of `[FLPSZ]`: Workspaces, Grid Partitions, and Planar Separation

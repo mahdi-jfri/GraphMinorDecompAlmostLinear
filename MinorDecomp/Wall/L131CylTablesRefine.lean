@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylTablesMath
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Non-Vortex Cell Refinement Recording Per-Cell Base Flag Offsets

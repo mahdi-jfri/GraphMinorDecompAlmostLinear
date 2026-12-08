@@ -5,6 +5,7 @@ public import MinorDecomp.Drivers.DecomposeContracts
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Finding the drawing in the Split result

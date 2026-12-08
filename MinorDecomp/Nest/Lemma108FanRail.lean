@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108FanTail
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The paths and the middle break of a fan in Lemma 10.8

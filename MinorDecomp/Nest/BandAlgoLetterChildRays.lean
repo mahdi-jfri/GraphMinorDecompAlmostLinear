@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarDet
 public import MinorDecomp.Nest.Lemma107BandWords
 public import MinorDecomp.Nest.BandAlgoPlanarKind
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cuts, joins and words of a letter band, read from the tables of the program (Lemma 10.7)

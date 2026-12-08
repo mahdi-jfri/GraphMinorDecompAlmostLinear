@@ -5,6 +5,7 @@ public import MinorDecomp.Drivers.SmallSocietyOrbits
 public import MinorDecomp.Drivers.SmallSocietyFlagConnected
 public import MinorDecomp.Drivers.SmallSocietyLabels
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking the map of a rendition

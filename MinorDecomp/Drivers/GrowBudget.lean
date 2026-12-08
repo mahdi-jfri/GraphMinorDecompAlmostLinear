@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.GrowBuckets
 import Mathlib.Data.Nat.Log
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Credits for recursive Grow calls

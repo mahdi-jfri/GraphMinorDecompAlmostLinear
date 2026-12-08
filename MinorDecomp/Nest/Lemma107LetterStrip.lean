@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterHyp
 public import MinorDecomp.Nest.CropFamily
 import all MinorDecomp.Nest.CropFamily
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The strip of a crosscap family

@@ -10,6 +10,7 @@ public import MinorDecomp.Surface.PasteWords
 import all MinorDecomp.Nest.BandSurface
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Band Skeletons: Table Formulas and `AA^R`, `AA`, `ABA^RB^R` (Lemma 10.7)
@@ -271,6 +272,63 @@ private lemma mkBaseNodeMapDet_eq (M : Map) {K : ℕ} (vCls : Fin M.F → Fin K)
   funext z
   rw [hv z, List.getD_eq_getElem _ _ (hK.symm ▸ (vCls z).2)]
 
+private lemma mkBandSkelDet_setup {K E : ℕ} (baseMap : Map) (hClosed : baseMap.IsClosed)
+    (vCls : Fin baseMap.F → Fin K) (hvQ : ∀ a b, baseMap.SameVertex a b ↔ vCls a = vCls b)
+    (vClsL : List ℕ) (hvEq : ∀ z : Fin baseMap.F, vClsL.getD z.1 0 = (vCls z).1)
+    (hSurj : ∀ i : Fin K, ∃ z : Fin baseMap.F, vCls z = i)
+    (hF4 : 4 * E ≤ baseMap.F)
+    (hflags : ∀ a b : Fin E, a ≠ b →
+      let fa : Fin baseMap.F := ⟨4 * a.1, by omega⟩
+      let fb : Fin baseMap.F := ⟨4 * b.1, by omega⟩
+      fa ≠ fb ∧ fa ≠ baseMap.t0 fb ∧ fa ≠ baseMap.t2 fb ∧ fa ≠ baseMap.t0 (baseMap.t2 fb))
+    (cornersL : List ℕ) (hK : cornersL.length = K)
+    (edgeLabs : List (List ℕ)) (hE : edgeLabs.length = E)
+    (hnd : (cornersL ++ edgeLabs.flatten).Nodup) :
+    let M0 := mkBaseNodeMapDet baseMap vClsL cornersL
+    let edges := mkEdgeSubList M0 edgeLabs (by change 4 * edgeLabs.length ≤ baseMap.F; omega)
+    M0.IsValid ∧ (∀ v, M0.IsNode v ↔ v ∈ cornersL) ∧
+    (edges.flatMap Prod.snd = edgeLabs.flatten) ∧
+    (edges.flatMap Prod.snd).Nodup ∧
+    (∀ p ∈ edges, ∀ v ∈ p.2, ¬ M0.IsNode v) ∧
+    (∀ i : Fin edges.length, edges[i].1.1 = 4 * i.1) ∧
+    (∀ i j : Fin edges.length, i ≠ j →
+      edges[i].1 ≠ edges[j].1 ∧ edges[i].1 ≠ M0.t0 edges[j].1 ∧
+      edges[i].1 ≠ M0.t2 edges[j].1 ∧ edges[i].1 ≠ M0.t0 (M0.t2 edges[j].1)) := by
+  intro M0 edges
+  obtain ⟨hc_nd, hrest_nd, hcr_disj⟩ := list_nodup_append_disj hnd
+  let corners : Fin K → ℕ := fun i => cornersL[i.1]'(hK.symm ▸ i.2)
+  have hcinj : Function.Injective corners := fun i j hij =>
+    Fin.ext ((List.Nodup.getElem_inj_iff hc_nd).mp hij)
+  have hM0_eq : M0 = mkBaseNodeMap baseMap vCls corners :=
+    mkBaseNodeMapDet_eq baseMap vCls vClsL hvEq cornersL hK
+  have hM0 : M0.IsValid := hM0_eq ▸ mkBaseNodeMap_isValid hClosed vCls hvQ corners hcinj
+  have hM0_node : ∀ v, M0.IsNode v ↔ v ∈ cornersL := by
+    rw [hM0_eq]; intro v; constructor
+    · rintro ⟨z, hz⟩; simp only [Option.some.injEq] at hz
+      rw [← hz]; exact List.getElem_mem _
+    · intro hv; obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
+      obtain ⟨z, hz⟩ := hSurj ⟨i, hK ▸ hi⟩
+      exact ⟨z, by simp [hz, corners]⟩
+  have hflat : edges.flatMap Prod.snd = edgeLabs.flatten := by
+    change (edges.map Prod.snd).flatten = edgeLabs.flatten
+    congr 1; unfold edges mkEdgeSubList; rw [List.map_ofFn]; exact List.ofFn_getElem
+  have hidx_e : ∀ i : Fin edges.length, edges[i].1.1 = 4 * i.1 := fun i => by
+    have : edges[i.1]'i.2 = (⟨4 * i.1, by have := i.2; simp [edges, mkEdgeSubList] at this; change 4 * i.1 < baseMap.F; omega⟩,
+        edgeLabs[i.1]'(by have := i.2; simpa [edges, mkEdgeSubList] using this)) := by
+      simp [edges, mkEdgeSubList]
+    exact congrArg (fun p => p.1.1) this
+  have hdisj_e : ∀ i j : Fin edges.length, i ≠ j →
+      edges[i].1 ≠ edges[j].1 ∧ edges[i].1 ≠ M0.t0 edges[j].1 ∧
+      edges[i].1 ≠ M0.t2 edges[j].1 ∧ edges[i].1 ≠ M0.t0 (M0.t2 edges[j].1) := fun i j hij => by
+    have hEL : edges.length = E := by simp [edges, mkEdgeSubList, hE]
+    have hi : edges[i].1 = (⟨4 * i.1, by have := i.2; omega⟩ : Fin baseMap.F) := Fin.ext (hidx_e i)
+    have hj : edges[j].1 = (⟨4 * j.1, by have := j.2; omega⟩ : Fin baseMap.F) := Fin.ext (hidx_e j)
+    rw [hi, hj]
+    exact hflags ⟨i.1, hEL ▸ i.2⟩ ⟨j.1, hEL ▸ j.2⟩ (fun h => hij (Fin.ext (Fin.mk.inj h)))
+  exact ⟨hM0, hM0_node, hflat, hflat ▸ hrest_nd, fun p hp v hv hn =>
+    hcr_disj v ((hM0_node v).mp hn) (by rw [← hflat, List.mem_flatMap]; exact ⟨p, hp, hv⟩),
+    hidx_e, hdisj_e⟩
+
 public section
 
 /-- **Deterministic planar band skeleton theorem:** `planarBandSkelDet` satisfies every clause of
@@ -294,51 +352,13 @@ theorem planarBandSkelDet_spec (c0 c1 c2 c3 : ℕ) (inX inG1 inY inG2 inR inL : 
       B.faceLabs f_open₂ = ([c3] ++ inL ++ [c0] ++ inG2.reverse).map some ∧
       (∀ z : Fin B.F, B.SameFace f_outer z ∨ B.SameFace f_rect z ∨ B.SameFace f_open₁ z ∨ B.SameFace f_open₂ z) := by
   let cornersL : List ℕ := [c0, c1, c2, c3]
-  let restL : List ℕ := inX ++ inG1 ++ inY ++ inG2 ++ inR ++ inL
-  have hnd' : (cornersL ++ restL).Nodup := by simpa [cornersL, restL, List.append_assoc] using hnd
-  obtain ⟨hc_nd, hrest_nd, hcr_disj⟩ := list_nodup_append_disj hnd'
-  let corners : Fin 4 → ℕ := fun i => cornersL[i.1]
-  have hcinj : Function.Injective corners := fun i j hij =>
-    Fin.ext ((List.Nodup.getElem_inj_iff hc_nd).mp hij)
-  have hvEq : ∀ z : Fin 24, planarBaseVCls.getD z.1 0 = (pVCls z).1 := by decide
-  have hM0_eq : mkBaseNodeMapDet planarBaseMap planarBaseVCls cornersL =
-      mkBaseNodeMap planarBaseMap pVCls corners :=
-    mkBaseNodeMapDet_eq planarBaseMap pVCls planarBaseVCls hvEq cornersL rfl
+  let edgeLabs : List (List ℕ) := [inX, inG1, inY, inG2, inR, inL]
   let M0 := mkBaseNodeMapDet planarBaseMap planarBaseVCls cornersL
-  have hM0 : M0.IsValid := by
-    change (mkBaseNodeMapDet planarBaseMap planarBaseVCls cornersL).IsValid
-    rw [hM0_eq]
-    exact mkBaseNodeMap_isValid planarBaseMap_isClosed pVCls planarBaseMap_vStep_quot.2 corners hcinj
-  have hM0_node : ∀ v, M0.IsNode v ↔ v ∈ cornersL := by
-    rw [show M0 = mkBaseNodeMap planarBaseMap pVCls corners from hM0_eq]
-    intro v; constructor
-    · rintro ⟨z, hz⟩; simp only [Option.some.injEq] at hz; rw [← hz]; exact List.getElem_mem (pVCls z).2
-    · intro hv; simp only [cornersL, List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl | rfl
-      · exact ⟨(⟨0, by decide⟩ : Fin 24), rfl⟩
-      · exact ⟨(⟨1, by decide⟩ : Fin 24), rfl⟩
-      · exact ⟨(⟨5, by decide⟩ : Fin 24), rfl⟩
-      · exact ⟨(⟨9, by decide⟩ : Fin 24), rfl⟩
-  let edges : List (Fin M0.F × List ℕ) :=
-    [((⟨0, by decide⟩ : Fin 24), inX), ((⟨4, by decide⟩ : Fin 24), inG1),
-     ((⟨8, by decide⟩ : Fin 24), inY), ((⟨12, by decide⟩ : Fin 24), inG2),
-     ((⟨16, by decide⟩ : Fin 24), inR), ((⟨20, by decide⟩ : Fin 24), inL)]
-  have hflat : edges.flatMap Prod.snd = restL := by simp [edges, restL, List.append_assoc]
-  have hnd_e : (edges.flatMap Prod.snd).Nodup := hflat ▸ hrest_nd
-  have hfr_e : ∀ p ∈ edges, ∀ v ∈ p.2, ¬ M0.IsNode v := fun p hp v hv hn =>
-    hcr_disj v ((hM0_node v).mp hn) (by rw [← hflat, List.mem_flatMap]; exact ⟨p, hp, hv⟩)
-  have hidx_e : ∀ i : Fin edges.length, edges[i].1.1 = 4 * i.1 := fun i => by fin_cases i <;> rfl
-  have hdisj_e : ∀ i j : Fin edges.length, i ≠ j →
-      edges[i].1 ≠ edges[j].1 ∧ edges[i].1 ≠ M0.t0 edges[j].1 ∧
-      edges[i].1 ≠ M0.t2 edges[j].1 ∧ edges[i].1 ≠ M0.t0 (M0.t2 edges[j].1) := by
-    intro i j hij
-    have hflags : ∀ a b : Fin 6, a ≠ b →
-        let fa : Fin 24 := ⟨4 * a.1, by have := a.2; omega⟩
-        let fb : Fin 24 := ⟨4 * b.1, by have := b.2; omega⟩
-        fa ≠ fb ∧ fa ≠ planarBaseMap.t0 fb ∧ fa ≠ planarBaseMap.t2 fb ∧ fa ≠ planarBaseMap.t0 (planarBaseMap.t2 fb) := by decide
-    have hi : edges[i].1 = (⟨4 * i.1, by have := i.2; change i.1 < 6 at this; omega⟩ : Fin 24) := Fin.ext (hidx_e i)
-    have hj : edges[j].1 = (⟨4 * j.1, by have := j.2; change j.1 < 6 at this; omega⟩ : Fin 24) := Fin.ext (hidx_e j)
-    rw [hi, hj]; exact hflags ⟨i.1, i.2⟩ ⟨j.1, j.2⟩ (fun h => hij (Fin.ext (Fin.mk.inj h)))
+  let edges := mkEdgeSubList M0 edgeLabs (by simp [M0, edgeLabs])
+  obtain ⟨hM0, hM0_node, hflat, hnd_e, hfr_e, hidx_e, hdisj_e⟩ :=
+    mkBandSkelDet_setup (E := 6) planarBaseMap planarBaseMap_isClosed pVCls planarBaseMap_vStep_quot.2
+      planarBaseVCls (by decide) (by decide) (by decide) (by decide) cornersL rfl edgeLabs rfl
+      (by simpa [cornersL, edgeLabs, List.append_assoc] using hnd)
   have hM0_disj : ∀ z₁ z₂, M0.SameFace (⟨16, by decide⟩ : Fin 24) z₁ → M0.SameFace (⟨20, by decide⟩ : Fin 24) z₂ → ¬ M0.SameVertex z₁ z₂ := by
     intro z₁ z₂ h1 h2 hv
     have hchk : ∀ a b : Fin 24, pFCls ⟨16, by decide⟩ = pFCls a → pFCls ⟨20, by decide⟩ = pFCls b → pVCls a ≠ pVCls b := by decide
@@ -352,10 +372,9 @@ theorem planarBandSkelDet_spec (c0 c1 c2 c3 : ℕ) (inX inG1 inY inG2 inR inL : 
         ¬ (pFCls ⟨16, by decide⟩ = pFCls f ∧ pFCls ⟨20, by decide⟩ = pFCls (planarBaseMap.t2 f)) ∧
         ¬ (pFCls ⟨20, by decide⟩ = pFCls f ∧ pFCls ⟨16, by decide⟩ = pFCls (planarBaseMap.t2 f)) := by decide
     intro p hp; obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hp
-    have hk6 : k < 6 := hk
+    have hk6 : k < 6 := by simpa [edges, mkEdgeSubList, edgeLabs] using hk
     have h := hchk ⟨k, hk6⟩
-    have hpk : edges[k].1 = (⟨4 * k, by omega⟩ : Fin 24) := Fin.ext (hidx_e ⟨k, hk⟩)
-    rw [hpk]
+    rw [show edges[k].1 = (⟨4 * k, by omega⟩ : Fin 24) from Fin.ext (hidx_e ⟨k, hk⟩)]
     exact ⟨fun ⟨h1, h2⟩ => h.1 ⟨planarBaseMap_fStep_quot.2 _ _ |>.mp h1, planarBaseMap_fStep_quot.2 _ _ |>.mp h2⟩,
            fun ⟨h1, h2⟩ => h.2 ⟨planarBaseMap_fStep_quot.2 _ _ |>.mp h1, planarBaseMap_fStep_quot.2 _ _ |>.mp h2⟩⟩
   obtain ⟨hV, hχ, ho, hN, _, hSF, _, _, _⟩ := subEdgesUpTo_props M0 hM0 edges hnd_e hfr_e hdisj_e
@@ -370,22 +389,14 @@ theorem planarBandSkelDet_spec (c0 c1 c2 c3 : ℕ) (inX inG1 inY inG2 inR inL : 
   have ht0_v : ∀ z : Fin 24, z.1 % 4 = 0 → (planarBaseMap.t0 z).1 = z.1 + 1 := by decide
   have ht2_v : ∀ z : Fin 24, z.1 % 4 = 0 → (planarBaseMap.t2 z).1 = z.1 + 2 := by decide
   have ht02_v : ∀ z : Fin 24, z.1 % 4 = 0 → (planarBaseMap.t0 (planarBaseMap.t2 z)).1 = z.1 + 3 := by decide
-  have hedges_eq : mkEdgeSubList M0 [inX, inG1, inY, inG2, inR, inL] (by simp [M0]) = edges := rfl
-  intro B
-  have hB_eq : B = (subEdgesUpTo M0 edges).1 := by
-    change (subEdgesDet M0 (mkEdgeSubList M0 _ _)).1 = _
-    rw [hedges_eq]; rfl
-  revert hB_eq
-  clear_value B
-  rintro rfl
-  have hM0lab : ∀ z : Fin 24, M0.lab z = some (cornersL.getD (planarBaseVCls.getD z.1 0) 0) :=
-    fun _ => rfl
+  have hM0lab : ∀ z : Fin 24, M0.lab z = some (cornersL.getD (planarBaseVCls.getD z.1 0) 0) := fun _ => rfl
+  intro B; have hB : B = (subEdgesUpTo M0 edges).1 := rfl; revert hB; clear_value B; rintro rfl
   refine ⟨(subEdgesUpTo M0 edges).2 (⟨0, by decide⟩ : Fin 24), (subEdgesUpTo M0 edges).2 (⟨2, by decide⟩ : Fin 24),
     (subEdgesUpTo M0 edges).2 (⟨16, by decide⟩ : Fin 24), (subEdgesUpTo M0 edges).2 (⟨20, by decide⟩ : Fin 24),
     subEdgesDet_emb_val M0 edges _, subEdgesDet_emb_val M0 edges _,
     subEdgesDet_emb_val M0 edges _, subEdgesDet_emb_val M0 edges _,
     hV, hχ.trans planarBaseMap_eulerChar, ho.mpr planarBaseMap_isOrientable,
-    fun v => by rw [hN v, hM0_node, hflat]; simp [cornersL, restL, List.mem_append, List.append_assoc, or_assoc],
+    fun v => by rw [hN v, hM0_node, hflat]; simp [cornersL, edgeLabs, List.mem_append, List.append_assoc, or_assoc],
     hS_0, hS_2, hS_16, hS_20,
     fun h => absurd (planarBaseMap_fStep_quot.2 _ _ |>.mp ((hSF _ _).mp h)) (by decide),
     fun h => absurd (planarBaseMap_fStep_quot.2 _ _ |>.mp ((hSF _ _).mp h)) (by decide),
@@ -400,28 +411,28 @@ theorem planarBandSkelDet_spec (c0 c1 c2 c3 : ℕ) (inX inG1 inY inG2 inR inL : 
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨4, by decide⟩ : Fin 24) 1 (by show 1 < 6; decide) (Or.inl rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨8, by decide⟩ : Fin 24) 2 (by show 2 < 6; decide) (Or.inl rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨12, by decide⟩ : Fin 24) 3 (by show 3 < 6; decide) (Or.inl rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · rw [hL_2, hfl0_2]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨2, by decide⟩ : Fin 24) 0 (by show 0 < 6; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨18, by decide⟩ : Fin 24) 4 (by show 4 < 6; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨10, by decide⟩ : Fin 24) 2 (by show 2 < 6; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨22, by decide⟩ : Fin 24) 5 (by show 5 < 6; decide) (Or.inr rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · rw [hL_16, hfl0_16]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨16, by decide⟩ : Fin 24) 4 (by show 4 < 6; decide) (Or.inl rfl),
       expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨7, by decide⟩ : Fin 24) 1 (by show 1 < 6; decide) (Or.inr rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · rw [hL_20, hfl0_20]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨20, by decide⟩ : Fin 24) 5 (by show 5 < 6; decide) (Or.inl rfl),
       expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨15, by decide⟩ : Fin 24) 3 (by show 3 < 6; decide) (Or.inr rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · intro z
     obtain ⟨u, hu⟩ := subEdgesUpTo_face_cover M0 hM0 edges hnd_e hfr_e hdisj_e z
     have h4 : ∀ w : Fin 24, pFCls w = pFCls ⟨0, by decide⟩ ∨ pFCls w = pFCls ⟨2, by decide⟩ ∨
@@ -448,51 +459,13 @@ theorem crosscapBandSkelDet_spec (c0 c1 c2 c3 : ℕ) (inX inG1 inY inG2 inR inL 
       B.faceLabs f_open = ([c1] ++ inR ++ [c3] ++ inG2 ++ [c0] ++ inL.reverse ++ [c2] ++ inG1.reverse).map some ∧
       (∀ z : Fin B.F, B.SameFace f_outer z ∨ B.SameFace f_rect z ∨ B.SameFace f_open z) := by
   let cornersL : List ℕ := [c0, c1, c2, c3]
-  let restL : List ℕ := inX ++ inG1 ++ inY ++ inG2 ++ inR ++ inL
-  have hnd' : (cornersL ++ restL).Nodup := by simpa [cornersL, restL, List.append_assoc] using hnd
-  obtain ⟨hc_nd, hrest_nd, hcr_disj⟩ := list_nodup_append_disj hnd'
-  let corners : Fin 4 → ℕ := fun i => cornersL[i.1]
-  have hcinj : Function.Injective corners := fun i j hij =>
-    Fin.ext ((List.Nodup.getElem_inj_iff hc_nd).mp hij)
-  have hvEq : ∀ z : Fin 24, crosscapBaseVCls.getD z.1 0 = (cVCls z).1 := by decide
-  have hM0_eq : mkBaseNodeMapDet crosscapBaseMap crosscapBaseVCls cornersL =
-      mkBaseNodeMap crosscapBaseMap cVCls corners :=
-    mkBaseNodeMapDet_eq crosscapBaseMap cVCls crosscapBaseVCls hvEq cornersL rfl
+  let edgeLabs : List (List ℕ) := [inX, inG1, inY, inG2, inR, inL]
   let M0 := mkBaseNodeMapDet crosscapBaseMap crosscapBaseVCls cornersL
-  have hM0 : M0.IsValid := by
-    change (mkBaseNodeMapDet crosscapBaseMap crosscapBaseVCls cornersL).IsValid
-    rw [hM0_eq]
-    exact mkBaseNodeMap_isValid crosscapBaseMap_isClosed cVCls crosscapBaseMap_vStep_quot.2 corners hcinj
-  have hM0_node : ∀ v, M0.IsNode v ↔ v ∈ cornersL := by
-    rw [show M0 = mkBaseNodeMap crosscapBaseMap cVCls corners from hM0_eq]
-    intro v; constructor
-    · rintro ⟨z, hz⟩; simp only [Option.some.injEq] at hz; rw [← hz]; exact List.getElem_mem (cVCls z).2
-    · intro hv; simp only [cornersL, List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl | rfl
-      · exact ⟨(⟨0, by decide⟩ : Fin 24), rfl⟩
-      · exact ⟨(⟨1, by decide⟩ : Fin 24), rfl⟩
-      · exact ⟨(⟨5, by decide⟩ : Fin 24), rfl⟩
-      · exact ⟨(⟨9, by decide⟩ : Fin 24), rfl⟩
-  let edges : List (Fin M0.F × List ℕ) :=
-    [((⟨0, by decide⟩ : Fin 24), inX), ((⟨4, by decide⟩ : Fin 24), inG1),
-     ((⟨8, by decide⟩ : Fin 24), inY), ((⟨12, by decide⟩ : Fin 24), inG2),
-     ((⟨16, by decide⟩ : Fin 24), inR), ((⟨20, by decide⟩ : Fin 24), inL)]
-  have hflat : edges.flatMap Prod.snd = restL := by simp [edges, restL, List.append_assoc]
-  have hnd_e : (edges.flatMap Prod.snd).Nodup := hflat ▸ hrest_nd
-  have hfr_e : ∀ p ∈ edges, ∀ v ∈ p.2, ¬ M0.IsNode v := fun p hp v hv hn =>
-    hcr_disj v ((hM0_node v).mp hn) (by rw [← hflat, List.mem_flatMap]; exact ⟨p, hp, hv⟩)
-  have hidx_e : ∀ i : Fin edges.length, edges[i].1.1 = 4 * i.1 := fun i => by fin_cases i <;> rfl
-  have hdisj_e : ∀ i j : Fin edges.length, i ≠ j →
-      edges[i].1 ≠ edges[j].1 ∧ edges[i].1 ≠ M0.t0 edges[j].1 ∧
-      edges[i].1 ≠ M0.t2 edges[j].1 ∧ edges[i].1 ≠ M0.t0 (M0.t2 edges[j].1) := by
-    intro i j hij
-    have hflags : ∀ a b : Fin 6, a ≠ b →
-        let fa : Fin 24 := ⟨4 * a.1, by have := a.2; omega⟩
-        let fb : Fin 24 := ⟨4 * b.1, by have := b.2; omega⟩
-        fa ≠ fb ∧ fa ≠ crosscapBaseMap.t0 fb ∧ fa ≠ crosscapBaseMap.t2 fb ∧ fa ≠ crosscapBaseMap.t0 (crosscapBaseMap.t2 fb) := by decide
-    have hi : edges[i].1 = (⟨4 * i.1, by have := i.2; change i.1 < 6 at this; omega⟩ : Fin 24) := Fin.ext (hidx_e i)
-    have hj : edges[j].1 = (⟨4 * j.1, by have := j.2; change j.1 < 6 at this; omega⟩ : Fin 24) := Fin.ext (hidx_e j)
-    rw [hi, hj]; exact hflags ⟨i.1, i.2⟩ ⟨j.1, j.2⟩ (fun h => hij (Fin.ext (Fin.mk.inj h)))
+  let edges := mkEdgeSubList M0 edgeLabs (by simp [M0, edgeLabs])
+  obtain ⟨hM0, hM0_node, hflat, hnd_e, hfr_e, hidx_e, hdisj_e⟩ :=
+    mkBandSkelDet_setup (E := 6) crosscapBaseMap crosscapBaseMap_isClosed cVCls crosscapBaseMap_vStep_quot.2
+      crosscapBaseVCls (by decide) (by decide) (by decide) (by decide) cornersL rfl edgeLabs rfl
+      (by simpa [cornersL, edgeLabs, List.append_assoc] using hnd)
   obtain ⟨hV, hχ, ho, hN, _, hSF, _, _, _⟩ := subEdgesUpTo_props M0 hM0 edges hnd_e hfr_e hdisj_e
   obtain ⟨hS0_0, hS0_2, hS0_16, hfl0_0, hfl0_2, hfl0_16⟩ := crosscapBaseMap_faces
   obtain ⟨hS_0, hL_0⟩ := subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨0, by decide⟩ : Fin 24) hS0_0
@@ -503,21 +476,13 @@ theorem crosscapBandSkelDet_spec (c0 c1 c2 c3 : ℕ) (inX inG1 inY inG2 inR inL 
   have ht0_v : ∀ z : Fin 24, z.1 % 4 = 0 → (crosscapBaseMap.t0 z).1 = z.1 + 1 := by decide
   have ht2_v : ∀ z : Fin 24, z.1 % 4 = 0 → (crosscapBaseMap.t2 z).1 = z.1 + 2 := by decide
   have ht02_v : ∀ z : Fin 24, z.1 % 4 = 0 → (crosscapBaseMap.t0 (crosscapBaseMap.t2 z)).1 = z.1 + 3 := by decide
-  have hedges_eq : mkEdgeSubList M0 [inX, inG1, inY, inG2, inR, inL] (by simp [M0]) = edges := rfl
-  intro B
-  have hB_eq : B = (subEdgesUpTo M0 edges).1 := by
-    change (subEdgesDet M0 (mkEdgeSubList M0 _ _)).1 = _
-    rw [hedges_eq]; rfl
-  revert hB_eq
-  clear_value B
-  rintro rfl
-  have hM0lab : ∀ z : Fin 24, M0.lab z = some (cornersL.getD (crosscapBaseVCls.getD z.1 0) 0) :=
-    fun _ => rfl
+  have hM0lab : ∀ z : Fin 24, M0.lab z = some (cornersL.getD (crosscapBaseVCls.getD z.1 0) 0) := fun _ => rfl
+  intro B; have hB : B = (subEdgesUpTo M0 edges).1 := rfl; revert hB; clear_value B; rintro rfl
   refine ⟨(subEdgesUpTo M0 edges).2 (⟨0, by decide⟩ : Fin 24), (subEdgesUpTo M0 edges).2 (⟨2, by decide⟩ : Fin 24),
     (subEdgesUpTo M0 edges).2 (⟨16, by decide⟩ : Fin 24),
     subEdgesDet_emb_val M0 edges _, subEdgesDet_emb_val M0 edges _, subEdgesDet_emb_val M0 edges _,
     hV, hχ.trans crosscapBaseMap_eulerChar, fun h => crosscapBaseMap_not_isOrientable (ho.mp h),
-    fun v => by rw [hN v, hM0_node, hflat]; simp [cornersL, restL, List.mem_append, List.append_assoc, or_assoc],
+    fun v => by rw [hN v, hM0_node, hflat]; simp [cornersL, edgeLabs, List.mem_append, List.append_assoc, or_assoc],
     hS_0, hS_2, hS_16,
     fun h => absurd (crosscapBaseMap_fStep_quot.2 _ _ |>.mp ((hSF _ _).mp h)) (by decide),
     fun h => absurd (crosscapBaseMap_fStep_quot.2 _ _ |>.mp ((hSF _ _).mp h)) (by decide),
@@ -529,24 +494,24 @@ theorem crosscapBandSkelDet_spec (c0 c1 c2 c3 : ℕ) (inX inG1 inY inG2 inR inL 
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨4, by decide⟩ : Fin 24) 1 (by show 1 < 6; decide) (Or.inl rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨8, by decide⟩ : Fin 24) 2 (by show 2 < 6; decide) (Or.inl rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨12, by decide⟩ : Fin 24) 3 (by show 3 < 6; decide) (Or.inl rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · rw [hL_2, hfl0_2]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨2, by decide⟩ : Fin 24) 0 (by show 0 < 6; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨18, by decide⟩ : Fin 24) 4 (by show 4 < 6; decide) (Or.inr rfl),
       expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨11, by decide⟩ : Fin 24) 2 (by show 2 < 6; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨22, by decide⟩ : Fin 24) 5 (by show 5 < 6; decide) (Or.inr rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · rw [hL_16, hfl0_16]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨16, by decide⟩ : Fin 24) 4 (by show 4 < 6; decide) (Or.inl rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨14, by decide⟩ : Fin 24) 3 (by show 3 < 6; decide) (Or.inr rfl),
       expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨21, by decide⟩ : Fin 24) 5 (by show 5 < 6; decide) (Or.inl rfl),
       expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨7, by decide⟩ : Fin 24) 1 (by show 1 < 6; decide) (Or.inr rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · intro z
     obtain ⟨u, hu⟩ := subEdgesUpTo_face_cover M0 hM0 edges hnd_e hfr_e hdisj_e z
     have h3 : ∀ w : Fin 24, cFCls w = cFCls ⟨0, by decide⟩ ∨ cFCls w = cFCls ⟨2, by decide⟩ ∨
@@ -584,58 +549,13 @@ theorem handleBandSkelDet_spec (c0 c1 c2 c3 c4 c5 c6 c7 : ℕ)
          [c5] ++ inL1 ++ [c0] ++ inG4.reverse ++ [c7] ++ inL2 ++ [c2] ++ inG1.reverse).map some ∧
       (∀ z : Fin B.F, B.SameFace f_outer z ∨ B.SameFace f_rect₁ z ∨ B.SameFace f_rect₂ z ∨ B.SameFace f_open z) := by
   let cornersL : List ℕ := [c0, c1, c2, c3, c4, c5, c6, c7]
-  let restL : List ℕ := inX1 ++ inG1 ++ inX2 ++ inG2 ++ inY1 ++ inG3 ++ inY2 ++ inG4 ++ inR1 ++ inL1 ++ inR2 ++ inL2
-  have hnd' : (cornersL ++ restL).Nodup := by simpa [cornersL, restL, List.append_assoc] using hnd
-  obtain ⟨hc_nd, hrest_nd, hcr_disj⟩ := list_nodup_append_disj hnd'
-  let corners : Fin 8 → ℕ := fun i => cornersL[i.1]
-  have hcinj : Function.Injective corners := fun i j hij =>
-    Fin.ext ((List.Nodup.getElem_inj_iff hc_nd).mp hij)
-  have hvEq : ∀ z : Fin 48, handleBaseVCls.getD z.1 0 = (hVCls z).1 := by decide
-  have hM0_eq : mkBaseNodeMapDet handleBaseMap handleBaseVCls cornersL =
-      mkBaseNodeMap handleBaseMap hVCls corners :=
-    mkBaseNodeMapDet_eq handleBaseMap hVCls handleBaseVCls hvEq cornersL rfl
+  let edgeLabs : List (List ℕ) := [inX1, inG1, inX2, inG2, inY1, inG3, inY2, inG4, inR1, inL1, inR2, inL2]
   let M0 := mkBaseNodeMapDet handleBaseMap handleBaseVCls cornersL
-  have hM0 : M0.IsValid := by
-    change (mkBaseNodeMapDet handleBaseMap handleBaseVCls cornersL).IsValid
-    rw [hM0_eq]
-    exact mkBaseNodeMap_isValid handleBaseMap_isClosed hVCls handleBaseMap_vStep_quot.2 corners hcinj
-  have hM0_node : ∀ v, M0.IsNode v ↔ v ∈ cornersL := by
-    rw [show M0 = mkBaseNodeMap handleBaseMap hVCls corners from hM0_eq]
-    intro v; constructor
-    · rintro ⟨z, hz⟩; simp only [Option.some.injEq] at hz; rw [← hz]; exact List.getElem_mem (hVCls z).2
-    · intro hv; simp only [cornersL, List.mem_cons, List.not_mem_nil, or_false] at hv
-      rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-      · exact ⟨(⟨0, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨1, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨5, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨9, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨13, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨17, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨21, by decide⟩ : Fin 48), rfl⟩
-      · exact ⟨(⟨25, by decide⟩ : Fin 48), rfl⟩
-  let edges : List (Fin M0.F × List ℕ) :=
-    [((⟨0, by decide⟩ : Fin 48), inX1), ((⟨4, by decide⟩ : Fin 48), inG1),
-     ((⟨8, by decide⟩ : Fin 48), inX2), ((⟨12, by decide⟩ : Fin 48), inG2),
-     ((⟨16, by decide⟩ : Fin 48), inY1), ((⟨20, by decide⟩ : Fin 48), inG3),
-     ((⟨24, by decide⟩ : Fin 48), inY2), ((⟨28, by decide⟩ : Fin 48), inG4),
-     ((⟨32, by decide⟩ : Fin 48), inR1), ((⟨36, by decide⟩ : Fin 48), inL1),
-     ((⟨40, by decide⟩ : Fin 48), inR2), ((⟨44, by decide⟩ : Fin 48), inL2)]
-  have hflat : edges.flatMap Prod.snd = restL := by simp [edges, restL, List.append_assoc]
-  have hnd_e : (edges.flatMap Prod.snd).Nodup := hflat ▸ hrest_nd
-  have hfr_e : ∀ p ∈ edges, ∀ v ∈ p.2, ¬ M0.IsNode v := fun p hp v hv hn =>
-    hcr_disj v ((hM0_node v).mp hn) (by rw [← hflat, List.mem_flatMap]; exact ⟨p, hp, hv⟩)
-  have hidx_e : ∀ i : Fin edges.length, edges[i].1.1 = 4 * i.1 := fun i => by fin_cases i <;> rfl
-  have hdisj_e : ∀ i j : Fin edges.length, i ≠ j →
-      edges[i].1 ≠ edges[j].1 ∧ edges[i].1 ≠ M0.t0 edges[j].1 ∧
-      edges[i].1 ≠ M0.t2 edges[j].1 ∧ edges[i].1 ≠ M0.t0 (M0.t2 edges[j].1) := by
-    intro i j hij
-    have hflags : ∀ a b : Fin 12, a ≠ b →
-        let fa : Fin 48 := ⟨4 * a.1, by have := a.2; omega⟩
-        let fb : Fin 48 := ⟨4 * b.1, by have := b.2; omega⟩
-        fa ≠ fb ∧ fa ≠ handleBaseMap.t0 fb ∧ fa ≠ handleBaseMap.t2 fb ∧ fa ≠ handleBaseMap.t0 (handleBaseMap.t2 fb) := by decide
-    have hi : edges[i].1 = (⟨4 * i.1, by have := i.2; change i.1 < 12 at this; omega⟩ : Fin 48) := Fin.ext (hidx_e i)
-    have hj : edges[j].1 = (⟨4 * j.1, by have := j.2; change j.1 < 12 at this; omega⟩ : Fin 48) := Fin.ext (hidx_e j)
-    rw [hi, hj]; exact hflags ⟨i.1, i.2⟩ ⟨j.1, j.2⟩ (fun h => hij (Fin.ext (Fin.mk.inj h)))
+  let edges := mkEdgeSubList M0 edgeLabs (by simp [M0, edgeLabs])
+  obtain ⟨hM0, hM0_node, hflat, hnd_e, hfr_e, hidx_e, hdisj_e⟩ :=
+    mkBandSkelDet_setup (E := 12) handleBaseMap handleBaseMap_isClosed hVCls handleBaseMap_vStep_quot.2
+      handleBaseVCls (by decide) (by decide) (by decide) (by decide) cornersL rfl edgeLabs rfl
+      (by simpa [cornersL, edgeLabs, List.append_assoc] using hnd)
   obtain ⟨hV, hχ, ho, hN, _, hSF, _, _, _⟩ := subEdgesUpTo_props M0 hM0 edges hnd_e hfr_e hdisj_e
   obtain ⟨hS0_0, hS0_2, hS0_10, hS0_32, hfl0_0, hfl0_2, hfl0_10, hfl0_32⟩ := handleBaseMap_faces
   obtain ⟨hS_0, hL_0⟩ := subEdgesUpTo_faceLabs M0 hM0 edges hnd_e hfr_e hdisj_e (⟨0, by decide⟩ : Fin 48) hS0_0
@@ -647,22 +567,14 @@ theorem handleBandSkelDet_spec (c0 c1 c2 c3 c4 c5 c6 c7 : ℕ)
   have ht0_v : ∀ z : Fin 48, z.1 % 4 = 0 → (handleBaseMap.t0 z).1 = z.1 + 1 := by decide
   have ht2_v : ∀ z : Fin 48, z.1 % 4 = 0 → (handleBaseMap.t2 z).1 = z.1 + 2 := by decide
   have ht02_v : ∀ z : Fin 48, z.1 % 4 = 0 → (handleBaseMap.t0 (handleBaseMap.t2 z)).1 = z.1 + 3 := by decide
-  have hedges_eq : mkEdgeSubList M0 [inX1, inG1, inX2, inG2, inY1, inG3, inY2, inG4, inR1, inL1, inR2, inL2] (by simp [M0]) = edges := rfl
-  intro B
-  have hB_eq : B = (subEdgesUpTo M0 edges).1 := by
-    change (subEdgesDet M0 (mkEdgeSubList M0 _ _)).1 = _
-    rw [hedges_eq]; rfl
-  revert hB_eq
-  clear_value B
-  rintro rfl
-  have hM0lab : ∀ z : Fin 48, M0.lab z = some (cornersL.getD (handleBaseVCls.getD z.1 0) 0) :=
-    fun _ => rfl
+  have hM0lab : ∀ z : Fin 48, M0.lab z = some (cornersL.getD (handleBaseVCls.getD z.1 0) 0) := fun _ => rfl
+  intro B; have hB : B = (subEdgesUpTo M0 edges).1 := rfl; revert hB; clear_value B; rintro rfl
   refine ⟨(subEdgesUpTo M0 edges).2 (⟨0, by decide⟩ : Fin 48), (subEdgesUpTo M0 edges).2 (⟨2, by decide⟩ : Fin 48),
     (subEdgesUpTo M0 edges).2 (⟨10, by decide⟩ : Fin 48), (subEdgesUpTo M0 edges).2 (⟨32, by decide⟩ : Fin 48),
     subEdgesDet_emb_val M0 edges _, subEdgesDet_emb_val M0 edges _,
     subEdgesDet_emb_val M0 edges _, subEdgesDet_emb_val M0 edges _,
     hV, hχ.trans handleBaseMap_eulerChar, ho.mpr handleBaseMap_isOrientable,
-    fun v => by rw [hN v, hM0_node, hflat]; simp [cornersL, restL, List.mem_append, List.append_assoc, or_assoc],
+    fun v => by rw [hN v, hM0_node, hflat]; simp [cornersL, edgeLabs, List.mem_append, List.append_assoc, or_assoc],
     hS_0, hS_2, hS_10, hS_32,
     fun h => absurd (handleBaseMap_fStep_quot.2 _ _ |>.mp ((hSF _ _).mp h)) (by decide),
     fun h => absurd (handleBaseMap_fStep_quot.2 _ _ |>.mp ((hSF _ _).mp h)) (by decide),
@@ -681,24 +593,24 @@ theorem handleBandSkelDet_spec (c0 c1 c2 c3 c4 c5 c6 c7 : ℕ)
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨20, by decide⟩ : Fin 48) 5 (by show 5 < 12; decide) (Or.inl rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨24, by decide⟩ : Fin 48) 6 (by show 6 < 12; decide) (Or.inl rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨28, by decide⟩ : Fin 48) 7 (by show 7 < 12; decide) (Or.inl rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · rw [hL_2, hfl0_2]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨2, by decide⟩ : Fin 48) 0 (by show 0 < 12; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨34, by decide⟩ : Fin 48) 8 (by show 8 < 12; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨18, by decide⟩ : Fin 48) 4 (by show 4 < 12; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨38, by decide⟩ : Fin 48) 9 (by show 9 < 12; decide) (Or.inr rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · rw [hL_10, hfl0_10]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨10, by decide⟩ : Fin 48) 2 (by show 2 < 12; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨42, by decide⟩ : Fin 48) 10 (by show 10 < 12; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨26, by decide⟩ : Fin 48) 6 (by show 6 < 12; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨46, by decide⟩ : Fin 48) 11 (by show 11 < 12; decide) (Or.inr rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · rw [hL_32, hfl0_32]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil,
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨32, by decide⟩ : Fin 48) 8 (by show 8 < 12; decide) (Or.inl rfl),
@@ -709,8 +621,8 @@ theorem handleBandSkelDet_spec (c0 c1 c2 c3 c4 c5 c6 c7 : ℕ)
       expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨31, by decide⟩ : Fin 48) 7 (by show 7 < 12; decide) (Or.inr rfl),
       expandFlag_fwd M0 edges hidx_e ht0_div ht2_div ht2_v (⟨44, by decide⟩ : Fin 48) 11 (by show 11 < 12; decide) (Or.inl rfl),
       expandFlag_bwd M0 edges hidx_e ht0_div ht2_div ht0_v ht2_v ht02_v (⟨7, by decide⟩ : Fin 48) 1 (by show 1 < 12; decide) (Or.inr rfl)]
-    simp only [hM0lab, edges, List.getElem_cons_zero, List.getElem_cons_succ, List.map_append,
-      List.map_cons, List.append_assoc, List.cons_append, List.nil_append]; rfl
+    simp only [hM0lab, edges, mkEdgeSubList, edgeLabs, List.map_append, List.map_cons,
+      List.append_assoc, List.cons_append, List.nil_append]; rfl
   · intro z
     obtain ⟨u, hu⟩ := subEdgesUpTo_face_cover M0 hM0 edges hnd_e hfr_e hdisj_e z
     have h4 : ∀ w : Fin 48, hFCls w = hFCls ⟨0, by decide⟩ ∨ hFCls w = hFCls ⟨2, by decide⟩ ∨

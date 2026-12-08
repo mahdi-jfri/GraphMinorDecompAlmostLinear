@@ -7,6 +7,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Witness-Scanning & Bucketing Helpers for Algorithmic Lifting (`LiftAlgoParts`, Lemma 14.2)

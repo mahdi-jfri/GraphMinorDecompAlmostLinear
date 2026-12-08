@@ -7,6 +7,7 @@ import Mathlib.Data.Fin.Basic
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Perm.Basic
 import Mathlib.Data.Fintype.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.4 (Existence): Crooked paths on prescribed radial paths

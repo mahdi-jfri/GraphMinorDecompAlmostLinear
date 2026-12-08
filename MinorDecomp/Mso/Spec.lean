@@ -4,6 +4,7 @@ public import MinorDecomp.Mso.Formula
 public import WordRAM.Sep.CostSpec
 public import WordRAM.Sep.Layouts
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Memory layout and output of `BagQuery`

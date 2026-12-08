@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunMapFacts
 public import MinorDecomp.Nest.BandAlgoStripRectRunLen
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The unit of the slots of `bandStripRect`

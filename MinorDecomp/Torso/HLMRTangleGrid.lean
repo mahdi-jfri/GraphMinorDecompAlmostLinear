@@ -5,6 +5,7 @@ public import MinorDecomp.Torso.HLMRDecomp
 import GraphMinor.GM10.Section12
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Tangle-controlled grid minors (`HLMRTangleGrid`)

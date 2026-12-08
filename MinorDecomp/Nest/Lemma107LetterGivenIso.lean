@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.InnerCrop
 public import MinorDecomp.Nest.Lemma107BandData
 public import MinorDecomp.Nest.Lemma107LetterHost
 public import MinorDecomp.Surface.PasteWords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Transport of `BandSphere` and `LetterHost` along `NodeMapIso`

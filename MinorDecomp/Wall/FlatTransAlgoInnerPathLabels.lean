@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoPathLabelMeaning
 public import MinorDecomp.Wall.FlatTransAlgoContactData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The computed labels describe the inner transaction segments

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.DownSicArena
 public import MinorDecomp.Lean.DownWLChainFacts
 public import MinorDecomp.Lean.DownWLInvBase
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The torso of the node that stays after the split of Lemma 9.2

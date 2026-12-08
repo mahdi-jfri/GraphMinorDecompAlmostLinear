@@ -5,6 +5,7 @@ public import MinorDecomp.Plane.EdgeOps
 public import MinorDecomp.Plane.CycleSides
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinatorial sphere-map uncontraction and vertex deletion to a simple face

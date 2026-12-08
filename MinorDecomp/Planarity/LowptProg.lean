@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Planarity.BucketSortProg
 public import MinorDecomp.Planarity.DfsOrientProg
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time lowpoints, nesting depth, and outgoing-edge sorting on the word RAM

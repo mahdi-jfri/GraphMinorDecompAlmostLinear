@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereSpecs
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) 75-Word Descriptor Writer (`BandAlgoLetterCrossRunSphereDesc`)

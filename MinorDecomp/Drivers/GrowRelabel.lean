@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Statement.Surface
 import Mathlib.Logic.Equiv.Fintype
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Returning the labels of a Grow drawing

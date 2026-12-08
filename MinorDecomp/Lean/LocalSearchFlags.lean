@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalSearchPrimal
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The side flags of a split (for Korhonen, Lemma 7.1)

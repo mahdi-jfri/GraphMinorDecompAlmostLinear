@@ -13,6 +13,7 @@ public import WordRAM.Sep.Spec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Apex-Grid MSO₂ Query Formulas and Verified Runtime Emitter for the apex-or-folio step of Lemma

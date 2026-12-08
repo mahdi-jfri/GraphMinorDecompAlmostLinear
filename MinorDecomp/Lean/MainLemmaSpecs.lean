@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownWLLemma43
 public import MinorDecomp.Lean.SmallAdhesionMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The specs of Main Lemmas 4.4, 4.5, 4.7 and 4.8

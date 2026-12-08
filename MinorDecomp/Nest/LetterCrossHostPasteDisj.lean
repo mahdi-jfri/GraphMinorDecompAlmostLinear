@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.LetterCrossHostNodes
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Paste node-disjointness for the crosscap host (Lemma 10.7)

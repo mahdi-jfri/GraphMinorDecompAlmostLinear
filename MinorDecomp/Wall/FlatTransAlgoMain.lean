@@ -6,6 +6,9 @@ public import MinorDecomp.Wall.FlatTransAlgoBlockExistence
 public import Mathlib.Computability.Partrec
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Word-RAM program for `[GSW, Lemma 7.1]` (`findFlatTransaction`)
@@ -142,7 +145,7 @@ private lemma flatTestOutMiss_collapse (outBuf n m sLen : ℕ) :
       congr 1; simp only [flatBlockOutSpace]; wr_omega
 
 /-- Pure helper: `CI_0` vertices avoid `S.sites` whenever the nest has at least 2 cycles. -/
-private lemma ci0_misses_sites {S : Society} {R : Rendition} (T : TracedMap S R)
+lemma ci0_misses_sites {S : Society} {R : Rendition} (T : TracedMap S R)
     {hR : R.IsRendition S} (hCyl : R.IsCylindrical) (arcChoice : Fin R.cells.length → Bool)
     {s : ℕ} {hs : 0 < s} (hs2 : 2 ≤ s) {C : Fin s → Cycle} (hN : T.IsNest hR C)
     {z : ℕ}
@@ -184,7 +187,7 @@ private lemma orientedTx_encode_length {S : Society} {R : Rendition} {T : Traced
   simp only [Transaction.encode, List.length_cons, hflat]
 
 /-- Pure helper: a slice of `List.ofFn D.pO` equals `List.ofFn` on the shifted indices. -/
-private lemma ofFn_drop_take_eq {α : Type*} {n : ℕ} (f : Fin n → α) {lo len : ℕ}
+lemma ofFn_drop_take_eq {α : Type*} {n : ℕ} (f : Fin n → α) {lo len : ℕ}
     (h : lo + len ≤ n) :
     ((List.ofFn f).drop lo).take len =
       List.ofFn fun t : Fin len => f ⟨lo + t.1, by wr_omega⟩ := by
@@ -192,7 +195,7 @@ private lemma ofFn_drop_take_eq {α : Type*} {n : ℕ} (f : Fin n → α) {lo le
   simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn]
 
 /-- Pure helper: `(p - 3) * (p - 4) / 2 < p ^ 3` for `5 ≤ p`. -/
-private lemma ft_c_lt_p3 {p : ℕ} (hp : 5 ≤ p) : (p - 3) * (p - 4) / 2 < p ^ 3 := by
+lemma ft_c_lt_p3 {p : ℕ} (hp : 5 ≤ p) : (p - 3) * (p - 4) / 2 < p ^ 3 := by
   have h1 : (p - 3) * (p - 4) ≤ p * p := Nat.mul_le_mul (by wr_omega) (by wr_omega)
   have h2 : p * p ≤ p * p * p := Nat.le_mul_of_pos_right _ (by wr_omega)
   have h3 : p ^ 3 = p * p * p := by simp [pow_succ]
@@ -201,7 +204,7 @@ private lemma ft_c_lt_p3 {p : ℕ} (hp : 5 ≤ p) : (p - 3) * (p - 4) / 2 < p ^ 
   wr_omega
 
 /-- Pure helper: for a valid society, `S.sites.length ≤ S.graph.n`. -/
-private lemma valid_society_sites_le_n {S : Society} (hS : S.IsValid) :
+lemma valid_society_sites_le_n {S : Society} (hS : S.IsValid) :
     S.sites.length ≤ S.graph.n := by
   have hsub : S.sites.toFinset ⊆ Finset.range S.graph.n := fun v hv =>
     Finset.mem_range.mpr (hS.2.2 v (List.mem_toFinset.mp hv))
@@ -210,12 +213,12 @@ private lemma valid_society_sites_le_n {S : Society} (hS : S.IsValid) :
   exact hcard
 
 /-- Pure helper: `subSlice l lo hi` has `Nodup` whenever `l.Nodup`. -/
-private lemma subSlice_nodup {l : List ℕ} (h : l.Nodup) (lo hi : ℕ) :
+lemma subSlice_nodup {l : List ℕ} (h : l.Nodup) (lo hi : ℕ) :
     (subSlice l lo hi).Nodup :=
   (subSlice_sublist l lo hi).nodup h
 
 /-- Pure helper: `subSlice l lo hi` preserves relative `idxOf` ordering for elements inside it. -/
-private lemma subSlice_idxOf_eq {l : List ℕ} (hnd : l.Nodup) {lo hi : ℕ} (hlo : lo ≤ hi)
+lemma subSlice_idxOf_eq {l : List ℕ} (hnd : l.Nodup) {lo hi : ℕ} (hlo : lo ≤ hi)
     (hhi : hi < l.length) {v : ℕ} (_hv : v ∈ l) (hv1 : lo ≤ l.idxOf v) (hv2 : l.idxOf v ≤ hi) :
     (subSlice l lo hi).idxOf v = l.idxOf v - lo := by
   let idx := l.idxOf v
@@ -304,96 +307,131 @@ structure FlatFindGoodPre (x : FlatFindGoodInput) : Prop where
     (∀ (k : Fin (x.p ^ 3)) (d : ℕ), d < x.w' + 40 → ∀ hlt : x.starts.getD k.1 0 + d < pw,
       (⟨x.starts.getD k.1 0 + d, hlt⟩ : Fin pw) ∉ x.𝒴)
 
-/-- Bundled word-size fit conditions for `flatFindGoodBlock`. -/
-structure FlatFindGoodFit (w C_disk : ℕ) (x : FlatFindGoodInput)
+/-- Shared word-size fit conditions for `flatFindGoodBlock` (planar & crosscap). -/
+structure FlatFindGoodCoreFit (w C_disk : ℕ) (G : Graph) (sLen xLen yLen txLen pw p rem : ℕ)
     (g o nb sp xp yp txWork zp stPtr outBuf blkScr winOut hp : ℕ) : Prop where
   holds :
-    let n := x.S.graph.n
-    let m := x.S.graph.m
-    let sLen := x.S.sites.length
-    g + x.S.graph.encode.length < 2 ^ w ∧
+    let n := G.n
+    let m := G.m
+    g + G.encode.length < 2 ^ w ∧
     o + n + 1 < 2 ^ w ∧ nb + (m + m) < 2 ^ w ∧
-    sp + sLen < 2 ^ w ∧ xp + x.X.length < 2 ^ w ∧ yp + x.Y.length < 2 ^ w ∧
-    txWork + x.P.encode.length < 2 ^ w ∧ zp + n < 2 ^ w ∧
-    stPtr + 97 * x.p ^ 3 < 2 ^ w ∧
+    sp + sLen < 2 ^ w ∧ xp + xLen < 2 ^ w ∧ yp + yLen < 2 ^ w ∧
+    txWork + txLen < 2 ^ w ∧ zp + n < 2 ^ w ∧
+    stPtr + 97 * p ^ 3 < 2 ^ w ∧
     outBuf + flatBlockOutSpace n m sLen < 2 ^ w ∧
     blkScr + flatBlockScratchSpace n m sLen < 2 ^ w ∧
     winOut + 1 < 2 ^ w ∧
-    hp + flatTransHeapSlot C_disk n m sLen x.p + x.rem < 2 ^ w ∧
-    x.P.paths.length + 1 < 2 ^ w ∧ 3 < 2 ^ w
+    hp + flatTransHeapSlot C_disk n m sLen p + rem < 2 ^ w ∧
+    pw + 1 < 2 ^ w ∧ 3 < 2 ^ w
 
-/-- Bundled postcondition witness of `flatFindGoodBlock`. -/
-structure FlatFindGoodPost (x : FlatFindGoodInput) (winK : ℕ) : Prop where
-  holds :
-    let pw := x.P.paths.length
-    let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => x.M_Z.getD v 0 ≠ 0
-    let SZ := deleteVertsSociety x.S Z
-    let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
-    let lo := x.starts.getD winK 0 + 20
-    let hi := lo + x.w'
-    let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
-    let Q := canonicalLiftTx x.S.graph Z Q_orig
-    let Plo := P_o.paths.getD lo ⟨[], []⟩
-    let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
-    let XQ := subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first)
-    let YQ := subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)
-    winK < (x.p - 3) * (x.p - 4) / 2 ∧
-    lo + x.w' ≤ pw ∧
-    IsPlanarWithSegments SZ Q XQ YQ ∧
-    IsIsolatedTransaction SZ Q XQ YQ ∧
-    IsFlatTransaction SZ Q XQ YQ
-
-def flatFindGoodBlockSpec (w C_disk : ℕ) : Spec FlatFindGoodInput where
-  pre := fun x args =>
-    let n := x.S.graph.n
-    let m := x.S.graph.m
-    let sLen := x.S.sites.length
-    let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
-    let startsFull := x.starts ++ List.replicate (97 * x.p ^ 3 - x.starts.length) 0
+/-- Shared unit-indexed specification of `flatFindGoodBlock` over plain free variables. -/
+def flatFindGoodBlockCoreSpec (w C_disk : ℕ) (S : Society) (sLen : ℕ) (X Y : List ℕ)
+    (P_o : Transaction) (txLen pw p w' rem : ℕ) (M_Z starts : List ℕ)
+    (Pre : Prop) (Post : ℕ → Prop) (HitOut : ℕ → ℕ → ℕ → Assn) : Spec Unit where
+  pre := fun () args =>
+    let n := S.graph.n
+    let m := S.graph.m
+    let startsFull := starts ++ List.replicate (97 * p ^ 3 - starts.length) 0
     ⨆ (g : ℕ) (o : ℕ) (nb : ℕ) (sp : ℕ) (xp : ℕ) (yp : ℕ)
       (txWork : ℕ) (zp : ℕ) (stPtr : ℕ) (outBuf : ℕ) (blkScr : ℕ) (winOut : ℕ) (hp : ℕ),
-    ⌜args = [g, o, nb, sp, sLen, xp, x.X.length, yp, x.Y.length, txWork, zp, stPtr,
-        x.p, x.w', outBuf, blkScr, winOut, hp] ∧
-      FlatFindGoodPre x ∧
-      FlatFindGoodFit w C_disk x g o nb sp xp yp txWork zp stPtr outBuf blkScr winOut hp⌝ *
-      Assn.list g x.S.graph.encode * Assn.adj o nb n (incNbrList x.S.graph) *
-      Assn.list sp x.S.sites * Assn.list xp x.X * Assn.list yp x.Y *
-      Assn.list txWork P_o.encode * Assn.list zp x.M_Z *
+    ⌜args = [g, o, nb, sp, sLen, xp, X.length, yp, Y.length, txWork, zp, stPtr,
+        p, w', outBuf, blkScr, winOut, hp] ∧
+      Pre ∧
+      FlatFindGoodCoreFit w C_disk S.graph sLen X.length Y.length txLen pw p rem
+        g o nb sp xp yp txWork zp stPtr outBuf blkScr winOut hp⌝ *
+      Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
+      Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y *
+      Assn.list txWork P_o.encode * Assn.list zp M_Z *
       Assn.list stPtr startsFull *
       Assn.block outBuf (flatBlockOutSpace n m sLen) *
       Assn.block blkScr (flatBlockScratchSpace n m sLen) *
       Assn.block winOut 1 *
-      Assn.free hp (flatTransHeapSlot C_disk n m sLen x.p + x.rem)
-  post := fun x args ret =>
-    let n := x.S.graph.n
-    let m := x.S.graph.m
-    let sLen := x.S.sites.length
-    let Z : Finset ℕ := (Finset.range n).filter fun v => x.M_Z.getD v 0 ≠ 0
-    let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
-    let startsFull := x.starts ++ List.replicate (97 * x.p ^ 3 - x.starts.length) 0
+      Assn.free hp (flatTransHeapSlot C_disk n m sLen p + rem)
+  post := fun () args ret =>
+    let n := S.graph.n
+    let m := S.graph.m
+    let startsFull := starts ++ List.replicate (97 * p ^ 3 - starts.length) 0
     ⨆ (g : ℕ) (o : ℕ) (nb : ℕ) (sp : ℕ) (xp : ℕ) (yp : ℕ)
       (txWork : ℕ) (zp : ℕ) (stPtr : ℕ) (outBuf : ℕ) (blkScr : ℕ) (winOut : ℕ) (hp : ℕ)
       (winK : ℕ),
-    let lo := x.starts.getD winK 0 + 20
-    let hi := lo + x.w'
-    let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
-    let Q := canonicalLiftTx x.S.graph Z Q_orig
-    let Plo := P_o.paths.getD lo ⟨[], []⟩
-    let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
-    let XQ := subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first)
-    let YQ := subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)
-    ⌜args = [g, o, nb, sp, sLen, xp, x.X.length, yp, x.Y.length, txWork, zp, stPtr,
-        x.p, x.w', outBuf, blkScr, winOut, hp] ∧
-      FlatFindGoodPost x winK ∧
-      ret ≤ hp + flatTransHeapSlot C_disk n m sLen x.p⌝ *
-      Assn.list g x.S.graph.encode * Assn.adj o nb n (incNbrList x.S.graph) *
-      Assn.list sp x.S.sites * Assn.list xp x.X * Assn.list yp x.Y *
-      Assn.list txWork P_o.encode * Assn.list zp x.M_Z *
+    let lo := starts.getD winK 0 + 20
+    ⌜args = [g, o, nb, sp, sLen, xp, X.length, yp, Y.length, txWork, zp, stPtr,
+        p, w', outBuf, blkScr, winOut, hp] ∧
+      Post winK ∧
+      ret ≤ hp + flatTransHeapSlot C_disk n m sLen p⌝ *
+      Assn.list g S.graph.encode * Assn.adj o nb n (incNbrList S.graph) *
+      Assn.list sp S.sites * Assn.list xp X * Assn.list yp Y *
+      Assn.list txWork P_o.encode * Assn.list zp M_Z *
       Assn.list stPtr startsFull *
-      flatBlockHitOut outBuf ret x.S Z Q XQ YQ *
+      HitOut outBuf ret winK *
       Assn.block blkScr (flatBlockScratchSpace n m sLen) *
       (winOut ↦ lo) *
-      Assn.free ret x.rem
+      Assn.free ret rem
+
+structure FlatFindGoodCoreHyp (S : Society) (sLen : ℕ) (X Y : List ℕ) (P_o : Transaction)
+    (txLen pw p w' : ℕ) (M_Z starts : List ℕ) (Pre : Prop) (Post : ℕ → Prop)
+    (HitOut : ℕ → ℕ → ℕ → Assn) : Prop where
+  basic : Pre →
+    let Z : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+    S.IsValid ∧ S.sites.length = sLen ∧ 5 ≤ p ∧ 2 ≤ w' ∧ 97 * p ^ 3 * (w' + 40) ≤ pw ∧
+    p ^ 3 ≤ starts.length ∧ starts.length ≤ 97 * p ^ 3 ∧
+    M_Z.length = S.graph.n ∧ P_o.paths.length = pw ∧ P_o.encode.length = txLen ∧
+    (∀ z ∈ Z, z ∉ S.sites) ∧ (∀ v ∈ X, v ∈ S.sites) ∧ (∀ v ∈ Y, v ∈ S.sites) ∧
+    X.Nodup ∧ Y.Nodup ∧
+    (∀ q ∈ P_o.paths, q.verts ≠ [] ∧ (∀ v ∈ q.verts, v < S.graph.n) ∧ (∀ e ∈ q.edges, e < S.graph.m)) ∧
+    (∀ k : Fin (p ^ 3), starts.getD k.1 0 + (w' + 40) ≤ pw)
+  blk_ok : Pre → ∀ k < (p - 3) * (p - 4) / 2,
+    let Z : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+    let SZ := deleteVertsSociety S Z
+    let lo := starts.getD k 0 + 20
+    let hi := lo + w'
+    let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+    let Plo := P_o.paths.getD lo ⟨[], []⟩
+    let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+    let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
+    let YQ := subSlice Y (Y.idxOf Phi.last) (Y.idxOf Plo.last)
+    lo + 1 < hi ∧ hi ≤ pw ∧ (XQ ++ YQ).Nodup ∧
+    Plo.first ∈ X ∧ Phi.first ∈ X ∧ X.idxOf Plo.first ≤ X.idxOf Phi.first ∧
+    Phi.last ∈ Y ∧ Plo.last ∈ Y ∧ Y.idxOf Phi.last ≤ Y.idxOf Plo.last ∧
+    (∀ q ∈ Q_orig.paths, ∀ v ∈ q.verts, v ∉ Z) ∧
+    (∀ q ∈ Q_orig.paths, q.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m}) ∧
+    IsPlanarWithSegments SZ (canonicalLiftTx S.graph Z Q_orig) XQ YQ
+  ex_good : Pre → ∃ k : Fin ((p - 3) * (p - 4) / 2),
+    let Z : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+    let SZ := deleteVertsSociety S Z
+    let lo := starts.getD k.1 0 + 20
+    let hi := lo + w'
+    let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+    let Plo := P_o.paths.getD lo ⟨[], []⟩
+    let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+    let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
+    let YQ := subSlice Y (Y.idxOf Phi.last) (Y.idxOf Plo.last)
+    IsIsolatedTransaction SZ (canonicalLiftTx S.graph Z Q_orig) XQ YQ ∧
+    IsFlatTransaction SZ (canonicalLiftTx S.graph Z Q_orig) XQ YQ
+  mkPost : Pre → ∀ winK < (p - 3) * (p - 4) / 2,
+    let Z : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+    let SZ := deleteVertsSociety S Z
+    let lo := starts.getD winK 0 + 20
+    let hi := lo + w'
+    let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+    let Plo := P_o.paths.getD lo ⟨[], []⟩
+    let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+    let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
+    let YQ := subSlice Y (Y.idxOf Phi.last) (Y.idxOf Plo.last)
+    IsIsolatedTransaction SZ (canonicalLiftTx S.graph Z Q_orig) XQ YQ →
+    IsFlatTransaction SZ (canonicalLiftTx S.graph Z Q_orig) XQ YQ →
+    Post winK
+  hit_eq : Pre → ∀ winK < (p - 3) * (p - 4) / 2, ∀ outBuf newHp,
+    let Z : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+    let lo := starts.getD winK 0 + 20
+    let hi := lo + w'
+    let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+    let Plo := P_o.paths.getD lo ⟨[], []⟩
+    let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+    let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
+    let YQ := subSlice Y (Y.idxOf Phi.last) (Y.idxOf Plo.last)
+    flatBlockHitOut outBuf newHp S Z (canonicalLiftTx S.graph Z Q_orig) XQ YQ =
+      HitOut outBuf newHp winK
 
 /-- Dynamic output + `winOut` state carried across iterations of `flatFindGoodBlock`. -/
 private def flatGoodLoopMem (outBuf winOut curHp : ℕ) (S : Society) (Z : Finset ℕ)
@@ -412,33 +450,31 @@ private def flatGoodLoopMem (outBuf winOut curHp : ℕ) (S : Society) (Z : Finse
     Assn.block outBuf (flatBlockOutSpace S.graph.n S.graph.m S.sites.length) * Assn.block winOut 1
 
 set_option maxHeartbeats 1200000 in
-theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP : ℕ}
+theorem flatFindGoodBlock_meets_core {w C_disk : ℕ} {prog : Program} {f testBlockP : ℕ}
+    {S : Society} {sLen : ℕ} {X Y : List ℕ} {P_o : Transaction}
+    {txLen pw p w' rem : ℕ} {M_Z starts : List ℕ}
+    {Pre : Prop} {Post : ℕ → Prop} {HitOut : ℕ → ℕ → ℕ → Assn}
     (hp : prog.procs[f]? = some (flatFindGoodBlock testBlockP))
     (htest : Meets w prog testBlockP ((flatTestBlockIsoAndFlatSpec w C_disk).withCost fun x _ =>
-      flatBlockTestCost C_disk x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length)) :
-    Meets w prog f ((flatFindGoodBlockSpec w C_disk).withCost fun x _ =>
-      flatFindGoodBlockCost C_disk x.p x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length) := by
-  sep_enter ⟨⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩, M_Z, starts, 𝒴, rem⟩ with
-    hPre hFit
-  have hP0 := hPre.holds; dsimp only at hP0
+      flatBlockTestCost C_disk x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length))
+    (hhyp : FlatFindGoodCoreHyp S sLen X Y P_o txLen pw p w' M_Z starts Pre Post HitOut) :
+    Meets w prog f ((flatFindGoodBlockCoreSpec w C_disk S sLen X Y P_o txLen pw p w' rem M_Z starts Pre Post HitOut).withCost
+      fun _ _ => flatFindGoodBlockCost C_disk p S.graph.n S.graph.m sLen txLen) := by
+  sep_enter _ with hPre hFit
   have hF0 := hFit.holds; dsimp only at hF0
-  obtain ⟨hS, hCyl, hOT, hp5, hw'2, hps, horder, hnoKp, hst_ge, hst_le, hMZlen,
-    hZcard, hYcard, hZ_CI0, hH_noZ, hpO_noZ, hno_jumps, hst_hi, hst_sep, hst_clean⟩ := hP0
+  obtain ⟨hS, hsLen_eq, hp5, hw'2, horder, hst_ge, hst_le, hMZlen, hP_o_len, hP_o_enc,
+    hZ_sites, hXsub, hYsub, hXnd, hYnd, hPo_paths, hst_hi⟩ := hhyp.basic hPre
+  subst hsLen_eq
   obtain ⟨hgfit, hofit, hnbfit, hspfit, hxpfit, hypfit, htxfit, hzpfit, hstfit,
     houtfit, hscrfit, hwinfit, hhpfit, hpwfit, hw3⟩ := hF0
   let n := S.graph.n
   let m := S.graph.m
   let sLen := S.sites.length
-  let pw := P.paths.length
   let Z : Finset ℕ := (Finset.range n).filter fun v => M_Z.getD v 0 ≠ 0
   let SZ := deleteVertsSociety S Z
-  let P_o : Transaction := ⟨List.ofFn D.pO⟩
   let startsFull := starts ++ List.replicate (97 * p ^ 3 - starts.length) 0
   let c := (p - 3) * (p - 4) / 2
   let slot := C_disk * (n + m + sLen + 1)
-  have hplanar : IsPlanarWithSegments S P X Y := hOT.1
-  have hP_o_enc : P_o.encode.length = P.encode.length := orientedTx_encode_length D
-  have hP_o_len : P_o.paths.length = pw := List.length_ofFn
   have hc_lt : c < p ^ 3 := ft_c_lt_p3 hp5
   have hp3_eq : p ^ 3 = p * p * p := by simp [pow_succ]
   have hp3_pos : 125 ≤ p ^ 3 := by
@@ -447,19 +483,13 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
       _ = p ^ 3 := hp3_eq.symm
   have hpw_ge : 97 * p ^ 3 ≤ pw := by
     have : 97 * p ^ 3 * 1 ≤ 97 * p ^ 3 * (w' + 40) := Nat.mul_le_mul_left _ (by wr_omega)
-    dsimp only [pw]; wr_omega
+    wr_omega
   have hstFull_len : startsFull.length = 97 * p ^ 3 := by
     simp only [startsFull, List.length_append, List.length_replicate]; wr_omega
   have hMZ_set : Wram.markSet M_Z = (Z : Set ℕ) := by
     ext v; unfold Wram.markSet
     simp only [Set.mem_ofPred_eq, Z, Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
     constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by wr_omega, h2⟩
-  have hZ_sites : ∀ z ∈ Z, z ∉ S.sites := fun z hz =>
-    ci0_misses_sites T hCyl arcChoice (by wr_omega) hN (hZ_CI0 z hz)
-  have hXsub : ∀ v ∈ X, v ∈ S.sites := fun v hv => isSegmentList_subset hplanar.2.2.1 v hv
-  have hYsub : ∀ v ∈ Y, v ∈ S.sites := fun v hv => isSegmentList_subset hplanar.2.2.2.1 v hv
-  have hXnd : X.Nodup := isSegmentList_nodup hS.2.1 hplanar.2.2.1
-  have hYnd : Y.Nodup := isSegmentList_nodup hS.2.1 hplanar.2.2.2.1
   have hXle : X.length ≤ sLen := by
     have h1 : X.toFinset ⊆ S.sites.toFinset := fun v hv => List.mem_toFinset.mpr (hXsub v (List.mem_toFinset.mp hv))
     have h2 := Finset.card_le_card h1
@@ -468,173 +498,7 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
     have h1 : Y.toFinset ⊆ S.sites.toFinset := fun v hv => List.mem_toFinset.mpr (hYsub v (List.mem_toFinset.mp hv))
     have h2 := Finset.card_le_card h1
     rw [List.toFinset_card_of_nodup hYnd, List.toFinset_card_of_nodup hS.2.1] at h2; exact h2
-  have hPo_paths : ∀ q ∈ P_o.paths, q.verts ≠ [] ∧ (∀ v ∈ q.verts, v < n) ∧ (∀ e ∈ q.edges, e < m) := by
-    intro q hq
-    rcases List.mem_ofFn.mp hq with ⟨i, rfl⟩
-    have hpi := (D.hpO_path i).1
-    exact ⟨hpi.1, hpi.2.2.2.1, fun e he => by
-      rcases List.mem_iff_getElem.mp he with ⟨idx, hidx, rfl⟩; exact (hpi.2.2.2.2 ⟨idx, hidx⟩).1⟩
-  have hst_hi_pw : ∀ k : Fin c, starts.getD k.1 0 + (w' + 40) ≤ pw := fun k => hst_hi ⟨k.1, by wr_omega⟩
-  -- For every candidate block `k < c`, collect all `BlockTestInput` properties & `exists_good_clean_block` hooks
-  let Qorig_k (k : ℕ) : Transaction :=
-    let lo := starts.getD k 0 + 20
-    ⟨(P_o.paths.drop lo).take w'⟩
-  let Qblk_fin (k : Fin c) : Transaction := canonicalLiftTx S.graph Z (Qorig_k k.1)
-  have hblk_info : ∀ (k : ℕ) (hk : k < c),
-      let sk := starts.getD k 0
-      let lo := sk + 20
-      let hi := lo + w'
-      let Lf : Fin pw := ⟨lo, by have h := hst_hi_pw ⟨k, hk⟩; dsimp only [lo, sk] at h ⊢; wr_omega⟩
-      let Rf : Fin pw := ⟨lo + w' - 1, by have h := hst_hi_pw ⟨k, hk⟩; dsimp only [lo, sk] at h ⊢; wr_omega⟩
-      let Plo := P_o.paths.getD lo ⟨[], []⟩
-      let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
-      let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
-      let YQ := subSlice Y (Y.idxOf Phi.last) (Y.idxOf Plo.last)
-      lo + 1 < hi ∧ hi ≤ pw ∧
-      Plo = D.pO Lf ∧ Phi = D.pO Rf ∧
-      XQ = D.subBankX Lf Rf ∧ YQ = D.subBankY Lf Rf ∧
-      (XQ ++ YQ).Nodup ∧
-      Plo.first ∈ X ∧ Phi.first ∈ X ∧ X.idxOf Plo.first ≤ X.idxOf Phi.first ∧
-      Phi.last ∈ Y ∧ Plo.last ∈ Y ∧ Y.idxOf Phi.last ≤ Y.idxOf Plo.last ∧
-      (∀ q ∈ (Qorig_k k).paths, ∀ v ∈ q.verts, v ∉ Z) ∧
-      (∀ q ∈ (Qorig_k k).paths, q.IsPathIn S.graph {v | v < n} {e | e < m}) ∧
-      (canonicalLiftTx S.graph Z (Qorig_k k)).paths.length = w' ∧
-      (∀ t : Fin (canonicalLiftTx S.graph Z (Qorig_k k)).paths.length,
-        (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].verts =
-          (D.pO ⟨sk + 20 + t.1, by
-            have h1 := hst_hi_pw ⟨k, hk⟩
-            have h2 := t.2
-            simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
-              List.length_drop, hP_o_len] at h2
-            wr_omega⟩).verts ∧
-        (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].first =
-          D.xs ⟨sk + 20 + t.1, by
-            have h1 := hst_hi_pw ⟨k, hk⟩
-            have h2 := t.2
-            simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
-              List.length_drop, hP_o_len] at h2
-            wr_omega⟩ ∧
-        (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].last =
-          D.ys ⟨sk + 20 + t.1, by
-            have h1 := hst_hi_pw ⟨k, hk⟩
-            have h2 := t.2
-            simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
-              List.length_drop, hP_o_len] at h2
-            wr_omega⟩) ∧
-      IsPlanarWithSegments SZ (canonicalLiftTx S.graph Z (Qorig_k k)) XQ YQ := by
-    intro k hk
-    have hhi_k := hst_hi_pw ⟨k, hk⟩
-    dsimp only at hhi_k ⊢
-    let sk := starts.getD k 0
-    let lo := sk + 20
-    let hi := lo + w'
-    let Lf : Fin pw := ⟨lo, by wr_omega⟩
-    let Rf : Fin pw := ⟨lo + w' - 1, by wr_omega⟩
-    have hLR : Lf < Rf := Fin.mk_lt_mk.mpr (by wr_omega)
-    have hPlo : P_o.paths.getD lo ⟨[], []⟩ = D.pO Lf := by
-      rw [List.getD_eq_getElem _ _ (by rw [hP_o_len]; wr_omega)]
-      simp [P_o, Lf]
-    have hPhi : P_o.paths.getD (hi - 1) ⟨[], []⟩ = D.pO Rf := by
-      rw [List.getD_eq_getElem _ _ (by rw [hP_o_len]; wr_omega)]
-      simp [P_o, Rf, hi]
-    have hXQ_eq : subSlice X (X.idxOf (P_o.paths.getD lo ⟨[], []⟩).first)
-        (X.idxOf (P_o.paths.getD (hi - 1) ⟨[], []⟩).first) = D.subBankX Lf Rf := by
-      rw [hPlo, hPhi, D.hpO_first Lf, D.hpO_first Rf]; rfl
-    have hYQ_eq : subSlice Y (Y.idxOf (P_o.paths.getD (hi - 1) ⟨[], []⟩).last)
-        (Y.idxOf (P_o.paths.getD lo ⟨[], []⟩).last) = D.subBankY Lf Rf := by
-      rw [hPlo, hPhi, D.hpO_last Lf, D.hpO_last Rf]; rfl
-    let Qfn : Transaction :=
-      ⟨List.ofFn fun t : Fin (Rf.1 - Lf.1 + 1) => D.pO ⟨Lf.1 + t.1, by have := Rf.2; wr_omega⟩⟩
-    have hmw : Rf.1 - Lf.1 + 1 = w' := by dsimp only [Lf, Rf, lo, hi]; wr_omega
-    have hQorig_eq : Qfn = Qorig_k k := by
-      dsimp only [Qfn, Qorig_k]
-      congr 1
-      rw [show P_o.paths = List.ofFn D.pO from rfl, ofFn_drop_take_eq D.pO (by wr_omega)]
-      refine List.ext_getElem (by simp [hmw]) fun i hi1 hi2 => ?_
-      simp only [List.getElem_ofFn]; rfl
-    have hnoZ_k : ∀ j : Fin pw, Lf ≤ j → j ≤ Rf → ∀ v ∈ (D.pO j).verts, v ∉ Z := by
-      intro j hj1 hj2 v hv
-      have hj1' : sk + 20 ≤ j.1 := hj1
-      have hj2' : j.1 ≤ sk + 20 + w' - 1 := hj2
-      have hd : j.1 - sk < w' + 40 := by wr_omega
-      have hjlt : sk + (j.1 - sk) < P.paths.length := by have := j.2; dsimp only [pw] at this; wr_omega
-      have hclean := hst_clean ⟨k, by wr_omega⟩ (j.1 - sk) hd hjlt
-      have hjeq : (⟨sk + (j.1 - sk), hjlt⟩ : Fin P.paths.length) = j :=
-        Fin.ext (by dsimp only; wr_omega)
-      rw [hjeq] at hclean
-      exact hpO_noZ j hclean v hv
-    obtain ⟨hQlen_fn, hQprops_fn, hQpl_fn⟩ := canonicalLiftTx_block_planar hS D hplanar hLR hnoZ_k
-    have hQlen : (canonicalLiftTx S.graph Z (Qorig_k k)).paths.length = w' := by
-      rw [← hQorig_eq]; dsimp only [Qfn]; wr_omega
-    have hQpl : IsPlanarWithSegments SZ (canonicalLiftTx S.graph Z (Qorig_k k))
-        (D.subBankX Lf Rf) (D.subBankY Lf Rf) := by
-      rw [← hQorig_eq]; exact hQpl_fn
-    have hQprops : ∀ t : Fin (canonicalLiftTx S.graph Z (Qorig_k k)).paths.length,
-        (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].verts =
-          (D.pO ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩).verts ∧
-        (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].first =
-          D.xs ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩ ∧
-        (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].last =
-          D.ys ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩ := by
-      intro t
-      have ht' : t.1 < (canonicalLiftTx S.graph Z Qfn).paths.length := by rw [hQorig_eq]; exact t.2
-      have hpath_eq : (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t] =
-          (canonicalLiftTx S.graph Z Qfn).paths[t.1]'ht' := by
-        simp only [Fin.getElem_fin]
-        congr 1
-        exact congrArg (fun q => (canonicalLiftTx S.graph Z q).paths) hQorig_eq.symm
-      rw [hpath_eq]
-      exact hQprops_fn ⟨t.1, ht'⟩
-    have hXYnd : (D.subBankX Lf Rf ++ D.subBankY Lf Rf).Nodup := by
-      rw [List.nodup_append]
-      refine ⟨subSlice_nodup hXnd _ _, subSlice_nodup hYnd _ _, fun a ha b hb hab => ?_⟩
-      subst hab
-      exact Set.disjoint_left.mp hplanar.2.2.2.2.1 ((subSlice_sublist X _ _).subset ha)
-        ((subSlice_sublist Y _ _).subset hb)
-    have hQnoZ : ∀ q ∈ (Qorig_k k).paths, ∀ v ∈ q.verts, v ∉ Z := by
-      intro q hq v hv
-      rw [← hQorig_eq] at hq
-      rcases List.mem_ofFn.mp hq with ⟨t, rfl⟩
-      exact hnoZ_k ⟨Lf.1 + t.1, by have := Rf.2; wr_omega⟩
-        (Fin.mk_le_mk.mpr (by dsimp only [Lf]; wr_omega))
-        (Fin.mk_le_mk.mpr (by have := t.2; dsimp only [Lf, Rf]; wr_omega)) v hv
-    have hQpaths : ∀ q ∈ (Qorig_k k).paths, q.IsPathIn S.graph {v | v < n} {e | e < m} := by
-      intro q hq
-      rw [← hQorig_eq] at hq
-      rcases List.mem_ofFn.mp hq with ⟨t, rfl⟩
-      exact (D.hpO_path _).1
-    refine ⟨by wr_omega, by wr_omega, hPlo, hPhi, hXQ_eq, hYQ_eq, hXQ_eq ▸ hYQ_eq ▸ hXYnd,
-      by rw [hPlo, D.hpO_first]; exact D.xs_mem_X Lf,
-      by rw [hPhi, D.hpO_first]; exact D.xs_mem_X Rf,
-      by rw [hPlo, hPhi, D.hpO_first, D.hpO_first]; exact le_of_lt (D.xs_idxOf_strictMono hS hplanar hLR),
-      by rw [hPhi, D.hpO_last]; exact D.ys_mem_Y Rf,
-      by rw [hPlo, D.hpO_last]; exact D.ys_mem_Y Lf,
-      by rw [hPhi, hPlo, D.hpO_last, D.hpO_last]; exact le_of_lt (D.ys_idxOf_strictAnti hS hplanar hLR),
-      hQnoZ, hQpaths, hQlen, fun t => ?_, hXQ_eq.symm ▸ hYQ_eq.symm ▸ hQpl⟩
-    exact hQprops t
-  -- Existence of a good block among `0 .. c - 1`
-  have hex_good : ∃ k : Fin c,
-      let lo := starts.getD k.1 0 + 20
-      let hi := lo + w'
-      let Plo := P_o.paths.getD lo ⟨[], []⟩
-      let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
-      let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
-      let YQ := subSlice Y (Y.idxOf Phi.last) (Y.idxOf Plo.last)
-      IsIsolatedTransaction SZ (Qblk_fin k) XQ YQ ∧ IsFlatTransaction SZ (Qblk_fin k) XQ YQ := by
-    have hgood := D.exists_good_clean_block hS hCyl hOT hp5 hw'2 hps hnoKp Z 𝒴
-      (fun k => starts.getD k.1 0) hZ_CI0 hH_noZ hpO_noZ hno_jumps hst_hi hst_sep hst_clean
-      Qblk_fin (fun k => (hblk_info k.1 k.2).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1)
-      (fun k t => (hblk_info k.1 k.2).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 t)
-      (fun k => by
-        have hi := hblk_info k.1 k.2
-        have h1 := hi.2.2.2.2.1
-        have h2 := hi.2.2.2.2.2.1
-        have h3 := hi.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-        rw [h1, h2] at h3; exact h3)
-    rcases hgood with ⟨k, hIso, hFlat⟩
-    have hi := hblk_info k.1 k.2
-    refine ⟨k, hi.2.2.2.2.1.symm ▸ hi.2.2.2.2.2.1.symm ▸ hIso,
-               hi.2.2.2.2.1.symm ▸ hi.2.2.2.2.2.1.symm ▸ hFlat⟩
+  have hex_good := hhyp.ex_good hPre
   -- Arithmetic bounds for `c := (p - 3) * (p - 4) / 2`
   have hp_fit : p < 2 ^ w := by
     have : p ≤ p ^ 3 := by rw [hp3_eq]; wr_nlinarith
@@ -652,15 +516,13 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
   sep_step -- sk := 0
   sep_step -- lo := 0
   sep_step -- hi := 0
-  -- Pack initial loop memory (`found = 0`) and split `flatTransHeapSlot` (`p^3 * slot ≥ c * slot`)
   have hinit_mem : Assn.block outBuf (flatBlockOutSpace n m sLen) * Assn.block winOut 1 =
       flatGoodLoopMem outBuf winOut hp_1 S Z P_o X Y starts w' 0 0 := by
     simp [flatGoodLoopMem, n, m, sLen]
   sep_apply hinit_mem
   have hslot_le : c * slot ≤ flatTransHeapSlot C_disk n m sLen p :=
     Nat.mul_le_mul_right slot (le_of_lt hc_lt)
-  -- `for k in 0 .. c`
-  let stepCost := flatBlockTestCost C_disk n m sLen P.encode.length + 80
+  let stepCost := flatBlockTestCost C_disk n m sLen txLen + 80
   let loopInvP (k found curHp' winK avail : ℕ) : Prop :=
     k ≤ c ∧ (found = 0 ∨ found = 1) ∧
     (c - k) * slot ≤ avail ∧ curHp' + avail ≤ hp_1 + flatTransHeapSlot C_disk n m sLen p ∧
@@ -683,7 +545,6 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
       IsIsolatedTransaction SZ (canonicalLiftTx S.graph Z ⟨(P_o.paths.drop lo).take (hi - lo)⟩) XQ YQ ∧
       IsFlatTransaction SZ (canonicalLiftTx S.graph Z ⟨(P_o.paths.drop lo).take (hi - lo)⟩) XQ YQ)
   sep_for (fun k (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
-    -- st = (found, curHp', sk_t, lo_t, hi_t, winK, avail)
     let found := st.1
     let curHp' := st.2.1
     let sk_t := st.2.2.1
@@ -726,16 +587,15 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
       have hst_get : startsFull[k]'hk_st = starts.getD k 0 := by
         have hk_s : k < starts.length := by wr_omega
         simp only [startsFull, List.getElem_append_left hk_s, List.getD_eq_getElem _ _ hk_s]
-      have hbi := hblk_info k hhi
+      obtain ⟨hlo_lt_hi, hhi_le_pw, hXYnd_k, hPloX_k, hPhiX_k, hXord_k, hPhiY_k, hPloY_k,
+        hYord_k, hQnoZ_k, hQpaths_k, hPl_k⟩ := hhyp.blk_ok hPre k hhi
       have hsk_hi := hst_hi ⟨k, by wr_omega⟩
-      dsimp only at hbi hsk_hi
       have hlo_fit : starts.getD k 0 + 20 < 2 ^ w := by wr_omega
       have hhi_fit : starts.getD k 0 + 20 + w' < 2 ^ w := by wr_omega
       sep_step -- sk := mem[starts + k]
       simp only [hst_get]
       sep_step -- lo := sk + 20
       sep_step -- hi := lo + wPrime
-      -- Prepare `Assn.free curHp' (avail + rem) = Assn.free curHp' (slot + ((avail - slot) + rem))`
       have hfree_eq : avail + rem = slot + ((avail - slot) + rem) := by wr_omega
       have hfree_rw : Assn.free curHp' (avail + rem) =
           Assn.free curHp' (slot + ((avail - slot) + rem)) := by rw [hfree_eq]
@@ -743,37 +603,13 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
       have hhp_test : curHp' + slot + ((avail - slot) + rem) < 2 ^ w := by
         dsimp only [n, m, sLen] at hhp_le ⊢; wr_omega
       have htx_fit' : txWork + P_o.encode.length < 2 ^ w := by rw [hP_o_enc]; exact htxfit
-      have hQ_sub_eq : (P_o.paths.drop (starts.getD k 0 + 20)).take (starts.getD k 0 + 20 + w' - (starts.getD k 0 + 20)) =
-          (Qorig_k k).paths := by
-        simp only [Qorig_k, Nat.add_sub_cancel_left]
-      have hQ_eq : (⟨(P_o.paths.drop (starts.getD k 0 + 20)).take (starts.getD k 0 + 20 + w' - (starts.getD k 0 + 20))⟩ : Transaction) =
-          Qorig_k k := congrArg Transaction.mk hQ_sub_eq
-      have hPl_k : IsPlanarWithSegments SZ
-          (canonicalLiftTx S.graph Z ⟨(P_o.paths.drop (starts.getD k 0 + 20)).take (starts.getD k 0 + 20 + w' - (starts.getD k 0 + 20))⟩)
-          (subSlice X (X.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).first)
-            (X.idxOf (P_o.paths.getD (starts.getD k 0 + 20 + w' - 1) ⟨[], []⟩).first))
-          (subSlice Y (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20 + w' - 1) ⟨[], []⟩).last)
-            (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).last)) := by
-        rw [hQ_eq]; exact hbi.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-      have hQnoZ_k : ∀ q ∈ (⟨(P_o.paths.drop (starts.getD k 0 + 20)).take (starts.getD k 0 + 20 + w' - (starts.getD k 0 + 20))⟩ : Transaction).paths,
-          ∀ v ∈ q.verts, v ∉ Z := by rw [hQ_eq]; exact hbi.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-      have hQpaths_k : ∀ q ∈ (⟨(P_o.paths.drop (starts.getD k 0 + 20)).take (starts.getD k 0 + 20 + w' - (starts.getD k 0 + 20))⟩ : Transaction).paths,
-          q.IsPathIn S.graph {v | v < n} {e | e < m} := by rw [hQ_eq]; exact hbi.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-      have hXYnd_k := hbi.2.2.2.2.2.2.1
-      have hPloX_k := hbi.2.2.2.2.2.2.2.1
-      have hPhiX_k := hbi.2.2.2.2.2.2.2.2.1
-      have hXord_k := hbi.2.2.2.2.2.2.2.2.2.1
-      have hPhiY_k := hbi.2.2.2.2.2.2.2.2.2.2.1
-      have hPloY_k := hbi.2.2.2.2.2.2.2.2.2.2.2.1
-      have hYord_k := hbi.2.2.2.2.2.2.2.2.2.2.2.2.1
       sep_step from (⟨S, Z, X, Y, P_o, starts.getD k 0 + 20, starts.getD k 0 + 20 + w', M_Z,
           (avail - slot) + rem⟩ : BlockTestInput) with _ _ hfl01 hfl_iff hnewHp_le
-      -- Case split on `flag = 0` vs `flag = 1`
       rcases hfl01 with rfl | rfl
-      · -- Miss (`flag = 0`): `if mem[outBuf + 2]` takes else branch
+      · -- Miss (`flag = 0`)
         rw [ite_eq_right (by wr_omega)]
-        sep_step -- if mem[outBuf + 2] (true branch `0 ≠ 0` closed automatically)
-        sep_step -- Stmt.nop
+        sep_step
+        sep_step
         sep_apply (flatTestOutMiss_collapse outBuf n m sLen)
         have hmem_back : Assn.block outBuf (flatBlockOutSpace n m sLen) * Assn.block winOut 1 =
             flatGoodLoopMem outBuf winOut hp_2 S Z P_o X Y starts w' 0 winK := by
@@ -784,16 +620,14 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
             (subSlice X (X.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).first)
               (X.idxOf (P_o.paths.getD (starts.getD k 0 + 20 + w' - 1) ⟨[], []⟩).first))
             (subSlice Y (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20 + w' - 1) ⟨[], []⟩).last)
-              (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).last))) ∨
-            ¬ (IsFlatTransaction SZ
+              (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).last)) ∧
+            IsFlatTransaction SZ
             (canonicalLiftTx S.graph Z ⟨(P_o.paths.drop (starts.getD k 0 + 20)).take (starts.getD k 0 + 20 + w' - (starts.getD k 0 + 20))⟩)
             (subSlice X (X.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).first)
               (X.idxOf (P_o.paths.getD (starts.getD k 0 + 20 + w' - 1) ⟨[], []⟩).first))
             (subSlice Y (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20 + w' - 1) ⟨[], []⟩).last)
-              (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).last))) := by
-          by_contra h
-          push Not at h
-          exact absurd (hfl_iff.mpr h) (by wr_omega)
+              (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).last))) :=
+          fun h => absurd (hfl_iff.mpr h) (by wr_omega)
         have hf0_next : ∀ j < k + 1,
             let lo := starts.getD j 0 + 20
             let hi := lo + w'
@@ -806,7 +640,7 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
           intro j hj
           rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
           · exact hf0 rfl j hlt
-          · dsimp only; exact fun ⟨hI, hF⟩ => hnot_k.elim (fun h => h hI) (fun h => h hF)
+          · exact hnot_k
         have hhp_next : hp_2 + (avail - slot) ≤ hp_1 + flatTransHeapSlot C_disk n m sLen p := by
           dsimp only [slot, n, m, sLen] at hnewHp_le hslot_ge hhp_le ⊢; wr_omega
         sep_exists (0, hp_2, starts.getD k 0, starts.getD k 0 + 20, starts.getD k 0 + 20 + w', winK, avail - slot)
@@ -815,17 +649,17 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
           push_cast at hz ⊢
           dsimp only [stepCost, n, m, sLen] at hz ⊢; wr_omega
         · exact ⟨by wr_omega, Or.inl rfl, hslot_rem, hhp_next, fun _ => hf0_next, fun h => by wr_omega⟩
-      · -- Hit (`flag = 1`): write `mem[winOut] := lo`, set `found := 1`
+      · -- Hit (`flag = 1`)
         have hIsoFlat := hfl_iff.mp rfl
         rw [ite_eq_left rfl]
         sep_apply (flatBlockHitOut_pull_flag outBuf hp_2 S Z _ _ _)
-        sep_step -- if mem[outBuf + 2] (false branch `1 = 0` closed automatically)
+        sep_step
         sep_apply (flatBlockHitOut_pull_flag outBuf hp_2 S Z _ _ _).symm
         have hwin_un : Assn.block winOut 1 = ⨆ v, (winOut ↦ v) * Assn.block (winOut + 1) 0 :=
           Assn.block_succ winOut 0
         sep_apply hwin_un; simp only [Assn.block_zero]
-        sep_step -- mem[winOut] := lo
-        sep_step -- found := 1
+        sep_step
+        sep_step
         have hmem_hit : flatBlockHitOut outBuf hp_2 S Z
               (canonicalLiftTx S.graph Z ⟨(P_o.paths.drop (starts.getD k 0 + 20)).take (starts.getD k 0 + 20 + w' - (starts.getD k 0 + 20))⟩)
               (subSlice X (X.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).first)
@@ -844,45 +678,23 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
           push_cast at hz ⊢
           dsimp only [stepCost, n, m, sLen] at hz ⊢; wr_omega
         · exact ⟨by wr_omega, Or.inr rfl, hslot_rem, hhp_next, fun h => by wr_omega, fun _ => ⟨by wr_omega, hIsoFlat⟩⟩
-    · -- `found ≠ 0` (so `found = 1`): skip
+    · -- `found ≠ 0` (`found = 1`): skip
       have hfound1 : found = 1 := by wr_omega
       subst hfound1
       have ⟨hwinK_lt, hwinK_good⟩ := hf1 rfl
       have havail_next : (c - (k + 1)) * slot ≤ avail := le_trans (Nat.mul_le_mul_right slot (by wr_omega)) havail_ge
-      sep_step -- Stmt.nop
+      sep_step
       exact ⟨by wr_omega, Or.inr rfl, havail_next, hhp_le, fun h => by wr_omega, fun _ => ⟨by wr_omega, hwinK_good⟩⟩
   · -- After loop (`k = c`): `found = 0` contradicts `hex_good`, so `found = 1`!
     obtain ⟨_, hf01, _, hhp_le, hf0, hf1⟩ := hinv
     have hfound1 : found = 1 := by
       rcases hf01 with rfl | rfl
       · rcases hex_good with ⟨k0, hI0, hF0⟩
-        have hnot := hf0 rfl k0.1 k0.2
-        dsimp only at hnot
-        have hsub : (P_o.paths.drop (starts.getD k0.1 0 + 20)).take (starts.getD k0.1 0 + 20 + w' - (starts.getD k0.1 0 + 20)) =
-            (Qorig_k k0.1).paths := by simp [Qorig_k]
-        have hqeq : (⟨(P_o.paths.drop (starts.getD k0.1 0 + 20)).take (starts.getD k0.1 0 + 20 + w' - (starts.getD k0.1 0 + 20))⟩ : Transaction) =
-            Qorig_k k0.1 := congrArg Transaction.mk hsub
-        rw [hqeq] at hnot
-        exact (hnot ⟨hI0, hF0⟩).elim
+        exact (hf0 rfl k0.1 k0.2 ⟨hI0, hF0⟩).elim
       · rfl
     subst hfound1
     obtain ⟨hwinK_lt, hIsoW, hFlatW⟩ := hf1 rfl
-    have hbiW := hblk_info winK hwinK_lt
-    dsimp only at hbiW
-    have hQsubW : (P_o.paths.drop (starts.getD winK 0 + 20)).take (starts.getD winK 0 + 20 + w' - (starts.getD winK 0 + 20)) =
-        (Qorig_k winK).paths := by simp [Qorig_k]
-    have hQeqW : (⟨(P_o.paths.drop (starts.getD winK 0 + 20)).take (starts.getD winK 0 + 20 + w' - (starts.getD winK 0 + 20))⟩ : Transaction) =
-        Qorig_k winK := congrArg Transaction.mk hQsubW
-    have hPlW : IsPlanarWithSegments SZ
-        (canonicalLiftTx S.graph Z ⟨(P_o.paths.drop (starts.getD winK 0 + 20)).take (starts.getD winK 0 + 20 + w' - (starts.getD winK 0 + 20))⟩)
-        (subSlice X (X.idxOf (P_o.paths.getD (starts.getD winK 0 + 20) ⟨[], []⟩).first)
-          (X.idxOf (P_o.paths.getD (starts.getD winK 0 + 20 + w' - 1) ⟨[], []⟩).first))
-        (subSlice Y (Y.idxOf (P_o.paths.getD (starts.getD winK 0 + 20 + w' - 1) ⟨[], []⟩).last)
-          (Y.idxOf (P_o.paths.getD (starts.getD winK 0 + 20) ⟨[], []⟩).last)) := by
-      rw [hQeqW]; exact hbiW.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-    have hPostW : FlatFindGoodPost
-        ⟨⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩, M_Z, starts, 𝒴, rem⟩ winK :=
-      ⟨⟨hwinK_lt, hbiW.2.1, hPlW, hIsoW, hFlatW⟩⟩
+    have hPostW := hhyp.mkPost hPre winK hwinK_lt hIsoW hFlatW
     have hmem_un : flatGoodLoopMem outBuf winOut curHp' S Z P_o X Y starts w' 1 winK =
         flatBlockHitOut outBuf curHp' S Z
           (canonicalLiftTx S.graph Z ⟨(P_o.paths.drop (starts.getD winK 0 + 20)).take (starts.getD winK 0 + 20 + w' - (starts.getD winK 0 + 20))⟩)
@@ -893,6 +705,7 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
         (winOut ↦ (starts.getD winK 0 + 20)) := by
       simp [flatGoodLoopMem]
     sep_apply hmem_un
+    sep_apply (hhyp.hit_eq hPre winK hwinK_lt outBuf curHp')
     have hfree_drop : Assn.free curHp' (avail + rem) =
         Assn.free curHp' rem * Assn.free (curHp' + rem) avail := by
       rw [Nat.add_comm, ft_free_split]
@@ -903,13 +716,296 @@ theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP 
     have hc_mul : c * (stepCost + 20) ≤ p ^ 3 * (stepCost + 20) :=
       Nat.mul_le_mul_right (stepCost + 20) (le_of_lt hc_lt)
     have hsplit1 : c * (stepCost + 20) = c * stepCost + 20 * c := by ring
-    have hsplit2 : p ^ 3 * (stepCost + 20) = p ^ 3 * (flatBlockTestCost C_disk n m sLen P.encode.length + 100) := by
+    have hsplit2 : p ^ 3 * (stepCost + 20) = p ^ 3 * (flatBlockTestCost C_disk n m sLen txLen + 100) := by
       dsimp only [stepCost]
     dsimp only [flatFindGoodBlockCost, stepCost, n, m, sLen] at hc_mul hsplit1 hsplit2 ⊢
     simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]
-    try wr_omega
+    wr_omega
   · -- Init fact (`k = 0`)
     exact ⟨Nat.zero_le c, Or.inl rfl, hslot_le, le_rfl, fun _ j hj => by wr_omega, fun h => by wr_omega⟩
+
+/-- Bundled word-size fit conditions for `flatFindGoodBlock`. -/
+abbrev FlatFindGoodFit (w C_disk : ℕ) (x : FlatFindGoodInput) :=
+  FlatFindGoodCoreFit w C_disk x.S.graph x.S.sites.length x.X.length x.Y.length
+    x.P.encode.length x.P.paths.length x.p x.rem
+
+/-- Bundled postcondition witness of `flatFindGoodBlock`. -/
+structure FlatFindGoodPost (x : FlatFindGoodInput) (winK : ℕ) : Prop where
+  holds :
+    let pw := x.P.paths.length
+    let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => x.M_Z.getD v 0 ≠ 0
+    let SZ := deleteVertsSociety x.S Z
+    let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
+    let lo := x.starts.getD winK 0 + 20
+    let hi := lo + x.w'
+    let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+    let Q := canonicalLiftTx x.S.graph Z Q_orig
+    let Plo := P_o.paths.getD lo ⟨[], []⟩
+    let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+    let XQ := subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first)
+    let YQ := subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)
+    winK < (x.p - 3) * (x.p - 4) / 2 ∧
+    lo + x.w' ≤ pw ∧
+    IsPlanarWithSegments SZ Q XQ YQ ∧
+    IsIsolatedTransaction SZ Q XQ YQ ∧
+    IsFlatTransaction SZ Q XQ YQ
+
+def flatFindGoodBlockSpec (w C_disk : ℕ) : Spec FlatFindGoodInput where
+  pre := fun x =>
+    (flatFindGoodBlockCoreSpec w C_disk x.S x.S.sites.length x.X x.Y ⟨List.ofFn x.D.pO⟩
+      x.P.encode.length x.P.paths.length x.p x.w' x.rem x.M_Z x.starts
+      (FlatFindGoodPre x) (FlatFindGoodPost x)
+      (fun outBuf ret winK =>
+        let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => x.M_Z.getD v 0 ≠ 0
+        let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
+        let lo := x.starts.getD winK 0 + 20
+        let hi := lo + x.w'
+        let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+        let Plo := P_o.paths.getD lo ⟨[], []⟩
+        let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+        flatBlockHitOut outBuf ret x.S Z (canonicalLiftTx x.S.graph Z Q_orig)
+          (subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first))
+          (subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)))).pre ()
+  post := fun x =>
+    (flatFindGoodBlockCoreSpec w C_disk x.S x.S.sites.length x.X x.Y ⟨List.ofFn x.D.pO⟩
+      x.P.encode.length x.P.paths.length x.p x.w' x.rem x.M_Z x.starts
+      (FlatFindGoodPre x) (FlatFindGoodPost x)
+      (fun outBuf ret winK =>
+        let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => x.M_Z.getD v 0 ≠ 0
+        let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
+        let lo := x.starts.getD winK 0 + 20
+        let hi := lo + x.w'
+        let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+        let Plo := P_o.paths.getD lo ⟨[], []⟩
+        let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+        flatBlockHitOut outBuf ret x.S Z (canonicalLiftTx x.S.graph Z Q_orig)
+          (subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first))
+          (subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)))).post ()
+
+private lemma flatFindGood_blk_info (x : FlatFindGoodInput) (hPre : FlatFindGoodPre x) :
+    let n := x.S.graph.n
+    let m := x.S.graph.m
+    let pw := x.P.paths.length
+    let Z : Finset ℕ := (Finset.range n).filter fun v => x.M_Z.getD v 0 ≠ 0
+    let SZ := deleteVertsSociety x.S Z
+    let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
+    let c := (x.p - 3) * (x.p - 4) / 2
+    (∀ k < c,
+      let lo := x.starts.getD k 0 + 20
+      let hi := lo + x.w'
+      let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+      let Plo := P_o.paths.getD lo ⟨[], []⟩
+      let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+      let XQ := subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first)
+      let YQ := subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)
+      lo + 1 < hi ∧ hi ≤ pw ∧ (XQ ++ YQ).Nodup ∧
+      Plo.first ∈ x.X ∧ Phi.first ∈ x.X ∧ x.X.idxOf Plo.first ≤ x.X.idxOf Phi.first ∧
+      Phi.last ∈ x.Y ∧ Plo.last ∈ x.Y ∧ x.Y.idxOf Phi.last ≤ x.Y.idxOf Plo.last ∧
+      (∀ q ∈ Q_orig.paths, ∀ v ∈ q.verts, v ∉ Z) ∧
+      (∀ q ∈ Q_orig.paths, q.IsPathIn x.S.graph {v | v < n} {e | e < m}) ∧
+      IsPlanarWithSegments SZ (canonicalLiftTx x.S.graph Z Q_orig) XQ YQ) ∧
+    (∃ k : Fin c,
+      let lo := x.starts.getD k.1 0 + 20
+      let hi := lo + x.w'
+      let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+      let Plo := P_o.paths.getD lo ⟨[], []⟩
+      let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+      let XQ := subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first)
+      let YQ := subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)
+      IsIsolatedTransaction SZ (canonicalLiftTx x.S.graph Z Q_orig) XQ YQ ∧
+      IsFlatTransaction SZ (canonicalLiftTx x.S.graph Z Q_orig) XQ YQ) := by
+  obtain ⟨hS, hCyl, hOT, hp5, hw'2, hps, horder, hnoKp, hst_ge, hst_le, hMZlen,
+    hZcard, hYcard, hZ_CI0, hH_noZ, hpO_noZ, hno_jumps, hst_hi, hst_sep, hst_clean⟩ := hPre.holds
+  let n := x.S.graph.n; let m := x.S.graph.m; let pw := x.P.paths.length
+  let Z : Finset ℕ := (Finset.range n).filter fun v => x.M_Z.getD v 0 ≠ 0
+  let SZ := deleteVertsSociety x.S Z
+  let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
+  let c := (x.p - 3) * (x.p - 4) / 2
+  have hplanar : IsPlanarWithSegments x.S x.P x.X x.Y := hOT.1
+  have hP_o_len : P_o.paths.length = pw := List.length_ofFn
+  have hc_lt : c < x.p ^ 3 := ft_c_lt_p3 hp5
+  have hXnd : x.X.Nodup := isSegmentList_nodup hS.2.1 hplanar.2.2.1
+  have hYnd : x.Y.Nodup := isSegmentList_nodup hS.2.1 hplanar.2.2.2.1
+  have hst_hi_pw : ∀ k : Fin c, x.starts.getD k.1 0 + (x.w' + 40) ≤ pw := fun k => hst_hi ⟨k.1, by wr_omega⟩
+  let Qorig_k (k : ℕ) : Transaction :=
+    let lo := x.starts.getD k 0 + 20
+    ⟨(P_o.paths.drop lo).take (lo + x.w' - lo)⟩
+  let Qblk_fin (k : Fin c) : Transaction := canonicalLiftTx x.S.graph Z (Qorig_k k.1)
+  have hblk_full : ∀ (k : ℕ) (hk : k < c),
+      let sk := x.starts.getD k 0
+      let lo := sk + 20
+      let hi := lo + x.w'
+      let Lf : Fin pw := ⟨lo, by have h := hst_hi_pw ⟨k, hk⟩; dsimp only [lo, sk] at h ⊢; wr_omega⟩
+      let Rf : Fin pw := ⟨lo + x.w' - 1, by have h := hst_hi_pw ⟨k, hk⟩; dsimp only [lo, sk] at h ⊢; wr_omega⟩
+      let Plo := P_o.paths.getD lo ⟨[], []⟩
+      let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+      let XQ := subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first)
+      let YQ := subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)
+      lo + 1 < hi ∧ hi ≤ pw ∧
+      XQ = x.D.subBankX Lf Rf ∧ YQ = x.D.subBankY Lf Rf ∧
+      (XQ ++ YQ).Nodup ∧
+      Plo.first ∈ x.X ∧ Phi.first ∈ x.X ∧ x.X.idxOf Plo.first ≤ x.X.idxOf Phi.first ∧
+      Phi.last ∈ x.Y ∧ Plo.last ∈ x.Y ∧ x.Y.idxOf Phi.last ≤ x.Y.idxOf Plo.last ∧
+      (∀ q ∈ (Qorig_k k).paths, ∀ v ∈ q.verts, v ∉ Z) ∧
+      (∀ q ∈ (Qorig_k k).paths, q.IsPathIn x.S.graph {v | v < n} {e | e < m}) ∧
+      (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths.length = x.w' ∧
+      (∀ t : Fin (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths.length,
+        (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths[t].verts =
+          (x.D.pO ⟨sk + 20 + t.1, by
+            have h1 := hst_hi_pw ⟨k, hk⟩; have h2 := t.2
+            simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
+              List.length_drop, hP_o_len, Nat.add_sub_cancel_left] at h2
+            wr_omega⟩).verts ∧
+        (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths[t].first =
+          x.D.xs ⟨sk + 20 + t.1, by
+            have h1 := hst_hi_pw ⟨k, hk⟩; have h2 := t.2
+            simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
+              List.length_drop, hP_o_len, Nat.add_sub_cancel_left] at h2
+            wr_omega⟩ ∧
+        (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths[t].last =
+          x.D.ys ⟨sk + 20 + t.1, by
+            have h1 := hst_hi_pw ⟨k, hk⟩; have h2 := t.2
+            simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
+              List.length_drop, hP_o_len, Nat.add_sub_cancel_left] at h2
+            wr_omega⟩) ∧
+      IsPlanarWithSegments SZ (canonicalLiftTx x.S.graph Z (Qorig_k k)) XQ YQ := by
+    intro k hk
+    have hhi_k := hst_hi_pw ⟨k, hk⟩
+    dsimp only at hhi_k ⊢
+    let sk := x.starts.getD k 0; let lo := sk + 20; let hi := lo + x.w'
+    let Lf : Fin pw := ⟨lo, by wr_omega⟩
+    let Rf : Fin pw := ⟨lo + x.w' - 1, by wr_omega⟩
+    have hLR : Lf < Rf := Fin.mk_lt_mk.mpr (by wr_omega)
+    have hPlo : P_o.paths.getD lo ⟨[], []⟩ = x.D.pO Lf := by
+      rw [List.getD_eq_getElem _ _ (by rw [hP_o_len]; wr_omega)]; simp [P_o, Lf]
+    have hPhi : P_o.paths.getD (hi - 1) ⟨[], []⟩ = x.D.pO Rf := by
+      rw [List.getD_eq_getElem _ _ (by rw [hP_o_len]; wr_omega)]; simp [P_o, Rf, hi]
+    have hXQ_eq : subSlice x.X (x.X.idxOf (P_o.paths.getD lo ⟨[], []⟩).first)
+        (x.X.idxOf (P_o.paths.getD (hi - 1) ⟨[], []⟩).first) = x.D.subBankX Lf Rf := by
+      rw [hPlo, hPhi, x.D.hpO_first Lf, x.D.hpO_first Rf]; rfl
+    have hYQ_eq : subSlice x.Y (x.Y.idxOf (P_o.paths.getD (hi - 1) ⟨[], []⟩).last)
+        (x.Y.idxOf (P_o.paths.getD lo ⟨[], []⟩).last) = x.D.subBankY Lf Rf := by
+      rw [hPlo, hPhi, x.D.hpO_last Lf, x.D.hpO_last Rf]; rfl
+    let Qfn : Transaction :=
+      ⟨List.ofFn fun t : Fin (Rf.1 - Lf.1 + 1) => x.D.pO ⟨Lf.1 + t.1, by have := Rf.2; wr_omega⟩⟩
+    have hmw : Rf.1 - Lf.1 + 1 = x.w' := by dsimp only [Lf, Rf, lo, hi]; wr_omega
+    have hQorig_eq : Qfn = Qorig_k k := by
+      dsimp only [Qfn, Qorig_k]; simp only [Nat.add_sub_cancel_left]; congr 1
+      rw [show P_o.paths = List.ofFn x.D.pO from rfl, ofFn_drop_take_eq x.D.pO (by wr_omega)]
+      refine List.ext_getElem (by simp [hmw]) fun i hi1 hi2 => ?_
+      simp only [List.getElem_ofFn]; rfl
+    have hnoZ_k : ∀ j : Fin pw, Lf ≤ j → j ≤ Rf → ∀ v ∈ (x.D.pO j).verts, v ∉ Z := by
+      intro j hj1 hj2 v hv
+      have hj1' : sk + 20 ≤ j.1 := hj1
+      have hj2' : j.1 ≤ sk + 20 + x.w' - 1 := hj2
+      have hd : j.1 - sk < x.w' + 40 := by wr_omega
+      have hjlt : sk + (j.1 - sk) < x.P.paths.length := by have := j.2; dsimp only [pw] at this; wr_omega
+      have hclean := hst_clean ⟨k, by wr_omega⟩ (j.1 - sk) hd hjlt
+      have hjeq : (⟨sk + (j.1 - sk), hjlt⟩ : Fin x.P.paths.length) = j := Fin.ext (by dsimp only; wr_omega)
+      rw [hjeq] at hclean; exact hpO_noZ j hclean v hv
+    obtain ⟨hQlen_fn, hQprops_fn, hQpl_fn⟩ := canonicalLiftTx_block_planar hS x.D hplanar hLR hnoZ_k
+    have hQlen : (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths.length = x.w' := by
+      rw [← hQorig_eq]; dsimp only [Qfn]; wr_omega
+    have hQpl : IsPlanarWithSegments SZ (canonicalLiftTx x.S.graph Z (Qorig_k k))
+        (x.D.subBankX Lf Rf) (x.D.subBankY Lf Rf) := by
+      rw [← hQorig_eq]; exact hQpl_fn
+    have hQprops : ∀ t : Fin (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths.length,
+        (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths[t].verts =
+          (x.D.pO ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩).verts ∧
+        (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths[t].first =
+          x.D.xs ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩ ∧
+        (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths[t].last =
+          x.D.ys ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩ := by
+      intro t
+      have ht' : t.1 < (canonicalLiftTx x.S.graph Z Qfn).paths.length := by rw [hQorig_eq]; exact t.2
+      have hpath_eq : (canonicalLiftTx x.S.graph Z (Qorig_k k)).paths[t] =
+          (canonicalLiftTx x.S.graph Z Qfn).paths[t.1]'ht' := by
+        simp only [Fin.getElem_fin]; congr 1
+        exact congrArg (fun q => (canonicalLiftTx x.S.graph Z q).paths) hQorig_eq.symm
+      rw [hpath_eq]; exact hQprops_fn ⟨t.1, ht'⟩
+    have hXYnd : (x.D.subBankX Lf Rf ++ x.D.subBankY Lf Rf).Nodup := by
+      rw [List.nodup_append]
+      refine ⟨subSlice_nodup hXnd _ _, subSlice_nodup hYnd _ _, fun a ha b hb hab => ?_⟩
+      subst hab
+      exact Set.disjoint_left.mp hplanar.2.2.2.2.1 ((subSlice_sublist x.X _ _).subset ha)
+        ((subSlice_sublist x.Y _ _).subset hb)
+    have hQnoZ : ∀ q ∈ (Qorig_k k).paths, ∀ v ∈ q.verts, v ∉ Z := by
+      intro q hq v hv; rw [← hQorig_eq] at hq
+      rcases List.mem_ofFn.mp hq with ⟨t, rfl⟩
+      exact hnoZ_k ⟨Lf.1 + t.1, by have := Rf.2; wr_omega⟩
+        (Fin.mk_le_mk.mpr (by dsimp only [Lf]; wr_omega))
+        (Fin.mk_le_mk.mpr (by have := t.2; dsimp only [Lf, Rf]; wr_omega)) v hv
+    have hQpaths : ∀ q ∈ (Qorig_k k).paths, q.IsPathIn x.S.graph {v | v < n} {e | e < m} := by
+      intro q hq; rw [← hQorig_eq] at hq
+      rcases List.mem_ofFn.mp hq with ⟨t, rfl⟩; exact (x.D.hpO_path _).1
+    refine ⟨by wr_omega, by wr_omega, hXQ_eq, hYQ_eq, hXQ_eq ▸ hYQ_eq ▸ hXYnd,
+      by rw [hPlo, x.D.hpO_first]; exact x.D.xs_mem_X Lf,
+      by rw [hPhi, x.D.hpO_first]; exact x.D.xs_mem_X Rf,
+      by rw [hPlo, hPhi, x.D.hpO_first, x.D.hpO_first]; exact le_of_lt (x.D.xs_idxOf_strictMono hS hplanar hLR),
+      by rw [hPhi, x.D.hpO_last]; exact x.D.ys_mem_Y Rf,
+      by rw [hPlo, x.D.hpO_last]; exact x.D.ys_mem_Y Lf,
+      by rw [hPhi, hPlo, x.D.hpO_last, x.D.hpO_last]; exact le_of_lt (x.D.ys_idxOf_strictAnti hS hplanar hLR),
+      hQnoZ, hQpaths, hQlen, hQprops, hXQ_eq.symm ▸ hYQ_eq.symm ▸ hQpl⟩
+  refine ⟨fun k hk => ?_, ?_⟩
+  · obtain ⟨h1, h2, _, _, h5, h6, h7, h8, h9, h10, h11, h12, h13, _, _, h16⟩ := hblk_full k hk
+    exact ⟨h1, h2, h5, h6, h7, h8, h9, h10, h11, h12, h13, h16⟩
+  · have hgood := x.D.exists_good_clean_block hS hCyl hOT hp5 hw'2 hps hnoKp Z x.𝒴
+      (fun k => x.starts.getD k.1 0) hZ_CI0 hH_noZ hpO_noZ hno_jumps hst_hi hst_sep hst_clean
+      Qblk_fin (fun k => (hblk_full k.1 k.2).2.2.2.2.2.2.2.2.2.2.2.2.2.1)
+      (fun k t => (hblk_full k.1 k.2).2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 t)
+      (fun k => by
+        obtain ⟨_, _, hXQ, hYQ, _, _, _, _, _, _, _, _, _, _, _, hPl⟩ := hblk_full k.1 k.2
+        rw [hXQ, hYQ] at hPl; exact hPl)
+    rcases hgood with ⟨k, hIso, hFlat⟩
+    obtain ⟨_, _, hXQ, hYQ, _⟩ := hblk_full k.1 k.2
+    exact ⟨k, hXQ.symm ▸ hYQ.symm ▸ hIso, hXQ.symm ▸ hYQ.symm ▸ hFlat⟩
+
+theorem flatFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBlockP : ℕ}
+    (hp : prog.procs[f]? = some (flatFindGoodBlock testBlockP))
+    (htest : Meets w prog testBlockP ((flatTestBlockIsoAndFlatSpec w C_disk).withCost fun x _ =>
+      flatBlockTestCost C_disk x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length)) :
+    Meets w prog f ((flatFindGoodBlockSpec w C_disk).withCost fun x _ =>
+      flatFindGoodBlockCost C_disk x.p x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length) := by
+  refine ⟨_, hp, fun x args => ?_⟩
+  have hhyp : FlatFindGoodCoreHyp x.S x.S.sites.length x.X x.Y ⟨List.ofFn x.D.pO⟩
+      x.P.encode.length x.P.paths.length x.p x.w' x.M_Z x.starts
+      (FlatFindGoodPre x) (FlatFindGoodPost x)
+      (fun outBuf ret winK =>
+        let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => x.M_Z.getD v 0 ≠ 0
+        let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
+        let lo := x.starts.getD winK 0 + 20
+        let hi := lo + x.w'
+        let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+        let Plo := P_o.paths.getD lo ⟨[], []⟩
+        let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+        flatBlockHitOut outBuf ret x.S Z (canonicalLiftTx x.S.graph Z Q_orig)
+          (subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first))
+          (subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last))) :=
+    ⟨fun hPre => by
+        obtain ⟨hS, hCyl, hOT, hp5, hw'2, hps, horder, _, hst_ge, hst_le, hMZlen,
+          _, _, hZ_CI0, _, _, _, hst_hi, _, _⟩ := hPre.holds
+        have hpl := hOT.1
+        refine ⟨hS, rfl, hp5, hw'2, horder, hst_ge, hst_le, hMZlen, List.length_ofFn,
+          orientedTx_encode_length x.D,
+          fun z hz => ci0_misses_sites x.T hCyl x.arcChoice (by wr_omega) x.hN (hZ_CI0 z hz),
+          fun v hv => isSegmentList_subset hpl.2.2.1 v hv,
+          fun v hv => isSegmentList_subset hpl.2.2.2.1 v hv,
+          isSegmentList_nodup hS.2.1 hpl.2.2.1,
+          isSegmentList_nodup hS.2.1 hpl.2.2.2.1,
+          fun q hq => by
+            rcases List.mem_ofFn.mp hq with ⟨i, rfl⟩
+            have hpi := (x.D.hpO_path i).1
+            exact ⟨hpi.1, hpi.2.2.2.1, fun e he => by
+              rcases List.mem_iff_getElem.mp he with ⟨idx, hidx, rfl⟩; exact (hpi.2.2.2.2 ⟨idx, hidx⟩).1⟩,
+          hst_hi⟩,
+      fun hPre => (flatFindGood_blk_info x hPre).1,
+      fun hPre => (flatFindGood_blk_info x hPre).2,
+      fun hPre winK hwinK hIso hFlat =>
+        have hbi := (flatFindGood_blk_info x hPre).1 winK hwinK
+        ⟨⟨hwinK, hbi.2.1, hbi.2.2.2.2.2.2.2.2.2.2.2, hIso, hFlat⟩⟩,
+      fun _ _ _ _ _ => rfl⟩
+  exact flatJe_tri_of_unit_meets x args hp le_rfl (fun _ => le_rfl)
+    (flatFindGoodBlock_meets_core hp htest hhyp)
 
 /-! ## 2. Top-level procedure `findFlatTransaction` -/
 
@@ -1003,75 +1099,75 @@ structure FlatTransPost (x : FlatTransInput) (M_Z : List ℕ) (Q_orig : Transact
     IsIsolatedTransaction SZ Q XQ YQ ∧
     IsFlatTransaction SZ Q XQ YQ
 
-/-- Word-RAM specification of `findFlatTransaction` (`[GSW, Lemma 7.1]`) with direct `< 2 ^ w`
-word-size preconditions. -/
-def flatTransSpec (w C_disk : ℕ) : Spec FlatTransInput where
-  pre := fun x args =>
-    let r0 : Fin x.s := ⟨0, x.hs⟩
-    let n := x.S.graph.n
-    let m := x.S.graph.m
-    let sLen := x.S.sites.length
-    let pw := x.P.paths.length
-    let txLen := x.P.encode.length
-    let r0Len := (x.C r0).verts.length
+/-- Shared unit-indexed specification of `findFlatTransaction` over plain free variables. -/
+def flatTransCoreSpec (w C_disk : ℕ) (S : Society) (sLen : ℕ) (P : Transaction)
+    (X Y r0Verts M_CI0 : List ℕ) (p w' rem : ℕ)
+    (Pre : Prop) (Post : List ℕ → Transaction → List ℕ → List ℕ → Prop)
+    (HitOut : ℕ → ℕ → List ℕ → Transaction → List ℕ → List ℕ → Assn) : Spec Unit where
+  pre := fun () args =>
+    let n := S.graph.n
+    let m := S.graph.m
+    let pw := P.paths.length
+    let txLen := P.encode.length
+    let r0Len := r0Verts.length
     ⨆ (g : ℕ) (sp : ℕ) (xp : ℕ) (yp : ℕ) (tx : ℕ) (r0Ptr : ℕ) (mci : ℕ)
       (mzOut : ℕ) (qOut : ℕ) (outBuf : ℕ) (ws : ℕ) (hp : ℕ),
-    ⌜args = [g, sp, sLen, xp, x.X.length, yp, x.Y.length, tx, txLen, r0Ptr, r0Len, mci,
-        x.p, x.w', mzOut, qOut, outBuf, ws, hp] ∧
-      FlatTransPre x ∧
-      g + x.S.graph.encode.length < 2 ^ w ∧
-      sp + sLen < 2 ^ w ∧ xp + x.X.length < 2 ^ w ∧ yp + x.Y.length < 2 ^ w ∧
+    ⌜args = [g, sp, sLen, xp, X.length, yp, Y.length, tx, txLen, r0Ptr, r0Len, mci,
+        p, w', mzOut, qOut, outBuf, ws, hp] ∧
+      Pre ∧
+      g + S.graph.encode.length < 2 ^ w ∧
+      sp + sLen < 2 ^ w ∧ xp + X.length < 2 ^ w ∧ yp + Y.length < 2 ^ w ∧
       tx + txLen < 2 ^ w ∧ r0Ptr + r0Len < 2 ^ w ∧ mci + n < 2 ^ w ∧
       mzOut + n < 2 ^ w ∧ qOut + txLen < 2 ^ w ∧
       outBuf + flatBlockOutSpace n m sLen < 2 ^ w ∧
-      ws + flatTransWorkSpace n m sLen pw txLen r0Len x.p < 2 ^ w ∧
-      hp + flatTransHeapSlot C_disk n m sLen x.p + x.rem < 2 ^ w ∧
+      ws + flatTransWorkSpace n m sLen pw txLen r0Len p < 2 ^ w ∧
+      hp + flatTransHeapSlot C_disk n m sLen p + rem < 2 ^ w ∧
       pw + 1 < 2 ^ w ∧ 3 < 2 ^ w⌝ *
-      Assn.list g x.S.graph.encode * Assn.list sp x.S.sites *
-      Assn.list xp x.X * Assn.list yp x.Y * Assn.list tx x.P.encode *
-      Assn.list r0Ptr (x.C r0).verts * Assn.list mci x.M_CI0 *
+      Assn.list g S.graph.encode * Assn.list sp S.sites *
+      Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode *
+      Assn.list r0Ptr r0Verts * Assn.list mci M_CI0 *
       Assn.free mzOut n * Assn.free qOut txLen *
       Assn.block outBuf (flatBlockOutSpace n m sLen) *
-      Assn.free ws (flatTransWorkSpace n m sLen pw txLen r0Len x.p) *
-      Assn.free hp (flatTransHeapSlot C_disk n m sLen x.p + x.rem)
-  post := fun x args ret =>
-    let r0 : Fin x.s := ⟨0, x.hs⟩
-    let n := x.S.graph.n
-    let m := x.S.graph.m
-    let sLen := x.S.sites.length
-    let pw := x.P.paths.length
-    let txLen := x.P.encode.length
-    let r0Len := (x.C r0).verts.length
+      Assn.free ws (flatTransWorkSpace n m sLen pw txLen r0Len p) *
+      Assn.free hp (flatTransHeapSlot C_disk n m sLen p + rem)
+  post := fun () args ret =>
+    let n := S.graph.n
+    let m := S.graph.m
+    let pw := P.paths.length
+    let txLen := P.encode.length
+    let r0Len := r0Verts.length
     ⨆ (g : ℕ) (sp : ℕ) (xp : ℕ) (yp : ℕ) (tx : ℕ) (r0Ptr : ℕ) (mci : ℕ)
       (mzOut : ℕ) (qOut : ℕ) (outBuf : ℕ) (ws : ℕ) (hp : ℕ)
       (M_Z : List ℕ) (Q_orig : Transaction) (XQ : List ℕ) (YQ : List ℕ),
-    let Z : Finset ℕ := (Finset.range n).filter fun v => M_Z.getD v 0 ≠ 0
-    let Q := canonicalLiftTx x.S.graph Z Q_orig
-    ⌜args = [g, sp, sLen, xp, x.X.length, yp, x.Y.length, tx, txLen, r0Ptr, r0Len, mci,
-        x.p, x.w', mzOut, qOut, outBuf, ws, hp] ∧
-      FlatTransPost x M_Z Q_orig XQ YQ ∧
-      ret ≤ hp + flatTransHeapSlot C_disk n m sLen x.p⌝ *
-      Assn.list g x.S.graph.encode * Assn.list sp x.S.sites *
-      Assn.list xp x.X * Assn.list yp x.Y * Assn.list tx x.P.encode *
-      Assn.list r0Ptr (x.C r0).verts * Assn.list mci x.M_CI0 *
+    ⌜args = [g, sp, sLen, xp, X.length, yp, Y.length, tx, txLen, r0Ptr, r0Len, mci,
+        p, w', mzOut, qOut, outBuf, ws, hp] ∧
+      Post M_Z Q_orig XQ YQ ∧
+      ret ≤ hp + flatTransHeapSlot C_disk n m sLen p⌝ *
+      Assn.list g S.graph.encode * Assn.list sp S.sites *
+      Assn.list xp X * Assn.list yp Y * Assn.list tx P.encode *
+      Assn.list r0Ptr r0Verts * Assn.list mci M_CI0 *
       Assn.list mzOut M_Z *
       Assn.list qOut Q_orig.encode *
       Assn.block (qOut + Q_orig.encode.length) (txLen - Q_orig.encode.length) *
-      flatBlockHitOut outBuf ret x.S Z Q XQ YQ *
-      Assn.block ws (flatTransWorkSpace n m sLen pw txLen r0Len x.p) *
-      Assn.free ret x.rem
+      HitOut outBuf ret M_Z Q_orig XQ YQ *
+      Assn.block ws (flatTransWorkSpace n m sLen pw txLen r0Len p) *
+      Assn.free ret rem
 
-private structure BoxFtProcs (w C_disk : ℕ) (prog : Program)
-    (copyP incBuildP jumpElimP findGoodP extractTxP : ℕ) : Prop where
-  hcopy : Meets w prog copyP ((copySpec w).withCost fun x _ => 17 * x.1.length + 10)
-  hinc : Meets w prog incBuildP ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m)
-  hje : Meets w prog jumpElimP ((flatJumpElimCompactSpec w).withCost fun x _ =>
-    flatJumpElimCost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
-      (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length x.w')
-  hfg : Meets w prog findGoodP ((flatFindGoodBlockSpec w C_disk).withCost fun x _ =>
-    flatFindGoodBlockCost C_disk x.p x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length)
-  hext : Meets w prog extractTxP ((flatExtractTxSliceSpec w).withCost fun x _ =>
-    200 * x.1.encode.length + 200)
+/-- Word-RAM specification of `findFlatTransaction` (`[GSW, Lemma 7.1]`) with direct `< 2 ^ w`
+word-size preconditions. -/
+def flatTransSpec (w C_disk : ℕ) : Spec FlatTransInput where
+  pre := fun x =>
+    (flatTransCoreSpec w C_disk x.S x.S.sites.length x.P x.X x.Y (x.C ⟨0, x.hs⟩).verts x.M_CI0
+      x.p x.w' x.rem (FlatTransPre x) (FlatTransPost x)
+      (fun outBuf ret M_Z Q_orig XQ YQ =>
+        let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+        flatBlockHitOut outBuf ret x.S Z (canonicalLiftTx x.S.graph Z Q_orig) XQ YQ)).pre ()
+  post := fun x =>
+    (flatTransCoreSpec w C_disk x.S x.S.sites.length x.P x.X x.Y (x.C ⟨0, x.hs⟩).verts x.M_CI0
+      x.p x.w' x.rem (FlatTransPre x) (FlatTransPost x)
+      (fun outBuf ret M_Z Q_orig XQ YQ =>
+        let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+        flatBlockHitOut outBuf ret x.S Z (canonicalLiftTx x.S.graph Z Q_orig) XQ YQ)).post ()
 
 private lemma flatTransPre_extract {x : FlatTransInput} (h : FlatTransPre x) :
     x.S.IsValid ∧ 5 ≤ x.p ∧ 2 ≤ x.w' ∧ 97 * x.p ^ 3 * (x.w' + 40) ≤ x.P.paths.length ∧
@@ -1339,38 +1435,93 @@ private lemma ft_fg_le (C_disk p n m sLen txLen r0Len : ℕ)
   rw [← h2]
   exact Nat.add_le_add_right h1 200
 
+private structure BoxFtCoreProcs (w C_disk : ℕ) (prog : Program)
+    (copyP incBuildP jumpElimP findGoodP extractTxP : ℕ)
+    (S : Society) (sLen : ℕ) (P P_o : Transaction) (X Y r0Verts M_CI0 : List ℕ)
+    (p w' rem : ℕ) (JePre : Prop)
+    (JeFin : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop)
+    (FgPre : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop)
+    (FgPost : List ℕ → List ℕ → Finset (Fin P.paths.length) → ℕ → Prop)
+    (FgHitOut : List ℕ → List ℕ → ℕ → ℕ → ℕ → Assn) : Prop where
+  hcopy : Meets w prog copyP ((copySpec w).withCost fun x _ => 17 * x.1.length + 10)
+  hinc : Meets w prog incBuildP ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m)
+  hje : Meets w prog jumpElimP
+    ((flatJumpElimCompactCoreSpec w S.graph P X r0Verts M_CI0 P_o.encode p w' JePre JeFin).withCost
+      fun _ _ => flatJumpElimCost p S.graph.n S.graph.m P.paths.length X.length r0Verts.length P.encode.length w')
+  hfg : ∀ M_Z starts 𝒴, Meets w prog findGoodP
+    ((flatFindGoodBlockCoreSpec w C_disk S sLen X Y P_o P.encode.length P.paths.length p w' rem
+      M_Z starts (FgPre M_Z starts 𝒴) (FgPost M_Z starts 𝒴) (FgHitOut M_Z starts)).withCost
+      fun _ _ => flatFindGoodBlockCost C_disk p S.graph.n S.graph.m sLen P.encode.length)
+  hext : Meets w prog extractTxP ((flatExtractTxSliceSpec w).withCost fun x _ =>
+    200 * x.1.encode.length + 200)
+
+structure FlatTransCoreHyp (S : Society) (sLen : ℕ) (P P_o : Transaction) (X : List ℕ)
+    (p w' : ℕ) (Pre JePre : Prop)
+    (JeFin : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop)
+    (FgPre : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop)
+    (FgPost : List ℕ → List ℕ → Finset (Fin P.paths.length) → ℕ → Prop)
+    (Post : List ℕ → Transaction → List ℕ → List ℕ → Prop)
+    (FgHitOut : List ℕ → List ℕ → ℕ → ℕ → ℕ → Assn)
+    (HitOut : ℕ → ℕ → List ℕ → Transaction → List ℕ → List ℕ → Assn)
+    (YQ_of : List ℕ → ℕ → List ℕ) : Prop where
+  extract : Pre →
+    S.graph.IsValid ∧ sLen ≤ S.graph.n ∧ 5 ≤ p ∧ 2 ≤ w' ∧
+    97 * p ^ 3 * (w' + 40) ≤ P.paths.length ∧
+    P_o.encode.length = P.encode.length ∧ P_o.paths.length = P.paths.length ∧
+    X.length ≤ S.graph.n ∧ JePre
+  mkFgPre : Pre → ∀ M_Z starts 𝒴, JeFin M_Z starts 𝒴 →
+    FgPre M_Z starts 𝒴 ∧ starts.length ≤ 97 * p ^ 3
+  fgHi : ∀ M_Z starts 𝒴 winK, FgPost M_Z starts 𝒴 winK →
+    starts.getD winK 0 + 20 + w' ≤ P.paths.length
+  mkPost : Pre → ∀ M_Z starts 𝒴, JeFin M_Z starts 𝒴 → ∀ winK, FgPost M_Z starts 𝒴 winK →
+    let lo := starts.getD winK 0 + 20
+    let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (lo + w' - lo)⟩
+    let Plo := P_o.paths.getD lo ⟨[], []⟩
+    let Phi := P_o.paths.getD (lo + w' - 1) ⟨[], []⟩
+    let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
+    let YQ := YQ_of starts winK
+    Post M_Z Q_orig XQ YQ ∧ Q_orig.encode.length ≤ P.encode.length ∧
+    ∀ outBuf ret, FgHitOut M_Z starts outBuf ret winK = HitOut outBuf ret M_Z Q_orig XQ YQ
+
 set_option maxHeartbeats 1600000 in
-theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
+theorem findFlatTransaction_meets_core {w C_disk : ℕ} {prog : Program}
     {f copyP incBuildP jumpElimP findGoodP extractTxP : ℕ}
+    {S : Society} {sLen : ℕ} {P P_o : Transaction} {X Y r0Verts M_CI0 : List ℕ}
+    {p w' rem : ℕ} {Pre JePre : Prop}
+    {JeFin : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop}
+    {FgPre : List ℕ → List ℕ → Finset (Fin P.paths.length) → Prop}
+    {FgPost : List ℕ → List ℕ → Finset (Fin P.paths.length) → ℕ → Prop}
+    {Post : List ℕ → Transaction → List ℕ → List ℕ → Prop}
+    {FgHitOut : List ℕ → List ℕ → ℕ → ℕ → ℕ → Assn}
+    {HitOut : ℕ → ℕ → List ℕ → Transaction → List ℕ → List ℕ → Assn}
+    {YQ_of : List ℕ → ℕ → List ℕ}
     (hp : prog.procs[f]? = some (findFlatTransaction copyP incBuildP jumpElimP findGoodP extractTxP))
     (hcopy : Meets w prog copyP ((copySpec w).withCost fun x _ => 17 * x.1.length + 10))
     (hinc : Meets w prog incBuildP ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m))
-    (hje : Meets w prog jumpElimP ((flatJumpElimCompactSpec w).withCost fun x _ =>
-      flatJumpElimCost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
-        (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length x.w'))
-    (hfg : Meets w prog findGoodP ((flatFindGoodBlockSpec w C_disk).withCost fun x _ =>
-      flatFindGoodBlockCost C_disk x.p x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length))
+    (hje : Meets w prog jumpElimP
+      ((flatJumpElimCompactCoreSpec w S.graph P X r0Verts M_CI0 P_o.encode p w' JePre JeFin).withCost
+        fun _ _ => flatJumpElimCost p S.graph.n S.graph.m P.paths.length X.length r0Verts.length P.encode.length w'))
+    (hfg : ∀ M_Z starts 𝒴, Meets w prog findGoodP
+      ((flatFindGoodBlockCoreSpec w C_disk S sLen X Y P_o P.encode.length P.paths.length p w' rem
+        M_Z starts (FgPre M_Z starts 𝒴) (FgPost M_Z starts 𝒴) (FgHitOut M_Z starts)).withCost
+        fun _ _ => flatFindGoodBlockCost C_disk p S.graph.n S.graph.m sLen P.encode.length))
     (hext : Meets w prog extractTxP ((flatExtractTxSliceSpec w).withCost fun x _ =>
-      200 * x.1.encode.length + 200)) :
-    Meets w prog f ((flatTransSpec w C_disk).withCost fun x _ =>
-      flatTransFactor C_disk x.p * (x.S.size + x.P.encode.length + (x.C ⟨0, x.hs⟩).verts.length + 1)) := by
-  have hbox : BoxFtProcs w C_disk prog copyP incBuildP jumpElimP findGoodP extractTxP :=
+      200 * x.1.encode.length + 200))
+    (hhyp : FlatTransCoreHyp S sLen P P_o X p w' Pre JePre JeFin FgPre FgPost Post FgHitOut HitOut YQ_of) :
+    Meets w prog f ((flatTransCoreSpec w C_disk S sLen P X Y r0Verts M_CI0 p w' rem Pre Post HitOut).withCost
+      fun _ _ => flatTransFactor C_disk p * (S.graph.n + S.graph.m + P.encode.length + r0Verts.length + 1)) := by
+  have hbox : BoxFtCoreProcs w C_disk prog copyP incBuildP jumpElimP findGoodP extractTxP
+      S sLen P P_o X Y r0Verts M_CI0 p w' rem JePre JeFin FgPre FgPost FgHitOut :=
     ⟨hcopy, hinc, hje, hfg, hext⟩
   clear hcopy hinc hje hfg hext
-  sep_enter ⟨⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩, rem⟩ with
+  sep_enter _ with
     hPre hgfit hspfit hxpfit hypfit htxfit hr0fit hmcifit hmzfit hqoutfit houtfit hwsfit hhpfit hpwfit hw3
-  obtain ⟨hS, hp5, hw'2, horder, hJePre⟩ := flatTransPre_extract hPre
-  dsimp only at hS hp5 hw'2 horder
-  let r0 : Fin s := ⟨0, hs⟩
+  obtain ⟨hGval, hsLen_le, hp5, hw'2, horder, hP_o_enc, hP_o_len, hXle, hJePre⟩ := hhyp.extract hPre
   let n := S.graph.n
   let m := S.graph.m
-  let sLen := S.sites.length
   let pw := P.paths.length
   let txLen := P.encode.length
-  let r0Len := (C r0).verts.length
-  let P_o : Transaction := ⟨List.ofFn D.pO⟩
-  have hGval : S.graph.IsValid := hS.1
-  have hsLen_le : sLen ≤ n := valid_society_sites_le_n hS
+  let r0Len := r0Verts.length
   have hp3_eq : p ^ 3 = p * p * p := by simp [pow_succ]
   have hp3_pos : 125 ≤ p ^ 3 := by
     calc 125 = 5 * 5 * 5 := rfl
@@ -1380,13 +1531,10 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
     have : 97 * p ^ 3 * 1 ≤ 97 * p ^ 3 * (w' + 40) := Nat.mul_le_mul_left _ (by wr_omega)
     dsimp only [pw]; wr_omega
   have hpw_le_tx : pw ≤ txLen := by have := tx_paths_length_le_encode P; wr_omega
-  have hP_o_enc : P_o.encode.length = txLen := orientedTx_encode_length D
-  have hP_o_len : P_o.paths.length = pw := List.length_ofFn
   have hwsfit' := hwsfit
   simp only [flatTransWorkSpace, flatJumpElimSpace, flatPrepSpace, flatForestPassSpace,
     flatPass3Space, flatBlockScratchSpace, flatBlockMasksSpace, flatIsoCheckSpace] at hwsfit'
   clear hwsfit
-  -- Read `n, m, pw`
   sep_apply (je_graph_encode_split g S.graph)
   sep_step
   sep_step
@@ -1398,22 +1546,14 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
   sep_apply htx_split.symm
   clear htx_split
   subst_vars
-  -- Compute `p3` and workspace pointers
   have hp2_lt : p * p < 2 ^ w := by
     have h1 : p * p ≤ p * p * p := Nat.le_mul_of_pos_right _ (by wr_omega)
     rw [← hp3_eq] at h1; wr_omega
   have hp3_lt : p * p * p < 2 ^ w := by rw [← hp3_eq]; wr_omega
-  sep_step -- p3 := pParam * pParam * pParam
+  sep_step
   have hp3_rew : p3 = p ^ 3 := by rw [hp3_eq]; wr_omega
   subst hp3_rew
-  sep_step -- txWork := ws
-  sep_step -- starts := txWork + txLen
-  sep_step -- incBuf := starts + 97 * p3
-  sep_step -- winOut := incBuf + n + 1 + 4 * m
-  sep_step -- hdr := winOut + 1
-  sep_step -- jeWs := hdr + 4
-  sep_step -- blkScr := jeWs + ...
-  -- Split `ws` into 7 regions
+  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   have hws_sp : Assn.free ws (flatTransWorkSpace n m sLen pw txLen r0Len p) =
       Assn.free ws txLen * Assn.free starts (97 * p ^ 3) *
       Assn.free incBuf (n + 1 + (m + m) + (m + m)) *
@@ -1424,11 +1564,10 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
     have e1 : starts = ws + txLen := by dsimp only [txLen]; wr_omega
     have e2 : incBuf = ws + txLen + 97 * p ^ 3 := by dsimp only [txLen]; wr_omega
     have e3 : winOut = ws + txLen + 97 * p ^ 3 + (n + 1 + (m + m) + (m + m)) := by dsimp only [n, m, txLen]; wr_omega
-    have e4 : winOut + 1 = ws + txLen + 97 * p ^ 3 + (n + 1 + (m + m) + (m + m)) + 1 := by dsimp only [n, m, txLen]; wr_omega
     have e5 : jeWs = ws + txLen + 97 * p ^ 3 + (n + 1 + (m + m) + (m + m)) + 1 + 4 := by dsimp only [n, m, txLen]; wr_omega
     have e6 : blkScr = ws + txLen + 97 * p ^ 3 + (n + 1 + (m + m) + (m + m)) + 1 + 4 +
         flatJumpElimSpace n m pw r0Len p := by
-      simp only [flatJumpElimSpace, flatPrepSpace, flatForestPassSpace, flatPass3Space, n, m, pw, txLen, r0Len, r0]; wr_omega
+      simp only [flatJumpElimSpace, flatPrepSpace, flatForestPassSpace, flatPass3Space, n, m, pw, txLen, r0Len]; wr_omega
     rw [e1, e2, e3, e5, e6]
   sep_apply hws_sp
   clear hws_sp
@@ -1442,44 +1581,39 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
   have hg_len : S.graph.encode.length = 2 + (m + m) := by have := graph_encode_length S.graph; wr_omega
   have hg_fit2 : g + 1 + 1 < 2 ^ w := by wr_omega
   have hinc_fit : incBuf + n + 1 + (m + m) + (m + m) < 2 ^ w := by dsimp only [n, m]; wr_omega
-  have hinc_tank_eq : n + 1 + (m + m) + (m + m) = n + 1 + (m + m) + (m + m) + 0 := by wr_omega
   apply ft_pull_free_to_tank (a := incBuf) (n := n + 1 + (m + m) + (m + m))
   have hinc := hbox.hinc
   sep_step from (S.graph, 0)
   clear hinc
-  -- Expose `Assn.adj` from `incAssn` (and discard empty tank `0`)
   sep_apply (incAssn_eq incBuf (incBuf + n + 1) (incBuf + n + 1 + (m + m)) S.graph)
-  -- 3. `jumpElimP(g, txWork, xp, xLen, r0Ptr, r0Len, mCI0, pParam, wPrime, mzOut, starts, jeWs)`
+  -- 3. `jumpElimP`
   have hje_fit : jeWs + flatJumpElimSpace n m pw r0Len p < 2 ^ w := by
-    simp only [flatJumpElimSpace, flatPrepSpace, flatForestPassSpace, flatPass3Space, n, m, pw, r0Len, r0]; wr_omega
+    simp only [flatJumpElimSpace, flatPrepSpace, flatForestPassSpace, flatPass3Space, n, m, pw, r0Len]; wr_omega
   have hje := hbox.hje
-  sep_step from ⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩ with hFinPost
+  sep_step from () with hFinPost
   clear hje
-  -- 4. `findGoodP(...)`
-  have hFGPre := flatTrans_build_findGoodPre hPre hFinPost
+  -- 4. `findGoodP`
+  obtain ⟨hFGPre, hst_le97⟩ := hhyp.mkFgPre hPre M_Z starts_1 𝒴 hFinPost
   have hwin_blk : Assn.free winOut 1 ≤ Assn.block winOut 1 := ft_free_le_block winOut 1
   have hscr_blk : Assn.free blkScr (flatBlockScratchSpace n m sLen) ≤
       Assn.block blkScr (flatBlockScratchSpace n m sLen) := ft_free_le_block _ _
   sep_apply hwin_blk
   sep_apply hscr_blk
-  have hFGFit : FlatFindGoodFit w C_disk
-      ⟨⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩, M_Z, starts_1, 𝒴, rem⟩
+  have hFGFit : FlatFindGoodCoreFit w C_disk S.graph sLen X.length Y.length txLen pw p rem
       g incBuf (incBuf + n + 1) sp xp yp ws mzOut starts outBuf blkScr winOut hp_1 := by
     refine ⟨⟨hgfit, ?_, ?_, hspfit, hxpfit, hypfit, ?_, hmzfit, ?_, houtfit, ?_, ?_, hhpfit, hpwfit, hw3⟩⟩
-    · dsimp only [n]; wr_omega
+    · wr_omega
     · dsimp only [n, m]; wr_omega
     · dsimp only [txLen]; wr_omega
-    · dsimp only; rw [hp3_eq]; wr_omega
+    · rw [hp3_eq]; wr_omega
     · simp only [flatBlockScratchSpace, flatBlockMasksSpace, flatIsoCheckSpace]; wr_omega
     · wr_omega
-  have hfg := hbox.hfg
-  sep_step from ⟨⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩, M_Z, starts_1, 𝒴, rem⟩
-    with hFGPost hnewHp_le
+  have hfg := hbox.hfg M_Z starts_1 𝒴
+  sep_step from () with hFGPost hnewHp_le
   clear hfg
-  -- 5. `winLo := mem[winOut]`; `extractTxP(txWork, winLo, winLo + wPrime, qOut, hdr)`
-  sep_step -- winLo := mem[winOut]
-  have hFG_h := hFGPost.holds; dsimp only at hFG_h
-  have hhi_le : starts_1.getD winK 0 + 20 + w' ≤ pw := hFG_h.2.1
+  -- 5. `winLo := mem[winOut]`; `extractTxP`
+  sep_step
+  have hhi_le : starts_1.getD winK 0 + 20 + w' ≤ pw := hhyp.fgHi M_Z starts_1 𝒴 winK hFGPost
   have hhdr_blk : Assn.free (winOut + 1) 4 ≤ Assn.block (winOut + 1) 4 := ft_free_le_block (winOut + 1) 4
   sep_apply hhdr_blk
   have hqout_init : Assn.free qOut txLen = Assn.list qOut (List.replicate txLen 0) := rfl
@@ -1488,17 +1622,15 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
   have hext := hbox.hext
   sep_step from (P_o, starts_1.getD winK 0 + 20, starts_1.getD winK 0 + 20 + w', List.replicate txLen 0)
   clear hext hbox
-  -- Collapse all workspace regions back to `Assn.block ws (flatTransWorkSpace ...)`
   let loW := starts_1.getD winK 0 + 20
   let hiW := loW + w'
   let Q_orig : Transaction := ⟨(P_o.paths.drop loW).take (hiW - loW)⟩
   let Plo := P_o.paths.getD loW ⟨[], []⟩
   let Phi := P_o.paths.getD (hiW - 1) ⟨[], []⟩
   let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
-  let YQ := subSlice Y (Y.idxOf Phi.last) (Y.idxOf Plo.last)
-  have hPost : FlatTransPost ⟨⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩, rem⟩
-      M_Z Q_orig XQ YQ := flatTrans_build_post hPre hFinPost hFGPost
-  have hQorig_enc_le : Q_orig.encode.length ≤ txLen := hPost.holds.2.2.2.2.1
+  let YQ := YQ_of starts_1 winK
+  obtain ⟨hPost, hQorig_enc_le, hHitEq⟩ := hhyp.mkPost hPre M_Z starts_1 𝒴 hFinPost winK hFGPost
+  rw [hHitEq outBuf newHp]
   have hqtail_blk : Assn.list (qOut + Q_orig.encode.length) ((List.replicate txLen 0).drop Q_orig.encode.length) ≤
       Assn.block (qOut + Q_orig.encode.length) (txLen - Q_orig.encode.length) :=
     Assn.list_le_block (by simp)
@@ -1509,7 +1641,7 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
     rw [← incAssn_eq]; exact ft_incAssn_le_block incBuf S.graph hGval
   sep_apply hinc_re
   have hst_len_full : (starts_1 ++ List.replicate (97 * p ^ 3 - starts_1.length) 0).length = 97 * p ^ 3 := by
-    have := hFinPost.holds.2.1; dsimp only at this; simp only [List.length_append, List.length_replicate]; wr_omega
+    simp only [List.length_append, List.length_replicate]; wr_omega
   have hws_back : Assn.list ws P_o.encode *
       Assn.list starts (starts_1 ++ List.replicate (97 * p ^ 3 - starts_1.length) 0) *
       Assn.block incBuf (n + 1 + (m + m) + (m + m)) *
@@ -1523,7 +1655,7 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
     have e5 : jeWs = ws + txLen + 97 * p ^ 3 + (n + 1 + (m + m) + (m + m)) + 1 + 4 := by dsimp only [n, m, txLen]; wr_omega
     have e6 : blkScr = ws + txLen + 97 * p ^ 3 + (n + 1 + (m + m) + (m + m)) + 1 + 4 +
         flatJumpElimSpace n m pw r0Len p := by
-      simp only [flatJumpElimSpace, flatPrepSpace, flatForestPassSpace, flatPass3Space, n, m, pw, txLen, r0Len, r0]; wr_omega
+      simp only [flatJumpElimSpace, flatPrepSpace, flatForestPassSpace, flatPass3Space, n, m, pw, txLen, r0Len]; wr_omega
     rw [e1, e2, e3, e5, e6]
     calc _ ≤ Assn.block ws txLen * Assn.block (ws + txLen) (97 * p ^ 3) *
           Assn.block (ws + txLen + 97 * p ^ 3) (n + 1 + (m + m) + (m + m)) *
@@ -1542,14 +1674,6 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
   have htank0 : Assn.tank (incBuf + (n + 1 + (m + m) + (m + m))) 0 = 1 := by
     simp [Assn.tank, Assn.free, Assn.list_nil]
   sep_apply htank0
-  have hXle : X.length ≤ n := by
-    have hseg : IsSegmentList S.sites X := hPre.holds.2.2.1.1.2.2.1
-    have h1 : X.toFinset ⊆ S.sites.toFinset := fun v hv =>
-      List.mem_toFinset.mpr (isSegmentList_subset hseg v (List.mem_toFinset.mp hv))
-    have h2 := Finset.card_le_card h1
-    rw [List.toFinset_card_of_nodup (isSegmentList_nodup hS.2.1 hseg),
-        List.toFinset_card_of_nodup hS.2.1] at h2
-    exact le_trans h2 (valid_society_sites_le_n hS)
   have h97_w : 97 * p ^ 3 * (30 * (w' + 40) + 200) ≤ 30 * txLen + 19400 * p ^ 3 := by
     have heq : 97 * p ^ 3 * (30 * (w' + 40) + 200) =
         30 * (97 * p ^ 3 * (w' + 40)) + 19400 * p ^ 3 := by ring
@@ -1579,9 +1703,75 @@ theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
   have hp3_term : 19400 * p ^ 3 ≤ 19400 * p ^ 3 * (n + m + txLen + r0Len + 1) :=
     Nat.le_mul_of_pos_right _ (by wr_omega)
   sep_run
-  simp only [Society.size, Graph.size, incBuildCost, flatJumpElimCost, hP_o_enc]
-  dsimp only [n, m, sLen, pw, txLen, r0Len, r0] at hFac_exp h300_split hFG_le hJE_main h97_w hp3_term hXle hpw_le_tx ⊢
+  simp only [incBuildCost, flatJumpElimCost, hP_o_enc]
+  dsimp only [n, m, pw, txLen, r0Len] at hFac_exp h300_split hFG_le hJE_main h97_w hp3_term hXle hpw_le_tx ⊢
   wr_omega
+
+theorem findFlatTransaction_meets {w C_disk : ℕ} {prog : Program}
+    {f copyP incBuildP jumpElimP findGoodP extractTxP : ℕ}
+    (hp : prog.procs[f]? = some (findFlatTransaction copyP incBuildP jumpElimP findGoodP extractTxP))
+    (hcopy : Meets w prog copyP ((copySpec w).withCost fun x _ => 17 * x.1.length + 10))
+    (hinc : Meets w prog incBuildP ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m))
+    (hje : Meets w prog jumpElimP ((flatJumpElimCompactSpec w).withCost fun x _ =>
+      flatJumpElimCost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
+        (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length x.w'))
+    (hfg : Meets w prog findGoodP ((flatFindGoodBlockSpec w C_disk).withCost fun x _ =>
+      flatFindGoodBlockCost C_disk x.p x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length))
+    (hext : Meets w prog extractTxP ((flatExtractTxSliceSpec w).withCost fun x _ =>
+      200 * x.1.encode.length + 200)) :
+    Meets w prog f ((flatTransSpec w C_disk).withCost fun x _ =>
+      flatTransFactor C_disk x.p * (x.S.size + x.P.encode.length + (x.C ⟨0, x.hs⟩).verts.length + 1)) := by
+  refine ⟨_, hp, fun x args => ?_⟩
+  let P_o : Transaction := ⟨List.ofFn x.D.pO⟩
+  have hhyp : FlatTransCoreHyp x.S x.S.sites.length x.P P_o x.X x.p x.w'
+      (FlatTransPre x) (FlatJePre x.toFlatJumpElimInput)
+      (FlatJeFinalPost x.toFlatJumpElimInput)
+      (fun M_Z starts 𝒴 => FlatFindGoodPre ⟨x.toFlatJumpElimInput, M_Z, starts, 𝒴, x.rem⟩)
+      (fun M_Z starts 𝒴 winK => FlatFindGoodPost ⟨x.toFlatJumpElimInput, M_Z, starts, 𝒴, x.rem⟩ winK)
+      (FlatTransPost x)
+      (fun M_Z starts outBuf ret winK =>
+        let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+        let lo := starts.getD winK 0 + 20
+        let hi := lo + x.w'
+        let Q_orig : Transaction := ⟨(P_o.paths.drop lo).take (hi - lo)⟩
+        let Plo := P_o.paths.getD lo ⟨[], []⟩
+        let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
+        flatBlockHitOut outBuf ret x.S Z (canonicalLiftTx x.S.graph Z Q_orig)
+          (subSlice x.X (x.X.idxOf Plo.first) (x.X.idxOf Phi.first))
+          (subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)))
+      (fun outBuf ret M_Z Q_orig XQ YQ =>
+        let Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+        flatBlockHitOut outBuf ret x.S Z (canonicalLiftTx x.S.graph Z Q_orig) XQ YQ)
+      (fun starts winK =>
+        let lo := starts.getD winK 0 + 20
+        let Plo := P_o.paths.getD lo ⟨[], []⟩
+        let Phi := P_o.paths.getD (lo + x.w' - 1) ⟨[], []⟩
+        subSlice x.Y (x.Y.idxOf Phi.last) (x.Y.idxOf Plo.last)) :=
+    ⟨fun hPre => by
+        obtain ⟨hS, hp5, hw'2, hord, hJePre⟩ := flatTransPre_extract hPre
+        have hXle : x.X.length ≤ x.S.graph.n := by
+          have hseg : IsSegmentList x.S.sites x.X := hPre.holds.2.2.1.1.2.2.1
+          have h1 : x.X.toFinset ⊆ x.S.sites.toFinset := fun v hv =>
+            List.mem_toFinset.mpr (isSegmentList_subset hseg v (List.mem_toFinset.mp hv))
+          have h2 := Finset.card_le_card h1
+          rw [List.toFinset_card_of_nodup (isSegmentList_nodup hS.2.1 hseg),
+              List.toFinset_card_of_nodup hS.2.1] at h2
+          exact le_trans h2 (valid_society_sites_le_n hS)
+        exact ⟨hS.1, valid_society_sites_le_n hS, hp5, hw'2, hord,
+          orientedTx_encode_length x.D, List.length_ofFn, hXle, hJePre⟩,
+      fun hPre M_Z starts 𝒴 hFin => ⟨flatTrans_build_findGoodPre hPre hFin, hFin.holds.2.1⟩,
+      fun _ _ _ _ hFG => hFG.holds.2.1,
+      fun hPre M_Z starts 𝒴 hFin winK hFG =>
+        have hP := flatTrans_build_post hPre hFin hFG
+        ⟨hP, hP.holds.2.2.2.2.1, fun _ _ => rfl⟩⟩
+  exact flatJe_tri_of_unit_meets x args hp
+    (by simp only [Spec.withCost, flatTransSpec, Society.size, Graph.size]; exact le_rfl)
+    (fun _ => le_rfl)
+    (findFlatTransaction_meets_core hp hcopy hinc
+      (flatJe_meets_unit_of x.toFlatJumpElimInput (fun _ => le_rfl) (fun _ _ => le_rfl) hje)
+      (fun M_Z starts 𝒴 => flatJe_meets_unit_of ⟨x.toFlatJumpElimInput, M_Z, starts, 𝒴, x.rem⟩
+        (fun _ => le_rfl) (fun _ _ => le_rfl) hfg)
+      hext hhyp)
 
 /-! ## 3. Top-level procedures (`flatTransTopMod`) -/
 
@@ -1680,6 +1870,54 @@ theorem flatTransCoreMod_deterministic (diskEntry : String) :
           rcases h2 with rfl | rfl | rfl | rfl <;> exact absurd h1 (by decide)
         · exact absurd (h1.symm.trans h2) (by decide)
 
+private lemma ft_placed_app_l {m₁ m₂ : Module String} {p : Program} {idx : String → ℕ}
+    (h : (⟨m₁.procs ++ m₂.procs⟩ : Module String).Placed p idx) : m₁.Placed p idx :=
+  fun n b hb => h n b (List.mem_append_left _ hb)
+
+private lemma ft_placed_app_r {m₁ m₂ : Module String} {p : Program} {idx : String → ℕ}
+    (h : (⟨m₁.procs ++ m₂.procs⟩ : Module String).Placed p idx) : m₂.Placed p idx :=
+  fun n b hb => h n b (List.mem_append_right _ hb)
+
+/-- Shared wired sub-procedure `Meets` extracted once from `flatTransCoreMod` via `O(1)`
+`get_proc` and `StdLink` lookups (reused by both planar and crosscap `CoreMod_meets`). -/
+structure FlatTransCoreWired (w C_disk : ℕ) (prog : Program) (idx : String → ℕ) : Prop where
+  hpTop : flatTransTopMod.Placed prog idx
+  hpJE : flatJumpElimCoreMod.Placed prog idx
+  hcopy : Meets w prog (idx "copy") ((copySpec w).withCost fun x _ => 17 * x.1.length + 10)
+  hinc : Meets w prog (idx "incBuild") ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m)
+  htest : Meets w prog (idx "flat_test_block_iso_flat")
+    ((flatTestBlockIsoAndFlatSpec w C_disk).withCost fun x _ =>
+      flatBlockTestCost C_disk x.S.graph.n x.S.graph.m x.S.sites.length x.P.encode.length)
+  hext : Meets w prog (idx "st_tx_flat_ts_extract_slice")
+    ((flatExtractTxSliceSpec w).withCost fun x _ => 200 * x.1.encode.length + 200)
+
+theorem flatTransCoreMod_placed_top {diskEntry : String} {prog : Program} {idx : String → ℕ}
+    (hpCore : (flatTransCoreMod diskEntry).Placed prog idx) : flatTransTopMod.Placed prog idx :=
+  ft_placed_app_l (ft_placed_app_l hpCore)
+
+theorem flatTransCoreMod_wired {w C_disk : ℕ} {prog : Program} {idx : String → ℕ}
+    {diskEntry : String} (hw1 : 1 < 2 ^ w)
+    (hpCore : (flatTransCoreMod diskEntry).Placed prog idx)
+    (hpWram : wramGraphMod.Placed prog idx)
+    (hpArr : arrayMod.Placed prog idx)
+    (hdisk : Meets w prog (idx diskEntry) (diskSpec w C_disk)) :
+    FlatTransCoreWired w C_disk prog idx := by
+  have hpST : (flatStripTestCoreMod diskEntry).Placed prog idx := ft_placed_app_r hpCore
+  have hTopJE := ft_placed_app_l hpCore
+  have hpJE : flatJumpElimCoreMod.Placed prog idx := ft_placed_app_r hTopJE
+  have hpTop : flatTransTopMod.Placed prog idx := ft_placed_app_l hTopJE
+  have hpTX : flatTxSliceMod.Placed prog (idx ∘ fun s => "st_tx_" ++ s) :=
+    placed_of_renameModule (ft_placed_app_r (ft_placed_app_l hpST))
+  have htx_hdr := flatPathHeader_meets (w := w) (get_proc hpTX "flat_ts_path_header")
+  have htx_skip := flatSkipPaths_meets (w := w) (get_proc hpTX "flat_ts_skip_paths") htx_hdr
+  have htx_cp := copy_meets (w := w) (get_proc hpTX "flat_ts_copy")
+  have hext := flatExtractTxSlice_meets (w := w) (get_proc hpTX "flat_ts_extract_slice") htx_skip htx_cp
+  exact ⟨hpTop, hpJE,
+    arrayMod_copy_meets hpArr,
+    wramGraphMod_incBuild_meets hw1 hpArr hpWram,
+    (flatStripTestCoreMod_meets (w := w) (C_disk := C_disk) hpST hpWram hpArr hdisk).2,
+    hext⟩
+
 theorem flatTransCoreMod_meets {w C_disk : ℕ} {prog : Program} {idx : String → ℕ}
     {diskEntry : String}
     (hpCore : (flatTransCoreMod diskEntry).Placed prog idx)
@@ -1689,87 +1927,19 @@ theorem flatTransCoreMod_meets {w C_disk : ℕ} {prog : Program} {idx : String �
     Meets w prog (idx "find_flat_transaction") ((flatTransSpec w C_disk).withCost fun x _ =>
       flatTransFactor C_disk x.p * (x.S.size + x.P.encode.length + (x.C ⟨0, x.hs⟩).verts.length + 1)) := by
   by_cases hw1 : 1 < 2 ^ w
-  · have hpTop : flatTransTopMod.Placed prog idx := fun n b hb =>
-      hpCore n b (by simp [flatTransCoreMod, hb])
-    have hpJE : flatJumpElimCoreMod.Placed prog idx := fun n b hb =>
-      hpCore n b (by simp [flatTransCoreMod, hb])
-    have hpST : (flatStripTestCoreMod diskEntry).Placed prog idx := fun n b hb =>
-      hpCore n b (by simp [flatTransCoreMod, hb])
-    have hcopy := copy_meets (w := w) (arrayMod_get hpArr (n := "copy") (s := copy) (by simp [arrayMod]))
-    have hpInc := wramGraphMod_placed_inc hpWram
-    have hPre := prefixSums_meets (w := w)
-      (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
-    have hinc := incBuild_meets hw1
-      (hpInc.get (n := "incBuild")
-        (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-        (by simp [incMod]))
-      (incCount_meets hw1 (hpInc.get (n := "incCount") (b := fun _ => incCount) (by simp [incMod])))
-      hPre
-      (incFill_meets hw1 (hpInc.get (n := "incFill") (b := fun _ => incFill) (by simp [incMod])))
-    have hje_raw := flatJumpElimCoreMod_meets (w := w) hpJE hpWram hpArr
-    -- Lift `flatJumpElimSpec` to `flatJumpElimCompactSpec` via `Meets.conseq`
-    have hje : Meets w prog (idx "flat_jump_elim") ((flatJumpElimCompactSpec w).withCost fun x _ =>
-        flatJumpElimCost x.p x.S.graph.n x.S.graph.m x.P.paths.length x.X.length
-          (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length x.w') := by
-      refine hje_raw.conseq (fun x args => ?_) (fun x args v => ?_)
-      · simp only [Spec.withCost, flatJumpElimSpec, flatJumpElimCompactSpec]
-        refine le_trans (Assn.mul_le_mul_of_le (iSup_le fun g => iSup_le fun tx =>
-          iSup_le fun xPtr => iSup_le fun r0Ptr => iSup_le fun mci =>
-          iSup_le fun mzOut => iSup_le fun stOut => iSup_le fun hp =>
-          le_trans ?_ (Assn.le_iSup_of g (Assn.le_iSup_of tx (Assn.le_iSup_of xPtr
-            (Assn.le_iSup_of r0Ptr (Assn.le_iSup_of mci (Assn.le_iSup_of mzOut
-              (Assn.le_iSup_of stOut (Assn.le_iSup_of hp le_rfl))))))))) le_rfl) (Assn.le_mul_gc _)
-        refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le ?_ le_rfl) le_rfl) le_rfl) le_rfl)
-          le_rfl) le_rfl) le_rfl) le_rfl
-        intro h c hpure
-        rcases hpure with ⟨⟨hargs, hPre', hfit⟩, h0⟩
-        rcases hPre'.holds with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩
-        exact ⟨⟨hargs, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, hfit⟩, h0⟩
-      · simp only [Spec.withCost, flatJumpElimSpec, flatJumpElimCompactSpec]
-        refine le_trans (iSup_le fun g => iSup_le fun tx =>
-          iSup_le fun xPtr => iSup_le fun r0Ptr => iSup_le fun mci =>
-          iSup_le fun mzOut => iSup_le fun stOut => iSup_le fun hp =>
-          iSup_le fun M_Z => iSup_le fun starts => iSup_le fun 𝒴 =>
-          le_trans ?_ (Assn.le_iSup_of g (Assn.le_iSup_of tx (Assn.le_iSup_of xPtr
-            (Assn.le_iSup_of r0Ptr (Assn.le_iSup_of mci (Assn.le_iSup_of mzOut
-              (Assn.le_iSup_of stOut (Assn.le_iSup_of hp (Assn.le_iSup_of M_Z
-                (Assn.le_iSup_of starts (Assn.le_iSup_of 𝒴 le_rfl)))))))))))) (Assn.le_mul_gc _)
-        refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-          (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le ?_ le_rfl) le_rfl) le_rfl) le_rfl)
-          le_rfl) le_rfl) le_rfl) le_rfl
-        intro h c hpure
-        rcases hpure with ⟨⟨hargs, hret, hFin'⟩, h0⟩
-        exact ⟨⟨hargs, hret, ⟨hFin'⟩⟩, h0⟩
-    have htest := (flatStripTestCoreMod_meets (w := w) (C_disk := C_disk) hpST hpWram hpArr hdisk).2
-    have hfg := flatFindGoodBlock_meets
-      (hpTop.get (n := "flat_find_good_block")
-        (b := fun idx => flatFindGoodBlock (idx "flat_test_block_iso_flat"))
-        (by simp [flatTransTopMod])) htest
-    have hpTX : flatTxSliceMod.Placed prog (idx ∘ fun s => "st_tx_" ++ s) :=
-      placed_of_renameModule (fun n b hb => hpST n b (by simp [flatStripTestCoreMod, stTXMod, hb]))
-    have htx_hdr := flatPathHeader_meets (w := w)
-      (hpTX.get (n := "flat_ts_path_header") (b := fun _ => flatPathHeader) (by simp [flatTxSliceMod]))
-    have htx_skip := flatSkipPaths_meets (w := w)
-      (hpTX.get (n := "flat_ts_skip_paths") (b := fun idx => flatSkipPaths (idx "flat_ts_path_header"))
-        (by simp [flatTxSliceMod])) htx_hdr
-    have htx_cp := copy_meets (w := w)
-      (hpTX.get (n := "flat_ts_copy") (b := fun _ => copy) (by simp [flatTxSliceMod]))
-    have hext := flatExtractTxSlice_meets (w := w)
-      (hpTX.get (n := "flat_ts_extract_slice")
-        (b := fun idx => flatExtractTxSlice (idx "flat_ts_skip_paths") (idx "flat_ts_copy"))
-        (by simp [flatTxSliceMod])) htx_skip htx_cp
-    exact findFlatTransaction_meets
-      (hpTop.get (n := "find_flat_transaction")
-        (b := fun idx => findFlatTransaction (idx "copy") (idx "incBuild") (idx "flat_jump_elim")
-          (idx "flat_find_good_block") (idx "st_tx_flat_ts_extract_slice"))
-        (by simp [flatTransTopMod])) hcopy hinc hje hfg hext
-  · have hproc := hpCore.get (n := "find_flat_transaction")
-      (b := fun idx => findFlatTransaction (idx "copy") (idx "incBuild") (idx "flat_jump_elim")
-        (idx "flat_find_good_block") (idx "st_tx_flat_ts_extract_slice"))
-      (by simp [flatTransCoreMod, flatTransTopMod])
+  · have W := flatTransCoreMod_wired hw1 hpCore hpWram hpArr hdisk
+    have Wje := flatJumpElimCoreMod_wired hw1 W.hpJE hpWram hpArr
+    have hPrep := flatPrepareInnerLabels_meets (get_proc Wje.hpTop "flat_je_prepare")
+      Wje.hMarkRing Wje.hOrient Wje.hPrepRing Wje.hReadWit Wje.hAlign Wje.hBuild
+    have hStage1 := flatJumpElimStage1_meets (get_proc Wje.hpTop "flat_je_stage1")
+      hPrep Wje.hForestPass Wje.hDiff Wje.hSurv Wje.hRemap
+    have hStage2 := flatJumpElimStage2_meets (get_proc Wje.hpTop "flat_je_stage2")
+      Wje.hForestPass Wje.hUnion Wje.hDiff Wje.hPass3 Wje.hExtract
+    have hje := flatJumpElim_compact_meets (get_proc Wje.hpTop "flat_jump_elim") hStage1 hStage2
+    have hfg := flatFindGoodBlock_meets (get_proc W.hpTop "flat_find_good_block") W.htest
+    exact findFlatTransaction_meets (get_proc W.hpTop "find_flat_transaction")
+      W.hcopy W.hinc hje hfg W.hext
+  · have hproc := get_proc (flatTransCoreMod_placed_top hpCore) "find_flat_transaction"
     sep_enter _ with _ _ _ _ _ _ _ _ _ _ _ _ _ _ hw3
     wr_omega
 

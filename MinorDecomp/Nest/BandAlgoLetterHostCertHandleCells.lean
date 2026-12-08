@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHostCertHandleMap
 public import MinorDecomp.Nest.LetterHandleHost
 import all MinorDecomp.Nest.CycleSplit
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of a handle band, from the program's map: the host

@@ -1,13 +1,11 @@
 module
 
-public import MinorDecomp.Lean.TangleUnbrAlgoScanEnum
+public import MinorDecomp.Lean.TangleUnbrAlgoScan
+public import MinorDecomp.Lean.TangleUnbrAlgoCandidates
+import MinorDecomp.Wram.FastArithHook
 
 /-!
-# The parameter bound for one candidate scan in Lemma 11.4
-
-For `s ≥ 2`, the number of candidates and their maximum size are powers of
-`s+2`. Replacing `s+2` by `s²` puts the complete scan cost in the paper's
-`s^{O(k+r)}` form, with an explicit exponent and constant.
+# Scan enumeration and scan cost bounds for Lemma 11.4
 -/
 
 public section
@@ -15,6 +13,38 @@ public section
 namespace MinorDecomp
 
 open HGraph
+/-! ## ScanEnum -/
+
+/-- The empty boundary seed and one edge use at most the search-tree bound
+with arguments `s+1` and `k`. -/
+theorem LcOutOk.seed_count_le {G : HGraph ℕ ℕ} {s k T e : ℕ}
+    {As : List (List ℕ)} (hout : LcOutOk G s (k - 1) T [e] [] As) (hk : 1 ≤ k) :
+    As.length ≤ chipTreeMaxNodes (s + 1) k := by
+  apply hout.count.trans
+  unfold lcBound
+  apply chipTreeMaxNodes_mono (Nat.sub_le _ _)
+  simp only [List.length_nil, Nat.sub_zero]
+  wr_omega
+
+/-- A work area for the search-tree bound contains the work areas of every
+candidate returned for the seed edge. -/
+theorem LcOutOk.scan_workspace_le {G : HGraph ℕ ℕ} {s k T e W : ℕ}
+    {As : List (List ℕ)} (hout : LcOutOk G s (k - 1) T [e] [] As) (hk : 1 ≤ k) :
+    24 * W * As.length ≤ 24 * W * chipTreeMaxNodes (s + 1) k :=
+  Nat.mul_le_mul_left _ (hout.seed_count_le hk)
+
+/-- The scan's cost is bounded using the output count from Lemma 7.3 rather
+than the individual candidate records. -/
+theorem connChipScanCost_le_enumeration {x : ConnChipScanIn} {e : ℕ}
+    (hout : LcOutOk x.S.toHGraph x.s (x.k - 1) x.T [e] [] x.As) (hk : 1 ≤ x.k) :
+    connChipScanCost x ≤ 2003000 * x.s ^ (14 * (x.k + x.r)) *
+      (chipTreeMaxNodes (x.s + 1) x.k * (x.T + 1) + 1) := by
+  apply Nat.mul_le_mul_left
+  apply Nat.add_le_add_right
+  exact (length_lcEnc_le (fun A hA => (hout.sound A hA).2.1)).trans
+    (Nat.mul_le_mul_right _ (hout.seed_count_le hk))
+
+/-! ## ScanCost -/
 
 /-- The maximum encoded-input budget for a seed-edge scan has the paper's
 parameter shape, with one explicit constant and exponent for `s ≥ 2`. -/
@@ -50,6 +80,5 @@ theorem connChipScanBudget_le_power (s k r : ℕ) (hs : 2 ≤ s) (hk : 1 ≤ k) 
        _ = 18027000 * s ^ (14 * (k + r) + 2 * (k + r + 1)) := by
           rw [pow_add]; ring
        _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
-
 
 end MinorDecomp

@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Lean.SmallLeanLoop
 public import MinorDecomp.Lean.SmallLeanMod
 public import MinorDecomp.Lean.SmallLeanRfMod
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of Lemma 15.13
@@ -41,21 +43,21 @@ theorem slLeanMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 <
     (hp : slLeanMod.Placed p idx) :
     Meets w p (idx "slLean") ((slLeanSpec w).withCost fun x _ =>
       slLeanCost x.G.n x.G.m x.s x.k) := by
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
-  have hor := slOr_meets (w := w) (hsl.get (n := "slOr") (b := fun _ => slOr) (by simp [slMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
+  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
+  have hor := slOr_meets (w := w) (hsl.get (n := "slOr") (b := fun _ => slOr) (by first | mem_step | simp [slMod]))
   have hcm := slCompl_meets (w := w)
-    (hsl.get (n := "slCompl") (b := fun _ => slCompl) (by simp [slMod]))
+    (hsl.get (n := "slCompl") (b := fun _ => slCompl) (by first | mem_step | simp [slMod]))
   have hfd := slMod_meets hw harr hstk hinc hfl hws hal hlp hwc hsl
   have hst := rfMod_meets (w := w) hrf
   have hre := slRefine_meets
     (hp.get (n := "slRefine") (b := fun idx => slRefine (idx "fill") (idx "copy") (idx "slCompl")
-      (idx "slOr") (idx "rfStep")) (by simp [slLeanMod])) hfill hcopy hcm hor hst
+      (idx "slOr") (idx "rfStep")) (by first | mem_step | simp [slLeanMod])) hfill hcopy hcm hor hst
   have hsp := slStep_meets
     (hp.get (n := "slStep") (b := fun idx => slStep (idx "slFind") (idx "slRefine"))
-      (by simp [slLeanMod])) hfd hre
+      (by first | mem_step | simp [slLeanMod])) hfd hre
   exact slLean_meets
     (hp.get (n := "slLean") (b := fun idx => slLean (idx "slStep") (idx "fill"))
-      (by simp [slLeanMod])) hsp hfill
+      (by first | mem_step | simp [slLeanMod])) hsp hfill
 
 end MinorDecomp

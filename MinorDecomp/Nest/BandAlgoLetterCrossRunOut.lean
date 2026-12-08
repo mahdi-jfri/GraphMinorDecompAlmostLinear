@@ -6,8 +6,12 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunOutAux
 public import MinorDecomp.Nest.BandAlgoLetterCrossMod
+import MinorDecomp.Nest.BandAlgoSepPack
+import MinorDecomp.Wram.LinkAuto
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crosscap Stage (f) Entry Procedure and Module (`BandAlgoLetterCrossRunOut`)
@@ -458,14 +462,24 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     simp only [List.length_append, List.length_cons, List.length_nil, List.length_reverse]
     wr_omega
   have hOutF := lcRunOut_out_fields idx st hFacts.hD_len (fun f hf => (hFacts.hGamTop_lt f hf).1)
-  obtain ⟨hVoutEq, hEoutEq, hCutEq, hJoinEq, hSelEq, hHoleVEq, hHoleEEq, hCyl'Eq⟩ := hOutF
+  have hOF4 := hOutF.2.2.2.2
+  have hVoutEq := hOutF.1; have hEoutEq := hOutF.2.1; have hCutEq := hOutF.2.2.1; have hJoinEq := hOutF.2.2.2.1
+  have hSelEq := hOF4.1; have hHoleVEq := hOF4.2.1; have hHoleEEq := hOF4.2.2.1; have hCyl'Eq := hOF4.2.2.2
+  clear hOF4 hOutF
   -- Extract fit bounds from ptIn, ptCrop, ptRect, ptSp, ptHost
   have ⟨hCylW, hGapW⟩ := lcRunOut_in_fits_proj hInF
   have ⟨hCropDescW, hCropVW, hCropEW⟩ := lcRunOut_crop_fits_proj hCropF
-  have ⟨hRectDescW, hZlW, hZMaskW, hSelAllW, hRectVW, hRectEW, hInRW, hInLW⟩ :=
-    lcRunOut_rect_fits_proj hRectF
-  have ⟨hSpDescW, hInG1W, hInG2W, hSphLbW, hDVFW, hDVOW, hGamFW, hGamOW, hCoreVW, hCoreEW⟩ :=
-    lcRunOut_sph_fits_proj hSpF
+  have hRF := lcRunOut_rect_fits_proj hRectF
+  have hRF4 := hRF.2.2.2.2
+  have hRectDescW := hRF.1; have hZlW := hRF.2.1; have hZMaskW := hRF.2.2.1; have hSelAllW := hRF.2.2.2.1
+  have hRectVW := hRF4.1; have hRectEW := hRF4.2.1; have hInRW := hRF4.2.2.1; have hInLW := hRF4.2.2.2
+  clear hRF4 hRF
+  have hSF := lcRunOut_sph_fits_proj hSpF
+  have hSF4 := hSF.2.2.2.2; have hSF8 := hSF4.2.2.2.2
+  have hSpDescW := hSF.1; have hInG1W := hSF.2.1; have hInG2W := hSF.2.2.1; have hSphLbW := hSF.2.2.2.1
+  have hDVFW := hSF4.1; have hDVOW := hSF4.2.1; have hGamFW := hSF4.2.2.1; have hGamOW := hSF4.2.2.2.1
+  have hCoreVW := hSF8.1; have hCoreEW := hSF8.2
+  clear hSF8 hSF4 hSF
   have ⟨hHostDescW, hHostEncW⟩ := lcRunOut_host_fits_proj hHostF
   -- Cylinder part 0 and part 1 facts
   wr_set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
@@ -503,13 +517,21 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   clear hCropF hRectF hHostF
   -- Descriptor length and entry facts (descriptors are [local irreducible])
   obtain ⟨hCropDescL, hCropD_1, hCropD_2⟩ := lcRunOut_cropDesc_facts idx ptCrop
-  obtain ⟨hRectDescL, hRectD_0, hRectD_2, hRectD_22, hRectD_35, hRectD_37,
-    hRectD_g1, hRectD_g16, hRectD_g17, hRectD_g19, hRectD_g21,
-    hRectD_g30, hRectD_g31, hRectD_g32, hRectD_g33, hRectD_g35, hRectD_g37⟩ :=
-    lcRunOut_rectDesc_facts idx st ptRect
-  obtain ⟨hSpDescL, hSpD_40, hSpD_41, hSpD_47, hSpD_48,
-    hSpD_g2, hSpD_g3, hSpD_g17, hSpD_g31, hSpD_g32, hSpD_g35, hSpD_g36, hSpD_g47, hSpD_g48⟩ :=
-    lcRunOut_spDesc_facts idx st ptSp
+  have hRD := lcRunOut_rectDesc_facts idx st ptRect
+  have hRD4 := hRD.2.2.2.2; have hRD8 := hRD4.2.2.2.2; have hRD12 := hRD8.2.2.2.2
+  have hRectDescL := hRD.1; have hRectD_0 := hRD.2.1; have hRectD_2 := hRD.2.2.1; have hRectD_22 := hRD.2.2.2.1
+  have hRectD_35 := hRD4.1; have hRectD_37 := hRD4.2.1; have hRectD_g1 := hRD4.2.2.1; have hRectD_g16 := hRD4.2.2.2.1
+  have hRectD_g17 := hRD8.1; have hRectD_g19 := hRD8.2.1; have hRectD_g21 := hRD8.2.2.1; have hRectD_g30 := hRD8.2.2.2.1
+  have hRectD_g31 := hRD12.1; have hRectD_g32 := hRD12.2.1; have hRectD_g33 := hRD12.2.2.1
+  have hRectD_g35 := hRD12.2.2.2.1; have hRectD_g37 := hRD12.2.2.2.2
+  clear hRD12 hRD8 hRD4 hRD
+  have hSD := lcRunOut_spDesc_facts idx st ptSp
+  have hSD4 := hSD.2.2.2.2; have hSD8 := hSD4.2.2.2.2; have hSD12 := hSD8.2.2.2.2
+  have hSpDescL := hSD.1; have hSpD_40 := hSD.2.1; have hSpD_41 := hSD.2.2.1; have hSpD_47 := hSD.2.2.2.1
+  have hSpD_48 := hSD4.1; have hSpD_g2 := hSD4.2.1; have hSpD_g3 := hSD4.2.2.1; have hSpD_g17 := hSD4.2.2.2.1
+  have hSpD_g31 := hSD8.1; have hSpD_g32 := hSD8.2.1; have hSpD_g35 := hSD8.2.2.1; have hSpD_g36 := hSD8.2.2.2.1
+  have hSpD_g47 := hSD12.1; have hSpD_g48 := hSD12.2
+  clear hSD12 hSD8 hSD4 hSD
   -- Focus input, rect, and sphere tables (restriction and host are focused only around their calls)
   sep_apply (lcRunOut_inputTabs_eq idx ptIn)
   sep_apply (lcRunOutRectTabs_focus idx st ptRect)
@@ -524,9 +546,12 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   sep_step; obtain rfl : lenG2 = sp.inG2.length := hlenG2.trans hSpD_48
   sep_step; obtain rfl : opLen = out.opening.length := by wr_omega
   clear hs1_1 hnV hmE hlenR hlenL hlenG1 hlenG2 hopLen hNM_n hNM_m hRectD_35 hRectD_37 hSpD_47 hSpD_48
-  -- Step 2: bump-allocate 12 pre-cylinder buffers + hpCyl
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  -- Step 2: bump-allocate 12 pre-cylinder buffers + hpCyl over 1 hidden atom `[H2]`!
+  refine se_hide_mask [] fun H2 hH2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH2 ⊢
+  iterate 13 sep_step
+  refine se_unpack_idx 0 rfl hH2 ?_; clear hH2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   wr_set pOpening := hp + 2
   wr_set pPorts := pOpening + out.opening.length
   wr_set pEdgeU := pPorts + G.n
@@ -851,26 +876,26 @@ theorem lcRunOutMod_meets (w : ℕ) (p : Program) (idx idxBase : String → ℕ)
     Meets w p (idx "lcRunOut")
       ((lcRunMainOutSpec w).withCost fun x _ => lcRunOutCost x.1 x.2.1) := by
   by_cases hw1 : 1 < 2 ^ w
-  · have hBL := bandLetterCrossMod_sub_placed hBase (m := bandLayersMod) (by simp [lcFixedMods])
-    have hBC := bandLetterCrossMod_sub_placed hBase (m := bandCropMod) (by simp [lcFixedMods])
-    have hGH := bandLetterCrossMod_sub_placed hBase (m := lcGlueHostMod) (by simp [lcFixedMods])
-    have hLB := bandLetterCrossMod_sub_placed hBase (m := bandLetterBuildMod) (by simp [lcFixedMods])
+  · have hBL := bandLetterCrossMod_sub_placed hBase (m := bandLayersMod) (by mem_step)
+    have hBC := bandLetterCrossMod_sub_placed hBase (m := bandCropMod) (by mem_step)
+    have hGH := bandLetterCrossMod_sub_placed hBase (m := lcGlueHostMod) (by mem_step)
+    have hLB := bandLetterCrossMod_sub_placed hBase (m := bandLetterBuildMod) (by mem_step)
     have hOutMasks : Meets w p (idx "bandOutMasks")
         ((layerOutMasksSpec w).withCost fun x _ => 110 * x.G.n + 130 * x.G.m + 60) := by
       rw [hExt "bandOutMasks" (by decide) (by decide)]
-      exact layerOutMasks_meets (hBL.get (n := "bandOutMasks") (by simp [bandLayersMod]; rfl))
+      exact layerOutMasks_meets (get_proc hBL "bandOutMasks")
     have hCut : Meets w p (idx "bandCut")
         ((layerFindCutSpec w).withCost fun x _ => 80 * x.1.verts.length + 50) := by
       rw [hExt "bandCut" (by decide) (by decide)]
-      exact layerFindCut_meets (hBL.get (n := "bandCut") (by simp [bandLayersMod]; rfl))
+      exact layerFindCut_meets (get_proc hBL "bandCut")
     have hJoin : Meets w p (idx "bandJoin")
         ((layerFindJoinSpec w).withCost fun x _ => 80 * x.2.1 + 50) := by
       rw [hExt "bandJoin" (by decide) (by decide)]
-      exact layerFindJoin_meets (hBL.get (n := "bandJoin") (by simp [bandLayersMod]; rfl))
+      exact layerFindJoin_meets (get_proc hBL "bandJoin")
     have hSel : Meets w p (idx "bandSel")
         ((layerSliceSelSpec w).withCost fun x _ => 50 * x.2 + 40) := by
       rw [hExt "bandSel" (by decide) (by decide)]
-      exact layerSliceSel_meets (hBL.get (n := "bandSel") (by simp [bandLayersMod]; rfl))
+      exact layerSliceSel_meets (get_proc hBL "bandSel")
     have hHL : Meets w p (idx "lcBuildHoleLists")
         ((lcBuildHoleListsSpec w).withCost fun x _ => lcBuildHoleListsCost x.n x.m) := by
       rw [hExt "lcBuildHoleLists" (by decide) (by decide)]
@@ -890,20 +915,14 @@ theorem lcRunOutMod_meets (w : ℕ) (p : Program) (idx idxBase : String → ℕ)
         ((lcRunChildCylSpec w).withCost fun x _ => letterChildCylCrossCost x) := by
       rw [hExt "letterChildCylCross" (by decide) (by decide)]
       exact bandLetterCrossMod_childCyl_meets hBase hCore
-    have hOpen := lcRunOutOpening_meets (w := w)
-      (hpl.get (n := "lcRunOutOpening") (by simp [lcRunOutMod]; rfl))
-    have hMasks := lcRunOutMasks_meets
-      (hpl.get (n := "lcRunOutMasks") (by simp [lcRunOutMod]; rfl)) hOutMasks
-    have hTop := lcRunOutTopMasks_meets (w := w)
-      (hpl.get (n := "lcRunOutTopMasks") (by simp [lcRunOutMod]; rfl))
-    have hCJS := lcRunOutCutJoinSel_meets
-      (hpl.get (n := "lcRunOutCutJoinSel") (by simp [lcRunOutMod]; rfl)) hCut hJoin hSel
-    have hEmit := lcRunOutEmit_meets
-      (hpl.get (n := "lcRunOutEmit") (by simp [lcRunOutMod]; rfl)) hHL hFH hE5
-    exact lcRunOut_meets
-      (hpl.get (n := "lcRunOut") (by simp [lcRunOutMod]; rfl))
+    have hOpen := lcRunOutOpening_meets (w := w) (get_proc hpl "lcRunOutOpening")
+    have hMasks := lcRunOutMasks_meets (get_proc hpl "lcRunOutMasks") hOutMasks
+    have hTop := lcRunOutTopMasks_meets (w := w) (get_proc hpl "lcRunOutTopMasks")
+    have hCJS := lcRunOutCutJoinSel_meets (get_proc hpl "lcRunOutCutJoinSel") hCut hJoin hSel
+    have hEmit := lcRunOutEmit_meets (get_proc hpl "lcRunOutEmit") hHL hFH hE5
+    exact lcRunOut_meets (get_proc hpl "lcRunOut")
       hOpen hMasks hTop hCJS hChild hEmit
-  · have hproc := hpl.get (n := "lcRunOut") (by simp [lcRunOutMod]; rfl)
+  · have hproc := get_proc hpl "lcRunOut"
     sep_enter ⟨idx0, st0, ptIn0, ptCrop0, ptRect0, ptSp0, ptHost0, rem0⟩ with
       _ _ _ _ _ _ _ _ _ hhpW
     exfalso

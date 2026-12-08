@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Planarity.DfsMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Left-right partitions and conflict pairs

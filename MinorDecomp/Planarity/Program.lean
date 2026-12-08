@@ -7,6 +7,10 @@ public import MinorDecomp.Planarity.SolverCorrect
 public import MinorDecomp.Planarity.SolverProg
 public import MinorDecomp.Planarity.EmbedMath
 public import MinorDecomp.Planarity.EmbedProg
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Full Linear-Time Planarity Test with Spherical Embedding
@@ -121,6 +125,17 @@ private theorem edgeKindList_toDfsForest {G : Graph} (hG : G.IsSimple) {st : Dfs
   · simp [h1]
   · simp [h1]; wr_omega
 
+private lemma pl_step_lt {a k r W : ℕ} (h : a + (k + r) < W) :
+    a + k < W ∧ (a + k) + r < W := ⟨by wr_omega, by wr_omega⟩
+
+private lemma pl_step_lt2 {a k1 k2 r W : ℕ} (h : a + ((k1 + k2) + r) < W) :
+    a + k1 < W ∧ a + k1 + k2 < W ∧ (a + k1 + k2) + r < W :=
+  ⟨by wr_omega, by wr_omega, by wr_omega⟩
+
+private lemma pl_step_lt3 {a k1 k2 k3 r W : ℕ} (h : a + ((k1 + k2 + k3) + r) < W) :
+    a + k1 < W ∧ a + k1 + k2 < W ∧ a + k1 + k2 + k3 < W ∧ (a + k1 + k2 + k3) + r < W :=
+  ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
+
 private theorem free_split (p a b : ℕ) :
     Assn.free p (a + b) = Assn.free p a * Assn.free (p + a) b := by
   show Assn.list p (List.replicate (a + b) 0) =
@@ -212,15 +227,15 @@ private theorem carve_lowpt_scratch {wLp lp2 outOff outE nd perm0 cnt1 pos1 byDe
       m + (m + ((n + 1) + (m + (m + (m + ((2 * n + 1) + ((2 * n + 1) + (m + (n + 1))))))))) := by
     wr_omega
   rw [hsz]
-  exact free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
+  exact free_cons_list rfl h2.symm
+    (free_cons_list rfl h3.symm
+    (free_cons_list rfl (by rw [h4, Nat.add_assoc])
+    (free_cons_list rfl h5.symm
+    (free_cons_list rfl h6.symm
+    (free_cons_list rfl h7.symm
+    (free_cons_list rfl (by rw [h8, Nat.two_mul, ← Nat.add_assoc, ← Nat.add_assoc])
+    (free_cons_list rfl (by rw [h9, Nat.two_mul, ← Nat.add_assoc, ← Nat.add_assoc])
+    (free_cons_list rfl h10.symm
     (free_leaf_list rfl)))))))))
 
 theorem planarityLowpt_meets {w : ℕ} {p : Program} {f initLpP propLpP compNdP sortOutP : ℕ}
@@ -231,29 +246,29 @@ theorem planarityLowpt_meets {w : ℕ} {p : Program} {f initLpP propLpP compNdP 
     (hsort : Meets w p sortOutP ((sortOutEdgesSpec w).withCost fun x _ => sortOutEdgesCost x.1.n x.1.m)) :
     Meets w p f ((planarityLowptSpec w).withCost fun x _ => 300 * x.1.n + 650 * x.1.m + 650) := by
   sep_enter ⟨G, D⟩ with hG hfit hw
+  have hrem : wLp + (G.m + (G.m + ((G.n + 1) + (G.m + (G.m + (G.m +
+      ((G.n + G.n + 1) + ((G.n + G.n + 1) + (G.m + (G.n + 1)))))))))) < 2 ^ w := by wr_omega
   sep_step -- lp1
-  sep_step -- lp2
-  sep_step -- outOff
-  sep_step -- outE
-  sep_step -- nd
-  sep_step -- perm0
-  sep_step -- cnt1
-  sep_step -- pos1
-  sep_step -- byDepth
-  sep_step -- pos2
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hlp2] at hrem; clear h1 -- lp2
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← houtOff] at hrem; clear h1 -- outOff
+  obtain ⟨h1, h2, hrem⟩ := pl_step_lt2 hrem; sep_step; rw [← houtE] at hrem; clear h1 h2 -- outE
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hnd_1] at hrem; clear h1 -- nd
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hperm0] at hrem; clear h1 -- perm0
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hcnt1] at hrem; clear h1 -- cnt1
+  obtain ⟨h1, h2, h3, hrem⟩ := pl_step_lt3 hrem; sep_step; rw [← hpos1] at hrem; clear h1 h2 h3 -- pos1
+  obtain ⟨h1, h2, h3, hrem⟩ := pl_step_lt3 hrem; sep_step; rw [← hbyDepth] at hrem; clear h1 h2 h3 -- byDepth
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; clear h1 hrem -- pos2
   sep_apply carve_lowpt_scratch (wLp := wLp) (lp2 := lp2) (outOff := outOff) (outE := outE)
     (nd := nd) (perm0 := perm0) (cnt1 := cnt1) (pos1 := pos1) (byDepth := byDepth) (pos2 := pos2)
-    (n := G.n) (m := G.m) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
-    (by wr_omega) (by wr_omega) (by wr_omega)
+    (n := G.n) (m := G.m) hlp2 houtOff houtE hnd_1 hperm0 hcnt1 hpos1 hbyDepth hpos2
   sep_step from ⟨G, D, List.replicate G.m 0, List.replicate G.m 0⟩ -- initLpP
   sep_step from ⟨G, D⟩ -- propLpP
   sep_step from ⟨G, D, List.replicate G.m 0⟩ -- compNdP
   sep_step from ⟨G, D, List.replicate G.m 0, List.replicate (2 * G.n + 1) 0,
       List.replicate G.m 0, List.replicate (G.n + 1) 0, List.replicate G.m 0⟩ -- sortOutP
-  have hlp2_eq : lp2 = wLp + G.m := by wr_omega
-  have houtOff_eq : outOff = wLp + G.m + G.m := by wr_omega
-  have houtE_eq : outE = wLp + G.m + G.m + G.n + 1 := by wr_omega
-  sep_apply congrArg (fun p => Assn.list p (lowpt2List D)) hlp2_eq
+  have houtOff_eq : outOff = wLp + G.m + G.m := by rw [houtOff, hlp2]
+  have houtE_eq : outE = wLp + G.m + G.m + G.n + 1 := by rw [houtE, houtOff_eq]
+  sep_apply congrArg (fun p => Assn.list p (lowpt2List D)) hlp2
   sep_apply congrArg (fun p => Assn.list p (outSortedOffsets D)) houtOff_eq
   sep_apply congrArg (fun p => Assn.list p (outSortedEdges D)) houtE_eq
   sep_run
@@ -320,12 +335,12 @@ private theorem carve_solver_scratch {wSol flip sLLo sLHi sRLo sRHi buf m : ℕ}
        Assn.list buf (List.replicate 2 0)))))) := by
   have hsz : 6 * m + 2 = m + (m + (m + (m + (m + (m + 2))))) := by wr_omega
   rw [hsz]
-  exact free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
+  exact free_cons_list rfl h1.symm
+    (free_cons_list rfl h2.symm
+    (free_cons_list rfl h3.symm
+    (free_cons_list rfl h4.symm
+    (free_cons_list rfl h5.symm
+    (free_cons_list rfl h6.symm
     (free_leaf_list rfl))))))
 
 theorem planaritySolveWrap_meets {w : ℕ} {p : Program} {f solveAllP : ℕ}
@@ -334,16 +349,17 @@ theorem planaritySolveWrap_meets {w : ℕ} {p : Program} {f solveAllP : ℕ}
     Meets w p f ((planaritySolveWrapSpec w).withCost fun x _ => 3450 * x.1.n + 3950 * x.1.m + 700) := by
   sep_enter ⟨G, D⟩ with hG hnfit hfit hw
   have hout := outSorted_isOutSorted hG D
+  have hrem : wSol + (G.m + (G.m + (G.m + (G.m + (G.m + (G.m + 2)))))) < 2 ^ w := by wr_omega
   sep_step -- ref
-  sep_step -- flip
-  sep_step -- sLLo
-  sep_step -- sLHi
-  sep_step -- sRLo
-  sep_step -- sRHi
-  sep_step -- buf
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hflip] at hrem; clear h1 -- flip
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hsLLo] at hrem; clear h1 -- sLLo
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hsLHi] at hrem; clear h1 -- sLHi
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hsRLo] at hrem; clear h1 -- sRLo
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hsRHi] at hrem; clear h1 -- sRHi
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; clear h1 hrem -- buf
   sep_apply carve_solver_scratch (wSol := wSol) (flip := flip) (sLLo := sLLo) (sLHi := sLHi)
     (sRLo := sRLo) (sRHi := sRHi) (buf := buf) (m := G.m)
-    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    hflip hsLLo hsLHi hsRLo hsRHi hbuf
   sep_step from ⟨G, D, List.replicate G.m 0, List.replicate G.m 0,
       List.replicate G.m 0, List.replicate G.m 0, List.replicate G.m 0, List.replicate G.m 0,
       List.replicate 2 0, List.replicate G.m 0⟩ -- solveAllP
@@ -446,20 +462,20 @@ private theorem carve_embed_scratch
       m + (m + (n + (n + ((n + m) + ((n + m) + ((n + m) + ((n + 1) + ((n + m) +
         (n + (m + (m + ((2 * (n + m) + 1) + ((2 * (n + m) + 1) + m))))))))))))) := by wr_omega
   rw [hsz]
-  exact free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
+  exact free_cons_list rfl h1.symm
+    (free_cons_list rfl h2.symm
+    (free_cons_list rfl h3.symm
+    (free_cons_list rfl h4.symm
+    (free_cons_list rfl h5.symm
+    (free_cons_list rfl h6.symm
+    (free_cons_list rfl h7.symm
+    (free_cons_list rfl (by rw [h8, Nat.add_assoc])
+    (free_cons_list rfl h9.symm
+    (free_cons_list rfl h10.symm
+    (free_cons_list rfl h11.symm
+    (free_cons_list rfl h12.symm
+    (free_cons_list rfl h13.symm
+    (free_cons_list rfl h14.symm
     (free_leaf_list rfl))))))))))))))
 
 set_option maxHeartbeats 600000 in
@@ -468,28 +484,32 @@ theorem planarityEmbedWrap_meets {w : ℕ} {p : Program} {f embedP : ℕ}
     (hemb : Meets w p embedP ((embedProcSpec w).withCost fun x _ => embedProcCost x.1.n x.1.m)) :
     Meets w p f ((planarityEmbedWrapSpec w).withCost fun x _ => 2450 * x.1.n + 2050 * x.1.m + 1450) := by
   sep_enter ⟨G, D, side⟩ with hG hn hlr hunif hhfit hwfit hw
+  have hnm_fit : G.n + G.m < 2 ^ w := by wr_omega
   sep_step -- nm
+  have hrem : wEmb + (G.m + (G.m + (G.n + (G.n + (nm + (nm + (nm + ((G.n + 1) + (nm +
+      (G.n + (G.m + (G.m + ((nm + nm + 1) + ((nm + nm + 1) + G.m)))))))))))))) < 2 ^ w := by wr_omega
   sep_step -- lp1E
-  sep_step -- lp2E
-  sep_step -- roots
-  sep_step -- extPe
-  sep_step -- extSrc
-  sep_step -- extDst
-  sep_step -- extKind
-  sep_step -- outExtOff
-  sep_step -- outExtE
-  sep_step -- actChild
-  sep_step -- backSeq
-  sep_step -- backSlot
-  sep_step -- inOff
-  sep_step -- inPos
-  sep_step -- inE
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hlp2E] at hrem; clear h1 -- lp2E
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hroots] at hrem; clear h1 -- roots
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hextPe] at hrem; clear h1 -- extPe
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hextSrc] at hrem; clear h1 -- extSrc
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; clear h1 -- extDst (`extSrc + nm`)
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hextKind] at hrem; clear h1 -- extKind
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; clear h1 -- outExtOff (`extKind + nm`)
+  obtain ⟨h1, h2, hrem⟩ := pl_step_lt2 hrem; sep_step; rw [← houtExtE] at hrem; clear h1 h2 -- outExtE
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; clear h1 -- actChild (`outExtE + nm`)
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hbackSeq] at hrem; clear h1 -- backSeq
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hbackSlot] at hrem; clear h1 -- backSlot
+  obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hinOff] at hrem; clear h1 -- inOff
+  obtain ⟨h1, h2, h3, hrem⟩ := pl_step_lt3 hrem; sep_step; rw [← hinPos] at hrem; clear h1 h2 h3 -- inPos
+  obtain ⟨h1, h2, h3, hrem⟩ := pl_step_lt3 hrem; sep_step; clear h1 h2 h3 hrem -- inE
   sep_apply carve_embed_scratch (wEmb := wEmb) (lp2E := lp2E) (roots := roots) (extPe := extPe)
     (extSrc := extSrc) (extDst := extSrc + nm) (extKind := extKind) (outExtOff := extKind + nm)
     (outExtE := outExtE) (actChild := outExtE + nm) (backSeq := backSeq) (backSlot := backSlot)
     (inOff := inOff) (inPos := inPos) (inE := inE) (n := G.n) (m := G.m)
-    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
-    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    hlp2E hroots hextPe hextSrc (by rw [hnm]) (by rw [hextKind, hnm]) (by rw [hnm]) houtExtE
+    (by rw [hnm]) hbackSeq hbackSlot hinOff
+    (by rw [hinPos, hnm]; wr_omega) (by rw [hinE, hnm]; wr_omega)
   sep_step from ⟨G, D, side⟩ -- embedP
   sep_run
   simp only [embedProcCost]; wr_omega
@@ -568,19 +588,19 @@ private theorem carve_planarity_space
         ((6 * n + 6 * m + 4) + ((6 * m + 2) + (m +
         ((12 * n + 13 * m + 3) + (34 * n + 28 * m + 105))))))))))))) := by wr_omega
   rw [hsz]
-  exact free_cons rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons rfl (by wr_omega)
-    (free_cons rfl (by wr_omega)
-    (free_cons_list rfl (by wr_omega)
-    (free_cons rfl (by wr_omega)
+  exact free_cons rfl h1.symm
+    (free_cons_list rfl h2.symm
+    (free_cons_list rfl h3.symm
+    (free_cons_list rfl h4.symm
+    (free_cons_list rfl h5.symm
+    (free_cons_list rfl h6.symm
+    (free_cons_list rfl h7.symm
+    (free_cons_list rfl h8.symm
+    (free_cons_list rfl h9.symm
+    (free_cons rfl h10.symm
+    (free_cons rfl h11.symm
+    (free_cons_list rfl h12.symm
+    (free_cons rfl rfl
     (free_leaf rfl)))))))))))))
 
 set_option maxHeartbeats 800000 in
@@ -610,58 +630,76 @@ theorem planarityEntry_meets {w : ℕ} {p : Program} {f trivP dfsP lowptP solveP
     simp only [planarityCost]; wr_omega
   · -- General case `2 ≤ G.n`
     have hn2 : 2 ≤ G.n := by wr_omega
+    have hnm_w : G.n + G.m < 2 ^ w := by wr_linarith only [hfit, hpspace]
     sep_step -- nm
+    have hnm2_w : nm + 2 < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm]
     sep_step -- nm2
+    have hs2_w : (nm + 2) + (nm + 2) < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm]
     sep_step -- s2
+    have hs4_w : s2 + s2 < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm, hs2]
     sep_step -- s4
+    have hs7_w1 : (s2 + s2) + s2 < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm, hs2]
+    have hs7_w2 : (s2 + s2) + s2 + (nm + 2) < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm, hs2]
     sep_step -- s7
-    sep_step -- cur
-    sep_step -- ht
-    sep_step -- pe
-    sep_step -- esrc
-    sep_step -- edst
-    sep_step -- ekind
-    sep_step -- stk
-    sep_step -- post
-    sep_step -- wLp
-    sep_step -- lp1
-    sep_step -- lp2
-    sep_step -- outOff
-    sep_step -- outE
-    sep_step -- nm6
-    sep_step -- wSol
-    sep_step -- m6
     have hs7_eq : s7 = 7 * (G.n + G.m + 2) := by wr_linarith only [hnm, hs2, hs7]
+    have hrem : h + (s7 + (G.n + (G.n + (G.n + (G.m + (G.m + (G.m + (G.n + (G.n +
+        ((6 * G.n + 6 * G.m + 4) + ((6 * G.m + 2) + (G.m +
+        ((12 * G.n + 13 * G.m + 3) + (34 * G.n + 28 * G.m + 105)))))))))))))) < 2 ^ w := by
+      wr_linarith only [hfit, hpspace, hs7_eq]
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; clear h1 -- cur (`h + s7`)
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hht] at hrem; clear h1 -- ht
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hpe] at hrem; clear h1 -- pe
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hesrc] at hrem; clear h1 -- esrc
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hedst] at hrem; clear h1 -- edst
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hekind] at hrem; clear h1 -- ekind
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hstk] at hrem; clear h1 -- stk
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hpost] at hrem; clear h1 -- post
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hwLp] at hrem; clear h1 -- wLp
+    have hlp_rem : wLp + (G.m + (G.m + ((G.n + 1) + (5 * G.n + 4 * G.m + 3)))) < 2 ^ w := by
+      have : wLp + (6 * G.n + 6 * G.m + 4) < 2 ^ w := (pl_step_lt hrem).1
+      wr_omega
+    sep_step -- lp1
+    obtain ⟨h1, hlp_rem⟩ := pl_step_lt hlp_rem; sep_step; rw [← hlp2] at hlp_rem; clear h1 -- lp2
+    obtain ⟨h1, hlp_rem⟩ := pl_step_lt hlp_rem; sep_step; rw [← houtOff] at hlp_rem; clear h1 -- outOff
+    obtain ⟨h1, h2, _⟩ := pl_step_lt2 hlp_rem; sep_step; clear h1 h2 hlp_rem -- outE
+    have hnm6_1 : nm + nm < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm]
+    have hnm6_2 : nm + nm + nm < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm]
+    have hnm6_3 : nm + nm + nm + nm < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm]
+    have hnm6_4 : nm + nm + nm + nm + nm < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm]
+    have hnm6_5 : nm + nm + nm + nm + nm + nm < 2 ^ w := by wr_linarith only [hfit, hpspace, hnm]
+    sep_step -- nm6
+    clear hnm6_1 hnm6_2 hnm6_3 hnm6_4 hnm6_5
     have hnm6_eq : nm6 = 6 * G.n + 6 * G.m := by wr_linarith only [hnm, hnm6]
+    have hrem' : wLp + ((nm6 + 4) + ((6 * G.m + 2) + (G.m +
+        ((12 * G.n + 13 * G.m + 3) + (34 * G.n + 28 * G.m + 105))))) < 2 ^ w := by
+      rw [hnm6_eq]; exact hrem
+    obtain ⟨h1, h2, hrem⟩ := pl_step_lt2 hrem'; sep_step; rw [← hwSol] at hrem; clear h1 h2 hrem' -- wSol
+    have hm6_1 : G.m + G.m < 2 ^ w := by wr_linarith only [hfit, hpspace]
+    have hm6_2 : G.m + G.m + G.m < 2 ^ w := by wr_linarith only [hfit, hpspace]
+    have hm6_3 : G.m + G.m + G.m + G.m < 2 ^ w := by wr_linarith only [hfit, hpspace]
+    have hm6_4 : G.m + G.m + G.m + G.m + G.m < 2 ^ w := by wr_linarith only [hfit, hpspace]
+    have hm6_5 : G.m + G.m + G.m + G.m + G.m + G.m < 2 ^ w := by wr_linarith only [hfit, hpspace]
+    sep_step -- m6
+    clear hm6_1 hm6_2 hm6_3 hm6_4 hm6_5
     have hm6_eq : m6 = 6 * G.m := by wr_linarith only [hm6]
-    have hwSol_m6 : wSol + m6 < 2 ^ w := by
-      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
-        hnm6_eq, hwSol, hm6_eq]
-    have hwSol_m62 : wSol + m6 + 2 < 2 ^ w := by
-      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
-        hnm6_eq, hwSol, hm6_eq]
-    sep_step -- side
-    have hside_m : side + G.m < 2 ^ w := by
-      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
-        hnm6_eq, hwSol, hm6_eq, hside]
-    sep_step -- wEmb
+    have hrem' : wSol + ((m6 + 2) + (G.m +
+        ((12 * G.n + 13 * G.m + 3) + (34 * G.n + 28 * G.m + 105)))) < 2 ^ w := by
+      rw [hm6_eq]; exact hrem
+    obtain ⟨h1, h2, hrem⟩ := pl_step_lt2 hrem'; sep_step; rw [← hside] at hrem; clear h1 h2 hrem' -- side
+    obtain ⟨h1, hrem⟩ := pl_step_lt hrem; sep_step; rw [← hwEmb] at hrem; clear h1 -- wEmb
     have hw2 : 2 < 2 ^ w := by wr_linarith only [hfit, hpspace]
     have hn1_fit : G.n + 1 < 2 ^ w := by wr_linarith only [hfit, hpspace]
     have hdfs_fit : G.n + 2 * G.m + 2 < 2 ^ w := by wr_linarith only [hfit, hpspace]
     have hh_fit : h + 7 * (G.n + G.m + 2) < 2 ^ w := by wr_linarith only [hfit, hpspace]
-    have hwLp_fit : wLp + (6 * G.n + 6 * G.m + 4) < 2 ^ w := by
-      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp]
-    have hwSol_fit : wSol + (6 * G.m + 2) < 2 ^ w := by
-      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
-        hnm6_eq, hwSol]
-    have hwEmb_fit : wEmb + (12 * G.n + 13 * G.m + 3) < 2 ^ w := by
-      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
-        hnm6_eq, hwSol, hm6_eq, hside, hwEmb]
+    have hwEmb_fit : wEmb + (12 * G.n + 13 * G.m + 3) < 2 ^ w := (pl_step_lt hrem).1
+    have hwSol_fit : wSol + (6 * G.m + 2) < 2 ^ w := by wr_linarith only [hwEmb_fit, hside, hwEmb, hm6_eq]
+    have hwLp_fit : wLp + (6 * G.n + 6 * G.m + 4) < 2 ^ w := by wr_linarith only [hwSol_fit, hwSol, hnm6_eq]
+    clear hrem
     sep_apply carve_planarity_space (h := h) (cur := h + s7) (ht := ht) (pe := pe)
       (esrc := esrc) (edst := edst) (ekind := ekind) (stk := stk) (post := post)
       (wLp := wLp) (wSol := wSol) (side := side) (wEmb := wEmb) (n := G.n) (m := G.m)
-      (by wr_linarith only [hs7_eq]) hht hpe hesrc hedst hekind hstk hpost hwLp
-      (by wr_linarith only [hnm6_eq, hwSol]) (by wr_linarith only [hm6_eq, hside]) hwEmb
+      (by rw [hs7_eq]) hht hpe hesrc hedst hekind hstk hpost hwLp
+      (by rw [hwSol, hnm6_eq, Nat.add_assoc]) (by rw [hside, hm6_eq, Nat.add_assoc]) hwEmb
     sep_step from G -- dfsP
     obtain ⟨D, hD_eq⟩ : ∃ D : DfsForest G,
         D = ‹DfsState.Inv G st›.toDfsForest hG ‹st.sp = 0›
@@ -736,118 +774,61 @@ theorem planarity_meets_placed (w : ℕ) {p : Program} {idx : String → ℕ}
     (hP_emb : embedMod.Placed p idx) :
     Meets w p (idx "planarityEntry") ((planaritySpec w).withCost fun G _ => planarityCost G.n G.m) := by
   -- `arrayMod` primitives
-  have hcopy := copy_meets (w := w) (hP_arr "copy" (fun _ => copy) (by simp [arrayMod]))
-  have hfill := fill_meets (w := w) (hP_arr "fill" (fun _ => fill) (by simp [arrayMod]))
-  have hrev := reverse_meets (w := w) (hP_arr "reverse" (fun _ => reverse) (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (hP_arr "prefixSums" (fun _ => prefixSums) (by simp [arrayMod]))
+  have hcopy := Wram.arrayMod_copy_meets (w := w) hP_arr
+  have hfill := Wram.arrayMod_fill_meets (w := w) hP_arr
+  have hrev := reverse_meets (w := w) (get_proc hP_arr "reverse")
+  have hpre := Wram.arrayMod_prefixSums_meets (w := w) hP_arr
   -- `bucketMod`
-  have hfillRng := fillRange_meets (w := w) (hP_bkt "fillRange" (fun _ => fillRange) (by simp [bucketMod]))
-  have hbcnt := bcount_meets (w := w) (hP_bkt "bcount" (fun _ => bcount) (by simp [bucketMod]))
-  have hbscat := bscatterProc_meets (w := w) (hP_bkt "bscatterProc" (fun _ => bscatterProc) (by simp [bucketMod]))
-  have hbg := bucketGroup_meets (hP_bkt "bucketGroup"
-    (fun idx => bucketGroup (idx "bcount") (idx "prefixSums") (idx "copy") (idx "bscatterProc"))
-    (by simp [bucketMod])) hbcnt hpre hcopy hbscat
+  have hfillRng := fillRange_meets (w := w) (get_proc hP_bkt "fillRange")
+  have hbcnt := bcount_meets (w := w) (get_proc hP_bkt "bcount")
+  have hbscat := bscatterProc_meets (w := w) (get_proc hP_bkt "bscatterProc")
+  have hbg := bucketGroup_meets (get_proc hP_bkt "bucketGroup") hbcnt hpre hcopy hbscat
   -- `dfsOrientMod`
-  have hroot := dfsFromRoot_meets (w := w) (hP_dfs "dfsFromRoot" (fun _ => dfsFromRoot) (by simp [dfsOrientMod]))
-  have hdfs := dfsOrient_meets (hP_dfs "dfsOrient"
-    (fun idx => dfsOrient (idx "copy") (idx "fill") (idx "dfsFromRoot"))
-    (by simp [dfsOrientMod])) hcopy hfill hroot
+  have hroot := dfsFromRoot_meets (w := w) (get_proc hP_dfs "dfsFromRoot")
+  have hdfs := dfsOrient_meets (get_proc hP_dfs "dfsOrient") hcopy hfill hroot
   -- `lowptMod`
-  have hinitLp := initLowpts_meets (w := w) (hP_lp "initLowpts" (fun _ => initLowpts) (by simp [lowptMod]))
-  have hscan := scanChildLowpts_meets (w := w) (hP_lp "scanChildLowpts" (fun _ => scanChildLowpts) (by simp [lowptMod]))
-  have hpropLp := propLowpts_meets (hP_lp "propLowpts"
-    (fun idx => propLowpts (idx "scanChildLowpts")) (by simp [lowptMod])) hscan
-  have hcompNd := computeNestingDepth_meets (w := w) (hP_lp "computeNestingDepth" (fun _ => computeNestingDepth) (by simp [lowptMod]))
-  have hsortOut := sortOutEdges_meets (hP_lp "sortOutEdges"
-    (fun idx => sortOutEdges (idx "fillRange") (idx "bucketGroup")) (by simp [lowptMod])) hfillRng hbg
+  have hinitLp := initLowpts_meets (w := w) (get_proc hP_lp "initLowpts")
+  have hscan := scanChildLowpts_meets (w := w) (get_proc hP_lp "scanChildLowpts")
+  have hpropLp := propLowpts_meets (get_proc hP_lp "propLowpts") hscan
+  have hcompNd := computeNestingDepth_meets (w := w) (get_proc hP_lp "computeNestingDepth")
+  have hsortOut := sortOutEdges_meets (get_proc hP_lp "sortOutEdges") hfillRng hbg
   -- `solverMod`
-  have hhasAbove := hasAboveProc_meets (w := w) (hP_sol "hasAbove" (fun _ => hasAboveProc) (by simp [solverMod, solverStackMod]))
-  have hhasAtLeast := hasAtLeastProc_meets (w := w) (hP_sol "hasAtLeast" (fun _ => hasAtLeastProc) (by simp [solverMod, solverStackMod]))
-  have hlinkInt := linkIntervalsProc_meets (w := w) (hP_sol "linkIntervals" (fun _ => linkIntervalsProc) (by simp [solverMod, solverStackMod]))
-  have htrimInt := trimIntervalProc_meets (w := w) (hP_sol "trimInterval" (fun _ => trimIntervalProc) (by simp [solverMod, solverStackMod]))
-  have htrimStk := trimStackProc_meets (hP_sol "trimStack"
-    (fun idx => trimStackProc (idx "hasAtLeast") (idx "trimInterval"))
-    (by simp [solverMod, solverStackMod])) hhasAtLeast htrimInt
-  have hcolStep := collapseStepProc_meets (hP_sol "collapseStep"
-    (fun idx => collapseStepProc (idx "hasAbove") (idx "linkIntervals"))
-    (by simp [solverMod, solverStackMod])) hhasAbove hlinkInt
-  have hcolChild := collapseChildProc_meets (hP_sol "collapseChild"
-    (fun idx => collapseChildProc (idx "collapseStep"))
-    (by simp [solverMod, solverStackMod])) hcolStep
-  have hmergeOnto := mergeOntoStackProc_meets (hP_sol "mergeOntoStack"
-    (fun idx => mergeOntoStackProc (idx "hasAbove") (idx "linkIntervals"))
-    (by simp [solverMod, solverStackMod])) hhasAbove hlinkInt
-  have hgetRep := getLowptRepProc_meets (w := w) (hP_sol "getLowptRep" (fun _ => getLowptRepProc) (by simp [solverMod, solverStackMod]))
-  have hmergeSib := mergeSiblingProc_meets (hP_sol "mergeSibling"
-    (fun idx => mergeSiblingProc (idx "getLowptRep") (idx "collapseChild") (idx "mergeOntoStack"))
-    (by simp [solverMod, solverStackMod])) hgetRep hcolChild hmergeOnto
-  have hsolveE := solveEdgeProc_meets (hP_sol "solveEdge"
-    (fun idx => solveEdgeProc (idx "solveEdge") (idx "mergeSibling") (idx "trimStack"))
-    (by simp [solverMod, solverStackMod])) hmergeSib htrimStk
-  have hsolveV := solveVertexProc_meets (hP_sol "solveVertex"
-    (fun idx => solveVertexProc (idx "solveEdge") (idx "mergeSibling") (idx "trimStack"))
-    (by simp [solverMod, solverStackMod])) hsolveE hmergeSib htrimStk
-  have hresSide := resolveSideProc_meets (hP_sol "resolveSide"
-    (fun idx => resolveSideProc (idx "fill"))
-    (by simp [solverMod, solverStackMod])) hfill
-  have hsolveAll := solveAllProc_meets (hP_sol "solveAll"
-    (fun idx => solveAllProc (idx "fill") (idx "solveVertex") (idx "resolveSide"))
-    (by simp [solverMod, solverStackMod])) hfill hsolveV hresSide
+  have hhasAbove := hasAboveProc_meets (w := w) (get_proc hP_sol "hasAbove")
+  have hhasAtLeast := hasAtLeastProc_meets (w := w) (get_proc hP_sol "hasAtLeast")
+  have hlinkInt := linkIntervalsProc_meets (w := w) (get_proc hP_sol "linkIntervals")
+  have htrimInt := trimIntervalProc_meets (w := w) (get_proc hP_sol "trimInterval")
+  have htrimStk := trimStackProc_meets (get_proc hP_sol "trimStack") hhasAtLeast htrimInt
+  have hcolStep := collapseStepProc_meets (get_proc hP_sol "collapseStep") hhasAbove hlinkInt
+  have hcolChild := collapseChildProc_meets (get_proc hP_sol "collapseChild") hcolStep
+  have hmergeOnto := mergeOntoStackProc_meets (get_proc hP_sol "mergeOntoStack") hhasAbove hlinkInt
+  have hgetRep := getLowptRepProc_meets (w := w) (get_proc hP_sol "getLowptRep")
+  have hmergeSib := mergeSiblingProc_meets (get_proc hP_sol "mergeSibling") hgetRep hcolChild hmergeOnto
+  have hsolveE := solveEdgeProc_meets (get_proc hP_sol "solveEdge") hmergeSib htrimStk
+  have hsolveV := solveVertexProc_meets (get_proc hP_sol "solveVertex") hsolveE hmergeSib htrimStk
+  have hresSide := resolveSideProc_meets (get_proc hP_sol "resolveSide") hfill
+  have hsolveAll := solveAllProc_meets (get_proc hP_sol "solveAll") hfill hsolveV hresSide
   -- `embedMod`
-  have htriv := emitTrivialRot_meets (w := w) (hP_emb "emitTrivialRot" (fun _ => emitTrivialRot) (by simp [embedMod, embedTreeMod]))
-  have hscanW := scanWitnesses_meets (w := w) (hP_emb "scanWitnesses" (fun _ => scanWitnesses) (by simp [embedMod, embedTreeMod]))
-  have hcompW := computeWitnesses_meets (hP_emb "computeWitnesses"
-    (fun idx => computeWitnesses (idx "scanWitnesses"))
-    (by simp [embedMod, embedTreeMod])) hscanW
-  have hevalB := evalBucket_meets (w := w) (hP_emb "evalBucket" (fun _ => evalBucket) (by simp [embedMod, embedTreeMod]))
-  have hwireB := wireBridges_meets (w := w) (hP_emb "wireBridges" (fun _ => wireBridges) (by simp [embedMod, embedTreeMod]))
-  have hbuildT := buildExtTree_meets (hP_emb "buildExtTree"
-    (fun idx => buildExtTree (idx "wireBridges"))
-    (by simp [embedMod, embedTreeMod])) hwireB
-  have happB := appendBridges_meets (w := w) (hP_emb "appendBridges" (fun _ => appendBridges) (by simp [embedMod, embedTreeMod]))
-  have happV := appendVertexOutOrdered_meets (hP_emb "appendVertexOutOrdered"
-    (fun idx => appendVertexOutOrdered (idx "evalBucket"))
-    (by simp [embedMod, embedTreeMod])) hevalB
-  have hbuildO := buildOutExt_meets (hP_emb "buildOutExt"
-    (fun idx => buildOutExt (idx "appendVertexOutOrdered") (idx "appendBridges"))
-    (by simp [embedMod, embedTreeMod])) happV happB
-  have hcolB := collectBackProc_meets (w := w) (hP_emb "collectBack"
-    (fun idx => collectBackProc (idx "collectBack"))
-    (by simp [embedMod, embedTreeMod]))
-  have hemitE := emitEdgeRot_meets (w := w) (hP_emb "emitEdgeRot" (fun _ => emitEdgeRot) (by simp [embedMod, embedTreeMod]))
-  have hemitVE := emitVertexEdges_meets (hP_emb "emitVertexEdges"
-    (fun idx => emitVertexEdges (idx "emitEdgeRot"))
-    (by simp [embedMod, embedTreeMod])) hemitE
-  have hemitVR := emitVertexRot_meets (hP_emb "emitVertexRot"
-    (fun idx => emitVertexRot (idx "emitVertexEdges"))
-    (by simp [embedMod, embedTreeMod])) hemitVE
-  have hemitR := emitRotSystem_meets (hP_emb "emitRotSystem"
-    (fun idx => emitRotSystem (idx "emitVertexRot"))
-    (by simp [embedMod, embedTreeMod])) hemitVR
-  have hembPrep := embedPrepProc_meets (hP_emb "embedPrep"
-    (fun idx => embedPrepProc (idx "computeWitnesses") (idx "buildExtTree") (idx "buildOutExt"))
-    (by simp [embedMod, embedTreeMod])) hcompW hbuildT hbuildO
-  have hembFin := embedFinishProc_meets (hP_emb "embedFinish"
-    (fun idx => embedFinishProc (idx "collectBack") (idx "reverse") (idx "fill")
-      (idx "bucketGroup") (idx "emitRotSystem"))
-    (by simp [embedMod, embedTreeMod])) hcolB hrev hfill hbg hemitR
-  have hembP := embedProc_meets (hP_emb "embedProc"
-    (fun idx => embedProc (idx "embedPrep") (idx "embedFinish"))
-    (by simp [embedMod, embedTreeMod])) hembPrep hembFin
+  have htriv := emitTrivialRot_meets (w := w) (get_proc hP_emb "emitTrivialRot")
+  have hscanW := scanWitnesses_meets (w := w) (get_proc hP_emb "scanWitnesses")
+  have hcompW := computeWitnesses_meets (get_proc hP_emb "computeWitnesses") hscanW
+  have hevalB := evalBucket_meets (w := w) (get_proc hP_emb "evalBucket")
+  have hwireB := wireBridges_meets (w := w) (get_proc hP_emb "wireBridges")
+  have hbuildT := buildExtTree_meets (get_proc hP_emb "buildExtTree") hwireB
+  have happB := appendBridges_meets (w := w) (get_proc hP_emb "appendBridges")
+  have happV := appendVertexOutOrdered_meets (get_proc hP_emb "appendVertexOutOrdered") hevalB
+  have hbuildO := buildOutExt_meets (get_proc hP_emb "buildOutExt") happV happB
+  have hcolB := collectBackProc_meets (w := w) (get_proc hP_emb "collectBack")
+  have hemitE := emitEdgeRot_meets (w := w) (get_proc hP_emb "emitEdgeRot")
+  have hemitVE := emitVertexEdges_meets (get_proc hP_emb "emitVertexEdges") hemitE
+  have hemitVR := emitVertexRot_meets (get_proc hP_emb "emitVertexRot") hemitVE
+  have hemitR := emitRotSystem_meets (get_proc hP_emb "emitRotSystem") hemitVR
+  have hembPrep := embedPrepProc_meets (get_proc hP_emb "embedPrep") hcompW hbuildT hbuildO
+  have hembFin := embedFinishProc_meets (get_proc hP_emb "embedFinish") hcolB hrev hfill hbg hemitR
+  have hembP := embedProc_meets (get_proc hP_emb "embedProc") hembPrep hembFin
   -- `planarityEntryMod`
-  have hlpW := planarityLowpt_meets (hP_entry "planarityLowpt"
-    (fun idx => planarityLowpt (idx "initLowpts") (idx "propLowpts")
-      (idx "computeNestingDepth") (idx "sortOutEdges"))
-    (by simp [planarityEntryMod])) hinitLp hpropLp hcompNd hsortOut
-  have hsolW := planaritySolveWrap_meets (hP_entry "planaritySolveWrap"
-    (fun idx => planaritySolveWrap (idx "solveAll"))
-    (by simp [planarityEntryMod])) hsolveAll
-  have hembW := planarityEmbedWrap_meets (hP_entry "planarityEmbedWrap"
-    (fun idx => planarityEmbedWrap (idx "embedProc"))
-    (by simp [planarityEntryMod])) hembP
-  exact planarityEntry_meets (hP_entry "planarityEntry"
-    (fun idx => planarityEntry (idx "emitTrivialRot") (idx "dfsOrient")
-      (idx "planarityLowpt") (idx "planaritySolveWrap") (idx "planarityEmbedWrap"))
-    (by simp [planarityEntryMod])) htriv hdfs hlpW hsolW hembW
+  have hlpW := planarityLowpt_meets (get_proc hP_entry "planarityLowpt") hinitLp hpropLp hcompNd hsortOut
+  have hsolW := planaritySolveWrap_meets (get_proc hP_entry "planaritySolveWrap") hsolveAll
+  have hembW := planarityEmbedWrap_meets (get_proc hP_entry "planarityEmbedWrap") hembP
+  exact planarityEntry_meets (get_proc hP_entry "planarityEntry") htriv hdfs hlpW hsolW hembW
 
 end MinorDecomp.Planarity

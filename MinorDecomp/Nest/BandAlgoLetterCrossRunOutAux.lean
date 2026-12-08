@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunOutCJS
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunOutEmit
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunMainAux
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Framing, Bridge, and Layout Lemmas for Crosscap Stage (f) (`BandAlgoLetterCrossRunOutAux`)

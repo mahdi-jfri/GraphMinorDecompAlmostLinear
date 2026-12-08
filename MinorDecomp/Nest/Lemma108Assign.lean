@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Cut
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The assignment at level `2x`

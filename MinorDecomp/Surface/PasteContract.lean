@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.CellPaste
 public import MinorDecomp.Drivers.Contracts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The contract of the paste into a cell

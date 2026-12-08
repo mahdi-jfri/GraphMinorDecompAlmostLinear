@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Planarity.SolverMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Soundness and completeness of the Brandes constraint solver

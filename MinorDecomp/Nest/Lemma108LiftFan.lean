@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108LiftTx
 public import MinorDecomp.Nest.Lemma108Fan
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lifting child fans to the parent

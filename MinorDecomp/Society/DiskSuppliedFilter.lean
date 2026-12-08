@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Society.DiskSuppliedDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`, supplied `B`) — `Option`-indexed view of `planarityAndFilterSpec`

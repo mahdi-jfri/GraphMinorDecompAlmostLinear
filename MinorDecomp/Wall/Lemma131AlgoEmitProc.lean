@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131AlgoEmit
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The output words of Lemma 13.1: the procedure

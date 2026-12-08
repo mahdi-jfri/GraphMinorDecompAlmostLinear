@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownMultRefine
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The classes of a list of hyperedges by vertex set (Lemma 9.4)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.GallaiJumps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Transport of the forest program's paths

@@ -7,6 +7,7 @@ public import WordRAM.Sep.Layouts
 public import WordRAM.Syntax
 public import WordRAM.Std.ListFacts
 import WordRAM.Cost.Dominated
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM primitives for linear-time `BaseMap` compression

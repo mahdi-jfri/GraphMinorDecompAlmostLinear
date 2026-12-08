@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.SphereSplitChild
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Inner-Merge Disk Cut for Child-Cylinder Extraction (`SphereInnerMerge`)

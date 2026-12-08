@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildBounds
 public import MinorDecomp.Nest.L107ChildPeelAlgoMain
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Word-RAM Helpers and Callee Contracts (`L107ChildPrepSpecs`)

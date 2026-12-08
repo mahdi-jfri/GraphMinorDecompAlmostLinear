@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TDToSBDLoop
 public import MinorDecomp.Lean.TDToSBDStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The room that the builder of Main Lemma 4.2 needs

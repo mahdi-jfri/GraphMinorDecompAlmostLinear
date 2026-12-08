@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleDet
 public import MinorDecomp.Nest.BandAlgoGlueRefine
 public import MinorDecomp.Surface.Lemma101Contracts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Table Layouts for Stages (a)–(c) of `bandLetterHandleRun`

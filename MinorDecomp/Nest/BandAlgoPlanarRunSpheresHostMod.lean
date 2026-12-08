@@ -9,6 +9,9 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresHostMain
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueChords
 public import MinorDecomp.Nest.BandAlgoLayersMain
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Module of Stage (e) of the Planar Picture (`lpRunSpheresHostMod`)
@@ -102,7 +105,8 @@ def lpRunSpheresHostMod : Module String :=
 
 end
 
-public theorem lpRunSpheresHostMod_names_nodup : lpRunSpheresHostMod.names.Nodup := by decide
+public theorem lpRunSpheresHostMod_names_nodup : lpRunSpheresHostMod.names.Nodup := by
+  fast_names_nodup
 
 public theorem lpRunSpheresHostMod_noRand : lpRunSpheresHostMod.NoRand :=
   Module.noRand_of_check fun _ => rfl
@@ -133,8 +137,8 @@ the cut, the join and the selector of `bandLayersMod`, and the peel of a map alo
 public theorem lpRunSpheresHostBase_of_placed {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw2 : 2 < 2 ^ w) (hBL : bandLayersMod.Placed p idx) (hGC : lcGlueChordsMod.Placed p idx)
     (hBC : bandCropMod.Placed p idx) : LpRunSpheresHostBase w p idx :=
-  ⟨layerCopyOff_meets (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)),
-    layerMarkSlice_meets (hBL.get (n := "bl.markSlice") (by simp [bandLayersMod]; rfl)),
+  ⟨layerCopyOff_meets (get_proc hBL "bl.copyOff"),
+    layerMarkSlice_meets (get_proc hBL "bl.markSlice"),
     bandLayersMod_sideMasks_meets hw2 hBL, bandLayersMod_opening_meets hBL,
     bandLayersMod_outMasks_meets hBL, bandLayersMod_cut_meets hBL, bandLayersMod_join_meets hBL,
     bandLayersMod_sel_meets hBL, lcGlueChordsMod_peelCycle_meets hw2 hGC hBC⟩
@@ -158,7 +162,7 @@ theorem lpRunSpheresHostMod_fetch {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lpRunSpheresHostMod.Placed p idx) (hB : LpRunSpheresHostBase w p idx) :
     Meets w p (idx "lpRunSpheresFetch") ((lpRunSpheresFetchSpec w).withCost fun x _ =>
       lpRunSpheresFetchCost (x.1.getD x.2 []).length) :=
-  lpRunSpheresFetch_meets (hpl.get (n := "lpRunSpheresFetch") (by simp [lpRunSpheresHostMod]; rfl))
+  lpRunSpheresFetch_meets (get_proc hpl "lpRunSpheresFetch")
     hB.1
 
 /-- The peel of one opening sphere (`lpPeelSphere`) in the module. -/
@@ -168,22 +172,22 @@ theorem lpRunSpheresHostMod_peelSphere {w : ℕ} {p : Program} {idx : String →
       lpPeelSphereCost x) := by
   have hcp := hB.1
   have hmp := lcMapSliceOff_meets (w := w)
-    (hpl.get (n := "lp.mapSliceOff") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lp.mapSliceOff")
   have hcc := lcCopyCsrItem_meets
-    (hpl.get (n := "lp.copyCsrItem") (by simp [lpRunSpheresHostMod]; rfl)) hcp
+    (get_proc hpl "lp.copyCsrItem") hcp
   have harr := lpFilterSphereArrays_meets
-    (hpl.get (n := "lpFilterSphereArrays") (by simp [lpRunSpheresHostMod]; rfl)) hcc
+    (get_proc hpl "lpFilterSphereArrays") hcc
   have hrm := lpRemapChordRow_meets
-    (hpl.get (n := "lpRemapChordRow") (by simp [lpRunSpheresHostMod]; rfl)) hcp hmp
+    (get_proc hpl "lpRemapChordRow") hcp hmp
   have hch := lpFilterSphereChTab_meets
-    (hpl.get (n := "lpFilterSphereChTab") (by simp [lpRunSpheresHostMod]; rfl)) hrm
+    (get_proc hpl "lpFilterSphereChTab") hrm
   have hfi := lpFilterSphereCells_meets
-    (hpl.get (n := "lpFilterSphereCells") (by simp [lpRunSpheresHostMod]; rfl)) harr hch
+    (get_proc hpl "lpFilterSphereCells") harr hch
   have hfl := lcFlagLabels_meets (w := w)
-    (hpl.get (n := "lp.flagLabels") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lp.flagLabels")
   have hmt := lpMapSphereTraces_meets
-    (hpl.get (n := "lpMapSphereTraces") (by simp [lpRunSpheresHostMod]; rfl)) hmp hfl
-  exact lpPeelSphere_meets (hpl.get (n := "lpPeelSphere") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpMapSphereTraces") hmp hfl
+  exact lpPeelSphere_meets (get_proc hpl "lpPeelSphere")
     hB.2.2.2.2.2.2.2.2 hfi hmt
 
 /-- One opening sphere (`lpRunSpheresSphAt`) in the module. -/
@@ -194,23 +198,23 @@ theorem lpRunSpheresHostMod_sphAt {w : ℕ} {p : Program} {idx : String → ℕ}
   have hcp := hB.1
   have hfe := lpRunSpheresHostMod_fetch hpl hB
   have hpt := lpRunSpheresPtrs_meets (w := w)
-    (hpl.get (n := "lpRunSpheresPtrs") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpRunSpheresPtrs")
   have hpe := lpRunSpheresPeel_meets
-    (hpl.get (n := "lpRunSpheresPeel") (by simp [lpRunSpheresHostMod]; rfl)) hpt
+    (get_proc hpl "lpRunSpheresPeel") hpt
     (lpRunSpheresHostMod_peelSphere hpl hB)
   have hen := lpRunSpheresEnc_meets
-    (hpl.get (n := "lpRunSpheresEnc") (by simp [lpRunSpheresHostMod]; rfl)) hcp
+    (get_proc hpl "lpRunSpheresEnc") hcp
   have hco := lpRunSpheresCopy_meets
-    (hpl.get (n := "lpRunSpheresCopy") (by simp [lpRunSpheresHostMod]; rfl)) hen hcp
+    (get_proc hpl "lpRunSpheresCopy") hen hcp
   have hlv := lpRunSpheresLevel_meets
-    (hpl.get (n := "lpRunSpheresLevel") (by simp [lpRunSpheresHostMod]; rfl)) hfe hB.2.2.1
+    (get_proc hpl "lpRunSpheresLevel") hfe hB.2.2.1
   have hma := lpRunSpheresMasks_meets
-    (hpl.get (n := "lpRunSpheresMasks") (by simp [lpRunSpheresHostMod]; rfl)) hlv
+    (get_proc hpl "lpRunSpheresMasks") hlv
   have hsp := lpRunSpheresSph_meets
-    (hpl.get (n := "lpRunSpheresSph") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpRunSpheresSph")
     hB.2.2.2.1 hfe hpe hco hma
   exact lpRunSpheresSphAt_meets
-    (hpl.get (n := "lpRunSpheresSphAt") (by simp [lpRunSpheresHostMod]; rfl)) hsp
+    (get_proc hpl "lpRunSpheresSphAt") hsp
 
 /-- The host peel (`lpRunHostAt`) in the module. -/
 theorem lpRunSpheresHostMod_hostAt {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -219,25 +223,25 @@ theorem lpRunSpheresHostMod_hostAt {w : ℕ} {p : Program} {idx : String → ℕ
       lpRunHostAtCost x.1) := by
   have hcp := hB.1
   have hmp := lcMapSliceOff_meets (w := w)
-    (hpl.get (n := "lp.mapSliceOff") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lp.mapSliceOff")
   have hec := lcEmitCell_meets
-    (hpl.get (n := "lp.emitCell") (by simp [lpRunSpheresHostMod]; rfl)) hcp
+    (get_proc hpl "lp.emitCell") hcp
   have heh := lcEmitHoleCell_meets
-    (hpl.get (n := "lp.emitHoleCell") (by simp [lpRunSpheresHostMod]; rfl)) hcp
+    (get_proc hpl "lp.emitHoleCell") hcp
   have hoc := lpEmitHostOutCells_meets
-    (hpl.get (n := "lpEmitHostOutCells") (by simp [lpRunSpheresHostMod]; rfl)) hec
+    (get_proc hpl "lpEmitHostOutCells") hec
   have hem := bandEmitEncodedMap_meets (w := w)
-    (hpl.get (n := "lp.emitMap") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lp.emitMap")
   have her := lpEmitHostRend_meets
-    (hpl.get (n := "lpEmitHostRend") (by simp [lpRunSpheresHostMod]; rfl)) hem hoc heh
+    (get_proc hpl "lpEmitHostRend") hem hoc heh
   have hph := lpPeelHost_meets
-    (hpl.get (n := "lpPeelHost") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpPeelHost")
     hB.2.2.2.2.2.2.2.2 hmp her
   have hpt := lpRunHostPtrs_meets (w := w)
-    (hpl.get (n := "lpRunHostPtrs") (by simp [lpRunSpheresHostMod]; rfl))
-  have hho := lpRunHost_meets (hpl.get (n := "lpRunHost") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpRunHostPtrs")
+  have hho := lpRunHost_meets (get_proc hpl "lpRunHost")
     (lpRunSpheresHostMod_fetch hpl hB) hpt hph
-  exact lpRunHostAt_meets (hpl.get (n := "lpRunHostAt") (by simp [lpRunSpheresHostMod]; rfl)) hho
+  exact lpRunHostAt_meets (get_proc hpl "lpRunHostAt") hho
 
 /-- The band outputs (`lpRunSpheresBandAt`) in the module. -/
 theorem lpRunSpheresHostMod_bandAt {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -246,23 +250,23 @@ theorem lpRunSpheresHostMod_bandAt {w : ℕ} {p : Program} {idx : String → ℕ
       lpRunSpheresBandAtCost x.1) := by
   obtain ⟨hcp, hms, -, -, hom, hct, hjn, hsl, -⟩ := hB
   have hcy := lpRunSpheresCylPart_meets
-    (hpl.get (n := "lpRunSpheresCylPart") (by simp [lpRunSpheresHostMod]; rfl)) hcp
+    (get_proc hpl "lpRunSpheresCylPart") hcp
   have hun := lcRunUnpackGraphEdges_meets (w := w)
-    (hpl.get (n := "lp.unpackEdges") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lp.unpackEdges")
   have hou := lpRunSpheresOut_meets
-    (hpl.get (n := "lpRunSpheresOut") (by simp [lpRunSpheresHostMod]; rfl)) hcy hun hms hom
+    (get_proc hpl "lpRunSpheresOut") hcy hun hms hom
   have hnm := lcNodeMask_meets (w := w)
-    (hpl.get (n := "lp.nodeMask") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lp.nodeMask")
   have hmk := lpRunSpheresMarks_meets
-    (hpl.get (n := "lpRunSpheresMarks") (by simp [lpRunSpheresHostMod]; rfl)) hms hnm
+    (get_proc hpl "lpRunSpheresMarks") hms hnm
   have hst := lpRunSpheresCutStep_meets
-    (hpl.get (n := "lpRunSpheresCutStep") (by simp [lpRunSpheresHostMod]; rfl)) hct hjn
+    (get_proc hpl "lpRunSpheresCutStep") hct hjn
   have hcu := lpRunSpheresCuts_meets
-    (hpl.get (n := "lpRunSpheresCuts") (by simp [lpRunSpheresHostMod]; rfl)) hst
+    (get_proc hpl "lpRunSpheresCuts") hst
   have hba := lpRunSpheresBand_meets
-    (hpl.get (n := "lpRunSpheresBand") (by simp [lpRunSpheresHostMod]; rfl)) hou hmk hcu hsl
+    (get_proc hpl "lpRunSpheresBand") hou hmk hcu hsl
   exact lpRunSpheresBandAt_meets
-    (hpl.get (n := "lpRunSpheresBandAt") (by simp [lpRunSpheresHostMod]; rfl)) hba
+    (get_proc hpl "lpRunSpheresBandAt") hba
 
 /-- The procedure `"lpRunSpheresHost"` of the module meets the spec of stage (e) in every
 placement of the module, when the library procedures that it calls meet their specs. -/
@@ -271,15 +275,15 @@ public theorem lpRunSpheresHostMod_meets {w : ℕ} {p : Program} {idx : String �
     Meets w p (idx "lpRunSpheresHost") ((lpRunSpheresHostSpec w).withCost fun x _ =>
       lpRunSpheresHostCost x.1 x.2.1) := by
   have hca := lpRunSpheresCap_meets (w := w)
-    (hpl.get (n := "lpRunSpheresCap") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpRunSpheresCap")
   have hsd := lpRunSpheresSphDesc_meets (w := w)
-    (hpl.get (n := "lpRunSpheresSphDesc") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpRunSpheresSphDesc")
   have htl := lpRunSpheresDescTail_meets (w := w)
-    (hpl.get (n := "lpRunSpheresDescTail") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpRunSpheresDescTail")
   have hda := lpRunSpheresDescAt_meets
-    (hpl.get (n := "lpRunSpheresDescAt") (by simp [lpRunSpheresHostMod]; rfl)) hsd htl
+    (get_proc hpl "lpRunSpheresDescAt") hsd htl
   exact lpRunSpheresHost_meets
-    (hpl.get (n := "lpRunSpheresHost") (by simp [lpRunSpheresHostMod]; rfl)) hca
+    (get_proc hpl "lpRunSpheresHost") hca
     (lpRunSpheresHostMod_sphAt hpl hB) (lpRunSpheresHostMod_hostAt hpl hB)
     (lpRunSpheresHostMod_bandAt hpl hB) hda
 
@@ -304,7 +308,7 @@ public theorem lpRunSpheresHostMod_main_meets_of {w : ℕ} {p : Program}
     Meets w p (idx "lpRunSpheresHostMain") ((lpRunMainSpheresHostSpec w C_sh C_strip).withCost
       fun x _ => planarPictureCost C_sh x.1) :=
   lpRunSpheresHostMain_meets_of hfacts
-    (hpl.get (n := "lpRunSpheresHostMain") (by simp [lpRunSpheresHostMod]; rfl))
+    (get_proc hpl "lpRunSpheresHostMain")
     (fun hw2 => lpRunSpheresHostMod_meets hpl
       (lpRunSpheresHostBase_congr hag (lpRunSpheresHostBase_of_placed hw2 hBL hGC hBC)))
 

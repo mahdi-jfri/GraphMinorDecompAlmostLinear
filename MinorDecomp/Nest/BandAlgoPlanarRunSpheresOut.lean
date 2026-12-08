@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropA
 public import MinorDecomp.Nest.BandAlgoGlueAlign
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Out Masks of the Band (`lpRunSpheresOut`)

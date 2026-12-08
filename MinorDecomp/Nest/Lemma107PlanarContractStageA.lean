@@ -9,6 +9,8 @@ public import MinorDecomp.Nest.BandAlgoPlanarModCrop
 public import MinorDecomp.Nest.BandAlgoPlanarPictureMod
 import MinorDecomp.Nest.L107ChildMod
 import MinorDecomp.Nest.BandAlgoPlanarRunPackMod
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Discharging Stages (a), (f), the Picture Module, and the Children Module of
@@ -145,10 +147,10 @@ theorem lemma107PlanarContract_of_stages_ef
   have hPicBase : ∀ (p : Program) (idx : String → ℕ), bandPlanarPictureMod.Placed p idx →
       lcGlueBaseMod.Placed p idx ∧ bandCropMod.Placed p idx ∧
       bandLayersMod.Placed p idx ∧ bandRectMod.Placed p idx := fun _ _ hpl =>
-    ⟨bandPlanarPictureMod_sub_placed hpl (m := lcGlueBaseMod) (by simp [lpFixedMods]),
-     bandPlanarPictureMod_sub_placed hpl (m := bandCropMod) (by simp [lpFixedMods]),
-     bandPlanarPictureMod_sub_placed hpl (m := bandLayersMod) (by simp [lpFixedMods]),
-     bandPlanarPictureMod_sub_placed hpl (m := bandRectMod) (by simp [lpFixedMods])⟩
+    ⟨bandPlanarPictureMod_sub_placed hpl (m := lcGlueBaseMod) (by first | mem_step | simp [lpFixedMods]),
+     bandPlanarPictureMod_sub_placed hpl (m := bandCropMod) (by first | mem_step | simp [lpFixedMods]),
+     bandPlanarPictureMod_sub_placed hpl (m := bandLayersMod) (by first | mem_step | simp [lpFixedMods]),
+     bandPlanarPictureMod_sub_placed hpl (m := bandRectMod) (by first | mem_step | simp [lpFixedMods])⟩
   have hChNoCore : "l107ChildCylCore" ∉ l107ChildMod.names := by
     change "l107ChildCylCore" ∉ l107ChildMod.procs.map Prod.fst
     simp [l107ChildMod]

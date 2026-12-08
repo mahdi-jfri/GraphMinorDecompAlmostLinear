@@ -2,7 +2,8 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterRays
 import all MinorDecomp.Nest.Lemma107LetterOfChords
-import MinorDecomp.Nest.PlanarGapRadials
+import MinorDecomp.Nest.LetterRaysSideCommon
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unpacking and direct gap radial path facts for a crosscap band
@@ -41,12 +42,6 @@ private theorem ring_B_node_in_piece (X : ch.PieceRing) {v : ℕ} (hv : X.B.IsNo
   · exact ⟨⟨1, by decide⟩, ch.S1.node_of_ν h1⟩
   · exact ⟨⟨2, by decide⟩, ch.W2.node_of_ν h2⟩
   · exact ⟨⟨3, by decide⟩, ch.S2.node_of_ν h3⟩
-
-private theorem mem_faceLabs_exists_sameFace {M : NodeMap} {f : Fin M.F} {v : ℕ}
-    (h : some v ∈ M.faceLabs f) : ∃ z : Fin M.F, M.SameFace f z ∧ M.lab z = some v := by
-  simp only [NodeMap.faceLabs, Map.faceFlags, List.mem_map, List.mem_ofFn] at h
-  obtain ⟨z, ⟨i, rfl⟩, hl⟩ := h
-  exact ⟨_, M.toMap.sameFace_faceStep_iterate f i.1, hl⟩
 
 private theorem unpack_sph_core (X : ch.PieceRing) (sph : BandSphere S.graph n)
     (hsM : sph.M = X.toChordRing.toRing.fin.A)
@@ -93,7 +88,7 @@ private theorem unpack_sph_core (X : ch.PieceRing) (sph : BandSphere S.graph n)
           exact List.getElem_mem _⟩
     obtain ⟨t, ht, hteq⟩ := List.mem_iff_getElem.mp hmem
     exact ⟨⟨t, ht⟩, hteq⟩
-  · apply mem_faceLabs_exists_sameFace
+  · apply letter_mem_faceLabs_exists_sameFace
     rw [X.toChordRing.toRing.ft_faceLabs]
     change some v ∈ X.B.faceLabs (X.fs 1)
     rw [X.hfs1]
@@ -139,15 +134,9 @@ theorem fOpen_lab_of_inG2 (sph : BandSphere S.graph n)
     (hports : sph.ports = [su.xR'] ++ su.prep.inG1 ++ [su.y1'] ++ su.Ls ++ [su.x1'] ++
       su.prep.inG2.reverse ++ [su.yR'] ++ su.Rs.reverse)
     {v : ℕ} (hv : v ∈ su.prep.inG2) :
-    ∃ z : Fin sph.M.F, sph.M.SameFace sph.fOpen z ∧ sph.M.lab z = some v := by
-  have hvp : v ∈ sph.ports := by
-    rw [hports]
-    simp only [List.mem_append, List.mem_reverse]
-    exact Or.inl (Or.inl (Or.inr hv))
-  obtain ⟨r, hr, pos, _, _, hlab⟩ := sph.ports_app
-  obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hvp
-  exact ⟨sph.M.faceStep^[pos ⟨i, hi⟩] r,
-    hr.trans (sph.M.toMap.sameFace_faceStep_iterate r _), hlab ⟨i, hi⟩⟩
+    ∃ z : Fin sph.M.F, sph.M.SameFace sph.fOpen z ∧ sph.M.lab z = some v :=
+  letter_fOpen_lab_of_mem_ports sph <| by
+    rw [hports]; simp only [List.mem_append, List.mem_reverse]; exact Or.inl (Or.inl (Or.inr hv))
 
 end
 
@@ -163,50 +152,6 @@ variable {S : Society} {R : Rendition} {T : TracedMap S R} {hR : R.IsRendition S
   {mP g2 : ℕ} {P_paths radX₀ radY₀ : Fin mP → Path} {radG2 : Fin g2 → Path}
   (su : LetterCrossSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ Fin.elim0 radG2)
   (sph : BandSphere S.graph n)
-
-private theorem sublist_dropLast_of_not_last {l a : List ℕ} (hane : a ≠ [])
-    (hsub : l.Sublist a) (hnl : a.getLast hane ∉ l) : l.Sublist a.dropLast := by
-  have hsp : a.dropLast ++ [a.getLast hane] = a := List.dropLast_append_getLast hane
-  rw [← hsp] at hsub
-  obtain ⟨l₁, l₂, hl, hs₁, hs₂⟩ := List.sublist_append_iff.mp hsub
-  have hl₂ : l₂ = [] := by
-    rcases List.sublist_singleton.mp hs₂ with h | h
-    · exact h
-    · exfalso
-      apply hnl
-      rw [hl, h]
-      simp
-  rw [hl, hl₂, List.append_nil]
-  exact hs₁
-
-private theorem firstContact_eq_getElem {Q : Path} {Cy : Cycle}
-    {t : ℕ} (ht : t < Q.verts.length) (htC : Q.verts[t]'ht ∈ Cy.verts) :
-    let idx := Q.verts.findIdx (fun v => decide (v ∈ Cy.verts))
-    idx ≤ t ∧ (∃ hidx : idx < Q.verts.length,
-      (firstContactPrefix Q Cy).last = Q.verts[idx]'hidx ∧ Q.verts[idx]'hidx ∈ Cy.verts) := by
-  intro idx
-  have hle : idx ≤ t := by
-    by_contra hlt
-    have hnot := List.not_of_lt_findIdx (p := fun v => decide (v ∈ Cy.verts)) (xs := Q.verts)
-      (i := t) (by wr_omega)
-    simp only [decide_eq_false_iff_not] at hnot
-    exact hnot htC
-  have hidx_lt : idx < Q.verts.length := lt_of_le_of_lt hle ht
-  have hidx_mem : Q.verts[idx]'hidx_lt ∈ Cy.verts := by
-    have h := List.findIdx_getElem (p := fun v => decide (v ∈ Cy.verts)) (xs := Q.verts)
-      (w := hidx_lt)
-    simpa only [decide_eq_true_eq] using h
-  refine ⟨hle, hidx_lt, ?_, hidx_mem⟩
-  have hlen : (firstContactPrefix Q Cy).verts.length = idx + 1 := by
-    unfold firstContactPrefix
-    simp only [List.length_take]
-    wr_omega
-  rw [letterPath_last_eq (by wr_omega)]
-  unfold firstContactPrefix
-  simp only [List.getElem_take]
-  congr 1
-  simp only [List.length_take]
-  wr_omega
 
 private theorem mem_inner_of_side {v : ℕ} (hv : v ∈ su.Ls ∨ v ∈ su.Rs) :
     v ∈ (T.innerSubgraph arcChoice su.ext.rc.Γ_g).verts := by
@@ -282,57 +227,16 @@ theorem contacts (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr
     ∀ j < (radG2 k).verts.length,
       (radG2 k).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
         have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts →
-      j < su.cyc.fg2 k := by
-  have hfg := su.cyc.hfg2 k
-  obtain ⟨_, hCg, _, _, hrings⟩ := su.cyc.hG2_trim k
-  let i3 : Fin (3 * n + 3) := ⟨i.1, by wr_omega⟩
-  have hiff := (hrings i3).2
-  have hr_eq : (⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-      have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩ : Fin s) =
-      ⟨c + Wall.lemma106L p + 1 + 1 + i3.1, by
-        have := i3.2; have := bandStep_g_room hn hc_room; wr_omega⟩ := by
-    ext; dsimp only [i3]; wr_omega
-  rw [hD i, hr_eq]
-  constructor
-  · intro j hj
-    have hj_lt : j < (radG2 k).verts.length := lt_of_le_of_lt hj hfg
-    rw [List.getD_eq_getElem _ _ hj_lt]
-    have hv_out : (radG2 k).verts[j]'hj_lt ∈ ((radG2 k).subpath 0 (su.cyc.fg2 k)).verts :=
-      (Path.mem_subpath_verts_iff (Nat.zero_le _) hfg _).mpr ⟨j, Nat.zero_le _, hj, hj_lt, rfl⟩
-    have hv_full : (radG2 k).verts[j]'hj_lt ∈ (radG2 k).verts := List.getElem_mem hj_lt
-    have h := hiff ((radG2 k).verts[j]'hj_lt)
-    exact ⟨fun hD' => (h.mp ⟨hv_out, hD'⟩).2, fun hC' => (h.mpr ⟨hv_full, hC'⟩).2⟩
-  · intro j hj hC
-    rw [List.getD_eq_getElem _ _ hj] at hC
-    have hv_out : (radG2 k).verts[j]'hj ∈ ((radG2 k).subpath 0 (su.cyc.fg2 k)).verts :=
-      ((hiff _).mpr ⟨List.getElem_mem hj, hC⟩).1
-    obtain ⟨q, -, hq_le, hq_lt, hq_eq⟩ := (Path.mem_subpath_verts_iff (Nat.zero_le _) hfg _).mp hv_out
-    have hqj : q = j := (List.Nodup.getElem_inj_iff (su.hG2_orth k).1.1.2.1).mp hq_eq
-    subst hqj
-    rcases lt_or_eq_of_le hq_le with hlt | rfl
-    · exact hlt
-    · exfalso
-      have hne : (⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩ : Fin s) ≠
-          ⟨c + Wall.lemma106L p + 1 + 1 + i3.1, by
-            have := i3.2; have := bandStep_g_room hn hc_room; wr_omega⟩ := by
-        intro h; have := congrArg Fin.val h; dsimp only at this; wr_omega
-      exact Set.disjoint_left.mp (hN.disjoint _ _ hne) hCg hC
+      j < su.cyc.fg2 k :=
+  letter_ray_contacts (hn := hn) (hN := hN) (hc_room := hc_room) sph su.cyc.D hD (su.cyc.hfg2 k)
+    (su.hG2_orth k) (su.cyc.hG2_trim k).2.1 (fun i3 => ((su.cyc.hG2_trim k).2.2.2.2 i3).2) i
 
 /-- Step 5 (`ray_off`): up to `su.cyc.fg2 k`, `radG2 k` avoids the deletions `Z`. -/
 theorem ray_off (Z : Finset ℕ) (hZ : ∀ z ∈ Z, ∃ u ∈ su.ext.Z_g, z = su.ext.rc.emb.vEmb u)
     (k : Fin g2) (j : ℕ) (hj : j ≤ su.cyc.fg2 k) :
-    (radG2 k).verts.getD j 0 ∉ Z := by
-  intro hvZ
-  have hfg := su.cyc.hfg2 k
-  have hj_lt : j < (radG2 k).verts.length := lt_of_le_of_lt hj hfg
-  rw [List.getD_eq_getElem _ _ hj_lt] at hvZ
-  obtain ⟨u, hu, heq⟩ := hZ _ hvZ
-  have hv_img : (radG2 k).verts[j]'hj_lt ∈ su.ext.Z_g.image su.ext.rc.emb.vEmb :=
-    Finset.mem_image.mpr ⟨u, hu, heq.symm⟩
-  have hv_out : (radG2 k).verts[j]'hj_lt ∈ (T.outerSubgraph arcChoice su.ext.rc.Γ_g).verts :=
-    (su.cyc.hG2_trim k).2.2.2.1.2.2.2.1 _ ((Path.mem_subpath_verts_iff (Nat.zero_le _) hfg _).mpr
-      ⟨j, Nat.zero_le _, hj, hj_lt, rfl⟩)
-  exact su.prep.hZ1_miss_Og _ hv_img hv_out
+    (radG2 k).verts.getD j 0 ∉ Z :=
+  letter_ray_off su.ext.rc hZ su.prep.hZ1_miss_Og (su.cyc.hfg2 k)
+    (su.cyc.hG2_trim k).2.2.2.1.2.2.2.1 hj
 
 /-- Step 8 (`gap_order`): the first contacts of the gap radial paths with `sph.D i` appear in order
 along `sph.D i`. -/
@@ -343,31 +247,9 @@ theorem gap_order (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by w
   let i3 : Fin (3 * n + 3) := ⟨i.1, by wr_omega⟩
   let w : Fin g2 → ℕ := fun k => (firstContactPrefix (radG2 k) (sph.D i)).last
   have hw_props : ∀ k : Fin g2,
-      w k ∈ ((radG2 k).subpath 0 (su.cyc.fg2 k)).verts ∧ w k ∈ (su.cyc.D i3).verts := by
-    intro k
-    have hfg := su.cyc.hfg2 k
-    have hcont := contacts su sph hD k i
-    obtain ⟨a₀, a₁, ha01, ha1_lt, ha_iff, _⟩ := (su.hG2_orth k).2
-      ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-        have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩
-    have ha0_lt : a₀ < (radG2 k).verts.length := lt_of_le_of_lt ha01 ha1_lt
-    have ha0_C : (radG2 k).verts.getD a₀ 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-        have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts := by
-      rw [List.getD_eq_getElem _ _ ha0_lt]
-      exact (ha_iff ⟨a₀, ha0_lt⟩).mpr ⟨le_refl _, ha01⟩
-    have ha0_lt_fg : a₀ < su.cyc.fg2 k := hcont.2 a₀ ha0_lt ha0_C
-    have ha0_D : (radG2 k).verts[a₀]'ha0_lt ∈ (sph.D i).verts := by
-      rw [← List.getD_eq_getElem _ _ ha0_lt]
-      exact (hcont.1 a₀ (le_of_lt ha0_lt_fg)).mpr ha0_C
-    obtain ⟨hidx_le, hidx_lt, hlast_eq, hidx_D⟩ := firstContact_eq_getElem ha0_lt ha0_D
-    refine ⟨?_, by
-      change (firstContactPrefix (radG2 k) (sph.D i)).last ∈ _
-      rw [hlast_eq, ← hD i]
-      exact hidx_D⟩
-    change (firstContactPrefix (radG2 k) (sph.D i)).last ∈ _
-    rw [hlast_eq]
-    exact (Path.mem_subpath_verts_iff (Nat.zero_le _) hfg _).mpr
-      ⟨_, Nat.zero_le _, le_of_lt (lt_of_le_of_lt hidx_le ha0_lt_fg), hidx_lt, rfl⟩
+      w k ∈ ((radG2 k).subpath 0 (su.cyc.fg2 k)).verts ∧ w k ∈ (su.cyc.D i3).verts := fun k =>
+    letter_ray_gap_hw (hn := hn) (hN := hN) (hc_room := hc_room) sph su.cyc.D hD (su.cyc.hfg2 k)
+      (su.hG2_orth k) i (contacts su sph hD k i)
   have hsub_arcW : (List.ofFn w).Sublist (su.cyc.arcW i3).verts := su.cyc.hG2_order i3 w hw_props
   have harcW := su.cyc.harcW i3
   have hne_arcW : (su.cyc.arcW i3).verts ≠ [] := harcW.1.1
@@ -375,12 +257,9 @@ theorem gap_order (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by w
     intro hmem
     obtain ⟨k, hk⟩ := List.mem_ofFn.mp hmem
     have hlast_eq : (su.cyc.arcW i3).verts.getLast hne_arcW = (su.cyc.arcW i3).last := by
-      unfold Path.last
-      rw [List.getLastD_eq_getLast?, List.getLast?_eq_some_getLast hne_arcW]
-      rfl
+      unfold Path.last; rw [List.getLastD_eq_getLast?, List.getLast?_eq_some_getLast hne_arcW]; rfl
     have hradX : w k ∈ (su.radX (letterRailA hn i3)).verts := by
-      rw [hk, hlast_eq, harcW.2.2.2.1]
-      exact List.getElem_mem _
+      rw [hk, hlast_eq, harcW.2.2.2.1]; exact List.getElem_mem _
     have hradG : w k ∈ (radG2 k).verts := by
       obtain ⟨q, -, -, hq_lt, hq_eq⟩ :=
         (Path.mem_subpath_verts_iff (Nat.zero_le _) (su.cyc.hfg2 k) _).mp (hw_props k).1
@@ -390,7 +269,7 @@ theorem gap_order (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by w
     rw [letterAllRad_X, letterAllRad_G2] at hdisj
     exact Set.disjoint_left.mp hdisj hradX hradG
   have hsub_dl : (List.ofFn w).Sublist (su.cyc.arcW i3).verts.dropLast :=
-    sublist_dropLast_of_not_last hne_arcW hsub_arcW hlast_not
+    letter_sublist_dropLast_of_not_last hne_arcW hsub_arcW hlast_not
   have hsub_D : (List.ofFn w).Sublist (sph.D i).verts := by
     rw [hD i, su.cyc.hD_eq i3]
     unfold gluePathsToCycle
@@ -406,28 +285,9 @@ theorem leg_outside (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by
     (hj_D : (radG2 k).verts.getD j 0 ∈ (sph.D (BandSphere.top n)).verts) :
     ∀ v ∈ ((radG2 k).subpath 0 j).verts,
       v ∉ (T.ringClosedInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 3 * n + 1, by
-        have := bandStep_g_room hn hc_room; wr_omega⟩).verts := by
-  have hfg := su.cyc.hfg2 k
-  have hj_lt : j < (radG2 k).verts.length := lt_of_le_of_lt hj hfg
-  let r₁ : Fin s := ⟨c + Wall.lemma106L p + 1 + 3 * n + 1, by
-    have := bandStep_g_room hn hc_room; wr_omega⟩
-  let r₂ : Fin s := ⟨c + Wall.lemma106L p + 1 + (BandSphere.top n).1 + 1, by
-    have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; wr_omega⟩
-  have hr12 : r₁ < r₂ := Fin.mk_lt_mk.mpr (by dsimp only [r₁, r₂, BandSphere.top]; wr_omega)
-  have hj_C2 : (radG2 k).verts[j]'hj_lt ∈ (C r₂).verts := by
-    rw [← List.getD_eq_getElem _ _ hj_lt]
-    exact ((contacts su sph hD k (BandSphere.top n)).1 j hj).mp hj_D
-  obtain ⟨a₀_1, a₁_1, a₀_2, a₁_2, _, hlt12, _, _, hV1, hV2, hpref, _⟩ :=
-    T.lemma_10_3_part2_prefix hR su.hCyl arcChoice hs hN (su.hG2_orth k) hr12
-  have hj_le : j ≤ a₁_2 := ((hV2 ⟨j, hj_lt⟩).mp hj_C2).2
-  intro v hv hmem
-  obtain ⟨q, -, hqj, hq_lt, rfl⟩ := (Path.mem_subpath_verts_iff (Nat.zero_le _) hj_lt v).mp hv
-  have hq_le : q ≤ a₁_2 := le_trans hqj hj_le
-  rcases hmem with hI | hC1
-  · exact (hpref q hq_le).2 hI
-  · have hq1 := ((hV1 ⟨q, hq_lt⟩).mp hC1).1
-    dsimp only at hq1
-    wr_omega
+        have := bandStep_g_room hn hc_room; wr_omega⟩).verts :=
+  letter_ray_leg_outside su.hCyl (hn := hn) (hs := hs) (hc_room := hc_room) sph (su.cyc.hfg2 k)
+    (su.hG2_orth k) hj hj_D (contacts su sph hD k (BandSphere.top n)).1
 
 /-- Step 7 (`ray_orth`): if `j ≤ su.cyc.fg2 k` lies on `sph.D (BandSphere.top n)`, then the
 subpath of `radG2 k` from `j` to `su.cyc.fg2 k` is orthogonal to every level cycle `sph.D i`. -/
@@ -435,98 +295,10 @@ theorem ray_orth (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr
     (k : Fin g2) {j : ℕ} (hj : j ≤ su.cyc.fg2 k)
     (hj_D : (radG2 k).verts.getD j 0 ∈ (sph.D (BandSphere.top n)).verts)
     (i : Fin (3 * n + 2)) :
-    IsOrthogonalToCycle ((radG2 k).subpath j (su.cyc.fg2 k)) (sph.D i) := by
-  have hfg := su.cyc.hfg2 k
-  have hj_lt : j < (radG2 k).verts.length := lt_of_le_of_lt hj hfg
-  have hEL : (radG2 k).edges.length + 1 = (radG2 k).verts.length := (su.hG2_orth k).1.1.2.2.1
-  let i3 : Fin (3 * n + 3) := ⟨i.1, by wr_omega⟩
-  have hPout_orth : IsOrthogonalToCycle ((radG2 k).subpath 0 (su.cyc.fg2 k)) (sph.D i) := by
-    rw [hD i]
-    exact ((su.cyc.hG2_trim k).2.2.2.2 i3).1
-  obtain ⟨a₀, a₁, ha01, ha1_lt, hv_iff, he_iff⟩ := hPout_orth
-  have hPout_vlen : ((radG2 k).subpath 0 (su.cyc.fg2 k)).verts.length = su.cyc.fg2 k + 1 := by
-    simpa using Path.subpath_verts_length (radG2 k) 0 (su.cyc.fg2 k)
-  have hPout_elen : ((radG2 k).subpath 0 (su.cyc.fg2 k)).edges.length = su.cyc.fg2 k := by
-    simpa using Path.subpath_edges_length (radG2 k) 0 (su.cyc.fg2 k)
-  have hsub_vlen : ((radG2 k).subpath j (su.cyc.fg2 k)).verts.length = su.cyc.fg2 k - j + 1 :=
-    Path.subpath_verts_length (radG2 k) j (su.cyc.fg2 k)
-  have hsub_elen : ((radG2 k).subpath j (su.cyc.fg2 k)).edges.length = su.cyc.fg2 k - j :=
-    Path.subpath_edges_length (radG2 k) j (su.cyc.fg2 k)
-  have hv_iff' : ∀ q (hq : q ≤ su.cyc.fg2 k),
-      (radG2 k).verts[q]'(lt_of_le_of_lt hq hfg) ∈ (sph.D i).verts ↔ a₀ ≤ q ∧ q ≤ a₁ := by
-    intro q hq
-    have hget : ((radG2 k).subpath 0 (su.cyc.fg2 k)).verts[q]'(by wr_omega) =
-        (radG2 k).verts[q]'(lt_of_le_of_lt hq hfg) := by
-      simpa using Path.subpath_verts_getElem (P := radG2 k) (lo := 0) (hi := su.cyc.fg2 k)
-        (d := q) (by wr_omega) (by wr_omega)
-    rw [← hget]
-    exact hv_iff ⟨q, by wr_omega⟩
-  have he_iff' : ∀ q (hq : q < su.cyc.fg2 k),
-      (radG2 k).edges[q]'(by wr_omega) ∈ (sph.D i).edges ↔ a₀ ≤ q ∧ q < a₁ := by
-    intro q hq
-    have hget : ((radG2 k).subpath 0 (su.cyc.fg2 k)).edges[q]'(by wr_omega) =
-        (radG2 k).edges[q]'(by wr_omega) := by
-      simpa using Path.subpath_edges_getElem (P := radG2 k) (lo := 0) (hi := su.cyc.fg2 k)
-        (d := q) (by wr_omega) (by wr_omega)
-    rw [← hget]
-    exact he_iff ⟨q, by wr_omega⟩
-  -- Compare `j` with `a₀, a₁`: either `i = top n` (`a₀ ≤ j ≤ a₁`) or `i < top n` (`j < a₀`).
-  by_cases hitop : i = BandSphere.top n
-  · subst hitop
-    have hj_in : a₀ ≤ j ∧ j ≤ a₁ := by
-      rw [List.getD_eq_getElem _ _ hj_lt] at hj_D
-      exact (hv_iff' j hj).mp hj_D
-    refine ⟨0, a₁ - j, Nat.zero_le _, by wr_omega, ?_, ?_⟩
-    · intro q
-      have hget : ((radG2 k).subpath j (su.cyc.fg2 k)).verts[q] =
-          (radG2 k).verts[j + q.1]'(by wr_omega) :=
-        Path.subpath_verts_getElem (by wr_omega) (by wr_omega)
-      rw [hget, hv_iff' (j + q.1) (by wr_omega)]
-      wr_omega
-    · intro q
-      have hget : ((radG2 k).subpath j (su.cyc.fg2 k)).edges[q] =
-          (radG2 k).edges[j + q.1]'(by wr_omega) :=
-        Path.subpath_edges_getElem (by wr_omega) (by wr_omega)
-      rw [hget, he_iff' (j + q.1) (by wr_omega)]
-      wr_omega
-  · have hi_lt : i.1 < (BandSphere.top n).1 := by
-      have hi2 := i.2
-      have hne : i.1 ≠ 3 * n + 1 := fun h => hitop (Fin.ext h)
-      change i.1 < 3 * n + 1
-      wr_omega
-    let r₁ : Fin s := ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-      have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩
-    let r₂ : Fin s := ⟨c + Wall.lemma106L p + 1 + (BandSphere.top n).1 + 1, by
-      have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; wr_omega⟩
-    have hr12 : r₁ < r₂ := Fin.mk_lt_mk.mpr (by wr_omega)
-    obtain ⟨b₀_1, b₁_1, b₀_2, b₁_2, _, hlt12, _, _, hV1, hV2, _, _⟩ :=
-      T.lemma_10_3_part2_prefix hR su.hCyl arcChoice hs hN (su.hG2_orth k) hr12
-    have hj_C2 : (radG2 k).verts[j]'hj_lt ∈ (C r₂).verts := by
-      rw [← List.getD_eq_getElem _ _ hj_lt]
-      exact ((contacts su sph hD k (BandSphere.top n)).1 j hj).mp hj_D
-    have hj_le_b12 : j ≤ b₁_2 := ((hV2 ⟨j, hj_lt⟩).mp hj_C2).2
-    have ha0_le_fg : a₀ ≤ su.cyc.fg2 k := by wr_omega
-    have ha0_C1 : (radG2 k).verts[a₀]'(lt_of_le_of_lt ha0_le_fg hfg) ∈ (C r₁).verts := by
-      have ha0_D : (radG2 k).verts[a₀]'(lt_of_le_of_lt ha0_le_fg hfg) ∈ (sph.D i).verts :=
-        (hv_iff' a₀ ha0_le_fg).mpr ⟨le_refl _, ha01⟩
-      rw [← List.getD_eq_getElem _ _ (lt_of_le_of_lt ha0_le_fg hfg)]
-      exact ((contacts su sph hD k i).1 a₀ ha0_le_fg).mp (by
-        rw [List.getD_eq_getElem _ _ (lt_of_le_of_lt ha0_le_fg hfg)]; exact ha0_D)
-    have hb01_le_a0 : b₀_1 ≤ a₀ := ((hV1 ⟨a₀, lt_of_le_of_lt ha0_le_fg hfg⟩).mp ha0_C1).1
-    have hj_lt_a0 : j < a₀ := by wr_omega
-    refine ⟨a₀ - j, a₁ - j, by wr_omega, by wr_omega, ?_, ?_⟩
-    · intro q
-      have hget : ((radG2 k).subpath j (su.cyc.fg2 k)).verts[q] =
-          (radG2 k).verts[j + q.1]'(by wr_omega) :=
-        Path.subpath_verts_getElem (by wr_omega) (by wr_omega)
-      rw [hget, hv_iff' (j + q.1) (by wr_omega)]
-      wr_omega
-    · intro q
-      have hget : ((radG2 k).subpath j (su.cyc.fg2 k)).edges[q] =
-          (radG2 k).edges[j + q.1]'(by wr_omega) :=
-        Path.subpath_edges_getElem (by wr_omega) (by wr_omega)
-      rw [hget, he_iff' (j + q.1) (by wr_omega)]
-      wr_omega
+    IsOrthogonalToCycle ((radG2 k).subpath j (su.cyc.fg2 k)) (sph.D i) :=
+  letter_ray_orth su.hCyl (hn := hn) (hs := hs) (hN := hN) (hc_room := hc_room) sph (su.cyc.hfg2 k)
+    (su.hG2_orth k) (fun i' => (contacts su sph hD k i').1) hj hj_D i
+    (by rw [hD i]; exact ((su.cyc.hG2_trim k).2.2.2.2 ⟨i.1, by wr_omega⟩).1)
 
 end
 

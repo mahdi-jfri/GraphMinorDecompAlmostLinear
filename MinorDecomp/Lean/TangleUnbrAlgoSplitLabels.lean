@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoSplitInverse
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Updating local and arena edge labels after a chipping split

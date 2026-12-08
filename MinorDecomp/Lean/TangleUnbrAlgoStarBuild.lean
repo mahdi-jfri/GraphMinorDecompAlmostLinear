@@ -1,7 +1,8 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoStarInit
-public import MinorDecomp.Lean.TangleUnbrAlgoStarSemanticData
+public import MinorDecomp.Lean.TangleUnbrAlgoStarValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Semantic program contract for the initial star of Lemma 11.4

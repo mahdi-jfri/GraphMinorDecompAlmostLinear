@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.GrowWeights
 public import MinorDecomp.Society.CompactAlgoMath
 import MinorDecomp.Planar.Statement
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bucketing the children of Grow

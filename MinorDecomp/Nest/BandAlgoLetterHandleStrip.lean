@@ -9,6 +9,7 @@ public import MinorDecomp.Wall.StripCutsTrim
 import all MinorDecomp.Nest.WallStripBridge
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The drawn strip of a planar strip found by the strip program

@@ -5,9 +5,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoGlueHostRend
+import MinorDecomp.Nest.BandAlgoLetterRunHostPeel
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Single-Batch Far-Cell Emitter Wrapper (`BandAlgoLetterHandleRunHostEmit1`)
@@ -138,10 +140,6 @@ def lhRunHostEmitOneSpec (w : ℕ) : Spec LhRunHostEmitOneIn where
 
 end
 
-private lemma getElem_of_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h : l.getD i 0 = v) :
-    l[i]'hi = v := by
-  rw [← List.getD_eq_getElem l 0 hi]; exact h
-
 private def emitFarDirectSpec (w : ℕ) : Spec LhRunHostEmitOneIn where
   pre := fun x args =>
     let nc := x.cells.length
@@ -192,53 +190,25 @@ private lemma emitFar_direct {w : ℕ} {p : Program} {emitFarCellsP : ℕ}
       lcEmitFarCellsCost x.cells)) :
     Meets w p emitFarCellsP ((emitFarDirectSpec w).withCost fun x _ =>
       lcEmitFarCellsCost x.cells) := by
-  refine Meets.weaken hEF ?_
-  intro y args _ h c _ hpre
-  refine ⟨{ cells := y.cells, padP := [], padV := [], padE := [],
-            fAs := y.fAs, fBs := y.fBs, side := y.side, otn := y.otn, mpTab := y.mpTab,
-            pref := y.pref, cnt0 := y.cnt0, mOut := y.mOut }, ?_, ?_⟩
+  refine Meets.weaken hEF fun y args _ h c _ hpre =>
+    ⟨{ cells := y.cells, padP := [], padV := [], padE := [],
+       fAs := y.fAs, fBs := y.fBs, side := y.side, otn := y.otn, mpTab := y.mpTab,
+       pref := y.pref, cnt0 := y.cnt0, mOut := y.mOut }, ?_, ?_⟩
   · dsimp only [Spec.withCost, emitFarDirectSpec, lcEmitFarCellsSpec,
       LhRunHostEmitOneIn.emitted] at hpre ⊢
     rw [mul_comm _ ($ _), Assn.credits_mul_apply] at hpre ⊢
-    simp only [mul_assoc, List.append_nil] at hpre ⊢
-    obtain ⟨hP, hh⟩ := Assn.pure_mul_apply.mp hpre
-    refine (Assn.iSup_apply _ _ _).mpr ⟨y.pPF,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pPO,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pVF,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pVO,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pEF,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pEO,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pFA,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pFB,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pSide,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pOtn,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pMp,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pCells,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pCur, ?_⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-    exact Assn.pure_mul_apply.mpr ⟨hP, hh⟩
+    simp only [Assn.iSup_apply, mul_assoc, List.append_nil] at hpre ⊢
+    exact ⟨y.pPF, y.pPO, y.pVF, y.pVO, y.pEF, y.pEO, y.pFA, y.pFB,
+      y.pSide, y.pOtn, y.pMp, y.pCells, y.pCur, hpre⟩
   · intro v h' c' hpost
     dsimp only [Spec.withCost, lcEmitFarCellsSpec, emitFarDirectSpec,
       LhRunHostEmitOneIn.emitted] at hpre hpost ⊢
     rw [mul_comm _ ($ _), Assn.credits_mul_apply] at hpre
-    simp only [mul_assoc] at hpre
+    simp only [Assn.iSup_apply, mul_assoc, List.append_nil] at hpre hpost
     obtain ⟨⟨hargsY, _⟩, _⟩ := Assn.pure_mul_apply.mp hpre
-    obtain ⟨p1, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p2, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p3, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p4, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p5, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p6, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p7, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p8, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p9, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p10, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p11, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p12, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p13, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    simp only [mul_assoc, List.append_nil] at hpost
+    obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, hpost⟩ := hpost
     obtain ⟨⟨hargs, hret⟩, hh⟩ := Assn.pure_mul_apply.mp hpost
-    have hEq := hargs
-    rw [hargsY] at hEq
+    have hEq := hargs; rw [hargsY] at hEq
     simp only [List.cons.injEq] at hEq
     rcases hEq with ⟨_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, _⟩
     refine Assn.le_mul_gc _ _ _ ?_
@@ -276,20 +246,17 @@ theorem lhRunHostEmitOne_meets {w : ℕ} {p : Program} {fn emitFarCellsP : ℕ}
   obtain ⟨hw2, hpCNc, hpCPF, hpCPF1, hpCPF2, hpCPF3, hpCPF4, hpCPF5,
     ho1, ho2, ho3, ho4, ho5, hpR6, hpR7⟩ :=
     emitOne_load_bounds hoNc hoPF hr8 hpC hpR hw8
-  have hNc' := getElem_of_getD hoNc hNc
-  have hPF' := getElem_of_getD (by wr_omega) hPF
-  have hPO' := getElem_of_getD (by wr_omega) hPO
-  have hVF' := getElem_of_getD (by wr_omega) hVF
-  have hVO' := getElem_of_getD (by wr_omega) hVO
-  have hEFd' := getElem_of_getD (by wr_omega) hEFd
-  have hEO' := getElem_of_getD (by wr_omega) hEO
-  have hFA' := getElem_of_getD (by wr_omega) hFA
-  have hFB' := getElem_of_getD (by wr_omega) hFB
   dsimp only [lhRunHostEmitOneCost, LhRunHostEmitOneIn.roTabs]
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  rw [hNc'] at hnc; rw [hPF'] at hpPF_1; rw [hPO'] at hpPO_1
-  rw [hVF'] at hpVF_1; rw [hVO'] at hpVO_1; rw [hEFd'] at hpEF_1; rw [hEO'] at hpEO_1
-  rw [hFA'] at hpFA_1; rw [hFB'] at hpFB_1
+  rw [letterRunHost_getElem_eq_getD hoNc hNc] at hnc
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hPF] at hpPF_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hPO] at hpPO_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hVF] at hpVF_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hVO] at hpVO_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hEFd] at hpEF_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hEO] at hpEO_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hFA] at hpFA_1
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hFB] at hpFB_1
   subst nc pPF pPO pVF pVO pEF pEO pFA pFB
   sep_step from x
   dsimp only [lhRunHostEmitOneSpec, LhRunHostEmitOneIn.roTabs, Spec.withCost]

@@ -6,7 +6,9 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunPackMain
 import MinorDecomp.Nest.BandAlgoLayersCycleProcs
+import MinorDecomp.Wram.LinkAuto
 import MinorDecomp.Nest.BandAlgoGluePlanarSphere
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (f) Self-Contained Module for the Planar Picture Program (`lpRunPackMod`)
@@ -91,48 +93,48 @@ public theorem lpRunPackMod_block_meets {w : ℕ} {p : Program} {idx : String �
     Meets w p (idx "lpRunPack") ((lpRunPackBlockSpec w).withCost fun x _ =>
       lpRunPackCost x.1 x.2.1) := by
   have hcopy := layerCopyOff_meets (w := w)
-    (hpl.get (n := "bl.copyOff") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "bl.copyOff")
   have hcell := lcEmitCell_meets
-    (hpl.get (n := "lcEmitCell") (by simp [lpRunPackMod]; rfl)) hcopy
+    (get_proc hpl "lcEmitCell") hcopy
   have hpart := lpEmitEncPart_meets
-    (hpl.get (n := "lpEmitEncPart") (by simp [lpRunPackMod]; rfl)) hcopy
+    (get_proc hpl "lpEmitEncPart") hcopy
   have hcsr := lpEmitEncCsr_meets
-    (hpl.get (n := "lpEmitEncCsr") (by simp [lpRunPackMod]; rfl)) hpart
+    (get_proc hpl "lpEmitEncCsr") hpart
   have hfix := lpEmitEncFixed_meets
-    (hpl.get (n := "lpEmitEncFixed") (by simp [lpRunPackMod]; rfl)) hpart
+    (get_proc hpl "lpEmitEncFixed") hpart
   have hlook := lpChordLookup10Proc_meets (w := w)
-    (hpl.get (n := "lpChordLookup10Proc") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "lpChordLookup10Proc")
   have hrow := lpEmitRefRow_meets
-    (hpl.get (n := "lpEmitRefRow") (by simp [lpRunPackMod]; rfl)) hlook
+    (get_proc hpl "lpEmitRefRow") hlook
   have hrefW := lpEmitRefWords_meets
-    (hpl.get (n := "lpEmitRefWords") (by simp [lpRunPackMod]; rfl)) hrow
+    (get_proc hpl "lpEmitRefWords") hrow
   have henc3 := lpEmitEnc3_meets (w := w)
-    (hpl.get (n := "lpEmitEnc3") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "lpEmitEnc3")
   have hcells := lpEmitSphereCells_meets
-    (hpl.get (n := "lpEmitSphereCells") (by simp [lpRunPackMod]; rfl)) hcell
+    (get_proc hpl "lpEmitSphereCells") hcell
   have hrefs := lpEmitSphereRefs_meets
-    (hpl.get (n := "lpEmitSphereRefs") (by simp [lpRunPackMod]; rfl)) hrefW
+    (get_proc hpl "lpEmitSphereRefs") hrefW
   have hpackS := lpPackSphereWords_meets
-    (hpl.get (n := "lpPackSphereWords") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "lpPackSphereWords")
     hpart henc3 hcells hrefs hcsr
   have henc1 := lpEmitEnc1_meets (w := w)
-    (hpl.get (n := "lpEmitEnc1") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "lpEmitEnc1")
   have henc2 := lpEmitEnc2_meets (w := w)
-    (hpl.get (n := "lpEmitEnc2") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "lpEmitEnc2")
   have hA := lpPackBandPartsA_meets
-    (hpl.get (n := "lpPackBandPartsA") (by simp [lpRunPackMod]; rfl)) hpart henc1
+    (get_proc hpl "lpPackBandPartsA") hpart henc1
   have hB1 := lpPackBandPartsB1_meets
-    (hpl.get (n := "lpPackBandPartsB1") (by simp [lpRunPackMod]; rfl)) hfix
+    (get_proc hpl "lpPackBandPartsB1") hfix
   have hB2 := lpPackBandPartsB2_meets
-    (hpl.get (n := "lpPackBandPartsB2") (by simp [lpRunPackMod]; rfl)) hpart henc2
+    (get_proc hpl "lpPackBandPartsB2") hpart henc2
   have hpackB := lpPackBandWords_meets
-    (hpl.get (n := "lpPackBandWords") (by simp [lpRunPackMod]; rfl)) hA hB1 hB2
+    (get_proc hpl "lpPackBandWords") hA hB1 hB2
   have hprepS := lpRunPackSphPrep_meets (w := w)
-    (hpl.get (n := "lpRunPackSphPrep") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "lpRunPackSphPrep")
   have hprepB := lpRunPackBandPrep_meets (w := w)
-    (hpl.get (n := "lpRunPackBandPrep") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "lpRunPackBandPrep")
   exact lpRunPack_block_meets
-    (hpl.get (n := "lpRunPack") (by simp [lpRunPackMod]; rfl)) hprepS hpackS hprepB hpackB
+    (get_proc hpl "lpRunPack") hprepS hpackS hprepB hpackB
 
 /-- **Verification of `"lpRunPackMain"` in `lpRunPackMod`:** in every placement of `lpRunPackMod`,
 `"lpRunPackMain"` meets `(lpRunMainPackSpec w).withCost fun x _ => lpRunPackMainCost x.1 x.2.1`. -/
@@ -141,7 +143,7 @@ public theorem lpRunPackMod_main_meets {w : ℕ} {p : Program} {idx : String →
     Meets w p (idx "lpRunPackMain")
       ((lpRunMainPackSpec w).withCost fun x _ => lpRunPackMainCost x.1 x.2.1) :=
   lpRunPackMain_meets
-    (hpl.get (n := "lpRunPackMain") (by simp [lpRunPackMod]; rfl))
+    (get_proc hpl "lpRunPackMain")
     (lpRunPackMod_block_meets hpl)
 
 /-- **Stage (f) closing-assembly theorem for `lpRunPackMod`:** matches the exact `hFM` hypothesis

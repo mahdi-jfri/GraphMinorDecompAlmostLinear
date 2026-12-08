@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineGraftBridge3f
 public import MinorDecomp.Dyn.WramRefineGraftBridge3c
 public import MinorDecomp.Dyn.WramRefineGraftBridge2c
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3b-4 Pure Semantic Bridge: Multi-Leaf Weighted Tree Loop

@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramStrengthenGeom
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rebuild Preconditions for `dynStrengthen` (`WramStrengthenRebuildPre`)

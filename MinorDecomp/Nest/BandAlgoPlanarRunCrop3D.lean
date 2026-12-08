@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCrop3C
 public import MinorDecomp.Nest.BandAlgoGlueOuter
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 3D: Outer Cells Extraction (`BandAlgoPlanarRunCrop3D`)

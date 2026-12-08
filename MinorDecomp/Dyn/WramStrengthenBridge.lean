@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramStrengthenRebuildPre
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Final `RefDynValid` Bridge for `dynStrengthen` (`WramStrengthenBridge`)

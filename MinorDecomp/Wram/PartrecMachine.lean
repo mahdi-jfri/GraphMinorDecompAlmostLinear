@@ -4,6 +4,7 @@ public import Mathlib.Computability.PartrecCode
 public import MinorDecomp.Drivers.AlmostLinear
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flat-table stack machine for `Nat.Partrec.Code`

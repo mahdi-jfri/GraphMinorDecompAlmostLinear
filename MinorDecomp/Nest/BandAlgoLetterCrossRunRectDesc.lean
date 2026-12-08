@@ -6,29 +6,26 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunTabs
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunTabs
-public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
+public import MinorDecomp.Nest.BandAlgoRunRect
 public import MinorDecomp.Wall.FlatTransAlgoStripTestProg
 import MinorDecomp.Nest.BandAlgoLetterCrossRunRectEq
 import MinorDecomp.Nest.BandAlgoStripRectRim
 import WordRAM.Sep.Tactic
-import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bridging `lhRunRectTabs` to `lcRunRectTabs` (`BandAlgoLetterCrossRunRectDesc`)
 
-Compares the generic rectangle output layout `lhRunRectTabs` (`BandAlgoLetterHandleRunTabs.lean`)
-produced by `bandStripRect` with the crosscap Stage (b) layout `lcRunRectTabs`
-(`BandAlgoLetterCrossRunTabs.lean`):
+Connects the shared Stage (b) rectangle runner (`BandAlgoRunRect.lean`) to the crosscap Stage (b)
+layout `lcRunRectTabs` (`BandAlgoLetterCrossRunTabs.lean`):
 
-- All 22 data tables (`pZl`, `pZMask`, `pSelAll`, `pRailsS`, `pRectT0..Lb`, `pRectFace..EO`,
-  `pRectVMask`, `pRectEMask`, `pInX..L`) are identical in content and format, so they pass through
-  zero-copy (`lcRunRectPtrsOfLh`, `lcRunRectTabs_of_lh`).
-- Only the 38-word descriptor permutes its four contiguous blocks (`[0..4]`, `[5..12]`, `[13..15]`,
-  `[16..37]`). `lcRunRectDescPerm` performs this 38-word permutation in constant time (`≤ 2000`
-  steps) using four calls to `layerCopyOff`.
-- `lcRunRect_masks_len` proves `rc2.rectVMask.length = idx.S.graph.n` and
-  `rc2.rectEMask.length = idx.S.graph.m` under the rendition hypotheses, yielding
-  `LcRunRectPtrs.Fits` directly from `LhRunRectPtrs.Fits` (`lcRunRectPtrs_fits_of_lh`).
+- All 22 data tables pass through zero-copy (`lcRunRectPtrsOfLh`, `lcRunRectTabs_of_lh`,
+  `lcRunRectPtrs_fits_of_lh`).
+- The 38-word descriptor permutation reuses `bandRectDescPerm` directly (`lcRunRectDescPerm`,
+  `lcRunRectDescPerm_meets`).
+- `lcRunRect_masks_len` proves exact mask lengths under the strip rendition hypotheses.
+- `lcRunCropTabs_split_rect`, `lcRunStripHitMem`, and `lcRunHitOut_unpack` interface with Stage (a)
+  and Stage 2a.
 -/
 
 namespace MinorDecomp
@@ -64,96 +61,34 @@ def lcRunRectPtrsOfLh (pLcDesc : ℕ) (po : LhRunRectPtrs) : LcRunRectPtrs where
   pInY := po.pInY
   pInL := po.pInL
 
-/-- Permute the 38-word `LhRunRectPtrs.desc` at `pLhDesc` into the 38-word `lcRunRectDesc` at
-`pLcDesc` in four contiguous `layerCopyOff` calls (`O(1)` time). -/
-wram_def lcRunRectDescPerm (copyOff : ℕ) (pLhDesc, pLcDesc) {
-  r := copyOff(pLhDesc, 16, pLcDesc, 0, 22)
-  r := copyOff(pLhDesc, 0, pLcDesc, 22, 5)
-  r := copyOff(pLhDesc, 13, pLcDesc, 27, 3)
-  r := copyOff(pLhDesc, 5, pLcDesc, 30, 8)
-  return 0
-}
+/-- Permute the 38-word `LhRunRectPtrs.desc` into `lcRunRectDesc` via the shared
+`bandRectDescPerm`. -/
+abbrev lcRunRectDescPerm (copyOff : ℕ) : Stmt := bandRectDescPerm copyOff
 
 /-- Constant time bound of `lcRunRectDescPerm`. -/
 def lcRunRectDescPermCost : ℕ := 2000
 
-/-- Specification of `lcRunRectDescPerm`: reads `po.desc rc2` at `pLhDesc` and writes
-`lcRunRectDesc idx st (lcRunRectPtrsOfLh pLcDesc po)` into 38 free words at `pLcDesc`. -/
-def lcRunRectDescPermSpec (w : ℕ) : Spec (Lemma107Idx × LetterCrossStripOut × LhRunRectPtrs) where
-  pre := fun (idx, st, po) args =>
-    let rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
-    ⨆ (pLcDesc : ℕ),
-      ⌜args = [po.pDesc, pLcDesc] ∧
-        po.pDesc + 38 < 2 ^ w ∧ pLcDesc + 38 < 2 ^ w⌝ *
-      Assn.list po.pDesc (po.desc rc2) * Assn.free pLcDesc 38
-  post := fun (idx, st, po) args ret =>
-    let rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
-    ⨆ (pLcDesc : ℕ),
-      ⌜args = [po.pDesc, pLcDesc] ∧ ret = 0⌝ *
-      Assn.list po.pDesc (po.desc rc2) *
-      Assn.list pLcDesc (lcRunRectDesc idx st (lcRunRectPtrsOfLh pLcDesc po))
+/-- Specification of `lcRunRectDescPerm` (the shared `bandRectDescPermSpec`). -/
+abbrev lcRunRectDescPermSpec (w : ℕ) : Spec (List ℕ) := bandRectDescPermSpec w
 
-end
-
-/-! ## Pure Permutation Lemma and Verification -/
-
-private theorem lcRunRectDesc_perm38 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15
-    a16 a17 a18 a19 a20 a21 a22 a23 a24 a25 a26 a27 a28 a29 a30 a31 a32 a33 a34 a35 a36 a37 : ℕ) :
-    let S := [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15,
-      a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33,
-      a34, a35, a36, a37]
-    let d0 := List.replicate 38 0
-    let d1 := d0.take 0 ++ (S.drop 16).take 22 ++ d0.drop (0 + 22)
-    let d2 := d1.take 22 ++ (S.drop 0).take 5 ++ d1.drop (22 + 5)
-    let d3 := d2.take 27 ++ (S.drop 13).take 3 ++ d2.drop (27 + 3)
-    let d4 := d3.take 30 ++ (S.drop 5).take 8 ++ d3.drop (30 + 8)
-    d4 = [a16, a17, a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32,
-      a33, a34, a35, a36, a37, a0, a1, a2, a3, a4, a13, a14, a15, a5, a6, a7, a8, a9, a10,
-      a11, a12] := rfl
-
-public section
-
-/-- **Verification of `lcRunRectDescPerm`:** permutes the 38-word rectangle descriptor in constant
-time `2000`. -/
+/-- **Verification of `lcRunRectDescPerm`:** directly from `bandRectDescPerm_meets`. -/
 theorem lcRunRectDescPerm_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     (hp : p.procs[fn]? = some (lcRunRectDescPerm copyOff))
     (hCopy : Meets w p copyOff ((layerCopyOffSpec w).withCost fun x _ => 45 * x.2.2.1 + 20)) :
-    Meets w p fn ((lcRunRectDescPermSpec w).withCost fun _ _ => lcRunRectDescPermCost) := by
-  sep_enter ⟨idx, st, po⟩ with hpLh hpLc
-  dsimp only [lcRunRectDescPermCost]
-  wr_set rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st with hrc2
-  wr_set S := po.desc rc2 with hS
-  have hSL : S.length = 38 := rfl
-  let d0 : List ℕ := List.replicate 38 0
-  let d1 : List ℕ := d0.take 0 ++ (S.drop 16).take 22 ++ d0.drop (0 + 22)
-  let d2 : List ℕ := d1.take 22 ++ (S.drop 0).take 5 ++ d1.drop (22 + 5)
-  let d3 : List ℕ := d2.take 27 ++ (S.drop 13).take 3 ++ d2.drop (27 + 3)
-  let d4 : List ℕ := d3.take 30 ++ (S.drop 5).take 8 ++ d3.drop (30 + 8)
-  have hd0L : d0.length = 38 := rfl
-  have hd1L : d1.length = 38 := by simp [d1, d0, hSL]
-  have hd2L : d2.length = 38 := by simp [d2, hd1L, hSL]
-  have hd3L : d3.length = 38 := by simp [d3, hd2L, hSL]
-  have hFinal : d4 = lcRunRectDesc idx st (lcRunRectPtrsOfLh pLcDesc po) := by
-    dsimp only [d4, d3, d2, d1, d0, S, LhRunRectPtrs.desc, lcRunRectDesc, lcRunRectPtrsOfLh, hrc2]
-    exact lcRunRectDesc_perm38 ..
-  sep_apply (show Assn.free pLcDesc 38 = Assn.list pLcDesc d0 from rfl)
-  sep_step from (S, 16, 22, d0, 0)
-  sep_step from (S, 0, 5, d1, 22)
-  sep_step from (S, 13, 3, d2, 27)
-  sep_step from (S, 5, 8, d3, 30)
-  rw [show d3.take 30 ++ (S.drop 5).take 8 ++ d3.drop (30 + 8) = d4 from rfl, hFinal]
-  sep_run
+    Meets w p fn ((lcRunRectDescPermSpec w).withCost fun _ _ => lcRunRectDescPermCost) :=
+  bandRectDescPerm_meets hp hCopy
 
-/-- Zero-copy conversion from `lhRunRectTabs` plus the permuted `lcRunRectDesc` at `pLcDesc` to
+/-- Zero-copy conversion from `lhRunRectTabs` plus the permuted descriptor at `pLcDesc` to
 `lcRunRectTabs` (discarding the old `LhRunRectPtrs` descriptor into `Assn.gc`). -/
 theorem lcRunRectTabs_of_lh (idx : Lemma107Idx) (st : LetterCrossStripOut)
     (po : LhRunRectPtrs) (pLcDesc : ℕ) :
     let rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
-    Assn.list pLcDesc (lcRunRectDesc idx st (lcRunRectPtrsOfLh pLcDesc po)) *
+    Assn.list pLcDesc (bandRectDescPermList (po.desc rc2)) *
       lhRunRectTabs idx.S.graph rc2 po ≤
       lcRunRectTabs idx st (lcRunRectPtrsOfLh pLcDesc po) * Assn.gc := by
   intro rc2
-  dsimp only [lhRunRectTabs, lcRunRectTabs, lcRunRectPtrsOfLh]
+  dsimp only [lhRunRectTabs, lcRunRectTabs, lcRunRectPtrsOfLh, bandRectDescPermList,
+    LhRunRectPtrs.desc, lcRunRectDesc]
   sep_entail
 
 /-- Under the strip rendition hypotheses, the Stage (b) vertex and edge masks have exact lengths
@@ -260,7 +195,7 @@ theorem lcRunCropTabs_split_rect (idx : Lemma107Idx) (pt : LcRunCropPtrs) :
 
 /-- Memory footprint of `flatBlockHitOut` after unpacking `(M_V, M_E, R_st, rPtr)` for the
 crosscap strip output `st : LetterCrossStripOut` (with `st.YQ.reverse` stored at `outBuf + 8 + sLen`). -/
-@[expose] def lcRunStripHitMem (outBuf newHp : ℕ) (S : Society) (st : LetterCrossStripOut)
+def lcRunStripHitMem (outBuf newHp : ℕ) (S : Society) (st : LetterCrossStripOut)
     (rPtr : ℕ) : Assn :=
   let n := S.graph.n
   let m := S.graph.m
@@ -306,38 +241,6 @@ theorem lcRunHitOut_unpack (outBuf newHp : ℕ) (S : Society) (Z : Finset ℕ) (
         lcRunStripHitMem outBuf newHp S ⟨M_Z, Q_orig, XQ, YQ, M_V, M_E, R_st⟩ rPtr := by
   unfold flatBlockHitOut lcRunStripHitMem
   simp only [mul_assoc]
-
-/-- Opaque remainder of `lcRunStripHitMem` untouched by `bandStripRect`. -/
-def lcRunStripHitMemRest (outBuf newHp : ℕ) (S : Society) (st : LetterCrossStripOut) : Assn :=
-  let n := S.graph.n
-  let m := S.graph.m
-  let sLen := S.sites.length
-  let origV := subOrigV n (markPred st.M_V)
-  let origE := maskOrigE S.graph st.M_E
-  (outBuf + 2 ↦ 1) * (outBuf + 3 ↦ origV.length) * (outBuf + 4 ↦ origE.length) *
-  (outBuf + 6 ↦ st.R_st.encode.length) * (outBuf + 7 ↦ newHp) *
-  Assn.block (outBuf + 8 + st.XQ.length) (sLen - st.XQ.length) *
-  Assn.block (outBuf + 8 + sLen + st.YQ.reverse.length) (sLen - st.YQ.reverse.length) *
-  Assn.list (outBuf + 8 + 2 * sLen + n + m) origV *
-  Assn.block (outBuf + 8 + 2 * sLen + n + m + origV.length) (n - origV.length) *
-  Assn.list (outBuf + 8 + 2 * sLen + 2 * n + m) origE *
-  Assn.block (outBuf + 8 + 2 * sLen + 2 * n + m + origE.length) (m - origE.length)
-
-/-- Split `lcRunStripHitMem` into the three header cells and five strip tables read by
-`lcRunRect` / `bandStripRect` plus the opaque frame `lcRunStripHitMemRest`. -/
-theorem lcRunStripHitMem_split (outBuf newHp : ℕ) (S : Society) (st : LetterCrossStripOut)
-    (rPtr : ℕ) :
-    let n := S.graph.n
-    let sLen := S.sites.length
-    lcRunStripHitMem outBuf newHp S st rPtr =
-      (outBuf ↦ st.XQ.length) * (outBuf + 1 ↦ st.YQ.reverse.length) * (outBuf + 5 ↦ rPtr) *
-      Assn.list (outBuf + 8) st.XQ *
-      Assn.list (outBuf + 8 + sLen) st.YQ.reverse *
-      Assn.list (outBuf + 8 + 2 * sLen) st.M_V *
-      Assn.list (outBuf + 8 + 2 * sLen + n) st.M_E *
-      Assn.list rPtr st.R_st.encode *
-      lcRunStripHitMemRest outBuf newHp S st := by
-  apply le_antisymm <;> (dsimp only [lcRunStripHitMem, lcRunStripHitMemRest]; sep_entail)
 
 end
 

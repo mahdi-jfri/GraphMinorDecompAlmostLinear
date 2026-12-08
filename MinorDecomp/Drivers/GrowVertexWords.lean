@@ -5,6 +5,7 @@ public import WordRAM.Sep.CostSpec
 import WordRAM.Std.ListFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Restoring vertex words in place

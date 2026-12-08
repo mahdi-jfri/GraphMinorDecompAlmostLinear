@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.Linkedness
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closure exploration, exploration graph, collected components, and home bags (`[Dyn2023, §4.3]`)

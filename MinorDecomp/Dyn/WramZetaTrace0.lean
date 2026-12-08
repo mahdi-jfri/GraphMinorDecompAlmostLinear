@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramZetaTraceMath
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unique Vertex Marking and Appendix / 1-Child Traceback Matchers (`WramZetaTrace0`)

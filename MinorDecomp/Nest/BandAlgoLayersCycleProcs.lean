@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLayersTraceMath
 public import MinorDecomp.Nest.BandAlgoRectMain
 public import MinorDecomp.Nest.BandAlgoPasteTwo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Linear-Time Word-RAM Procedures for Level-Cycle Splicing & Tracing (P3)

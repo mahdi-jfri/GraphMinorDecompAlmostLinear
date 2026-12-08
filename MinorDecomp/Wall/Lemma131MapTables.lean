@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131Math
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # NodeMap array tables and concrete `IsDiskMap` chord-refinement definitions

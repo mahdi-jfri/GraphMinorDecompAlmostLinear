@@ -9,6 +9,7 @@ import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[KTW, Definition 5.5 and Corollary 8.2]`: Nested crosses force a grasped `K_p` minor

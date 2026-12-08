@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.CentroidMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Finding a bag that contains a given set: the mathematics (Korhonen, Lemma 3.16)

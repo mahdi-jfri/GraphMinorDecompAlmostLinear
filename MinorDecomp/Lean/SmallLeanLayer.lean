@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallLeanRow
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # All pairs at one distance (Lemma 15.22)

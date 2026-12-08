@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleCertTabs
 public import MinorDecomp.Nest.BandAlgoLetterChildCylTab
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child cylinder of the handle program (Lemma 10.7)

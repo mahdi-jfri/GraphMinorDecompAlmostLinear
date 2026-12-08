@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropC
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Restricted Linkage & Cycle `r0` Pullback (`BandAlgoLetterCrossRunCropD1`)

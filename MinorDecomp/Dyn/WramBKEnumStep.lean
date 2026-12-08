@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBKTrans
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Single-Candidate Step (`bkEnumStep`) for `bkEnumSize`

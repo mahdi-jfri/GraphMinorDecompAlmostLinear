@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Mso.WramBuildTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM tree-automaton evaluation, witness recovery, and witness decoding

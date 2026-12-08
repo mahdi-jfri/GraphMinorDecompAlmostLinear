@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.RocBagAssembleAlgo
 public import MinorDecomp.Folio.RocPrep
 public import MinorDecomp.TreeDecomp.BagOwnershipSub1
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Postorder tree mathematics and linear-size bounds for the rows-or-clique step of Lemma 14.1

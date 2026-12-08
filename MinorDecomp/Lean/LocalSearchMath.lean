@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.Linkedness
 public import MinorDecomp.Flow.Corollaries
 public import MinorDecomp.Lean.HGraphClosed
 import Mathlib.Data.Nat.Choose.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical foundations for Section 7

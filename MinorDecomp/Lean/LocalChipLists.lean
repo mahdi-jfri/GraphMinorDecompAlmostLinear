@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalChipMath
 import WordRAM.Std.ListFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Two list programs for Korhonen's Lemma 7.3

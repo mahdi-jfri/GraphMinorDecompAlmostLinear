@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarCertStrip
 public import MinorDecomp.Nest.Lemma107PlanarData
 public import MinorDecomp.Nest.BandAlgoPlanarRunMainFootprintBase
 public import Mathlib.Computability.Partrec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) of the Planar Picture Program: the Facts it Needs (`BandAlgoPlanarRunSpheresFacts`)

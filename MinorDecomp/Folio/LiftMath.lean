@@ -5,6 +5,7 @@ public import MinorDecomp.Folio.Exchange
 public import MinorDecomp.Folio.TableOpsMath
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematics of algorithmic lifting by exchange (Lemma 14.2, Section 14)

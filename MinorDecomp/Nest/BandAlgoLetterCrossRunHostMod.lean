@@ -7,6 +7,8 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostTop
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostSubMod
 public import MinorDecomp.Nest.L107ChildCylCoreSpec
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closed Stage (e) Module of the Crosscap Letter Program (`lcRunHostMod`)
@@ -68,7 +70,7 @@ theorem lcRunHostMod_names :
     lcRunHostMod.names = ["lcRunHostEmitAll", "lcRunHost"] ++ lcRunHostSubModNames := rfl
 
 theorem lcRunHostMod_names_nodup : lcRunHostMod.names.Nodup := by
-  rw [lcRunHostMod_names]; decide
+  rw [lcRunHostMod_names]; fast_names_nodup
 
 theorem lcRunHostMod_noRand : lcRunHostMod.NoRand := by
   intro q hq idx

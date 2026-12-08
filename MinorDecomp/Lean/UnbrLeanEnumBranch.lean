@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanEnumTwo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The branching of the second type (for Korhonen, Lemma 15.17)

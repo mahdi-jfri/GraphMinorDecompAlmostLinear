@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.SmallSocietyChecker
 public import WordRAM.Std.Bfs
 import WordRAM.Sep.Tactic
 import Mathlib.Logic.Relation
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Connecting flags in a rendition map

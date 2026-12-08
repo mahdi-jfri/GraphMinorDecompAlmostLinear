@@ -5,6 +5,7 @@ import MinorDecomp.Drivers.SmallSocietyModule
 import MinorDecomp.Drivers.Society
 import MinorDecomp.Wram.DerecDet
 import WordRAM.Entry
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 2.2 from module contracts (without recursion)

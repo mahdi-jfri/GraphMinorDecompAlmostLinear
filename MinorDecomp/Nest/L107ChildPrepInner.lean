@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildPrepRay
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # W2 Inner-Mask Row Loop Helpers (`L107ChildPrepInner`)

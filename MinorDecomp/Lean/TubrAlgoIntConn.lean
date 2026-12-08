@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TubrAlgoMath
 public import MinorDecomp.Lean.TubrAlgoTriv
 public import MinorDecomp.Lean.HGraphDelBd
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Internal connectedness test via linear-time BFS (`tubrCheckIntConn`)

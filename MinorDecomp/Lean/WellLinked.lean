@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Tangle
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Transitivity of well-linkedness (Korhonen, Section 6.1)

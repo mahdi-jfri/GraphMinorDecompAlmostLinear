@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Grid.ApexGridSpec
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime parameter computation for `[KPS, Lemma 5.7]`

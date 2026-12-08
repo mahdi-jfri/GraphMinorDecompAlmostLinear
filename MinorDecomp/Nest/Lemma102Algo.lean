@@ -4,6 +4,8 @@ public import MinorDecomp.Nest.Lemma102Contract
 public import MinorDecomp.Nest.Lemma108SplitOut
 import WordRAM.Entry
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.2 (Word-RAM Program): Fill a disk with few disjoint crossing pairs (`lem:classify-disk`)
@@ -1688,33 +1690,33 @@ theorem lemma102_contract (hRM : RootedMinorContract) (hCyl : CylinderContract)
     obtain ⟨hm_m, hinit_m, hprep_m, hsplit_m, hpaste_m⟩ :=
       hsp_meets w p (idx ∘ ("spl." ++ ·)) hw6 hpl_sp
     have hpow_proc : p.procs[idx "fill.powNat"]? = some (powNat (idx "fill.powNat")) :=
-      hpl_fill "fill.powNat" (fun idx => powNat (idx "fill.powNat")) (by simp [fillAlgoMod])
+      hpl_fill "fill.powNat" (fun idx => powNat (idx "fill.powNat")) (by first | mem_step | simp [fillAlgoMod])
     have hrun104_proc : p.procs[idx "fill.runL104"]? = some (runL104 (idx ("l104." ++ "crop.lemma104Main"))) :=
-      hpl_fill "fill.runL104" (fun idx => runL104 (idx ("l104." ++ "crop.lemma104Main"))) (by simp [fillAlgoMod])
+      hpl_fill "fill.runL104" (fun idx => runL104 (idx ("l104." ++ "crop.lemma104Main"))) (by first | mem_step | simp [fillAlgoMod])
     have hpt_proc : p.procs[idx "fill.prepTest"]? =
         some (fillPrepTest (idx ("spl." ++ prepEntry)) (idx "fill.runL104")) :=
       hpl_fill "fill.prepTest" (fun idx => fillPrepTest (idx ("spl." ++ prepEntry)) (idx "fill.runL104"))
-        (by simp [fillAlgoMod])
+        (by first | mem_step | simp [fillAlgoMod])
     have hmiss_proc : p.procs[idx "fill.miss"]? = some (fillMiss (idx ("cyl." ++ cylEntry))) :=
-      hpl_fill "fill.miss" (fun idx => fillMiss (idx ("cyl." ++ cylEntry))) (by simp [fillAlgoMod])
+      hpl_fill "fill.miss" (fun idx => fillMiss (idx ("cyl." ++ cylEntry))) (by first | mem_step | simp [fillAlgoMod])
     have hpasteW_proc : p.procs[idx "fill.paste"]? = some (fillPaste (idx ("spl." ++ pasteEntry))) :=
-      hpl_fill "fill.paste" (fun idx => fillPaste (idx ("spl." ++ pasteEntry))) (by simp [fillAlgoMod])
+      hpl_fill "fill.paste" (fun idx => fillPaste (idx ("spl." ++ pasteEntry))) (by first | mem_step | simp [fillAlgoMod])
     have hc2p_proc : p.procs[idx "fill.c2p"]? =
         some (fillChild2Paste (idx "fill.rec") (idx "fill.paste")) :=
-      hpl_fill "fill.c2p" (fun idx => fillChild2Paste (idx "fill.rec") (idx "fill.paste")) (by simp [fillAlgoMod])
+      hpl_fill "fill.c2p" (fun idx => fillChild2Paste (idx "fill.rec") (idx "fill.paste")) (by first | mem_step | simp [fillAlgoMod])
     have hhit_proc : p.procs[idx "fill.hit"]? =
         some (fillHit (idx "fill.rec") (idx ("spl." ++ splitEntry)) (idx "fill.c2p")) :=
       hpl_fill "fill.hit" (fun idx => fillHit (idx "fill.rec") (idx ("spl." ++ splitEntry))
-        (idx "fill.c2p")) (by simp [fillAlgoMod])
+        (idx "fill.c2p")) (by first | mem_step | simp [fillAlgoMod])
     have hrec_proc : p.procs[idx "fill.rec"]? =
         some (fillRec (idx "fill.prepTest") (idx "fill.miss") (idx "fill.hit")) :=
       hpl_fill "fill.rec" (fun idx => fillRec (idx "fill.prepTest")
-          (idx "fill.miss") (idx "fill.hit")) (by simp [fillAlgoMod])
+          (idx "fill.miss") (idx "fill.hit")) (by first | mem_step | simp [fillAlgoMod])
     have hmain_proc : p.procs[idx "fill.main"]? =
         some (fillMain (idx "fill.powNat") (idx ("spl." ++ mEntry))
           (idx ("spl." ++ initEntry)) (idx "fill.rec")) :=
       hpl_fill "fill.main" (fun idx => fillMain (idx "fill.powNat") (idx ("spl." ++ mEntry))
-          (idx ("spl." ++ initEntry)) (idx "fill.rec")) (by simp [fillAlgoMod])
+          (idx ("spl." ++ initEntry)) (idx "fill.rec")) (by first | mem_step | simp [fillAlgoMod])
     have hpow_m := powNat_meets (w := w) hpow_proc
     have hrec_m := fillRec_meets hm_ge hm_div32 hrec_proc hrun104_proc hpt_proc hmiss_proc
       hpasteW_proc hc2p_proc hhit_proc hprep_m h104_m hcyl_m hT3

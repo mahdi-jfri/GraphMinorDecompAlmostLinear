@@ -4,6 +4,7 @@ public import WordRAM.Std.Array
 public import WordRAM.Std.ListFacts
 public import WordRAM.Sep.Layouts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Two small loops of `splitEntry`

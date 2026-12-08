@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131WallBridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Working-Cycle and Orthogonal-Radial Pure Bridge for Lemma 13.1

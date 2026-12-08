@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunBase
 public import MinorDecomp.Nest.BandAlgoGlueRefine
 public import MinorDecomp.Nest.BandAlgoGluePlanarRef
 public import MinorDecomp.Nest.L107ChildPeelLabN
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Table Layouts for Stages (a)–(e) of the Planar Picture Program (`BandAlgoPlanarRunTabs`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.DynMSO2Params
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The one module of the dynamic MSO₂ structure

@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.DownWLSplitNode
 import MinorDecomp.Lean.DownWLSplitMath
 import MinorDecomp.Lean.DownWLTorso
 import MinorDecomp.Lean.SBDSplitFamily
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The output of Case 3 for the invariant of Lemma 9.9

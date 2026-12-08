@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108FanW
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cross witness and the arms of Lemma 10.8

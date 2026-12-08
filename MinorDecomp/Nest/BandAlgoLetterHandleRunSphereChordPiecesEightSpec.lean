@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesLeafSpecs
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePaste
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: The Eight Chord Pieces, Program and Spec (`lhRunChordEight`)

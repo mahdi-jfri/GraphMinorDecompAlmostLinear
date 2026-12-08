@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108Build
 public import MinorDecomp.Nest.Lemma108Lift
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The guards of Lemma 10.8

@@ -6,6 +6,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Witness-to-crossing reductions for Lemma 10.2 (`lem:classify-disk`)

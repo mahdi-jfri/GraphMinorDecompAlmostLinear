@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDSplitFamily
 public import MinorDecomp.Lean.TDToSBDMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The conditions of `IsDerivedFromTD`, kept through splits (Main Lemma 4.2)

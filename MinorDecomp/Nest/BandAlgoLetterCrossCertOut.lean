@@ -19,6 +19,7 @@ import MinorDecomp.Nest.PlanarSplitHelpers
 import all MinorDecomp.Nest.BandAlgoLetterCrossDet
 import all MinorDecomp.Nest.BandAlgoLetterHandleDet
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 6 and Child-Sphere Word Certification for Crosscap Lemma 10.7 (`BandAlgoLetterCrossCertOut`)

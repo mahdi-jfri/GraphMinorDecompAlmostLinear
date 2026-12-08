@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresHostStage
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresBridge
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresBridgeSph
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresBridgeSize
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Contract of the Planar Case of Lemma 10.7 (`lemma107PlanarContract`)

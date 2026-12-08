@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Crooked.MainMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Post-Hit Restricting & Emission Pipeline `crookedPathsPost` for Lemma 12.1

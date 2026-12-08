@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterHandleInput
 import MinorDecomp.Nest.Lemma107LetterHandleCells
 import MinorDecomp.Nest.Lemma107LetterHandleNodup
 import MinorDecomp.Nest.PlanarGapRadials
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sources and chords for the host input of a handle band

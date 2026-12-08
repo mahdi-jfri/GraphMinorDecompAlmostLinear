@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleSetup
 import all MinorDecomp.Nest.Lemma107PlanarTop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of Lemma 10.7 for one handle, in the form of the restriction

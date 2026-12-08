@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlLiftLoad
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The queries of Lemmas 5.4 and 5.5

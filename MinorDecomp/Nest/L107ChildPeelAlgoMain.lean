@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildPeelAlgoTwo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combined 1-Cut / 2-Cut Sphere Peeling Driver (`L107ChildPeelAlgoMain`)

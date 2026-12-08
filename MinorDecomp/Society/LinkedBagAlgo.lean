@@ -9,6 +9,8 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.2(a) — Linear-time word-RAM algorithm from `LeanContract`
@@ -1450,32 +1452,32 @@ theorem lemma_8_2_a_algo (hLean : LeanContract) :
   have hpLean : mLean.Placed p (idx ∘ fun s => "lean_" ++ s) := placed_of_renameModule hpLean'
   have h_copy := copy_meets (w := w) (hpCopy.get (n := "copy") (b := fun _ => copy) (by simp [mCopy]))
   have h_clqIn := emitCliqueInner_meets (w := w)
-    (hpHelp.get (n := "lb_emitCliqueInner") (b := fun _ => emitCliqueInner) (by simp [mHelp, linkedBagHelperMod]))
+    (hpHelp.get (n := "lb_emitCliqueInner") (b := fun _ => emitCliqueInner) (by first | mem_step | simp [mHelp, linkedBagHelperMod]))
   have h_clq := emitCliqueEdges_meets (w := w)
     (hpHelp.get (n := "lb_emitCliqueEdges") (b := fun idx => emitCliqueEdges (idx "lb_emitCliqueInner"))
-      (by simp [mHelp, linkedBagHelperMod])) h_clqIn
+      (by first | mem_step | simp [mHelp, linkedBagHelperMod])) h_clqIn
   have h_joinIn := emitJoinInner_meets (w := w)
-    (hpHelp.get (n := "lb_emitJoinInner") (b := fun _ => emitJoinInner) (by simp [mHelp, linkedBagHelperMod]))
+    (hpHelp.get (n := "lb_emitJoinInner") (b := fun _ => emitJoinInner) (by first | mem_step | simp [mHelp, linkedBagHelperMod]))
   have h_join := emitJoinEdges_meets (w := w)
     (hpHelp.get (n := "lb_emitJoinEdges") (b := fun idx => emitJoinEdges (idx "lb_emitJoinInner"))
-      (by simp [mHelp, linkedBagHelperMod])) h_joinIn
+      (by first | mem_step | simp [mHelp, linkedBagHelperMod])) h_joinIn
   have h_emit := emitAugGraph_meets (w := w)
     (hpHelp.get (n := "lb_emitAugGraph")
       (b := fun idx => emitAugGraph (idx "copy") (idx "lb_emitCliqueEdges") (idx "lb_emitJoinEdges"))
-      (by simp [mHelp, linkedBagHelperMod])) h_copy h_clq h_join
+      (by first | mem_step | simp [mHelp, linkedBagHelperMod])) h_copy h_clq h_join
   have h_scan := scanOneBag_meets (w := w)
-    (hpHelp.get (n := "lb_scanOneBag") (b := fun _ => scanOneBag) (by simp [mHelp, linkedBagHelperMod]))
+    (hpHelp.get (n := "lb_scanOneBag") (b := fun _ => scanOneBag) (by first | mem_step | simp [mHelp, linkedBagHelperMod]))
   have h_find := findCliqueBag_meets (w := w)
     (hpHelp.get (n := "lb_findCliqueBag") (b := fun idx => findCliqueBag (idx "lb_scanOneBag"))
-      (by simp [mHelp, linkedBagHelperMod])) h_scan
+      (by first | mem_step | simp [mHelp, linkedBagHelperMod])) h_scan
   have h_ext := extractBagMarks_meets (w := w)
-    (hpHelp.get (n := "lb_extractBagMarks") (b := fun _ => extractBagMarks) (by simp [mHelp, linkedBagHelperMod]))
+    (hpHelp.get (n := "lb_extractBagMarks") (b := fun _ => extractBagMarks) (by first | mem_step | simp [mHelp, linkedBagHelperMod]))
   have h_lean : Meets w p (idx ("lean_" ++ entryLean)) (leanSpec w C C') :=
     (hLeanMeets w p (idx ∘ fun s => "lean_" ++ s) hpLean).1
   exact linkedBagMain_meets
     (hpHelp.get (n := "lb_main")
       (b := fun idx => linkedBagMain (idx "lb_emitAugGraph") (idx ("lean_" ++ entryLean))
         (idx "lb_findCliqueBag") (idx "lb_extractBagMarks"))
-      (by simp [mHelp, linkedBagHelperMod])) h_emit h_lean h_find h_ext
+      (by first | mem_step | simp [mHelp, linkedBagHelperMod])) h_emit h_lean h_find h_ext
 
 end MinorDecomp

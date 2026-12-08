@@ -5,6 +5,7 @@ public import GraphMinor.GM07.ExplicitW
 public import GraphMinor.GM22.Explicit
 import MinorDecomp.Bridge.PlaneDrawing
 import GraphMinor.GM22.Section2Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[FLPSZ]` Proposition 9.2 from Graph Minors XXII (3.1)

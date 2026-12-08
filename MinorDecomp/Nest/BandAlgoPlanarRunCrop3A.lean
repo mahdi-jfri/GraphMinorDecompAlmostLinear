@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueCrop
 import MinorDecomp.Wall.L131CylEmitMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 3A: Restriction Vertex and Edge Masks (`BandAlgoPlanarRunCrop3A`)

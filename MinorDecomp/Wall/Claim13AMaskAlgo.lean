@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Claim13ASubwallAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Word-RAM Subwall Mask Extraction (Claim 13.A)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The labels of the four cuts of a crosscap band

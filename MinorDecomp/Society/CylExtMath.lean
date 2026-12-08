@@ -5,6 +5,7 @@ public import MinorDecomp.Society.CylMath2
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Two-hub exterior embedding and cylindrical rendition assembly for Lemma 8.1 (`Cylinder`)

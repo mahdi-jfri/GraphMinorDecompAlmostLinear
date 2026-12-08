@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoLetterChildCyl
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The words of the child cylinder do not depend on the chosen child

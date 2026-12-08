@@ -9,6 +9,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.List.Sort
 import Mathlib.Data.List.Sublists
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 11.4 of `[FLPSZ]`: Untangled Frames and Lemma 11.6
@@ -838,7 +839,554 @@ private theorem quadrant_strict_col_between {q ℓ d₁ t : ℕ} (hℓd₁ : ℓ
     regretFrameCol q y t < Workspace.quadrantFrameCol q ℓ y + d₁ := by
   cases y <;> simp only [regretFrameCol, Workspace.quadrantFrameCol] <;> omega
 
-set_option maxHeartbeats 600000 in
+private theorem lift_rep_walk_to_plane (I : FlpszInstance) {s' t' : ℕ}
+    (p : I.repGraph.graph.adj.Walk s' t')
+    (hadjs : ∀ m (hm : m < p.length),
+      I.D.plane.adj.Adj (p.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega))
+                        (p.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega))) :
+    ∃ p' : I.D.plane.adj.Walk s' t', p'.support = p.support := by
+  induction p with
+  | nil => exact ⟨.nil, rfl⟩
+  | @cons x₁ x₂ x₃ _ rest ih =>
+    have h12 : I.D.plane.adj.Adj x₁ x₂ := by
+      have h := hadjs 0 (by simp)
+      simpa only [SimpleGraph.Walk.support_cons, List.getElem_cons_zero, List.getElem_cons_succ, walk_support_zero] using h
+    obtain ⟨r', hr'⟩ := ih (fun m hm => by
+      have h := hadjs (m + 1) (by simp; omega)
+      simpa only [SimpleGraph.Walk.support_cons, List.getElem_cons_succ] using h)
+    exact ⟨.cons h12 r', by simp [hr']⟩
+
+private theorem annulus_seg_mem_frameBand {q ℓ d₁ : ℕ} {P : PlaneGraph} {G : SimpleGraph ℕ}
+    (W : Workspace P (2 * q)) {s t : ℕ} (w : G.Walk s t) {a b : ℕ}
+    (ha : a ≤ w.length) (hb : b ≤ w.length)
+    (ha_bnd : w.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∪ W.frameVerts (ℓ + d₁))
+    (hb_bnd : w.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∪ W.frameVerts (ℓ + d₁))
+    (hmid_str : ∀ k (hk : k ≤ w.length), a < k → k < b →
+      w.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁)
+    {m : ℕ} (hm : m ≤ w.length) (h1 : a ≤ m) (h2 : m ≤ b) :
+    w.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₁ := by
+  classical
+  have hlen := SimpleGraph.Walk.length_support w
+  by_cases hma : m = a
+  · subst hma; rcases Finset.mem_union.mp ha_bnd with h | h
+    · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ - d₁, le_rfl, by omega, h⟩
+    · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ + d₁, by omega, le_rfl, h⟩
+  · by_cases hmb : m = b
+    · subst hmb; rcases Finset.mem_union.mp hb_bnd with h | h
+      · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ - d₁, le_rfl, by omega, h⟩
+      · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ + d₁, by omega, le_rfl, h⟩
+    · rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp (hmid_str m hm (by omega) (by omega)) with ⟨t, ht1, ht2, hxt⟩
+      exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨t, by omega, by omega, hxt⟩
+
+private theorem varphi_length_congr {H G : RootedGraph} (M : RootedTopoMinor H G)
+    {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
+    (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂) :
+    (M.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).length = (M.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).length := by
+  subst he; rfl
+
+private theorem varphi_support_getElem_congr {H G : RootedGraph} (M : RootedTopoMinor H G)
+    {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
+    (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂)
+    {k₁ k₂ : ℕ} (hk₁ : k₁ < (M.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support.length)
+    (hk₂ : k₂ < (M.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support.length) (hk : k₁ = k₂) :
+    (M.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[k₁]'hk₁ =
+    (M.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support[k₂]'hk₂ := by
+  subst he; subst hk; rfl
+
+private theorem walk_copy_isPath {G : SimpleGraph ℕ} {a₁ a₂ b₁ b₂ : ℕ}
+    (ha : a₁ = a₂) (hb : b₁ = b₂) (p : G.Walk a₁ b₁) (hp : p.IsPath) :
+    (p.copy ha hb).IsPath := by
+  subst ha; subst hb; exact hp
+
+private theorem repWalk_copy_length (I : FlpszInstance) {a₁ a₂ b₁ b₂ : ℕ}
+    (ha : a₁ = a₂) (hb : b₁ = b₂) (p : I.G.graph.adj.Walk a₁ b₁) :
+    (I.repWalk (p.copy ha hb)).length = (I.repWalk p).length := by
+  subst ha; subst hb; rfl
+
+private theorem repWalk_copy_getElem (I : FlpszInstance) {a₁ a₂ b₁ b₂ : ℕ}
+    (ha : a₁ = a₂) (hb : b₁ = b₂) (p : I.G.graph.adj.Walk a₁ b₁) (k : ℕ)
+    (hk1 : k < (I.repWalk (p.copy ha hb)).support.length)
+    (hk2 : k < (I.repWalk p).support.length) :
+    (I.repWalk (p.copy ha hb)).support[k]'hk1 = (I.repWalk p).support[k]'hk2 := by
+  subst ha; subst hb; rfl
+
+private theorem walk_support_getElem_congr {G : SimpleGraph ℕ} {s t : ℕ} (w : G.Walk s t)
+    {i₁ i₂ : ℕ} (h1 : i₁ < w.support.length) (h2 : i₂ < w.support.length) (heq : i₁ = i₂) :
+    w.support[i₁]'h1 = w.support[i₂]'h2 := by
+  subst heq; rfl
+
+private theorem frameBand_adj_not_d3 (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ : ℕ} (hd₃d₁ : d₃ + 1 < d₁) (hd₁ℓ : d₁ < ℓ)
+    {H : RootedGraph} {M : RootedTopoMinor H I.G} (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    {m₁ m₂ : ℕ} (hm1 : m₁ ≤ ((I.repWitness M).varphi u v huv hadj).length)
+    (hm2 : m₂ ≤ ((I.repWitness M).varphi u v huv hadj).length)
+    (hadj_idx : m₂ = m₁ + 1 ∨ m₁ = m₂ + 1)
+    (hm1_fr : ((I.repWitness M).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∨
+      ((I.repWitness M).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁)) :
+    ((I.repWitness M).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.frameBandVerts ℓ d₃ := by
+  classical
+  set w := (I.repWitness M).varphi u v huv hadj
+  have hlen := SimpleGraph.Walk.length_support w
+  intro hm2_d3
+  have hm1_band : w.support[m₁]'(by omega) ∈ W.frameBandVerts ℓ d₁ := by
+    rcases hm1_fr with h | h
+    · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ - d₁, le_rfl, by omega, h⟩
+    · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ + d₁, by omega, le_rfl, h⟩
+  have he_m : s(w.support[m₁]'(by omega), w.support[m₂]'(by omega)) ∈ w.edges := by
+    rcases hadj_idx with rfl | rfl
+    · exact (walk_mem_edges_iff w _).mpr ⟨m₁, by omega, rfl⟩
+    · rw [Sym2.eq_swap]; exact (walk_mem_edges_iff w _).mpr ⟨m₂, by omega, rfl⟩
+  have hadj_p : I.D.plane.adj.Adj (w.support[m₁]'(by omega)) (w.support[m₂]'(by omega)) :=
+    (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _
+      (realization_adj_of_mem_edges_u (I.repWitness M) huv hadj he_m) (Or.inl hm1_band)
+  rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hm2_d3 with ⟨t₂, ht2a, ht2b, hfr2⟩
+  rcases hm1_fr with h | h
+  · have := W.frame_step_le_one h hfr2 hadj_p; omega
+  · have := W.frame_step_le_one h hfr2 hadj_p; omega
+
+private structure QuadSegPlaneData (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) (ℓ d₁ α : ℕ)
+    {H : RootedGraph} (M' : RootedTopoMinor H I.repGraph)
+    (y : Workspace.Quadrant)
+    (hc_ℓ_b : d₁ ≤ Workspace.quadrantFrameCol q ℓ y ∧ Workspace.quadrantFrameCol q ℓ y + d₁ < 2 * q)
+    (seg : (ℕ × ℕ) × (ℕ × ℕ)) where
+  hp : seg.1.1 < seg.1.2 ∧ H.graph.adj.Adj seg.1.1 seg.1.2
+  hab2 : seg.2.1 + 2 ≤ seg.2.2
+  hb : seg.2.2 ≤ (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).length
+  revDir : Bool
+  u₀ : ℕ
+  v₀ : ℕ
+  Q : I.D.plane.adj.Walk u₀ v₀
+  hQ_path : Q.IsPath
+  hQ_len : 2 ≤ Q.length
+  hQ_lenEq : Q.length = seg.2.2 - seg.2.1
+  hQ_get : ∀ (k : ℕ) (hk : k ≤ Q.length),
+    Q.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      if revDir then (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.2 - k]'(by rw [SimpleGraph.Walk.length_support]; omega)
+      else (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.1 + k]'(by rw [SimpleGraph.Walk.length_support]; omega)
+  hu : ∃ r : Fin (2 * q), Workspace.inQuadrant q y r ⟨Workspace.quadrantFrameCol q ℓ y - d₁, by omega⟩ ∧
+    Workspace.vacantRow q ℓ d₁ α r ∧ u₀ ∈ W.cell r ⟨Workspace.quadrantFrameCol q ℓ y - d₁, by omega⟩
+  hv : ∃ r : Fin (2 * q), Workspace.inQuadrant q y r ⟨Workspace.quadrantFrameCol q ℓ y + d₁, by omega⟩ ∧
+    Workspace.vacantRow q ℓ d₁ α r ∧ v₀ ∈ W.cell r ⟨Workspace.quadrantFrameCol q ℓ y + d₁, by omega⟩
+  hQ_int : ∀ k (hk : k ≤ Q.length), 0 < k → k < Q.length →
+    ∃ r c : Fin (2 * q), Workspace.inQuadrant q y r c ∧
+      Workspace.vacantRow q ℓ d₁ α r ∧ Workspace.quadrantFrameCol q ℓ y - d₁ < c.1 ∧ c.1 < Workspace.quadrantFrameCol q ℓ y + d₁ ∧
+      Q.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell r c
+  hopp :
+    ((M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∧
+     (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁)) ∨
+    ((M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁) ∧
+     (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁))
+  hmid_str : ∀ k (hk : k ≤ (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).length), seg.2.1 < k → k < seg.2.2 →
+    (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁
+
+private theorem quadrant_seg_plane_path (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₂ α : ℕ}
+    (hℓd₁ : ℓ + d₁ < q) (hd₁_pos : 1 ≤ d₁) (hd₁α : d₁ + α < ℓ)
+    {H : RootedGraph} (M : RootedTopoMinor H I.G)
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    (hvac : I.IsWitnessVacant W ℓ d₁ α M)
+    (y : Workspace.Quadrant)
+    (hc_ℓ_b : d₁ ≤ Workspace.quadrantFrameCol q ℓ y ∧ Workspace.quadrantFrameCol q ℓ y + d₁ < 2 * q)
+    (seg : (ℕ × ℕ) × (ℕ × ℕ))
+    (hcross_m : seg ∈ I.crossingSegs W ℓ d₁ d₂ .exterior y (I.repWitness M))
+    (hp : seg.1.1 < seg.1.2 ∧ H.graph.adj.Adj seg.1.1 seg.1.2)
+    (hab : seg.2.1 < seg.2.2)
+    (hb : seg.2.2 ≤ ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).length)
+    (hopp :
+      (((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∧
+       ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁)) ∨
+      (((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁) ∧
+       ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁))) :
+    Nonempty (QuadSegPlaneData I W ℓ d₁ α (I.repWitness M) y hc_ℓ_b seg) := by
+  classical
+  let M' := I.repWitness M
+  let c_ℓ := Workspace.quadrantFrameCol q ℓ y
+  have hc_ℓ_eq : c_ℓ = Workspace.quadrantFrameCol q ℓ y := rfl
+  have hcross := (I.mem_crossingSegs_iff W ℓ d₁ d₂ .exterior y M' seg.1 seg.2.1 seg.2.2).mp hcross_m
+  rcases hcross.1 with ⟨_, _, _, _, ha_bnd, hb_bnd, _, hmid_str⟩
+  rcases hcross.2.1 with ⟨_, _, hquad_all⟩
+  let w := M'.varphi seg.1.1 seg.1.2 hp.1 hp.2
+  have hw_len_m : w.length = (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).length := rfl
+  have hw_len_eq : w.length = ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).length := rfl
+  have hlen : w.support.length = w.length + 1 := SimpleGraph.Walk.length_support w
+  have hw_path : w.IsPath := (I.repWalk_props (M.varphi seg.1.1 seg.1.2 hp.1 hp.2)).2.2.1 (M.varphi_isPath seg.1.1 seg.1.2 hp.1 hp.2)
+  have hband_ab : ∀ m (hm : m ≤ w.length), seg.2.1 ≤ m → m ≤ seg.2.2 → w.support[m]'(by omega) ∈ W.frameBandVerts ℓ d₁ :=
+    fun m hm h1 h2 => annulus_seg_mem_frameBand W w (by omega) hb ha_bnd hb_bnd hmid_str hm h1 h2
+  set sl := walkSlice w seg.2.1 seg.2.2 (le_of_lt hab) hb
+  obtain ⟨Q0_raw, hQ0_supp⟩ := I.lift_rep_walk_to_plane sl.2.2 (fun m hm => by
+    have hlen_sl : sl.2.2.length = seg.2.2 - seg.2.1 := walkSlice_len w seg.2.1 seg.2.2 (le_of_lt hab) hb
+    rw [walkSlice_getElem w seg.2.1 seg.2.2 (le_of_lt hab) hb m (by omega),
+        walkSlice_getElem w seg.2.1 seg.2.2 (le_of_lt hab) hb (m + 1) (by omega)]
+    have he : s(w.support[seg.2.1 + m]'(by omega), w.support[seg.2.1 + (m + 1)]'(by omega)) ∈ w.edges :=
+      (walk_mem_edges_iff w _).mpr ⟨seg.2.1 + m, by omega, by simp only [Nat.add_assoc]⟩
+    exact (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _
+      (realization_adj_of_mem_edges_u M' hp.1 hp.2 he)
+      (Or.inl (hband_ab (seg.2.1 + m) (by omega) (by omega) (by omega))))
+  let Q0 : I.D.plane.adj.Walk (w.support[seg.2.1]'(by omega)) (w.support[seg.2.2]'(by omega)) :=
+    Q0_raw.copy (walkSlice_fst w seg.2.1 seg.2.2 (le_of_lt hab) hb) (walkSlice_snd w seg.2.1 seg.2.2 (le_of_lt hab) hb)
+  have hQ0_len : Q0.length = seg.2.2 - seg.2.1 := by
+    simp only [Q0, SimpleGraph.Walk.length_copy]
+    have hsl_len : sl.2.2.length = seg.2.2 - seg.2.1 := walkSlice_len w seg.2.1 seg.2.2 (le_of_lt hab) hb
+    have := congrArg List.length hQ0_supp
+    simp only [SimpleGraph.Walk.length_support] at this; omega
+  have hQ0_path : Q0.IsPath := SimpleGraph.Walk.IsPath.mk' (by
+    rw [SimpleGraph.Walk.support_copy, hQ0_supp]
+    exact (walkSlice_isPath w seg.2.1 seg.2.2 (le_of_lt hab) hb hw_path).support_nodup)
+  have hQ0_get : ∀ k (hk : k ≤ Q0.length),
+      Q0.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      w.support[seg.2.1 + k]'(by omega) := fun k hk => by
+    have hs : Q0.support = sl.2.2.support := (SimpleGraph.Walk.support_copy _ _ _).trans hQ0_supp
+    have hlen_sl : sl.2.2.length = seg.2.2 - seg.2.1 := walkSlice_len w seg.2.1 seg.2.2 (le_of_lt hab) hb
+    have h1 : Q0.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        sl.2.2.support[k]'(by rw [SimpleGraph.Walk.length_support, hlen_sl]; omega) := by
+      simp only [hs]
+    exact h1.trans (walkSlice_getElem w seg.2.1 seg.2.2 (le_of_lt hab) hb k (by omega))
+  have hab2 : seg.2.1 + 2 ≤ seg.2.2 := by
+    by_contra hlt
+    have h1 : seg.2.2 = seg.2.1 + 1 := by omega
+    have hadj_ab : I.D.plane.adj.Adj (w.support[seg.2.1]'(by omega)) (w.support[seg.2.2]'(by omega)) := by
+      have hstep := walk_step_adj Q0 0 (by omega)
+      rw [hQ0_get 0 (by omega), hQ0_get 1 (by omega)] at hstep
+      simpa [h1] using hstep
+    rcases hopp with ⟨ha_f, hb_f⟩ | ⟨ha_f, hb_f⟩
+    · have := W.frame_step_le_one ha_f hb_f hadj_ab; omega
+    · have := W.frame_step_le_one ha_f hb_f hadj_ab; omega
+  have hcell_vac : ∀ m (hm : m ≤ w.length), seg.2.1 ≤ m → m ≤ seg.2.2 →
+      ∃ r c : Fin (2 * q), Workspace.inQuadrant q y r c ∧ Workspace.vacantRow q ℓ d₁ α r ∧
+        w.support[m]'(by omega) ∈ W.cell r c := by
+    intro m hm hm1 hm2
+    obtain ⟨r, c, hqy, hrc⟩ := hquad_all m hm hm1 hm2
+    rcases (W.mem_frameBandVerts_iff ℓ d₁ _).mp (hband_ab m hm hm1 hm2) with ⟨t, ht1, ht2, hfr⟩
+    rcases (W.mem_frameVerts_iff t _).mp hfr with ⟨r', c', hfr', hrc'⟩
+    have heq : (r', c') = (r, c) := by
+      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hrc' hrc
+    rcases Prod.mk.inj heq.symm with ⟨rfl, rfl⟩
+    exact ⟨r, c, hqy, hvac _ (mem_realization_verts_of_varphi_u M' hp.1 hp.2 (List.getElem_mem _)) r c ⟨t, ht1, ht2, hfr'⟩ hrc, hrc⟩
+  have hcol_of_fr : ∀ {t x : ℕ} {r c : Fin (2 * q)},
+      ℓ - d₁ ≤ t → t ≤ ℓ + d₁ →
+      Workspace.inQuadrant q y r c → Workspace.vacantRow q ℓ d₁ α r →
+      x ∈ W.cell r c → x ∈ W.frameVerts t → c.1 = regretFrameCol q y t :=
+    fun ht1 ht2 hqy hvr hrc hfr =>
+      (mem_frameVerts_iff_col_of_vacant W hℓd₁ hd₁α ht1 ht2 y hqy hvr hrc).mp hfr
+  obtain ⟨ra, ca, hqya, hvra, hca⟩ := hcell_vac seg.2.1 (by omega) le_rfl (le_of_lt hab)
+  obtain ⟨rb, cb, hqyb, hvrb, hcb⟩ := hcell_vac seg.2.2 hb (le_of_lt hab) le_rfl
+  have hca_cb : (ca.1 = c_ℓ - d₁ ∧ cb.1 = c_ℓ + d₁) ∨ (ca.1 = c_ℓ + d₁ ∧ cb.1 = c_ℓ - d₁) :=
+    quadrant_opp_cols hℓd₁ (by omega) y (hopp.imp
+      (fun ⟨ha_in, hb_out⟩ => ⟨hcol_of_fr le_rfl (by omega) hqya hvra hca ha_in, hcol_of_fr (by omega) le_rfl hqyb hvrb hcb hb_out⟩)
+      (fun ⟨ha_out, hb_in⟩ => ⟨hcol_of_fr (by omega) le_rfl hqya hvra hca ha_out, hcol_of_fr le_rfl (by omega) hqyb hvrb hcb hb_in⟩))
+  have hint_col : ∀ m (hm : m ≤ w.length), seg.2.1 < m → m < seg.2.2 →
+      ∃ r c : Fin (2 * q), Workspace.inQuadrant q y r c ∧ Workspace.vacantRow q ℓ d₁ α r ∧
+        c_ℓ - d₁ < c.1 ∧ c.1 < c_ℓ + d₁ ∧ w.support[m]'(by omega) ∈ W.cell r c := by
+    intro m hm hm1 hm2
+    obtain ⟨r, c, hqy, hvr, hrc⟩ := hcell_vac m hm (le_of_lt hm1) (le_of_lt hm2)
+    rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp (hmid_str m hm hm1 hm2) with ⟨t, ht1, ht2, hfr⟩
+    have hct := hcol_of_fr (by omega) (by omega) hqy hvr hrc hfr
+    have hcb := quadrant_strict_col_between hℓd₁ (by omega) ht1 ht2 y
+    exact ⟨r, c, hqy, hvr, hct ▸ hcb.1, hct ▸ hcb.2, hrc⟩
+  rcases hca_cb with ⟨hcaL, hcbR⟩ | ⟨hcaR, hcbL⟩
+  · exact ⟨{
+      hp := hp, hab2 := hab2, hb := hb, revDir := false, u₀ := _, v₀ := _, Q := Q0
+      hQ_path := hQ0_path, hQ_len := by omega, hQ_lenEq := hQ0_len
+      hQ_get := fun k hk => by simp only [Bool.false_eq_true, ↓reduceIte]; exact hQ0_get k hk
+      hu := ⟨ra, by rw [show (⟨c_ℓ - d₁, by omega⟩ : Fin (2 * q)) = ca from Fin.ext hcaL.symm]; exact hqya, hvra,
+        by rw [show (⟨c_ℓ - d₁, by omega⟩ : Fin (2 * q)) = ca from Fin.ext hcaL.symm]; exact hca⟩
+      hv := ⟨rb, by rw [show (⟨c_ℓ + d₁, by omega⟩ : Fin (2 * q)) = cb from Fin.ext hcbR.symm]; exact hqyb, hvrb,
+        by rw [show (⟨c_ℓ + d₁, by omega⟩ : Fin (2 * q)) = cb from Fin.ext hcbR.symm]; exact hcb⟩
+      hQ_int := fun k hk hk0 hkL => by rw [hQ0_get k hk]; exact hint_col (seg.2.1 + k) (by omega) (by omega) (by omega)
+      hopp := hopp, hmid_str := hmid_str }⟩
+  · exact ⟨{
+      hp := hp, hab2 := hab2, hb := hb, revDir := true, u₀ := _, v₀ := _, Q := Q0.reverse
+      hQ_path := hQ0_path.reverse
+      hQ_len := by rw [SimpleGraph.Walk.length_reverse, hQ0_len]; omega
+      hQ_lenEq := by rw [SimpleGraph.Walk.length_reverse, hQ0_len]
+      hQ_get := fun k hk => by
+        simp only [↓reduceIte]
+        have hrl : Q0.reverse.length = Q0.length := SimpleGraph.Walk.length_reverse Q0
+        have hq_slen : Q0.support.length = Q0.length + 1 := SimpleGraph.Walk.length_support Q0
+        have hget_rev : Q0.reverse.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+            Q0.support[Q0.length - k]'(by omega) := by
+          simp only [SimpleGraph.Walk.support_reverse, List.getElem_reverse]; congr 1; omega
+        rw [hget_rev, hQ0_get (Q0.length - k) (by omega)]; congr 1; omega
+      hu := ⟨rb, by rw [show (⟨c_ℓ - d₁, by omega⟩ : Fin (2 * q)) = cb from Fin.ext hcbL.symm]; exact hqyb, hvrb,
+        by rw [show (⟨c_ℓ - d₁, by omega⟩ : Fin (2 * q)) = cb from Fin.ext hcbL.symm]; exact hcb⟩
+      hv := ⟨ra, by rw [show (⟨c_ℓ + d₁, by omega⟩ : Fin (2 * q)) = ca from Fin.ext hcaR.symm]; exact hqya, hvra,
+        by rw [show (⟨c_ℓ + d₁, by omega⟩ : Fin (2 * q)) = ca from Fin.ext hcaR.symm]; exact hca⟩
+      hQ_int := fun k hk hk0 hkL => by
+        have hrl : Q0.reverse.length = Q0.length := SimpleGraph.Walk.length_reverse Q0
+        have hq_slen : Q0.support.length = Q0.length + 1 := SimpleGraph.Walk.length_support Q0
+        have hget_rev : Q0.reverse.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+            Q0.support[Q0.length - k]'(by omega) := by
+          simp only [SimpleGraph.Walk.support_reverse, List.getElem_reverse]; congr 1; omega
+        rw [hget_rev, hQ0_get (Q0.length - k) (by omega)]
+        exact hint_col (seg.2.1 + (Q0.length - k)) (by omega) (by omega) (by omega)
+      hopp := hopp, hmid_str := hmid_str }⟩
+
+private theorem build_one_rerouted_crossing (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} (M : RootedTopoMinor H I.G)
+    (hvac : I.IsWitnessVacant W ℓ d₁ α M)
+    (y : Workspace.Quadrant)
+    (hc_ℓ_b : d₁ ≤ Workspace.quadrantFrameCol q ℓ y ∧ Workspace.quadrantFrameCol q ℓ y + d₁ < 2 * q)
+    (seg : (ℕ × ℕ) × (ℕ × ℕ))
+    (hp : seg.1.1 < seg.1.2 ∧ H.graph.adj.Adj seg.1.1 seg.1.2)
+    (hab2 : seg.2.1 + 2 ≤ seg.2.2)
+    (hb : seg.2.2 ≤ ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).length)
+    (revDir : Bool) {u₀ v₀ : ℕ} (Q : I.D.plane.adj.Walk u₀ v₀)
+    (hQ_len : 2 ≤ Q.length) (hQ_lenEq : Q.length = seg.2.2 - seg.2.1)
+    (hQ_get : ∀ (k : ℕ) (hk : k ≤ Q.length),
+      Q.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        if revDir then ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.2 - k]'(by rw [SimpleGraph.Walk.length_support]; omega)
+        else ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.1 + k]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    (hopp :
+      (((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∧
+       ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁)) ∨
+      (((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁) ∧
+       ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁)))
+    (hmid_str : ∀ k (hk : k ≤ ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).length), seg.2.1 < k → k < seg.2.2 →
+      ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁)
+    (Y : I.D.plane.adj.Walk
+      (Q.support[1]'(by rw [SimpleGraph.Walk.length_support]; omega))
+      (Q.support[Q.length - 1]'(by rw [SimpleGraph.Walk.length_support]; omega)))
+    (row : Fin (2 * q))
+    (hY_path : Y.IsPath)
+    (hY_band : ∀ x ∈ Y.support,
+      x ∈ W.strictBandVerts ℓ d₁ ∧ ∃ r c : Fin (2 * q), Workspace.inQuadrant q y r c ∧ x ∈ W.cell r c)
+    (hrow_props : Workspace.inFrame q ℓ row ⟨Workspace.quadrantFrameCol q ℓ y, by omega⟩ ∧
+      Workspace.inQuadrant q y row ⟨Workspace.quadrantFrameCol q ℓ y, by omega⟩ ∧
+      Workspace.frameSide q ℓ row ⟨Workspace.quadrantFrameCol q ℓ y, by omega⟩ =
+        match y with | .upLeft => .left | .downLeft => .left | .upRight => .right | .downRight => .right)
+    (hY_fr : ∃ (p₁ p₂ : ℕ) (_ : p₁ ≤ p₂) (_ : p₂ ≤ Y.length),
+      (∀ k (hk : k ≤ Y.length), Y.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ ↔ p₁ ≤ k ∧ k ≤ p₂) ∧
+      (∀ k (hk : k ≤ Y.length), p₁ ≤ k → k ≤ p₂ →
+        Y.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell row ⟨Workspace.quadrantFrameCol q ℓ y, by omega⟩))
+    (hY_prop7 : ∀ x ∈ Y.support,
+      (∃ (m : ℕ) (hm : m ≤ Q.length), 0 < m ∧ m < Q.length ∧
+        Q.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega) = x) ∨
+      x ∈ W.frameBandVerts ℓ d₃ ∨
+      ∃ r c : Fin (2 * q), ¬ Workspace.vacantRow q ℓ d₁ α r ∧ x ∈ W.cell r c) :
+    Nonempty ({ rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M) //
+      rc.e = seg.1 ∧ rc.a = seg.2.1 ∧ rc.b = seg.2.2 ∧
+      rc.y = y ∧ rc.row = row ∧ rc.col.1 = Workspace.quadrantFrameCol q ℓ y ∧
+      (∀ x, x ∈ rc.Y.support ↔ x ∈ Y.support) }) := by
+  classical
+  let M' := I.repWitness M
+  let c_ℓ := Workspace.quadrantFrameCol q ℓ y
+  have hc_ℓ_eq : c_ℓ = Workspace.quadrantFrameCol q ℓ y := rfl
+  let w := M'.varphi seg.1.1 seg.1.2 hp.1 hp.2
+  have hw_len_m : w.length = (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).length := rfl
+  have hw_len_eq : w.length = ((I.repWitness M).varphi seg.1.1 seg.1.2 hp.1 hp.2).length := rfl
+  have hlen_w : w.support.length = w.length + 1 := SimpleGraph.Walk.length_support w
+  have hQ1 : Q.support[1]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      if revDir then w.support[seg.2.2 - 1]'(by omega) else w.support[seg.2.1 + 1]'(by omega) :=
+    hQ_get 1 (by omega)
+  have hQL : Q.support[Q.length - 1]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      if revDir then w.support[seg.2.1 + 1]'(by omega) else w.support[seg.2.2 - 1]'(by omega) := by
+    have h := hQ_get (Q.length - 1) (by omega)
+    cases hrv : revDir
+    · simp only [hrv, Bool.false_eq_true, ↓reduceIte] at h ⊢
+      exact h.trans (by congr 1; omega)
+    · simp only [hrv, ↓reduceIte] at h ⊢
+      exact h.trans (by congr 1; omega)
+  let Y_dir : I.D.plane.adj.Walk (w.support[seg.2.1 + 1]'(by omega)) (w.support[seg.2.2 - 1]'(by omega)) :=
+    if hrv : revDir then
+      Y.reverse.copy (hQL.trans (by simp [hrv])) (hQ1.trans (by simp [hrv]))
+    else
+      Y.copy (hQ1.trans (by simp [hrv])) (hQL.trans (by simp [hrv]))
+  have hYdir_path : Y_dir.IsPath := by
+    dsimp only [Y_dir]; split_ifs
+    · exact SimpleGraph.Walk.IsPath.mk' (by simpa [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse] using hY_path.support_nodup)
+    · exact SimpleGraph.Walk.IsPath.mk' (by simpa [SimpleGraph.Walk.support_copy] using hY_path.support_nodup)
+  have hYdir_mem : ∀ x, x ∈ Y_dir.support ↔ x ∈ Y.support := fun x => by
+    dsimp only [Y_dir]; split_ifs
+    · simp [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse]
+    · simp [SimpleGraph.Walk.support_copy]
+  have hYdir_fr : ∃ (p₁ p₂ : ℕ) (_ : p₁ ≤ p₂) (_ : p₂ ≤ Y_dir.length),
+      (∀ k (hk : k ≤ Y_dir.length),
+        Y_dir.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ ↔ p₁ ≤ k ∧ k ≤ p₂) ∧
+      (∀ k (hk : k ≤ Y_dir.length), p₁ ≤ k → k ≤ p₂ →
+        Y_dir.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell row ⟨c_ℓ, by omega⟩) := by
+    obtain ⟨a₀, b₀, hab₀, hb₀, hiff₀, hcell₀⟩ := hY_fr
+    dsimp only [Y_dir]
+    split_ifs with hrv
+    · refine ⟨Y.length - b₀, Y.length - a₀, by omega, by simp, fun k hk => ?_, fun k hk h1 h2 => ?_⟩
+      · have hlk : k ≤ Y.length := by simp at hk; omega
+        have hly : Y.support.length = Y.length + 1 := SimpleGraph.Walk.length_support Y
+        have hget : ((Y.reverse.copy _ _).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
+            Y.support[Y.length - k]'(by omega) := by
+          simp only [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse, List.getElem_reverse]
+          congr 1; omega
+        rw [hget, hiff₀ (Y.length - k) (by omega)]; omega
+      · have hlk : k ≤ Y.length := by simp at hk; omega
+        have hly : Y.support.length = Y.length + 1 := SimpleGraph.Walk.length_support Y
+        have hget : ((Y.reverse.copy _ _).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
+            Y.support[Y.length - k]'(by omega) := by
+          simp only [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse, List.getElem_reverse]
+          congr 1; omega
+        rw [hget]; exact hcell₀ (Y.length - k) (by omega) (by omega) (by omega)
+    · refine ⟨a₀, b₀, hab₀, by simp [hb₀], fun k hk => ?_, fun k hk h1 h2 => ?_⟩
+      · have hlk : k ≤ Y.length := by simp at hk; omega
+        have hget : ((Y.copy _ _).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
+            Y.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
+          simp [SimpleGraph.Walk.support_copy]
+        rw [hget]; exact hiff₀ k hlk
+      · have hlk : k ≤ Y.length := by simp at hk; omega
+        have hget : ((Y.copy _ _).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
+            Y.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
+          simp [SimpleGraph.Walk.support_copy]
+        rw [hget]; exact hcell₀ k hlk h1 h2
+  have hYdir_prop7 : ∀ x ∈ Y_dir.support,
+      (∃ (k : ℕ) (hk : k ≤ w.length), seg.2.1 < k ∧ k < seg.2.2 ∧ w.support[k]'(by omega) = x) ∨
+      x ∈ W.frameBandVerts ℓ d₃ ∨ x ∉ M'.realization.verts := by
+    intro x hx
+    have hxY := (hYdir_mem x).mp hx
+    rcases hY_prop7 x hxY with ⟨m, hm, hm0, hmL, hmeq⟩ | hx_d3 | ⟨rx, cx, hnotvac, hxrc⟩
+    · left
+      rw [hQ_get m hm] at hmeq
+      cases hrv : revDir
+      · simp only [hrv, Bool.false_eq_true, ↓reduceIte] at hmeq
+        exact ⟨seg.2.1 + m, by omega, by omega, by omega, hmeq⟩
+      · simp only [hrv, ↓reduceIte] at hmeq
+        exact ⟨seg.2.2 - m, by omega, by omega, by omega, hmeq⟩
+    · exact Or.inr (Or.inl hx_d3)
+    · right; right; intro hxM'
+      have hband := (hY_band x hxY).1
+      rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp hband with ⟨t, ht1, ht2, hfr⟩
+      rcases (W.mem_frameVerts_iff t x).mp hfr with ⟨r', c', hfr', hrc'⟩
+      have heq : (r', c') = (rx, cx) := by
+        by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hrc' hxrc
+      rcases Prod.mk.inj heq.symm with ⟨rfl, rfl⟩
+      exact hnotvac (hvac x hxM' rx cx ⟨t, by omega, by omega, hfr'⟩ hxrc)
+  obtain ⟨YG, hYG_p, hYG_v, hYG_A, hYG_sub, hYG_e⟩ :=
+    I.expand_plane_path_to_G_sublist W Y_dir hYdir_path
+      (fun x hx => W.frameBandVerts_sub_verts ℓ d₁ (by
+        rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (hY_band x ((hYdir_mem x).mp hx)).1 with ⟨t, ht1, ht2, hfr⟩
+        exact (W.mem_frameBandVerts_iff ℓ d₁ x).mpr ⟨t, by omega, by omega, hfr⟩))
+  exact ⟨⟨{
+    e := seg.1, hp := hp, a := seg.2.1, b := seg.2.2, hab2 := hab2, hb := hb
+    y := y, row := row, col := ⟨c_ℓ, by omega⟩, hcol_eq := rfl
+    hnoose_fr := hrow_props.1, hnoose_quad := hrow_props.2.1
+    hnoose_side := by
+      have hs := hrow_props.2.2
+      cases y <;> simp only at hs
+      · exact Or.inl hs
+      · exact Or.inr hs
+      · exact Or.inl hs
+      · exact Or.inr hs
+    hends_opp := hopp, horig_int := hmid_str
+    Y := Y_dir, hY_path := hYdir_path
+    hY_band := fun x hx => hY_band x ((hYdir_mem x).mp hx)
+    hY_fr_cont := hYdir_fr, hY_prop7 := hYdir_prop7
+    Y_G := YG, hYG_path := hYG_p, hYG_v := hYG_v, hYG_A := hYG_A
+    hYG_sublist := hYG_sub, hYG_rep_edges := hYG_e }, rfl, rfl, rfl, rfl, rfl, rfl, hYdir_mem⟩⟩
+
+private theorem seg_end_ne_succ_start {q ℓ d₁ : ℕ} {P : PlaneGraph}
+    (W : Workspace P (2 * q)) (_hd₁ℓ : d₁ < ℓ)
+    {H G : RootedGraph} (M' : RootedTopoMinor H G)
+    {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
+    (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂)
+    {b₁ a₂ b₂ : ℕ} (hb₁ : b₁ ≤ (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).length)
+    (hab₂ : a₂ + 2 ≤ b₂) (hb₂ : b₂ ≤ (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).length)
+    (hmid₂ : ∀ k (hk : k ≤ (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).length), a₂ < k → k < b₂ →
+      (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁)
+    (hb₁_fr : (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[b₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∨
+      (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[b₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁)) :
+    b₁ ≠ a₂ + 1 := by
+  classical
+  intro h
+  have hstr := hmid₂ (a₂ + 1) (by omega) (by omega) (by omega)
+  have hstr' : (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[b₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁ :=
+    (varphi_support_getElem_congr M' hp₂ hp₁ he.symm _ _ h.symm) ▸ hstr
+  rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr' with ⟨t, ht1, ht2, hfr⟩
+  rcases hb₁_fr with hb_f | hb_f
+  · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr hb_f
+  · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr hb_f
+
+private theorem quadrant_paths_intern_disj (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₂ : ℕ}
+    {H : RootedGraph} (M' : RootedTopoMinor H I.repGraph)
+    (y : Workspace.Quadrant)
+    {seg₁ seg₂ : (ℕ × ℕ) × (ℕ × ℕ)}
+    (hcross₁ : seg₁ ∈ I.crossingSegs W ℓ d₁ d₂ .exterior y M')
+    (hcross₂ : seg₂ ∈ I.crossingSegs W ℓ d₁ d₂ .exterior y M')
+    (hne_seg : seg₁ ≠ seg₂)
+    (hp₁ : seg₁.1.1 < seg₁.1.2 ∧ H.graph.adj.Adj seg₁.1.1 seg₁.1.2)
+    (hp₂ : seg₂.1.1 < seg₂.1.2 ∧ H.graph.adj.Adj seg₂.1.1 seg₂.1.2)
+    (hab₁ : seg₁.2.1 ≤ seg₁.2.2) (hab₂ : seg₂.2.1 ≤ seg₂.2.2)
+    (hb₁ : seg₁.2.2 ≤ (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).length)
+    (hb₂ : seg₂.2.2 ≤ (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).length)
+    (rev₁ rev₂ : Bool) {u₁ v₁ u₂ v₂ : ℕ}
+    (Q₁ : I.D.plane.adj.Walk u₁ v₁) (Q₂ : I.D.plane.adj.Walk u₂ v₂)
+    (hQ₁_len : Q₁.length = seg₁.2.2 - seg₁.2.1)
+    (hQ₂_len : Q₂.length = seg₂.2.2 - seg₂.2.1)
+    (hQ₁_get : ∀ k (hk : k ≤ Q₁.length),
+      Q₁.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        if rev₁ then (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).support[seg₁.2.2 - k]'(by rw [SimpleGraph.Walk.length_support]; omega)
+        else (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).support[seg₁.2.1 + k]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    (hQ₂_get : ∀ k (hk : k ≤ Q₂.length),
+      Q₂.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        if rev₂ then (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).support[seg₂.2.2 - k]'(by rw [SimpleGraph.Walk.length_support]; omega)
+        else (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).support[seg₂.2.1 + k]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    {k₁ k₂ : ℕ} (hk₁ : k₁ ≤ Q₁.length) (h1a : 0 < k₁) (h1b : k₁ < Q₁.length)
+    (hk₂ : k₂ ≤ Q₂.length) (h2a : 0 < k₂) (h2b : k₂ < Q₂.length) :
+    Q₁.support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
+    Q₂.support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
+  intro heq
+  rw [hQ₁_get k₁ hk₁, hQ₂_get k₂ hk₂] at heq
+  have hdisj := I.crossingSegs_intern_disjoint W ℓ d₁ d₂ .exterior y M' hcross₁ hcross₂ hne_seg
+  set m₁ := if rev₁ then seg₁.2.2 - k₁ else seg₁.2.1 + k₁
+  set m₂ := if rev₂ then seg₂.2.2 - k₂ else seg₂.2.1 + k₂
+  have hm1_b : seg₁.2.1 < m₁ ∧ m₁ < seg₁.2.2 := by dsimp only [m₁]; split_ifs <;> omega
+  have hm2_b : seg₂.2.1 < m₂ ∧ m₂ < seg₂.2.2 := by dsimp only [m₂]; split_ifs <;> omega
+  have hm1_eq : (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      (if rev₁ then (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).support[seg₁.2.2 - k₁]'(by rw [SimpleGraph.Walk.length_support]; omega)
+       else (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).support[seg₁.2.1 + k₁]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+    dsimp only [m₁]; split_ifs <;> rfl
+  have hm2_eq : (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      (if rev₂ then (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).support[seg₂.2.2 - k₂]'(by rw [SimpleGraph.Walk.length_support]; omega)
+       else (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).support[seg₂.2.1 + k₂]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+    dsimp only [m₂]; split_ifs <;> rfl
+  exact hdisj hp₁ hp₂ m₁ m₂ (le_trans (le_of_lt hm1_b.2) hb₁) (le_trans (le_of_lt hm2_b.2) hb₂)
+    hm1_b.1 hm1_b.2 hm2_b.1 hm2_b.2 ((hm1_eq.trans heq).trans hm2_eq.symm)
+
+private theorem quadrant_same_edge_disj (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₂ : ℕ} (hd₁ℓ : d₁ < ℓ)
+    {H : RootedGraph} (M' : RootedTopoMinor H I.repGraph)
+    (y : Workspace.Quadrant)
+    {seg₁ seg₂ : (ℕ × ℕ) × (ℕ × ℕ)}
+    (hcross₁ : seg₁ ∈ I.crossingSegs W ℓ d₁ d₂ .exterior y M')
+    (hcross₂ : seg₂ ∈ I.crossingSegs W ℓ d₁ d₂ .exterior y M')
+    (hne_seg : seg₁ ≠ seg₂)
+    (hp₁ : seg₁.1.1 < seg₁.1.2 ∧ H.graph.adj.Adj seg₁.1.1 seg₁.1.2)
+    (hp₂ : seg₂.1.1 < seg₂.1.2 ∧ H.graph.adj.Adj seg₂.1.1 seg₂.1.2)
+    (hab₂₁ : seg₁.2.1 + 2 ≤ seg₁.2.2) (hab₂₂ : seg₂.2.1 + 2 ≤ seg₂.2.2)
+    (hb₁ : seg₁.2.2 ≤ (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).length)
+    (hb₂ : seg₂.2.2 ≤ (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).length)
+    (hmid₁ : ∀ k (hk : k ≤ (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).length), seg₁.2.1 < k → k < seg₁.2.2 →
+      (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁)
+    (hmid₂ : ∀ k (hk : k ≤ (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).length), seg₂.2.1 < k → k < seg₂.2.2 →
+      (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁)
+    (hb₁_fr : (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).support[seg₁.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∨
+      (M'.varphi seg₁.1.1 seg₁.1.2 hp₁.1 hp₁.2).support[seg₁.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁))
+    (hb₂_fr : (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).support[seg₂.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∨
+      (M'.varphi seg₂.1.1 seg₂.1.2 hp₂.1 hp₂.2).support[seg₂.2.2]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁))
+    (he_eq : seg₁.1 = seg₂.1) :
+    seg₁.2.2 ≤ seg₂.2.1 ∨ seg₂.2.2 ≤ seg₁.2.1 := by
+  by_contra hnot
+  push Not at hnot
+  have hdisj := I.crossingSegs_intern_disjoint W ℓ d₁ d₂ .exterior y M' hcross₁ hcross₂ hne_seg
+  have hnot_adj1 : seg₁.2.2 ≠ seg₂.2.1 + 1 :=
+    seg_end_ne_succ_start W hd₁ℓ M' hp₁ hp₂ he_eq hb₁ hab₂₂ hb₂ hmid₂ hb₁_fr
+  have hnot_adj2 : seg₂.2.2 ≠ seg₁.2.1 + 1 :=
+    seg_end_ne_succ_start W hd₁ℓ M' hp₂ hp₁ he_eq.symm hb₂ hab₂₁ hb₁ hmid₁ hb₂_fr
+  let m := max seg₁.2.1 seg₂.2.1 + 1
+  have hm : seg₁.2.1 < m ∧ m < seg₁.2.2 ∧ seg₂.2.1 < m ∧ m < seg₂.2.2 := by dsimp only [m]; omega
+  exact hdisj hp₁ hp₂ m m
+    (le_trans (le_of_lt hm.2.1) hb₁) (le_trans (le_of_lt hm.2.2.2) hb₂)
+    hm.1 hm.2.1 hm.2.2.1 hm.2.2.2
+    (varphi_support_getElem_congr M' hp₁ hp₂ he_eq _ _ rfl)
+
 private theorem build_quadrant_rerouted_crossings (I : FlpszInstance) {q : ℕ}
     (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₂ d₃ α β : ℕ}
     (hℓd₁ : ℓ + d₁ < q) (hd₃d₂ : d₃ < d₂) (hd₂d₁ : d₂ < d₁) (hd₁α : d₁ + α < ℓ)
@@ -867,6 +1415,10 @@ private theorem build_quadrant_rerouted_crossings (I : FlpszInstance) {q : ℕ}
         ∃ rc ∈ RC_y, rc.e = seg.1 ∧ rc.a = seg.2.1 ∧ rc.b = seg.2.2) := by
   classical
   intro M'
+  have hd₁_pos : 1 ≤ d₁ := by omega
+  have hd₁ℓ : d₁ < ℓ := by omega
+  have hd₃d₁ : d₃ < d₁ := by omega
+  have hle2 : ∀ a b : ℕ, a + 2 ≤ b → a ≤ b := fun _ _ h => by omega
   let Sy := (I.crossingSegs W ℓ d₁ d₂ .exterior y M').filter fun seg =>
     ∃ (hp : seg.1.1 < seg.1.2 ∧ H.graph.adj.Adj seg.1.1 seg.1.2)
       (hab : seg.2.1 < seg.2.2) (hb : seg.2.2 ≤ (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).length),
@@ -877,337 +1429,41 @@ private theorem build_quadrant_rerouted_crossings (I : FlpszInstance) {q : ℕ}
         w.support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; dsimp only [w]; omega) ∈ W.frameVerts (ℓ - d₁)))
   have hSy_card : Sy.card ≤ β := (Finset.card_filter_le _ _).trans (hfc .exterior y)
   let β' := Sy.card
+  have hβ'd₃ : β' < d₃ := lt_of_le_of_lt hSy_card hβ
   let idxEq : Fin β' ≃ Sy := Sy.equivFin.symm
   let c_ℓ : ℕ := Workspace.quadrantFrameCol q ℓ y
   have hc_ℓ_b : d₁ ≤ c_ℓ ∧ c_ℓ + d₁ < 2 * q := by
     cases y <;> dsimp only [c_ℓ, Workspace.quadrantFrameCol] <;> omega
-  have hseg_data : ∀ i : Fin β',
-      let seg := (idxEq i).1
-      ∃ (hp : seg.1.1 < seg.1.2 ∧ H.graph.adj.Adj seg.1.1 seg.1.2)
-        (hab2 : seg.2.1 + 2 ≤ seg.2.2)
-        (hb : seg.2.2 ≤ (M'.varphi seg.1.1 seg.1.2 hp.1 hp.2).length)
-        (revDir : Bool) (u₀ v₀ : ℕ) (Q : I.D.plane.adj.Walk u₀ v₀),
-        let w := M'.varphi seg.1.1 seg.1.2 hp.1 hp.2
-        Q.IsPath ∧ 2 ≤ Q.length ∧
-        ∃ (hQlen : Q.length = seg.2.2 - seg.2.1),
-        (∀ (k : ℕ) (hk : k ≤ Q.length),
-          Q.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-            if revDir then w.support[seg.2.2 - k]'(by rw [SimpleGraph.Walk.length_support]; dsimp only [w]; omega)
-            else w.support[seg.2.1 + k]'(by rw [SimpleGraph.Walk.length_support]; dsimp only [w]; omega)) ∧
-        (∃ r : Fin (2 * q), Workspace.inQuadrant q y r ⟨c_ℓ - d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ ∧
-          Workspace.vacantRow q ℓ d₁ α r ∧ u₀ ∈ W.cell r ⟨c_ℓ - d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩) ∧
-        (∃ r : Fin (2 * q), Workspace.inQuadrant q y r ⟨c_ℓ + d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ ∧
-          Workspace.vacantRow q ℓ d₁ α r ∧ v₀ ∈ W.cell r ⟨c_ℓ + d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩) ∧
-        (∀ k (hk : k ≤ Q.length), 0 < k → k < Q.length →
-          ∃ r c : Fin (2 * q), Workspace.inQuadrant q y r c ∧
-            Workspace.vacantRow q ℓ d₁ α r ∧ c_ℓ - d₁ < c.1 ∧ c.1 < c_ℓ + d₁ ∧
-            Q.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell r c) ∧
-        ((w.support[seg.2.1]'(by rw [SimpleGraph.Walk.length_support]; dsimp only [w]; omega) ∈ W.frameVerts (ℓ - d₁) ∧
-          w.support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; dsimp only [w]; omega) ∈ W.frameVerts (ℓ + d₁)) ∨
-         (w.support[seg.2.1]'(by rw [SimpleGraph.Walk.length_support]; dsimp only [w]; omega) ∈ W.frameVerts (ℓ + d₁) ∧
-          w.support[seg.2.2]'(by rw [SimpleGraph.Walk.length_support]; dsimp only [w]; omega) ∈ W.frameVerts (ℓ - d₁))) ∧
-        (∀ k (hk : k ≤ w.length), seg.2.1 < k → k < seg.2.2 →
-          w.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁) := by
-    intro i
-    set seg := (idxEq i).1
-    rcases Finset.mem_filter.mp (idxEq i).2 with ⟨hcross_m, hp, hab, hb, hopp⟩
-    have hcross := (I.mem_crossingSegs_iff W ℓ d₁ d₂ .exterior y M' seg.1 seg.2.1 seg.2.2).mp hcross_m
-    rcases hcross.1 with ⟨_, _, _, _, ha_bnd, hb_bnd, _, hmid_str⟩
-    rcases hcross.2.1 with ⟨_, _, hquad_all⟩
-    set w := M'.varphi seg.1.1 seg.1.2 hp.1 hp.2
-    have hlen := SimpleGraph.Walk.length_support w
-    have hw_path : w.IsPath := (I.repWalk_props (M.varphi seg.1.1 seg.1.2 hp.1 hp.2)).2.2.1 (M.varphi_isPath seg.1.1 seg.1.2 hp.1 hp.2)
-    have hband_ab : ∀ m (hm : m ≤ w.length), seg.2.1 ≤ m → m ≤ seg.2.2 → w.support[m]'(by omega) ∈ W.frameBandVerts ℓ d₁ := by
-      intro m hm h1 h2
-      by_cases hma : m = seg.2.1
-      · subst hma; rcases Finset.mem_union.mp ha_bnd with h | h
-        · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ - d₁, le_rfl, by omega, h⟩
-        · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ + d₁, by omega, le_rfl, h⟩
-      · by_cases hmb : m = seg.2.2
-        · subst hmb; rcases Finset.mem_union.mp hb_bnd with h | h
-          · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ - d₁, le_rfl, by omega, h⟩
-          · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ + d₁, by omega, le_rfl, h⟩
-        · rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp (hmid_str m hm (by omega) (by omega)) with ⟨t, ht1, ht2, hxt⟩
-          exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨t, by omega, by omega, hxt⟩
-    set sl := walkSlice w seg.2.1 seg.2.2 (le_of_lt hab) hb
-    have lift : ∀ {s' t' : ℕ} (p : I.repGraph.graph.adj.Walk s' t'),
-        (∀ m (hm : m < p.length),
-          I.D.plane.adj.Adj (p.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega))
-                            (p.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega))) →
-        ∃ p' : I.D.plane.adj.Walk s' t', p'.support = p.support := by
-      intro s' t' p; induction p with
-      | nil => intro _; exact ⟨.nil, rfl⟩
-      | @cons x₁ x₂ x₃ _ rest ih =>
-        intro hadjs
-        have h12 : I.D.plane.adj.Adj x₁ x₂ := by
-          have h := hadjs 0 (by simp)
-          simpa only [SimpleGraph.Walk.support_cons, List.getElem_cons_zero, List.getElem_cons_succ, walk_support_zero] using h
-        obtain ⟨r', hr'⟩ := ih (fun m hm => by
-          have h := hadjs (m + 1) (by simp; omega)
-          simpa only [SimpleGraph.Walk.support_cons, List.getElem_cons_succ] using h)
-        exact ⟨.cons h12 r', by simp [hr']⟩
-    obtain ⟨Q0_raw, hQ0_supp⟩ := lift sl.2.2 (fun m hm => by
-      have hlen_sl : sl.2.2.length = seg.2.2 - seg.2.1 := walkSlice_len w seg.2.1 seg.2.2 (le_of_lt hab) hb
-      rw [walkSlice_getElem w seg.2.1 seg.2.2 (le_of_lt hab) hb m (by omega),
-          walkSlice_getElem w seg.2.1 seg.2.2 (le_of_lt hab) hb (m + 1) (by omega)]
-      have he : s(w.support[seg.2.1 + m]'(by omega), w.support[seg.2.1 + (m + 1)]'(by omega)) ∈ w.edges :=
-        (walk_mem_edges_iff w _).mpr ⟨seg.2.1 + m, by omega, by simp only [Nat.add_assoc]⟩
-      exact (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _
-        (realization_adj_of_mem_edges_u M' hp.1 hp.2 he)
-        (Or.inl (hband_ab (seg.2.1 + m) (by omega) (by omega) (by omega))))
-    let Q0 : I.D.plane.adj.Walk (w.support[seg.2.1]'(by omega)) (w.support[seg.2.2]'(by omega)) :=
-      Q0_raw.copy (walkSlice_fst w seg.2.1 seg.2.2 (le_of_lt hab) hb) (walkSlice_snd w seg.2.1 seg.2.2 (le_of_lt hab) hb)
-    have hQ0_len : Q0.length = seg.2.2 - seg.2.1 := by
-      simp only [Q0, SimpleGraph.Walk.length_copy]
-      have hsl_len : sl.2.2.length = seg.2.2 - seg.2.1 := walkSlice_len w seg.2.1 seg.2.2 (le_of_lt hab) hb
-      have := congrArg List.length hQ0_supp
-      simp only [SimpleGraph.Walk.length_support] at this; omega
-    have hQ0_path : Q0.IsPath := SimpleGraph.Walk.IsPath.mk' (by
-      rw [SimpleGraph.Walk.support_copy, hQ0_supp]
-      exact (walkSlice_isPath w seg.2.1 seg.2.2 (le_of_lt hab) hb hw_path).support_nodup)
-    have hQ0_get : ∀ k (hk : k ≤ Q0.length),
-        Q0.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-        w.support[seg.2.1 + k]'(by omega) := fun k hk => by
-      have hs : Q0.support = sl.2.2.support := (SimpleGraph.Walk.support_copy _ _ _).trans hQ0_supp
-      have hlen_sl : sl.2.2.length = seg.2.2 - seg.2.1 := walkSlice_len w seg.2.1 seg.2.2 (le_of_lt hab) hb
-      have h1 : Q0.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-          sl.2.2.support[k]'(by rw [SimpleGraph.Walk.length_support, hlen_sl]; omega) := by
-        simp only [hs]
-      exact h1.trans (walkSlice_getElem w seg.2.1 seg.2.2 (le_of_lt hab) hb k (by omega))
-    have hab2 : seg.2.1 + 2 ≤ seg.2.2 := by
-      by_contra hlt
-      have h1 : seg.2.2 = seg.2.1 + 1 := by omega
-      have hadj_ab : I.D.plane.adj.Adj (w.support[seg.2.1]'(by omega)) (w.support[seg.2.2]'(by omega)) := by
-        have hstep := walk_step_adj Q0 0 (by omega)
-        rw [hQ0_get 0 (by omega), hQ0_get 1 (by omega)] at hstep
-        simpa [h1] using hstep
-      rcases hopp with ⟨ha_f, hb_f⟩ | ⟨ha_f, hb_f⟩
-      · have := W.frame_step_le_one ha_f hb_f hadj_ab; omega
-      · have := W.frame_step_le_one ha_f hb_f hadj_ab; omega
-    have hcell_vac : ∀ m (hm : m ≤ w.length), seg.2.1 ≤ m → m ≤ seg.2.2 →
-        ∃ r c : Fin (2 * q), Workspace.inQuadrant q y r c ∧ Workspace.vacantRow q ℓ d₁ α r ∧
-          w.support[m]'(by omega) ∈ W.cell r c := by
-      intro m hm hm1 hm2
-      obtain ⟨r, c, hqy, hrc⟩ := hquad_all m hm hm1 hm2
-      rcases (W.mem_frameBandVerts_iff ℓ d₁ _).mp (hband_ab m hm hm1 hm2) with ⟨t, ht1, ht2, hfr⟩
-      rcases (W.mem_frameVerts_iff t _).mp hfr with ⟨r', c', hfr', hrc'⟩
-      have heq : (r', c') = (r, c) := by
-        by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hrc' hrc
-      rcases Prod.mk.inj heq.symm with ⟨rfl, rfl⟩
-      exact ⟨r, c, hqy, hvac _ (mem_realization_verts_of_varphi_u M' hp.1 hp.2 (List.getElem_mem _)) r c ⟨t, ht1, ht2, hfr'⟩ hrc, hrc⟩
-    have hcol_of_fr : ∀ {t x : ℕ} {r c : Fin (2 * q)},
-        ℓ - d₁ ≤ t → t ≤ ℓ + d₁ →
-        Workspace.inQuadrant q y r c → Workspace.vacantRow q ℓ d₁ α r →
-        x ∈ W.cell r c → x ∈ W.frameVerts t → c.1 = regretFrameCol q y t :=
-      fun ht1 ht2 hqy hvr hrc hfr =>
-        (mem_frameVerts_iff_col_of_vacant W hℓd₁ hd₁α ht1 ht2 y hqy hvr hrc).mp hfr
-    obtain ⟨ra, ca, hqya, hvra, hca⟩ := hcell_vac seg.2.1 (by omega) le_rfl (le_of_lt hab)
-    obtain ⟨rb, cb, hqyb, hvrb, hcb⟩ := hcell_vac seg.2.2 hb (le_of_lt hab) le_rfl
-    have hca_cb : (ca.1 = c_ℓ - d₁ ∧ cb.1 = c_ℓ + d₁) ∨ (ca.1 = c_ℓ + d₁ ∧ cb.1 = c_ℓ - d₁) :=
-      quadrant_opp_cols hℓd₁ (by omega) y (hopp.imp
-        (fun ⟨ha_in, hb_out⟩ => ⟨hcol_of_fr le_rfl (by omega) hqya hvra hca ha_in, hcol_of_fr (by omega) le_rfl hqyb hvrb hcb hb_out⟩)
-        (fun ⟨ha_out, hb_in⟩ => ⟨hcol_of_fr (by omega) le_rfl hqya hvra hca ha_out, hcol_of_fr le_rfl (by omega) hqyb hvrb hcb hb_in⟩))
-    have hint_col : ∀ m (hm : m ≤ w.length), seg.2.1 < m → m < seg.2.2 →
-        ∃ r c : Fin (2 * q), Workspace.inQuadrant q y r c ∧ Workspace.vacantRow q ℓ d₁ α r ∧
-          c_ℓ - d₁ < c.1 ∧ c.1 < c_ℓ + d₁ ∧ w.support[m]'(by omega) ∈ W.cell r c := by
-      intro m hm hm1 hm2
-      obtain ⟨r, c, hqy, hvr, hrc⟩ := hcell_vac m hm (le_of_lt hm1) (le_of_lt hm2)
-      rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp (hmid_str m hm hm1 hm2) with ⟨t, ht1, ht2, hfr⟩
-      have hct := hcol_of_fr (by omega) (by omega) hqy hvr hrc hfr
-      have hcb := quadrant_strict_col_between hℓd₁ (by omega) ht1 ht2 y
-      exact ⟨r, c, hqy, hvr, hct ▸ hcb.1, hct ▸ hcb.2, hrc⟩
-    rcases hca_cb with ⟨hcaL, hcbR⟩ | ⟨hcaR, hcbL⟩
-    · refine ⟨hp, hab2, hb, false, _, _, Q0, hQ0_path, by omega, hQ0_len,
-        fun k hk => by simp only [Bool.false_eq_true, ↓reduceIte]; exact hQ0_get k hk,
-        ⟨ra, by rw [show (⟨c_ℓ - d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ : Fin (2 * q)) = ca from Fin.ext hcaL.symm]; exact hqya, hvra,
-          by rw [show (⟨c_ℓ - d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ : Fin (2 * q)) = ca from Fin.ext hcaL.symm]; exact hca⟩,
-        ⟨rb, by rw [show (⟨c_ℓ + d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ : Fin (2 * q)) = cb from Fin.ext hcbR.symm]; exact hqyb, hvrb,
-          by rw [show (⟨c_ℓ + d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ : Fin (2 * q)) = cb from Fin.ext hcbR.symm]; exact hcb⟩,
-        fun k hk hk0 hkL => by rw [hQ0_get k hk]; exact hint_col (seg.2.1 + k) (by omega) (by omega) (by omega),
-        hopp, hmid_str⟩
-    · refine ⟨hp, hab2, hb, true, _, _, Q0.reverse, hQ0_path.reverse, by rw [SimpleGraph.Walk.length_reverse, hQ0_len]; omega,
-        by rw [SimpleGraph.Walk.length_reverse, hQ0_len],
-        fun k hk => by
-          simp only [↓reduceIte]
-          have hrl : Q0.reverse.length = Q0.length := SimpleGraph.Walk.length_reverse Q0
-          have hq_slen : Q0.support.length = Q0.length + 1 := SimpleGraph.Walk.length_support Q0
-          have hget_rev : Q0.reverse.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-              Q0.support[Q0.length - k]'(by omega) := by
-            simp only [SimpleGraph.Walk.support_reverse, List.getElem_reverse]
-            congr 1; omega
-          rw [hget_rev, hQ0_get (Q0.length - k) (by omega)]
-          have hs1 : (idxEq i).1.2.1 = seg.2.1 := rfl
-          have hs2 : (idxEq i).1.2.2 = seg.2.2 := rfl
-          congr 1; omega,
-        ⟨rb, by rw [show (⟨c_ℓ - d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ : Fin (2 * q)) = cb from Fin.ext hcbL.symm]; exact hqyb, hvrb,
-          by rw [show (⟨c_ℓ - d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ : Fin (2 * q)) = cb from Fin.ext hcbL.symm]; exact hcb⟩,
-        ⟨ra, by rw [show (⟨c_ℓ + d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ : Fin (2 * q)) = ca from Fin.ext hcaR.symm]; exact hqya, hvra,
-          by rw [show (⟨c_ℓ + d₁, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩ : Fin (2 * q)) = ca from Fin.ext hcaR.symm]; exact hca⟩,
-        fun k hk hk0 hkL => by
-          have hrl : Q0.reverse.length = Q0.length := SimpleGraph.Walk.length_reverse Q0
-          have hq_slen : Q0.support.length = Q0.length + 1 := SimpleGraph.Walk.length_support Q0
-          have hget_rev : Q0.reverse.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-              Q0.support[Q0.length - k]'(by omega) := by
-            simp only [SimpleGraph.Walk.support_reverse, List.getElem_reverse]
-            congr 1; omega
-          rw [hget_rev, hQ0_get (Q0.length - k) (by omega)]
-          exact hint_col (seg.2.1 + (Q0.length - k)) (by omega) (by omega) (by omega),
-        hopp, hmid_str⟩
-  choose hpF hab2F hbF revDirF uF vF QF hQ_pathF hQ_lenF hQ_lenEqF hQ_getF huF hvF hQ_intF hoppF hmid_strF using hseg_data
+  let segD : ∀ i : Fin β', QuadSegPlaneData I W ℓ d₁ α M' y hc_ℓ_b (idxEq i).1 := fun i =>
+    Classical.choice (by
+      rcases Finset.mem_filter.mp (idxEq i).2 with ⟨hcross_m, hp, hab, hb, hopp⟩
+      exact I.quadrant_seg_plane_path W hℓd₁ hd₁_pos hd₁α M htf hvac y hc_ℓ_b (idxEq i).1 hcross_m hp hab hb hopp)
   have hQ_disj : ∀ i j : Fin β', i ≠ j →
-      ∀ k₁ (hk₁ : k₁ ≤ (QF i).length), 0 < k₁ → k₁ < (QF i).length →
-      ∀ k₂ (hk₂ : k₂ ≤ (QF j).length), 0 < k₂ → k₂ < (QF j).length →
-        (QF i).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
-        (QF j).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
-    intro i j hij k₁ hk₁ h1a h1b k₂ hk₂ h2a h2b heq
-    rw [hQ_getF i k₁ hk₁, hQ_getF j k₂ hk₂] at heq
-    have hne_seg : (idxEq i).1 ≠ (idxEq j).1 := fun h => hij (idxEq.injective (Subtype.ext h))
-    have hdisj := I.crossingSegs_intern_disjoint W ℓ d₁ d₂ .exterior y M'
-      (Finset.mem_filter.mp (idxEq i).2).1 (Finset.mem_filter.mp (idxEq j).2).1 hne_seg
-    set m₁ := if revDirF i then (idxEq i).1.2.2 - k₁ else (idxEq i).1.2.1 + k₁
-    set m₂ := if revDirF j then (idxEq j).1.2.2 - k₂ else (idxEq j).1.2.1 + k₂
-    have hm1_b : (idxEq i).1.2.1 < m₁ ∧ m₁ < (idxEq i).1.2.2 := by
-      have := hQ_lenEqF i; dsimp only [m₁]; split_ifs <;> omega
-    have hm2_b : (idxEq j).1.2.1 < m₂ ∧ m₂ < (idxEq j).1.2.2 := by
-      have := hQ_lenEqF j; dsimp only [m₂]; split_ifs <;> omega
-    have hm1_eq : (M'.varphi _ _ (hpF i).1 (hpF i).2).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; have := hbF i; omega) =
-        (if revDirF i then (M'.varphi _ _ (hpF i).1 (hpF i).2).support[(idxEq i).1.2.2 - k₁]'(by rw [SimpleGraph.Walk.length_support]; have := hbF i; omega)
-         else (M'.varphi _ _ (hpF i).1 (hpF i).2).support[(idxEq i).1.2.1 + k₁]'(by rw [SimpleGraph.Walk.length_support]; have := hbF i; have := hQ_lenEqF i; omega)) := by
-      dsimp only [m₁]; split_ifs <;> rfl
-    have hm2_eq : (M'.varphi _ _ (hpF j).1 (hpF j).2).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; have := hbF j; omega) =
-        (if revDirF j then (M'.varphi _ _ (hpF j).1 (hpF j).2).support[(idxEq j).1.2.2 - k₂]'(by rw [SimpleGraph.Walk.length_support]; have := hbF j; omega)
-         else (M'.varphi _ _ (hpF j).1 (hpF j).2).support[(idxEq j).1.2.1 + k₂]'(by rw [SimpleGraph.Walk.length_support]; have := hbF j; have := hQ_lenEqF j; omega)) := by
-      dsimp only [m₂]; split_ifs <;> rfl
-    exact hdisj (hpF i) (hpF j) m₁ m₂
-      (le_trans (le_of_lt hm1_b.2) (hbF i)) (le_trans (le_of_lt hm2_b.2) (hbF j))
-      hm1_b.1 hm1_b.2 hm2_b.1 hm2_b.2
-      ((hm1_eq.trans heq).trans hm2_eq.symm)
+      ∀ k₁ (hk₁ : k₁ ≤ (segD i).Q.length), 0 < k₁ → k₁ < (segD i).Q.length →
+      ∀ k₂ (hk₂ : k₂ ≤ (segD j).Q.length), 0 < k₂ → k₂ < (segD j).Q.length →
+        (segD i).Q.support[k₁]'(by rw [SimpleGraph.Walk.length_support]; exact Nat.lt_succ_of_le hk₁) ≠
+        (segD j).Q.support[k₂]'(by rw [SimpleGraph.Walk.length_support]; exact Nat.lt_succ_of_le hk₂) :=
+    fun i j hij _ hk₁ h1a h1b _ hk₂ h2a h2b =>
+      I.quadrant_paths_intern_disj W M' y
+        (Finset.mem_filter.mp (idxEq i).2).1 (Finset.mem_filter.mp (idxEq j).2).1
+        (fun h => hij (idxEq.injective (Subtype.ext h)))
+        (segD i).hp (segD j).hp (hle2 _ _ (segD i).hab2) (hle2 _ _ (segD j).hab2)
+        (segD i).hb (segD j).hb (segD i).revDir (segD j).revDir (segD i).Q (segD j).Q
+        (segD i).hQ_lenEq (segD j).hQ_lenEq (segD i).hQ_get (segD j).hQ_get hk₁ h1a h1b hk₂ h2a h2b
   obtain ⟨YF, rowF, hY_pathF, hY_disjF, hY_bandF, hrow_propsF, hrow_injF, hY_frF, hY_prop7F⟩ :=
-    W.reroute_quadrant_crossings hℓd₁ (by omega : d₃ < d₁) hd₁α (by omega : β' < d₃)
-      y uF vF QF hQ_pathF hQ_lenF huF hvF hQ_intF hQ_disj
-  have hbuild_one : ∀ i : Fin β', Nonempty (
+    W.reroute_quadrant_crossings hℓd₁ hd₃d₁ hd₁α hβ'd₃
+      y (fun i => (segD i).u₀) (fun i => (segD i).v₀) (fun i => (segD i).Q)
+      (fun i => (segD i).hQ_path) (fun i => (segD i).hQ_len) (fun i => (segD i).hu)
+      (fun i => (segD i).hv) (fun i => (segD i).hQ_int) hQ_disj
+  let rcFn : ∀ i : Fin β',
       { rc : ReroutedCrossing I W ℓ d₁ d₃ α M' //
         rc.e = (idxEq i).1.1 ∧ rc.a = (idxEq i).1.2.1 ∧ rc.b = (idxEq i).1.2.2 ∧
         rc.y = y ∧ rc.row = rowF i ∧ rc.col.1 = c_ℓ ∧
-        (∀ x, x ∈ rc.Y.support ↔ x ∈ (YF i).support) }) := by
-    intro i
-    set seg := (idxEq i).1
-    set w := M'.varphi seg.1.1 seg.1.2 (hpF i).1 (hpF i).2
-    have hlen_w : w.support.length = w.length + 1 := SimpleGraph.Walk.length_support w
-    have hlen_Q : (QF i).length = seg.2.2 - seg.2.1 := hQ_lenEqF i
-    have hab2 : seg.2.1 + 2 ≤ seg.2.2 := hab2F i
-    have hb : seg.2.2 ≤ w.length := hbF i
-    have hQ1 : (QF i).support[1]'(by rw [SimpleGraph.Walk.length_support]; have := hQ_lenF i; omega) =
-        if revDirF i then w.support[seg.2.2 - 1]'(by omega) else w.support[seg.2.1 + 1]'(by omega) :=
-      hQ_getF i 1 (by have := hQ_lenF i; omega)
-    have hQL : (QF i).support[(QF i).length - 1]'(by rw [SimpleGraph.Walk.length_support]; have := hQ_lenF i; omega) =
-        if revDirF i then w.support[seg.2.1 + 1]'(by omega) else w.support[seg.2.2 - 1]'(by omega) := by
-      have h := hQ_getF i ((QF i).length - 1) (by omega)
-      have hs1 : (idxEq i).1.2.1 = seg.2.1 := rfl
-      have hs2 : (idxEq i).1.2.2 = seg.2.2 := rfl
-      cases hrv : revDirF i
-      · simp only [hrv, Bool.false_eq_true, ↓reduceIte] at h ⊢
-        exact h.trans (by congr 1; omega)
-      · simp only [hrv, ↓reduceIte] at h ⊢
-        exact h.trans (by congr 1; omega)
-    let Y_dir : I.D.plane.adj.Walk (w.support[seg.2.1 + 1]'(by omega)) (w.support[seg.2.2 - 1]'(by omega)) :=
-      if hrv : revDirF i then
-        (YF i).reverse.copy (hQL.trans (by simp [hrv])) (hQ1.trans (by simp [hrv]))
-      else
-        (YF i).copy (hQ1.trans (by simp [hrv])) (hQL.trans (by simp [hrv]))
-    have hYdir_path : Y_dir.IsPath := by
-      dsimp only [Y_dir]; split_ifs
-      · exact SimpleGraph.Walk.IsPath.mk' (by simpa [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse] using (hY_pathF i).support_nodup)
-      · exact SimpleGraph.Walk.IsPath.mk' (by simpa [SimpleGraph.Walk.support_copy] using (hY_pathF i).support_nodup)
-    have hYdir_mem : ∀ x, x ∈ Y_dir.support ↔ x ∈ (YF i).support := fun x => by
-      dsimp only [Y_dir]; split_ifs
-      · simp [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse]
-      · simp [SimpleGraph.Walk.support_copy]
-    have hYdir_fr : ∃ (p₁ p₂ : ℕ) (_ : p₁ ≤ p₂) (_ : p₂ ≤ Y_dir.length),
-        (∀ k (hk : k ≤ Y_dir.length),
-          Y_dir.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ ↔ p₁ ≤ k ∧ k ≤ p₂) ∧
-        (∀ k (hk : k ≤ Y_dir.length), p₁ ≤ k → k ≤ p₂ →
-          Y_dir.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell (rowF i) ⟨c_ℓ, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩) := by
-      obtain ⟨a₀, b₀, hab₀, hb₀, hiff₀, hcell₀⟩ := hY_frF i
-      dsimp only [Y_dir]
-      split_ifs with hrv
-      · refine ⟨(YF i).length - b₀, (YF i).length - a₀, by omega, by simp, fun k hk => ?_, fun k hk h1 h2 => ?_⟩
-        · have hlk : k ≤ (YF i).length := by simp at hk; omega
-          have hly : (YF i).support.length = (YF i).length + 1 := SimpleGraph.Walk.length_support (YF i)
-          have hget : (((YF i).reverse.copy _ _).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
-              (YF i).support[(YF i).length - k]'(by omega) := by
-            simp only [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse, List.getElem_reverse]
-            congr 1; omega
-          rw [hget, hiff₀ ((YF i).length - k) (by omega)]; omega
-        · have hlk : k ≤ (YF i).length := by simp at hk; omega
-          have hly : (YF i).support.length = (YF i).length + 1 := SimpleGraph.Walk.length_support (YF i)
-          have hget : (((YF i).reverse.copy _ _).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
-              (YF i).support[(YF i).length - k]'(by omega) := by
-            simp only [SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse, List.getElem_reverse]
-            congr 1; omega
-          rw [hget]; exact hcell₀ ((YF i).length - k) (by omega) (by omega) (by omega)
-      · refine ⟨a₀, b₀, hab₀, by simp [hb₀], fun k hk => ?_, fun k hk h1 h2 => ?_⟩
-        · have hlk : k ≤ (YF i).length := by simp at hk; omega
-          have hget : (((YF i).copy _ _).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
-              (YF i).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
-            simp [SimpleGraph.Walk.support_copy]
-          rw [hget]; exact hiff₀ k hlk
-        · have hlk : k ≤ (YF i).length := by simp at hk; omega
-          have hget : (((YF i).copy _ _).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
-              (YF i).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
-            simp [SimpleGraph.Walk.support_copy]
-          rw [hget]; exact hcell₀ k hlk h1 h2
-    have hYdir_prop7 : ∀ x ∈ Y_dir.support,
-        (∃ (k : ℕ) (hk : k ≤ w.length), seg.2.1 < k ∧ k < seg.2.2 ∧ w.support[k]'(by omega) = x) ∨
-        x ∈ W.frameBandVerts ℓ d₃ ∨ x ∉ M'.realization.verts := by
-      intro x hx
-      have hxY := (hYdir_mem x).mp hx
-      rcases hY_prop7F i x hxY with ⟨m, hm, hm0, hmL, hmeq⟩ | hx_d3 | ⟨rx, cx, hnotvac, hxrc⟩
-      · left
-        rw [hQ_getF i m hm] at hmeq
-        cases hrv : revDirF i
-        · simp only [hrv, Bool.false_eq_true, ↓reduceIte] at hmeq
-          exact ⟨seg.2.1 + m, by omega, by omega, by omega, hmeq⟩
-        · simp only [hrv, ↓reduceIte] at hmeq
-          exact ⟨seg.2.2 - m, by omega, by omega, by omega, hmeq⟩
-      · exact Or.inr (Or.inl hx_d3)
-      · right; right; intro hxM'
-        have hband := (hY_bandF i x hxY).1
-        rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp hband with ⟨t, ht1, ht2, hfr⟩
-        rcases (W.mem_frameVerts_iff t x).mp hfr with ⟨r', c', hfr', hrc'⟩
-        have heq : (r', c') = (rx, cx) := by
-          by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hrc' hxrc
-        rcases Prod.mk.inj heq.symm with ⟨rfl, rfl⟩
-        exact hnotvac (hvac x hxM' rx cx ⟨t, by omega, by omega, hfr'⟩ hxrc)
-    obtain ⟨YG, hYG_p, hYG_v, hYG_A, hYG_sub, hYG_e⟩ :=
-      I.expand_plane_path_to_G_sublist W Y_dir hYdir_path
-        (fun x hx => W.frameBandVerts_sub_verts ℓ d₁ (by
-          rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (hY_bandF i x ((hYdir_mem x).mp hx)).1 with ⟨t, ht1, ht2, hfr⟩
-          exact (W.mem_frameBandVerts_iff ℓ d₁ x).mpr ⟨t, by omega, by omega, hfr⟩))
-    exact ⟨⟨{
-      e := seg.1, hp := hpF i, a := seg.2.1, b := seg.2.2, hab2 := hab2F i, hb := hbF i
-      y := y, row := rowF i, col := ⟨c_ℓ, by have := hc_ℓ_b.1; have := hc_ℓ_b.2; omega⟩, hcol_eq := rfl
-      hnoose_fr := (hrow_propsF i).1, hnoose_quad := (hrow_propsF i).2.1
-      hnoose_side := by
-        have hs := (hrow_propsF i).2.2
-        cases y <;> simp only at hs
-        · exact Or.inl hs
-        · exact Or.inr hs
-        · exact Or.inl hs
-        · exact Or.inr hs
-      hends_opp := hoppF i, horig_int := hmid_strF i
-      Y := Y_dir, hY_path := hYdir_path
-      hY_band := fun x hx => hY_bandF i x ((hYdir_mem x).mp hx)
-      hY_fr_cont := hYdir_fr, hY_prop7 := hYdir_prop7
-      Y_G := YG, hYG_path := hYG_p, hYG_v := hYG_v, hYG_A := hYG_A
-      hYG_sublist := hYG_sub, hYG_rep_edges := hYG_e }, rfl, rfl, rfl, rfl, rfl, rfl, hYdir_mem⟩⟩
-  have hRC_fn_ex : Nonempty (∀ i : Fin β',
-      { rc : ReroutedCrossing I W ℓ d₁ d₃ α M' //
-        rc.e = (idxEq i).1.1 ∧ rc.a = (idxEq i).1.2.1 ∧ rc.b = (idxEq i).1.2.2 ∧
-        rc.y = y ∧ rc.row = rowF i ∧ rc.col.1 = c_ℓ ∧
-        (∀ x, x ∈ rc.Y.support ↔ x ∈ (YF i).support) }) :=
-    ⟨fun i => Classical.choice (hbuild_one i)⟩
-  obtain ⟨rcFn⟩ := hRC_fn_ex
+        (∀ x, x ∈ rc.Y.support ↔ x ∈ (YF i).support) } :=
+    fun i => Classical.choice (I.build_one_rerouted_crossing W M hvac y hc_ℓ_b (idxEq i).1
+      (segD i).hp (segD i).hab2 (segD i).hb (segD i).revDir (segD i).Q (segD i).hQ_len (segD i).hQ_lenEq
+      (segD i).hQ_get (segD i).hopp (segD i).hmid_str (YF i) (rowF i) (hY_pathF i) (hY_bandF i)
+      (hrow_propsF i) (hY_frF i) (hY_prop7F i))
   let RC_y := List.ofFn fun i : Fin β' => (rcFn i).1
   have hRC_len_eq : RC_y.length = β' := List.length_ofFn
   refine ⟨RC_y, by rw [hRC_len_eq]; exact hSy_card, ?_, ?_, ?_⟩
@@ -1230,50 +1486,16 @@ private theorem build_quadrant_rerouted_crossings (I : FlpszInstance) {q : ℕ}
       fun heq => hrow_injF ⟨i.1, hi⟩ ⟨j.1, hj⟩ hij'
         ((rcFn ⟨i.1, hi⟩).2.2.2.2.2.1.symm.trans ((Prod.mk.inj heq).1.trans (rcFn ⟨j.1, hj⟩).2.2.2.2.2.1)),
       fun hee => ?_⟩
-    -- Same edge `e`, distinct segments `i ≠ j`: by `crossingSegs_intern_disjoint`, `[a_i, b_i]` and `[a_j, b_j]` have disjoint interiors, hence `b_i ≤ a_j ∨ b_j ≤ a_i`!
-    by_contra hnot
-    push Not at hnot
     set ii : Fin β' := ⟨i.1, hi⟩
     set jj : Fin β' := ⟨j.1, hj⟩
-    have hne_seg : (idxEq ii).1 ≠ (idxEq jj).1 := fun h => hij' (idxEq.injective (Subtype.ext h))
-    have hdisj := I.crossingSegs_intern_disjoint W ℓ d₁ d₂ .exterior y M'
-      (Finset.mem_filter.mp (idxEq ii).2).1 (Finset.mem_filter.mp (idxEq jj).2).1 hne_seg
-    have he1 := (rcFn ii).2.1; have ha1 := (rcFn ii).2.2.1; have hb1 := (rcFn ii).2.2.2.1
-    have he2 := (rcFn jj).2.1; have ha2 := (rcFn jj).2.2.1; have hb2 := (rcFn jj).2.2.2.1
-    have he_eq : (idxEq ii).1.1 = (idxEq jj).1.1 := he1.symm.trans (hee.trans he2)
-    have hget_eq : ∀ {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
-        (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂)
-        {k₁ k₂ : ℕ} (hk₁ : k₁ < (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support.length)
-        (hk₂ : k₂ < (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support.length) (hk : k₁ = k₂),
-        (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[k₁]'hk₁ = (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support[k₂]'hk₂ := by
-      rintro e₁ _ hp₁ hp₂ rfl k₁ _ hk₁ hk₂ rfl; rfl
-    have hnot_adj1 : (idxEq ii).1.2.2 ≠ (idxEq jj).1.2.1 + 1 := by
-      intro h
-      have hstr := hmid_strF jj ((idxEq jj).1.2.1 + 1) (by have := hab2F jj; have := hbF jj; omega) (by omega) (by have := hab2F jj; omega)
-      have hstr' : (M'.varphi _ _ (hpF ii).1 (hpF ii).2).support[(idxEq ii).1.2.2]'(by rw [SimpleGraph.Walk.length_support]; have := hbF ii; omega) ∈ W.strictBandVerts ℓ d₁ :=
-        (hget_eq (hpF jj) (hpF ii) he_eq.symm _ _ h.symm) ▸ hstr
-      rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr' with ⟨t, ht1, ht2, hfr⟩
-      rcases hoppF ii with ⟨_, hb_f⟩ | ⟨_, hb_f⟩
-      · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr hb_f
-      · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr hb_f
-    have hnot_adj2 : (idxEq jj).1.2.2 ≠ (idxEq ii).1.2.1 + 1 := by
-      intro h
-      have hstr := hmid_strF ii ((idxEq ii).1.2.1 + 1) (by have := hab2F ii; have := hbF ii; omega) (by omega) (by have := hab2F ii; omega)
-      have hstr' : (M'.varphi _ _ (hpF jj).1 (hpF jj).2).support[(idxEq jj).1.2.2]'(by rw [SimpleGraph.Walk.length_support]; have := hbF jj; omega) ∈ W.strictBandVerts ℓ d₁ :=
-        (hget_eq (hpF ii) (hpF jj) he_eq _ _ h.symm) ▸ hstr
-      rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr' with ⟨t, ht1, ht2, hfr⟩
-      rcases hoppF jj with ⟨_, hb_f⟩ | ⟨_, hb_f⟩
-      · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr hb_f
-      · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr hb_f
-    let m := max (idxEq ii).1.2.1 (idxEq jj).1.2.1 + 1
-    have hmi1 : (idxEq ii).1.2.1 < m := by omega
-    have hmi2 : m < (idxEq ii).1.2.2 := by have := hab2F ii; omega
-    have hmj1 : (idxEq jj).1.2.1 < m := by omega
-    have hmj2 : m < (idxEq jj).1.2.2 := by have := hab2F jj; omega
-    exact hdisj (hpF ii) (hpF jj) m m
-      (le_trans (le_of_lt hmi2) (hbF ii)) (le_trans (le_of_lt hmj2) (hbF jj))
-      hmi1 hmi2 hmj1 hmj2
-      (hget_eq (hpF ii) (hpF jj) he_eq _ _ rfl)
+    rw [(rcFn ii).2.2.1, (rcFn ii).2.2.2.1, (rcFn jj).2.2.1, (rcFn jj).2.2.2.1]
+    exact I.quadrant_same_edge_disj W hd₁ℓ M' y
+      (Finset.mem_filter.mp (idxEq ii).2).1 (Finset.mem_filter.mp (idxEq jj).2).1
+      (fun h => hij' (idxEq.injective (Subtype.ext h)))
+      (segD ii).hp (segD jj).hp (segD ii).hab2 (segD jj).hab2 (segD ii).hb (segD jj).hb
+      (segD ii).hmid_str (segD jj).hmid_str
+      ((segD ii).hopp.imp And.right And.right).symm ((segD jj).hopp.imp And.right And.right).symm
+      ((rcFn ii).2.1.symm.trans (hee.trans (rcFn jj).2.1))
   · intro seg hcross_m hopp_ex
     have hseg_Sy : seg ∈ Sy := Finset.mem_filter.mpr ⟨hcross_m, hopp_ex⟩
     let i := idxEq.symm ⟨seg, hseg_Sy⟩
@@ -1283,6 +1505,260 @@ private theorem build_quadrant_rerouted_crossings (I : FlpszInstance) {q : ℕ}
       (rcFn i).2.2.1.trans (congrArg (fun s => s.2.1) hi_eq),
       (rcFn i).2.2.2.1.trans (congrArg (fun s => s.2.2) hi_eq)⟩
 
+
+private theorem exists_annulus_seg_of_strict (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ : ℕ} (hℓd₁ : ℓ + d₁ < q) (hd₁ℓ : d₁ < ℓ)
+    {H : RootedGraph} (M : RootedTopoMinor H I.G)
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    (u v : ℕ) (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length)
+    (hk_str : ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁) :
+    ∃ (a b : ℕ) (side : Workspace.SegmentSide),
+      a < k ∧ k < b ∧ I.IsAnnulusSeg W ℓ d₁ side (I.repWitness M) (u, v) a b := by
+  classical
+  set M' := I.repWitness M
+  set w := M'.varphi u v huv hadj
+  have hw_len := SimpleGraph.Walk.length_support w
+  have htf_ends : w.support[0]'(by omega) ∉ W.frameBandVerts ℓ d₁ ∧
+      w.support[w.length]'(by omega) ∉ W.frameBandVerts ℓ d₁ := by
+    have hu_term : M.phi u ∈ M.terminals := Finset.mem_image_of_mem M.phi (H.graph.adj_verts u v hadj).1
+    have hv_term : M.phi v ∈ M.terminals := Finset.mem_image_of_mem M.phi (H.graph.adj_verts u v hadj).2
+    rw [walk_support_zero, walk_support_last]
+    exact ⟨fun h => htf.1 _ hu_term (Finset.mem_union_left _ h),
+           fun h => htf.1 _ hv_term (Finset.mem_union_left _ h)⟩
+  have hnot_bnd : ∀ x, x ∈ W.strictBandVerts ℓ d₁ → x ∈ W.frameBandVerts ℓ d₁ := by
+    intro x hx
+    rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp hx with ⟨t, ht1, ht2, hxt⟩
+    exact (W.mem_frameBandVerts_iff ℓ d₁ x).mpr ⟨t, by omega, by omega, hxt⟩
+  have hstep_adj_plane : ∀ (m : ℕ) (hm : m < w.length),
+      (w.support[m]'(by omega) ∈ W.frameBandVerts ℓ d₁ ∨ w.support[m + 1]'(by omega) ∈ W.frameBandVerts ℓ d₁) →
+      I.D.plane.adj.Adj (w.support[m]'(by omega)) (w.support[m + 1]'(by omega)) := by
+    intro m hm hband
+    have he : s(w.support[m]'(by omega), w.support[m + 1]'(by omega)) ∈ w.edges :=
+      (walk_mem_edges_iff w _).mpr ⟨m, hm, rfl⟩
+    exact (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _
+      (realization_adj_of_mem_edges_u M' huv hadj he) hband
+  let SL := (Finset.range k).filter fun m =>
+    ∃ hm : m ≤ w.length, w.support[m]'(by omega) ∉ W.strictBandVerts ℓ d₁
+  have hk0 : 0 < k := by
+    by_contra h0
+    exact htf_ends.1 (hnot_bnd _ ((by congr 1; omega : w.support[0]'(by omega) = w.support[k]'(by omega)).symm ▸ hk_str))
+  have hSL_ne : SL.Nonempty := ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hk0, Nat.zero_le _,
+    fun h => htf_ends.1 (hnot_bnd _ h)⟩⟩
+  let a := SL.max' hSL_ne
+  rcases Finset.mem_filter.mp (Finset.max'_mem SL hSL_ne) with ⟨ha_r, ha_le, ha_not⟩
+  have ha_lt : a < k := Finset.mem_range.mp ha_r
+  let SR := (Finset.Icc (k + 1) w.length).filter fun m =>
+    ∃ hm : m ≤ w.length, w.support[m]'(by omega) ∉ W.strictBandVerts ℓ d₁
+  have hkL : k < w.length := by
+    by_contra hL
+    exact htf_ends.2 (hnot_bnd _ ((by congr 1; omega : w.support[w.length]'(by omega) = w.support[k]'(by omega)).symm ▸ hk_str))
+  have hSR_ne : SR.Nonempty := ⟨w.length, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩, le_rfl,
+    fun h => htf_ends.2 (hnot_bnd _ h)⟩⟩
+  let b := SR.min' hSR_ne
+  rcases Finset.mem_filter.mp (Finset.min'_mem SR hSR_ne) with ⟨hb_i, hb_le, hb_not⟩
+  have hb_gt : k < b := by have := (Finset.mem_Icc.mp hb_i).1; omega
+  have hmid_str : ∀ m (hm : m ≤ w.length), a < m → m < b → w.support[m]'(by omega) ∈ W.strictBandVerts ℓ d₁ := by
+    intro m hm h1 h2
+    by_contra hnot
+    by_cases hmk : m < k
+    · have := Finset.le_max' SL m (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hmk, hm, hnot⟩); omega
+    · by_cases hmeq : m = k
+      · exact hnot ((walk_support_getElem_congr w (by omega) (by omega) hmeq).symm ▸ hk_str)
+      · have := Finset.min'_le SR m (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hm⟩, hm, hnot⟩); omega
+  have hstep_bnd : ∀ (x y : ℕ), x ∈ W.strictBandVerts ℓ d₁ → y ∉ W.strictBandVerts ℓ d₁ →
+      I.D.plane.adj.Adj x y → y ∈ W.frameVerts (ℓ - d₁) ∪ W.frameVerts (ℓ + d₁) := by
+    intro x y hx hy hadj
+    rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp hx with ⟨tx, htx1, htx2, hxfr⟩
+    rcases (W.mem_frameVerts_iff tx x).mp hxfr with ⟨ix, jx, hfx, hcx⟩
+    rcases W.observation_10_1 ix jx hcx hadj with ⟨iy, jy, hcy, _, _⟩ | ⟨hbor, _⟩
+    · obtain ⟨ty, hfy⟩ := Workspace.exists_inFrame_of_cell q iy jy
+      have hyfr : y ∈ W.frameVerts ty := (W.mem_frameVerts_iff ty y).mpr ⟨iy, jy, hfy, hcy⟩
+      have hstep := W.frame_step_le_one hxfr hyfr hadj
+      by_cases hty1 : ty = ℓ - d₁
+      · exact Finset.mem_union_left _ (hty1 ▸ hyfr)
+      · by_cases hty2 : ty = ℓ + d₁
+        · exact Finset.mem_union_right _ (hty2 ▸ hyfr)
+        · exact absurd ((W.mem_strictBandVerts_iff ℓ d₁ y).mpr ⟨ty, by omega, by omega, hyfr⟩) hy
+    · exfalso
+      rcases hfx with ⟨_, c1⟩
+      have hinner : 0 < ix.1 ∧ ix.1 + 1 < 2 * q ∧ 0 < jx.1 ∧ jx.1 + 1 < 2 * q := by
+        rcases c1 with ⟨_, _, _⟩ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | ⟨_, _, _⟩ <;> omega
+      rcases hbor with h | h | h | h <;> omega
+  have ha_bnd : w.support[a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∪ W.frameVerts (ℓ + d₁) :=
+    hstep_bnd _ _ (hmid_str (a + 1) (by omega) (by omega) (by omega)) ha_not
+      (hstep_adj_plane a (by omega) (Or.inr (hnot_bnd _ (hmid_str (a + 1) (by omega) (by omega) (by omega))))).symm
+  have hb_bnd : w.support[b]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∪ W.frameVerts (ℓ + d₁) :=
+    hstep_bnd _ _ (hmid_str (b - 1) (by omega) (by omega) (by omega)) hb_not
+      (by
+        have := hstep_adj_plane (b - 1) (by omega) (Or.inl (hnot_bnd _ (hmid_str (b - 1) (by omega) (by omega) (by omega))))
+        have hget : w.support[b - 1 + 1]'(by omega) = w.support[b]'(by omega) := by congr 1; omega
+        rwa [hget] at this)
+  have hall_plane : ∀ m (hm : m ≤ w.length), a ≤ m → m ≤ b → w.support[m]'(by omega) ∈ I.D.plane.verts := by
+    intro m hm hm1 hm2
+    by_cases h1 : m = a
+    · subst h1; rcases Finset.mem_union.mp ha_bnd with h | h <;> exact W.verts_sub (W.frameVerts_sub_verts _ h)
+    · by_cases h2 : m = b
+      · subst h2; rcases Finset.mem_union.mp hb_bnd with h | h <;> exact W.verts_sub (W.frameVerts_sub_verts _ h)
+      · exact W.verts_sub (W.frameBandVerts_sub_verts ℓ d₁ (hnot_bnd _ (hmid_str m hm (by omega) (by omega))))
+  rcases Finset.mem_union.mp ha_bnd with ha_in | ha_out
+  · exact ⟨a, b, .interior, ha_lt, hb_gt, ⟨huv, hadj⟩, by omega, hb_le, hall_plane, ha_bnd, hb_bnd, Or.inl ha_in, hmid_str⟩
+  · exact ⟨a, b, .exterior, ha_lt, hb_gt, ⟨huv, hadj⟩, by omega, hb_le, hall_plane, ha_bnd, hb_bnd, Or.inl ha_out, hmid_str⟩
+
+private theorem annulus_seg_hit_d3_opp (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₂ d₃ α : ℕ}
+    (hℓd₁ : ℓ + d₁ < q) (hd₃d₂ : d₃ < d₂) (hd₂d₁ : d₂ < d₁) (hd₁α : d₁ + α < ℓ)
+    {H : RootedGraph} (M : RootedTopoMinor H I.G)
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    (hvac : I.IsWitnessVacant W ℓ d₁ α M)
+    (hrf : I.IsWitnessRegretFree W ℓ d₁ d₂ d₃ M)
+    (e : ℕ × ℕ) (a b : ℕ) (side : Workspace.SegmentSide)
+    (hann : I.IsAnnulusSeg W ℓ d₁ side (I.repWitness M) e a b)
+    (hhit : ∃ (hp : e.1 < e.2 ∧ H.graph.adj.Adj e.1 e.2) (k : ℕ)
+      (hk : k ≤ ((I.repWitness M).varphi e.1 e.2 hp.1 hp.2).length),
+      a ≤ k ∧ k ≤ b ∧
+      ((I.repWitness M).varphi e.1 e.2 hp.1 hp.2).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃) :
+    let M' := I.repWitness M
+    ∃ (hp : e.1 < e.2 ∧ H.graph.adj.Adj e.1 e.2) (y : Workspace.Quadrant),
+      (e, (a, b)) ∈ I.crossingSegs W ℓ d₁ d₂ .exterior y M' ∧
+      let w := M'.varphi e.1 e.2 hp.1 hp.2
+      ∃ (hab : a < b) (hb : b ≤ w.length),
+        ((w.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∧
+          w.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁)) ∨
+         (w.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁) ∧
+          w.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁))) := by
+  classical
+  intro M'
+  rcases hhit with ⟨hp, k, hk, hak, hkb, hk3⟩
+  rcases hann with ⟨_, hab, hb, hall_p, ha_bnd, hb_bnd, hside, hmid_str⟩
+  obtain ⟨y, hy⟩ := I.observation_11_3 W ℓ d₁ α hℓd₁ hd₁α htf hvac side e a b
+    ⟨hp, hab, hb, hall_p, ha_bnd, hb_bnd, hside, hmid_str⟩
+  let w := M'.varphi e.1 e.2 hp.1 hp.2
+  have hw_len_eq : w.length = ((I.repWitness M).varphi e.1 e.2 hp.1 hp.2).length := rfl
+  have hlen := SimpleGraph.Walk.length_support w
+  have hband_ab : ∀ m (hm : m ≤ w.length), a ≤ m → m ≤ b → w.support[m]'(by omega) ∈ W.frameBandVerts ℓ d₁ :=
+    fun m hm h1 h2 => annulus_seg_mem_frameBand W w (by omega) hb ha_bnd hb_bnd hmid_str hm h1 h2
+  have hplane_walk : ∀ (p₁ p₂ : ℕ) (hp12 : p₁ ≤ p₂) (hp2 : p₂ ≤ w.length), a ≤ p₁ → p₂ ≤ b →
+      ∃ wp : I.D.plane.adj.Walk (w.support[p₁]'(by omega)) (w.support[p₂]'(by omega)),
+        (∀ x ∈ wp.support, x ∈ W.verts) ∧
+        (∀ x ∈ wp.support, ∃ (m : ℕ) (hm : m ≤ w.length), p₁ ≤ m ∧ m ≤ p₂ ∧ w.support[m]'(by omega) = x) := by
+    intro p₁ p₂ hp12 hp2 ha1 hb2
+    set sl := walkSlice w p₁ p₂ hp12 hp2
+    obtain ⟨wp0, hwp0⟩ := I.lift_rep_walk_to_plane sl.2.2 (fun m hm => by
+      have hlen_sl : sl.2.2.length = p₂ - p₁ := walkSlice_len w p₁ p₂ hp12 hp2
+      rw [walkSlice_getElem w p₁ p₂ hp12 hp2 m (by omega),
+          walkSlice_getElem w p₁ p₂ hp12 hp2 (m + 1) (by omega)]
+      have he : s(w.support[p₁ + m]'(by omega), w.support[p₁ + (m + 1)]'(by omega)) ∈ w.edges :=
+        (walk_mem_edges_iff w _).mpr ⟨p₁ + m, by omega, by simp only [Nat.add_assoc]⟩
+      exact (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _
+        (realization_adj_of_mem_edges_u M' hp.1 hp.2 he)
+        (Or.inl (hband_ab (p₁ + m) (by omega) (by omega) (by omega))))
+    let wp := wp0.copy (walkSlice_fst w p₁ p₂ hp12 hp2) (walkSlice_snd w p₁ p₂ hp12 hp2)
+    refine ⟨wp, fun x hx => ?_, fun x hx => ?_⟩
+    · rw [SimpleGraph.Walk.support_copy, hwp0] at hx
+      obtain ⟨m, hm, hm1, hm2, rfl⟩ := (mem_walkSlice_support_iff w p₁ p₂ hp12 hp2 x).mp hx
+      exact W.frameBandVerts_sub_verts ℓ d₁ (hband_ab m hm (by omega) (by omega))
+    · rw [SimpleGraph.Walk.support_copy, hwp0] at hx
+      exact (mem_walkSlice_support_iff w p₁ p₂ hp12 hp2 x).mp hx
+  rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hk3 with ⟨tk, htk1, htk2, htk_fr⟩
+  have hhit_t : ∀ (p₁ p₂ t₁ t₂ t_mid : ℕ) (hp12 : p₁ ≤ p₂) (hp2 : p₂ ≤ w.length),
+      a ≤ p₁ → p₂ ≤ b →
+      w.support[p₁]'(by omega) ∈ W.frameVerts t₁ →
+      w.support[p₂]'(by omega) ∈ W.frameVerts t₂ →
+      ((t₁ ≤ t_mid ∧ t_mid ≤ t₂) ∨ (t₂ ≤ t_mid ∧ t_mid ≤ t₁)) →
+      ∃ (m : ℕ) (hm : m ≤ w.length), a ≤ m ∧ m ≤ b ∧ w.support[m]'(by omega) ∈ W.frameVerts t_mid := by
+    intro p₁ p₂ t₁ t₂ t_mid hp12 hp2 h1 h2 hp1f hp2f hmid
+    obtain ⟨wp, hwpW, hwp_m⟩ := hplane_walk p₁ p₂ hp12 hp2 h1 h2
+    obtain ⟨j, hj, hj_fr⟩ := W.plane_walk_hits_frame_between wp hwpW hp1f hp2f hmid
+    obtain ⟨m, hm, hm1, hm2, hmeq⟩ := hwp_m _ (List.getElem_mem _)
+    exact ⟨m, hm, by omega, by omega, hmeq ▸ hj_fr⟩
+  have hk_sv : w.support[k]'(by omega) ∈ I.segVerts M' (e, (a, b)) := by
+    have hpair : a ≤ b ∧ b ≤ w.length := ⟨le_of_lt hab, hb⟩
+    unfold segVerts
+    split_ifs with h1
+    · dsimp only
+      split_ifs with h2
+      · rw [List.mem_toFinset]
+        exact (mem_walkSlice_support_iff w a b (le_of_lt hab) hb _).mpr ⟨k, hk, hak, hkb, rfl⟩
+      · exact absurd hpair h2
+    · exact absurd hp h1
+  have hnot_same : ¬ (w.support[a]'(by omega) ∈ W.frameVerts (ℓ + d₁) ∧ w.support[b]'(by omega) ∈ W.frameVerts (ℓ + d₁)) ∧
+                   ¬ (w.support[a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∧ w.support[b]'(by omega) ∈ W.frameVerts (ℓ - d₁)) := by
+    constructor
+    · rintro ⟨ha_out, hb_out⟩
+      obtain ⟨m, hm, hm1, hm2, hm_fr⟩ := hhit_t a k (ℓ + d₁) tk (ℓ + d₂) hak hk le_rfl (by omega) ha_out htk_fr (Or.inr ⟨by omega, by omega⟩)
+      exact hrf .exterior y e a b
+        ⟨⟨⟨hp, hab, hb, hall_p, ha_bnd, hb_bnd, Or.inl ha_out, hmid_str⟩, hy, hp, m, hm, hm1, hm2, hm_fr⟩,
+         hp, le_of_lt hab, hb, ha_out, hb_out⟩ _ hk_sv hk3
+    · rintro ⟨ha_in, hb_in⟩
+      obtain ⟨m, hm, hm1, hm2, hm_fr⟩ := hhit_t a k (ℓ - d₁) tk (ℓ - d₂) hak hk le_rfl (by omega) ha_in htk_fr (Or.inl ⟨by omega, by omega⟩)
+      exact hrf .interior y e a b
+        ⟨⟨⟨hp, hab, hb, hall_p, ha_bnd, hb_bnd, Or.inl ha_in, hmid_str⟩, hy, hp, m, hm, hm1, hm2, hm_fr⟩,
+         hp, le_of_lt hab, hb, ha_in, hb_in⟩ _ hk_sv hk3
+  have hopp : (w.support[a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∧ w.support[b]'(by omega) ∈ W.frameVerts (ℓ + d₁)) ∨
+              (w.support[a]'(by omega) ∈ W.frameVerts (ℓ + d₁) ∧ w.support[b]'(by omega) ∈ W.frameVerts (ℓ - d₁)) := by
+    rcases Finset.mem_union.mp ha_bnd with ha1 | ha2 <;> rcases Finset.mem_union.mp hb_bnd with hb1 | hb2
+    · exact absurd ⟨ha1, hb1⟩ hnot_same.2
+    · exact Or.inl ⟨ha1, hb2⟩
+    · exact Or.inr ⟨ha2, hb1⟩
+    · exact absurd ⟨ha2, hb2⟩ hnot_same.1
+  have hex_d2 : ∃ (m : ℕ) (hm : m ≤ w.length), a ≤ m ∧ m ≤ b ∧ w.support[m]'(by omega) ∈ W.frameVerts (ℓ + d₂) := by
+    rcases hopp with ⟨_, hb_out⟩ | ⟨ha_out, _⟩
+    · exact hhit_t k b tk (ℓ + d₁) (ℓ + d₂) hkb hb (by omega) le_rfl htk_fr hb_out (Or.inl ⟨by omega, by omega⟩)
+    · exact hhit_t a k (ℓ + d₁) tk (ℓ + d₂) hak hk le_rfl (by omega) ha_out htk_fr (Or.inr ⟨by omega, by omega⟩)
+  obtain ⟨m2, hm2, hm2a, hm2b, hm2_fr⟩ := hex_d2
+  have hcross : I.IsCrossingSeg W ℓ d₁ d₂ .exterior y M' e a b :=
+    ⟨⟨hp, hab, hb, hall_p, ha_bnd, hb_bnd,
+      hopp.elim (fun h => Or.inr h.2) (fun h => Or.inl h.1), hmid_str⟩,
+     hy, hp, m2, hm2, hm2a, hm2b, hm2_fr⟩
+  exact ⟨hp, y, (I.mem_crossingSegs_iff W ℓ d₁ d₂ .exterior y M' e a b).mpr hcross, hab, hb, hopp⟩
+
+private theorem quadrant_disj_cell {q : ℕ} {y₁ y₂ : Workspace.Quadrant} (hne : y₁ ≠ y₂)
+    {r₁ c₁ r₂ c₂ : Fin (2 * q)}
+    (h1 : Workspace.inQuadrant q y₁ r₁ c₁) (h2 : Workspace.inQuadrant q y₂ r₂ c₂) :
+    (r₁, c₁) ≠ (r₂, c₂) := by
+  intro heq
+  rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
+  cases y₁ <;> cases y₂ <;> simp only [Workspace.inQuadrant] at h1 h2 <;>
+    first | exact hne rfl | omega
+
+private theorem diff_quadrant_rc_disj (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ} (_hd₁ℓ : d₁ < ℓ)
+    {H : RootedGraph} {M' : RootedTopoMinor H I.repGraph}
+    {r₁ r₂ : ReroutedCrossing I W ℓ d₁ d₃ α M'} (hne : r₁.y ≠ r₂.y) :
+    (∀ x ∈ r₁.Y.support, x ∉ r₂.Y.support) ∧
+    (r₁.row, r₁.col) ≠ (r₂.row, r₂.col) ∧
+    (r₁.e = r₂.e → r₁.b ≤ r₂.a ∨ r₂.b ≤ r₁.a) := by
+  classical
+  refine ⟨fun x hx1 hx2 => ?_, quadrant_disj_cell hne r₁.hnoose_quad r₂.hnoose_quad, fun hee => ?_⟩
+  · obtain ⟨ra, ca, hqa, hca⟩ := (r₁.hY_band x hx1).2
+    obtain ⟨rb, cb, hqb, hcb⟩ := (r₂.hY_band x hx2).2
+    exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (quadrant_disj_cell hne hqa hqb)) hca hcb
+  · by_contra hnot
+    push Not at hnot
+    have hnot_str : ∀ (r : ReroutedCrossing I W ℓ d₁ d₃ α M'),
+        (M'.varphi r.e.1 r.e.2 r.hp.1 r.hp.2).support[r.a]'(by rw [SimpleGraph.Walk.length_support]; have := r.hab2; have := r.hb; omega) ∉ W.strictBandVerts ℓ d₁ := by
+      intro r hstr; rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr with ⟨t, ht1, ht2, hfr⟩
+      rcases r.hends_opp with ⟨ha_f, _⟩ | ⟨ha_f, _⟩
+      · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr ha_f
+      · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr ha_f
+    have hha1 := r₁.hab2
+    have hhb1 : r₁.b ≤ (M'.varphi r₁.e.1 r₁.e.2 r₁.hp.1 r₁.hp.2).length := r₁.hb
+    have hha2 := r₂.hab2
+    have hhb2 : r₂.b ≤ (M'.varphi r₂.e.1 r₂.e.2 r₂.hp.1 r₂.hp.2).length := r₂.hb
+    have ha_eq : r₁.a = r₂.a := by
+      by_contra hne_a
+      rcases lt_or_gt_of_ne hne_a with hlt | hgt
+      · have h := r₁.horig_int r₂.a (le_trans (le_of_lt hnot.1) r₁.hb) hlt hnot.1
+        exact hnot_str r₂ ((varphi_support_getElem_congr M' r₁.hp r₂.hp hee _ _ rfl) ▸ h)
+      · have h := r₂.horig_int r₁.a (le_trans (le_of_lt hnot.2) r₂.hb) hgt hnot.2
+        exact hnot_str r₁ ((varphi_support_getElem_congr M' r₂.hp r₁.hp hee.symm _ _ rfl) ▸ h)
+    obtain ⟨ra, ca, hqa, hca⟩ := (r₁.hY_band _ r₁.Y.start_mem_support).2
+    obtain ⟨rb, cb, hqb, hcb⟩ := (r₂.hY_band _ r₂.Y.start_mem_support).2
+    have hsame_v := varphi_support_getElem_congr M' r₁.hp r₂.hp hee (k₁ := r₁.a + 1) (k₂ := r₂.a + 1)
+      (by rw [SimpleGraph.Walk.length_support]; omega) (by rw [SimpleGraph.Walk.length_support]; omega) (by omega)
+    exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (quadrant_disj_cell hne hqa hqb))
+      hca (hsame_v ▸ hcb)
 
 private theorem build_rerouted_crossings (I : FlpszInstance) {q : ℕ}
     (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₂ d₃ α β : ℕ}
@@ -1306,251 +1782,13 @@ private theorem build_rerouted_crossings (I : FlpszInstance) {q : ℕ}
         ∃ rc ∈ RC, rc.e = (u, v) ∧ rc.a < k ∧ k < rc.b) := by
   classical
   intro M'
-  -- Step 1: Any vertex `w[k]` in `W.strictBandVerts ℓ d₁` lies strictly inside an `(ℓ, d₁)`-annulus segment.
-  have hex_ann_of_strict : ∀ (u v : ℕ) (huv : u < v) (hadj : H.graph.adj.Adj u v)
-      (k : ℕ) (hk : k ≤ (M'.varphi u v huv hadj).length),
-      (M'.varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁ →
-      ∃ (a b : ℕ) (side : Workspace.SegmentSide),
-        a < k ∧ k < b ∧ I.IsAnnulusSeg W ℓ d₁ side M' (u, v) a b := by
-    intro u v huv hadj k hk hk_str
-    set w := M'.varphi u v huv hadj
-    have hw_len := SimpleGraph.Walk.length_support w
-    have htf_ends : w.support[0]'(by omega) ∉ W.frameBandVerts ℓ d₁ ∧
-        w.support[w.length]'(by omega) ∉ W.frameBandVerts ℓ d₁ := by
-      have hu_term : M.phi u ∈ M.terminals := Finset.mem_image_of_mem M.phi (H.graph.adj_verts u v hadj).1
-      have hv_term : M.phi v ∈ M.terminals := Finset.mem_image_of_mem M.phi (H.graph.adj_verts u v hadj).2
-      rw [walk_support_zero, walk_support_last]
-      exact ⟨fun h => htf.1 _ hu_term (Finset.mem_union_left _ h),
-             fun h => htf.1 _ hv_term (Finset.mem_union_left _ h)⟩
-    have hnot_bnd : ∀ x, x ∈ W.strictBandVerts ℓ d₁ → x ∈ W.frameBandVerts ℓ d₁ := by
-      intro x hx
-      rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp hx with ⟨t, ht1, ht2, hxt⟩
-      exact (W.mem_frameBandVerts_iff ℓ d₁ x).mpr ⟨t, by omega, by omega, hxt⟩
-    have hstep_adj_plane : ∀ (m : ℕ) (hm : m < w.length),
-        (w.support[m]'(by omega) ∈ W.frameBandVerts ℓ d₁ ∨ w.support[m + 1]'(by omega) ∈ W.frameBandVerts ℓ d₁) →
-        I.D.plane.adj.Adj (w.support[m]'(by omega)) (w.support[m + 1]'(by omega)) := by
-      intro m hm hband
-      have he : s(w.support[m]'(by omega), w.support[m + 1]'(by omega)) ∈ w.edges :=
-        (walk_mem_edges_iff w _).mpr ⟨m, hm, rfl⟩
-      exact (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _
-        (realization_adj_of_mem_edges_u M' huv hadj he) hband
-    let SL := (Finset.range k).filter fun m =>
-      ∃ hm : m ≤ w.length, w.support[m]'(by omega) ∉ W.strictBandVerts ℓ d₁
-    have hk0 : 0 < k := by
-      by_contra h0
-      exact htf_ends.1 (hnot_bnd _ ((by congr 1; omega : w.support[0]'(by omega) = w.support[k]'(by omega)).symm ▸ hk_str))
-    have hSL_ne : SL.Nonempty := ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hk0, Nat.zero_le _,
-      fun h => htf_ends.1 (hnot_bnd _ h)⟩⟩
-    let a := SL.max' hSL_ne
-    rcases Finset.mem_filter.mp (Finset.max'_mem SL hSL_ne) with ⟨ha_r, ha_le, ha_not⟩
-    have ha_lt : a < k := Finset.mem_range.mp ha_r
-    let SR := (Finset.Icc (k + 1) w.length).filter fun m =>
-      ∃ hm : m ≤ w.length, w.support[m]'(by omega) ∉ W.strictBandVerts ℓ d₁
-    have hkL : k < w.length := by
-      by_contra hL
-      exact htf_ends.2 (hnot_bnd _ ((by congr 1; omega : w.support[w.length]'(by omega) = w.support[k]'(by omega)).symm ▸ hk_str))
-    have hSR_ne : SR.Nonempty := ⟨w.length, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, le_rfl⟩, le_rfl,
-      fun h => htf_ends.2 (hnot_bnd _ h)⟩⟩
-    let b := SR.min' hSR_ne
-    rcases Finset.mem_filter.mp (Finset.min'_mem SR hSR_ne) with ⟨hb_i, hb_le, hb_not⟩
-    have hb_gt : k < b := by have := (Finset.mem_Icc.mp hb_i).1; omega
-    have hmid_str : ∀ m (hm : m ≤ w.length), a < m → m < b → w.support[m]'(by omega) ∈ W.strictBandVerts ℓ d₁ := by
-      intro m hm h1 h2
-      by_contra hnot
-      by_cases hmk : m < k
-      · have := Finset.le_max' SL m (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hmk, hm, hnot⟩); omega
-      · by_cases hmeq : m = k
-        · exact hnot (by simpa [hmeq] using hk_str)
-        · have := Finset.min'_le SR m (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hm⟩, hm, hnot⟩); omega
-    have hstep_bnd : ∀ (x y : ℕ), x ∈ W.strictBandVerts ℓ d₁ → y ∉ W.strictBandVerts ℓ d₁ →
-        I.D.plane.adj.Adj x y → y ∈ W.frameVerts (ℓ - d₁) ∪ W.frameVerts (ℓ + d₁) := by
-      intro x y hx hy hadj
-      rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp hx with ⟨tx, htx1, htx2, hxfr⟩
-      rcases (W.mem_frameVerts_iff tx x).mp hxfr with ⟨ix, jx, hfx, hcx⟩
-      rcases W.observation_10_1 ix jx hcx hadj with ⟨iy, jy, hcy, _, _⟩ | ⟨hbor, _⟩
-      · obtain ⟨ty, hfy⟩ := Workspace.exists_inFrame_of_cell q iy jy
-        have hyfr : y ∈ W.frameVerts ty := (W.mem_frameVerts_iff ty y).mpr ⟨iy, jy, hfy, hcy⟩
-        have hstep := W.frame_step_le_one hxfr hyfr hadj
-        by_cases hty1 : ty = ℓ - d₁
-        · exact Finset.mem_union_left _ (hty1 ▸ hyfr)
-        · by_cases hty2 : ty = ℓ + d₁
-          · exact Finset.mem_union_right _ (hty2 ▸ hyfr)
-          · exact absurd ((W.mem_strictBandVerts_iff ℓ d₁ y).mpr ⟨ty, by omega, by omega, hyfr⟩) hy
-      · exfalso
-        rcases hfx with ⟨_, c1⟩
-        have hinner : 0 < ix.1 ∧ ix.1 + 1 < 2 * q ∧ 0 < jx.1 ∧ jx.1 + 1 < 2 * q := by
-          rcases c1 with ⟨_, _, _⟩ | ⟨_, _, _⟩ | ⟨_, _, _⟩ | ⟨_, _, _⟩ <;> omega
-        rcases hbor with h | h | h | h <;> omega
-    have ha_bnd : w.support[a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∪ W.frameVerts (ℓ + d₁) :=
-      hstep_bnd _ _ (hmid_str (a + 1) (by omega) (by omega) (by omega)) ha_not
-        (hstep_adj_plane a (by omega) (Or.inr (hnot_bnd _ (hmid_str (a + 1) (by omega) (by omega) (by omega))))).symm
-    have hb_bnd : w.support[b]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∪ W.frameVerts (ℓ + d₁) :=
-      hstep_bnd _ _ (hmid_str (b - 1) (by omega) (by omega) (by omega)) hb_not
-        (by
-          have := hstep_adj_plane (b - 1) (by omega) (Or.inl (hnot_bnd _ (hmid_str (b - 1) (by omega) (by omega) (by omega))))
-          have hget : w.support[b - 1 + 1]'(by omega) = w.support[b]'(by omega) := by congr 1; omega
-          rwa [hget] at this)
-    have hall_plane : ∀ m (hm : m ≤ w.length), a ≤ m → m ≤ b → w.support[m]'(by omega) ∈ I.D.plane.verts := by
-      intro m hm hm1 hm2
-      by_cases h1 : m = a
-      · subst h1; rcases Finset.mem_union.mp ha_bnd with h | h <;> exact W.verts_sub (W.frameVerts_sub_verts _ h)
-      · by_cases h2 : m = b
-        · subst h2; rcases Finset.mem_union.mp hb_bnd with h | h <;> exact W.verts_sub (W.frameVerts_sub_verts _ h)
-        · exact W.verts_sub (W.frameBandVerts_sub_verts ℓ d₁ (hnot_bnd _ (hmid_str m hm (by omega) (by omega))))
-    rcases Finset.mem_union.mp ha_bnd with ha_in | ha_out
-    · exact ⟨a, b, .interior, ha_lt, hb_gt, ⟨huv, hadj⟩, by omega, hb_le, hall_plane, ha_bnd, hb_bnd, Or.inl ha_in, hmid_str⟩
-    · exact ⟨a, b, .exterior, ha_lt, hb_gt, ⟨huv, hadj⟩, by omega, hb_le, hall_plane, ha_bnd, hb_bnd, Or.inl ha_out, hmid_str⟩
-  -- Step 2: Any `(ℓ, d₁)`-annulus segment hitting `W.frameBandVerts ℓ d₃` has opposite endpoints and lies in `crossingSegs .exterior y`.
-  have hann_hit_d3_opp : ∀ (e : ℕ × ℕ) (a b : ℕ) (side : Workspace.SegmentSide),
-      I.IsAnnulusSeg W ℓ d₁ side M' e a b →
-      (∃ (hp : e.1 < e.2 ∧ H.graph.adj.Adj e.1 e.2) (k : ℕ) (hk : k ≤ (M'.varphi e.1 e.2 hp.1 hp.2).length),
-        a ≤ k ∧ k ≤ b ∧
-        (M'.varphi e.1 e.2 hp.1 hp.2).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃) →
-      ∃ (hp : e.1 < e.2 ∧ H.graph.adj.Adj e.1 e.2) (y : Workspace.Quadrant),
-        (e, (a, b)) ∈ I.crossingSegs W ℓ d₁ d₂ .exterior y M' ∧
-        let w := M'.varphi e.1 e.2 hp.1 hp.2
-        ∃ (hab : a < b) (hb : b ≤ w.length),
-          ((w.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁) ∧
-            w.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁)) ∨
-           (w.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ + d₁) ∧
-            w.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts (ℓ - d₁))) := by
-    intro e a b side hann ⟨hp, k, hk, hak, hkb, hk3⟩
-    rcases hann with ⟨_, hab, hb, hall_p, ha_bnd, hb_bnd, hside, hmid_str⟩
-    obtain ⟨y, hy⟩ := I.observation_11_3 W ℓ d₁ α hℓd₁ hd₁α htf hvac side e a b
-      ⟨hp, hab, hb, hall_p, ha_bnd, hb_bnd, hside, hmid_str⟩
-    set w := M'.varphi e.1 e.2 hp.1 hp.2
-    have hlen := SimpleGraph.Walk.length_support w
-    have hband_ab : ∀ m (hm : m ≤ w.length), a ≤ m → m ≤ b → w.support[m]'(by omega) ∈ W.frameBandVerts ℓ d₁ := by
-      intro m hm h1 h2
-      by_cases hma : m = a
-      · subst hma; rcases Finset.mem_union.mp ha_bnd with h | h
-        · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ - d₁, le_rfl, by omega, h⟩
-        · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ + d₁, by omega, le_rfl, h⟩
-      · by_cases hmb : m = b
-        · subst hmb; rcases Finset.mem_union.mp hb_bnd with h | h
-          · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ - d₁, le_rfl, by omega, h⟩
-          · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ + d₁, by omega, le_rfl, h⟩
-        · rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp (hmid_str m hm (by omega) (by omega)) with ⟨t, ht1, ht2, hxt⟩
-          exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨t, by omega, by omega, hxt⟩
-    have hplane_walk : ∀ (p₁ p₂ : ℕ) (hp12 : p₁ ≤ p₂) (hp2 : p₂ ≤ w.length), a ≤ p₁ → p₂ ≤ b →
-        ∃ wp : I.D.plane.adj.Walk (w.support[p₁]'(by omega)) (w.support[p₂]'(by omega)),
-          (∀ x ∈ wp.support, x ∈ W.verts) ∧
-          (∀ x ∈ wp.support, ∃ (m : ℕ) (hm : m ≤ w.length), p₁ ≤ m ∧ m ≤ p₂ ∧ w.support[m]'(by omega) = x) := by
-      intro p₁ p₂ hp12 hp2 ha1 hb2
-      set sl := walkSlice w p₁ p₂ hp12 hp2
-      have lift : ∀ {s' t' : ℕ} (p : I.repGraph.graph.adj.Walk s' t'),
-          (∀ m (hm : m < p.length),
-            I.D.plane.adj.Adj (p.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega))
-                              (p.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega))) →
-          ∃ p' : I.D.plane.adj.Walk s' t', p'.support = p.support := by
-        intro s' t' p; induction p with
-        | nil => intro _; exact ⟨.nil, rfl⟩
-        | @cons x₁ x₂ x₃ _ rest ih =>
-          intro hadjs
-          have h12 : I.D.plane.adj.Adj x₁ x₂ := by
-            have h := hadjs 0 (by simp)
-            simpa only [SimpleGraph.Walk.support_cons, List.getElem_cons_zero, List.getElem_cons_succ, walk_support_zero] using h
-          obtain ⟨r', hr'⟩ := ih (fun m hm => by
-            have h := hadjs (m + 1) (by simp; omega)
-            simpa only [SimpleGraph.Walk.support_cons, List.getElem_cons_succ] using h)
-          exact ⟨.cons h12 r', by simp [hr']⟩
-      obtain ⟨wp0, hwp0⟩ := lift sl.2.2 (fun m hm => by
-        have hlen_sl : sl.2.2.length = p₂ - p₁ := walkSlice_len w p₁ p₂ hp12 hp2
-        rw [walkSlice_getElem w p₁ p₂ hp12 hp2 m (by omega),
-            walkSlice_getElem w p₁ p₂ hp12 hp2 (m + 1) (by omega)]
-        have he : s(w.support[p₁ + m]'(by omega), w.support[p₁ + (m + 1)]'(by omega)) ∈ w.edges :=
-          (walk_mem_edges_iff w _).mpr ⟨p₁ + m, by omega, by simp only [Nat.add_assoc]⟩
-        exact (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _
-          (realization_adj_of_mem_edges_u M' hp.1 hp.2 he)
-          (Or.inl (hband_ab (p₁ + m) (by omega) (by omega) (by omega))))
-      let wp := wp0.copy (walkSlice_fst w p₁ p₂ hp12 hp2) (walkSlice_snd w p₁ p₂ hp12 hp2)
-      refine ⟨wp, fun x hx => ?_, fun x hx => ?_⟩
-      · rw [SimpleGraph.Walk.support_copy, hwp0] at hx
-        obtain ⟨m, hm, hm1, hm2, rfl⟩ := (mem_walkSlice_support_iff w p₁ p₂ hp12 hp2 x).mp hx
-        exact W.frameBandVerts_sub_verts ℓ d₁ (hband_ab m hm (by omega) (by omega))
-      · rw [SimpleGraph.Walk.support_copy, hwp0] at hx
-        exact (mem_walkSlice_support_iff w p₁ p₂ hp12 hp2 x).mp hx
-    rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hk3 with ⟨tk, htk1, htk2, htk_fr⟩
-    have hhit_t : ∀ (p₁ p₂ t₁ t₂ t_mid : ℕ) (hp12 : p₁ ≤ p₂) (hp2 : p₂ ≤ w.length),
-        a ≤ p₁ → p₂ ≤ b →
-        w.support[p₁]'(by omega) ∈ W.frameVerts t₁ →
-        w.support[p₂]'(by omega) ∈ W.frameVerts t₂ →
-        ((t₁ ≤ t_mid ∧ t_mid ≤ t₂) ∨ (t₂ ≤ t_mid ∧ t_mid ≤ t₁)) →
-        ∃ (m : ℕ) (hm : m ≤ w.length), a ≤ m ∧ m ≤ b ∧ w.support[m]'(by omega) ∈ W.frameVerts t_mid := by
-      intro p₁ p₂ t₁ t₂ t_mid hp12 hp2 h1 h2 hp1f hp2f hmid
-      obtain ⟨wp, hwpW, hwp_m⟩ := hplane_walk p₁ p₂ hp12 hp2 h1 h2
-      obtain ⟨j, hj, hj_fr⟩ := W.plane_walk_hits_frame_between wp hwpW hp1f hp2f hmid
-      obtain ⟨m, hm, hm1, hm2, hmeq⟩ := hwp_m _ (List.getElem_mem _)
-      exact ⟨m, hm, by omega, by omega, hmeq ▸ hj_fr⟩
-    have hnot_same : ¬ (w.support[a]'(by omega) ∈ W.frameVerts (ℓ + d₁) ∧ w.support[b]'(by omega) ∈ W.frameVerts (ℓ + d₁)) ∧
-                     ¬ (w.support[a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∧ w.support[b]'(by omega) ∈ W.frameVerts (ℓ - d₁)) := by
-      constructor
-      · rintro ⟨ha_out, hb_out⟩
-        obtain ⟨m, hm, hm1, hm2, hm_fr⟩ := hhit_t a k (ℓ + d₁) tk (ℓ + d₂) hak hk le_rfl (by omega) ha_out htk_fr (Or.inr ⟨by omega, by omega⟩)
-        have hreg : I.IsRegretSeg W ℓ d₁ d₂ .exterior y M' e a b :=
-          ⟨⟨⟨hp, hab, hb, hall_p, ha_bnd, hb_bnd, Or.inl ha_out, hmid_str⟩, hy, hp, m, hm, hm1, hm2, hm_fr⟩,
-           hp, le_of_lt hab, hb, ha_out, hb_out⟩
-        have hk_sv : w.support[k]'(by omega) ∈ I.segVerts M' (e, (a, b)) := by
-          have hpair : a ≤ b ∧ b ≤ (M'.varphi e.1 e.2 hp.1 hp.2).length := ⟨le_of_lt hab, hb⟩
-          unfold segVerts
-          split_ifs with h1
-          · dsimp only
-            split_ifs with h2
-            · rw [List.mem_toFinset]
-              exact (mem_walkSlice_support_iff (M'.varphi e.1 e.2 hp.1 hp.2) a b (le_of_lt hab) hb _).mpr ⟨k, hk, hak, hkb, rfl⟩
-            · exact absurd hpair h2
-          · exact absurd hp h1
-        exact hrf .exterior y e a b hreg _ hk_sv hk3
-      · rintro ⟨ha_in, hb_in⟩
-        obtain ⟨m, hm, hm1, hm2, hm_fr⟩ := hhit_t a k (ℓ - d₁) tk (ℓ - d₂) hak hk le_rfl (by omega) ha_in htk_fr (Or.inl ⟨by omega, by omega⟩)
-        have hreg : I.IsRegretSeg W ℓ d₁ d₂ .interior y M' e a b :=
-          ⟨⟨⟨hp, hab, hb, hall_p, ha_bnd, hb_bnd, Or.inl ha_in, hmid_str⟩, hy, hp, m, hm, hm1, hm2, hm_fr⟩,
-           hp, le_of_lt hab, hb, ha_in, hb_in⟩
-        have hk_sv : w.support[k]'(by omega) ∈ I.segVerts M' (e, (a, b)) := by
-          have hpair : a ≤ b ∧ b ≤ (M'.varphi e.1 e.2 hp.1 hp.2).length := ⟨le_of_lt hab, hb⟩
-          unfold segVerts
-          split_ifs with h1
-          · dsimp only
-            split_ifs with h2
-            · rw [List.mem_toFinset]
-              exact (mem_walkSlice_support_iff (M'.varphi e.1 e.2 hp.1 hp.2) a b (le_of_lt hab) hb _).mpr ⟨k, hk, hak, hkb, rfl⟩
-            · exact absurd hpair h2
-          · exact absurd hp h1
-        exact hrf .interior y e a b hreg _ hk_sv hk3
-    have hopp : (w.support[a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∧ w.support[b]'(by omega) ∈ W.frameVerts (ℓ + d₁)) ∨
-                (w.support[a]'(by omega) ∈ W.frameVerts (ℓ + d₁) ∧ w.support[b]'(by omega) ∈ W.frameVerts (ℓ - d₁)) := by
-      rcases Finset.mem_union.mp ha_bnd with ha1 | ha2 <;> rcases Finset.mem_union.mp hb_bnd with hb1 | hb2
-      · exact absurd ⟨ha1, hb1⟩ hnot_same.2
-      · exact Or.inl ⟨ha1, hb2⟩
-      · exact Or.inr ⟨ha2, hb1⟩
-      · exact absurd ⟨ha2, hb2⟩ hnot_same.1
-    have hex_d2 : ∃ (m : ℕ) (hm : m ≤ w.length), a ≤ m ∧ m ≤ b ∧ w.support[m]'(by omega) ∈ W.frameVerts (ℓ + d₂) := by
-      rcases hopp with ⟨_, hb_out⟩ | ⟨ha_out, _⟩
-      · exact hhit_t k b tk (ℓ + d₁) (ℓ + d₂) hkb hb (by omega) le_rfl htk_fr hb_out (Or.inl ⟨by omega, by omega⟩)
-      · exact hhit_t a k (ℓ + d₁) tk (ℓ + d₂) hak hk le_rfl (by omega) ha_out htk_fr (Or.inr ⟨by omega, by omega⟩)
-    obtain ⟨m2, hm2, hm2a, hm2b, hm2_fr⟩ := hex_d2
-    have hcross : I.IsCrossingSeg W ℓ d₁ d₂ .exterior y M' e a b :=
-      ⟨⟨hp, hab, hb, hall_p, ha_bnd, hb_bnd,
-        hopp.elim (fun h => Or.inr h.2) (fun h => Or.inl h.1), hmid_str⟩,
-       hy, hp, m2, hm2, hm2a, hm2b, hm2_fr⟩
-    exact ⟨hp, y, (I.mem_crossingSegs_iff W ℓ d₁ d₂ .exterior y M' e a b).mpr hcross, hab, hb, hopp⟩
-  -- Step 3: Apply `build_quadrant_rerouted_crossings` in each quadrant!
   have hbuild_quad := fun y => I.build_quadrant_rerouted_crossings W hℓd₁ hd₃d₂ hd₂d₁ hd₁α hβ M htf hvac hfc y
-  -- Step 4: Concatenate `RC_y` across the 4 quadrants!
   choose RCq hRCq_len hRCq_y hRCq_disj hRCq_cov using hbuild_quad
   let RC := RCq .upLeft ++ RCq .upRight ++ RCq .downLeft ++ RCq .downRight
   have hRC_len : RC.length ≤ 4 * β := by
     simp only [RC, List.length_append]
     have := hRCq_len .upLeft; have := hRCq_len .upRight; have := hRCq_len .downLeft; have := hRCq_len .downRight
     omega
-  have hquad_disj_cell : ∀ {y₁ y₂ : Workspace.Quadrant}, y₁ ≠ y₂ →
-      ∀ {r₁ c₁ r₂ c₂ : Fin (2 * q)}, Workspace.inQuadrant q y₁ r₁ c₁ → Workspace.inQuadrant q y₂ r₂ c₂ →
-        (r₁, c₁) ≠ (r₂, c₂) := by
-    intro y₁ y₂ hne r₁ c₁ r₂ c₂ h1 h2 heq
-    rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
-    cases y₁ <;> cases y₂ <;> simp only [Workspace.inQuadrant] at h1 h2 <;>
-      first | exact hne rfl | omega
-  -- Prove pairwise properties directly via `List.Pairwise` on `RC`:
   have hpw_quad : ∀ y : Workspace.Quadrant,
       (RCq y).Pairwise fun r₁ r₂ =>
         (∀ x ∈ r₁.Y.support, x ∉ r₂.Y.support) ∧
@@ -1560,69 +1798,31 @@ private theorem build_rerouted_crossings (I : FlpszInstance) {q : ℕ}
     rw [List.pairwise_iff_getElem]
     intro i j hi hj hlt
     exact hRCq_disj y ⟨i, hi⟩ ⟨j, hj⟩ (fun h => by have := congrArg Fin.val h; dsimp only at this; omega)
-  have hdiff_quad : ∀ {y₁ y₂ : Workspace.Quadrant}, y₁ ≠ y₂ →
+  have hdiff : ∀ {y₁ y₂ : Workspace.Quadrant}, y₁ ≠ y₂ →
       ∀ r₁ ∈ RCq y₁, ∀ r₂ ∈ RCq y₂,
         (∀ x ∈ r₁.Y.support, x ∉ r₂.Y.support) ∧
         (r₁.row, r₁.col) ≠ (r₂.row, r₂.col) ∧
-        (r₁.e = r₂.e → r₁.b ≤ r₂.a ∨ r₂.b ≤ r₁.a) := by
-    intro y₁ y₂ hne r₁ hr1 r₂ hr2
-    have hy1 := hRCq_y y₁ r₁ hr1; have hy2 := hRCq_y y₂ r₂ hr2
-    refine ⟨fun x hx1 hx2 => ?_, ?_, fun hee => ?_⟩
-    · obtain ⟨ra, ca, hqa, hca⟩ := (r₁.hY_band x hx1).2
-      obtain ⟨rb, cb, hqb, hcb⟩ := (r₂.hY_band x hx2).2
-      exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (hquad_disj_cell hne (hy1 ▸ hqa) (hy2 ▸ hqb))) hca hcb
-    · exact hquad_disj_cell hne (hy1 ▸ r₁.hnoose_quad) (hy2 ▸ r₂.hnoose_quad)
-    · -- Different quadrants -> `r₁.Y` starts at `w[a₁+1]` in quadrant `y₁` and `r₂.Y` starts at `w[a₂+1]` in `y₂`,
-      by_contra hnot
-      push Not at hnot
-      -- Both `r₁` and `r₂` are on the same edge `e`; pick an index strictly inside both or note `b₁ = a₂ + 1` is impossible!
-      have hnot_str : ∀ (r : ReroutedCrossing I W ℓ d₁ d₃ α M'),
-          (M'.varphi r.e.1 r.e.2 r.hp.1 r.hp.2).support[r.a]'(by rw [SimpleGraph.Walk.length_support]; have := r.hab2; have := r.hb; omega) ∉ W.strictBandVerts ℓ d₁ := by
-        intro r hstr; rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr with ⟨t, ht1, ht2, hfr⟩
-        rcases r.hends_opp with ⟨ha_f, _⟩ | ⟨ha_f, _⟩
-        · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr ha_f
-        · exact Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) hfr ha_f
-      have hget_eq : ∀ {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
-          (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂)
-          {k₁ k₂ : ℕ} (hk₁ : k₁ < (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support.length)
-          (hk₂ : k₂ < (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support.length) (hk : k₁ = k₂),
-          (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[k₁]'hk₁ = (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support[k₂]'hk₂ := by
-        rintro e₁ _ hp₁ hp₂ rfl k₁ _ hk₁ hk₂ rfl; rfl
-      have hha1 := r₁.hab2
-      have hhb1 : r₁.b ≤ (M'.varphi r₁.e.1 r₁.e.2 r₁.hp.1 r₁.hp.2).length := r₁.hb
-      have hha2 := r₂.hab2
-      have hhb2 : r₂.b ≤ (M'.varphi r₂.e.1 r₂.e.2 r₂.hp.1 r₂.hp.2).length := r₂.hb
-      have ha_eq : r₁.a = r₂.a := by
-        by_contra hne_a
-        rcases lt_or_gt_of_ne hne_a with hlt | hgt
-        · have h := r₁.horig_int r₂.a (le_trans (le_of_lt hnot.1) r₁.hb) hlt hnot.1
-          exact hnot_str r₂ ((hget_eq r₁.hp r₂.hp hee _ _ rfl) ▸ h)
-        · have h := r₂.horig_int r₁.a (le_trans (le_of_lt hnot.2) r₂.hb) hgt hnot.2
-          exact hnot_str r₁ ((hget_eq r₂.hp r₁.hp hee.symm _ _ rfl) ▸ h)
-      obtain ⟨ra, ca, hqa, hca⟩ := (r₁.hY_band _ r₁.Y.start_mem_support).2
-      obtain ⟨rb, cb, hqb, hcb⟩ := (r₂.hY_band _ r₂.Y.start_mem_support).2
-      have hsame_v := hget_eq r₁.hp r₂.hp hee (k₁ := r₁.a + 1) (k₂ := r₂.a + 1)
-        (by rw [SimpleGraph.Walk.length_support]; omega) (by rw [SimpleGraph.Walk.length_support]; omega) (by omega)
-      exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (hquad_disj_cell hne (hy1 ▸ hqa) (hy2 ▸ hqb)))
-        hca (hsame_v ▸ hcb)
+        (r₁.e = r₂.e → r₁.b ≤ r₂.a ∨ r₂.b ≤ r₁.a) :=
+    fun hne r₁ h1 r₂ h2 =>
+      I.diff_quadrant_rc_disj W (by omega) ((hRCq_y _ r₁ h1).symm ▸ (hRCq_y _ r₂ h2).symm ▸ hne)
   have hpw_RC : RC.Pairwise fun r₁ r₂ =>
       (∀ x ∈ r₁.Y.support, x ∉ r₂.Y.support) ∧
       (r₁.row, r₁.col) ≠ (r₂.row, r₂.col) ∧
       (r₁.e = r₂.e → r₁.b ≤ r₂.a ∨ r₂.b ≤ r₁.a) := by
     simp only [RC, List.pairwise_append]
     refine ⟨⟨⟨hpw_quad .upLeft, hpw_quad .upRight,
-        fun r₁ h1 r₂ h2 => hdiff_quad (by decide) r₁ h1 r₂ h2⟩,
+        fun r₁ h1 r₂ h2 => hdiff (by decide) r₁ h1 r₂ h2⟩,
       hpw_quad .downLeft, fun r₁ h1 r₂ h2 => by
         rw [List.mem_append] at h1
         rcases h1 with h1 | h1
-        · exact hdiff_quad (by decide) r₁ h1 r₂ h2
-        · exact hdiff_quad (by decide) r₁ h1 r₂ h2⟩,
+        · exact hdiff (by decide) r₁ h1 r₂ h2
+        · exact hdiff (by decide) r₁ h1 r₂ h2⟩,
       hpw_quad .downRight, fun r₁ h1 r₂ h2 => by
         rw [List.mem_append, List.mem_append] at h1
         rcases h1 with (h1 | h1) | h1
-        · exact hdiff_quad (by decide) r₁ h1 r₂ h2
-        · exact hdiff_quad (by decide) r₁ h1 r₂ h2
-        · exact hdiff_quad (by decide) r₁ h1 r₂ h2⟩
+        · exact hdiff (by decide) r₁ h1 r₂ h2
+        · exact hdiff (by decide) r₁ h1 r₂ h2
+        · exact hdiff (by decide) r₁ h1 r₂ h2⟩
   refine ⟨RC, hRC_len, ?_, ?_⟩
   · intro i j hij
     rcases lt_or_gt_of_ne (fun h => hij (Fin.ext h)) with hlt | hgt
@@ -1633,8 +1833,10 @@ private theorem build_rerouted_crossings (I : FlpszInstance) {q : ℕ}
     have hk_str : (M'.varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.strictBandVerts ℓ d₁ := by
       rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hk3 with ⟨t, ht1, ht2, hfr⟩
       exact (W.mem_strictBandVerts_iff ℓ d₁ _).mpr ⟨t, by omega, by omega, hfr⟩
-    obtain ⟨a, b, side, hak, hkb, hann⟩ := hex_ann_of_strict u v huv hadj k hk hk_str
-    obtain ⟨hp, y, hcross_m, hab, hb, hopp⟩ := hann_hit_d3_opp (u, v) a b side hann ⟨⟨huv, hadj⟩, k, hk, le_of_lt hak, le_of_lt hkb, hk3⟩
+    obtain ⟨a, b, side, hak, hkb, hann⟩ := I.exists_annulus_seg_of_strict W hℓd₁ (by omega) M htf u v huv hadj k hk hk_str
+    obtain ⟨hp, y, hcross_m, hab, hb, hopp⟩ :=
+      I.annulus_seg_hit_d3_opp W hℓd₁ hd₃d₂ hd₂d₁ hd₁α M htf hvac hrf (u, v) a b side hann
+        ⟨⟨huv, hadj⟩, k, hk, le_of_lt hak, le_of_lt hkb, hk3⟩
     obtain ⟨rc, hrc_y, he_eq, ha_eq, hb_eq⟩ := hRCq_cov y ((u, v), (a, b)) hcross_m ⟨hp, hab, hb, hopp⟩
     have hrc_in : rc ∈ RC := by
       simp only [RC, List.mem_append]
@@ -1969,6 +2171,449 @@ private theorem mem_support_append_u {G : SimpleGraph ℕ} {a b c : ℕ}
     · exact Or.inr h
 
 /-- Helper for splicing a sorted list of crossings `Ls` into a suffix `w_suf` of `M.varphi u v`. -/
+private theorem splice_cons_verts (I : FlpszInstance) {q : ℕ}
+    {W : Workspace I.D.plane (2 * q)} {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} {M : RootedTopoMinor H I.G}
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    (rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))
+    (rest : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    {pos : ℕ} (hrc_pos : pos ≤ rc.a + 1)
+    {s₁ s₂ s₃ s₄ : ℕ}
+    (p_pref : I.G.graph.adj.Walk s₁ s₂)
+    (YG_c : I.G.graph.adj.Walk s₂ s₃)
+    (w_rest : I.G.graph.adj.Walk s₃ s₄)
+    (hYGc_supp : YG_c.support = rc.Y_G.support)
+    (hpw_head : ∀ rc' ∈ rest, rc.b ≤ rc'.a ∧ ∀ x ∈ rc.Y.support, x ∉ rc'.Y.support)
+    (hpref_V : ∀ x ∈ p_pref.support,
+      x ∈ (M.varphi u v huv hadj).support ∧ x ∉ W.frameBandVerts ℓ d₃ ∧
+      (x ∈ I.D.G0.verts →
+        ∃ (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length),
+          pos ≤ k ∧ k ≤ rc.a + 1 ∧
+          ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x) ∧
+      (∀ F ∈ I.D.flaps, (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty → x ∈ I.D.interior F →
+        ∃ (k₁ k₂ : ℕ) (hk₁ : k₁ ≤ ((I.repWitness M).varphi u v huv hadj).length)
+          (hk₂ : k₂ ≤ ((I.repWitness M).varphi u v huv hadj).length),
+          pos ≤ k₁ ∧ k₁ ≤ rc.a + 1 ∧ pos ≤ k₂ ∧ k₂ ≤ rc.a + 1 ∧
+          ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
+          ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+          ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F ∧
+          ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F))
+    (hrest_V : ∀ x ∈ w_rest.support,
+      (∃ rc' ∈ rest, x ∈ rc'.Y_G.support) ∨
+      (x ∈ (M.varphi u v huv hadj).support ∧ x ∉ W.frameBandVerts ℓ d₃ ∧
+       (x ∈ I.D.G0.verts →
+          ∃ (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length),
+            rc.b - 1 ≤ k ∧
+            ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x ∧
+            ∀ rc' ∈ rest, ¬(rc'.a + 1 < k ∧ k < rc'.b - 1)) ∧
+       (∀ F ∈ I.D.flaps, (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty → x ∈ I.D.interior F →
+          ∃ (k₁ k₂ : ℕ) (hk₁ : k₁ ≤ ((I.repWitness M).varphi u v huv hadj).length)
+            (hk₂ : k₂ ≤ ((I.repWitness M).varphi u v huv hadj).length),
+            rc.b - 1 ≤ k₁ ∧ rc.b - 1 ≤ k₂ ∧
+            (∀ rc' ∈ rest, ¬(rc'.a + 1 < k₁ ∧ k₁ < rc'.b - 1)) ∧
+            (∀ rc' ∈ rest, ¬(rc'.a + 1 < k₂ ∧ k₂ < rc'.b - 1)) ∧
+            ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
+            ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+            ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F ∧
+            ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F))) :
+    ∀ x ∈ (p_pref.append (YG_c.append w_rest)).support,
+      (∃ rc' ∈ rc :: rest, x ∈ rc'.Y_G.support) ∨
+      (x ∈ (M.varphi u v huv hadj).support ∧ x ∉ W.frameBandVerts ℓ d₃ ∧
+       (x ∈ I.D.G0.verts →
+          ∃ (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length),
+            pos ≤ k ∧
+            ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x ∧
+            ∀ rc' ∈ rc :: rest, ¬(rc'.a + 1 < k ∧ k < rc'.b - 1)) ∧
+       (∀ F ∈ I.D.flaps, (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty → x ∈ I.D.interior F →
+          ∃ (k₁ k₂ : ℕ) (hk₁ : k₁ ≤ ((I.repWitness M).varphi u v huv hadj).length)
+            (hk₂ : k₂ ≤ ((I.repWitness M).varphi u v huv hadj).length),
+            pos ≤ k₁ ∧ pos ≤ k₂ ∧
+            (∀ rc' ∈ rc :: rest, ¬(rc'.a + 1 < k₁ ∧ k₁ < rc'.b - 1)) ∧
+            (∀ rc' ∈ rc :: rest, ¬(rc'.a + 1 < k₂ ∧ k₂ < rc'.b - 1)) ∧
+            ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
+            ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+            ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F ∧
+            ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F)) := by
+  have hrc_ab2 := rc.hab2
+  have hnot_pref : ∀ k, k ≤ rc.a + 1 → ∀ rc' ∈ rc :: rest, ¬(rc'.a + 1 < k ∧ k < rc'.b - 1) := by
+    intro k hka rc' hrc'
+    rcases List.mem_cons.mp hrc' with rfl | htl
+    · omega
+    · have := (hpw_head rc' htl).1; omega
+  have hnot_rest : ∀ k, rc.b - 1 ≤ k → (∀ rc' ∈ rest, ¬(rc'.a + 1 < k ∧ k < rc'.b - 1)) →
+      ∀ rc' ∈ rc :: rest, ¬(rc'.a + 1 < k ∧ k < rc'.b - 1) := by
+    intro k hbk hr rc' hrc'
+    rcases List.mem_cons.mp hrc' with rfl | htl
+    · omega
+    · exact hr rc' htl
+  intro x hx
+  rcases (mem_support_append_u p_pref (YG_c.append w_rest)).mp hx with hxp | hxr
+  · right
+    obtain ⟨hv1, hv2, hv3, hv4⟩ := hpref_V x hxp
+    refine ⟨hv1, hv2, fun hG0 => ?_, fun F hF hFne hxI => ?_⟩
+    · obtain ⟨k, hk, hpk, hka, hkeq⟩ := hv3 hG0
+      exact ⟨k, hk, hpk, hkeq, hnot_pref k hka⟩
+    · obtain ⟨k₁, k₂, hk₁, hk₂, hp1, h1a, hp2, h2a, hne, h1P, h2P⟩ := hv4 F hF hFne hxI
+      exact ⟨k₁, k₂, hk₁, hk₂, hp1, hp2, hnot_pref k₁ h1a, hnot_pref k₂ h2a, hne, h1P, h2P⟩
+  · rcases (mem_support_append_u YG_c w_rest).mp hxr with hxYG | hxrest
+    · exact Or.inl ⟨rc, by simp, hYGc_supp ▸ hxYG⟩
+    · rcases hrest_V x hxrest with ⟨rc', hrc', hxYG'⟩ | ⟨hv1, hv2, hv3, hv4⟩
+      · exact Or.inl ⟨rc', List.mem_cons_of_mem _ hrc', hxYG'⟩
+      · right
+        refine ⟨hv1, hv2, fun hG0 => ?_, fun F hF hFne hxI => ?_⟩
+        · obtain ⟨k, hk, hbk, hkeq, hnr⟩ := hv3 hG0
+          exact ⟨k, hk, by omega, hkeq, hnot_rest k hbk hnr⟩
+        · obtain ⟨k₁, k₂, hk₁, hk₂, hb1, hb2, h1r, h2r, hne, h1P, h2P⟩ := hv4 F hF hFne hxI
+          exact ⟨k₁, k₂, hk₁, hk₂, by omega, by omega, hnot_rest k₁ hb1 h1r, hnot_rest k₂ hb2 h2r, hne, h1P, h2P⟩
+
+private theorem splice_cons_order (I : FlpszInstance) {q : ℕ}
+    {W : Workspace I.D.plane (2 * q)} {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} {M : RootedTopoMinor H I.G}
+    (rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))
+    (rest : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    {s₁ s₂ s₃ s₄ : ℕ}
+    (p_pref : I.G.graph.adj.Walk s₁ s₂)
+    (YG_c : I.G.graph.adj.Walk s₂ s₃)
+    (w_rest : I.G.graph.adj.Walk s₃ s₄)
+    (hYGc_supp : YG_c.support = rc.Y_G.support)
+    (hpw_head : ∀ rc' ∈ rest, rc.b ≤ rc'.a ∧ ∀ x ∈ rc.Y.support, x ∉ rc'.Y.support)
+    (hpref_nod3 : ∀ x ∈ p_pref.support, x ∉ W.frameBandVerts ℓ d₃)
+    (hrest_V : ∀ x ∈ w_rest.support, (∃ rc' ∈ rest, x ∈ rc'.Y_G.support) ∨ x ∉ W.frameBandVerts ℓ d₃)
+    (hrest_O : ∀ rc₀ ∈ rest, ∀ i j (hi : i < w_rest.support.length) (hj : j < w_rest.support.length), i < j →
+      w_rest.support[i]'hi ∈ rc₀.Y.support → w_rest.support[i]'hi ∈ W.frameBandVerts ℓ d₃ →
+      w_rest.support[j]'hj ∈ rc₀.Y.support → w_rest.support[j]'hj ∈ W.frameBandVerts ℓ d₃ →
+      ∃ (p q : ℕ) (hp : p < rc₀.Y_G.support.length) (hq : q < rc₀.Y_G.support.length),
+        p < q ∧ rc₀.Y_G.support[p]'hp = w_rest.support[i]'hi ∧ rc₀.Y_G.support[q]'hq = w_rest.support[j]'hj) :
+    let w_out := p_pref.append (YG_c.append w_rest)
+    ∀ rc₀ ∈ rc :: rest, ∀ i j (hi : i < w_out.support.length) (hj : j < w_out.support.length), i < j →
+      w_out.support[i]'hi ∈ rc₀.Y.support → w_out.support[i]'hi ∈ W.frameBandVerts ℓ d₃ →
+      w_out.support[j]'hj ∈ rc₀.Y.support → w_out.support[j]'hj ∈ W.frameBandVerts ℓ d₃ →
+      ∃ (p q : ℕ) (hp : p < rc₀.Y_G.support.length) (hq : q < rc₀.Y_G.support.length),
+        p < q ∧ rc₀.Y_G.support[p]'hp = w_out.support[i]'hi ∧ rc₀.Y_G.support[q]'hq = w_out.support[j]'hj := by
+  classical
+  intro w_out
+  have hrest_no_rcY : ∀ x ∈ w_rest.support, x ∈ rc.Y.support → x ∈ W.frameBandVerts ℓ d₃ → False := by
+    intro x hx hxY hxd3
+    rcases hrest_V x hx with ⟨rc', hrc', hxYG'⟩ | hnotd3
+    · rcases rc'.hYG_v x hxYG' with hxY' | ⟨F, _, hxI, _⟩
+      · exact (hpw_head rc' hrc').2 x hxY hxY'
+      · exact (Finset.mem_sdiff.mp hxI).2 (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hxd3))
+    · exact hnotd3 hxd3
+  intro rc₀ hrc₀ i j hi hj hij hiY hid3 hjY hjd3
+  have hw_out_supp : w_out.support = p_pref.support.dropLast ++ (YG_c.support.dropLast ++ w_rest.support) := by
+    simp only [w_out, SimpleGraph.Walk.support_append_eq_support_dropLast_append]
+  have hnot_pref : ∀ idx (hidx : idx < p_pref.support.dropLast.length),
+      w_out.support[idx]'(by rw [hw_out_supp, List.length_append]; omega) ∉ W.frameBandVerts ℓ d₃ := by
+    intro idx hidx
+    have hdl_p : p_pref.support.dropLast.length = p_pref.support.length - 1 := List.length_dropLast
+    have h1 : w_out.support[idx]'(by rw [hw_out_supp, List.length_append]; omega) =
+        p_pref.support[idx]'(by omega) := by
+      have h2 : w_out.support[idx]'(by rw [hw_out_supp, List.length_append]; omega) =
+          (p_pref.support.dropLast ++ (YG_c.support.dropLast ++ w_rest.support))[idx]'(by rw [List.length_append]; omega) := by
+        simp only [hw_out_supp]
+      rw [h2, List.getElem_append_left hidx, List.getElem_dropLast]
+    rw [h1]; exact hpref_nod3 _ (List.getElem_mem _)
+  have hi_ge : p_pref.support.dropLast.length ≤ i := by
+    by_contra hlt; exact hnot_pref i (by omega) hid3
+  have hj_ge : p_pref.support.dropLast.length ≤ j := by omega
+  let i' := i - p_pref.support.dropLast.length
+  let j' := j - p_pref.support.dropLast.length
+  have hi'_lt : i' < (YG_c.support.dropLast ++ w_rest.support).length := by
+    rw [hw_out_supp, List.length_append] at hi; omega
+  have hj'_lt : j' < (YG_c.support.dropLast ++ w_rest.support).length := by
+    rw [hw_out_supp, List.length_append] at hj; omega
+  have hgi : w_out.support[i]'hi = (YG_c.support.dropLast ++ w_rest.support)[i']'hi'_lt := by
+    have h1 : w_out.support[i]'hi = (p_pref.support.dropLast ++ (YG_c.support.dropLast ++ w_rest.support))[i]'(by rw [← hw_out_supp]; exact hi) := by
+      simp only [hw_out_supp]
+    rw [h1, List.getElem_append_right hi_ge]
+  have hgj : w_out.support[j]'hj = (YG_c.support.dropLast ++ w_rest.support)[j']'hj'_lt := by
+    have h1 : w_out.support[j]'hj = (p_pref.support.dropLast ++ (YG_c.support.dropLast ++ w_rest.support))[j]'(by rw [← hw_out_supp]; exact hj) := by
+      simp only [hw_out_supp]
+    rw [h1, List.getElem_append_right hj_ge]
+  have hdl_YG : YG_c.support.dropLast.length = YG_c.support.length - 1 := List.length_dropLast
+  rcases List.mem_cons.mp hrc₀ with rfl | hrest_m
+  · have hi'_in : i' < YG_c.support.dropLast.length := by
+      by_contra hge
+      have hm : w_out.support[i]'hi ∈ w_rest.support := by
+        rw [hgi, List.getElem_append_right (by omega)]; exact List.getElem_mem _
+      exact hrest_no_rcY _ hm hiY hid3
+    have hj'_in : j' < YG_c.support.dropLast.length := by
+      by_contra hge
+      have hm : w_out.support[j]'hj ∈ w_rest.support := by
+        rw [hgj, List.getElem_append_right (by omega)]; exact List.getElem_mem _
+      exact hrest_no_rcY _ hm hjY hjd3
+    have hlen_YG : YG_c.support.length = rc₀.Y_G.support.length := by rw [hYGc_supp]
+    refine ⟨i', j', by omega, by omega, by omega, ?_, ?_⟩
+    · rw [hgi, List.getElem_append_left hi'_in, List.getElem_dropLast]; simp only [hYGc_supp]
+    · rw [hgj, List.getElem_append_left hj'_in, List.getElem_dropLast]; simp only [hYGc_supp]
+  · have hnot_YG : ∀ idx (hidx : idx < YG_c.support.dropLast.length),
+        (YG_c.support.dropLast ++ w_rest.support)[idx]'(by rw [List.length_append]; omega) ∈ rc₀.Y.support →
+        (YG_c.support.dropLast ++ w_rest.support)[idx]'(by rw [List.length_append]; omega) ∈ W.frameBandVerts ℓ d₃ → False := by
+      intro idx hidx hxY hxd3
+      rw [List.getElem_append_left hidx, List.getElem_dropLast] at hxY hxd3
+      have hm : YG_c.support[idx]'(by omega) ∈ rc.Y_G.support := hYGc_supp ▸ List.getElem_mem _
+      rcases rc.hYG_v _ hm with hxY1 | ⟨F, _, hxI, _⟩
+      · exact (hpw_head rc₀ hrest_m).2 _ hxY1 hxY
+      · exact (Finset.mem_sdiff.mp hxI).2 (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hxd3))
+    have hi'_ge : YG_c.support.dropLast.length ≤ i' := by
+      by_contra hlt; exact hnot_YG i' (by omega) (hgi ▸ hiY) (hgi ▸ hid3)
+    have hj'_ge : YG_c.support.dropLast.length ≤ j' := by omega
+    have hgi' : w_out.support[i]'hi = w_rest.support[i' - YG_c.support.dropLast.length]'(by rw [List.length_append] at hi'_lt; omega) := by
+      rw [hgi, List.getElem_append_right hi'_ge]
+    have hgj' : w_out.support[j]'hj = w_rest.support[j' - YG_c.support.dropLast.length]'(by rw [List.length_append] at hj'_lt; omega) := by
+      rw [hgj, List.getElem_append_right hj'_ge]
+    obtain ⟨p, q, hp, hq, hpq, hpe, hqe⟩ := hrest_O rc₀ hrest_m
+      (i' - YG_c.support.dropLast.length) (j' - YG_c.support.dropLast.length)
+      (by rw [List.length_append] at hi'_lt; omega) (by rw [List.length_append] at hj'_lt; omega) (by omega)
+      (hgi' ▸ hiY) (hgi' ▸ hid3) (hgj' ▸ hjY) (hgj' ▸ hjd3)
+    exact ⟨p, q, hp, hq, hpq, hpe.trans hgi'.symm, hqe.trans hgj'.symm⟩
+
+private theorem splice_cons_split (I : FlpszInstance)
+    {H : RootedGraph} {M : RootedTopoMinor H I.G}
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    {pos k₁ k₂ : ℕ} (hpos_k1 : pos ≤ k₁) (hk1_k2 : k₁ ≤ k₂)
+    (hk2_le : k₂ ≤ ((I.repWitness M).varphi u v huv hadj).length)
+    (w_suf : I.G.graph.adj.Walk
+      (((I.repWitness M).varphi u v huv hadj).support[pos]'(by rw [SimpleGraph.Walk.length_support]; omega))
+      (M.phi v))
+    (hw_suf_path : w_suf.IsPath)
+    (hw_suf_sub_v : ∀ x ∈ w_suf.support, x ∈ (M.varphi u v huv hadj).support)
+    (hw_suf_sub_e : ∀ e ∈ w_suf.edges, e ∈ (M.varphi u v huv hadj).edges)
+    (hw_suf_rep_len : (I.repWalk w_suf).length = ((I.repWitness M).varphi u v huv hadj).length - pos)
+    (hw_suf_rep_get : ∀ k (hk : k ≤ (I.repWalk w_suf).length),
+      (I.repWalk w_suf).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      ((I.repWitness M).varphi u v huv hadj).support[pos + k]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    (hk1_G0 : ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.G0.verts)
+    (hk2_G0 : ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.G0.verts) :
+    ∃ (p_pref : I.G.graph.adj.Walk
+        (((I.repWitness M).varphi u v huv hadj).support[pos]'(by rw [SimpleGraph.Walk.length_support]; omega))
+        (((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega)))
+      (w_tail : I.G.graph.adj.Walk
+        (((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega))
+        (M.phi v)),
+      p_pref.IsPath ∧
+      (∀ x ∈ p_pref.support, x ∈ (M.varphi u v huv hadj).support) ∧
+      (∀ e ∈ p_pref.edges, e ∈ (M.varphi u v huv hadj).edges) ∧
+      ∃ (_ : (I.repWalk p_pref).length = k₁ - pos),
+      (∀ k (hk : k ≤ (I.repWalk p_pref).length),
+        (I.repWalk p_pref).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        ((I.repWitness M).varphi u v huv hadj).support[pos + k]'(by rw [SimpleGraph.Walk.length_support]; omega)) ∧
+      w_tail.IsPath ∧
+      (∀ x ∈ w_tail.support, x ∈ (M.varphi u v huv hadj).support) ∧
+      (∀ e ∈ w_tail.edges, e ∈ (M.varphi u v huv hadj).edges) ∧
+      ∃ (_ : (I.repWalk w_tail).length = ((I.repWitness M).varphi u v huv hadj).length - k₂),
+      (∀ k (hk : k ≤ (I.repWalk w_tail).length),
+        (I.repWalk w_tail).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        ((I.repWitness M).varphi u v huv hadj).support[k₂ + k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+  have hlen_M' := SimpleGraph.Walk.length_support ((I.repWitness M).varphi u v huv hadj)
+  have hk1_le : k₁ - pos ≤ (I.repWalk w_suf).length := by omega
+  have hk1_eq : (I.repWalk w_suf).support[k₁ - pos]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by omega) := by
+    rw [hw_suf_rep_get (k₁ - pos) hk1_le]; congr 1; omega
+  obtain ⟨p_pref0, w_after, hsplit1, hp_pref0_path, hw_after_path, hp_pref0_rlen, hw_after_rlen, hp_pref0_rget, hw_after_rget⟩ :=
+    I.split_G_walk_at_rep_idx_full w_suf hw_suf_path (k₁ - pos) hk1_le (hk1_eq ▸ hk1_G0)
+  have hk2_le' : k₂ - k₁ ≤ (I.repWalk w_after).length := by omega
+  have hk2_eq : (I.repWalk w_after).support[k₂ - k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by omega) := by
+    rw [hw_after_rget _ (by omega), hw_suf_rep_get _ (by omega)]; congr 1; omega
+  obtain ⟨_, w_tail0, hsplit2, _, hw_tail0_path, _, hw_tail0_rlen, _, hw_tail0_rget⟩ :=
+    I.split_G_walk_at_rep_idx_full w_after hw_after_path (k₂ - k₁) hk2_le' (hk2_eq ▸ hk2_G0)
+  let p_pref := p_pref0.copy rfl hk1_eq
+  let w_tail := w_tail0.copy hk2_eq rfl
+  have hp_rlen : (I.repWalk p_pref).length = k₁ - pos :=
+    (I.repWalk_copy_length rfl hk1_eq p_pref0).trans hp_pref0_rlen
+  have ht_rlen : (I.repWalk w_tail).length = ((I.repWitness M).varphi u v huv hadj).length - k₂ := by
+    rw [I.repWalk_copy_length hk2_eq rfl w_tail0, hw_tail0_rlen, hw_after_rlen, hw_suf_rep_len]; omega
+  refine ⟨p_pref, w_tail, walk_copy_isPath rfl hk1_eq p_pref0 hp_pref0_path, ?_, ?_, hp_rlen, ?_,
+    walk_copy_isPath hk2_eq rfl w_tail0 hw_tail0_path, ?_, ?_, ht_rlen, ?_⟩
+  · intro x hx; rw [SimpleGraph.Walk.support_copy] at hx
+    exact hw_suf_sub_v x (hsplit1 ▸ (mem_support_append_u p_pref0 w_after).mpr (Or.inl hx))
+  · intro e he; rw [SimpleGraph.Walk.edges_copy] at he
+    exact hw_suf_sub_e e (hsplit1 ▸ (by rw [SimpleGraph.Walk.edges_append]; exact List.mem_append_left _ he))
+  · intro k hk
+    rw [I.repWalk_copy_getElem rfl hk1_eq p_pref0 k _ (by rw [SimpleGraph.Walk.length_support]; omega),
+        hp_pref0_rget k (by omega), hw_suf_rep_get k (by omega)]
+  · intro x hx; rw [SimpleGraph.Walk.support_copy] at hx
+    exact hw_suf_sub_v x (hsplit1 ▸ (mem_support_append_u p_pref0 w_after).mpr (Or.inr
+      (hsplit2 ▸ (mem_support_append_u _ w_tail0).mpr (Or.inr hx))))
+  · intro e he; rw [SimpleGraph.Walk.edges_copy] at he
+    exact hw_suf_sub_e e (hsplit1 ▸ (by
+      rw [SimpleGraph.Walk.edges_append]; apply List.mem_append_right
+      rw [hsplit2, SimpleGraph.Walk.edges_append]; exact List.mem_append_right _ he))
+  · intro k hk
+    rw [I.repWalk_copy_getElem hk2_eq rfl w_tail0 k _ (by rw [SimpleGraph.Walk.length_support]; omega),
+        hw_tail0_rget k (by omega), hw_after_rget _ (by omega), hw_suf_rep_get _ (by omega)]
+    congr 1; omega
+
+private theorem splice_nil_case (I : FlpszInstance) {q : ℕ}
+    {W : Workspace I.D.plane (2 * q)} {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} {M : RootedTopoMinor H I.G}
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    (pos : ℕ) (hpos_le : pos ≤ ((I.repWitness M).varphi u v huv hadj).length)
+    (w_suf : I.G.graph.adj.Walk
+      (((I.repWitness M).varphi u v huv hadj).support[pos]'(by rw [SimpleGraph.Walk.length_support]; omega))
+      (M.phi v))
+    (hw_suf_path : w_suf.IsPath)
+    (hw_suf_sub_v : ∀ x ∈ w_suf.support, x ∈ (M.varphi u v huv hadj).support)
+    (hw_suf_sub_e : ∀ e ∈ w_suf.edges, e ∈ (M.varphi u v huv hadj).edges)
+    (hw_suf_rep_len : (I.repWalk w_suf).length = ((I.repWitness M).varphi u v huv hadj).length - pos)
+    (hw_suf_rep_get : ∀ k (hk : k ≤ (I.repWalk w_suf).length),
+      (I.repWalk w_suf).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      ((I.repWitness M).varphi u v huv hadj).support[pos + k]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    (hcov_suf : ∀ k (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length), pos ≤ k →
+      ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ∃ rc ∈ ([] : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))), rc.a < k ∧ k < rc.b) :
+    ∃ w_out : I.G.graph.adj.Walk
+        (((I.repWitness M).varphi u v huv hadj).support[pos]'(by rw [SimpleGraph.Walk.length_support]; omega))
+        (M.phi v),
+      (∀ x ∈ w_out.support,
+        (∃ rc ∈ ([] : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))), x ∈ rc.Y_G.support) ∨
+        (x ∈ (M.varphi u v huv hadj).support ∧ x ∉ W.frameBandVerts ℓ d₃ ∧
+         (x ∈ I.D.G0.verts →
+            ∃ (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length),
+              pos ≤ k ∧
+              ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x ∧
+              ∀ rc ∈ ([] : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))), ¬(rc.a + 1 < k ∧ k < rc.b - 1)) ∧
+         (∀ F ∈ I.D.flaps, (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty → x ∈ I.D.interior F →
+            ∃ (k₁ k₂ : ℕ) (hk₁ : k₁ ≤ ((I.repWitness M).varphi u v huv hadj).length)
+              (hk₂ : k₂ ≤ ((I.repWitness M).varphi u v huv hadj).length),
+              pos ≤ k₁ ∧ pos ≤ k₂ ∧
+              (∀ rc ∈ ([] : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))), ¬(rc.a + 1 < k₁ ∧ k₁ < rc.b - 1)) ∧
+              (∀ rc ∈ ([] : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))), ¬(rc.a + 1 < k₂ ∧ k₂ < rc.b - 1)) ∧
+              ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
+              ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+              ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F ∧
+              ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F))) ∧
+      (∀ a b, s(a, b) ∈ w_out.edges →
+        (∃ rc ∈ ([] : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))), s(a, b) ∈ rc.Y_G.edges) ∨
+        (s(a, b) ∈ (M.varphi u v huv hadj).edges ∧ a ∉ W.frameBandVerts ℓ d₃ ∧ b ∉ W.frameBandVerts ℓ d₃)) ∧
+      (∀ rc ∈ ([] : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))),
+        ∀ i j (hi : i < w_out.support.length) (hj : j < w_out.support.length), i < j →
+        w_out.support[i]'hi ∈ rc.Y.support → w_out.support[i]'hi ∈ W.frameBandVerts ℓ d₃ →
+        w_out.support[j]'hj ∈ rc.Y.support → w_out.support[j]'hj ∈ W.frameBandVerts ℓ d₃ →
+        ∃ (p q : ℕ) (hp : p < rc.Y_G.support.length) (hq : q < rc.Y_G.support.length),
+          p < q ∧ rc.Y_G.support[p]'hp = w_out.support[i]'hi ∧ rc.Y_G.support[q]'hq = w_out.support[j]'hj) := by
+  have hlen_M' := SimpleGraph.Walk.length_support ((I.repWitness M).varphi u v huv hadj)
+  have hno_d3 : ∀ k (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length), pos ≤ k →
+      k ≤ ((I.repWitness M).varphi u v huv hadj).length →
+      ((I.repWitness M).varphi u v huv hadj).support[k]'(by omega) ∉ W.frameBandVerts ℓ d₃ := by
+    intro k hk hpk _ hkd3
+    obtain ⟨rc, hrc, _⟩ := hcov_suf k hk hpk hkd3
+    simp at hrc
+  have hcopy_end : ((I.repWitness M).varphi u v huv hadj).support[((I.repWitness M).varphi u v huv hadj).length]'(by omega) = M.phi v :=
+    walk_support_last ((I.repWitness M).varphi u v huv hadj)
+  let p := w_suf.copy rfl hcopy_end.symm
+  have hp_rlen : (I.repWalk p).length = ((I.repWitness M).varphi u v huv hadj).length - pos :=
+    (I.repWalk_copy_length rfl hcopy_end.symm w_suf).trans hw_suf_rep_len
+  have hp_rget : ∀ k (hk : k ≤ (I.repWalk p).length),
+      (I.repWalk p).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+      ((I.repWitness M).varphi u v huv hadj).support[pos + k]'(by omega) := fun k hk =>
+    (I.repWalk_copy_getElem rfl hcopy_end.symm w_suf k _ (by rw [SimpleGraph.Walk.length_support]; omega)).trans
+      (hw_suf_rep_get k (by omega))
+  obtain ⟨hV, hE⟩ := I.untouched_piece_props htf huv hadj hpos_le le_rfl p
+    (walk_copy_isPath rfl hcopy_end.symm w_suf hw_suf_path)
+    (by intro x hx; rw [SimpleGraph.Walk.support_copy] at hx; exact hw_suf_sub_v x hx)
+    (by intro e he; rw [SimpleGraph.Walk.edges_copy] at he; exact hw_suf_sub_e e he)
+    hp_rlen hp_rget hno_d3
+  refine ⟨w_suf, fun x hx => Or.inr ?_, fun a b hab => Or.inr ?_, fun rc hrc => by simp at hrc⟩
+  · have hx' : x ∈ p.support := by rw [SimpleGraph.Walk.support_copy]; exact hx
+    obtain ⟨hv1, hv2, hv3, hv4⟩ := hV x hx'
+    refine ⟨hv1, hv2, fun hG0 => ?_, fun F hF hFne hxI => ?_⟩
+    · obtain ⟨k, hk, hpk, _, heq⟩ := hv3 hG0
+      exact ⟨k, hk, hpk, heq, fun rc hrc => by simp at hrc⟩
+    · obtain ⟨k₁, k₂, hk₁, hk₂, hp1, _, hp2, _, hne, h1, h2⟩ := hv4 F hF hFne hxI
+      exact ⟨k₁, k₂, hk₁, hk₂, hp1, hp2, fun rc hrc => by simp at hrc, fun rc hrc => by simp at hrc, hne, h1, h2⟩
+  · have hab' : s(a, b) ∈ p.edges := by rw [SimpleGraph.Walk.edges_copy]; exact hab
+    exact hE a b hab'
+
+private theorem splice_cons_prep (I : FlpszInstance) {q : ℕ}
+    {W : Workspace I.D.plane (2 * q)} {ℓ d₁ d₂ d₃ α : ℕ}
+    (hd₃d₂ : d₃ < d₂) (hd₂d₁ : d₂ < d₁) (hd₁ℓ : d₁ < ℓ)
+    {H : RootedGraph} {M : RootedTopoMinor H I.G}
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    (rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))
+    (rest : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (pos : ℕ) (hrc_e : rc.e = (u, v)) (hrc_pos : pos ≤ rc.a + 1)
+    (hpw_head : ∀ rc' ∈ rest, rc.b ≤ rc'.a ∧ ∀ x ∈ rc.Y.support, x ∉ rc'.Y.support)
+    (hcov_suf : ∀ k (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length), pos ≤ k →
+      ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ∃ rc' ∈ rc :: rest, rc'.a < k ∧ k < rc'.b) :
+    ∃ (hrc_hb : rc.b ≤ ((I.repWitness M).varphi u v huv hadj).length)
+      (YG_c : I.G.graph.adj.Walk
+        (((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by rw [SimpleGraph.Walk.length_support]; have := rc.hab2; omega))
+        (((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by rw [SimpleGraph.Walk.length_support]; have := rc.hab2; omega))),
+      YG_c.support = rc.Y_G.support ∧
+      YG_c.edges = rc.Y_G.edges ∧
+      ((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by rw [SimpleGraph.Walk.length_support]; have := rc.hab2; omega) ∈ I.D.G0.verts ∧
+      ((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by rw [SimpleGraph.Walk.length_support]; have := rc.hab2; omega) ∈ I.D.G0.verts ∧
+      ((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by rw [SimpleGraph.Walk.length_support]; have := rc.hab2; omega) ∉ W.frameBandVerts ℓ d₃ ∧
+      (∀ k (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length), pos ≤ k → k ≤ rc.a + 1 →
+        ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.frameBandVerts ℓ d₃) ∧
+      (∀ k (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length), rc.b - 1 ≤ k →
+        ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+        ∃ rc' ∈ rest, rc'.a < k ∧ k < rc'.b) := by
+  classical
+  have hlen_M' := SimpleGraph.Walk.length_support ((I.repWitness M).varphi u v huv hadj)
+  have hrc_ab2 : rc.a + 2 ≤ rc.b := rc.hab2
+  have hlen_rc_eq : ((I.repWitness M).varphi u v huv hadj).length =
+      ((I.repWitness M).varphi rc.e.1 rc.e.2 rc.hp.1 rc.hp.2).length :=
+    varphi_length_congr (I.repWitness M) ⟨huv, hadj⟩ rc.hp hrc_e.symm
+  have hrc_hb : rc.b ≤ ((I.repWitness M).varphi u v huv hadj).length := hlen_rc_eq ▸ rc.hb
+  have hlen_rc_supp := SimpleGraph.Walk.length_support ((I.repWitness M).varphi rc.e.1 rc.e.2 rc.hp.1 rc.hp.2)
+  have hget_rc : ∀ {k : ℕ} (hk1 : k < ((I.repWitness M).varphi u v huv hadj).support.length)
+      (hk2 : k < ((I.repWitness M).varphi rc.e.1 rc.e.2 rc.hp.1 rc.hp.2).support.length),
+      ((I.repWitness M).varphi u v huv hadj).support[k]'hk1 =
+      ((I.repWitness M).varphi rc.e.1 rc.e.2 rc.hp.1 rc.hp.2).support[k]'hk2 :=
+    fun hk1 hk2 => varphi_support_getElem_congr (I.repWitness M) ⟨huv, hadj⟩ rc.hp hrc_e.symm hk1 hk2 rfl
+  have ha1_G0 : ((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by omega) ∈ I.D.G0.verts := by
+    have hstr := rc.horig_int (rc.a + 1) (by omega) (by omega) (by omega)
+    rw [hget_rc (by omega) (by omega)]
+    rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr with ⟨t, _, _, hfr⟩
+    exact I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)
+  have hb1_G0 : ((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by omega) ∈ I.D.G0.verts := by
+    have hstr := rc.horig_int (rc.b - 1) (by omega) (by omega) (by omega)
+    rw [hget_rc (by omega) (by omega)]
+    rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr with ⟨t, _, _, hfr⟩
+    exact I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)
+  have ha_fr : ((I.repWitness M).varphi u v huv hadj).support[rc.a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∨
+      ((I.repWitness M).varphi u v huv hadj).support[rc.a]'(by omega) ∈ W.frameVerts (ℓ + d₁) := by
+    rw [hget_rc (by omega) (by omega)]; exact rc.hends_opp.imp And.left And.left
+  have hb_fr : ((I.repWitness M).varphi u v huv hadj).support[rc.b]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∨
+      ((I.repWitness M).varphi u v huv hadj).support[rc.b]'(by omega) ∈ W.frameVerts (ℓ + d₁) := by
+    rw [hget_rc (by omega) (by omega)]; exact (rc.hends_opp.imp And.right And.right).symm
+  have ha1_no_d3 : ((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by omega) ∉ W.frameBandVerts ℓ d₃ :=
+    I.frameBand_adj_not_d3 W (by omega) hd₁ℓ htf huv hadj (by omega) (by omega) (Or.inl rfl) ha_fr
+  have hb1_no_d3 : ((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by omega) ∉ W.frameBandVerts ℓ d₃ :=
+    I.frameBand_adj_not_d3 W (by omega) hd₁ℓ htf huv hadj hrc_hb (by omega) (Or.inr (by omega)) hb_fr
+  let YG_c : I.G.graph.adj.Walk
+      (((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by omega))
+      (((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by omega)) :=
+    rc.Y_G.copy (hget_rc (by omega) (by omega)).symm (hget_rc (by omega) (by omega)).symm
+  refine ⟨hrc_hb, YG_c, SimpleGraph.Walk.support_copy _ _ _, SimpleGraph.Walk.edges_copy _ _ _,
+    ha1_G0, hb1_G0, hb1_no_d3, ?_, ?_⟩
+  · intro k hk hpk hka hkd3
+    by_cases hka1 : k = rc.a + 1
+    · subst hka1; exact ha1_no_d3 hkd3
+    · obtain ⟨rc', hrc', hra, hrb⟩ := hcov_suf k hk hpk hkd3
+      rcases List.mem_cons.mp hrc' with rfl | hrest
+      · omega
+      · have := (hpw_head rc' hrest).1; omega
+  · intro k hk hbk hkd3
+    by_cases hkb1 : k = rc.b - 1
+    · subst hkb1; exact absurd hkd3 hb1_no_d3
+    · by_cases hkb : k = rc.b
+      · subst hkb
+        rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hkd3 with ⟨t, ht1, ht2, hfr⟩
+        rcases hb_fr with h | h
+        · exact absurd hfr (Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) h)
+        · exact absurd hfr (Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) h)
+      · obtain ⟨rc', hrc', hra, hrb⟩ := hcov_suf k hk (by omega) hkd3
+        rcases List.mem_cons.mp hrc' with rfl | hrest
+        · omega
+        · exact ⟨rc', hrest, hra, hrb⟩
+
 private theorem splice_edge_crossings_aux (I : FlpszInstance) {q : ℕ}
     {W : Workspace I.D.plane (2 * q)} {ℓ d₁ d₂ d₃ α : ℕ}
     (hd₃d₂ : d₃ < d₂) (hd₂d₁ : d₂ < d₁) (hd₁ℓ : d₁ < ℓ)
@@ -2024,339 +2669,47 @@ private theorem splice_edge_crossings_aux (I : FlpszInstance) {q : ℕ}
         w_out.support[j]'hj ∈ rc.Y.support → w_out.support[j]'hj ∈ W.frameBandVerts ℓ d₃ →
         ∃ (p q : ℕ) (hp : p < rc.Y_G.support.length) (hq : q < rc.Y_G.support.length),
           p < q ∧ rc.Y_G.support[p]'hp = w_out.support[i]'hi ∧ rc.Y_G.support[q]'hq = w_out.support[j]'hj) := by
-  classical
-  have hlen_M' : ((I.repWitness M).varphi u v huv hadj).support.length =
-      ((I.repWitness M).varphi u v huv hadj).length + 1 := SimpleGraph.Walk.length_support _
-  have hcopy_isPath : ∀ {a₁ a₂ b₁ b₂ : ℕ} (ha : a₁ = a₂) (hb : b₁ = b₂)
-      (p : I.G.graph.adj.Walk a₁ b₁), p.IsPath → (p.copy ha hb).IsPath := by
-    rintro a₁ _ b₁ _ rfl rfl p hp; exact hp
-  have hcopy_rlen : ∀ {a₁ a₂ b₁ b₂ : ℕ} (ha : a₁ = a₂) (hb : b₁ = b₂)
-      (p : I.G.graph.adj.Walk a₁ b₁), (I.repWalk (p.copy ha hb)).length = (I.repWalk p).length := by
-    rintro a₁ _ b₁ _ rfl rfl p; rfl
-  have hcopy_rget : ∀ {a₁ a₂ b₁ b₂ : ℕ} (ha : a₁ = a₂) (hb : b₁ = b₂)
-      (p : I.G.graph.adj.Walk a₁ b₁) (k : ℕ)
-      (hk1 : k < (I.repWalk (p.copy ha hb)).support.length)
-      (hk2 : k < (I.repWalk p).support.length),
-      (I.repWalk (p.copy ha hb)).support[k]'hk1 = (I.repWalk p).support[k]'hk2 := by
-    rintro a₁ _ b₁ _ rfl rfl p k _ _; rfl
   revert hLs_e hLs_pw
   induction Ls generalizing pos with
   | nil =>
-    intro hLs_e hLs_pw
-    have hno_d3 : ∀ k (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length), pos ≤ k →
-        k ≤ ((I.repWitness M).varphi u v huv hadj).length →
-        ((I.repWitness M).varphi u v huv hadj).support[k]'(by omega) ∉ W.frameBandVerts ℓ d₃ := by
-      intro k hk hpk _ hkd3
-      obtain ⟨rc, hrc, _⟩ := hcov_suf k hk hpk hkd3
-      simp at hrc
-    have hcopy_end : ((I.repWitness M).varphi u v huv hadj).support[((I.repWitness M).varphi u v huv hadj).length]'(by omega) = M.phi v :=
-      walk_support_last ((I.repWitness M).varphi u v huv hadj)
-    let p := w_suf.copy rfl hcopy_end.symm
-    have hp_rlen : (I.repWalk p).length = ((I.repWitness M).varphi u v huv hadj).length - pos :=
-      (hcopy_rlen rfl hcopy_end.symm w_suf).trans hw_suf_rep_len
-    have hp_rget : ∀ k (hk : k ≤ (I.repWalk p).length),
-        (I.repWalk p).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-        ((I.repWitness M).varphi u v huv hadj).support[pos + k]'(by omega) := fun k hk =>
-      (hcopy_rget rfl hcopy_end.symm w_suf k _ (by rw [SimpleGraph.Walk.length_support]; omega)).trans
-        (hw_suf_rep_get k (by omega))
-    obtain ⟨hV, hE⟩ := I.untouched_piece_props htf huv hadj hpos_le le_rfl p
-      (hcopy_isPath rfl hcopy_end.symm w_suf hw_suf_path)
-      (by intro x hx; rw [SimpleGraph.Walk.support_copy] at hx; exact hw_suf_sub_v x hx)
-      (by intro e he; rw [SimpleGraph.Walk.edges_copy] at he; exact hw_suf_sub_e e he)
-      hp_rlen hp_rget hno_d3
-    refine ⟨w_suf, fun x hx => Or.inr ?_, fun a b hab => Or.inr ?_, fun rc hrc => by simp at hrc⟩
-    · have hx' : x ∈ p.support := by rw [SimpleGraph.Walk.support_copy]; exact hx
-      obtain ⟨hv1, hv2, hv3, hv4⟩ := hV x hx'
-      refine ⟨hv1, hv2, fun hG0 => ?_, fun F hF hFne hxI => ?_⟩
-      · obtain ⟨k, hk, hpk, _, heq⟩ := hv3 hG0
-        exact ⟨k, hk, hpk, heq, fun rc hrc => by simp at hrc⟩
-      · obtain ⟨k₁, k₂, hk₁, hk₂, hp1, _, hp2, _, hne, h1, h2⟩ := hv4 F hF hFne hxI
-        exact ⟨k₁, k₂, hk₁, hk₂, hp1, hp2, fun rc hrc => by simp at hrc, fun rc hrc => by simp at hrc, hne, h1, h2⟩
-    · have hab' : s(a, b) ∈ p.edges := by rw [SimpleGraph.Walk.edges_copy]; exact hab
-      exact hE a b hab'
+    intro _ _
+    exact I.splice_nil_case htf huv hadj pos hpos_le w_suf hw_suf_path hw_suf_sub_v hw_suf_sub_e
+      hw_suf_rep_len hw_suf_rep_get hcov_suf
   | cons rc rest ih =>
     intro hLs_e hLs_pw
     rw [List.pairwise_cons] at hLs_pw
-    have hrc_e : rc.e = (u, v) := hLs_e rc (by simp)
     have hrc_pos : pos ≤ rc.a + 1 := hLs_pos rc (by simp)
     have hrc_ab2 : rc.a + 2 ≤ rc.b := rc.hab2
-    have hget_rc_gen : ∀ {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
-        (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂)
-        {k : ℕ} (hk1 : k < ((I.repWitness M).varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support.length)
-        (hk2 : k < ((I.repWitness M).varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support.length),
-        ((I.repWitness M).varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[k]'hk1 =
-        ((I.repWitness M).varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support[k]'hk2 := by
-      rintro e₁ _ hp₁ hp₂ rfl k _ _; rfl
-    have hlen_rc_eq : ((I.repWitness M).varphi u v huv hadj).length =
-        ((I.repWitness M).varphi rc.e.1 rc.e.2 rc.hp.1 rc.hp.2).length := by
-      have h : ∀ {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
-          (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂),
-          ((I.repWitness M).varphi e₁.1 e₁.2 hp₁.1 hp₁.2).length =
-          ((I.repWitness M).varphi e₂.1 e₂.2 hp₂.1 hp₂.2).length := by
-        rintro e₁ _ hp₁ hp₂ rfl; rfl
-      exact h ⟨huv, hadj⟩ rc.hp hrc_e.symm
-    have hrc_hb : rc.b ≤ ((I.repWitness M).varphi u v huv hadj).length := hlen_rc_eq ▸ rc.hb
-    have hlen_rc_supp := SimpleGraph.Walk.length_support ((I.repWitness M).varphi rc.e.1 rc.e.2 rc.hp.1 rc.hp.2)
-    have hget_rc : ∀ {k : ℕ} (hk1 : k < ((I.repWitness M).varphi u v huv hadj).support.length)
-        (hk2 : k < ((I.repWitness M).varphi rc.e.1 rc.e.2 rc.hp.1 rc.hp.2).support.length),
-        ((I.repWitness M).varphi u v huv hadj).support[k]'hk1 =
-        ((I.repWitness M).varphi rc.e.1 rc.e.2 rc.hp.1 rc.hp.2).support[k]'hk2 :=
-      fun hk1 hk2 => hget_rc_gen ⟨huv, hadj⟩ rc.hp hrc_e.symm hk1 hk2
-    have ha1_G0 : ((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by omega) ∈ I.D.G0.verts := by
-      have hstr := rc.horig_int (rc.a + 1) (by omega) (by omega) (by omega)
-      rw [hget_rc (by omega) (by omega)]
-      rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr with ⟨t, ht1, ht2, hfr⟩
-      exact I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)
-    have hb1_G0 : ((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by omega) ∈ I.D.G0.verts := by
-      have hstr := rc.horig_int (rc.b - 1) (by omega) (by omega) (by omega)
-      rw [hget_rc (by omega) (by omega)]
-      rcases (W.mem_strictBandVerts_iff ℓ d₁ _).mp hstr with ⟨t, ht1, ht2, hfr⟩
-      exact I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)
-    have hk1_le : rc.a + 1 - pos ≤ (I.repWalk w_suf).length := by omega
-    have hk1_eq : (I.repWalk w_suf).support[rc.a + 1 - pos]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-        ((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by omega) := by
-      rw [hw_suf_rep_get (rc.a + 1 - pos) hk1_le]; congr 1; omega
-    obtain ⟨p_pref0, w_after_a1, hsplit1, hp_pref0_path, hw_after_a1_path, hp_pref0_rlen, hw_after_a1_rlen, hp_pref0_rget, hw_after_a1_rget⟩ :=
-      I.split_G_walk_at_rep_idx_full w_suf hw_suf_path (rc.a + 1 - pos) hk1_le (hk1_eq ▸ ha1_G0)
-    let p_pref := p_pref0.copy rfl hk1_eq
-    have hp_pref_v : ∀ x ∈ p_pref.support, x ∈ (M.varphi u v huv hadj).support := fun x hx => by
-      rw [SimpleGraph.Walk.support_copy] at hx
-      exact hw_suf_sub_v x (hsplit1 ▸ (mem_support_append_u p_pref0 w_after_a1).mpr (Or.inl hx))
-    have hp_pref_e : ∀ e ∈ p_pref.edges, e ∈ (M.varphi u v huv hadj).edges := fun e he => by
-      rw [SimpleGraph.Walk.edges_copy] at he
-      exact hw_suf_sub_e e (hsplit1 ▸ (by rw [SimpleGraph.Walk.edges_append]; exact List.mem_append_left _ he))
-    have hk2_le : (rc.b - 1) - (rc.a + 1) ≤ (I.repWalk w_after_a1).length := by omega
-    have hk2_eq : (I.repWalk w_after_a1).support[(rc.b - 1) - (rc.a + 1)]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-        ((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by omega) := by
-      rw [hw_after_a1_rget _ (by omega), hw_suf_rep_get _ (by omega)]; congr 1; omega
-    obtain ⟨_, w_tail0, hsplit2, _, hw_tail0_path, _, hw_tail0_rlen, _, hw_tail0_rget⟩ :=
-      I.split_G_walk_at_rep_idx_full w_after_a1 hw_after_a1_path ((rc.b - 1) - (rc.a + 1)) hk2_le (hk2_eq ▸ hb1_G0)
-    let w_tail := w_tail0.copy hk2_eq rfl
-    have hw_tail_v : ∀ x ∈ w_tail.support, x ∈ (M.varphi u v huv hadj).support := fun x hx => by
-      rw [SimpleGraph.Walk.support_copy] at hx
-      exact hw_suf_sub_v x (hsplit1 ▸ (mem_support_append_u p_pref0 w_after_a1).mpr (Or.inr
-        (hsplit2 ▸ (mem_support_append_u _ w_tail0).mpr (Or.inr hx))))
-    have hw_tail_e : ∀ e ∈ w_tail.edges, e ∈ (M.varphi u v huv hadj).edges := fun e he => by
-      rw [SimpleGraph.Walk.edges_copy] at he
-      exact hw_suf_sub_e e (hsplit1 ▸ (by
-        rw [SimpleGraph.Walk.edges_append]; apply List.mem_append_right
-        rw [hsplit2, SimpleGraph.Walk.edges_append]; exact List.mem_append_right _ he))
-    have hw_tail_rlen : (I.repWalk w_tail).length = ((I.repWitness M).varphi u v huv hadj).length - (rc.b - 1) := by
-      rw [hcopy_rlen hk2_eq rfl w_tail0, hw_tail0_rlen, hw_after_a1_rlen, hw_suf_rep_len]; omega
-    have hw_tail_rget : ∀ k (hk : k ≤ (I.repWalk w_tail).length),
-        (I.repWalk w_tail).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-        ((I.repWitness M).varphi u v huv hadj).support[(rc.b - 1) + k]'(by omega) := by
-      intro k hk
-      rw [hcopy_rget hk2_eq rfl w_tail0 k _ (by rw [SimpleGraph.Walk.length_support]; omega),
-          hw_tail0_rget k (by omega), hw_after_a1_rget _ (by omega), hw_suf_rep_get _ (by omega)]
-      congr 1; omega
-    have hnot_d3_adj : ∀ {m₁ m₂ : ℕ} (hm1 : m₁ ≤ ((I.repWitness M).varphi u v huv hadj).length)
-        (hm2 : m₂ ≤ ((I.repWitness M).varphi u v huv hadj).length),
-        (m₂ = m₁ + 1 ∨ m₁ = m₂ + 1) →
-        (((I.repWitness M).varphi u v huv hadj).support[m₁]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∨
-         ((I.repWitness M).varphi u v huv hadj).support[m₁]'(by omega) ∈ W.frameVerts (ℓ + d₁)) →
-        ((I.repWitness M).varphi u v huv hadj).support[m₂]'(by omega) ∉ W.frameBandVerts ℓ d₃ := by
-      intro m₁ m₂ hm1 hm2 hadj_idx hm1_fr hm2_d3
-      have hm1_band : ((I.repWitness M).varphi u v huv hadj).support[m₁]'(by omega) ∈ W.frameBandVerts ℓ d₁ := by
-        rcases hm1_fr with h | h
-        · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ - d₁, le_rfl, by omega, h⟩
-        · exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨ℓ + d₁, by omega, le_rfl, h⟩
-      have he_m : s(((I.repWitness M).varphi u v huv hadj).support[m₁]'(by omega),
-          ((I.repWitness M).varphi u v huv hadj).support[m₂]'(by omega)) ∈ ((I.repWitness M).varphi u v huv hadj).edges := by
-        rcases hadj_idx with rfl | rfl
-        · exact (walk_mem_edges_iff ((I.repWitness M).varphi u v huv hadj) _).mpr ⟨m₁, by omega, rfl⟩
-        · rw [Sym2.eq_swap]; exact (walk_mem_edges_iff ((I.repWitness M).varphi u v huv hadj) _).mpr ⟨m₂, by omega, rfl⟩
-      have hadj_p : I.D.plane.adj.Adj (((I.repWitness M).varphi u v huv hadj).support[m₁]'(by omega))
-          (((I.repWitness M).varphi u v huv hadj).support[m₂]'(by omega)) :=
-        (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _ (realization_adj_of_mem_edges_u (I.repWitness M) huv hadj he_m) (Or.inl hm1_band)
-      rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hm2_d3 with ⟨t₂, ht2a, ht2b, hfr2⟩
-      rcases hm1_fr with h | h
-      · have := W.frame_step_le_one h hfr2 hadj_p; omega
-      · have := W.frame_step_le_one h hfr2 hadj_p; omega
-    have ha_fr : ((I.repWitness M).varphi u v huv hadj).support[rc.a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∨
-        ((I.repWitness M).varphi u v huv hadj).support[rc.a]'(by omega) ∈ W.frameVerts (ℓ + d₁) := by
-      rw [hget_rc (by omega) (by omega)]; exact rc.hends_opp.imp And.left And.left
-    have hb_fr : ((I.repWitness M).varphi u v huv hadj).support[rc.b]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∨
-        ((I.repWitness M).varphi u v huv hadj).support[rc.b]'(by omega) ∈ W.frameVerts (ℓ + d₁) := by
-      rw [hget_rc (by omega) (by omega)]; exact (rc.hends_opp.imp And.right And.right).symm
-    have ha1_no_d3 : ((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by omega) ∉ W.frameBandVerts ℓ d₃ :=
-      hnot_d3_adj (by omega) (by omega) (Or.inl rfl) ha_fr
-    have hb1_no_d3 : ((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by omega) ∉ W.frameBandVerts ℓ d₃ :=
-      hnot_d3_adj hrc_hb (by omega) (Or.inr (by omega)) hb_fr
-    have hpref_no_d3 : ∀ k (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length), pos ≤ k → k ≤ rc.a + 1 →
-        ((I.repWitness M).varphi u v huv hadj).support[k]'(by omega) ∉ W.frameBandVerts ℓ d₃ := by
-      intro k hk hpk hka hkd3
-      by_cases hka1 : k = rc.a + 1
-      · subst hka1; exact ha1_no_d3 hkd3
-      · obtain ⟨rc', hrc', hra, hrb⟩ := hcov_suf k hk hpk hkd3
-        rcases List.mem_cons.mp hrc' with hrc_eq | hrest
-        · rw [hrc_eq] at hra hrb; omega
-        · have := (hLs_pw.1 rc' hrest).1; omega
-    have hp_pref_rlen : (I.repWalk p_pref).length = (rc.a + 1) - pos :=
-      (hcopy_rlen rfl hk1_eq p_pref0).trans hp_pref0_rlen
-    have hp_pref_rget : ∀ k (hk : k ≤ (I.repWalk p_pref).length),
-        (I.repWalk p_pref).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-        ((I.repWitness M).varphi u v huv hadj).support[pos + k]'(by omega) := fun k hk => by
-      rw [hcopy_rget rfl hk1_eq p_pref0 k _ (by rw [SimpleGraph.Walk.length_support]; omega),
-          hp_pref0_rget k (by omega), hw_suf_rep_get k (by omega)]
+    obtain ⟨hrc_hb, YG_c, hYGc_supp, hYGc_edges, ha1_G0, hb1_G0, hb1_no_d3, hpref_no_d3, hcov_tail⟩ :=
+      I.splice_cons_prep hd₃d₂ hd₂d₁ hd₁ℓ htf huv hadj rc rest pos (hLs_e rc (by simp)) hrc_pos hLs_pw.1 hcov_suf
+    obtain ⟨p_pref, w_tail, hp_pref_path, hp_pref_v, hp_pref_e, hp_pref_rlen, hp_pref_rget,
+        hw_tail_path, hw_tail_v, hw_tail_e, hw_tail_rlen, hw_tail_rget⟩ :=
+      I.splice_cons_split huv hadj hrc_pos (by omega) (by omega)
+        w_suf hw_suf_path hw_suf_sub_v hw_suf_sub_e hw_suf_rep_len hw_suf_rep_get ha1_G0 hb1_G0
     obtain ⟨hpref_V, hpref_E⟩ := I.untouched_piece_props htf huv hadj hrc_pos (by omega) p_pref
-      (hcopy_isPath rfl hk1_eq p_pref0 hp_pref0_path) hp_pref_v hp_pref_e hp_pref_rlen hp_pref_rget hpref_no_d3
-    have hcov_tail : ∀ k (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length), rc.b - 1 ≤ k →
-        ((I.repWitness M).varphi u v huv hadj).support[k]'(by omega) ∈ W.frameBandVerts ℓ d₃ →
-        ∃ rc' ∈ rest, rc'.a < k ∧ k < rc'.b := by
-      intro k hk hbk hkd3
-      by_cases hkb1 : k = rc.b - 1
-      · subst hkb1; exact absurd hkd3 hb1_no_d3
-      · by_cases hkb : k = rc.b
-        · subst hkb
-          rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hkd3 with ⟨t, ht1, ht2, hfr⟩
-          rcases hb_fr with h | h
-          · exact absurd hfr (Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) h)
-          · exact absurd hfr (Finset.disjoint_left.mp (W.frameVerts_disjoint (by omega)) h)
-        · obtain ⟨rc', hrc', hra, hrb⟩ := hcov_suf k hk (by omega) hkd3
-          rcases List.mem_cons.mp hrc' with hrc_eq | hrest
-          · rw [hrc_eq] at hra hrb; omega
-          · exact ⟨rc', hrest, hra, hrb⟩
+      hp_pref_path hp_pref_v hp_pref_e hp_pref_rlen hp_pref_rget hpref_no_d3
     obtain ⟨w_rest, hrest_V, hrest_E, hrest_O⟩ :=
-      ih (rc.b - 1) (by omega) w_tail (hcopy_isPath hk2_eq rfl w_tail0 hw_tail0_path) hw_tail_v hw_tail_e
+      ih (rc.b - 1) (by omega) w_tail hw_tail_path hw_tail_v hw_tail_e
         hw_tail_rlen hw_tail_rget
         (fun rc' h => by have := (hLs_pw.1 rc' h).1; omega) hb1_no_d3 hcov_tail
         (fun rc' h => hLs_e rc' (List.mem_cons_of_mem _ h)) hLs_pw.2
-    let YG_c : I.G.graph.adj.Walk
-        (((I.repWitness M).varphi u v huv hadj).support[rc.a + 1]'(by omega))
-        (((I.repWitness M).varphi u v huv hadj).support[rc.b - 1]'(by omega)) :=
-      rc.Y_G.copy (hget_rc (by omega) (by omega)).symm (hget_rc (by omega) (by omega)).symm
-    let w_out := p_pref.append (YG_c.append w_rest)
-    have hYGc_supp : YG_c.support = rc.Y_G.support := SimpleGraph.Walk.support_copy _ _ _
-    have hYGc_edges : YG_c.edges = rc.Y_G.edges := SimpleGraph.Walk.edges_copy _ _ _
-    -- Check `w_rest` avoids `rc.Y.support ∩ W.frameBandVerts ℓ d₃`!
-    have hrest_no_rcY : ∀ x ∈ w_rest.support, x ∈ rc.Y.support → x ∈ W.frameBandVerts ℓ d₃ → False := by
-      intro x hx hxY hxd3
-      rcases hrest_V x hx with ⟨rc', hrc', hxYG'⟩ | ⟨_, hnotd3, _, _⟩
-      · rcases rc'.hYG_v x hxYG' with hxY' | ⟨F, _, hxI, _⟩
-        · exact (hLs_pw.1 rc' hrc').2 x hxY hxY'
-        · exact (Finset.mem_sdiff.mp hxI).2 (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hxd3))
-      · exact hnotd3 hxd3
-    refine ⟨w_out, ?_, ?_, ?_⟩
-    · intro x hx
-      rcases (mem_support_append_u p_pref (YG_c.append w_rest)).mp hx with hxp | hxr
-      · right
-        obtain ⟨hv1, hv2, hv3, hv4⟩ := hpref_V x hxp
-        refine ⟨hv1, hv2, fun hG0 => ?_, fun F hF hFne hxI => ?_⟩
-        · obtain ⟨k, hk, hpk, hka, hkeq⟩ := hv3 hG0
-          refine ⟨k, hk, hpk, hkeq, fun rc' hrc' => ?_⟩
-          rcases List.mem_cons.mp hrc' with hrc_eq | htl
-          · rw [hrc_eq]; omega
-          · have := (hLs_pw.1 rc' htl).1; omega
-        · obtain ⟨k₁, k₂, hk₁, hk₂, hp1, h1a, hp2, h2a, hne, h1P, h2P⟩ := hv4 F hF hFne hxI
-          refine ⟨k₁, k₂, hk₁, hk₂, hp1, hp2, fun rc' hrc' => ?_, fun rc' hrc' => ?_, hne, h1P, h2P⟩
-          · rcases List.mem_cons.mp hrc' with hrc_eq | htl
-            · rw [hrc_eq]; omega
-            · have := (hLs_pw.1 rc' htl).1; omega
-          · rcases List.mem_cons.mp hrc' with hrc_eq | htl
-            · rw [hrc_eq]; omega
-            · have := (hLs_pw.1 rc' htl).1; omega
-      · rcases (mem_support_append_u YG_c w_rest).mp hxr with hxYG | hxrest
-        · exact Or.inl ⟨rc, by simp, hYGc_supp ▸ hxYG⟩
-        · rcases hrest_V x hxrest with ⟨rc', hrc', hxYG'⟩ | ⟨hv1, hv2, hv3, hv4⟩
-          · exact Or.inl ⟨rc', List.mem_cons_of_mem _ hrc', hxYG'⟩
-          · right
-            refine ⟨hv1, hv2, fun hG0 => ?_, fun F hF hFne hxI => ?_⟩
-            · obtain ⟨k, hk, hbk, hkeq, hnot_rest⟩ := hv3 hG0
-              refine ⟨k, hk, by omega, hkeq, fun rc' hrc' => ?_⟩
-              rcases List.mem_cons.mp hrc' with hrc_eq | htl
-              · rw [hrc_eq]; omega
-              · exact hnot_rest rc' htl
-            · obtain ⟨k₁, k₂, hk₁, hk₂, hb1, hb2, h1r, h2r, hne, h1P, h2P⟩ := hv4 F hF hFne hxI
-              refine ⟨k₁, k₂, hk₁, hk₂, by omega, by omega, fun rc' hrc' => ?_, fun rc' hrc' => ?_, hne, h1P, h2P⟩
-              · rcases List.mem_cons.mp hrc' with hrc_eq | htl
-                · rw [hrc_eq]; omega
-                · exact h1r rc' htl
-              · rcases List.mem_cons.mp hrc' with hrc_eq | htl
-                · rw [hrc_eq]; omega
-                · exact h2r rc' htl
-    · intro a b hab
-      rw [SimpleGraph.Walk.edges_append] at hab
-      rcases List.mem_append.mp hab with hp | hr
-      · exact Or.inr (hpref_E a b hp)
-      · rw [SimpleGraph.Walk.edges_append] at hr
-        rcases List.mem_append.mp hr with hYG | hrest
-        · exact Or.inl ⟨rc, by simp, hYGc_edges ▸ hYG⟩
-        · rcases hrest_E a b hrest with ⟨rc', hrc', hYG'⟩ | hunt
-          · exact Or.inl ⟨rc', List.mem_cons_of_mem _ hrc', hYG'⟩
-          · exact Or.inr hunt
-    · intro rc₀ hrc₀ i j hi hj hij hiY hid3 hjY hjd3
-      have hw_out_supp : w_out.support = p_pref.support.dropLast ++ (YG_c.support.dropLast ++ w_rest.support) := by
-        simp only [w_out, SimpleGraph.Walk.support_append_eq_support_dropLast_append]
-      have hnot_pref : ∀ idx (hidx : idx < p_pref.support.dropLast.length),
-          w_out.support[idx]'(by rw [hw_out_supp, List.length_append]; omega) ∉ W.frameBandVerts ℓ d₃ := by
-        intro idx hidx
-        have hdl_p : p_pref.support.dropLast.length = p_pref.support.length - 1 := List.length_dropLast
-        have h1 : w_out.support[idx]'(by rw [hw_out_supp, List.length_append]; omega) =
-            p_pref.support[idx]'(by omega) := by
-          have h2 : w_out.support[idx]'(by rw [hw_out_supp, List.length_append]; omega) =
-              (p_pref.support.dropLast ++ (YG_c.support.dropLast ++ w_rest.support))[idx]'(by rw [List.length_append]; omega) := by
-            simp only [hw_out_supp]
-          rw [h2, List.getElem_append_left hidx, List.getElem_dropLast]
-        rw [h1]; exact (hpref_V _ (List.getElem_mem _)).2.1
-      have hi_ge : p_pref.support.dropLast.length ≤ i := by
-        by_contra hlt; exact hnot_pref i (by omega) hid3
-      have hj_ge : p_pref.support.dropLast.length ≤ j := by omega
-      let i' := i - p_pref.support.dropLast.length
-      let j' := j - p_pref.support.dropLast.length
-      have hi'_lt : i' < (YG_c.support.dropLast ++ w_rest.support).length := by
-        rw [hw_out_supp, List.length_append] at hi; omega
-      have hj'_lt : j' < (YG_c.support.dropLast ++ w_rest.support).length := by
-        rw [hw_out_supp, List.length_append] at hj; omega
-      have hgi : w_out.support[i]'hi = (YG_c.support.dropLast ++ w_rest.support)[i']'hi'_lt := by
-        have h1 : w_out.support[i]'hi = (p_pref.support.dropLast ++ (YG_c.support.dropLast ++ w_rest.support))[i]'(by rw [← hw_out_supp]; exact hi) := by
-          simp only [hw_out_supp]
-        rw [h1, List.getElem_append_right hi_ge]
-      have hgj : w_out.support[j]'hj = (YG_c.support.dropLast ++ w_rest.support)[j']'hj'_lt := by
-        have h1 : w_out.support[j]'hj = (p_pref.support.dropLast ++ (YG_c.support.dropLast ++ w_rest.support))[j]'(by rw [← hw_out_supp]; exact hj) := by
-          simp only [hw_out_supp]
-        rw [h1, List.getElem_append_right hj_ge]
-      have hdl_YG : YG_c.support.dropLast.length = YG_c.support.length - 1 := List.length_dropLast
-      rcases List.mem_cons.mp hrc₀ with hrc0_eq | hrest_m
-      · rw [hrc0_eq] at hiY hjY ⊢
-        have hi'_in : i' < YG_c.support.dropLast.length := by
-          by_contra hge
-          have hm : w_out.support[i]'hi ∈ w_rest.support := by
-            rw [hgi, List.getElem_append_right (by omega)]; exact List.getElem_mem _
-          exact hrest_no_rcY _ hm hiY hid3
-        have hj'_in : j' < YG_c.support.dropLast.length := by
-          by_contra hge
-          have hm : w_out.support[j]'hj ∈ w_rest.support := by
-            rw [hgj, List.getElem_append_right (by omega)]; exact List.getElem_mem _
-          exact hrest_no_rcY _ hm hjY hjd3
-        have hlen_YG : YG_c.support.length = rc.Y_G.support.length := by rw [hYGc_supp]
-        have hi'_YG : i' < rc.Y_G.support.length := by omega
-        have hj'_YG : j' < rc.Y_G.support.length := by omega
-        refine ⟨i', j', hi'_YG, hj'_YG, by omega, ?_, ?_⟩
-        · rw [hgi, List.getElem_append_left hi'_in, List.getElem_dropLast]; simp only [hYGc_supp]
-        · rw [hgj, List.getElem_append_left hj'_in, List.getElem_dropLast]; simp only [hYGc_supp]
-      · have hnot_YG : ∀ idx (hidx : idx < YG_c.support.dropLast.length),
-            (YG_c.support.dropLast ++ w_rest.support)[idx]'(by rw [List.length_append]; omega) ∈ rc₀.Y.support →
-            (YG_c.support.dropLast ++ w_rest.support)[idx]'(by rw [List.length_append]; omega) ∈ W.frameBandVerts ℓ d₃ → False := by
-          intro idx hidx hxY hxd3
-          rw [List.getElem_append_left hidx, List.getElem_dropLast] at hxY hxd3
-          have hm : YG_c.support[idx]'(by omega) ∈ rc.Y_G.support :=
-            hYGc_supp ▸ List.getElem_mem _
-          rcases rc.hYG_v _ hm with hxY1 | ⟨F, _, hxI, _⟩
-          · exact (hLs_pw.1 rc₀ hrest_m).2 _ hxY1 hxY
-          · exact (Finset.mem_sdiff.mp hxI).2 (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hxd3))
-        have hi'_ge : YG_c.support.dropLast.length ≤ i' := by
-          by_contra hlt; exact hnot_YG i' (by omega) (hgi ▸ hiY) (hgi ▸ hid3)
-        have hj'_ge : YG_c.support.dropLast.length ≤ j' := by omega
-        have hgi' : w_out.support[i]'hi = w_rest.support[i' - YG_c.support.dropLast.length]'(by rw [List.length_append] at hi'_lt; omega) := by
-          rw [hgi, List.getElem_append_right hi'_ge]
-        have hgj' : w_out.support[j]'hj = w_rest.support[j' - YG_c.support.dropLast.length]'(by rw [List.length_append] at hj'_lt; omega) := by
-          rw [hgj, List.getElem_append_right hj'_ge]
-        obtain ⟨p, q, hp, hq, hpq, hpe, hqe⟩ := hrest_O rc₀ hrest_m
-          (i' - YG_c.support.dropLast.length) (j' - YG_c.support.dropLast.length)
-          (by rw [List.length_append] at hi'_lt; omega) (by rw [List.length_append] at hj'_lt; omega) (by omega)
-          (hgi' ▸ hiY) (hgi' ▸ hid3) (hgj' ▸ hjY) (hgj' ▸ hjd3)
-        exact ⟨p, q, hp, hq, hpq, hpe.trans hgi'.symm, hqe.trans hgj'.symm⟩
+    refine ⟨p_pref.append (YG_c.append w_rest),
+      I.splice_cons_verts huv hadj rc rest hrc_pos p_pref YG_c w_rest hYGc_supp hLs_pw.1 hpref_V hrest_V,
+      ?_,
+      I.splice_cons_order rc rest p_pref YG_c w_rest hYGc_supp hLs_pw.1
+        (fun x hx => (hpref_V x hx).2.1)
+        (fun x hx => (hrest_V x hx).imp id (fun h => h.2.1))
+        hrest_O⟩
+    intro a b hab
+    rw [SimpleGraph.Walk.edges_append] at hab
+    rcases List.mem_append.mp hab with hp | hr
+    · exact Or.inr (hpref_E a b hp)
+    · rw [SimpleGraph.Walk.edges_append] at hr
+      rcases List.mem_append.mp hr with hYG | hrest
+      · exact Or.inl ⟨rc, by simp, hYGc_edges ▸ hYG⟩
+      · rcases hrest_E a b hrest with ⟨rc', hrc', hYG'⟩ | hunt
+        · exact Or.inl ⟨rc', List.mem_cons_of_mem _ hrc', hYG'⟩
+        · exact Or.inr hunt
 
 /-- Every `repGraph`-edge of an `(ℓ, 3)`-terminal-free representation `M'` between two non-apex
 vertices outside `W.frameVerts ℓ` cannot cross between `I.diskExtVerts W (ℓ - 1)` and its
@@ -2588,6 +2941,294 @@ private theorem mem_tail_dropLast_of_getElem_u {G : SimpleGraph ℕ} {s t : ℕ}
 
 /-- Core construction for `build_untangled_witness_of_good` (Steps 1-4): builds `M_new` with
 exterior preservation, `(ℓ, d₁)`-terminal-freeness, and the `RC`/`LsF`/`wOutF` decomposition. -/
+private theorem rc_YG_mem_extRegion (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} {M' : RootedTopoMinor H I.repGraph}
+    (rc : ReroutedCrossing I W ℓ d₁ d₃ α M')
+    {x : ℕ} (hx : x ∈ rc.Y_G.support) :
+    x ∈ I.extRegion (W.frameBandVerts ℓ d₁) := by
+  classical
+  rcases rc.hYG_v x hx with hxY | ⟨F, hF, hxI, p₁, _, _, hp1Y, _, hp1P, _⟩
+  · rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (rc.hY_band x hxY).1 with ⟨t, ht1, ht2, hfr⟩
+    exact (I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) x).mpr
+      (Or.inl ((W.mem_frameBandVerts_iff ℓ d₁ x).mpr ⟨t, by omega, by omega, hfr⟩))
+  · rcases (W.mem_strictBandVerts_iff ℓ d₁ p₁).mp (rc.hY_band p₁ hp1Y).1 with ⟨t, ht1, ht2, hfr⟩
+    exact (I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) x).mpr
+      (Or.inr ⟨F, hF, ⟨p₁, Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hp1P).1,
+        (W.mem_frameBandVerts_iff ℓ d₁ p₁).mpr ⟨t, by omega, by omega, hfr⟩⟩⟩,
+        (Finset.mem_sdiff.mp hxI).1⟩)
+
+private theorem rc_YG_disjoint_of_Y_disj (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} {M' : RootedTopoMinor H I.repGraph}
+    {rc₁ rc₂ : ReroutedCrossing I W ℓ d₁ d₃ α M'}
+    (hY_disj : ∀ x ∈ rc₁.Y.support, x ∉ rc₂.Y.support)
+    {x : ℕ} (hx1 : x ∈ rc₁.Y_G.support) (hx2 : x ∈ rc₂.Y_G.support) : False := by
+  classical
+  rcases rc₁.hYG_v x hx1 with hxY1 | ⟨F₁, hF1, hxI1, p₁, p₂, hp12, hp1Y, hp2Y, hp1P, hp2P⟩
+  · rcases rc₂.hYG_v x hx2 with hxY2 | ⟨F₂, _, hxI2, _⟩
+    · exact hY_disj x hxY1 hxY2
+    · rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (rc₁.hY_band x hxY1).1 with ⟨t, _, _, hfr⟩
+      exact (Finset.mem_sdiff.mp hxI2).2 (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr))
+  · rcases rc₂.hYG_v x hx2 with hxY2 | ⟨F₂, hF2, hxI2, q₁, q₂, hq12, hq1Y, hq2Y, hq1P, hq2P⟩
+    · rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (rc₂.hY_band x hxY2).1 with ⟨t, _, _, hfr⟩
+      exact (Finset.mem_sdiff.mp hxI1).2 (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr))
+    · have hFeq : F₁ = F₂ := I.flap_eq_of_mem_interior hF1 hF2 hxI1 hxI2
+      subst hFeq
+      exact no_four_in_card_le_three_u (I.D.flap_attach_card F₁ hF1)
+        hp1P hp2P hq1P hq2P hp12 hq12
+        (fun h => hY_disj p₁ hp1Y (h ▸ hq1Y)) (fun h => hY_disj p₁ hp1Y (h ▸ hq2Y))
+        (fun h => hY_disj p₂ hp2Y (h ▸ hq1Y)) (fun h => hY_disj p₂ hp2Y (h ▸ hq2Y))
+
+private structure EdgeSpliceData (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) (ℓ d₁ d₃ α : ℕ)
+    {H : RootedGraph} (M : RootedTopoMinor H I.G)
+    (RC : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (u v : ℕ) (huv : u < v) (hadj : H.graph.adj.Adj u v) where
+  Ls : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))
+  w_out : I.G.graph.adj.Walk (M.phi u) (M.phi v)
+  hLs_mem : ∀ rc, rc ∈ Ls ↔ rc ∈ RC ∧ rc.e = (u, v)
+  hOutV : ∀ x ∈ w_out.support,
+    (∃ rc ∈ Ls, x ∈ rc.Y_G.support) ∨
+    (x ∈ (M.varphi u v huv hadj).support ∧ x ∉ W.frameBandVerts ℓ d₃ ∧
+     (x ∈ I.D.G0.verts →
+        ∃ (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length),
+          ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x ∧
+          ∀ rc ∈ Ls, ¬(rc.a + 1 < k ∧ k < rc.b - 1)) ∧
+     (∀ F ∈ I.D.flaps, (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty → x ∈ I.D.interior F →
+        ∃ (k₁ k₂ : ℕ) (hk₁ : k₁ ≤ ((I.repWitness M).varphi u v huv hadj).length)
+          (hk₂ : k₂ ≤ ((I.repWitness M).varphi u v huv hadj).length),
+          (∀ rc ∈ Ls, ¬(rc.a + 1 < k₁ ∧ k₁ < rc.b - 1)) ∧
+          (∀ rc ∈ Ls, ¬(rc.a + 1 < k₂ ∧ k₂ < rc.b - 1)) ∧
+          ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
+          ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+          ((I.repWitness M).varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F ∧
+          ((I.repWitness M).varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F))
+  hOutE : ∀ a b, s(a, b) ∈ w_out.edges →
+    (∃ rc ∈ Ls, s(a, b) ∈ rc.Y_G.edges) ∨
+    (s(a, b) ∈ (M.varphi u v huv hadj).edges ∧ a ∉ W.frameBandVerts ℓ d₃ ∧ b ∉ W.frameBandVerts ℓ d₃)
+  hOutO : ∀ rc ∈ Ls, ∀ i j (hi : i < w_out.support.length) (hj : j < w_out.support.length), i < j →
+    w_out.support[i]'hi ∈ rc.Y.support → w_out.support[i]'hi ∈ W.frameBandVerts ℓ d₃ →
+    w_out.support[j]'hj ∈ rc.Y.support → w_out.support[j]'hj ∈ W.frameBandVerts ℓ d₃ →
+    ∃ (p q : ℕ) (hp : p < rc.Y_G.support.length) (hq : q < rc.Y_G.support.length),
+      p < q ∧ rc.Y_G.support[p]'hp = w_out.support[i]'hi ∧ rc.Y_G.support[q]'hq = w_out.support[j]'hj
+
+private theorem build_edge_spliced_walk (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₂ d₃ α : ℕ}
+    (hd₃d₂ : d₃ < d₂) (hd₂d₁ : d₂ < d₁) (hd₁ℓ : d₁ < ℓ)
+    {H : RootedGraph} (M : RootedTopoMinor H I.G)
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    (RC : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (hRC_pw : ∀ i j : Fin RC.length, i ≠ j →
+      (∀ x ∈ RC[i].Y.support, x ∉ RC[j].Y.support) ∧
+      (RC[i].row, RC[i].col) ≠ (RC[j].row, RC[j].col) ∧
+      (RC[i].e = RC[j].e → RC[i].b ≤ RC[j].a ∨ RC[j].b ≤ RC[i].a))
+    (hRC_cov : ∀ (u v : ℕ) (huv : u < v) (hadj : H.graph.adj.Adj u v)
+       (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length),
+      ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ∃ rc ∈ RC, rc.e = (u, v) ∧ rc.a < k ∧ k < rc.b)
+    (u v : ℕ) (huv : u < v) (hadj : H.graph.adj.Adj u v) :
+    Nonempty (EdgeSpliceData I W ℓ d₁ d₃ α M RC u v huv hadj) := by
+  classical
+  let M' := I.repWitness M
+  obtain ⟨Ls, hLs_mem, hLs_pw⟩ := I.sort_edge_crossings RC hRC_pw (u, v)
+  let wM' := M'.varphi u v huv hadj
+  let wG := M.varphi u v huv hadj
+  have hstart : wM'.support[0]'(by rw [SimpleGraph.Walk.length_support]; omega) = M.phi u := walk_support_zero wM'
+  let w_suf0 := wG.copy hstart.symm rfl
+  have hpos0_no_d3 : wM'.support[0]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.frameBandVerts ℓ d₃ := by
+    rw [hstart]
+    intro hd3
+    have hband : M.phi u ∈ W.frameBandVerts ℓ d₁ := by
+      rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hd3 with ⟨t, ht1, ht2, hfr⟩
+      exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨t, by omega, by omega, hfr⟩
+    exact htf.1 (M.phi u) (Finset.mem_image.mpr ⟨u, (H.graph.adj_verts u v hadj).1, rfl⟩)
+      ((I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) _).mpr (Or.inl hband))
+  obtain ⟨w_out0, hV0, hE0, hO0⟩ :=
+    I.splice_edge_crossings_aux hd₃d₂ hd₂d₁ hd₁ℓ htf huv hadj Ls 0 (Nat.zero_le _) w_suf0
+      (walk_copy_isPath hstart.symm rfl wG (M.varphi_isPath u v huv hadj))
+      (fun x hx => by rw [SimpleGraph.Walk.support_copy] at hx; exact hx)
+      (fun e he => by rw [SimpleGraph.Walk.edges_copy] at he; exact he)
+      (by rw [I.repWalk_copy_length hstart.symm rfl wG]; rfl)
+      (fun k hk => by
+        rw [I.repWalk_copy_getElem hstart.symm rfl wG k _ (by rw [SimpleGraph.Walk.length_support]; rw [I.repWalk_copy_length hstart.symm rfl wG] at hk; omega)]
+        simp only [Nat.zero_add]; rfl)
+      (fun rc hrc => ((hLs_mem rc).mp hrc).2) hLs_pw (fun _ _ => Nat.zero_le _) hpos0_no_d3
+      (fun k hk _ hkd3 => by
+        obtain ⟨rc, hrc_RC, he_eq, ha_lt, hb_gt⟩ := hRC_cov u v huv hadj k hk hkd3
+        exact ⟨rc, (hLs_mem rc).mpr ⟨hrc_RC, he_eq⟩, ha_lt, hb_gt⟩)
+  let w_out := w_out0.copy hstart rfl
+  refine ⟨⟨Ls, w_out, hLs_mem, ?_, ?_, ?_⟩⟩
+  · intro x hx
+    rw [SimpleGraph.Walk.support_copy] at hx
+    rcases hV0 x hx with h | ⟨hv1, hv2, hv3, hv4⟩
+    · exact Or.inl h
+    · right
+      refine ⟨hv1, hv2, fun hG0 => ?_, fun F hF hFne hxI => ?_⟩
+      · obtain ⟨k, hk, _, hkeq, hnot⟩ := hv3 hG0; exact ⟨k, hk, hkeq, hnot⟩
+      · obtain ⟨k₁, k₂, hk₁, hk₂, _, _, h1, h2, hne, h1P, h2P⟩ := hv4 F hF hFne hxI
+        exact ⟨k₁, k₂, hk₁, hk₂, h1, h2, hne, h1P, h2P⟩
+  · intro a b hab
+    rw [SimpleGraph.Walk.edges_copy] at hab; exact hE0 a b hab
+  · intro rc hrc i j hi hj hij hiY hid3 hjY hjd3
+    have hsupp : w_out.support = w_out0.support := SimpleGraph.Walk.support_copy _ _ _
+    have hi0 : i < w_out0.support.length := hsupp ▸ hi
+    have hj0 : j < w_out0.support.length := hsupp ▸ hj
+    have hgi : w_out.support[i]'hi = w_out0.support[i]'hi0 := by simp only [hsupp]
+    have hgj : w_out.support[j]'hj = w_out0.support[j]'hj0 := by simp only [hsupp]
+    obtain ⟨p, q, hp, hq, hpq, hpe, hqe⟩ := hO0 rc hrc i j hi0 hj0 hij (hgi ▸ hiY) (hgi ▸ hid3) (hgj ▸ hjY) (hgj ▸ hjd3)
+    exact ⟨p, q, hp, hq, hpq, hpe.trans hgi.symm, hqe.trans hgj.symm⟩
+
+private theorem walk_mem_int_ne {G : SimpleGraph ℕ} {s t : ℕ} (p : G.Walk s t) (hp : p.IsPath)
+    {x : ℕ} (hx : x ∈ p.support.tail.dropLast) : x ∈ p.support ∧ x ≠ s ∧ x ≠ t := by
+  have hsub : p.support.tail.dropLast ⊆ p.support := fun z hz => List.mem_of_mem_tail (List.mem_of_mem_dropLast hz)
+  have hnd := hp.support_nodup
+  have hxs : x ≠ s := by
+    intro hxs_eq
+    cases hsup : p.support with
+    | nil => exact absurd hsup (SimpleGraph.Walk.support_ne_nil p)
+    | cons a rest =>
+      have ha : a = s := by have := walk_support_zero p; simp [hsup] at this; exact this
+      rw [hsup, List.nodup_cons] at hnd
+      rw [hsup, List.tail_cons] at hx
+      exact hnd.1 ((ha.trans hxs_eq.symm) ▸ List.mem_of_mem_dropLast hx)
+  have hxt : x ≠ t := by
+    intro hxt_eq
+    have hlen := SimpleGraph.Walk.length_support p
+    obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hx
+    have hj' : j < p.length - 1 := by
+      rw [List.length_dropLast, List.length_tail, hlen] at hj; omega
+    have hj_get : p.support[j + 1]'(by omega) = t := by
+      have h1 : p.support.tail.dropLast[j]'hj = p.support.tail[j]'(by rw [List.length_tail, hlen]; omega) :=
+        List.getElem_dropLast _
+      rw [List.getElem_tail] at h1
+      exact (h1.symm.trans hjeq).trans hxt_eq
+    have hlast : p.support[p.length]'(by omega) = t := walk_support_last p
+    have := (List.Nodup.getElem_inj_iff hnd).mp (hj_get.trans hlast.symm)
+    omega
+  exact ⟨hsub hx, hxs, hxt⟩
+
+private theorem walk_mem_tail_dropLast_of_ne {G : SimpleGraph ℕ} {s t : ℕ} (p : G.Walk s t)
+    {x : ℕ} (hx : x ∈ p.support) (hxs : x ≠ s) (hxt : x ≠ t) :
+    x ∈ p.support.tail.dropLast := by
+  obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hx
+  have hlen := SimpleGraph.Walk.length_support p
+  have hk0 : 0 < k := by
+    by_contra h0; have : k = 0 := by omega
+    subst this; exact hxs ((walk_support_zero p).symm.trans hkeq).symm
+  have hkL : k < p.length := by
+    by_contra hL; have : k = p.length := by omega
+    subst this; exact hxt ((walk_support_last p).symm.trans hkeq).symm
+  exact hkeq ▸ mem_tail_dropLast_of_getElem_u p hk0 hkL
+
+private theorem untouched_disj_other_rc (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    (hd₃d₁ : d₃ + 1 < d₁) (hd₁ℓ : d₁ < ℓ)
+    {H : RootedGraph} (M : RootedTopoMinor H I.G)
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    (RC : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (hRC_cov : ∀ (u v : ℕ) (huv : u < v) (hadj : H.graph.adj.Adj u v)
+       (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u v huv hadj).length),
+      ((I.repWitness M).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ∃ rc ∈ RC, rc.e = (u, v) ∧ rc.a < k ∧ k < rc.b)
+    (Ls₁ : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    {u₁ v₁ u₂ v₂ : ℕ} (h1 : u₁ < v₁) (ha1 : H.graph.adj.Adj u₁ v₁)
+    (hne : (u₁, v₁) ≠ (u₂, v₂))
+    (hLs1_mem : ∀ rc, rc ∈ Ls₁ ↔ rc ∈ RC ∧ rc.e = (u₁, v₁))
+    {x : ℕ} {rc₂ : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)} (hrc2_e : rc₂.e = (u₂, v₂))
+    (hxYG2 : x ∈ rc₂.Y_G.support)
+    (hunt : x ∈ (M.varphi u₁ v₁ h1 ha1).support ∧ x ∉ W.frameBandVerts ℓ d₃ ∧
+     (x ∈ I.D.G0.verts →
+        ∃ (k : ℕ) (hk : k ≤ ((I.repWitness M).varphi u₁ v₁ h1 ha1).length),
+          ((I.repWitness M).varphi u₁ v₁ h1 ha1).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x ∧
+          ∀ rc ∈ Ls₁, ¬(rc.a + 1 < k ∧ k < rc.b - 1)) ∧
+     (∀ F ∈ I.D.flaps, (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty → x ∈ I.D.interior F →
+        ∃ (k₁ k₂ : ℕ) (hk₁ : k₁ ≤ ((I.repWitness M).varphi u₁ v₁ h1 ha1).length)
+          (hk₂ : k₂ ≤ ((I.repWitness M).varphi u₁ v₁ h1 ha1).length),
+          (∀ rc ∈ Ls₁, ¬(rc.a + 1 < k₁ ∧ k₁ < rc.b - 1)) ∧
+          (∀ rc ∈ Ls₁, ¬(rc.a + 1 < k₂ ∧ k₂ < rc.b - 1)) ∧
+          ((I.repWitness M).varphi u₁ v₁ h1 ha1).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
+          ((I.repWitness M).varphi u₁ v₁ h1 ha1).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+          ((I.repWitness M).varphi u₁ v₁ h1 ha1).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F ∧
+          ((I.repWitness M).varphi u₁ v₁ h1 ha1).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F)) :
+    False := by
+  classical
+  let M' := I.repWitness M
+  have hlen_M' : (M'.varphi u₁ v₁ h1 ha1).length = ((I.repWitness M).varphi u₁ v₁ h1 ha1).length := rfl
+  rcases hunt with ⟨_, hx_nod3, hx_G0, hx_fl⟩
+  have hcontra_w0 : ∀ (w₀ : ℕ) (hw0Y : w₀ ∈ rc₂.Y.support)
+      (k : ℕ) (hk : k ≤ (M'.varphi u₁ v₁ h1 ha1).length),
+      (M'.varphi u₁ v₁ h1 ha1).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = w₀ →
+      w₀ ∉ W.frameBandVerts ℓ d₃ → False := by
+    intro w₀ hw0Y k hk hkeq hw0_nod3
+    have hw0_M' : w₀ ∈ M'.realization.verts :=
+      mem_realization_verts_of_varphi_u M' h1 ha1 (hkeq ▸ List.getElem_mem _)
+    rcases rc₂.hY_prop7 w₀ hw0Y with ⟨m, hm, hm1, hm2, hmeq⟩ | hw0_d3 | hw0_notM'
+    · have hw0_not_br : ∀ z ∈ H.graph.verts, M'.phi z ≠ w₀ := by
+        intro z hz heq
+        rcases (W.mem_strictBandVerts_iff ℓ d₁ w₀).mp (rc₂.hY_band w₀ hw0Y).1 with ⟨t, ht1, ht2, hfr⟩
+        exact htf.1 w₀ (Finset.mem_image.mpr ⟨z, hz, heq⟩)
+          ((I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) w₀).mpr
+            (Or.inl ((W.mem_frameBandVerts_iff ℓ d₁ w₀).mpr ⟨t, by omega, by omega, hfr⟩)))
+      have hk_int : w₀ ∈ (M'.varphi u₁ v₁ h1 ha1).support.tail.dropLast :=
+        walk_mem_tail_dropLast_of_ne (M'.varphi u₁ v₁ h1 ha1) (hkeq ▸ List.getElem_mem _)
+          (fun h => hw0_not_br u₁ (H.graph.adj_verts u₁ v₁ ha1).1 h.symm)
+          (fun h => hw0_not_br v₁ (H.graph.adj_verts u₁ v₁ ha1).2 h.symm)
+      have hm_int : w₀ ∈ (M'.varphi rc₂.e.1 rc₂.e.2 rc₂.hp.1 rc₂.hp.2).support.tail.dropLast :=
+        hmeq ▸ mem_tail_dropLast_of_getElem_u (M'.varphi rc₂.e.1 rc₂.e.2 rc₂.hp.1 rc₂.hp.2) (by omega)
+          (by have : (M'.varphi rc₂.e.1 rc₂.e.2 rc₂.hp.1 rc₂.hp.2).length = ((I.repWitness M).varphi rc₂.e.1 rc₂.e.2 rc₂.hp.1 rc₂.hp.2).length := rfl; have := rc₂.hb; omega)
+      exact M'.intern_disjoint u₁ v₁ h1 ha1 rc₂.e.1 rc₂.e.2 rc₂.hp.1 rc₂.hp.2
+        (by rw [hrc2_e]; exact hne) w₀ hk_int hm_int
+    · exact hw0_nod3 hw0_d3
+    · exact hw0_notM' hw0_M'
+  rcases rc₂.hYG_v x hxYG2 with hxY2 | ⟨F, hF, hxI, q₁, q₂, hq12, hq1Y, hq2Y, hq1P, hq2P⟩
+  · have hxG0 : x ∈ I.D.G0.verts := by
+      rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (rc₂.hY_band x hxY2).1 with ⟨t, _, _, hfr⟩
+      exact I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)
+    obtain ⟨k, hk, hkeq, _⟩ := hx_G0 hxG0
+    exact hcontra_w0 x hxY2 k hk hkeq hx_nod3
+  · have hFne : (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty := by
+      rcases (W.mem_strictBandVerts_iff ℓ d₁ q₁).mp (rc₂.hY_band q₁ hq1Y).1 with ⟨t, ht1, ht2, hfr⟩
+      exact ⟨q₁, Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hq1P).1,
+        (W.mem_frameBandVerts_iff ℓ d₁ q₁).mpr ⟨t, by omega, by omega, hfr⟩⟩⟩
+    obtain ⟨k₁, k₂, hk₁, hk₂, h1_not, h2_not, hkne, hk1P, hk2P⟩ := hx_fl F hF hFne hxI
+    have hne_or : (M'.varphi u₁ v₁ h1 ha1).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) = q₁ ∨
+                  (M'.varphi u₁ v₁ h1 ha1).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) = q₂ ∨
+                  (M'.varphi u₁ v₁ h1 ha1).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) = q₁ ∨
+                  (M'.varphi u₁ v₁ h1 ha1).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) = q₂ := by
+      by_contra hnone; push Not at hnone
+      exact no_four_in_card_le_three_u (I.D.flap_attach_card F hF) hk1P hk2P hq1P hq2P hkne hq12
+        hnone.1 hnone.2.1 hnone.2.2.1 hnone.2.2.2
+    have hnot_d3_k : ∀ (k : ℕ) (hk : k ≤ (M'.varphi u₁ v₁ h1 ha1).length),
+        (∀ rc ∈ Ls₁, ¬(rc.a + 1 < k ∧ k < rc.b - 1)) →
+        (M'.varphi u₁ v₁ h1 ha1).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.frameBandVerts ℓ d₃ := by
+      intro k hk hnot_in hkd3
+      obtain ⟨rc₁, hrc1_RC, he1, ha1_lt, hb1_gt⟩ := hRC_cov u₁ v₁ h1 ha1 k hk hkd3
+      have hnot1 := hnot_in rc₁ ((hLs1_mem rc₁).mpr ⟨hrc1_RC, he1⟩)
+      have hrc1_ab2 := rc₁.hab2
+      have hhb1 : rc₁.b ≤ (M'.varphi u₁ v₁ h1 ha1).length :=
+        (varphi_length_congr M' ⟨h1, ha1⟩ rc₁.hp he1.symm) ▸ rc₁.hb
+      have hrc1_hb : rc₁.b ≤ (M'.varphi rc₁.e.1 rc₁.e.2 rc₁.hp.1 rc₁.hp.2).length := rc₁.hb
+      have hlen_u1 := SimpleGraph.Walk.length_support (M'.varphi u₁ v₁ h1 ha1)
+      have hlen_rc1 := SimpleGraph.Walk.length_support (M'.varphi rc₁.e.1 rc₁.e.2 rc₁.hp.1 rc₁.hp.2)
+      have hk_edge : k = rc₁.a + 1 ∨ k = rc₁.b - 1 := by omega
+      rcases hk_edge with rfl | rfl
+      · have ha_fr : (M'.varphi u₁ v₁ h1 ha1).support[rc₁.a]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∨
+            (M'.varphi u₁ v₁ h1 ha1).support[rc₁.a]'(by omega) ∈ W.frameVerts (ℓ + d₁) := by
+          rw [varphi_support_getElem_congr M' ⟨h1, ha1⟩ rc₁.hp he1.symm (by dsimp only; omega) (by omega) rfl]
+          exact rc₁.hends_opp.imp And.left And.left
+        exact I.frameBand_adj_not_d3 W hd₃d₁ hd₁ℓ htf h1 ha1 (by omega) hk (Or.inl rfl) ha_fr hkd3
+      · have hb_fr : (M'.varphi u₁ v₁ h1 ha1).support[rc₁.b]'(by omega) ∈ W.frameVerts (ℓ - d₁) ∨
+            (M'.varphi u₁ v₁ h1 ha1).support[rc₁.b]'(by omega) ∈ W.frameVerts (ℓ + d₁) := by
+          rw [varphi_support_getElem_congr M' ⟨h1, ha1⟩ rc₁.hp he1.symm (by dsimp only; omega) (by omega) rfl]
+          exact (rc₁.hends_opp.imp And.right And.right).symm
+        exact I.frameBand_adj_not_d3 W hd₃d₁ hd₁ℓ htf h1 ha1 hhb1 hk (Or.inr (by omega)) hb_fr hkd3
+    rcases hne_or with heq | heq | heq | heq
+    · exact hcontra_w0 q₁ hq1Y k₁ hk₁ heq (heq ▸ hnot_d3_k k₁ hk₁ h1_not)
+    · exact hcontra_w0 q₂ hq2Y k₁ hk₁ heq (heq ▸ hnot_d3_k k₁ hk₁ h1_not)
+    · exact hcontra_w0 q₁ hq1Y k₂ hk₂ heq (heq ▸ hnot_d3_k k₂ hk₂ h2_not)
+    · exact hcontra_w0 q₂ hq2Y k₂ hk₂ heq (heq ▸ hnot_d3_k k₂ hk₂ h2_not)
+
 private theorem build_untangled_witness_core (I : FlpszInstance) {q : ℕ}
     (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₂ d₃ α β : ℕ}
     (hℓd₁ : ℓ + d₁ < q) (hd₃d₂ : d₃ < d₂) (hd₂d₁ : d₂ < d₁) (hd₁α : d₁ + α < ℓ)
@@ -2635,305 +3276,22 @@ private theorem build_untangled_witness_core (I : FlpszInstance) {q : ℕ}
         M.realization.adj.Adj u w) := by
   classical
   set M' := I.repWitness M
-  -- Step 1: Build the global list `RC` of rerouted crossings across all 4 quadrants.
   obtain ⟨RC, hRC_len, hRC_pw, hRC_cov⟩ :=
     I.build_rerouted_crossings W hℓd₁ hd₃d₂ hd₂d₁ hd₁α hβ M htf hvac hfc hrf
-  -- Helper: pairwise disjointness of `RC` for distinct elements `rc₁ ≠ rc₂` (via their distinct nooses `(row, col)`!).
-  have hRC_disj_mem : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC →
-      ((rc₁.row, rc₁.col) ≠ (rc₂.row, rc₂.col) ∨ rc₁.e ≠ rc₂.e) →
-      (∀ x ∈ rc₁.Y.support, x ∉ rc₂.Y.support) ∧ (rc₁.row, rc₁.col) ≠ (rc₂.row, rc₂.col) := by
+  have hRC_Y_disj : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC → rc₁ ≠ rc₂ →
+      ∀ x ∈ rc₁.Y.support, x ∉ rc₂.Y.support := by
     intro rc₁ rc₂ h1 h2 hne
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem h1
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem h2
-    have hij : (⟨i, hi⟩ : Fin RC.length) ≠ ⟨j, hj⟩ := by
-      intro h; have hij_eq : i = j := congrArg Fin.val h; subst hij_eq
-      rcases hne with h | h <;> exact h rfl
-    have h := hRC_pw ⟨i, hi⟩ ⟨j, hj⟩ hij
-    exact ⟨h.1, h.2.1⟩
-  have hRC_eq_of_noose : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC →
-      (rc₁.row, rc₁.col) = (rc₂.row, rc₂.col) → rc₁ = rc₂ := by
-    intro rc₁ rc₂ h1 h2 heq
-    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem h1
-    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem h2
-    by_contra hne
-    have hij : (⟨i, hi⟩ : Fin RC.length) ≠ ⟨j, hj⟩ := fun h => hne (by have := congrArg Fin.val h; subst this; rfl)
-    exact (hRC_pw ⟨i, hi⟩ ⟨j, hj⟩ hij).2.1 heq
-  -- Helper: every vertex of `rc.Y_G` lies in `I.extRegion (W.frameBandVerts ℓ d₁)`!
-  have hYG_ext : ∀ rc ∈ RC, ∀ x ∈ rc.Y_G.support, x ∈ I.extRegion (W.frameBandVerts ℓ d₁) := by
-    intro rc _ x hx
-    rcases rc.hYG_v x hx with hxY | ⟨F, hF, hxI, p₁, _, _, hp1Y, _, hp1P, _⟩
-    · rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (rc.hY_band x hxY).1 with ⟨t, ht1, ht2, hfr⟩
-      exact (I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) x).mpr
-        (Or.inl ((W.mem_frameBandVerts_iff ℓ d₁ x).mpr ⟨t, by omega, by omega, hfr⟩))
-    · rcases (W.mem_strictBandVerts_iff ℓ d₁ p₁).mp (rc.hY_band p₁ hp1Y).1 with ⟨t, ht1, ht2, hfr⟩
-      exact (I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) x).mpr
-        (Or.inr ⟨F, hF, ⟨p₁, Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hp1P).1,
-          (W.mem_frameBandVerts_iff ℓ d₁ p₁).mpr ⟨t, by omega, by omega, hfr⟩⟩⟩,
-          (Finset.mem_sdiff.mp hxI).1⟩)
-  -- Helper: for any two distinct `rc₁, rc₂ ∈ RC`, `rc₁.Y_G.support` and `rc₂.Y_G.support` are completely disjoint!
-  have hYG_disj : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC → rc₁ ≠ rc₂ →
-      ∀ x ∈ rc₁.Y_G.support, x ∉ rc₂.Y_G.support := by
-    intro rc₁ rc₂ h1 h2 hne x hx1 hx2
-    have hnoose_ne : (rc₁.row, rc₁.col) ≠ (rc₂.row, rc₂.col) := fun h => hne (hRC_eq_of_noose h1 h2 h)
-    have hY_disj := (hRC_disj_mem h1 h2 (Or.inl hnoose_ne)).1
-    rcases rc₁.hYG_v x hx1 with hxY1 | ⟨F₁, hF1, hxI1, p₁, p₂, hp12, hp1Y, hp2Y, hp1P, hp2P⟩
-    · rcases rc₂.hYG_v x hx2 with hxY2 | ⟨F₂, _, hxI2, _⟩
-      · exact hY_disj x hxY1 hxY2
-      · rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (rc₁.hY_band x hxY1).1 with ⟨t, _, _, hfr⟩
-        exact (Finset.mem_sdiff.mp hxI2).2 (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr))
-    · rcases rc₂.hYG_v x hx2 with hxY2 | ⟨F₂, hF2, hxI2, q₁, q₂, hq12, hq1Y, hq2Y, hq1P, hq2P⟩
-      · rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (rc₂.hY_band x hxY2).1 with ⟨t, _, _, hfr⟩
-        exact (Finset.mem_sdiff.mp hxI1).2 (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr))
-      · have hFeq : F₁ = F₂ := I.flap_eq_of_mem_interior hF1 hF2 hxI1 hxI2
-        subst hFeq
-        exact no_four_in_card_le_three_u (I.D.flap_attach_card F₁ hF1)
-          hp1P hp2P hq1P hq2P hp12 hq12
-          (fun h => hY_disj p₁ hp1Y (h ▸ hq1Y)) (fun h => hY_disj p₁ hp1Y (h ▸ hq2Y))
-          (fun h => hY_disj p₂ hp2Y (h ▸ hq1Y)) (fun h => hY_disj p₂ hp2Y (h ▸ hq2Y))
-  -- Step 2: For each edge `(u, v)` of `H`, sort its crossings and splice them into `M.varphi u v`, then `.bypass`!
-  have hbuild_edge : ∀ (u v : ℕ) (huv : u < v) (hadj : H.graph.adj.Adj u v),
-      ∃ (Ls : List (ReroutedCrossing I W ℓ d₁ d₃ α M'))
-        (w_out : I.G.graph.adj.Walk (M.phi u) (M.phi v)),
-        (∀ rc, rc ∈ Ls ↔ rc ∈ RC ∧ rc.e = (u, v)) ∧
-        (∀ x ∈ w_out.support,
-          (∃ rc ∈ Ls, x ∈ rc.Y_G.support) ∨
-          (x ∈ (M.varphi u v huv hadj).support ∧ x ∉ W.frameBandVerts ℓ d₃ ∧
-           (x ∈ I.D.G0.verts →
-              ∃ (k : ℕ) (hk : k ≤ (M'.varphi u v huv hadj).length),
-                (M'.varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x ∧
-                ∀ rc ∈ Ls, ¬(rc.a + 1 < k ∧ k < rc.b - 1)) ∧
-           (∀ F ∈ I.D.flaps, (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty → x ∈ I.D.interior F →
-              ∃ (k₁ k₂ : ℕ) (hk₁ : k₁ ≤ (M'.varphi u v huv hadj).length)
-                (hk₂ : k₂ ≤ (M'.varphi u v huv hadj).length),
-                (∀ rc ∈ Ls, ¬(rc.a + 1 < k₁ ∧ k₁ < rc.b - 1)) ∧
-                (∀ rc ∈ Ls, ¬(rc.a + 1 < k₂ ∧ k₂ < rc.b - 1)) ∧
-                (M'.varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
-                (M'.varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
-                (M'.varphi u v huv hadj).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F ∧
-                (M'.varphi u v huv hadj).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F))) ∧
-        (∀ a b, s(a, b) ∈ w_out.edges →
-          (∃ rc ∈ Ls, s(a, b) ∈ rc.Y_G.edges) ∨
-          (s(a, b) ∈ (M.varphi u v huv hadj).edges ∧ a ∉ W.frameBandVerts ℓ d₃ ∧ b ∉ W.frameBandVerts ℓ d₃)) ∧
-        (∀ rc ∈ Ls, ∀ i j (hi : i < w_out.support.length) (hj : j < w_out.support.length), i < j →
-          w_out.support[i]'hi ∈ rc.Y.support → w_out.support[i]'hi ∈ W.frameBandVerts ℓ d₃ →
-          w_out.support[j]'hj ∈ rc.Y.support → w_out.support[j]'hj ∈ W.frameBandVerts ℓ d₃ →
-          ∃ (p q : ℕ) (hp : p < rc.Y_G.support.length) (hq : q < rc.Y_G.support.length),
-            p < q ∧ rc.Y_G.support[p]'hp = w_out.support[i]'hi ∧ rc.Y_G.support[q]'hq = w_out.support[j]'hj) := by
-    intro u v huv hadj
-    obtain ⟨Ls, hLs_mem, hLs_pw⟩ := I.sort_edge_crossings RC hRC_pw (u, v)
-    set wM' := M'.varphi u v huv hadj
-    set wG := M.varphi u v huv hadj
-    have hstart : wM'.support[0]'(by rw [SimpleGraph.Walk.length_support]; omega) = M.phi u := walk_support_zero wM'
-    let w_suf0 := wG.copy hstart.symm rfl
-    have hpos0_no_d3 : wM'.support[0]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.frameBandVerts ℓ d₃ := by
-      rw [hstart]
-      intro hd3
-      have hband : M.phi u ∈ W.frameBandVerts ℓ d₁ := by
-        rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hd3 with ⟨t, ht1, ht2, hfr⟩
-        exact (W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨t, by omega, by omega, hfr⟩
-      exact htf.1 (M.phi u) (Finset.mem_image.mpr ⟨u, (H.graph.adj_verts u v hadj).1, rfl⟩)
-        ((I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) _).mpr (Or.inl hband))
-    have hcopy_isPath : ∀ {x y : ℕ} (h : x = y) (p : I.G.graph.adj.Walk y (M.phi v)),
-        p.IsPath → (p.copy h.symm rfl).IsPath := by rintro x _ rfl p hp; exact hp
-    have hrep_w_suf0 : ∀ {x y : ℕ} (h : x = y) (p : I.G.graph.adj.Walk y (M.phi v)),
-        (I.repWalk (p.copy h.symm rfl)).length = (I.repWalk p).length := by rintro x _ rfl p; rfl
-    have hrep_w_suf0_get : ∀ {x y : ℕ} (h : x = y) (p : I.G.graph.adj.Walk y (M.phi v)) (k : ℕ)
-        (hk1 : k < (I.repWalk (p.copy h.symm rfl)).support.length) (hk2 : k < (I.repWalk p).support.length),
-        (I.repWalk (p.copy h.symm rfl)).support[k]'hk1 = (I.repWalk p).support[k]'hk2 := by
-      rintro x _ rfl p k _ _; rfl
-    obtain ⟨w_out0, hV0, hE0, hO0⟩ :=
-      I.splice_edge_crossings_aux hd₃d₂ hd₂d₁ (by omega) htf huv hadj Ls 0 (Nat.zero_le _) w_suf0
-        (hcopy_isPath hstart wG (M.varphi_isPath u v huv hadj))
-        (fun x hx => by rw [SimpleGraph.Walk.support_copy] at hx; exact hx)
-        (fun e he => by rw [SimpleGraph.Walk.edges_copy] at he; exact he)
-        (by rw [hrep_w_suf0 hstart wG]; rfl)
-        (fun k hk => by
-          rw [hrep_w_suf0_get hstart wG k _ (by rw [SimpleGraph.Walk.length_support]; rw [hrep_w_suf0 hstart wG] at hk; omega)]
-          simp only [Nat.zero_add]; rfl)
-        (fun rc hrc => ((hLs_mem rc).mp hrc).2) hLs_pw (fun _ _ => Nat.zero_le _) hpos0_no_d3
-        (fun k hk _ hkd3 => by
-          obtain ⟨rc, hrc_RC, he_eq, ha_lt, hb_gt⟩ := hRC_cov u v huv hadj k hk hkd3
-          exact ⟨rc, (hLs_mem rc).mpr ⟨hrc_RC, he_eq⟩, ha_lt, hb_gt⟩)
-    let w_out := w_out0.copy hstart rfl
-    refine ⟨Ls, w_out, hLs_mem, ?_, ?_, ?_⟩
-    · intro x hx
-      rw [SimpleGraph.Walk.support_copy] at hx
-      rcases hV0 x hx with h | ⟨hv1, hv2, hv3, hv4⟩
-      · exact Or.inl h
-      · right
-        refine ⟨hv1, hv2, fun hG0 => ?_, fun F hF hFne hxI => ?_⟩
-        · obtain ⟨k, hk, _, hkeq, hnot⟩ := hv3 hG0; exact ⟨k, hk, hkeq, hnot⟩
-        · obtain ⟨k₁, k₂, hk₁, hk₂, _, _, h1, h2, hne, h1P, h2P⟩ := hv4 F hF hFne hxI
-          exact ⟨k₁, k₂, hk₁, hk₂, h1, h2, hne, h1P, h2P⟩
-    · intro a b hab
-      rw [SimpleGraph.Walk.edges_copy] at hab; exact hE0 a b hab
-    · intro rc hrc i j hi hj hij hiY hid3 hjY hjd3
-      have hsupp : w_out.support = w_out0.support := SimpleGraph.Walk.support_copy _ _ _
-      have hi0 : i < w_out0.support.length := hsupp ▸ hi
-      have hj0 : j < w_out0.support.length := hsupp ▸ hj
-      have hgi : w_out.support[i]'hi = w_out0.support[i]'hi0 := by simp only [hsupp]
-      have hgj : w_out.support[j]'hj = w_out0.support[j]'hj0 := by simp only [hsupp]
-      obtain ⟨p, q, hp, hq, hpq, hpe, hqe⟩ := hO0 rc hrc i j hi0 hj0 hij (hgi ▸ hiY) (hgi ▸ hid3) (hgj ▸ hjY) (hgj ▸ hjd3)
-      exact ⟨p, q, hp, hq, hpq, hpe.trans hgi.symm, hqe.trans hgj.symm⟩
-  choose LsF wOutF hLsF_mem hOutV hOutE hOutO using hbuild_edge
-  -- Step 3: Assemble `M_new` with `varphi := (wOutF u v huv hadj).bypass`!
-  -- Helper: untouched vertex on edge `e₁` cannot equal a rerouted vertex of `rc₂` on a DIFFERENT edge `e₂ ≠ e₁`!
-  have hunt_disj_rc : ∀ {u₁ v₁ u₂ v₂ : ℕ} (h1 : u₁ < v₁) (ha1 : H.graph.adj.Adj u₁ v₁)
-      (h2 : u₂ < v₂) (ha2 : H.graph.adj.Adj u₂ v₂) (hne : (u₁, v₁) ≠ (u₂, v₂))
-      {x : ℕ} {rc₂ : ReroutedCrossing I W ℓ d₁ d₃ α M'} (hrc2 : rc₂ ∈ LsF u₂ v₂ h2 ha2),
-      x ∈ rc₂.Y_G.support →
-      (x ∈ (M.varphi u₁ v₁ h1 ha1).support ∧ x ∉ W.frameBandVerts ℓ d₃ ∧
-       (x ∈ I.D.G0.verts →
-          ∃ (k : ℕ) (hk : k ≤ (M'.varphi u₁ v₁ h1 ha1).length),
-            (M'.varphi u₁ v₁ h1 ha1).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x ∧
-            ∀ rc ∈ LsF u₁ v₁ h1 ha1, ¬(rc.a + 1 < k ∧ k < rc.b - 1)) ∧
-       (∀ F ∈ I.D.flaps, (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty → x ∈ I.D.interior F →
-          ∃ (k₁ k₂ : ℕ) (hk₁ : k₁ ≤ (M'.varphi u₁ v₁ h1 ha1).length)
-            (hk₂ : k₂ ≤ (M'.varphi u₁ v₁ h1 ha1).length),
-            (∀ rc ∈ LsF u₁ v₁ h1 ha1, ¬(rc.a + 1 < k₁ ∧ k₁ < rc.b - 1)) ∧
-            (∀ rc ∈ LsF u₁ v₁ h1 ha1, ¬(rc.a + 1 < k₂ ∧ k₂ < rc.b - 1)) ∧
-            (M'.varphi u₁ v₁ h1 ha1).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ≠
-            (M'.varphi u₁ v₁ h1 ha1).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
-            (M'.varphi u₁ v₁ h1 ha1).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F ∧
-            (M'.varphi u₁ v₁ h1 ha1).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.ports F)) →
-      False := by
-    intro u₁ v₁ u₂ v₂ h1 ha1 h2 ha2 hne x rc₂ hrc2 hxYG2 ⟨_, hx_nod3, hx_G0, hx_fl⟩
-    have hrc2_e : rc₂.e = (u₂, v₂) := ((hLsF_mem u₂ v₂ h2 ha2 rc₂).mp hrc2).2
-    -- Helper: any vertex `w₀ ∈ rc₂.Y.support` equal to `(M'.varphi u₁ v₁).support[k]` (outside `d₃`) contradicts `hne`!
-    have hcontra_w0 : ∀ (w₀ : ℕ) (hw0Y : w₀ ∈ rc₂.Y.support)
-        (k : ℕ) (hk : k ≤ (M'.varphi u₁ v₁ h1 ha1).length),
-        (M'.varphi u₁ v₁ h1 ha1).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = w₀ →
-        w₀ ∉ W.frameBandVerts ℓ d₃ → False := by
-      intro w₀ hw0Y k hk hkeq hw0_nod3
-      have hw0_M' : w₀ ∈ M'.realization.verts :=
-        mem_realization_verts_of_varphi_u M' h1 ha1 (hkeq ▸ List.getElem_mem _)
-      rcases rc₂.hY_prop7 w₀ hw0Y with ⟨m, hm, hm1, hm2, hmeq⟩ | hw0_d3 | hw0_notM'
-      · have hw0_not_br : ∀ z ∈ H.graph.verts, M'.phi z ≠ w₀ := by
-          intro z hz heq
-          rcases (W.mem_strictBandVerts_iff ℓ d₁ w₀).mp (rc₂.hY_band w₀ hw0Y).1 with ⟨t, ht1, ht2, hfr⟩
-          exact htf.1 w₀ (Finset.mem_image.mpr ⟨z, hz, heq⟩)
-            ((I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) w₀).mpr
-              (Or.inl ((W.mem_frameBandVerts_iff ℓ d₁ w₀).mpr ⟨t, by omega, by omega, hfr⟩)))
-        have hk_int : w₀ ∈ (M'.varphi u₁ v₁ h1 ha1).support.tail.dropLast := by
-          have hk0 : 0 < k := by
-            by_contra h0
-            have hk_eq0 : k = 0 := by omega
-            subst hk_eq0
-            exact hw0_not_br u₁ (H.graph.adj_verts u₁ v₁ ha1).1 ((walk_support_zero (M'.varphi u₁ v₁ h1 ha1)).symm.trans hkeq)
-          have hkL : k < (M'.varphi u₁ v₁ h1 ha1).length := by
-            by_contra hL
-            have hk_eqL : k = (M'.varphi u₁ v₁ h1 ha1).length := by omega
-            subst hk_eqL
-            have hlast : (M'.varphi u₁ v₁ h1 ha1).support[(M'.varphi u₁ v₁ h1 ha1).length]'(by rw [SimpleGraph.Walk.length_support]; omega) = M'.phi v₁ :=
-              walk_support_last (M'.varphi u₁ v₁ h1 ha1)
-            exact hw0_not_br v₁ (H.graph.adj_verts u₁ v₁ ha1).2 (hlast.symm.trans hkeq)
-          exact hkeq ▸ mem_tail_dropLast_of_getElem_u (M'.varphi u₁ v₁ h1 ha1) hk0 hkL
-        have hm_int : w₀ ∈ (M'.varphi rc₂.e.1 rc₂.e.2 rc₂.hp.1 rc₂.hp.2).support.tail.dropLast :=
-          hmeq ▸ mem_tail_dropLast_of_getElem_u (M'.varphi rc₂.e.1 rc₂.e.2 rc₂.hp.1 rc₂.hp.2) (by omega) (by have := rc₂.hb; omega)
-        exact M'.intern_disjoint u₁ v₁ h1 ha1 rc₂.e.1 rc₂.e.2 rc₂.hp.1 rc₂.hp.2
-          (by rw [hrc2_e]; exact hne) w₀ hk_int hm_int
-      · exact hw0_nod3 hw0_d3
-      · exact hw0_notM' hw0_M'
-    rcases rc₂.hYG_v x hxYG2 with hxY2 | ⟨F, hF, hxI, q₁, q₂, hq12, hq1Y, hq2Y, hq1P, hq2P⟩
-    · have hxG0 : x ∈ I.D.G0.verts := by
-        rcases (W.mem_strictBandVerts_iff ℓ d₁ x).mp (rc₂.hY_band x hxY2).1 with ⟨t, _, _, hfr⟩
-        exact I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)
-      obtain ⟨k, hk, hkeq, _⟩ := hx_G0 hxG0
-      exact hcontra_w0 x hxY2 k hk hkeq hx_nod3
-    · have hFne : (F.verts ∩ W.frameBandVerts ℓ d₁).Nonempty := by
-        rcases (W.mem_strictBandVerts_iff ℓ d₁ q₁).mp (rc₂.hY_band q₁ hq1Y).1 with ⟨t, ht1, ht2, hfr⟩
-        exact ⟨q₁, Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hq1P).1,
-          (W.mem_frameBandVerts_iff ℓ d₁ q₁).mpr ⟨t, by omega, by omega, hfr⟩⟩⟩
-      obtain ⟨k₁, k₂, hk₁, hk₂, h1_not, h2_not, hkne, hk1P, hk2P⟩ := hx_fl F hF hFne hxI
-      have hne_or : (M'.varphi u₁ v₁ h1 ha1).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) = q₁ ∨
-                    (M'.varphi u₁ v₁ h1 ha1).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) = q₂ ∨
-                    (M'.varphi u₁ v₁ h1 ha1).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) = q₁ ∨
-                    (M'.varphi u₁ v₁ h1 ha1).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) = q₂ := by
-        by_contra hnone; push Not at hnone
-        exact no_four_in_card_le_three_u (I.D.flap_attach_card F hF) hk1P hk2P hq1P hq2P hkne hq12
-          hnone.1 hnone.2.1 hnone.2.2.1 hnone.2.2.2
-      have hnot_d3_k : ∀ (k : ℕ) (hk : k ≤ (M'.varphi u₁ v₁ h1 ha1).length),
-          (∀ rc ∈ LsF u₁ v₁ h1 ha1, ¬(rc.a + 1 < k ∧ k < rc.b - 1)) →
-          (M'.varphi u₁ v₁ h1 ha1).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.frameBandVerts ℓ d₃ := by
-        intro k hk hnot_in hkd3
-        obtain ⟨rc₁, hrc1_RC, he1, ha1_lt, hb1_gt⟩ := hRC_cov u₁ v₁ h1 ha1 k hk hkd3
-        have hrc1_Ls : rc₁ ∈ LsF u₁ v₁ h1 ha1 := (hLsF_mem u₁ v₁ h1 ha1 rc₁).mpr ⟨hrc1_RC, he1⟩
-        have hnot1 := hnot_in rc₁ hrc1_Ls
-        have hk_edge : k = rc₁.a + 1 ∨ k = rc₁.b - 1 := by omega
-        -- `wM'₁[rc₁.a + 1]` and `wM'₁[rc₁.b - 1]` are adjacent to `Frame[ℓ ± d₁]`, so NOT in `frameBandVerts ℓ d₃`!
-        have hget1 : ∀ {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
-            (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂)
-            {m : ℕ} (hm1 : m < (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support.length)
-            (hm2 : m < (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support.length),
-            (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[m]'hm1 = (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support[m]'hm2 := by
-          rintro e₁ _ hp₁ hp₂ rfl m _ _; rfl
-        have hhb1 : rc₁.b ≤ (M'.varphi u₁ v₁ h1 ha1).length := by
-          have hlen_eq : ∀ {e₁ e₂ : ℕ × ℕ} (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
-              (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (he : e₁ = e₂),
-              (M'.varphi e₁.1 e₁.2 hp₁.1 hp₁.2).length = (M'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).length := by
-            rintro e₁ _ hp₁ hp₂ rfl; rfl
-          rw [hlen_eq ⟨h1, ha1⟩ rc₁.hp he1.symm]
-          exact rc₁.hb
-        rcases (W.mem_frameBandVerts_iff ℓ d₃ _).mp hkd3 with ⟨tk, htk1, htk2, htk_fr⟩
-        have hrc1_ab2 := rc₁.hab2
-        have hrc1_hb : rc₁.b ≤ (M'.varphi rc₁.e.1 rc₁.e.2 rc₁.hp.1 rc₁.hp.2).length := rc₁.hb
-        have hlen_u1 := SimpleGraph.Walk.length_support (M'.varphi u₁ v₁ h1 ha1)
-        have hlen_rc1 := SimpleGraph.Walk.length_support (M'.varphi rc₁.e.1 rc₁.e.2 rc₁.hp.1 rc₁.hp.2)
-        rcases hk_edge with rfl | rfl
-        · have he_m : s((M'.varphi u₁ v₁ h1 ha1).support[rc₁.a]'(by omega),
-              (M'.varphi u₁ v₁ h1 ha1).support[rc₁.a + 1]'(by omega)) ∈ (M'.varphi u₁ v₁ h1 ha1).edges :=
-            (walk_mem_edges_iff (M'.varphi u₁ v₁ h1 ha1) _).mpr ⟨rc₁.a, by omega, rfl⟩
-          have hadj_p := (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _ (realization_adj_of_mem_edges_u M' h1 ha1 he_m)
-            (Or.inr ((W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨tk, by omega, by omega, htk_fr⟩))
-          rw [hget1 ⟨h1, ha1⟩ rc₁.hp he1.symm (m := rc₁.a) (by dsimp only; omega) (by omega)] at hadj_p
-          rcases rc₁.hends_opp with ⟨ha_f, _⟩ | ⟨ha_f, _⟩
-          · have := W.frame_step_le_one ha_f htk_fr hadj_p; omega
-          · have := W.frame_step_le_one ha_f htk_fr hadj_p; omega
-        · have he_m : s((M'.varphi u₁ v₁ h1 ha1).support[rc₁.b - 1]'(by omega),
-              (M'.varphi u₁ v₁ h1 ha1).support[rc₁.b]'(by omega)) ∈ (M'.varphi u₁ v₁ h1 ha1).edges := by
-            have h := (walk_mem_edges_iff (M'.varphi u₁ v₁ h1 ha1) _).mpr ⟨rc₁.b - 1, by omega, rfl⟩
-            simpa [Nat.sub_add_cancel (by omega : 1 ≤ rc₁.b)] using h
-          have hadj_p := (I.observation_11_1 W ℓ d₁ htf).2.2.2 _ _ (realization_adj_of_mem_edges_u M' h1 ha1 he_m)
-            (Or.inl ((W.mem_frameBandVerts_iff ℓ d₁ _).mpr ⟨tk, by omega, by omega, htk_fr⟩))
-          rw [hget1 ⟨h1, ha1⟩ rc₁.hp he1.symm (m := rc₁.b) (by dsimp only; omega) (by omega)] at hadj_p
-          rcases rc₁.hends_opp with ⟨_, hb_f⟩ | ⟨_, hb_f⟩
-          · have := W.frame_step_le_one htk_fr hb_f hadj_p; omega
-          · have := W.frame_step_le_one htk_fr hb_f hadj_p; omega
-      rcases hne_or with heq | heq | heq | heq
-      · exact hcontra_w0 q₁ hq1Y k₁ hk₁ heq (heq ▸ hnot_d3_k k₁ hk₁ h1_not)
-      · exact hcontra_w0 q₂ hq2Y k₁ hk₁ heq (heq ▸ hnot_d3_k k₁ hk₁ h1_not)
-      · exact hcontra_w0 q₁ hq1Y k₂ hk₂ heq (heq ▸ hnot_d3_k k₂ hk₂ h2_not)
-      · exact hcontra_w0 q₂ hq2Y k₂ hk₂ heq (heq ▸ hnot_d3_k k₂ hk₂ h2_not)
-  -- Helper: `x ∈ p.support.tail.dropLast → x ∈ p.support ∧ x ≠ start ∧ x ≠ end` for paths `p`.
-  have hmem_int_ne : ∀ {s t : ℕ} (p : I.G.graph.adj.Walk s t), p.IsPath →
-      ∀ x ∈ p.support.tail.dropLast, x ∈ p.support ∧ x ≠ s ∧ x ≠ t := by
-    intro s t p hp x hx
-    have hsub : p.support.tail.dropLast ⊆ p.support := fun z hz => List.mem_of_mem_tail (List.mem_of_mem_dropLast hz)
-    have hnd := hp.support_nodup
-    have hxs : x ≠ s := by
-      intro hxs_eq
-      cases hsup : p.support with
-      | nil => exact absurd hsup (SimpleGraph.Walk.support_ne_nil p)
-      | cons a rest =>
-        have ha : a = s := by have := walk_support_zero p; simp [hsup] at this; exact this
-        rw [hsup, List.nodup_cons] at hnd
-        rw [hsup, List.tail_cons] at hx
-        exact hnd.1 ((ha.trans hxs_eq.symm) ▸ List.mem_of_mem_dropLast hx)
-    have hxt : x ≠ t := by
-      intro hxt_eq
-      have hlen := SimpleGraph.Walk.length_support p
-      obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hx
-      have hj' : j < p.length - 1 := by
-        rw [List.length_dropLast, List.length_tail, hlen] at hj; omega
-      have hj_get : p.support[j + 1]'(by omega) = t := by
-        have h1 : p.support.tail.dropLast[j]'hj = p.support.tail[j]'(by rw [List.length_tail, hlen]; omega) :=
-          List.getElem_dropLast _
-        rw [List.getElem_tail] at h1
-        exact (h1.symm.trans hjeq).trans hxt_eq
-      have hlast : p.support[p.length]'(by omega) = t := walk_support_last p
-      have := (List.Nodup.getElem_inj_iff hnd).mp (hj_get.trans hlast.symm)
-      omega
-    exact ⟨hsub hx, hxs, hxt⟩
+    exact (hRC_pw ⟨i, hi⟩ ⟨j, hj⟩ (fun h => hne (by have := congrArg Fin.val h; subst this; rfl))).1
+  let edgeD := fun u v huv hadj =>
+    Classical.choice (I.build_edge_spliced_walk W hd₃d₂ hd₂d₁ (by omega) M htf RC hRC_pw hRC_cov u v huv hadj)
+  let LsF := fun u v huv hadj => (edgeD u v huv hadj).Ls
+  let wOutF := fun u v huv hadj => (edgeD u v huv hadj).w_out
+  let hLsF_mem := fun u v huv hadj => (edgeD u v huv hadj).hLs_mem
+  let hOutV := fun u v huv hadj => (edgeD u v huv hadj).hOutV
+  let hOutE := fun u v huv hadj => (edgeD u v huv hadj).hOutE
+  let hOutO := fun u v huv hadj => (edgeD u v huv hadj).hOutO
   let M_new : RootedTopoMinor H I.G := {
     phi := M.phi
     phi_maps := M.phi_maps
@@ -2942,27 +3300,16 @@ private theorem build_untangled_witness_core (I : FlpszInstance) {q : ℕ}
     varphi := fun u v huv hadj => (wOutF u v huv hadj).bypass
     varphi_isPath := fun u v huv hadj => SimpleGraph.Walk.bypass_isPath _
     intern_avoid_branch := fun u v huv hadj z hz hmem => by
-      have hnd := hmem_int_ne _ (SimpleGraph.Walk.bypass_isPath (wOutF u v huv hadj)) _ hmem
+      have hnd := walk_mem_int_ne _ (SimpleGraph.Walk.bypass_isPath (wOutF u v huv hadj)) hmem
       have hx_out : M.phi z ∈ (wOutF u v huv hadj).support :=
         SimpleGraph.Walk.support_bypass_subset_support _ hnd.1
-      rcases hOutV u v huv hadj (M.phi z) hx_out with ⟨rc, hrc, hxYG⟩ | ⟨hxG, _, _, _⟩
-      · exact htf.1 (M.phi z) (Finset.mem_image.mpr ⟨z, hz, rfl⟩)
-          (hYG_ext rc ((hLsF_mem u v huv hadj rc).mp hrc).1 _ hxYG)
-      · have hz_int : M.phi z ∈ (M.varphi u v huv hadj).support.tail.dropLast := by
-          obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hxG
-          have hlen := SimpleGraph.Walk.length_support (M.varphi u v huv hadj)
-          have hk0 : 0 < k := by
-            by_contra h0; have : k = 0 := by omega
-            subst this; exact hnd.2.1 ((walk_support_zero (M.varphi u v huv hadj)).symm.trans hkeq).symm
-          have hkL : k < (M.varphi u v huv hadj).length := by
-            by_contra hL; have : k = (M.varphi u v huv hadj).length := by omega
-            subst this
-            exact hnd.2.2 ((walk_support_last (M.varphi u v huv hadj)).symm.trans hkeq).symm
-          exact hkeq ▸ mem_tail_dropLast_of_getElem_u (M.varphi u v huv hadj) hk0 hkL
-        exact M.intern_avoid_branch u v huv hadj z hz hz_int
+      rcases hOutV u v huv hadj (M.phi z) hx_out with ⟨rc, _, hxYG⟩ | ⟨hxG, _, _, _⟩
+      · exact htf.1 (M.phi z) (Finset.mem_image.mpr ⟨z, hz, rfl⟩) (I.rc_YG_mem_extRegion W rc hxYG)
+      · exact M.intern_avoid_branch u v huv hadj z hz
+          (walk_mem_tail_dropLast_of_ne (M.varphi u v huv hadj) hxG hnd.2.1 hnd.2.2)
     intern_disjoint := fun u₁ v₁ h1 ha1 u₂ v₂ h2 ha2 hne x hx1 hx2 => by
-      have h1_p := hmem_int_ne _ (SimpleGraph.Walk.bypass_isPath (wOutF u₁ v₁ h1 ha1)) x hx1
-      have h2_p := hmem_int_ne _ (SimpleGraph.Walk.bypass_isPath (wOutF u₂ v₂ h2 ha2)) x hx2
+      have h1_p := walk_mem_int_ne _ (SimpleGraph.Walk.bypass_isPath (wOutF u₁ v₁ h1 ha1)) hx1
+      have h2_p := walk_mem_int_ne _ (SimpleGraph.Walk.bypass_isPath (wOutF u₂ v₂ h2 ha2)) hx2
       have hx1_out := SimpleGraph.Walk.support_bypass_subset_support _ h1_p.1
       have hx2_out := SimpleGraph.Walk.support_bypass_subset_support _ h2_p.1
       rcases hOutV u₁ v₁ h1 ha1 x hx1_out with ⟨rc₁, hrc1, hxYG1⟩ | hunt1
@@ -2971,45 +3318,25 @@ private theorem build_untangled_witness_core (I : FlpszInstance) {q : ℕ}
           have hrc2_RC := ((hLsF_mem u₂ v₂ h2 ha2 rc₂).mp hrc2).1
           have hrc_ne : rc₁ ≠ rc₂ := fun heq => hne
             (((hLsF_mem u₁ v₁ h1 ha1 rc₁).mp hrc1).2.symm.trans ((congrArg ReroutedCrossing.e heq).trans ((hLsF_mem u₂ v₂ h2 ha2 rc₂).mp hrc2).2))
-          exact hYG_disj hrc1_RC hrc2_RC hrc_ne x hxYG1 hxYG2
-        · exact hunt_disj_rc h2 ha2 h1 ha1 (Ne.symm hne) hrc1 hxYG1 hunt2
+          exact I.rc_YG_disjoint_of_Y_disj W (hRC_Y_disj hrc1_RC hrc2_RC hrc_ne) hxYG1 hxYG2
+        · exact I.untouched_disj_other_rc W (by omega) (by omega) M htf RC hRC_cov (LsF u₂ v₂ h2 ha2)
+            h2 ha2 (Ne.symm hne) (hLsF_mem u₂ v₂ h2 ha2) ((hLsF_mem u₁ v₁ h1 ha1 rc₁).mp hrc1).2 hxYG1 hunt2
       · rcases hOutV u₂ v₂ h2 ha2 x hx2_out with ⟨rc₂, hrc2, hxYG2⟩ | hunt2
-        · exact hunt_disj_rc h1 ha1 h2 ha2 hne hrc2 hxYG2 hunt1
-        · have hx1_int : x ∈ (M.varphi u₁ v₁ h1 ha1).support.tail.dropLast := by
-            obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hunt1.1
-            have hlen := SimpleGraph.Walk.length_support (M.varphi u₁ v₁ h1 ha1)
-            have hk0 : 0 < k := by
-              by_contra h0; have : k = 0 := by omega
-              subst this; exact h1_p.2.1 ((walk_support_zero (M.varphi u₁ v₁ h1 ha1)).symm.trans hkeq).symm
-            have hkL : k < (M.varphi u₁ v₁ h1 ha1).length := by
-              by_contra hL; have : k = (M.varphi u₁ v₁ h1 ha1).length := by omega
-              subst this
-              exact h1_p.2.2 ((walk_support_last (M.varphi u₁ v₁ h1 ha1)).symm.trans hkeq).symm
-            exact hkeq ▸ mem_tail_dropLast_of_getElem_u (M.varphi u₁ v₁ h1 ha1) hk0 hkL
-          have hx2_int : x ∈ (M.varphi u₂ v₂ h2 ha2).support.tail.dropLast := by
-            obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hunt2.1
-            have hlen := SimpleGraph.Walk.length_support (M.varphi u₂ v₂ h2 ha2)
-            have hk0 : 0 < k := by
-              by_contra h0; have : k = 0 := by omega
-              subst this; exact h2_p.2.1 ((walk_support_zero (M.varphi u₂ v₂ h2 ha2)).symm.trans hkeq).symm
-            have hkL : k < (M.varphi u₂ v₂ h2 ha2).length := by
-              by_contra hL; have : k = (M.varphi u₂ v₂ h2 ha2).length := by omega
-              subst this
-              exact h2_p.2.2 ((walk_support_last (M.varphi u₂ v₂ h2 ha2)).symm.trans hkeq).symm
-            exact hkeq ▸ mem_tail_dropLast_of_getElem_u (M.varphi u₂ v₂ h2 ha2) hk0 hkL
-          exact M.intern_disjoint u₁ v₁ h1 ha1 u₂ v₂ h2 ha2 hne x hx1_int hx2_int
+        · exact I.untouched_disj_other_rc W (by omega) (by omega) M htf RC hRC_cov (LsF u₁ v₁ h1 ha1)
+            h1 ha1 hne (hLsF_mem u₁ v₁ h1 ha1) ((hLsF_mem u₂ v₂ h2 ha2 rc₂).mp hrc2).2 hxYG2 hunt1
+        · exact M.intern_disjoint u₁ v₁ h1 ha1 u₂ v₂ h2 ha2 hne x
+            (walk_mem_tail_dropLast_of_ne (M.varphi u₁ v₁ h1 ha1) hunt1.1 h1_p.2.1 h1_p.2.2)
+            (walk_mem_tail_dropLast_of_ne (M.varphi u₂ v₂ h2 ha2) hunt2.1 h2_p.2.1 h2_p.2.2)
   }
-  -- Step 4: Exterior preservation + `(ℓ, d₁)`-terminal-free for `M_new`!
   have hMnew_ext_v : ∀ x ∈ M_new.realization.verts, x ∉ I.extRegion (W.frameBandVerts ℓ d₁) → x ∈ M.realization.verts := by
     intro x hx hx_not
     rcases Finset.mem_union.mp hx with hxT | hxB
     · exact Finset.mem_union.mpr (Or.inl hxT)
-    · rcases Finset.mem_biUnion.mp hxB with ⟨p, hp_mem, hxp⟩
+    · rcases Finset.mem_biUnion.mp hxB with ⟨p, _, hxp⟩
       split_ifs at hxp with hp
       · rw [List.mem_toFinset] at hxp
-        have hx_out := SimpleGraph.Walk.support_bypass_subset_support _ hxp
-        rcases hOutV p.1 p.2 hp.1 hp.2 x hx_out with ⟨rc, hrc, hxYG⟩ | hunt
-        · exact absurd (hYG_ext rc ((hLsF_mem p.1 p.2 hp.1 hp.2 rc).mp hrc).1 x hxYG) hx_not
+        rcases hOutV p.1 p.2 hp.1 hp.2 x (SimpleGraph.Walk.support_bypass_subset_support _ hxp) with ⟨rc, _, hxYG⟩ | hunt
+        · exact absurd (I.rc_YG_mem_extRegion W rc hxYG) hx_not
         · exact mem_realization_verts_of_varphi_u M hp.1 hp.2 hunt.1
       · simp at hxp
   have hMnew_ext_e : ∀ a b, M_new.realization.adj.Adj a b →
@@ -3017,18 +3344,14 @@ private theorem build_untangled_witness_core (I : FlpszInstance) {q : ℕ}
       M.realization.adj.Adj a b := by
     intro a b hab hnot
     rcases hab with ⟨⟨u, v⟩, ⟨huv, hadj⟩, he⟩
-    have he_out := SimpleGraph.Walk.edges_bypass_subset_edges _ he
-    rcases hOutE u v huv hadj a b he_out with ⟨rc, hrc, heYG⟩ | hunt
-    · exfalso
-      have hrc_RC := ((hLsF_mem u v huv hadj rc).mp hrc).1
-      exact hnot ⟨hYG_ext rc hrc_RC a (rc.Y_G.fst_mem_support_of_mem_edges heYG),
-                  hYG_ext rc hrc_RC b (rc.Y_G.snd_mem_support_of_mem_edges heYG)⟩
+    rcases hOutE u v huv hadj a b (SimpleGraph.Walk.edges_bypass_subset_edges _ he) with ⟨rc, _, heYG⟩ | hunt
+    · exact absurd ⟨I.rc_YG_mem_extRegion W rc (rc.Y_G.fst_mem_support_of_mem_edges heYG),
+                    I.rc_YG_mem_extRegion W rc (rc.Y_G.snd_mem_support_of_mem_edges heYG)⟩ hnot
     · exact realization_adj_of_mem_edges_u M huv hadj hunt.1
   have htf_new_d1 : I.IsWitnessTermFree W ℓ d₁ M_new := by
     refine ⟨htf.1, fun a ha x hx hab => ?_⟩
     rcases hab with ⟨⟨u, v⟩, ⟨huv, hadj⟩, he⟩
-    have he_out := SimpleGraph.Walk.edges_bypass_subset_edges _ he
-    rcases hOutE u v huv hadj a x he_out with ⟨rc, _, heYG⟩ | hunt
+    rcases hOutE u v huv hadj a x (SimpleGraph.Walk.edges_bypass_subset_edges _ he) with ⟨rc, _, heYG⟩ | hunt
     · exact rc.hYG_A a (rc.Y_G.fst_mem_support_of_mem_edges heYG) ha
     · exact htf.2 a ha x hx (realization_adj_of_mem_edges_u M huv hadj hunt.1)
   exact ⟨RC, LsF, wOutF, M_new, hRC_len, hRC_pw, hLsF_mem, rfl, fun _ _ _ _ => ⟨rfl, rfl⟩,
@@ -3036,7 +3359,981 @@ private theorem build_untangled_witness_core (I : FlpszInstance) {q : ℕ}
     fun u v huv hadj a b hab => (hOutE u v huv hadj a b hab).imp id (fun h => h.2),
     hOutO, htf_new_d1, hMnew_ext_v, hMnew_ext_e⟩
 
-set_option maxHeartbeats 600000 in
+private theorem walk_G_between_rep_adj (I : FlpszInstance) {s t : ℕ}
+    (wG : I.G.graph.adj.Walk s t) (hwG_p : wG.IsPath)
+    {m₁ m₂ : ℕ} (hm1 : m₁ ≤ (I.repWalk wG).length) (hm2 : m₂ ≤ (I.repWalk wG).length)
+    (hadj_idx : m₂ = m₁ + 1 ∨ m₁ = m₂ + 1)
+    (hxG0 : (I.repWalk wG).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.G0.verts)
+    (hyG0 : (I.repWalk wG).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.G0.verts) :
+    ∃ w_mid : I.G.graph.adj.Walk
+        ((I.repWalk wG).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega))
+        ((I.repWalk wG).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega)),
+      w_mid.IsPath ∧ (∀ e ∈ w_mid.edges, e ∈ wG.edges) ∧
+      (∀ z ∈ w_mid.support, z ∈ I.D.G0.verts →
+        z = (I.repWalk wG).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∨
+        z = (I.repWalk wG).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+  have hlen1_supp : ∀ {a b : ℕ} (p : I.repGraph.graph.adj.Walk a b),
+      p.length = 1 → ∀ z ∈ p.support, z = a ∨ z = b := by
+    intro a b p hp z hz
+    cases p with
+    | nil => simp at hp
+    | @cons _ c _ _ rest =>
+      cases rest with
+      | nil => simpa using hz
+      | cons _ _ => simp at hp
+  rcases hadj_idx with rfl | rfl
+  · obtain ⟨_, w₂, hsp1, _, hw2_p, _, hw2_rlen, _, hw2_rget⟩ :=
+      I.split_G_walk_at_rep_idx_full wG hwG_p m₁ hm1 hxG0
+    have h1_eq : (I.repWalk w₂).support[1]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        (I.repWalk wG).support[m₁ + 1]'(by rw [SimpleGraph.Walk.length_support]; omega) := hw2_rget 1 (by omega)
+    obtain ⟨wm, _, hsp2, hwm_p, _, hwm_rlen, _, _, _⟩ :=
+      I.split_G_walk_at_rep_idx_full w₂ hw2_p 1 (by omega) (h1_eq.symm ▸ hyG0)
+    refine ⟨wm.copy rfl h1_eq, walk_copy_isPath rfl h1_eq wm hwm_p, fun e he => ?_, fun z hz hzG0 => ?_⟩
+    · have he' : e ∈ wm.edges := (SimpleGraph.Walk.edges_copy wm rfl h1_eq) ▸ he
+      rw [hsp1, SimpleGraph.Walk.edges_append]; apply List.mem_append_right
+      rw [hsp2, SimpleGraph.Walk.edges_append]; exact List.mem_append_left _ he'
+    · have hz' : z ∈ wm.support := (SimpleGraph.Walk.support_copy wm rfl h1_eq) ▸ hz
+      have hzr := (I.repWalk_props wm).2.1 z hz' hzG0
+      rcases hlen1_supp (I.repWalk wm) hwm_rlen z hzr with rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr h1_eq
+  · obtain ⟨_, w₂, hsp1, _, hw2_p, _, hw2_rlen, _, hw2_rget⟩ :=
+      I.split_G_walk_at_rep_idx_full wG hwG_p m₂ hm2 hyG0
+    have h1_eq : (I.repWalk w₂).support[1]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        (I.repWalk wG).support[m₂ + 1]'(by rw [SimpleGraph.Walk.length_support]; omega) := hw2_rget 1 (by omega)
+    obtain ⟨wm, _, hsp2, hwm_p, _, hwm_rlen, _, _, _⟩ :=
+      I.split_G_walk_at_rep_idx_full w₂ hw2_p 1 (by omega) (h1_eq.symm ▸ hxG0)
+    refine ⟨(wm.copy rfl h1_eq).reverse, (walk_copy_isPath rfl h1_eq wm hwm_p).reverse, fun e he => ?_, fun z hz hzG0 => ?_⟩
+    · have he1 : e ∈ (wm.copy rfl h1_eq).edges := List.mem_reverse.mp ((SimpleGraph.Walk.edges_reverse (wm.copy rfl h1_eq)) ▸ he)
+      have he' : e ∈ wm.edges := (SimpleGraph.Walk.edges_copy wm rfl h1_eq) ▸ he1
+      rw [hsp1, SimpleGraph.Walk.edges_append]; apply List.mem_append_right
+      rw [hsp2, SimpleGraph.Walk.edges_append]; exact List.mem_append_left _ he'
+    · have hz1 : z ∈ (wm.copy rfl h1_eq).support := List.mem_reverse.mp ((SimpleGraph.Walk.support_reverse (wm.copy rfl h1_eq)) ▸ hz)
+      have hz' : z ∈ wm.support := (SimpleGraph.Walk.support_copy wm rfl h1_eq) ▸ hz1
+      have hzr := (I.repWalk_props wm).2.1 z hz' hzG0
+      rcases hlen1_supp (I.repWalk wm) hwm_rlen z hzr with rfl | rfl
+      · exact Or.inr rfl
+      · exact Or.inl h1_eq
+
+private theorem walk_G_last_in_flap_interior (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ : ℕ}
+    {H : RootedGraph} {M_new : RootedTopoMinor H I.G}
+    (htf_new_d1 : I.IsWitnessTermFree W ℓ d₁ M_new)
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    {F} (hF : F ∈ I.D.flaps)
+    (hF_ext : F.verts ⊆ I.extRegion (W.frameBandVerts ℓ d₁))
+    {s' t' : ℕ} (p : I.G.graph.adj.Walk s' t')
+    (hsI : s' ∈ I.D.interior F) (htG0 : t' ∈ I.D.G0.verts)
+    (hpe : ∀ e ∈ p.edges, e ∈ (M_new.varphi u v huv hadj).edges)
+    (hpG0 : ∀ z ∈ p.support, z ∈ I.D.G0.verts → z = t') :
+    ∃ z_last ∈ I.D.interior F, s(z_last, t') ∈ p.edges := by
+  induction p with
+  | nil => exact absurd htG0 (Finset.mem_sdiff.mp hsI).2
+  | @cons a b c hab rest ih_p =>
+    have hb_notA : b ∉ I.A := by
+      intro hbA
+      have he_M : M_new.realization.adj.Adj b a :=
+        realization_adj_of_mem_edges_u M_new huv hadj
+          (Sym2.eq_swap ▸ hpe _ (by simp [SimpleGraph.Walk.edges_cons]))
+      exact htf_new_d1.2 b hbA a (hF_ext (Finset.mem_sdiff.mp hsI).1) he_M
+    have hFadj : F.adj.Adj a b := I.adj_of_mem_flap_interior hF hsI hb_notA hab
+    by_cases hbG0 : b ∈ I.D.G0.verts
+    · have hbc : b = c := hpG0 b (by simp) hbG0
+      subst hbc
+      exact ⟨a, hsI, by simp [SimpleGraph.Walk.edges_cons]⟩
+    · have hbI : b ∈ I.D.interior F := Finset.mem_sdiff.mpr ⟨(F.adj_verts a b hFadj).2, hbG0⟩
+      obtain ⟨z_last, hzI, hze⟩ := ih_p hbI htG0
+        (fun e he => hpe e (by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ he))
+        (fun z hz hzG0 => hpG0 z (by simp [hz]) hzG0)
+      exact ⟨z_last, hzI, by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ hze⟩
+
+private theorem untangled_nbr_same_rc (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    (hℓd₁ : ℓ + d₁ < q) (hd₃d₁ : d₃ < d₁) (hd₁ℓ : d₁ < ℓ) (hd₃_pos : 1 ≤ d₃)
+    {H : RootedGraph} {M M_new : RootedTopoMinor H I.G}
+    (htf_new_d1 : I.IsWitnessTermFree W ℓ d₁ M_new)
+    (RC : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (hRC_disj_mem : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC →
+      ((rc₁.row, rc₁.col) ≠ (rc₂.row, rc₂.col) ∨ rc₁.e ≠ rc₂.e) →
+      (∀ x ∈ rc₁.Y.support, x ∉ rc₂.Y.support) ∧ (rc₁.row, rc₁.col) ≠ (rc₂.row, rc₂.col))
+    (hRC_eq_of_noose : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC →
+      (rc₁.row, rc₁.col) = (rc₂.row, rc₂.col) → rc₁ = rc₂)
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    (Ls : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (wOut : I.G.graph.adj.Walk (M.phi u) (M.phi v))
+    (hLs_mem : ∀ rc, rc ∈ Ls ↔ rc ∈ RC ∧ rc.e = (u, v))
+    (hvarphi_e : (M_new.varphi u v huv hadj).edges = wOut.bypass.edges)
+    (hOutE : ∀ a b, s(a, b) ∈ wOut.edges →
+      (∃ rc ∈ Ls, s(a, b) ∈ rc.Y_G.edges) ∨ (a ∉ W.frameBandVerts ℓ d₃ ∧ b ∉ W.frameBandVerts ℓ d₃))
+    (huniq_rc_d3 : ∀ {x : ℕ},
+      x ∈ ((I.repWitness M_new).varphi u v huv hadj).support → x ∈ W.frameBandVerts ℓ d₃ →
+      ∃ rc ∈ Ls, x ∈ rc.Y.support ∧ ∀ rc' ∈ RC, x ∈ rc'.Y.support → rc' = rc)
+    {m₁ m₂ : ℕ} (hm1 : m₁ ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+    (hm2 : m₂ ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+    (hadj_idx : m₂ = m₁ + 1 ∨ m₁ = m₂ + 1)
+    (rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)) (hrc : rc ∈ Ls)
+    (hx_fr : ((I.repWitness M_new).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ)
+    (hxY : ((I.repWitness M_new).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support) :
+    ((I.repWitness M_new).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support ∧
+    ((I.repWitness M_new).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ := by
+  classical
+  set M_new' := I.repWitness M_new
+  set w' := M_new'.varphi u v huv hadj
+  set wG_new := M_new.varphi u v huv hadj
+  have hlen_w' := SimpleGraph.Walk.length_support w'
+  set x := w'.support[m₁]'(by omega)
+  set y := w'.support[m₂]'(by omega)
+  have hxy_e : s(x, y) ∈ w'.edges := by
+    rcases hadj_idx with rfl | rfl
+    · exact (walk_mem_edges_iff w' _).mpr ⟨m₁, by omega, rfl⟩
+    · rw [Sym2.eq_swap]; exact (walk_mem_edges_iff w' _).mpr ⟨m₂, by omega, rfl⟩
+  have hxy_p : I.D.plane.adj.Adj x y :=
+    (I.observation_11_1 W ℓ d₁ htf_new_d1).2.2.2 x y (realization_adj_of_mem_edges_u M_new' huv hadj hxy_e)
+      (Or.inl ((W.mem_frameBandVerts_iff ℓ d₁ x).mpr ⟨ℓ, by omega, by omega, hx_fr⟩))
+  have hy_d3 : y ∈ W.frameBandVerts ℓ d₃ := by
+    rcases (W.mem_frameVerts_iff ℓ x).mp hx_fr with ⟨ix, jx, hfr_x, hcx⟩
+    rcases W.observation_10_1 ix jx hcx hxy_p with ⟨iy, jy, hcy, _, _⟩ | ⟨hbnd, _⟩
+    · obtain ⟨ty, hfr_y⟩ := Workspace.exists_inFrame_of_cell q iy jy
+      have hy_fr : y ∈ W.frameVerts ty := (W.mem_frameVerts_iff ty y).mpr ⟨iy, jy, hfr_y, hcy⟩
+      have hst := W.frame_step_le_one hx_fr hy_fr hxy_p
+      exact (W.mem_frameBandVerts_iff ℓ d₃ y).mpr ⟨ty, by omega, by omega, hy_fr⟩
+    · exfalso; rcases hfr_x with ⟨_, hc⟩
+      rcases hc with ⟨hi, _, _⟩ | ⟨hi, _, _⟩ | ⟨hj, _, _⟩ | ⟨hj, _, _⟩ <;> omega
+  obtain ⟨rc₂, hrc2, hyY, hrc2_uniq⟩ := huniq_rc_d3 (List.getElem_mem _) hy_d3
+  have hrc_eq : rc₂ = rc := by
+    by_contra hne_rc
+    have hrc_RC := ((hLs_mem rc).mp hrc).1
+    have hrc2_RC := ((hLs_mem rc₂).mp hrc2).1
+    by_cases hxyG : s(x, y) ∈ wG_new.edges
+    · have hxy_out : s(x, y) ∈ wOut.edges :=
+        SimpleGraph.Walk.edges_bypass_subset_edges _ (hvarphi_e ▸ hxyG)
+      rcases hOutE x y hxy_out with ⟨rc₀, hrc0, hYG0⟩ | hunt
+      · have hxY0 : x ∈ rc₀.Y.support := by
+          rcases rc₀.hYG_v x (rc₀.Y_G.fst_mem_support_of_mem_edges hYG0) with h | ⟨F, _, hxI, _⟩
+          · exact h
+          · exact absurd (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts ℓ hx_fr)) (Finset.mem_sdiff.mp hxI).2
+        have hyY0 : y ∈ rc₀.Y.support := by
+          rcases rc₀.hYG_v y (rc₀.Y_G.snd_mem_support_of_mem_edges hYG0) with h | ⟨F, _, hyI, _⟩
+          · exact h
+          · exact absurd (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hy_d3)) (Finset.mem_sdiff.mp hyI).2
+        have hrc0_RC := ((hLs_mem rc₀).mp hrc0).1
+        have h1 : rc₀ = rc := by
+          by_contra hne0
+          exact (hRC_disj_mem hrc0_RC hrc_RC (Or.inl (fun h => hne0 (hRC_eq_of_noose hrc0_RC hrc_RC h)))).1 x hxY0 hxY
+        have h2 : rc₀ = rc₂ := hrc2_uniq rc₀ hrc0_RC hyY0
+        exact hne_rc (h2.symm.trans h1)
+      · exact hunt.1 ((W.mem_frameBandVerts_iff ℓ d₃ x).mpr ⟨ℓ, by omega, by omega, hx_fr⟩)
+    · have hxG0 : x ∈ I.D.G0.verts := I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts ℓ hx_fr)
+      have hyG0 : y ∈ I.D.G0.verts := I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hy_d3)
+      obtain ⟨w_mid, hwm_p, hwm_e, hwm_G0⟩ : ∃ w_mid : I.G.graph.adj.Walk x y,
+          w_mid.IsPath ∧ (∀ e ∈ w_mid.edges, e ∈ wG_new.edges) ∧
+          (∀ z ∈ w_mid.support, z ∈ I.D.G0.verts → z = x ∨ z = y) :=
+        I.walk_G_between_rep_adj wG_new (M_new.varphi_isPath u v huv hadj) hm1 hm2 hadj_idx hxG0 hyG0
+      have hxy_ne : x ≠ y := I.D.plane.adj.ne_of_adj hxy_p
+      have hcons_of_ne : ∀ {a b : ℕ} (p : I.G.graph.adj.Walk a b), a ≠ b →
+          ∃ (z₁ : ℕ) (h : I.G.graph.adj.Adj a z₁) (tail : I.G.graph.adj.Walk z₁ b), p = .cons h tail := by
+        intro a b p hne
+        cases p with
+        | nil => exact absurd rfl hne
+        | cons h t => exact ⟨_, h, t, rfl⟩
+      obtain ⟨z₁, hxz1, tail, hwm_eq⟩ := hcons_of_ne w_mid hxy_ne
+      have hwm_p' : (SimpleGraph.Walk.cons hxz1 tail).IsPath := hwm_eq ▸ hwm_p
+      have hwm_e' : ∀ e ∈ (SimpleGraph.Walk.cons hxz1 tail).edges, e ∈ wG_new.edges := fun e he => hwm_e e (hwm_eq.symm ▸ he)
+      have hwm_G0' : ∀ z ∈ (SimpleGraph.Walk.cons hxz1 tail).support, z ∈ I.D.G0.verts → z = x ∨ z = y :=
+        fun z hz => hwm_G0 z (hwm_eq.symm ▸ hz)
+      have hz1_noty : z₁ ≠ y := by rintro rfl; exact hxyG (hwm_e' _ (by simp [SimpleGraph.Walk.edges_cons]))
+      have hz1_notG0 : z₁ ∉ I.D.G0.verts := by
+        intro hG0
+        rcases hwm_G0' z₁ (by simp) hG0 with h | h
+        · exact (I.G.graph.adj.ne_of_adj hxz1).symm h
+        · exact hz1_noty h
+      have he1_out : s(x, z₁) ∈ wOut.edges :=
+        SimpleGraph.Walk.edges_bypass_subset_edges _ (hvarphi_e ▸ hwm_e' _ (by simp [SimpleGraph.Walk.edges_cons]))
+      have hz1_rc : z₁ ∈ rc.Y_G.support := by
+        rcases hOutE x z₁ he1_out with ⟨rc₀, hrc0, hYG0⟩ | hunt
+        · have hxY0 : x ∈ rc₀.Y.support := by
+            rcases rc₀.hYG_v x (rc₀.Y_G.fst_mem_support_of_mem_edges hYG0) with h | ⟨F, _, hxI, _⟩
+            · exact h
+            · exact absurd hxG0 (Finset.mem_sdiff.mp hxI).2
+          have hrc0_RC := ((hLs_mem rc₀).mp hrc0).1
+          have hrc0_eq : rc₀ = rc := by
+            by_contra hne0
+            exact (hRC_disj_mem hrc0_RC hrc_RC (Or.inl (fun h => hne0 (hRC_eq_of_noose hrc0_RC hrc_RC h)))).1 x hxY0 hxY
+          exact hrc0_eq ▸ rc₀.Y_G.snd_mem_support_of_mem_edges hYG0
+        · exact absurd ((W.mem_frameBandVerts_iff ℓ d₃ x).mpr ⟨ℓ, by omega, by omega, hx_fr⟩) hunt.1
+      obtain ⟨F, hF, hz1I, p₁, p₂, hp12, hp1Y, hp2Y, hp1P, hp2P⟩ :
+          ∃ F ∈ I.D.flaps, z₁ ∈ I.D.interior F ∧
+            ∃ p₁ p₂, p₁ ≠ p₂ ∧ p₁ ∈ rc.Y.support ∧ p₂ ∈ rc.Y.support ∧ p₁ ∈ I.D.ports F ∧ p₂ ∈ I.D.ports F := by
+        rcases rc.hYG_v z₁ hz1_rc with hz1Y | hfl
+        · rcases (W.mem_strictBandVerts_iff ℓ d₁ z₁).mp (rc.hY_band z₁ hz1Y).1 with ⟨t, _, _, hfr⟩
+          exact absurd (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)) hz1_notG0
+        · exact hfl
+      have hF_ext : F.verts ⊆ I.extRegion (W.frameBandVerts ℓ d₁) := by
+        rcases (W.mem_strictBandVerts_iff ℓ d₁ p₁).mp (rc.hY_band p₁ hp1Y).1 with ⟨t, ht1, ht2, hfr⟩
+        intro z hz
+        exact (I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) z).mpr
+          (Or.inr ⟨F, hF, ⟨p₁, Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hp1P).1,
+            (W.mem_frameBandVerts_iff ℓ d₁ p₁).mpr ⟨t, by omega, by omega, hfr⟩⟩⟩, hz⟩)
+      obtain ⟨z_last, hzlastI, hzlast_e⟩ := I.walk_G_last_in_flap_interior W htf_new_d1 huv hadj hF hF_ext tail hz1I hyG0
+        (fun e he => hwm_e' e (by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ he))
+        (fun z hz hzG0 => by
+          rcases hwm_G0' z (by simp [hz]) hzG0 with rfl | rfl
+          · exfalso
+            have hnd := hwm_p'.support_nodup
+            rw [SimpleGraph.Walk.support_cons, List.nodup_cons] at hnd
+            exact hnd.1 hz
+          · rfl)
+      have hzlast_out : s(z_last, y) ∈ wOut.edges :=
+        SimpleGraph.Walk.edges_bypass_subset_edges _
+          (hvarphi_e ▸ hwm_e' _ (by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ hzlast_e))
+      have hzlast_rc2 : z_last ∈ rc₂.Y_G.support := by
+        rcases hOutE z_last y hzlast_out with ⟨rc₀, hrc0, hYG0⟩ | hunt
+        · have hyY0 : y ∈ rc₀.Y.support := by
+            rcases rc₀.hYG_v y (rc₀.Y_G.snd_mem_support_of_mem_edges hYG0) with h | ⟨F', _, hyI, _⟩
+            · exact h
+            · exact absurd hyG0 (Finset.mem_sdiff.mp hyI).2
+          have hrc0_RC := ((hLs_mem rc₀).mp hrc0).1
+          exact (hrc2_uniq rc₀ hrc0_RC hyY0) ▸ rc₀.Y_G.fst_mem_support_of_mem_edges hYG0
+        · exact absurd hy_d3 hunt.2
+      obtain ⟨F₂, hF2, hzlastI2, q₁, q₂, hq12, hq1Y, hq2Y, hq1P, hq2P⟩ :
+          ∃ F₂ ∈ I.D.flaps, z_last ∈ I.D.interior F₂ ∧
+            ∃ q₁ q₂, q₁ ≠ q₂ ∧ q₁ ∈ rc₂.Y.support ∧ q₂ ∈ rc₂.Y.support ∧ q₁ ∈ I.D.ports F₂ ∧ q₂ ∈ I.D.ports F₂ := by
+        rcases rc₂.hYG_v z_last hzlast_rc2 with hzY | hfl
+        · rcases (W.mem_strictBandVerts_iff ℓ d₁ z_last).mp (rc₂.hY_band z_last hzY).1 with ⟨t, _, _, hfr⟩
+          exact absurd (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)) (Finset.mem_sdiff.mp hzlastI).2
+        · exact hfl
+      have hFeq : F = F₂ := I.flap_eq_of_mem_interior hF hF2 hzlastI hzlastI2
+      subst hFeq
+      have hnoose_ne : (rc.row, rc.col) ≠ (rc₂.row, rc₂.col) := fun h => hne_rc (hRC_eq_of_noose hrc2_RC hrc_RC h.symm)
+      have hY_disj := (hRC_disj_mem hrc_RC hrc2_RC (Or.inl hnoose_ne)).1
+      exact no_four_in_card_le_three_u (I.D.flap_attach_card F hF)
+        hp1P hp2P hq1P hq2P hp12 hq12
+        (fun h => hY_disj p₁ hp1Y (h ▸ hq1Y)) (fun h => hY_disj p₁ hp1Y (h ▸ hq2Y))
+        (fun h => hY_disj p₂ hp2Y (h ▸ hq1Y)) (fun h => hY_disj p₂ hp2Y (h ▸ hq2Y))
+  exact ⟨hrc_eq ▸ hyY, hy_d3⟩
+
+private theorem untangled_order_in_rcY (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} {M M_new : RootedTopoMinor H I.G}
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    (wOut : I.G.graph.adj.Walk (M.phi u) (M.phi v))
+    (hvarphi_s : (M_new.varphi u v huv hadj).support = wOut.bypass.support)
+    (rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M))
+    (hOutO : ∀ i j (hi : i < wOut.support.length) (hj : j < wOut.support.length), i < j →
+      wOut.support[i]'hi ∈ rc.Y.support → wOut.support[i]'hi ∈ W.frameBandVerts ℓ d₃ →
+      wOut.support[j]'hj ∈ rc.Y.support → wOut.support[j]'hj ∈ W.frameBandVerts ℓ d₃ →
+      ∃ (p q : ℕ) (hp : p < rc.Y_G.support.length) (hq : q < rc.Y_G.support.length),
+        p < q ∧ rc.Y_G.support[p]'hp = wOut.support[i]'hi ∧ rc.Y_G.support[q]'hq = wOut.support[j]'hj)
+    {i j : ℕ} (hi : i ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+    (hj : j ≤ ((I.repWitness M_new).varphi u v huv hadj).length) (hij : i < j)
+    (hiY : ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support)
+    (hid3 : ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃)
+    (hjY : ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support)
+    (hjd3 : ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃) :
+    ∃ (r₁ r₂ : ℕ) (hr1 : r₁ ≤ rc.Y.length) (hr2 : r₂ ≤ rc.Y.length),
+      r₁ < r₂ ∧
+      rc.Y.support[r₁]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+      rc.Y.support[r₂]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+        ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
+  set wG_new := M_new.varphi u v huv hadj
+  have hjG0 : ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.G0.verts :=
+    I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hjd3)
+  obtain ⟨p1, q1, hp1, hq1, hpq1, hp1_eq, hq1_eq⟩ :=
+    I.repWalk_G0_order wG_new (M_new.varphi_isPath u v huv hadj) hi hj hij hjG0
+  have hsub_byp : List.Sublist wG_new.support wOut.support := by
+    have h := SimpleGraph.Walk.support_bypass_sublist_support wOut
+    rwa [← hvarphi_s] at h
+  obtain ⟨p2, q2, hp2, hq2, hpq2, hp2_eq, hq2_eq⟩ := sublist_order_indices hsub_byp hp1 hq1 hpq1
+  obtain ⟨p3, q3, hp3, hq3, hpq3, hp3_eq, hq3_eq⟩ :=
+    hOutO p2 q2 hp2 hq2 hpq2 (hp2_eq.trans hp1_eq ▸ hiY) (hp2_eq.trans hp1_eq ▸ hid3)
+      (hq2_eq.trans hq1_eq ▸ hjY) (hq2_eq.trans hq1_eq ▸ hjd3)
+  have hxi_eq : rc.Y_G.support[p3]'hp3 = ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) :=
+    hp3_eq.trans (hp2_eq.trans hp1_eq)
+  have hxj_eq : rc.Y_G.support[q3]'hq3 = ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) :=
+    hq3_eq.trans (hq2_eq.trans hq1_eq)
+  have hxiG0 : rc.Y_G.support[p3]'hp3 ∈ I.D.G0.verts :=
+    hxi_eq ▸ I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hid3)
+  have hxjG0 : rc.Y_G.support[q3]'hq3 ∈ I.D.G0.verts := hxj_eq ▸ hjG0
+  obtain ⟨k1, hk1, hk1_eq⟩ := List.getElem_of_mem ((I.repWalk_props rc.Y_G).2.1 _ (List.getElem_mem hp3) hxiG0)
+  obtain ⟨k2, hk2, hk2_eq⟩ := List.getElem_of_mem ((I.repWalk_props rc.Y_G).2.1 _ (List.getElem_mem hq3) hxjG0)
+  have hk1' : k1 ≤ (I.repWalk rc.Y_G).length := by rw [SimpleGraph.Walk.length_support] at hk1; omega
+  have hk2' : k2 ≤ (I.repWalk rc.Y_G).length := by rw [SimpleGraph.Walk.length_support] at hk2; omega
+  have hk12 : k1 < k2 := by
+    by_contra hge
+    have hne : k1 ≠ k2 := by
+      rintro rfl
+      have := (List.Nodup.getElem_inj_iff rc.hYG_path.support_nodup).mp (hk1_eq.symm.trans hk2_eq)
+      omega
+    obtain ⟨pa, qa, hpa, hqa, hpqa, hpa_eq, hqa_eq⟩ :=
+      I.repWalk_G0_order rc.Y_G rc.hYG_path hk2' hk1' (by omega) (hk1_eq.symm ▸ hxiG0)
+    have hqa_p3 : qa = p3 := (List.Nodup.getElem_inj_iff rc.hYG_path.support_nodup).mp (hqa_eq.trans hk1_eq)
+    have hpa_q3 : pa = q3 := (List.Nodup.getElem_inj_iff rc.hYG_path.support_nodup).mp (hpa_eq.trans hk2_eq)
+    omega
+  obtain ⟨r₁, r₂, hr1, hr2, hr12, hr1_eq, hr2_eq⟩ := sublist_order_indices rc.hYG_sublist hk1 hk2 hk12
+  have hr1' : r₁ ≤ rc.Y.length := by rw [SimpleGraph.Walk.length_support] at hr1; omega
+  have hr2' : r₂ ≤ rc.Y.length := by rw [SimpleGraph.Walk.length_support] at hr2; omega
+  exact ⟨r₁, r₂, hr1', hr2', hr12, hr1_eq.trans (hk1_eq.trans hxi_eq), hr2_eq.trans (hk2_eq.trans hxj_eq)⟩
+
+private theorem rc_frame_interval_cont (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} {M' : RootedTopoMinor H I.repGraph}
+    {s t : ℕ} (w' : I.repGraph.graph.adj.Walk s t)
+    (rc : ReroutedCrossing I W ℓ d₁ d₃ α M')
+    (hnbr : ∀ {m₁ m₂ : ℕ} (hm1 : m₁ ≤ w'.length) (hm2 : m₂ ≤ w'.length),
+      (m₂ = m₁ + 1 ∨ m₁ = m₂ + 1) →
+      w'.support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ →
+      w'.support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      w'.support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support ∧
+      w'.support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃)
+    (hord : ∀ {i j : ℕ} (hi : i ≤ w'.length) (hj : j ≤ w'.length), i < j →
+      w'.support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      w'.support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      w'.support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      w'.support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ∃ (r₁ r₂ : ℕ) (hr1 : r₁ ≤ rc.Y.length) (hr2 : r₂ ≤ rc.Y.length), r₁ < r₂ ∧
+        rc.Y.support[r₁]'(by rw [SimpleGraph.Walk.length_support]; omega) = w'.support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+        rc.Y.support[r₂]'(by rw [SimpleGraph.Walk.length_support]; omega) = w'.support[j]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    {lo hi : ℕ} (hlo_le : lo ≤ hi) (hhi_le : hi ≤ w'.length)
+    (hlo_fr : w'.support[lo]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ)
+    (hhi_fr : w'.support[hi]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ)
+    (hlo_Y : w'.support[lo]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support)
+    (hhi_Y : w'.support[hi]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support) :
+    ∀ j (hj : j ≤ w'.length), lo ≤ j → j ≤ hi →
+      w'.support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ ∧
+      w'.support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support := by
+  classical
+  have hlen_w' := SimpleGraph.Walk.length_support w'
+  obtain ⟨p₁, p₂, _, _, hiff, _⟩ := rc.hY_fr_cont
+  intro j hj h1 h2
+  suffices ∀ d (hd : lo + d ≤ hi),
+      w'.support[lo + d]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[lo + d]'(by omega) ∈ rc.Y.support by
+    have hthis := this (j - lo) (by omega)
+    have heq_j := walk_support_getElem_congr w' (i₁ := lo + (j - lo)) (i₂ := j) (by omega) (by omega) (by omega)
+    exact ⟨heq_j ▸ hthis.1, heq_j ▸ hthis.2⟩
+  intro d
+  induction d with
+  | zero => intro _; exact ⟨hlo_fr, hlo_Y⟩
+  | succ d' ihd =>
+    intro hd
+    by_cases hlast : lo + (d' + 1) = hi
+    · have heq := walk_support_getElem_congr w' (i₁ := lo + (d' + 1)) (i₂ := hi) (by omega) (by omega) hlast
+      exact ⟨heq.symm ▸ hhi_fr, heq.symm ▸ hhi_Y⟩
+    · have hprev := ihd (by omega)
+      obtain ⟨hcurY, hcur_d3⟩ := hnbr (m₁ := lo + d') (m₂ := lo + (d' + 1)) (by omega) (by omega)
+        (Or.inl (by omega)) hprev.1 hprev.2
+      have hlod3 : w'.support[lo]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
+        (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hlo_fr⟩
+      have hhid3 : w'.support[hi]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
+        (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hhi_fr⟩
+      obtain ⟨r0, rc_idx, hr0, hrc_i, _, heq0, heqc⟩ :=
+        hord (i := lo) (j := lo + (d' + 1)) (by omega) (by omega) (by omega) hlo_Y hlod3 hcurY hcur_d3
+      obtain ⟨rc_idx2, r1, _, hr1, _, heqc2, heq1⟩ :=
+        hord (i := lo + (d' + 1)) (j := hi) (by omega) hhi_le (by omega) hcurY hcur_d3 hhi_Y hhid3
+      have hr_eq : rc_idx = rc_idx2 :=
+        (List.Nodup.getElem_inj_iff rc.hY_path.support_nodup).mp (heqc.trans heqc2.symm)
+      have hp_r0 := (hiff r0 hr0).mp (heq0.symm ▸ hlo_fr)
+      have hp_r1 := (hiff r1 hr1).mp (heq1.symm ▸ hhi_fr)
+      exact ⟨by rw [← heqc]; exact (hiff rc_idx hrc_i).mpr ⟨by omega, by omega⟩, hcurY⟩
+
+private theorem untangled_diskExt_sdiff_frame (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ : ℕ} (hℓ1 : 1 ≤ ℓ)
+    {H : RootedGraph} {M_new : RootedTopoMinor H I.G}
+    (htf_new_3 : I.IsWitnessTermFree W ℓ 3 M_new)
+    {x : ℕ} (hxM : x ∈ (I.repWitness M_new).realization.verts)
+    (hxD : x ∈ I.diskExtVerts W ℓ) (hx_notfr : x ∉ W.frameVerts ℓ) :
+    x ∈ I.diskExtVerts W (ℓ - 1) := by
+  classical
+  rcases (I.mem_diskExtVerts_iff W ℓ x).mp hxD with hxW | ⟨F, hF, hFsub, hxF⟩
+  · rcases (W.mem_diskVerts_iff ℓ x).mp hxW with ⟨t, ht, hxt⟩
+    have ht' : t ≤ ℓ - 1 := by by_contra hgt; exact hx_notfr ((by omega : t = ℓ) ▸ hxt)
+    exact (I.mem_diskExtVerts_iff W (ℓ - 1) x).mpr (Or.inl ((W.mem_diskVerts_iff (ℓ - 1) x).mpr ⟨t, ht', hxt⟩))
+  · by_cases hxG0 : x ∈ I.D.G0.verts
+    · have hxW : x ∈ W.diskVerts ℓ := hFsub (Finset.mem_inter.mpr ⟨hxF, hxG0⟩)
+      rcases (W.mem_diskVerts_iff ℓ x).mp hxW with ⟨t, ht, hxt⟩
+      have ht' : t ≤ ℓ - 1 := by by_contra hgt; exact hx_notfr ((by omega : t = ℓ) ▸ hxt)
+      exact (I.mem_diskExtVerts_iff W (ℓ - 1) x).mpr (Or.inl ((W.mem_diskVerts_iff (ℓ - 1) x).mpr ⟨t, ht', hxt⟩))
+    · have hxI : x ∈ I.D.interior F := Finset.mem_sdiff.mpr ⟨hxF, hxG0⟩
+      have hFsub' : I.D.ports F ⊆ W.diskVerts (ℓ - 1) := by
+        intro p hp
+        rcases (W.mem_diskVerts_iff ℓ p).mp (hFsub hp) with ⟨t, ht, hpt⟩
+        have ht' : t ≤ ℓ - 1 := by
+          by_contra hgt
+          have htℓ : t = ℓ := by omega
+          have hne : (F.verts ∩ W.frameBandVerts ℓ 3).Nonempty :=
+            ⟨p, Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hp).1,
+              (W.mem_frameBandVerts_iff ℓ 3 p).mpr ⟨ℓ, by omega, by omega, htℓ ▸ hpt⟩⟩⟩
+          exact (I.observation_11_1 W ℓ 3 htf_new_3).1 F hF hne x hxM hxI
+        exact (W.mem_diskVerts_iff (ℓ - 1) p).mpr ⟨t, ht', hpt⟩
+      exact (I.mem_diskExtVerts_iff W (ℓ - 1) x).mpr (Or.inr ⟨F, hF, hFsub', hxF⟩)
+
+private theorem untangled_hit_flush (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    (hd₁3 : 3 ≤ d₁) (hd₁α : d₁ + α < ℓ)
+    {H : RootedGraph} {M M_new : RootedTopoMinor H I.G}
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    (RC : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (hRC_eq_of_noose : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC →
+      (rc₁.row, rc₁.col) = (rc₂.row, rc₂.col) → rc₁ = rc₂)
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    (Ls : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (hLs_mem : ∀ rc, rc ∈ Ls ↔ rc ∈ RC ∧ rc.e = (u, v))
+    (hfr_in_cell : ∀ {x : ℕ},
+      x ∈ ((I.repWitness M_new).varphi u v huv hadj).support → x ∈ W.frameVerts ℓ →
+      ∃ rc ∈ Ls, x ∈ rc.Y.support ∧ x ∈ W.cell rc.row rc.col)
+    (hnbr_same_rc : ∀ {m₁ m₂ : ℕ}
+      (hm1 : m₁ ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+      (hm2 : m₂ ≤ ((I.repWitness M_new).varphi u v huv hadj).length),
+      (m₂ = m₁ + 1 ∨ m₁ = m₂ + 1) → ∀ rc ∈ Ls,
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ →
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support ∧
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃)
+    (horder_in_rcY : ∀ {rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)}, rc ∈ Ls →
+      ∀ {i j : ℕ} (hi : i ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+        (hj : j ≤ ((I.repWitness M_new).varphi u v huv hadj).length), i < j →
+      ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ∃ (r₁ r₂ : ℕ) (hr1 : r₁ ≤ rc.Y.length) (hr2 : r₂ ≤ rc.Y.length), r₁ < r₂ ∧
+        rc.Y.support[r₁]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+          ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+        rc.Y.support[r₂]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+          ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    {a b : ℕ} (hab : a ≤ b) (hb_le : b ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+    (h0_not_fr : ((I.repWitness M_new).varphi u v huv hadj).support[0]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.frameVerts ℓ)
+    (hL_not_fr : ((I.repWitness M_new).varphi u v huv hadj).support[((I.repWitness M_new).varphi u v huv hadj).length]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.frameVerts ℓ)
+    (hab_disk : ∀ m (hm : m ≤ ((I.repWitness M_new).varphi u v huv hadj).length), a ≤ m → m ≤ b →
+      ((I.repWitness M_new).varphi u v huv hadj).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.diskExtVerts W ℓ)
+    (ha_max : a = 0 ∨ ∃ ha0 : 0 < a,
+      ((I.repWitness M_new).varphi u v huv hadj).support[a - 1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ I.diskExtVerts W ℓ)
+    (hb_max : b = ((I.repWitness M_new).varphi u v huv hadj).length ∨
+      ∃ hbl : b < ((I.repWitness M_new).varphi u v huv hadj).length,
+      ((I.repWitness M_new).varphi u v huv hadj).support[b + 1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ I.diskExtVerts W ℓ)
+    {m : ℕ} (hm : m ≤ ((I.repWitness M_new).varphi u v huv hadj).length) (ham : a ≤ m) (hmb : m ≤ b)
+    (hm_fr : ((I.repWitness M_new).varphi u v huv hadj).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ) :
+    ∃ rc ∈ Ls,
+      ((∃ a', a ≤ a' ∧ a' < b ∧ m ≤ a' ∧
+          (∀ j (hj : j ≤ ((I.repWitness M_new).varphi u v huv hadj).length), a ≤ j → j ≤ a' →
+            ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell rc.row rc.col ∧
+            ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ) ∧
+          (∀ j (hj : j ≤ ((I.repWitness M_new).varphi u v huv hadj).length), a' < j → j ≤ b →
+            ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.cell rc.row rc.col) ∧
+          (∃ ha0 : 0 < a, ((I.repWitness M_new).varphi u v huv hadj).support[a - 1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ I.diskExtVerts W ℓ)) ∨
+       (∃ b', a < b' ∧ b' ≤ b ∧ b' ≤ m ∧
+          (∀ j (hj : j ≤ ((I.repWitness M_new).varphi u v huv hadj).length), b' ≤ j → j ≤ b →
+            ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell rc.row rc.col ∧
+            ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ) ∧
+          (∀ j (hj : j ≤ ((I.repWitness M_new).varphi u v huv hadj).length), a ≤ j → j < b' →
+            ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ W.cell rc.row rc.col) ∧
+          (∃ hbl : b < ((I.repWitness M_new).varphi u v huv hadj).length,
+            ((I.repWitness M_new).varphi u v huv hadj).support[b + 1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ I.diskExtVerts W ℓ))) := by
+  classical
+  set w' := (I.repWitness M_new).varphi u v huv hadj
+  have hw'_len_eq : w'.length = ((I.repWitness M_new).varphi u v huv hadj).length := rfl
+  have hlen_w' := SimpleGraph.Walk.length_support w'
+  obtain ⟨rc, hrc, hmY, hm_cell⟩ := hfr_in_cell (List.getElem_mem _) hm_fr
+  obtain ⟨p₁, p₂, hp12, hp2, hiff, hcell, hdir⟩ := I.rc_frame_side_split hd₁3 hd₁α htf rc
+  have hex_m01 : ∃ (m₀ m₁ : ℕ) (_ : m₀ ≤ m) (_ : m ≤ m₁)
+      (_ : a ≤ m₀ ∧ m₀ ≤ w'.length) (_ : m₁ ≤ b ∧ m₁ ≤ w'.length),
+      w'.support[m₀]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[m₀]'(by omega) ∈ rc.Y.support ∧
+      w'.support[m₁]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[m₁]'(by omega) ∈ rc.Y.support ∧
+      (∀ j (hj : j ≤ w'.length), a ≤ j → j ≤ b →
+        w'.support[j]'(by omega) ∈ W.frameVerts ℓ → w'.support[j]'(by omega) ∈ rc.Y.support → m₀ ≤ j ∧ j ≤ m₁) := by
+    let S_rc := (Finset.range (b + 1)).filter fun j =>
+      a ≤ j ∧ ∃ hj : j ≤ w'.length, w'.support[j]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[j]'(by omega) ∈ rc.Y.support
+    have hm_S : m ∈ S_rc := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), ham, hm, hm_fr, hmY⟩
+    have hS_ne : S_rc.Nonempty := ⟨m, hm_S⟩
+    have hm0_f := Finset.mem_filter.mp (Finset.min'_mem S_rc hS_ne)
+    have hm1_f := Finset.mem_filter.mp (Finset.max'_mem S_rc hS_ne)
+    exact ⟨S_rc.min' hS_ne, S_rc.max' hS_ne, Finset.min'_le S_rc m hm_S, Finset.le_max' S_rc m hm_S,
+      ⟨hm0_f.2.1, hm0_f.2.2.1⟩, ⟨by have := Finset.mem_range.mp hm1_f.1; omega, hm1_f.2.2.1⟩,
+      hm0_f.2.2.2.1, hm0_f.2.2.2.2, hm1_f.2.2.2.1, hm1_f.2.2.2.2,
+      fun j hj h1 h2 hjf hjY =>
+        have hjS : j ∈ S_rc := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), h1, hj, hjf, hjY⟩
+        ⟨Finset.min'_le S_rc j hjS, Finset.le_max' S_rc j hjS⟩⟩
+  obtain ⟨m₀, m₁, hm0_le, hm1_ge, hm0_b, hm1_b, hm0_fr, hm0_Y, hm1_fr, hm1_Y, hm01_ext⟩ := hex_m01
+  have hcont_m01 := I.rc_frame_interval_cont W w' rc
+    (fun hm1 hm2 h => hnbr_same_rc hm1 hm2 h rc hrc) (horder_in_rcY hrc)
+    (by omega) hm1_b.2 hm0_fr hm1_fr hm0_Y hm1_Y
+  have hcell_m01 : ∀ j (hj : j ≤ w'.length), m₀ ≤ j → j ≤ m₁ → w'.support[j]'(by omega) ∈ W.cell rc.row rc.col := by
+    intro j hj h1 h2
+    have ⟨hjfr, hjY⟩ := hcont_m01 j hj h1 h2
+    obtain ⟨r, hr, hreq⟩ := List.getElem_of_mem hjY
+    have hr' : r ≤ rc.Y.length := by rw [SimpleGraph.Walk.length_support] at hr; omega
+    have hpr := (hiff r hr').mp (hreq ▸ hjfr)
+    exact hreq ▸ hcell r hr' hpr.1 hpr.2
+  have hm0_pos : 0 < m₀ := by
+    by_contra h0
+    exact h0_not_fr ((walk_support_getElem_congr w' (i₁ := 0) (i₂ := m₀) (by omega) (by omega) (by omega)).symm ▸ hm0_fr)
+  have hm1_lt : m₁ < w'.length := by
+    by_contra hL
+    exact hL_not_fr ((walk_support_getElem_congr w' (i₁ := w'.length) (i₂ := m₁) (by omega) (by omega) (by omega)).symm ▸ hm1_fr)
+  obtain ⟨hprevY, hprev_d3⟩ := hnbr_same_rc (m₁ := m₀) (m₂ := m₀ - 1) hm0_b.2 (by omega) (Or.inr (by omega)) rc hrc hm0_fr hm0_Y
+  obtain ⟨hnextY, hnext_d3⟩ := hnbr_same_rc (m₁ := m₁) (m₂ := m₁ + 1) hm1_b.2 (by omega) (Or.inl rfl) rc hrc hm1_fr hm1_Y
+  have hm0_d3 : w'.support[m₀]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
+    (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hm0_fr⟩
+  have hm1_d3 : w'.support[m₁]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
+    (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hm1_fr⟩
+  obtain ⟨rp, r0, hrp, hr0, hltp, heqp, heq0⟩ :=
+    horder_in_rcY hrc (i := m₀ - 1) (j := m₀) (by omega) hm0_b.2 (by omega) hprevY hprev_d3 hm0_Y hm0_d3
+  obtain ⟨r1, rn, hr1, hrn, hltn, heq1, heqn⟩ :=
+    horder_in_rcY hrc (i := m₁) (j := m₁ + 1) hm1_b.2 (by omega) (by omega) hm1_Y hm1_d3 hnextY hnext_d3
+  have hr0_in := (hiff r0 hr0).mp (heq0.symm ▸ hm0_fr)
+  have hr1_in := (hiff r1 hr1).mp (heq1.symm ▸ hm1_fr)
+  have hrp_lt : rp < p₁ := by
+    by_contra hge
+    have hprev_fr : w'.support[m₀ - 1]'(by omega) ∈ W.frameVerts ℓ := by
+      rw [← heqp]; exact (hiff rp hrp).mpr ⟨by omega, by omega⟩
+    have hprev_disk : w'.support[m₀ - 1]'(by omega) ∈ I.diskExtVerts W ℓ :=
+      (I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hprev_fr⟩))
+    have ha_lt_m0 : a < m₀ := by
+      by_contra hle; have h_eq : m₀ = a := by omega
+      rcases ha_max with ha0 | ⟨_, hnotD⟩
+      · omega
+      · exact hnotD (by rw [← walk_support_getElem_congr w' (i₁ := m₀ - 1) (i₂ := a - 1) (by omega) (by omega) (by omega)]; exact hprev_disk)
+    have hle_min := (hm01_ext (m₀ - 1) (by omega) (by omega) (by omega) hprev_fr hprevY).1; omega
+  have hrn_gt : p₂ < rn := by
+    by_contra hle
+    have hnext_fr : w'.support[m₁ + 1]'(by omega) ∈ W.frameVerts ℓ := by
+      rw [← heqn]; exact (hiff rn hrn).mpr ⟨by omega, by omega⟩
+    have hnext_disk : w'.support[m₁ + 1]'(by omega) ∈ I.diskExtVerts W ℓ :=
+      (I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hnext_fr⟩))
+    have hm1_lt_b : m₁ < b := by
+      by_contra hge; have h_eq : m₁ = b := by omega
+      rcases hb_max with hbl | ⟨_, hnotD⟩
+      · omega
+      · exact hnotD (by rw [← walk_support_getElem_congr w' (i₁ := m₁ + 1) (i₂ := b + 1) (by omega) (by omega) (by omega)]; exact hnext_disk)
+    have hle_max := (hm01_ext (m₁ + 1) (by omega) (by omega) (by omega) hnext_fr hnextY).2; omega
+  have hcell_to_bounds : ∀ j (hj : j ≤ w'.length), a ≤ j → j ≤ b →
+      w'.support[j]'(by omega) ∈ W.cell rc.row rc.col → m₀ ≤ j ∧ j ≤ m₁ := by
+    intro j hj h1 h2 hcell_j
+    have hj_fr : w'.support[j]'(by omega) ∈ W.frameVerts ℓ :=
+      (W.mem_frameVerts_iff ℓ _).mpr ⟨rc.row, rc.col, rc.hnoose_fr, hcell_j⟩
+    obtain ⟨rc', hrc', hjY', hj_cell'⟩ := hfr_in_cell (List.getElem_mem _) hj_fr
+    have hnoose_eq : (rc'.row, rc'.col) = (rc.row, rc.col) := by
+      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hj_cell' hcell_j
+    have hrc_eq : rc' = rc :=
+      hRC_eq_of_noose ((hLs_mem rc').mp hrc').1 ((hLs_mem rc).mp hrc).1 hnoose_eq
+    exact hm01_ext j hj h1 h2 hj_fr (hrc_eq ▸ hjY')
+  refine ⟨rc, hrc, ?_⟩
+  rcases hdir with ⟨hin_L, hin_R⟩ | ⟨hout_L, hout_R⟩
+  · have hprev_out : w'.support[m₀ - 1]'(by omega) ∉ I.diskExtVerts W ℓ := by
+      rw [← heqp]; exact hin_L rp hrp hrp_lt
+    have hnext_in : w'.support[m₁ + 1]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
+      rw [← heqn]; exact hin_R rn hrn hrn_gt
+    clear heqp heq0 heq1 heqn
+    have hm0_eq_a : m₀ = a := by
+      by_contra hne; exact hprev_out (hab_disk (m₀ - 1) (by omega) (by omega) (by omega))
+    have hm1_lt_b : m₁ < b := by
+      by_contra hge; have h_eq : m₁ = b := by omega
+      rcases hb_max with hbl | ⟨_, hnotD⟩
+      · omega
+      · exact hnotD (by rw [← walk_support_getElem_congr w' (i₁ := m₁ + 1) (i₂ := b + 1) (by omega) (by omega) (by omega)]; exact I.diskExtVerts_mono W (by omega) hnext_in)
+    left
+    refine ⟨m₁, by omega, hm1_lt_b, hm1_ge,
+      fun j hj h1 h2 => ⟨hcell_m01 j hj (by omega) h2, (hcont_m01 j hj (by omega) h2).1⟩,
+      fun j hj h1 h2 hcell_j => by have := (hcell_to_bounds j hj (by omega) h2 hcell_j).2; omega,
+      ⟨by omega, by rw [← walk_support_getElem_congr w' (i₁ := m₀ - 1) (i₂ := a - 1) (by omega) (by omega) (by omega)]; exact hprev_out⟩⟩
+  · have hprev_in : w'.support[m₀ - 1]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
+      rw [← heqp]; exact hout_L rp hrp hrp_lt
+    have hnext_out : w'.support[m₁ + 1]'(by omega) ∉ I.diskExtVerts W ℓ := by
+      rw [← heqn]; exact hout_R rn hrn hrn_gt
+    clear heqp heq0 heq1 heqn
+    have hm1_eq_b : m₁ = b := by
+      by_contra hne; exact hnext_out (hab_disk (m₁ + 1) (by omega) (by omega) (by omega))
+    have ha_lt_m0 : a < m₀ := by
+      by_contra hle; have h_eq : m₀ = a := by omega
+      rcases ha_max with ha0 | ⟨_, hnotD⟩
+      · omega
+      · exact hnotD (by rw [← walk_support_getElem_congr w' (i₁ := m₀ - 1) (i₂ := a - 1) (by omega) (by omega) (by omega)]; exact I.diskExtVerts_mono W (by omega) hprev_in)
+    right
+    refine ⟨m₀, ha_lt_m0, by omega, hm0_le,
+      fun j hj h1 h2 => ⟨hcell_m01 j hj h1 (by omega), (hcont_m01 j hj h1 (by omega)).1⟩,
+      fun j hj h1 h2 hcell_j => by have := (hcell_to_bounds j hj h1 (by omega) hcell_j).1; omega,
+      ⟨by omega, by rw [← walk_support_getElem_congr w' (i₁ := m₁ + 1) (i₂ := b + 1) (by omega) (by omega) (by omega)]; exact hnext_out⟩⟩
+
+private theorem untangled_cond4 (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    (hℓd₁ : ℓ + d₁ < q) (hd₁α : d₁ + α < ℓ) (hd₁3 : 3 ≤ d₁)
+    {H : RootedGraph} {M M_new : RootedTopoMinor H I.G}
+    (htf : I.IsWitnessTermFree W ℓ d₁ M)
+    (htf_new_3 : I.IsWitnessTermFree W ℓ 3 M_new)
+    (RC : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (hRC_disj_mem : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC →
+      ((rc₁.row, rc₁.col) ≠ (rc₂.row, rc₂.col) ∨ rc₁.e ≠ rc₂.e) →
+      (∀ x ∈ rc₁.Y.support, x ∉ rc₂.Y.support) ∧ (rc₁.row, rc₁.col) ≠ (rc₂.row, rc₂.col))
+    (hRC_eq_of_noose : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC →
+      (rc₁.row, rc₁.col) = (rc₂.row, rc₂.col) → rc₁ = rc₂)
+    {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+    (Ls : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (hLs_mem : ∀ rc, rc ∈ Ls ↔ rc ∈ RC ∧ rc.e = (u, v))
+    (hfr_in_cell : ∀ {x : ℕ},
+      x ∈ ((I.repWitness M_new).varphi u v huv hadj).support → x ∈ W.frameVerts ℓ →
+      ∃ rc ∈ Ls, x ∈ rc.Y.support ∧ x ∈ W.cell rc.row rc.col)
+    (hnbr_same_rc : ∀ {m₁ m₂ : ℕ}
+      (hm1 : m₁ ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+      (hm2 : m₂ ≤ ((I.repWitness M_new).varphi u v huv hadj).length),
+      (m₂ = m₁ + 1 ∨ m₁ = m₂ + 1) → ∀ rc ∈ Ls,
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ →
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support ∧
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃)
+    (horder_in_rcY : ∀ {rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)}, rc ∈ Ls →
+      ∀ {i j : ℕ} (hi : i ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+        (hj : j ≤ ((I.repWitness M_new).varphi u v huv hadj).length), i < j →
+      ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ∃ (r₁ r₂ : ℕ) (hr1 : r₁ ≤ rc.Y.length) (hr2 : r₂ ≤ rc.Y.length), r₁ < r₂ ∧
+        rc.Y.support[r₁]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+          ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+        rc.Y.support[r₂]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+          ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    (k : ℕ) (hk : k ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+    (hk_fr : ((I.repWitness M_new).varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ) :
+    ∃ a b : ℕ, a ≤ k ∧ k ≤ b ∧
+      (I.IsDiskSeg W ℓ (I.repWitness M_new) (u, v) a b ∨
+       I.IsDanglingDiskSeg W ℓ (I.repWitness M_new) (u, v) a b) := by
+  classical
+  set M_new' := I.repWitness M_new
+  set w' := M_new'.varphi u v huv hadj
+  have hw'_len_eq : w'.length = ((I.repWitness M_new).varphi u v huv hadj).length := rfl
+  have hlen_w' := SimpleGraph.Walk.length_support w'
+  have hℓ1 : 1 ≤ ℓ := by omega
+  have hℓq : ℓ < q := by omega
+  have hk_disk : w'.support[k]'(by omega) ∈ I.diskExtVerts W ℓ :=
+    (I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hk_fr⟩))
+  have hex_a : ∃ (a : ℕ) (_ : a ≤ k),
+      (∀ m (hm : m ≤ w'.length), a ≤ m → m ≤ k → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ) ∧
+      (a = 0 ∨ ∃ ha0 : 0 < a, w'.support[a - 1]'(by omega) ∉ I.diskExtVerts W ℓ) := by
+    let Sa := (Finset.range (k + 1)).filter fun t =>
+      t ≤ k ∧ ∀ m (hm : m ≤ w'.length), t ≤ m → m ≤ k → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ
+    have hne : Sa.Nonempty :=
+      ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), le_rfl, fun m hm h1 h2 => by
+        rw [walk_support_getElem_congr w' (i₁ := m) (i₂ := k) (by omega) (by omega) (by omega)]; exact hk_disk⟩⟩
+    let a := Sa.min' hne
+    have ha_mem := Finset.mem_filter.mp (Finset.min'_mem Sa hne)
+    refine ⟨a, ha_mem.2.1, ha_mem.2.2, ?_⟩
+    by_cases ha0 : a = 0
+    · exact Or.inl ha0
+    · right; refine ⟨by omega, fun hprev => ?_⟩
+      have ha1_mem : a - 1 ∈ Sa := by
+        refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, fun m hm h1 h2 => ?_⟩
+        by_cases hma : m = a - 1
+        · rw [walk_support_getElem_congr w' (i₁ := m) (i₂ := a - 1) (by omega) (by omega) hma]; exact hprev
+        · exact ha_mem.2.2 m hm (by omega) h2
+      have := Finset.min'_le Sa (a - 1) ha1_mem; omega
+  have hex_b : ∃ (b : ℕ) (_ : k ≤ b) (_ : b ≤ w'.length),
+      (∀ m (hm : m ≤ w'.length), k ≤ m → m ≤ b → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ) ∧
+      (b = w'.length ∨ ∃ hbl : b < w'.length, w'.support[b + 1]'(by omega) ∉ I.diskExtVerts W ℓ) := by
+    let Sb := (Finset.range (w'.length + 1)).filter fun t =>
+      k ≤ t ∧ t ≤ w'.length ∧ ∀ m (hm : m ≤ w'.length), k ≤ m → m ≤ t → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ
+    have hne : Sb.Nonempty :=
+      ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), le_rfl, hk, fun m hm h1 h2 => by
+        rw [walk_support_getElem_congr w' (i₁ := m) (i₂ := k) (by omega) (by omega) (by omega)]; exact hk_disk⟩⟩
+    let b := Sb.max' hne
+    have hb_mem := Finset.mem_filter.mp (Finset.max'_mem Sb hne)
+    refine ⟨b, hb_mem.2.1, hb_mem.2.2.1, hb_mem.2.2.2, ?_⟩
+    by_cases hbl : b = w'.length
+    · exact Or.inl hbl
+    · right; refine ⟨by omega, fun hnext => ?_⟩
+      have hb1_mem : b + 1 ∈ Sb := by
+        refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, by omega, fun m hm h1 h2 => ?_⟩
+        by_cases hmb : m = b + 1
+        · rw [walk_support_getElem_congr w' (i₁ := m) (i₂ := b + 1) (by omega) (by omega) hmb]; exact hnext
+        · exact hb_mem.2.2.2 m hm h1 (by omega)
+      have := Finset.le_max' Sb (b + 1) hb1_mem; omega
+  obtain ⟨a, hak, ha_disk, ha_max⟩ := hex_a
+  obtain ⟨b, hkb, hb_le, hb_disk, hb_max⟩ := hex_b
+  have hab_disk : ∀ m (hm : m ≤ w'.length), a ≤ m → m ≤ b → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ := fun m hm h1 h2 =>
+    if hmk : m ≤ k then ha_disk m hm h1 hmk else hb_disk m hm (by omega) h2
+  have h0_not_fr : w'.support[0]'(by omega) ∉ W.frameVerts ℓ := by
+    rw [walk_support_zero w']; intro hfr
+    exact htf_new_3.1 (M_new.phi u) (Finset.mem_image.mpr ⟨u, (H.graph.adj_verts u v hadj).1, rfl⟩)
+      ((I.mem_extRegion_iff (W.frameBandVerts ℓ 3) _).mpr (Or.inl ((W.mem_frameBandVerts_iff ℓ 3 _).mpr ⟨ℓ, by omega, by omega, hfr⟩)))
+  have hL_not_fr : w'.support[w'.length]'(by omega) ∉ W.frameVerts ℓ := by
+    rw [walk_support_last w']; intro hfr
+    exact htf_new_3.1 (M_new.phi v) (Finset.mem_image.mpr ⟨v, (H.graph.adj_verts u v hadj).2, rfl⟩)
+      ((I.mem_extRegion_iff (W.frameBandVerts ℓ 3) _).mpr (Or.inl ((W.mem_frameBandVerts_iff ℓ 3 _).mpr ⟨ℓ, by omega, by omega, hfr⟩)))
+  have hhit_flush := fun {m : ℕ} (hm : m ≤ w'.length) (ham : a ≤ m) (hmb : m ≤ b)
+      (hm_fr : w'.support[m]'(by omega) ∈ W.frameVerts ℓ) =>
+    I.untangled_hit_flush W hd₁3 hd₁α htf RC hRC_eq_of_noose huv hadj Ls hLs_mem
+      hfr_in_cell hnbr_same_rc horder_in_rcY (by omega) hb_le h0_not_fr hL_not_fr hab_disk ha_max hb_max hm ham hmb hm_fr
+  have hstep_apex : ∀ {i₁ i₂ : ℕ} (h1 : i₁ ≤ w'.length) (h2 : i₂ ≤ w'.length),
+      (i₂ = i₁ + 1 ∨ i₁ = i₂ + 1) → a ≤ i₁ → i₁ ≤ b →
+      w'.support[i₁]'(by omega) ∉ W.frameVerts ℓ →
+      w'.support[i₂]'(by omega) ∉ I.diskExtVerts W ℓ →
+      w'.support[i₂]'(by omega) ∈ I.A := by
+    intro i₁ i₂ h1 h2 hadj_i hi1a hi1b h1_notfr h2_out
+    by_contra h2_notA
+    have h1_in : w'.support[i₁]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) :=
+      I.untangled_diskExt_sdiff_frame W hℓ1 htf_new_3
+        (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
+        (hab_disk i₁ h1 hi1a hi1b) h1_notfr
+    have h1_notA : w'.support[i₁]'(by omega) ∉ I.A := fun hA =>
+      (I.diskExtVerts_disjoint_A W (ℓ - 1)) (Finset.mem_inter.mpr ⟨h1_in, hA⟩)
+    have h2_notfr : w'.support[i₂]'(by omega) ∉ W.frameVerts ℓ := fun hfr =>
+      h2_out ((I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hfr⟩)))
+    have he_12 : s(w'.support[i₁]'(by omega), w'.support[i₂]'(by omega)) ∈ w'.edges := by
+      rcases hadj_i with rfl | rfl
+      · exact (walk_mem_edges_iff w' _).mpr ⟨i₁, by omega, rfl⟩
+      · rw [Sym2.eq_swap]; exact (walk_mem_edges_iff w' _).mpr ⟨i₂, by omega, rfl⟩
+    have h2_in := (I.diskExtVerts_step_iff W hℓ1 hℓq htf_new_3
+      (realization_adj_of_mem_edges_u M_new' huv hadj he_12) h1_notfr h2_notfr h1_notA h2_notA).mp h1_in
+    exact h2_out (I.diskExtVerts_mono W (by omega) h2_in)
+  refine ⟨a, b, hak, hkb, ?_⟩
+  by_cases ha_fr : w'.support[a]'(by omega) ∈ W.frameVerts ℓ
+  · obtain ⟨rcL, hrcL, hL_cases⟩ := hhit_flush (by omega) le_rfl (by omega) ha_fr
+    rcases hL_cases with ⟨a', haa', ha'b, _, hL_in, hL_out, ha_prev⟩ | ⟨b', hab', _, hb'a, _⟩
+    · by_cases hb_fr : w'.support[b]'(by omega) ∈ W.frameVerts ℓ
+      · obtain ⟨rcR, hrcR, hR_cases⟩ := hhit_flush hb_le (by omega) le_rfl hb_fr
+        rcases hR_cases with ⟨a'', _, ha''b, hba'', _⟩ | ⟨b', hab', hb'b, _, hR_in, hR_out, hb_next⟩
+        · omega
+        · have hne_LR : (rcL.row, rcL.col) ≠ (rcR.row, rcR.col) := fun heq =>
+            hL_out b hb_le ha'b le_rfl (by rw [(Prod.mk.inj heq).1, (Prod.mk.inj heq).2]; exact (hR_in b hb_le hb'b le_rfl).1)
+          have ha'_lt_b' : a' < b' := by
+            by_contra hge
+            exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne_LR)
+              (hL_in a' (by omega) haa' le_rfl).1 (hR_in a' (by omega) (by omega) (by omega)).1
+          have ha'1_lt_b' : a' + 1 < b' := by
+            by_contra hge
+            have heq_b' : b' = a' + 1 := by omega
+            have ha'_fr := (hL_in a' (by omega) haa' le_rfl).2
+            have ha'_cell := (hL_in a' (by omega) haa' le_rfl).1
+            obtain ⟨rcL', hrcL', ha'Y', ha'_cell'⟩ := hfr_in_cell (List.getElem_mem (by omega : a' < w'.support.length)) ha'_fr
+            have hrcL_eq : rcL' = rcL := by
+              have hn : (rcL'.row, rcL'.col) = (rcL.row, rcL.col) := by
+                by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) ha'_cell' ha'_cell
+              exact hRC_eq_of_noose ((hLs_mem rcL').mp hrcL').1 ((hLs_mem rcL).mp hrcL).1 hn
+            have hnbr := (hnbr_same_rc (m₁ := a') (m₂ := a' + 1) (by omega) (by omega) (Or.inl rfl) rcL hrcL ha'_fr (hrcL_eq ▸ ha'Y')).1
+            have hb'_fr := (hR_in b' (by omega) le_rfl hb'b).2
+            have hb'_cell := (hR_in b' (by omega) le_rfl hb'b).1
+            obtain ⟨rcR', hrcR', hb'Y', hb'_cell'⟩ := hfr_in_cell (List.getElem_mem (by omega : b' < w'.support.length)) hb'_fr
+            have hrcR_eq : rcR' = rcR := by
+              have hn : (rcR'.row, rcR'.col) = (rcR.row, rcR.col) := by
+                by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hb'_cell' hb'_cell
+              exact hRC_eq_of_noose ((hLs_mem rcR').mp hrcR').1 ((hLs_mem rcR).mp hrcR).1 hn
+            have hdisj_LR := (hRC_disj_mem ((hLs_mem rcL).mp hrcL).1 ((hLs_mem rcR).mp hrcR).1 (Or.inl hne_LR)).1
+            exact hdisj_LR _ hnbr (by rw [walk_support_getElem_congr w' (i₁ := a' + 1) (i₂ := b') (by omega) (by omega) heq_b'.symm]; exact hrcR_eq ▸ hb'Y')
+          have hmid_disk : ∀ j (hj : j ≤ w'.length), a' < j → j < b' → w'.support[j]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
+            intro j hj h1 h2
+            apply I.untangled_diskExt_sdiff_frame W hℓ1 htf_new_3
+              (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
+              (hab_disk j hj (by omega) (by omega))
+            intro hj_fr
+            obtain ⟨rcJ, _, hJ_cases⟩ := hhit_flush hj (by omega) (by omega) hj_fr
+            rcases hJ_cases with ⟨aJ, haaJ, _, hjaJ, hJ_in, _, _⟩ | ⟨bJ, _, hbJb, hbJj, hJ_in, _, _⟩
+            · have heq : (rcJ.row, rcJ.col) = (rcL.row, rcL.col) := by
+                by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne)
+                  (hJ_in a (by omega) le_rfl haaJ).1 (hL_in a (by omega) le_rfl haa').1
+              exact hL_out j hj h1 (by omega) (by rw [← (Prod.mk.inj heq).1, ← (Prod.mk.inj heq).2]; exact (hJ_in j hj (by omega) hjaJ).1)
+            · have heq : (rcJ.row, rcJ.col) = (rcR.row, rcR.col) := by
+                by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne)
+                  (hJ_in b hb_le hbJb le_rfl).1 (hR_in b hb_le hb'b le_rfl).1
+              exact hR_out j hj (by omega) h2 (by rw [← (Prod.mk.inj heq).1, ← (Prod.mk.inj heq).2]; exact (hJ_in j hj hbJj (by omega)).1)
+          exact Or.inl ⟨hℓ1, ⟨huv, hadj⟩, by omega, hb_le,
+            ⟨(rcL.row, rcL.col), (rcR.row, rcR.col), rcL.hnoose_fr, rcR.hnoose_fr, hne_LR,
+             a', b', haa', ha'1_lt_b', hb'b,
+             fun j hj h1 h2 => (hL_in j hj h1 h2).1, hmid_disk, fun j hj h1 h2 => (hR_in j hj h1 h2).1⟩,
+            ha_prev, hb_next⟩
+      · have hmid_disk : ∀ j (hj : j ≤ w'.length), a' < j → j ≤ b → w'.support[j]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
+          intro j hj h1 h2
+          apply I.untangled_diskExt_sdiff_frame W hℓ1 htf_new_3
+            (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
+            (hab_disk j hj (by omega) h2)
+          intro hj_fr
+          obtain ⟨rcJ, _, hJ_cases⟩ := hhit_flush hj (by omega) h2 hj_fr
+          rcases hJ_cases with ⟨aJ, haaJ, _, hjaJ, hJ_in, _, _⟩ | ⟨bJ, _, hbJb, _, hJ_in, _, _⟩
+          · have heq : (rcJ.row, rcJ.col) = (rcL.row, rcL.col) := by
+              by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne)
+                (hJ_in a (by omega) le_rfl haaJ).1 (hL_in a (by omega) le_rfl haa').1
+            exact hL_out j hj h1 h2 (by rw [← (Prod.mk.inj heq).1, ← (Prod.mk.inj heq).2]; exact (hJ_in j hj (by omega) hjaJ).1)
+          · exact hb_fr (hJ_in b hb_le hbJb le_rfl).2
+        exact Or.inr ⟨hℓ1, ⟨huv, hadj⟩, by omega, hb_le,
+          Or.inl ⟨hb_max.imp id (fun ⟨hbl, hnext⟩ => ⟨hbl, hstep_apex hb_le (by omega) (Or.inl rfl) (by omega) le_rfl hb_fr hnext⟩),
+            ha_prev, (rcL.row, rcL.col), rcL.hnoose_fr,
+            a', haa', ha'b, fun j hj h1 h2 => (hL_in j hj h1 h2).1, hmid_disk⟩⟩
+    · omega
+  · obtain ⟨rcK, _, hK_cases⟩ := hhit_flush hk hak hkb hk_fr
+    rcases hK_cases with ⟨a', haa', _, _, hK_in, _, _⟩ | ⟨b', hab', hb'b, _, hR_in, hR_out, hb_next⟩
+    · exact absurd (hK_in a (by omega) le_rfl haa').2 ha_fr
+    · have hmid_disk : ∀ j (hj : j ≤ w'.length), a ≤ j → j < b' → w'.support[j]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
+        intro j hj h1 h2
+        apply I.untangled_diskExt_sdiff_frame W hℓ1 htf_new_3
+          (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
+          (hab_disk j hj h1 (by omega))
+        intro hj_fr
+        obtain ⟨rcJ, _, hJ_cases⟩ := hhit_flush hj h1 (by omega) hj_fr
+        rcases hJ_cases with ⟨aJ, haaJ, _, _, hJ_in, _, _⟩ | ⟨bJ, _, hbJb, hbJj, hJ_in, _, _⟩
+        · exact ha_fr (hJ_in a (by omega) le_rfl haaJ).2
+        · have heq : (rcJ.row, rcJ.col) = (rcK.row, rcK.col) := by
+            by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne)
+              (hJ_in b hb_le hbJb le_rfl).1 (hR_in b hb_le hb'b le_rfl).1
+          exact hR_out j hj h1 h2 (by rw [← (Prod.mk.inj heq).1, ← (Prod.mk.inj heq).2]; exact (hJ_in j hj hbJj (by omega)).1)
+      exact Or.inr ⟨hℓ1, ⟨huv, hadj⟩, by omega, hb_le,
+        Or.inr ⟨ha_max.imp id (fun ⟨ha0, hprev⟩ => ⟨ha0, hstep_apex (by omega) (by omega) (Or.inr (by omega)) le_rfl (by omega) ha_fr hprev⟩),
+          hb_next, (rcK.row, rcK.col), rcK.hnoose_fr,
+          b', hab', hb'b, hmid_disk, fun j hj h1 h2 => (hR_in j hj h1 h2).1⟩⟩
+
+private theorem untangled_seg_max (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ : ℕ}
+    {H : RootedGraph} {M_new' : RootedTopoMinor H I.repGraph}
+    {e₁ : ℕ × ℕ} (hp1 : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2)
+    {a b : ℕ} (hseg : I.IsDiskSeg W ℓ M_new' e₁ a b ∨ I.IsDanglingDiskSeg W ℓ M_new' e₁ a b) :
+    ∃ (hab : a < b) (hb : b ≤ (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).length),
+      (∀ m (hm : m ≤ (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).length), a ≤ m → m ≤ b →
+        (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.diskExtVerts W ℓ) ∧
+      (a = 0 ∨ ∃ ha0 : 0 < a,
+        (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).support[a - 1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ I.diskExtVerts W ℓ) ∧
+      (b = (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).length ∨ ∃ hbl : b < (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).length,
+        (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).support[b + 1]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ I.diskExtVerts W ℓ) := by
+  classical
+  have hcell_D : ∀ {p : Fin (2 * q) × Fin (2 * q)} {x : ℕ}, Workspace.inFrame q ℓ p.1 p.2 → x ∈ W.cell p.1 p.2 → x ∈ I.diskExtVerts W ℓ :=
+    fun {p x} hfr hc => (I.mem_diskExtVerts_iff W ℓ x).mpr (Or.inl ((W.mem_diskVerts_iff ℓ x).mpr ⟨ℓ, le_rfl, (W.mem_frameVerts_iff ℓ x).mpr ⟨p.1, p.2, hfr, hc⟩⟩))
+  have hA_notD : ∀ {x : ℕ}, x ∈ I.A → x ∉ I.diskExtVerts W ℓ := fun hA hD =>
+    I.diskExtVerts_disjoint_A W ℓ (Finset.mem_inter.mpr ⟨hD, hA⟩)
+  rcases hseg with ⟨_, _, hab, hb, ⟨pu, pv, hpu, hpv, _, a', b', haa', ha'b', hb'b, h1, h2, h3⟩, ha_p, hb_n⟩ |
+                    ⟨_, _, hab, hb, ⟨hbA, ha_p, pu, hpu, a', haa', ha'b, h1, h2⟩ | ⟨haA, hb_n, pv, hpv, b', hab', hb'b, h1, h2⟩⟩
+  · refine ⟨hab, hb, fun m hm hm1 hm2 => ?_, Or.inr ha_p, Or.inr hb_n⟩
+    by_cases hle1 : m ≤ a'
+    · exact hcell_D hpu (h1 m hm hm1 hle1)
+    · by_cases hlt2 : m < b'
+      · exact I.diskExtVerts_mono W (by omega) (h2 m hm (by omega) hlt2)
+      · exact hcell_D hpv (h3 m hm (by omega) hm2)
+  · refine ⟨hab, hb, fun m hm hm1 hm2 => ?_, Or.inr ha_p, hbA.imp id (fun ⟨hbl, hA⟩ => ⟨hbl, hA_notD hA⟩)⟩
+    by_cases hle1 : m ≤ a'
+    · exact hcell_D hpu (h1 m hm hm1 hle1)
+    · exact I.diskExtVerts_mono W (by omega) (h2 m hm (by omega) hm2)
+  · refine ⟨hab, hb, fun m hm hm1 hm2 => ?_, haA.imp id (fun ⟨ha0, hA⟩ => ⟨ha0, hA_notD hA⟩), Or.inr hb_n⟩
+    by_cases hlt1 : m < b'
+    · exact I.diskExtVerts_mono W (by omega) (h1 m hm hm1 hlt1)
+    · exact hcell_D hpv (h2 m hm (by omega) hm2)
+
+private theorem untangled_cond5 (I : FlpszInstance) {q : ℕ}
+    (W : Workspace I.D.plane (2 * q)) {ℓ d₁ d₃ α : ℕ}
+    {H : RootedGraph} {M M_new : RootedTopoMinor H I.G}
+    (RC : List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (LsF : ∀ (u v : ℕ), u < v → H.graph.adj.Adj u v → List (ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)))
+    (hRC_eq_of_noose : ∀ {rc₁ rc₂}, rc₁ ∈ RC → rc₂ ∈ RC →
+      (rc₁.row, rc₁.col) = (rc₂.row, rc₂.col) → rc₁ = rc₂)
+    (hLsF_mem : ∀ u v huv hadj rc, rc ∈ LsF u v huv hadj ↔ rc ∈ RC ∧ rc.e = (u, v))
+    (hfr_in_cell : ∀ {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v) {x : ℕ},
+      x ∈ ((I.repWitness M_new).varphi u v huv hadj).support → x ∈ W.frameVerts ℓ →
+      ∃ rc ∈ LsF u v huv hadj, x ∈ rc.Y.support ∧ x ∈ W.cell rc.row rc.col)
+    (hnbr_same_rc : ∀ {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+      {m₁ m₂ : ℕ} (hm1 : m₁ ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+      (hm2 : m₂ ≤ ((I.repWitness M_new).varphi u v huv hadj).length),
+      (m₂ = m₁ + 1 ∨ m₁ = m₂ + 1) → ∀ rc ∈ LsF u v huv hadj,
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ →
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support ∧
+      ((I.repWitness M_new).varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃)
+    (horder_in_rcY : ∀ {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+      {rc : ReroutedCrossing I W ℓ d₁ d₃ α (I.repWitness M)}, rc ∈ LsF u v huv hadj →
+      ∀ {i j : ℕ} (hi : i ≤ ((I.repWitness M_new).varphi u v huv hadj).length)
+        (hj : j ≤ ((I.repWitness M_new).varphi u v huv hadj).length), i < j →
+      ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
+      ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
+      ∃ (r₁ r₂ : ℕ) (hr1 : r₁ ≤ rc.Y.length) (hr2 : r₂ ≤ rc.Y.length), r₁ < r₂ ∧
+        rc.Y.support[r₁]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+          ((I.repWitness M_new).varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
+        rc.Y.support[r₂]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+          ((I.repWitness M_new).varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega))
+    (i j : Fin (2 * q)) (hij_fr : Workspace.inFrame q ℓ i j)
+    (e₁ e₂ : ℕ × ℕ) (a₁ b₁ a₂ b₂ : ℕ)
+    (hseg1 : I.IsDiskSeg W ℓ (I.repWitness M_new) e₁ a₁ b₁ ∨ I.IsDanglingDiskSeg W ℓ (I.repWitness M_new) e₁ a₁ b₁)
+    (hseg2 : I.IsDiskSeg W ℓ (I.repWitness M_new) e₂ a₂ b₂ ∨ I.IsDanglingDiskSeg W ℓ (I.repWitness M_new) e₂ a₂ b₂)
+    (hhit1 : ∃ (hp₁ : e₁.1 < e₁.2 ∧ H.graph.adj.Adj e₁.1 e₁.2) (k₁ : ℕ)
+      (hk₁ : k₁ ≤ ((I.repWitness M_new).varphi e₁.1 e₁.2 hp₁.1 hp₁.2).length),
+      a₁ ≤ k₁ ∧ k₁ ≤ b₁ ∧
+      ((I.repWitness M_new).varphi e₁.1 e₁.2 hp₁.1 hp₁.2).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell i j)
+    (hhit2 : ∃ (hp₂ : e₂.1 < e₂.2 ∧ H.graph.adj.Adj e₂.1 e₂.2) (k₂ : ℕ)
+      (hk₂ : k₂ ≤ ((I.repWitness M_new).varphi e₂.1 e₂.2 hp₂.1 hp₂.2).length),
+      a₂ ≤ k₂ ∧ k₂ ≤ b₂ ∧
+      ((I.repWitness M_new).varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell i j) :
+    e₁ = e₂ ∧ a₁ = a₂ ∧ b₁ = b₂ := by
+  classical
+  rcases hhit1 with ⟨hp1, k₁, hk1, ha1k, hk1b, hk1_cell⟩
+  rcases hhit2 with ⟨hp2, k₂, hk2, ha2k, hk2b, hk2_cell⟩
+  set M_new' := I.repWitness M_new
+  have hk1_fr : (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ :=
+    (W.mem_frameVerts_iff ℓ _).mpr ⟨i, j, hij_fr, hk1_cell⟩
+  have hk2_fr : (M_new'.varphi e₂.1 e₂.2 hp2.1 hp2.2).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ :=
+    (W.mem_frameVerts_iff ℓ _).mpr ⟨i, j, hij_fr, hk2_cell⟩
+  obtain ⟨rc₁, hrc1, hk1Y, hk1_rc⟩ := hfr_in_cell hp1.1 hp1.2 (List.getElem_mem _) hk1_fr
+  obtain ⟨rc₂, hrc2, hk2Y, hk2_rc⟩ := hfr_in_cell hp2.1 hp2.2 (List.getElem_mem _) hk2_fr
+  have hnoose1 : (rc₁.row, rc₁.col) = (i, j) := by
+    by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hk1_rc hk1_cell
+  have hnoose2 : (rc₂.row, rc₂.col) = (i, j) := by
+    by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hk2_rc hk2_cell
+  have hrc_eq : rc₁ = rc₂ :=
+    hRC_eq_of_noose ((hLsF_mem e₁.1 e₁.2 hp1.1 hp1.2 rc₁).mp hrc1).1
+                    ((hLsF_mem e₂.1 e₂.2 hp2.1 hp2.2 rc₂).mp hrc2).1 (hnoose1.trans hnoose2.symm)
+  have he_eq : e₁ = e₂ :=
+    ((hLsF_mem e₁.1 e₁.2 hp1.1 hp1.2 rc₁).mp hrc1).2.symm.trans
+      ((congrArg ReroutedCrossing.e hrc_eq).trans ((hLsF_mem e₂.1 e₂.2 hp2.1 hp2.2 rc₂).mp hrc2).2)
+  subst he_eq
+  refine ⟨rfl, ?_⟩
+  let w' := M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2
+  have hw'_len_m : w'.length = (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).length := rfl
+  have hw'_len_eq : w'.length = ((I.repWitness M_new).varphi e₁.1 e₁.2 hp1.1 hp1.2).length := rfl
+  have hk1' : k₁ ≤ w'.length := hk1
+  have hk2' : k₂ ≤ w'.length := hk2
+  have hlen_w' : w'.support.length = w'.length + 1 := SimpleGraph.Walk.length_support w'
+  obtain ⟨hab1, hb1_le, h1_in, h1_L, h1_R⟩ := I.untangled_seg_max W hp1 hseg1
+  obtain ⟨hab2, hb2_le, h2_in, h2_L, h2_R⟩ := I.untangled_seg_max W hp1 hseg2
+  have hbetween_in : ∀ m (hm : m ≤ w'.length), min k₁ k₂ ≤ m → m ≤ max k₁ k₂ → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ := by
+    intro m hm h1 h2
+    let lo := min k₁ k₂; let hi := max k₁ k₂
+    have hlo_hi_le : lo ≤ hi ∧ hi ≤ w'.length := by dsimp only [lo, hi]; omega
+    have hlo_hi_props : w'.support[lo]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[hi]'(by omega) ∈ W.frameVerts ℓ ∧
+        w'.support[lo]'(by omega) ∈ rc₁.Y.support ∧ w'.support[hi]'(by omega) ∈ rc₁.Y.support := by
+      rcases le_total k₁ k₂ with hle | hle
+      · have hlo_e : lo = k₁ := min_eq_left hle; have hhi_e : hi = k₂ := max_eq_right hle
+        exact ⟨(walk_support_getElem_congr w' (by omega) (by omega) hlo_e).symm ▸ hk1_fr,
+               (walk_support_getElem_congr w' (by omega) (by omega) hhi_e).symm ▸ hk2_fr,
+               (walk_support_getElem_congr w' (by omega) (by omega) hlo_e).symm ▸ hk1Y,
+               (walk_support_getElem_congr w' (by omega) (by omega) hhi_e).symm ▸ (hrc_eq ▸ hk2Y)⟩
+      · have hlo_e : lo = k₂ := min_eq_right hle; have hhi_e : hi = k₁ := max_eq_left hle
+        exact ⟨(walk_support_getElem_congr w' (by omega) (by omega) hlo_e).symm ▸ hk2_fr,
+               (walk_support_getElem_congr w' (by omega) (by omega) hhi_e).symm ▸ hk1_fr,
+               (walk_support_getElem_congr w' (by omega) (by omega) hlo_e).symm ▸ (hrc_eq ▸ hk2Y),
+               (walk_support_getElem_congr w' (by omega) (by omega) hhi_e).symm ▸ hk1Y⟩
+    have hm_fr := (I.rc_frame_interval_cont W w' rc₁
+      (fun hm1 hm2 h => hnbr_same_rc hp1.1 hp1.2 hm1 hm2 h rc₁ hrc1)
+      (horder_in_rcY hp1.1 hp1.2 hrc1)
+      hlo_hi_le.1 hlo_hi_le.2 hlo_hi_props.1 hlo_hi_props.2.1 hlo_hi_props.2.2.1 hlo_hi_props.2.2.2 m hm h1 h2).1
+    exact (I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hm_fr⟩))
+  have hall_union : ∀ m (hm : m ≤ w'.length), min a₁ a₂ ≤ m → m ≤ max b₁ b₂ → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ := by
+    intro m hm h1 h2
+    by_cases hm1 : a₁ ≤ m ∧ m ≤ b₁
+    · exact h1_in m hm hm1.1 hm1.2
+    · by_cases hm2 : a₂ ≤ m ∧ m ≤ b₂
+      · exact h2_in m hm hm2.1 hm2.2
+      · exact hbetween_in m hm (by omega) (by omega)
+  constructor
+  · by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · rcases h2_L with ha20 | ⟨ha20, hnot⟩
+      · omega
+      · exact hnot (hall_union (a₂ - 1) (by omega) (by omega) (by omega))
+    · rcases h1_L with ha10 | ⟨ha10, hnot⟩
+      · omega
+      · exact hnot (hall_union (a₁ - 1) (by omega) (by omega) (by omega))
+  · by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hgt
+    · rcases h1_R with hb1L | ⟨hb1L, hnot⟩
+      · omega
+      · exact hnot (hall_union (b₁ + 1) (by omega) (by omega) (by omega))
+    · rcases h2_R with hb2L | ⟨hb2L, hnot⟩
+      · omega
+      · exact hnot (hall_union (b₂ + 1) (by omega) (by omega) (by omega))
+
 /-- Given a single witness `M` that is `(ℓ, d₁)`-terminal-free, `(ℓ, d₁, α)`-vacant, has at most `β`
 crossings per quadrant, and is `(ℓ, d₁, d₂, d₃)`-regret-free, constructs an `(ℓ, 4 * β)`-untangled
 witness `M_new` preserving `phi` and agreeing with `M` outside `I.extRegion (W.frameBandVerts ℓ d₁)`. -/
@@ -3082,9 +4379,7 @@ public theorem build_untangled_witness_of_good (I : FlpszInstance) {q : ℕ}
     have hij : (⟨i, hi⟩ : Fin RC.length) ≠ ⟨j, hj⟩ := fun h => hne (by have := congrArg Fin.val h; subst this; rfl)
     exact (hRC_pw ⟨i, hi⟩ ⟨j, hj⟩ hij).2.1 heq
   have htf_new_3 : I.IsWitnessTermFree W ℓ 3 M_new := I.isWitnessTermFree_of_le W (by omega) htf_new_d1
-  -- Step 5: Verify `IsWitnessUntangled W ℓ (4 * β) M_new`!
   set M_new' := I.repWitness M_new
-  -- Helper: any vertex of `M_new'.varphi u v` in `W.frameBandVerts ℓ d₃` comes from a unique `rc ∈ LsF u v` (and lies in `rc.Y.support`)!
   have huniq_rc_d3 : ∀ {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v) {x : ℕ},
       x ∈ (M_new'.varphi u v huv hadj).support → x ∈ W.frameBandVerts ℓ d₃ →
       ∃ rc ∈ LsF u v huv hadj, x ∈ rc.Y.support ∧
@@ -3105,19 +4400,17 @@ public theorem build_untangled_witness_of_good (I : FlpszInstance) {q : ℕ}
       have hnoose_ne : (rc'.row, rc'.col) ≠ (rc.row, rc.col) := fun h => hne (hRC_eq_of_noose hrc' hrc_RC h)
       exact (hRC_disj_mem hrc' hrc_RC (Or.inl hnoose_ne)).1 x hxY' hxY
     · exact absurd hxd3 hnotd3
-  -- Helper: any vertex of `M_new'.varphi u v` in `W.frameVerts ℓ` lies in `W.cell rc.row rc.col` for its unique `rc`!
   have hfr_in_cell : ∀ {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v) {x : ℕ},
       x ∈ (M_new'.varphi u v huv hadj).support → x ∈ W.frameVerts ℓ →
       ∃ rc ∈ LsF u v huv hadj, x ∈ rc.Y.support ∧ x ∈ W.cell rc.row rc.col := by
     intro u v huv hadj x hx hxfr
     have hxd3 : x ∈ W.frameBandVerts ℓ d₃ := (W.mem_frameBandVerts_iff ℓ d₃ x).mpr ⟨ℓ, by omega, by omega, hxfr⟩
     obtain ⟨rc, hrc, hxY, _⟩ := huniq_rc_d3 huv hadj hx hxd3
-    obtain ⟨p₁, p₂, hp12, hp2, hiff, hcell⟩ := rc.hY_fr_cont
+    obtain ⟨p₁, p₂, _, _, hiff, hcell⟩ := rc.hY_fr_cont
     obtain ⟨m, hm, hmeq⟩ := List.getElem_of_mem hxY
     have hm' : m ≤ rc.Y.length := by rw [SimpleGraph.Walk.length_support] at hm; omega
     have hpm := (hiff m hm').mp (hmeq ▸ hxfr)
     exact ⟨rc, hrc, hxY, hmeq ▸ hcell m hm' hpm.1 hpm.2⟩
-  -- Condition 2: `(I.usedFrameNooses W ℓ M_new').card ≤ 4 * β`
   have hcond2 : (I.usedFrameNooses W ℓ M_new').card ≤ 4 * β := by
     have hsub : I.usedFrameNooses W ℓ M_new' ⊆ (RC.map fun rc => (rc.row, rc.col)).toFinset := by
       intro p hp
@@ -3133,7 +4426,6 @@ public theorem build_untangled_witness_of_good (I : FlpszInstance) {q : ℕ}
       _ ≤ (RC.map fun rc => (rc.row, rc.col)).length := List.toFinset_card_le _
       _ = RC.length := List.length_map _
       _ ≤ 4 * β := hRC_len
-  -- Condition 3: Every used frame noose is a left or right noose
   have hcond3 : ∀ i j : Fin (2 * q), Workspace.inFrame q ℓ i j → I.IsUsedNoose W M_new' i j →
       Workspace.frameSide q ℓ i j = .left ∨ Workspace.frameSide q ℓ i j = .right := by
     intro i j hfr ⟨u, v, huv, hadj, x, hxM, hxij⟩
@@ -3143,704 +4435,28 @@ public theorem build_untangled_witness_of_good (I : FlpszInstance) {q : ℕ}
       by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hxij hxrc
     rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
     exact rc.hnoose_side
-  -- Key helper for Condition 4: every `M_new'`-neighbor of `w'[m] ∈ W.frameVerts ℓ` belongs to the SAME `rc.Y.support`!
-  have hnbr_same_rc : ∀ {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
-      {m₁ m₂ : ℕ} (hm1 : m₁ ≤ (M_new'.varphi u v huv hadj).length) (hm2 : m₂ ≤ (M_new'.varphi u v huv hadj).length),
-      (m₂ = m₁ + 1 ∨ m₁ = m₂ + 1) →
-      ∀ rc ∈ LsF u v huv hadj,
-      (M_new'.varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ →
-      (M_new'.varphi u v huv hadj).support[m₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
-      (M_new'.varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support ∧
-      (M_new'.varphi u v huv hadj).support[m₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ := by
-    intro u v huv hadj m₁ m₂ hm1 hm2 hadj_idx rc hrc hx_fr hxY
-    set w' := M_new'.varphi u v huv hadj
-    set wG_new := M_new.varphi u v huv hadj
-    have hlen_w' := SimpleGraph.Walk.length_support w'
-    set x := w'.support[m₁]'(by omega)
-    set y := w'.support[m₂]'(by omega)
-    have hxy_e : s(x, y) ∈ w'.edges := by
-      rcases hadj_idx with rfl | rfl
-      · exact (walk_mem_edges_iff w' _).mpr ⟨m₁, by omega, rfl⟩
-      · rw [Sym2.eq_swap]; exact (walk_mem_edges_iff w' _).mpr ⟨m₂, by omega, rfl⟩
-    have hxy_p : I.D.plane.adj.Adj x y :=
-      (I.observation_11_1 W ℓ d₁ htf_new_d1).2.2.2 x y (realization_adj_of_mem_edges_u M_new' huv hadj hxy_e)
-        (Or.inl ((W.mem_frameBandVerts_iff ℓ d₁ x).mpr ⟨ℓ, by omega, by omega, hx_fr⟩))
-    have hy_d3 : y ∈ W.frameBandVerts ℓ d₃ := by
-      rcases (W.mem_frameVerts_iff ℓ x).mp hx_fr with ⟨ix, jx, hfr_x, hcx⟩
-      rcases W.observation_10_1 ix jx hcx hxy_p with ⟨iy, jy, hcy, _, _⟩ | ⟨hbnd, _⟩
-      · obtain ⟨ty, hfr_y⟩ := Workspace.exists_inFrame_of_cell q iy jy
-        have hy_fr : y ∈ W.frameVerts ty := (W.mem_frameVerts_iff ty y).mpr ⟨iy, jy, hfr_y, hcy⟩
-        have hst := W.frame_step_le_one hx_fr hy_fr hxy_p
-        exact (W.mem_frameBandVerts_iff ℓ d₃ y).mpr ⟨ty, by omega, by omega, hy_fr⟩
-      · exfalso; rcases hfr_x with ⟨_, hc⟩
-        rcases hc with ⟨hi, _, _⟩ | ⟨hi, _, _⟩ | ⟨hj, _, _⟩ | ⟨hj, _, _⟩ <;> omega
-    obtain ⟨rc₂, hrc2, hyY, hrc2_uniq⟩ := huniq_rc_d3 huv hadj (List.getElem_mem _) hy_d3
-    have hrc_eq : rc₂ = rc := by
-      by_contra hne_rc
-      have hrc_RC := ((hLsF_mem u v huv hadj rc).mp hrc).1
-      have hrc2_RC := ((hLsF_mem u v huv hadj rc₂).mp hrc2).1
-      -- Check if `s(x, y) ∈ wG_new.edges`:
-      by_cases hxyG : s(x, y) ∈ wG_new.edges
-      · have hxy_out : s(x, y) ∈ (wOutF u v huv hadj).edges :=
-          SimpleGraph.Walk.edges_bypass_subset_edges _ ((hvarphi_eq u v huv hadj).2 ▸ hxyG)
-        rcases hOutE u v huv hadj x y hxy_out with ⟨rc₀, hrc0, hYG0⟩ | hunt
-        · have hxY0 : x ∈ rc₀.Y.support := by
-            rcases rc₀.hYG_v x (rc₀.Y_G.fst_mem_support_of_mem_edges hYG0) with h | ⟨F, _, hxI, _⟩
-            · exact h
-            · exact absurd (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts ℓ hx_fr)) (Finset.mem_sdiff.mp hxI).2
-          have hyY0 : y ∈ rc₀.Y.support := by
-            rcases rc₀.hYG_v y (rc₀.Y_G.snd_mem_support_of_mem_edges hYG0) with h | ⟨F, _, hyI, _⟩
-            · exact h
-            · exact absurd (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hy_d3)) (Finset.mem_sdiff.mp hyI).2
-          have hrc0_RC := ((hLsF_mem u v huv hadj rc₀).mp hrc0).1
-          have h1 : rc₀ = rc := by
-            by_contra hne0
-            exact (hRC_disj_mem hrc0_RC hrc_RC (Or.inl (fun h => hne0 (hRC_eq_of_noose hrc0_RC hrc_RC h)))).1 x hxY0 hxY
-          have h2 : rc₀ = rc₂ := hrc2_uniq rc₀ hrc0_RC hyY0
-          exact hne_rc (h2.symm.trans h1)
-        · exact hunt.1 ((W.mem_frameBandVerts_iff ℓ d₃ x).mpr ⟨ℓ, by omega, by omega, hx_fr⟩)
-      · -- `s(x, y) ∉ wG_new.edges`, so the subwalk of `wG_new` between `x` and `y` traverses a flap interior `F`!
-        have hxG0 : x ∈ I.D.G0.verts := I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts ℓ hx_fr)
-        have hyG0 : y ∈ I.D.G0.verts := I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hy_d3)
-        have hlen_rep : (I.repWalk wG_new).length = w'.length := rfl
-        have hcopy_isPath_m : ∀ {a₁ a₂ b₁ b₂ : ℕ} (ha : a₁ = a₂) (hb : b₁ = b₂)
-            (p : I.G.graph.adj.Walk a₁ b₁), p.IsPath → (p.copy ha hb).IsPath := by
-          rintro a₁ _ b₁ _ rfl rfl p hp; exact hp
-        have hex_mid : ∃ w_mid : I.G.graph.adj.Walk x y,
-            w_mid.IsPath ∧ (∀ e ∈ w_mid.edges, e ∈ wG_new.edges) ∧
-            (∀ z ∈ w_mid.support, z ∈ I.D.G0.verts → z = x ∨ z = y) := by
-          have hlen1_supp : ∀ {a b : ℕ} (p : I.repGraph.graph.adj.Walk a b),
-              p.length = 1 → ∀ z ∈ p.support, z = a ∨ z = b := by
-            intro a b p hp z hz
-            cases p with
-            | nil => simp at hp
-            | @cons _ c _ _ rest =>
-              cases rest with
-              | nil => simpa using hz
-              | cons _ _ => simp at hp
-          rcases hadj_idx with rfl | rfl
-          · obtain ⟨_, w₂, hsp1, _, hw2_p, _, hw2_rlen, _, hw2_rget⟩ :=
-              I.split_G_walk_at_rep_idx_full wG_new (M_new.varphi_isPath u v huv hadj) m₁ hm1 hxG0
-            have h1_eq : (I.repWalk w₂).support[1]'(by rw [SimpleGraph.Walk.length_support]; omega) = y := hw2_rget 1 (by omega)
-            obtain ⟨wm, _, hsp2, hwm_p, _, hwm_rlen, _, _, _⟩ :=
-              I.split_G_walk_at_rep_idx_full w₂ hw2_p 1 (by omega) (h1_eq.symm ▸ hyG0)
-            refine ⟨wm.copy rfl h1_eq, hcopy_isPath_m rfl h1_eq wm hwm_p, fun e he => ?_, fun z hz hzG0 => ?_⟩
-            · have he' : e ∈ wm.edges := (SimpleGraph.Walk.edges_copy wm rfl h1_eq) ▸ he
-              rw [hsp1, SimpleGraph.Walk.edges_append]; apply List.mem_append_right
-              rw [hsp2, SimpleGraph.Walk.edges_append]; exact List.mem_append_left _ he'
-            · have hz' : z ∈ wm.support := (SimpleGraph.Walk.support_copy wm rfl h1_eq) ▸ hz
-              have hzr := (I.repWalk_props wm).2.1 z hz' hzG0
-              rcases hlen1_supp (I.repWalk wm) hwm_rlen z hzr with rfl | rfl
-              · exact Or.inl rfl
-              · exact Or.inr h1_eq
-          · obtain ⟨_, w₂, hsp1, _, hw2_p, _, hw2_rlen, _, hw2_rget⟩ :=
-              I.split_G_walk_at_rep_idx_full wG_new (M_new.varphi_isPath u v huv hadj) m₂ hm2 hyG0
-            have h1_eq : (I.repWalk w₂).support[1]'(by rw [SimpleGraph.Walk.length_support]; omega) = x := hw2_rget 1 (by omega)
-            obtain ⟨wm, _, hsp2, hwm_p, _, hwm_rlen, _, _, _⟩ :=
-              I.split_G_walk_at_rep_idx_full w₂ hw2_p 1 (by omega) (h1_eq.symm ▸ hxG0)
-            refine ⟨(wm.copy rfl h1_eq).reverse, (hcopy_isPath_m rfl h1_eq wm hwm_p).reverse, fun e he => ?_, fun z hz hzG0 => ?_⟩
-            · have he1 : e ∈ (wm.copy rfl h1_eq).edges := List.mem_reverse.mp ((SimpleGraph.Walk.edges_reverse (wm.copy rfl h1_eq)) ▸ he)
-              have he' : e ∈ wm.edges := (SimpleGraph.Walk.edges_copy wm rfl h1_eq) ▸ he1
-              rw [hsp1, SimpleGraph.Walk.edges_append]; apply List.mem_append_right
-              rw [hsp2, SimpleGraph.Walk.edges_append]; exact List.mem_append_left _ he'
-            · have hz1 : z ∈ (wm.copy rfl h1_eq).support := List.mem_reverse.mp ((SimpleGraph.Walk.support_reverse (wm.copy rfl h1_eq)) ▸ hz)
-              have hz' : z ∈ wm.support := (SimpleGraph.Walk.support_copy wm rfl h1_eq) ▸ hz1
-              have hzr := (I.repWalk_props wm).2.1 z hz' hzG0
-              rcases hlen1_supp (I.repWalk wm) hwm_rlen z hzr with rfl | rfl
-              · exact Or.inr rfl
-              · exact Or.inl h1_eq
-        obtain ⟨w_mid, hwm_p, hwm_e, hwm_G0⟩ := hex_mid
-        have hxy_ne : x ≠ y := I.D.plane.adj.ne_of_adj hxy_p
-        have hcons_of_ne : ∀ {a b : ℕ} (p : I.G.graph.adj.Walk a b), a ≠ b →
-            ∃ (z₁ : ℕ) (h : I.G.graph.adj.Adj a z₁) (tail : I.G.graph.adj.Walk z₁ b), p = .cons h tail := by
-          intro a b p hne
-          cases p with
-          | nil => exact absurd rfl hne
-          | cons h t => exact ⟨_, h, t, rfl⟩
-        obtain ⟨z₁, hxz1, tail, hwm_eq⟩ := hcons_of_ne w_mid hxy_ne
-        have hwm_p' : (SimpleGraph.Walk.cons hxz1 tail).IsPath := hwm_eq ▸ hwm_p
-        have hwm_e' : ∀ e ∈ (SimpleGraph.Walk.cons hxz1 tail).edges, e ∈ wG_new.edges := fun e he => hwm_e e (hwm_eq.symm ▸ he)
-        have hwm_G0' : ∀ z ∈ (SimpleGraph.Walk.cons hxz1 tail).support, z ∈ I.D.G0.verts → z = x ∨ z = y :=
-          fun z hz => hwm_G0 z (hwm_eq.symm ▸ hz)
-        have hz1_noty : z₁ ≠ y := by
-          rintro rfl
-          exact hxyG (hwm_e' _ (by simp [SimpleGraph.Walk.edges_cons]))
-        have hz1_notG0 : z₁ ∉ I.D.G0.verts := by
-          intro hG0
-          rcases hwm_G0' z₁ (by simp) hG0 with h | h
-          · exact (I.G.graph.adj.ne_of_adj hxz1).symm h
-          · exact hz1_noty h
-        have he1_out : s(x, z₁) ∈ (wOutF u v huv hadj).edges :=
-          SimpleGraph.Walk.edges_bypass_subset_edges _
-            ((hvarphi_eq u v huv hadj).2 ▸ hwm_e' _ (by simp [SimpleGraph.Walk.edges_cons]))
-        have hz1_rc : z₁ ∈ rc.Y_G.support := by
-          rcases hOutE u v huv hadj x z₁ he1_out with ⟨rc₀, hrc0, hYG0⟩ | hunt
-          · have hxY0 : x ∈ rc₀.Y.support := by
-              rcases rc₀.hYG_v x (rc₀.Y_G.fst_mem_support_of_mem_edges hYG0) with h | ⟨F, _, hxI, _⟩
-              · exact h
-              · exact absurd hxG0 (Finset.mem_sdiff.mp hxI).2
-            have hrc0_RC := ((hLsF_mem u v huv hadj rc₀).mp hrc0).1
-            have hrc0_eq : rc₀ = rc := by
-              by_contra hne0
-              exact (hRC_disj_mem hrc0_RC hrc_RC (Or.inl (fun h => hne0 (hRC_eq_of_noose hrc0_RC hrc_RC h)))).1 x hxY0 hxY
-            exact hrc0_eq ▸ rc₀.Y_G.snd_mem_support_of_mem_edges hYG0
-          · exact absurd ((W.mem_frameBandVerts_iff ℓ d₃ x).mpr ⟨ℓ, by omega, by omega, hx_fr⟩) hunt.1
-        obtain ⟨F, hF, hz1I, p₁, p₂, hp12, hp1Y, hp2Y, hp1P, hp2P⟩ :
-            ∃ F ∈ I.D.flaps, z₁ ∈ I.D.interior F ∧
-              ∃ p₁ p₂, p₁ ≠ p₂ ∧ p₁ ∈ rc.Y.support ∧ p₂ ∈ rc.Y.support ∧ p₁ ∈ I.D.ports F ∧ p₂ ∈ I.D.ports F := by
-          rcases rc.hYG_v z₁ hz1_rc with hz1Y | hfl
-          · rcases (W.mem_strictBandVerts_iff ℓ d₁ z₁).mp (rc.hY_band z₁ hz1Y).1 with ⟨t, _, _, hfr⟩
-            exact absurd (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)) hz1_notG0
-          · exact hfl
-        have hF_ext : F.verts ⊆ I.extRegion (W.frameBandVerts ℓ d₁) := by
-          rcases (W.mem_strictBandVerts_iff ℓ d₁ p₁).mp (rc.hY_band p₁ hp1Y).1 with ⟨t, ht1, ht2, hfr⟩
-          intro z hz
-          exact (I.mem_extRegion_iff (W.frameBandVerts ℓ d₁) z).mpr
-            (Or.inr ⟨F, hF, ⟨p₁, Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hp1P).1,
-              (W.mem_frameBandVerts_iff ℓ d₁ p₁).mpr ⟨t, by omega, by omega, hfr⟩⟩⟩, hz⟩)
-        have hlast_in_F : ∀ {s' t' : ℕ} (p : I.G.graph.adj.Walk s' t'),
-            s' ∈ I.D.interior F → t' ∈ I.D.G0.verts →
-            (∀ e ∈ p.edges, e ∈ wG_new.edges) →
-            (∀ z ∈ p.support, z ∈ I.D.G0.verts → z = t') →
-            ∃ z_last ∈ I.D.interior F, s(z_last, t') ∈ p.edges := by
-          intro s' t' p
-          induction p with
-          | nil => intro hsI htG0 _ _; exact absurd htG0 (Finset.mem_sdiff.mp hsI).2
-          | @cons a b c hab rest ih_p =>
-            intro haI hcG0 hpe hpG0
-            have hb_notA : b ∉ I.A := by
-              intro hbA
-              have he_M : M_new.realization.adj.Adj b a :=
-                realization_adj_of_mem_edges_u M_new huv hadj
-                  (Sym2.eq_swap ▸ hpe _ (by simp [SimpleGraph.Walk.edges_cons]))
-              exact htf_new_d1.2 b hbA a (hF_ext (Finset.mem_sdiff.mp haI).1) he_M
-            have hFadj : F.adj.Adj a b := I.adj_of_mem_flap_interior hF haI hb_notA hab
-            by_cases hbG0 : b ∈ I.D.G0.verts
-            · have hbc : b = c := hpG0 b (by simp) hbG0
-              subst hbc
-              exact ⟨a, haI, by simp [SimpleGraph.Walk.edges_cons]⟩
-            · have hbI : b ∈ I.D.interior F := Finset.mem_sdiff.mpr ⟨(F.adj_verts a b hFadj).2, hbG0⟩
-              obtain ⟨z_last, hzI, hze⟩ := ih_p hbI hcG0
-                (fun e he => hpe e (by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ he))
-                (fun z hz hzG0 => hpG0 z (by simp [hz]) hzG0)
-              exact ⟨z_last, hzI, by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ hze⟩
-        obtain ⟨z_last, hzlastI, hzlast_e⟩ := hlast_in_F tail hz1I hyG0
-          (fun e he => hwm_e' e (by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ he))
-          (fun z hz hzG0 => by
-            rcases hwm_G0' z (by simp [hz]) hzG0 with rfl | rfl
-            · exfalso
-              have hnd := hwm_p'.support_nodup
-              rw [SimpleGraph.Walk.support_cons, List.nodup_cons] at hnd
-              exact hnd.1 hz
-            · rfl)
-        have hzlast_out : s(z_last, y) ∈ (wOutF u v huv hadj).edges :=
-          SimpleGraph.Walk.edges_bypass_subset_edges _
-            ((hvarphi_eq u v huv hadj).2 ▸ hwm_e' _ (by rw [SimpleGraph.Walk.edges_cons]; exact List.mem_cons_of_mem _ hzlast_e))
-        have hzlast_rc2 : z_last ∈ rc₂.Y_G.support := by
-          rcases hOutE u v huv hadj z_last y hzlast_out with ⟨rc₀, hrc0, hYG0⟩ | hunt
-          · have hyY0 : y ∈ rc₀.Y.support := by
-              rcases rc₀.hYG_v y (rc₀.Y_G.snd_mem_support_of_mem_edges hYG0) with h | ⟨F', _, hyI, _⟩
-              · exact h
-              · exact absurd hyG0 (Finset.mem_sdiff.mp hyI).2
-            have hrc0_RC := ((hLsF_mem u v huv hadj rc₀).mp hrc0).1
-            exact (hrc2_uniq rc₀ hrc0_RC hyY0) ▸ rc₀.Y_G.fst_mem_support_of_mem_edges hYG0
-          · exact absurd hy_d3 hunt.2
-        obtain ⟨F₂, hF2, hzlastI2, q₁, q₂, hq12, hq1Y, hq2Y, hq1P, hq2P⟩ :
-            ∃ F₂ ∈ I.D.flaps, z_last ∈ I.D.interior F₂ ∧
-              ∃ q₁ q₂, q₁ ≠ q₂ ∧ q₁ ∈ rc₂.Y.support ∧ q₂ ∈ rc₂.Y.support ∧ q₁ ∈ I.D.ports F₂ ∧ q₂ ∈ I.D.ports F₂ := by
-          rcases rc₂.hYG_v z_last hzlast_rc2 with hzY | hfl
-          · rcases (W.mem_strictBandVerts_iff ℓ d₁ z_last).mp (rc₂.hY_band z_last hzY).1 with ⟨t, _, _, hfr⟩
-            exact absurd (I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameVerts_sub_verts t hfr)) (Finset.mem_sdiff.mp hzlastI).2
-          · exact hfl
-        have hFeq : F = F₂ := I.flap_eq_of_mem_interior hF hF2 hzlastI hzlastI2
-        subst hFeq
-        have hnoose_ne : (rc.row, rc.col) ≠ (rc₂.row, rc₂.col) := fun h => hne_rc (hRC_eq_of_noose hrc2_RC hrc_RC h.symm)
-        have hY_disj := (hRC_disj_mem hrc_RC hrc2_RC (Or.inl hnoose_ne)).1
-        exact no_four_in_card_le_three_u (I.D.flap_attach_card F hF)
-          hp1P hp2P hq1P hq2P hp12 hq12
-          (fun h => hY_disj p₁ hp1Y (h ▸ hq1Y)) (fun h => hY_disj p₁ hp1Y (h ▸ hq2Y))
-          (fun h => hY_disj p₂ hp2Y (h ▸ hq1Y)) (fun h => hY_disj p₂ hp2Y (h ▸ hq2Y))
-    exact ⟨hrc_eq ▸ hyY, hy_d3⟩
-  -- Helper: order preservation along `rc.Y` for indices of `M_new'.varphi u v` in `rc.Y.support ∩ W.frameBandVerts ℓ d₃`!
-  have horder_in_rcY : ∀ {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
-      {rc : ReroutedCrossing I W ℓ d₁ d₃ α M'} (hrc : rc ∈ LsF u v huv hadj)
-      {i j : ℕ} (hi : i ≤ (M_new'.varphi u v huv hadj).length) (hj : j ≤ (M_new'.varphi u v huv hadj).length),
-      i < j →
-      (M_new'.varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
-      (M_new'.varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
-      (M_new'.varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ rc.Y.support →
-      (M_new'.varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameBandVerts ℓ d₃ →
-      ∃ (r₁ r₂ : ℕ) (hr1 : r₁ ≤ rc.Y.length) (hr2 : r₂ ≤ rc.Y.length),
-        r₁ < r₂ ∧
-        rc.Y.support[r₁]'(by rw [SimpleGraph.Walk.length_support]; omega) = (M_new'.varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) ∧
-        rc.Y.support[r₂]'(by rw [SimpleGraph.Walk.length_support]; omega) = (M_new'.varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
-    intro u v huv hadj rc hrc i j hi hj hij hiY hid3 hjY hjd3
-    set wG_new := M_new.varphi u v huv hadj
-    have hjG0 : (M_new'.varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ I.D.G0.verts :=
-      I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hjd3)
-    obtain ⟨p1, q1, hp1, hq1, hpq1, hp1_eq, hq1_eq⟩ :=
-      I.repWalk_G0_order wG_new (M_new.varphi_isPath u v huv hadj) hi hj hij hjG0
-    have hsub_byp : List.Sublist wG_new.support (wOutF u v huv hadj).support := by
-      have h := SimpleGraph.Walk.support_bypass_sublist_support (wOutF u v huv hadj)
-      rwa [← (hvarphi_eq u v huv hadj).1] at h
-    obtain ⟨p2, q2, hp2, hq2, hpq2, hp2_eq, hq2_eq⟩ :=
-      sublist_order_indices hsub_byp hp1 hq1 hpq1
-    obtain ⟨p3, q3, hp3, hq3, hpq3, hp3_eq, hq3_eq⟩ :=
-      hOutO u v huv hadj rc hrc p2 q2 hp2 hq2 hpq2
-        (hp2_eq.trans hp1_eq ▸ hiY) (hp2_eq.trans hp1_eq ▸ hid3)
-        (hq2_eq.trans hq1_eq ▸ hjY) (hq2_eq.trans hq1_eq ▸ hjd3)
-    -- Map `p3 < q3` in `rc.Y_G.support` to `r₁ < r₂` in `rc.Y.support` via `rc.hYG_sublist`!
-    have hxi_eq : rc.Y_G.support[p3]'hp3 = (M_new'.varphi u v huv hadj).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) :=
-      hp3_eq.trans (hp2_eq.trans hp1_eq)
-    have hxj_eq : rc.Y_G.support[q3]'hq3 = (M_new'.varphi u v huv hadj).support[j]'(by rw [SimpleGraph.Walk.length_support]; omega) :=
-      hq3_eq.trans (hq2_eq.trans hq1_eq)
-    have hxiG0 : rc.Y_G.support[p3]'hp3 ∈ I.D.G0.verts :=
-      hxi_eq ▸ I.D.G0_verts_eq.symm ▸ W.verts_sub (W.frameBandVerts_sub_verts ℓ d₃ hid3)
-    have hxjG0 : rc.Y_G.support[q3]'hq3 ∈ I.D.G0.verts := hxj_eq ▸ hjG0
-    obtain ⟨k1, hk1, hk1_eq⟩ := List.getElem_of_mem ((I.repWalk_props rc.Y_G).2.1 _ (List.getElem_mem hp3) hxiG0)
-    obtain ⟨k2, hk2, hk2_eq⟩ := List.getElem_of_mem ((I.repWalk_props rc.Y_G).2.1 _ (List.getElem_mem hq3) hxjG0)
-    have hk1' : k1 ≤ (I.repWalk rc.Y_G).length := by rw [SimpleGraph.Walk.length_support] at hk1; omega
-    have hk2' : k2 ≤ (I.repWalk rc.Y_G).length := by rw [SimpleGraph.Walk.length_support] at hk2; omega
-    have hk12 : k1 < k2 := by
-      by_contra hge
-      have hne : k1 ≠ k2 := by
-        rintro rfl
-        have := (List.Nodup.getElem_inj_iff rc.hYG_path.support_nodup).mp (hk1_eq.symm.trans hk2_eq)
-        omega
-      obtain ⟨pa, qa, hpa, hqa, hpqa, hpa_eq, hqa_eq⟩ :=
-        I.repWalk_G0_order rc.Y_G rc.hYG_path hk2' hk1' (by omega) (hk1_eq.symm ▸ hxiG0)
-      have hqa_p3 : qa = p3 := (List.Nodup.getElem_inj_iff rc.hYG_path.support_nodup).mp (hqa_eq.trans hk1_eq)
-      have hpa_q3 : pa = q3 := (List.Nodup.getElem_inj_iff rc.hYG_path.support_nodup).mp (hpa_eq.trans hk2_eq)
-      omega
-    obtain ⟨r₁, r₂, hr1, hr2, hr12, hr1_eq, hr2_eq⟩ := sublist_order_indices rc.hYG_sublist hk1 hk2 hk12
-    have hr1' : r₁ ≤ rc.Y.length := by rw [SimpleGraph.Walk.length_support] at hr1; omega
-    have hr2' : r₂ ≤ rc.Y.length := by rw [SimpleGraph.Walk.length_support] at hr2; omega
-    exact ⟨r₁, r₂, hr1', hr2', hr12, hr1_eq.trans (hk1_eq.trans hxi_eq), hr2_eq.trans (hk2_eq.trans hxj_eq)⟩
-  -- Condition 4: Every vertex on `Frame[ℓ]` of `M_new'.varphi u v` lies in an `IsDiskSeg` or `IsDanglingDiskSeg`!
+  have hnbr_same_rc := fun {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+      {m₁ m₂ : ℕ} (hm1 : m₁ ≤ (M_new'.varphi u v huv hadj).length) (hm2 : m₂ ≤ (M_new'.varphi u v huv hadj).length)
+      (hadj_idx : m₂ = m₁ + 1 ∨ m₁ = m₂ + 1) (rc : _) (hrc : rc ∈ LsF u v huv hadj) =>
+    I.untangled_nbr_same_rc W hℓd₁ (by omega) (by omega) (by omega) htf_new_d1 RC
+      hRC_disj_mem hRC_eq_of_noose huv hadj (LsF u v huv hadj) (wOutF u v huv hadj)
+      (hLsF_mem u v huv hadj) (hvarphi_eq u v huv hadj).2 (hOutE u v huv hadj)
+      (huniq_rc_d3 huv hadj) hm1 hm2 hadj_idx rc hrc
+  have horder_in_rcY := fun {u v : ℕ} (huv : u < v) (hadj : H.graph.adj.Adj u v)
+      {rc : _} (hrc : rc ∈ LsF u v huv hadj)
+      {i j : ℕ} (hi : i ≤ (M_new'.varphi u v huv hadj).length) (hj : j ≤ (M_new'.varphi u v huv hadj).length) =>
+    I.untangled_order_in_rcY W huv hadj (wOutF u v huv hadj) (hvarphi_eq u v huv hadj).1 rc
+      (hOutO u v huv hadj rc hrc) hi hj
   have hcond4 : ∀ (u v : ℕ) (huv : u < v) (hadj : H.graph.adj.Adj u v)
       (k : ℕ) (hk : k ≤ (M_new'.varphi u v huv hadj).length),
       (M_new'.varphi u v huv hadj).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ →
       ∃ a b : ℕ, a ≤ k ∧ k ≤ b ∧
-        (I.IsDiskSeg W ℓ M_new' (u, v) a b ∨ I.IsDanglingDiskSeg W ℓ M_new' (u, v) a b) := by
-    intro u v huv hadj k hk hk_fr
-    let w' := M_new'.varphi u v huv hadj
-    have hw'_len_eq : w'.length = (M_new'.varphi u v huv hadj).length := rfl
-    have hk' : k ≤ w'.length := hk
-    have hlen_w' : w'.support.length = w'.length + 1 := SimpleGraph.Walk.length_support w'
-    have hget_w' : ∀ {i₁ i₂ : ℕ} (h1 : i₁ < w'.support.length) (h2 : i₂ < w'.support.length),
-        i₁ = i₂ → w'.support[i₁]'h1 = w'.support[i₂]'h2 := by
-      rintro i₁ _ h1 h2 rfl; rfl
-    have hℓ1 : 1 ≤ ℓ := by omega
-    have hℓq : ℓ < q := by omega
-    have hk_disk : w'.support[k]'(by omega) ∈ I.diskExtVerts W ℓ :=
-      (I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hk_fr⟩))
-    have hex_a : ∃ (a : ℕ) (_ : a ≤ k),
-        (∀ m (hm : m ≤ w'.length), a ≤ m → m ≤ k → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ) ∧
-        (a = 0 ∨ ∃ ha0 : 0 < a, w'.support[a - 1]'(by omega) ∉ I.diskExtVerts W ℓ) := by
-      let Sa := (Finset.range (k + 1)).filter fun t =>
-        t ≤ k ∧ ∀ m (hm : m ≤ w'.length), t ≤ m → m ≤ k → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ
-      have hne : Sa.Nonempty :=
-        ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), le_rfl, fun m hm h1 h2 => by
-          rw [hget_w' (i₁ := m) (i₂ := k) (by omega) (by omega) (by omega)]; exact hk_disk⟩⟩
-      let a := Sa.min' hne
-      have ha_mem := Finset.mem_filter.mp (Finset.min'_mem Sa hne)
-      have ha_le : a ≤ k := ha_mem.2.1
-      refine ⟨a, ha_le, ha_mem.2.2, ?_⟩
-      by_cases ha0 : a = 0
-      · exact Or.inl ha0
-      · right; refine ⟨by omega, fun hprev => ?_⟩
-        have ha1_mem : a - 1 ∈ Sa := by
-          refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, fun m hm h1 h2 => ?_⟩
-          by_cases hma : m = a - 1
-          · rw [hget_w' (i₁ := m) (i₂ := a - 1) (by omega) (by omega) hma]; exact hprev
-          · exact ha_mem.2.2 m hm (by omega) h2
-        have := Finset.min'_le Sa (a - 1) ha1_mem; omega
-    have hex_b : ∃ (b : ℕ) (_ : k ≤ b) (_ : b ≤ w'.length),
-        (∀ m (hm : m ≤ w'.length), k ≤ m → m ≤ b → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ) ∧
-        (b = w'.length ∨ ∃ hbl : b < w'.length, w'.support[b + 1]'(by omega) ∉ I.diskExtVerts W ℓ) := by
-      let Sb := (Finset.range (w'.length + 1)).filter fun t =>
-        k ≤ t ∧ t ≤ w'.length ∧ ∀ m (hm : m ≤ w'.length), k ≤ m → m ≤ t → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ
-      have hne : Sb.Nonempty :=
-        ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), le_rfl, hk', fun m hm h1 h2 => by
-          rw [hget_w' (i₁ := m) (i₂ := k) (by omega) (by omega) (by omega)]; exact hk_disk⟩⟩
-      let b := Sb.max' hne
-      have hb_mem := Finset.mem_filter.mp (Finset.max'_mem Sb hne)
-      have hb_ge : k ≤ b := hb_mem.2.1
-      have hb_le' : b ≤ w'.length := hb_mem.2.2.1
-      refine ⟨b, hb_ge, hb_le', hb_mem.2.2.2, ?_⟩
-      by_cases hbl : b = w'.length
-      · exact Or.inl hbl
-      · right; refine ⟨by omega, fun hnext => ?_⟩
-        have hb1_mem : b + 1 ∈ Sb := by
-          refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, by omega, fun m hm h1 h2 => ?_⟩
-          by_cases hmb : m = b + 1
-          · rw [hget_w' (i₁ := m) (i₂ := b + 1) (by omega) (by omega) hmb]; exact hnext
-          · exact hb_mem.2.2.2 m hm h1 (by omega)
-        have := Finset.le_max' Sb (b + 1) hb1_mem; omega
-    obtain ⟨a, hak, ha_disk, ha_max⟩ := hex_a
-    obtain ⟨b, hkb, hb_le, hb_disk, hb_max⟩ := hex_b
-    have hab_disk : ∀ m (hm : m ≤ w'.length), a ≤ m → m ≤ b → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ := fun m hm h1 h2 =>
-      if hmk : m ≤ k then ha_disk m hm h1 hmk else hb_disk m hm (by omega) h2
-    -- Helper: any vertex of `M_new'` in `I.diskExtVerts W ℓ \ W.frameVerts ℓ` lies in `I.diskExtVerts W (ℓ - 1)`!
-    have hdisk_sdiff_M : ∀ x ∈ M_new'.realization.verts, x ∈ I.diskExtVerts W ℓ → x ∉ W.frameVerts ℓ → x ∈ I.diskExtVerts W (ℓ - 1) := by
-      intro x hxM hxD hx_notfr
-      rcases (I.mem_diskExtVerts_iff W ℓ x).mp hxD with hxW | ⟨F, hF, hFsub, hxF⟩
-      · rcases (W.mem_diskVerts_iff ℓ x).mp hxW with ⟨t, ht, hxt⟩
-        have ht' : t ≤ ℓ - 1 := by
-          by_contra hgt; exact hx_notfr ((by omega : t = ℓ) ▸ hxt)
-        exact (I.mem_diskExtVerts_iff W (ℓ - 1) x).mpr (Or.inl ((W.mem_diskVerts_iff (ℓ - 1) x).mpr ⟨t, ht', hxt⟩))
-      · by_cases hxG0 : x ∈ I.D.G0.verts
-        · have hxW : x ∈ W.diskVerts ℓ := hFsub (Finset.mem_inter.mpr ⟨hxF, hxG0⟩)
-          rcases (W.mem_diskVerts_iff ℓ x).mp hxW with ⟨t, ht, hxt⟩
-          have ht' : t ≤ ℓ - 1 := by by_contra hgt; exact hx_notfr ((by omega : t = ℓ) ▸ hxt)
-          exact (I.mem_diskExtVerts_iff W (ℓ - 1) x).mpr (Or.inl ((W.mem_diskVerts_iff (ℓ - 1) x).mpr ⟨t, ht', hxt⟩))
-        · have hxI : x ∈ I.D.interior F := Finset.mem_sdiff.mpr ⟨hxF, hxG0⟩
-          have hFsub' : I.D.ports F ⊆ W.diskVerts (ℓ - 1) := by
-            intro p hp
-            rcases (W.mem_diskVerts_iff ℓ p).mp (hFsub hp) with ⟨t, ht, hpt⟩
-            have ht' : t ≤ ℓ - 1 := by
-              by_contra hgt
-              have htℓ : t = ℓ := by omega
-              have hne : (F.verts ∩ W.frameBandVerts ℓ 3).Nonempty :=
-                ⟨p, Finset.mem_inter.mpr ⟨(Finset.mem_inter.mp hp).1,
-                  (W.mem_frameBandVerts_iff ℓ 3 p).mpr ⟨ℓ, by omega, by omega, htℓ ▸ hpt⟩⟩⟩
-              exact (I.observation_11_1 W ℓ 3 htf_new_3).1 F hF hne x hxM hxI
-            exact (W.mem_diskVerts_iff (ℓ - 1) p).mpr ⟨t, ht', hpt⟩
-          exact (I.mem_diskExtVerts_iff W (ℓ - 1) x).mpr (Or.inr ⟨F, hF, hFsub', hxF⟩)
-    -- Helper: endpoints of `w'` are NEVER on `W.frameVerts ℓ` (by `htf_new_3`)!
-    have h0_not_fr : w'.support[0]'(by omega) ∉ W.frameVerts ℓ := by
-      rw [walk_support_zero w']
-      intro hfr
-      exact htf_new_3.1 (M_new.phi u) (Finset.mem_image.mpr ⟨u, (H.graph.adj_verts u v hadj).1, rfl⟩)
-        ((I.mem_extRegion_iff (W.frameBandVerts ℓ 3) _).mpr
-          (Or.inl ((W.mem_frameBandVerts_iff ℓ 3 _).mpr ⟨ℓ, by omega, by omega, hfr⟩)))
-    have hL_not_fr : w'.support[w'.length]'(by omega) ∉ W.frameVerts ℓ := by
-      rw [walk_support_last w']
-      intro hfr
-      exact htf_new_3.1 (M_new.phi v) (Finset.mem_image.mpr ⟨v, (H.graph.adj_verts u v hadj).2, rfl⟩)
-        ((I.mem_extRegion_iff (W.frameBandVerts ℓ 3) _).mpr
-          (Or.inl ((W.mem_frameBandVerts_iff ℓ 3 _).mpr ⟨ℓ, by omega, by omega, hfr⟩)))
-    -- Key classification of EVERY `m ∈ [a, b]` with `w'[m] ∈ W.frameVerts ℓ`:
-    -- its unique `rc` either sits flush at `[a, a']` (with `a' < b`, `0 < a`, `w'[a-1] ∉ diskExtVerts ℓ`)
-    -- OR sits flush at `[b', b]` (with `a < b'`, `b < w'.length`, `w'[b+1] ∉ diskExtVerts ℓ`)!
-    have hhit_flush : ∀ (m : ℕ) (hm : m ≤ w'.length), a ≤ m → m ≤ b →
-        w'.support[m]'(by omega) ∈ W.frameVerts ℓ →
-        ∃ rc ∈ LsF u v huv hadj,
-          ((∃ a', a ≤ a' ∧ a' < b ∧ m ≤ a' ∧
-              (∀ j (hj : j ≤ w'.length), a ≤ j → j ≤ a' →
-                w'.support[j]'(by omega) ∈ W.cell rc.row rc.col ∧ w'.support[j]'(by omega) ∈ W.frameVerts ℓ) ∧
-              (∀ j (hj : j ≤ w'.length), a' < j → j ≤ b → w'.support[j]'(by omega) ∉ W.cell rc.row rc.col) ∧
-              (∃ ha0 : 0 < a, w'.support[a - 1]'(by omega) ∉ I.diskExtVerts W ℓ)) ∨
-           (∃ b', a < b' ∧ b' ≤ b ∧ b' ≤ m ∧
-              (∀ j (hj : j ≤ w'.length), b' ≤ j → j ≤ b →
-                w'.support[j]'(by omega) ∈ W.cell rc.row rc.col ∧ w'.support[j]'(by omega) ∈ W.frameVerts ℓ) ∧
-              (∀ j (hj : j ≤ w'.length), a ≤ j → j < b' → w'.support[j]'(by omega) ∉ W.cell rc.row rc.col) ∧
-              (∃ hbl : b < w'.length, w'.support[b + 1]'(by omega) ∉ I.diskExtVerts W ℓ))) := by
-      intro m hm ham hmb hm_fr
-      obtain ⟨rc, hrc, hmY, hm_cell⟩ := hfr_in_cell huv hadj (List.getElem_mem _) hm_fr
-      obtain ⟨p₁, p₂, hp12, hp2, hiff, hcell, hdir⟩ := I.rc_frame_side_split (by omega) hd₁α htf rc
-      let S_rc := (Finset.range (b + 1)).filter fun j =>
-        a ≤ j ∧ ∃ hj : j ≤ w'.length,
-          w'.support[j]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[j]'(by omega) ∈ rc.Y.support
-      have hm_S : m ∈ S_rc := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), ham, hm, hm_fr, hmY⟩
-      have hS_ne : S_rc.Nonempty := ⟨m, hm_S⟩
-      obtain ⟨m₀, hm0_eq⟩ : ∃ x, x = S_rc.min' hS_ne := ⟨S_rc.min' hS_ne, rfl⟩
-      obtain ⟨m₁, hm1_eq⟩ : ∃ x, x = S_rc.max' hS_ne := ⟨S_rc.max' hS_ne, rfl⟩
-      have hm0_f := Finset.mem_filter.mp (hm0_eq ▸ Finset.min'_mem S_rc hS_ne)
-      have hm1_f := Finset.mem_filter.mp (hm1_eq ▸ Finset.max'_mem S_rc hS_ne)
-      have hm0_le : m₀ ≤ m := hm0_eq ▸ Finset.min'_le S_rc m hm_S
-      have hm1_ge : m ≤ m₁ := hm1_eq ▸ Finset.le_max' S_rc m hm_S
-      have hm0_b : a ≤ m₀ ∧ m₀ ≤ w'.length := ⟨hm0_f.2.1, hm0_f.2.2.1⟩
-      have hm1_b : m₁ ≤ b ∧ m₁ ≤ w'.length := ⟨by have := Finset.mem_range.mp hm1_f.1; omega, hm1_f.2.2.1⟩
-      have hm0_fr : w'.support[m₀]'(by omega) ∈ W.frameVerts ℓ := hm0_f.2.2.2.1
-      have hm0_Y : w'.support[m₀]'(by omega) ∈ rc.Y.support := hm0_f.2.2.2.2
-      have hm1_fr : w'.support[m₁]'(by omega) ∈ W.frameVerts ℓ := hm1_f.2.2.2.1
-      have hm1_Y : w'.support[m₁]'(by omega) ∈ rc.Y.support := hm1_f.2.2.2.2
-      have hcont_m01 : ∀ j (hj : j ≤ w'.length), m₀ ≤ j → j ≤ m₁ →
-          w'.support[j]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[j]'(by omega) ∈ rc.Y.support := by
-        intro j hj h1 h2
-        suffices ∀ d (hd : m₀ + d ≤ m₁),
-            w'.support[m₀ + d]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[m₀ + d]'(by omega) ∈ rc.Y.support by
-          have hthis := this (j - m₀) (by omega)
-          have heq_j := hget_w' (i₁ := m₀ + (j - m₀)) (i₂ := j) (by omega) (by omega) (by omega)
-          exact ⟨heq_j ▸ hthis.1, heq_j ▸ hthis.2⟩
-        intro d
-        induction d with
-        | zero => intro _; exact ⟨hm0_fr, hm0_Y⟩
-        | succ d' ihd =>
-          intro hd
-          by_cases hlast : m₀ + (d' + 1) = m₁
-          · have heq1 := hget_w' (i₁ := m₀ + (d' + 1)) (i₂ := m₁) (by omega) (by omega) hlast
-            exact ⟨heq1.symm ▸ hm1_fr, heq1.symm ▸ hm1_Y⟩
-          · have hprev := ihd (by omega)
-            obtain ⟨hcurY, hcur_d3⟩ := hnbr_same_rc huv hadj (m₁ := m₀ + d') (m₂ := m₀ + (d' + 1)) (by omega) (by omega)
-              (Or.inl (by omega)) rc hrc hprev.1 hprev.2
-            have h0d3 : w'.support[m₀]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
-              (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hm0_fr⟩
-            have h1d3 : w'.support[m₁]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
-              (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hm1_fr⟩
-            obtain ⟨r0, rc_idx, hr0, hrc_i, hlt0, heq0, heqc⟩ :=
-              horder_in_rcY huv hadj hrc (i := m₀) (j := m₀ + (d' + 1)) hm0_b.2 (by omega) (by omega) hm0_Y h0d3 hcurY hcur_d3
-            obtain ⟨rc_idx2, r1, hrc_i2, hr1, hlt1, heqc2, heq1⟩ :=
-              horder_in_rcY huv hadj hrc (i := m₀ + (d' + 1)) (j := m₁) (by omega) hm1_b.2 (by omega) hcurY hcur_d3 hm1_Y h1d3
-            have hr_eq : rc_idx = rc_idx2 :=
-              (List.Nodup.getElem_inj_iff rc.hY_path.support_nodup).mp (heqc.trans heqc2.symm)
-            have hp_r0 := (hiff r0 hr0).mp (heq0.symm ▸ hm0_fr)
-            have hp_r1 := (hiff r1 hr1).mp (heq1.symm ▸ hm1_fr)
-            exact ⟨by rw [← heqc]; exact (hiff rc_idx hrc_i).mpr ⟨by omega, by omega⟩, hcurY⟩
-      have hcell_m01 : ∀ j (hj : j ≤ w'.length), m₀ ≤ j → j ≤ m₁ → w'.support[j]'(by omega) ∈ W.cell rc.row rc.col := by
-        intro j hj h1 h2
-        have ⟨hjfr, hjY⟩ := hcont_m01 j hj h1 h2
-        obtain ⟨r, hr, hreq⟩ := List.getElem_of_mem hjY
-        have hr' : r ≤ rc.Y.length := by rw [SimpleGraph.Walk.length_support] at hr; omega
-        have hpr := (hiff r hr').mp (hreq ▸ hjfr)
-        exact hreq ▸ hcell r hr' hpr.1 hpr.2
-      have hm0_pos : 0 < m₀ := by
-        by_contra h0
-        exact h0_not_fr ((hget_w' (i₁ := 0) (i₂ := m₀) (by omega) (by omega) (by omega)).symm ▸ hm0_fr)
-      have hm1_lt : m₁ < w'.length := by
-        by_contra hL
-        exact hL_not_fr ((hget_w' (i₁ := w'.length) (i₂ := m₁) (by omega) (by omega) (by omega)).symm ▸ hm1_fr)
-      obtain ⟨hprevY, hprev_d3⟩ := hnbr_same_rc huv hadj (m₁ := m₀) (m₂ := m₀ - 1) hm0_b.2 (by omega) (Or.inr (by omega)) rc hrc hm0_fr hm0_Y
-      obtain ⟨hnextY, hnext_d3⟩ := hnbr_same_rc huv hadj (m₁ := m₁) (m₂ := m₁ + 1) hm1_b.2 (by omega) (Or.inl rfl) rc hrc hm1_fr hm1_Y
-      have hm0_d3 : w'.support[m₀]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
-        (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hm0_fr⟩
-      have hm1_d3 : w'.support[m₁]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
-        (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hm1_fr⟩
-      obtain ⟨rp, r0, hrp, hr0, hltp, heqp, heq0⟩ :=
-        horder_in_rcY huv hadj hrc (i := m₀ - 1) (j := m₀) (by omega) hm0_b.2 (by omega) hprevY hprev_d3 hm0_Y hm0_d3
-      obtain ⟨r1, rn, hr1, hrn, hltn, heq1, heqn⟩ :=
-        horder_in_rcY huv hadj hrc (i := m₁) (j := m₁ + 1) hm1_b.2 (by omega) (by omega) hm1_Y hm1_d3 hnextY hnext_d3
-      have hr0_in := (hiff r0 hr0).mp (heq0.symm ▸ hm0_fr)
-      have hr1_in := (hiff r1 hr1).mp (heq1.symm ▸ hm1_fr)
-      have hrp_lt : rp < p₁ := by
-        by_contra hge
-        have hprev_fr : w'.support[m₀ - 1]'(by omega) ∈ W.frameVerts ℓ := by
-          rw [← heqp]; exact (hiff rp hrp).mpr ⟨by omega, by omega⟩
-        have hprev_disk : w'.support[m₀ - 1]'(by omega) ∈ I.diskExtVerts W ℓ :=
-          (I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hprev_fr⟩))
-        have ha_lt_m0 : a < m₀ := by
-          by_contra hle; have h_eq : m₀ = a := by omega
-          rcases ha_max with ha0 | ⟨_, hnotD⟩
-          · omega
-          · exact hnotD (by rw [← hget_w' (i₁ := m₀ - 1) (i₂ := a - 1) (by omega) (by omega) (by omega)]; exact hprev_disk)
-        have hm01_in : m₀ - 1 ∈ S_rc :=
-          Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, by omega, hprev_fr, hprevY⟩
-        have hle_min : S_rc.min' hS_ne ≤ m₀ - 1 := Finset.min'_le S_rc (m₀ - 1) hm01_in
-        rw [← hm0_eq] at hle_min; omega
-      have hrn_gt : p₂ < rn := by
-        by_contra hle
-        have hnext_fr : w'.support[m₁ + 1]'(by omega) ∈ W.frameVerts ℓ := by
-          rw [← heqn]; exact (hiff rn hrn).mpr ⟨by omega, by omega⟩
-        have hnext_disk : w'.support[m₁ + 1]'(by omega) ∈ I.diskExtVerts W ℓ :=
-          (I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hnext_fr⟩))
-        have hm1_lt_b : m₁ < b := by
-          by_contra hge; have h_eq : m₁ = b := by omega
-          rcases hb_max with hbl | ⟨_, hnotD⟩
-          · omega
-          · exact hnotD (by rw [← hget_w' (i₁ := m₁ + 1) (i₂ := b + 1) (by omega) (by omega) (by omega)]; exact hnext_disk)
-        have hm11_in : m₁ + 1 ∈ S_rc :=
-          Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, by omega, hnext_fr, hnextY⟩
-        have hle_max : m₁ + 1 ≤ S_rc.max' hS_ne := Finset.le_max' S_rc (m₁ + 1) hm11_in
-        rw [← hm1_eq] at hle_max; omega
-      refine ⟨rc, hrc, ?_⟩
-      rcases hdir with ⟨hin_L, hin_R⟩ | ⟨hout_L, hout_R⟩
-      · have hprev_out : w'.support[m₀ - 1]'(by omega) ∉ I.diskExtVerts W ℓ := by
-          rw [← heqp]; exact hin_L rp hrp hrp_lt
-        have hnext_in : w'.support[m₁ + 1]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
-          rw [← heqn]; exact hin_R rn hrn hrn_gt
-        have hm0_eq_a : m₀ = a := by
-          by_contra hne
-          exact hprev_out (hab_disk (m₀ - 1) (by omega) (by omega) (by omega))
-        have hm1_lt_b : m₁ < b := by
-          by_contra hge
-          have h_eq : m₁ = b := by omega
-          rcases hb_max with hbl | ⟨_, hnotD⟩
-          · omega
-          · exact hnotD (by rw [← hget_w' (i₁ := m₁ + 1) (i₂ := b + 1) (by omega) (by omega) (by omega)]; exact I.diskExtVerts_mono W (by omega) hnext_in)
-        left
-        refine ⟨m₁, by omega, hm1_lt_b, hm1_ge,
-          fun j hj h1 h2 => ⟨hcell_m01 j hj (by omega) h2, (hcont_m01 j hj (by omega) h2).1⟩,
-          fun j hj h1 h2 hcell_j => ?_,
-          ⟨by omega, by rw [← hget_w' (i₁ := m₀ - 1) (i₂ := a - 1) (by omega) (by omega) (by omega)]; exact hprev_out⟩⟩
-        have hj_fr : w'.support[j]'(by omega) ∈ W.frameVerts ℓ :=
-          (W.mem_frameVerts_iff ℓ _).mpr ⟨rc.row, rc.col, rc.hnoose_fr, hcell_j⟩
-        obtain ⟨rc', hrc', hjY', hj_cell'⟩ := hfr_in_cell huv hadj (List.getElem_mem _) hj_fr
-        have hnoose_eq : (rc'.row, rc'.col) = (rc.row, rc.col) := by
-          by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hj_cell' hcell_j
-        have hrc_eq : rc' = rc :=
-          hRC_eq_of_noose ((hLsF_mem u v huv hadj rc').mp hrc').1 ((hLsF_mem u v huv hadj rc).mp hrc).1 hnoose_eq
-        have hj_S : j ∈ S_rc :=
-          Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, hj, hj_fr, hrc_eq ▸ hjY'⟩
-        have hle_max : j ≤ S_rc.max' hS_ne := Finset.le_max' S_rc j hj_S
-        rw [← hm1_eq] at hle_max; omega
-      · have hprev_in : w'.support[m₀ - 1]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
-          rw [← heqp]; exact hout_L rp hrp hrp_lt
-        have hnext_out : w'.support[m₁ + 1]'(by omega) ∉ I.diskExtVerts W ℓ := by
-          rw [← heqn]; exact hout_R rn hrn hrn_gt
-        have hm1_eq_b : m₁ = b := by
-          by_contra hne
-          exact hnext_out (hab_disk (m₁ + 1) (by omega) (by omega) (by omega))
-        have ha_lt_m0 : a < m₀ := by
-          by_contra hle
-          have h_eq : m₀ = a := by omega
-          rcases ha_max with ha0 | ⟨_, hnotD⟩
-          · omega
-          · exact hnotD (by rw [← hget_w' (i₁ := m₀ - 1) (i₂ := a - 1) (by omega) (by omega) (by omega)]; exact I.diskExtVerts_mono W (by omega) hprev_in)
-        right
-        refine ⟨m₀, ha_lt_m0, by omega, hm0_le,
-          fun j hj h1 h2 => ⟨hcell_m01 j hj h1 (by omega), (hcont_m01 j hj h1 (by omega)).1⟩,
-          fun j hj h1 h2 hcell_j => ?_,
-          ⟨by omega, by rw [← hget_w' (i₁ := m₁ + 1) (i₂ := b + 1) (by omega) (by omega) (by omega)]; exact hnext_out⟩⟩
-        have hj_fr : w'.support[j]'(by omega) ∈ W.frameVerts ℓ :=
-          (W.mem_frameVerts_iff ℓ _).mpr ⟨rc.row, rc.col, rc.hnoose_fr, hcell_j⟩
-        obtain ⟨rc', hrc', hjY', hj_cell'⟩ := hfr_in_cell huv hadj (List.getElem_mem _) hj_fr
-        have hnoose_eq : (rc'.row, rc'.col) = (rc.row, rc.col) := by
-          by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hj_cell' hcell_j
-        have hrc_eq : rc' = rc :=
-          hRC_eq_of_noose ((hLsF_mem u v huv hadj rc').mp hrc').1 ((hLsF_mem u v huv hadj rc).mp hrc).1 hnoose_eq
-        have hj_S : j ∈ S_rc :=
-          Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), h1, hj, hj_fr, hrc_eq ▸ hjY'⟩
-        have hle_min : S_rc.min' hS_ne ≤ j := Finset.min'_le S_rc j hj_S
-        rw [← hm0_eq] at hle_min; omega
-    -- Helper: if `w'[a] ∉ W.frameVerts ℓ`, then `a = 0 ∨ w'[a - 1] ∈ I.A` (via `diskExtVerts_step_iff`)!
-    have ha_not_fr_apex : w'.support[a]'(by omega) ∉ W.frameVerts ℓ →
-        a = 0 ∨ ∃ ha0 : 0 < a, w'.support[a - 1]'(by omega) ∈ I.A := by
-      intro ha_notfr
-      rcases ha_max with ha0 | ⟨ha0, hprev_out⟩
-      · exact Or.inl ha0
-      · right; refine ⟨ha0, ?_⟩
-        by_contra hprev_notA
-        have ha_in : w'.support[a]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) :=
-          hdisk_sdiff_M _ (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
-            (hab_disk a (by omega) le_rfl (by omega)) ha_notfr
-        have ha_notA : w'.support[a]'(by omega) ∉ I.A := fun hA =>
-          (I.diskExtVerts_disjoint_A W (ℓ - 1)) (Finset.mem_inter.mpr ⟨ha_in, hA⟩)
-        have hprev_notfr : w'.support[a - 1]'(by omega) ∉ W.frameVerts ℓ := fun hfr =>
-          hprev_out ((I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hfr⟩)))
-        have he_prev : s(w'.support[a - 1]'(by omega), w'.support[a]'(by omega)) ∈ w'.edges := by
-          have h := (walk_mem_edges_iff w' _).mpr ⟨a - 1, by omega, rfl⟩
-          simpa [Nat.sub_add_cancel ha0] using h
-        have hprev_in := (I.diskExtVerts_step_iff W hℓ1 hℓq htf_new_3
-          (realization_adj_of_mem_edges_u M_new' huv hadj he_prev) hprev_notfr ha_notfr hprev_notA ha_notA).mpr ha_in
-        exact hprev_out (I.diskExtVerts_mono W (by omega) hprev_in)
-    have hb_not_fr_apex : w'.support[b]'(by omega) ∉ W.frameVerts ℓ →
-        b = w'.length ∨ ∃ hbl : b < w'.length, w'.support[b + 1]'(by omega) ∈ I.A := by
-      intro hb_notfr
-      rcases hb_max with hbl | ⟨hbl, hnext_out⟩
-      · exact Or.inl hbl
-      · right; refine ⟨hbl, ?_⟩
-        by_contra hnext_notA
-        have hb_in : w'.support[b]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) :=
-          hdisk_sdiff_M _ (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
-            (hab_disk b hb_le (by omega) le_rfl) hb_notfr
-        have hb_notA : w'.support[b]'(by omega) ∉ I.A := fun hA =>
-          (I.diskExtVerts_disjoint_A W (ℓ - 1)) (Finset.mem_inter.mpr ⟨hb_in, hA⟩)
-        have hnext_notfr : w'.support[b + 1]'(by omega) ∉ W.frameVerts ℓ := fun hfr =>
-          hnext_out ((I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hfr⟩)))
-        have he_next : s(w'.support[b]'(by omega), w'.support[b + 1]'(by omega)) ∈ w'.edges :=
-          (walk_mem_edges_iff w' _).mpr ⟨b, by omega, rfl⟩
-        have hnext_in := (I.diskExtVerts_step_iff W hℓ1 hℓq htf_new_3
-          (realization_adj_of_mem_edges_u M_new' huv hadj he_next) hb_notfr hnext_notfr hb_notA hnext_notA).mp hb_in
-        exact hnext_out (I.diskExtVerts_mono W (by omega) hnext_in)
-    -- Now check whether `w'[a] ∈ Frame[ℓ]` and whether `w'[b] ∈ Frame[ℓ]`!
-    refine ⟨a, b, hak, hkb, ?_⟩
-    by_cases ha_fr : w'.support[a]'(by omega) ∈ W.frameVerts ℓ
-    · obtain ⟨rcL, hrcL, hL_cases⟩ := hhit_flush a (by omega) le_rfl (by omega) ha_fr
-      rcases hL_cases with ⟨a', haa', ha'b, _, hL_in, hL_out, ha_prev⟩ | ⟨b', hab', _, hb'a, _⟩
-      · by_cases hb_fr : w'.support[b]'(by omega) ∈ W.frameVerts ℓ
-        · -- BOTH ends on `Frame[ℓ]`: `IsDiskSeg`!
-          obtain ⟨rcR, hrcR, hR_cases⟩ := hhit_flush b hb_le (by omega) le_rfl hb_fr
-          rcases hR_cases with ⟨a'', _, ha''b, hba'', _⟩ | ⟨b', hab', hb'b, _, hR_in, hR_out, hb_next⟩
-          · omega
-          · have ha'_lt_b' : a' < b' := by
-              by_contra hge
-              have hcell_a' := (hL_in a' (by omega) haa' le_rfl).1
-              have hcell_R := (hR_in a' (by omega) (by omega) (by omega)).1
-              have hne : (rcL.row, rcL.col) ≠ (rcR.row, rcR.col) := by
-                intro heq
-                exact hL_out b hb_le ha'b le_rfl (by rw [(Prod.mk.inj heq).1, (Prod.mk.inj heq).2]; exact (hR_in b hb_le hb'b le_rfl).1)
-              exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hcell_a' hcell_R
-            have ha'1_lt_b' : a' + 1 < b' := by
-              by_contra hge
-              have heq_b' : b' = a' + 1 := by omega
-              have ha'_fr := (hL_in a' (by omega) haa' le_rfl).2
-              have ha'_cell := (hL_in a' (by omega) haa' le_rfl).1
-              obtain ⟨rcL', hrcL', ha'Y', ha'_cell'⟩ := hfr_in_cell huv hadj (List.getElem_mem (by omega : a' < w'.support.length)) ha'_fr
-              have hrcL_eq : rcL' = rcL := by
-                have hn : (rcL'.row, rcL'.col) = (rcL.row, rcL.col) := by
-                  by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) ha'_cell' ha'_cell
-                exact hRC_eq_of_noose ((hLsF_mem u v huv hadj rcL').mp hrcL').1 ((hLsF_mem u v huv hadj rcL).mp hrcL).1 hn
-              have hnbr := (hnbr_same_rc huv hadj (m₁ := a') (m₂ := a' + 1) (by omega) (by omega) (Or.inl rfl) rcL hrcL ha'_fr (hrcL_eq ▸ ha'Y')).1
-              have hb'_fr := (hR_in b' (by omega) le_rfl hb'b).2
-              have hb'_cell := (hR_in b' (by omega) le_rfl hb'b).1
-              obtain ⟨rcR', hrcR', hb'Y', hb'_cell'⟩ := hfr_in_cell huv hadj (List.getElem_mem (by omega : b' < w'.support.length)) hb'_fr
-              have hrcR_eq : rcR' = rcR := by
-                have hn : (rcR'.row, rcR'.col) = (rcR.row, rcR.col) := by
-                  by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hb'_cell' hb'_cell
-                exact hRC_eq_of_noose ((hLsF_mem u v huv hadj rcR').mp hrcR').1 ((hLsF_mem u v huv hadj rcR).mp hrcR).1 hn
-              have hne_LR : (rcL.row, rcL.col) ≠ (rcR.row, rcR.col) := fun heq =>
-                hL_out b hb_le ha'b le_rfl (by rw [(Prod.mk.inj heq).1, (Prod.mk.inj heq).2]; exact (hR_in b hb_le hb'b le_rfl).1)
-              have hdisj_LR := (hRC_disj_mem ((hLsF_mem u v huv hadj rcL).mp hrcL).1
-                ((hLsF_mem u v huv hadj rcR).mp hrcR).1 (Or.inl hne_LR)).1
-              exact hdisj_LR _ hnbr (by rw [hget_w' (i₁ := a' + 1) (i₂ := b') (by omega) (by omega) heq_b'.symm]; exact hrcR_eq ▸ hb'Y')
-            have hne_LR : (rcL.row, rcL.col) ≠ (rcR.row, rcR.col) := fun heq =>
-              hL_out b hb_le ha'b le_rfl (by rw [(Prod.mk.inj heq).1, (Prod.mk.inj heq).2]; exact (hR_in b hb_le hb'b le_rfl).1)
-            have hmid_disk : ∀ j (hj : j ≤ w'.length), a' < j → j < b' → w'.support[j]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
-              intro j hj h1 h2
-              apply hdisk_sdiff_M _ (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
-                (hab_disk j hj (by omega) (by omega))
-              intro hj_fr
-              obtain ⟨rcJ, _, hJ_cases⟩ := hhit_flush j hj (by omega) (by omega) hj_fr
-              rcases hJ_cases with ⟨aJ, haaJ, _, hjaJ, hJ_in, _, _⟩ | ⟨bJ, _, hbJb, hbJj, hJ_in, _, _⟩
-              · have heq : (rcJ.row, rcJ.col) = (rcL.row, rcL.col) := by
-                  by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne)
-                    (hJ_in a (by omega) le_rfl haaJ).1 (hL_in a (by omega) le_rfl haa').1
-                exact hL_out j hj h1 (by omega) (by rw [← (Prod.mk.inj heq).1, ← (Prod.mk.inj heq).2]; exact (hJ_in j hj (by omega) hjaJ).1)
-              · have heq : (rcJ.row, rcJ.col) = (rcR.row, rcR.col) := by
-                  by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne)
-                    (hJ_in b hb_le hbJb le_rfl).1 (hR_in b hb_le hb'b le_rfl).1
-                exact hR_out j hj (by omega) h2 (by rw [← (Prod.mk.inj heq).1, ← (Prod.mk.inj heq).2]; exact (hJ_in j hj hbJj (by omega)).1)
-            exact Or.inl ⟨hℓ1, ⟨huv, hadj⟩, by omega, hb_le,
-              ⟨(rcL.row, rcL.col), (rcR.row, rcR.col), rcL.hnoose_fr, rcR.hnoose_fr, hne_LR,
-               a', b', haa', ha'1_lt_b', hb'b,
-               fun j hj h1 h2 => (hL_in j hj h1 h2).1, hmid_disk, fun j hj h1 h2 => (hR_in j hj h1 h2).1⟩,
-              ha_prev, hb_next⟩
-        · have hmid_disk : ∀ j (hj : j ≤ w'.length), a' < j → j ≤ b → w'.support[j]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
-            intro j hj h1 h2
-            apply hdisk_sdiff_M _ (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
-              (hab_disk j hj (by omega) h2)
-            intro hj_fr
-            obtain ⟨rcJ, _, hJ_cases⟩ := hhit_flush j hj (by omega) h2 hj_fr
-            rcases hJ_cases with ⟨aJ, haaJ, _, hjaJ, hJ_in, _, _⟩ | ⟨bJ, _, hbJb, _, hJ_in, _, _⟩
-            · have heq : (rcJ.row, rcJ.col) = (rcL.row, rcL.col) := by
-                by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne)
-                  (hJ_in a (by omega) le_rfl haaJ).1 (hL_in a (by omega) le_rfl haa').1
-              exact hL_out j hj h1 h2 (by rw [← (Prod.mk.inj heq).1, ← (Prod.mk.inj heq).2]; exact (hJ_in j hj (by omega) hjaJ).1)
-            · exact hb_fr (hJ_in b hb_le hbJb le_rfl).2
-          exact Or.inr ⟨hℓ1, ⟨huv, hadj⟩, by omega, hb_le,
-            Or.inl ⟨hb_not_fr_apex hb_fr, ha_prev, (rcL.row, rcL.col), rcL.hnoose_fr,
-              a', haa', ha'b, fun j hj h1 h2 => (hL_in j hj h1 h2).1, hmid_disk⟩⟩
-      · omega
-    · obtain ⟨rcK, _, hK_cases⟩ := hhit_flush k hk hak hkb hk_fr
-      rcases hK_cases with ⟨a', haa', _, _, hK_in, _, _⟩ | ⟨b', hab', hb'b, _, hR_in, hR_out, hb_next⟩
-      · exact absurd (hK_in a (by omega) le_rfl haa').2 ha_fr
-      · have hmid_disk : ∀ j (hj : j ≤ w'.length), a ≤ j → j < b' → w'.support[j]'(by omega) ∈ I.diskExtVerts W (ℓ - 1) := by
-          intro j hj h1 h2
-          apply hdisk_sdiff_M _ (mem_realization_verts_of_varphi_u M_new' huv hadj (List.getElem_mem _))
-            (hab_disk j hj h1 (by omega))
-          intro hj_fr
-          obtain ⟨rcJ, _, hJ_cases⟩ := hhit_flush j hj h1 (by omega) hj_fr
-          rcases hJ_cases with ⟨aJ, haaJ, _, _, hJ_in, _, _⟩ | ⟨bJ, _, hbJb, hbJj, hJ_in, _, _⟩
-          · exact ha_fr (hJ_in a (by omega) le_rfl haaJ).2
-          · have heq : (rcJ.row, rcJ.col) = (rcK.row, rcK.col) := by
-              by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne)
-                (hJ_in b hb_le hbJb le_rfl).1 (hR_in b hb_le hb'b le_rfl).1
-            exact hR_out j hj h1 h2 (by rw [← (Prod.mk.inj heq).1, ← (Prod.mk.inj heq).2]; exact (hJ_in j hj hbJj (by omega)).1)
-        exact Or.inr ⟨hℓ1, ⟨huv, hadj⟩, by omega, hb_le,
-          Or.inr ⟨ha_not_fr_apex ha_fr, hb_next, (rcK.row, rcK.col), rcK.hnoose_fr,
-            b', hab', hb'b, hmid_disk, fun j hj h1 h2 => (hR_in j hj h1 h2).1⟩⟩
-  -- Condition 5: Each noose `(i, j)` in `Frame[ℓ]` is hit by at most one disk/dangling segment!
+        (I.IsDiskSeg W ℓ M_new' (u, v) a b ∨ I.IsDanglingDiskSeg W ℓ M_new' (u, v) a b) :=
+    fun u v huv hadj k hk hk_fr =>
+      I.untangled_cond4 W hℓd₁ hd₁α (by omega) htf htf_new_3 RC hRC_disj_mem hRC_eq_of_noose
+        huv hadj (LsF u v huv hadj) (hLsF_mem u v huv hadj) (hfr_in_cell huv hadj)
+        (fun hm1 hm2 h => hnbr_same_rc huv hadj hm1 hm2 h) (fun hrc => horder_in_rcY huv hadj hrc)
+        k hk hk_fr
   have hcond5 : ∀ (i j : Fin (2 * q)), Workspace.inFrame q ℓ i j →
       ∀ (e₁ e₂ : ℕ × ℕ) (a₁ b₁ a₂ b₂ : ℕ),
         (I.IsDiskSeg W ℓ M_new' e₁ a₁ b₁ ∨ I.IsDanglingDiskSeg W ℓ M_new' e₁ a₁ b₁) →
@@ -3853,142 +4469,12 @@ public theorem build_untangled_witness_of_good (I : FlpszInstance) {q : ℕ}
            (hk₂ : k₂ ≤ (M_new'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).length),
           a₂ ≤ k₂ ∧ k₂ ≤ b₂ ∧
           (M_new'.varphi e₂.1 e₂.2 hp₂.1 hp₂.2).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.cell i j) →
-        e₁ = e₂ ∧ a₁ = a₂ ∧ b₁ = b₂ := by
-    intro i j hij_fr e₁ e₂ a₁ b₁ a₂ b₂ hseg1 hseg2 ⟨hp1, k₁, hk1, ha1k, hk1b, hk1_cell⟩ ⟨hp2, k₂, hk2, ha2k, hk2b, hk2_cell⟩
-    have hk1_fr : (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).support[k₁]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ :=
-      (W.mem_frameVerts_iff ℓ _).mpr ⟨i, j, hij_fr, hk1_cell⟩
-    have hk2_fr : (M_new'.varphi e₂.1 e₂.2 hp2.1 hp2.2).support[k₂]'(by rw [SimpleGraph.Walk.length_support]; omega) ∈ W.frameVerts ℓ :=
-      (W.mem_frameVerts_iff ℓ _).mpr ⟨i, j, hij_fr, hk2_cell⟩
-    obtain ⟨rc₁, hrc1, hk1Y, hk1_rc⟩ := hfr_in_cell hp1.1 hp1.2 (List.getElem_mem _) hk1_fr
-    obtain ⟨rc₂, hrc2, hk2Y, hk2_rc⟩ := hfr_in_cell hp2.1 hp2.2 (List.getElem_mem _) hk2_fr
-    have hnoose1 : (rc₁.row, rc₁.col) = (i, j) := by
-      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hk1_rc hk1_cell
-    have hnoose2 : (rc₂.row, rc₂.col) = (i, j) := by
-      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hk2_rc hk2_cell
-    have hrc_eq : rc₁ = rc₂ :=
-      hRC_eq_of_noose ((hLsF_mem e₁.1 e₁.2 hp1.1 hp1.2 rc₁).mp hrc1).1
-                      ((hLsF_mem e₂.1 e₂.2 hp2.1 hp2.2 rc₂).mp hrc2).1 (hnoose1.trans hnoose2.symm)
-    have he_eq : e₁ = e₂ :=
-      ((hLsF_mem e₁.1 e₁.2 hp1.1 hp1.2 rc₁).mp hrc1).2.symm.trans
-        ((congrArg ReroutedCrossing.e hrc_eq).trans ((hLsF_mem e₂.1 e₂.2 hp2.1 hp2.2 rc₂).mp hrc2).2)
-    subst he_eq
-    refine ⟨rfl, ?_⟩
-    let w' := M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2
-    have hw'_len_eq : w'.length = (M_new'.varphi e₁.1 e₁.2 hp1.1 hp1.2).length := rfl
-    have hlen_w' : w'.support.length = w'.length + 1 := SimpleGraph.Walk.length_support w'
-    have hget_w' : ∀ {i₁ i₂ : ℕ} (h1 : i₁ < w'.support.length) (h2 : i₂ < w'.support.length),
-        i₁ = i₂ → w'.support[i₁]'h1 = w'.support[i₂]'h2 := by
-      rintro i₁ _ h1 h2 rfl; rfl
-    have hseg_max : ∀ {a b : ℕ},
-        (I.IsDiskSeg W ℓ M_new' e₁ a b ∨ I.IsDanglingDiskSeg W ℓ M_new' e₁ a b) →
-        ∃ (hab : a < b) (hb : b ≤ w'.length),
-          (∀ m (hm : m ≤ w'.length), a ≤ m → m ≤ b → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ) ∧
-          (a = 0 ∨ ∃ ha0 : 0 < a, w'.support[a - 1]'(by omega) ∉ I.diskExtVerts W ℓ) ∧
-          (b = w'.length ∨ ∃ hbl : b < w'.length, w'.support[b + 1]'(by omega) ∉ I.diskExtVerts W ℓ) := by
-      intro a b hseg
-      have hcell_D : ∀ {p : Fin (2 * q) × Fin (2 * q)} {x : ℕ}, Workspace.inFrame q ℓ p.1 p.2 → x ∈ W.cell p.1 p.2 → x ∈ I.diskExtVerts W ℓ :=
-        fun {p x} hfr hc => (I.mem_diskExtVerts_iff W ℓ x).mpr (Or.inl ((W.mem_diskVerts_iff ℓ x).mpr ⟨ℓ, le_rfl, (W.mem_frameVerts_iff ℓ x).mpr ⟨p.1, p.2, hfr, hc⟩⟩))
-      have hA_notD : ∀ {x : ℕ}, x ∈ I.A → x ∉ I.diskExtVerts W ℓ := fun hA hD =>
-        I.diskExtVerts_disjoint_A W ℓ (Finset.mem_inter.mpr ⟨hD, hA⟩)
-      rcases hseg with ⟨_, _, hab, hb, ⟨pu, pv, hpu, hpv, _, a', b', haa', ha'b', hb'b, h1, h2, h3⟩, ha_p, hb_n⟩ |
-                        ⟨_, _, hab, hb, ⟨hbA, ha_p, pu, hpu, a', haa', ha'b, h1, h2⟩ | ⟨haA, hb_n, pv, hpv, b', hab', hb'b, h1, h2⟩⟩
-      · refine ⟨hab, hb, fun m hm hm1 hm2 => ?_, Or.inr ha_p, Or.inr hb_n⟩
-        by_cases hle1 : m ≤ a'
-        · exact hcell_D hpu (h1 m hm hm1 hle1)
-        · by_cases hlt2 : m < b'
-          · exact I.diskExtVerts_mono W (by omega) (h2 m hm (by omega) hlt2)
-          · exact hcell_D hpv (h3 m hm (by omega) hm2)
-      · refine ⟨hab, hb, fun m hm hm1 hm2 => ?_, Or.inr ha_p, hbA.imp id (fun ⟨hbl, hA⟩ => ⟨hbl, hA_notD hA⟩)⟩
-        by_cases hle1 : m ≤ a'
-        · exact hcell_D hpu (h1 m hm hm1 hle1)
-        · exact I.diskExtVerts_mono W (by omega) (h2 m hm (by omega) hm2)
-      · refine ⟨hab, hb, fun m hm hm1 hm2 => ?_, haA.imp id (fun ⟨ha0, hA⟩ => ⟨ha0, hA_notD hA⟩), Or.inr hb_n⟩
-        by_cases hlt1 : m < b'
-        · exact I.diskExtVerts_mono W (by omega) (h1 m hm hm1 hlt1)
-        · exact hcell_D hpv (h2 m hm (by omega) hm2)
-    obtain ⟨hab1, hb1_le, h1_in, h1_L, h1_R⟩ := hseg_max hseg1
-    obtain ⟨hab2, hb2_le, h2_in, h2_L, h2_R⟩ := hseg_max hseg2
-    have hk1' : k₁ ≤ w'.length := hk1
-    have hk2' : k₂ ≤ w'.length := hk2
-    have hbetween_in : ∀ m (hm : m ≤ w'.length), min k₁ k₂ ≤ m → m ≤ max k₁ k₂ → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ := by
-      intro m hm h1 h2
-      by_cases hkeq : k₁ = k₂
-      · rw [hget_w' (i₁ := m) (i₂ := k₁) (by omega) (by omega) (by omega)]
-        exact h1_in k₁ hk1' ha1k hk1b
-      · obtain ⟨p₁, p₂, hp12, hp2, hiff, _⟩ := rc₁.hY_fr_cont
-        let lo := min k₁ k₂; let hi := max k₁ k₂
-        have hlo_hi_le : lo ≤ hi ∧ hi ≤ w'.length := by dsimp only [lo, hi]; omega
-        have hlo_hi_props : w'.support[lo]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[hi]'(by omega) ∈ W.frameVerts ℓ ∧
-            w'.support[lo]'(by omega) ∈ rc₁.Y.support ∧ w'.support[hi]'(by omega) ∈ rc₁.Y.support := by
-          rcases le_total k₁ k₂ with hle | hle
-          · have hlo_e : lo = k₁ := min_eq_left hle
-            have hhi_e : hi = k₂ := max_eq_right hle
-            exact ⟨(hget_w' (by omega) (by omega) hlo_e).symm ▸ hk1_fr,
-                   (hget_w' (by omega) (by omega) hhi_e).symm ▸ hk2_fr,
-                   (hget_w' (by omega) (by omega) hlo_e).symm ▸ hk1Y,
-                   (hget_w' (by omega) (by omega) hhi_e).symm ▸ (hrc_eq ▸ hk2Y)⟩
-          · have hlo_e : lo = k₂ := min_eq_right hle
-            have hhi_e : hi = k₁ := max_eq_left hle
-            exact ⟨(hget_w' (by omega) (by omega) hlo_e).symm ▸ hk2_fr,
-                   (hget_w' (by omega) (by omega) hhi_e).symm ▸ hk1_fr,
-                   (hget_w' (by omega) (by omega) hlo_e).symm ▸ (hrc_eq ▸ hk2Y),
-                   (hget_w' (by omega) (by omega) hhi_e).symm ▸ hk1Y⟩
-        obtain ⟨hlo_fr, hhi_fr, hlo_Y, hhi_Y⟩ := hlo_hi_props
-        suffices ∀ d (hd : lo + d ≤ hi),
-            w'.support[lo + d]'(by omega) ∈ W.frameVerts ℓ ∧ w'.support[lo + d]'(by omega) ∈ rc₁.Y.support by
-          have hthis := (this (m - lo) (by omega)).1
-          have hmeq := hget_w' (i₁ := lo + (m - lo)) (i₂ := m) (by omega) (by omega) (by omega)
-          exact (I.mem_diskExtVerts_iff W ℓ _).mpr (Or.inl ((W.mem_diskVerts_iff ℓ _).mpr ⟨ℓ, le_rfl, hmeq ▸ hthis⟩))
-        intro d
-        induction d with
-        | zero => intro _; exact ⟨hlo_fr, hlo_Y⟩
-        | succ d' ihd =>
-          intro hd
-          by_cases hlast : lo + (d' + 1) = hi
-          · have heq := hget_w' (i₁ := lo + (d' + 1)) (i₂ := hi) (by omega) (by omega) hlast
-            exact ⟨heq.symm ▸ hhi_fr, heq.symm ▸ hhi_Y⟩
-          · have hprev := ihd (by omega)
-            obtain ⟨hcurY, hcur_d3⟩ := hnbr_same_rc hp1.1 hp1.2 (m₁ := lo + d') (m₂ := lo + (d' + 1)) (by omega) (by omega)
-              (Or.inl (by omega)) rc₁ hrc1 hprev.1 hprev.2
-            have hlod3 : w'.support[lo]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
-              (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hlo_fr⟩
-            have hhid3 : w'.support[hi]'(by omega) ∈ W.frameBandVerts ℓ d₃ :=
-              (W.mem_frameBandVerts_iff ℓ d₃ _).mpr ⟨ℓ, by omega, by omega, hhi_fr⟩
-            obtain ⟨r0, rc_idx, hr0, hrc_i, _, heq0, heqc⟩ :=
-              horder_in_rcY hp1.1 hp1.2 hrc1 (i := lo) (j := lo + (d' + 1)) (by omega) (by omega) (by omega) hlo_Y hlod3 hcurY hcur_d3
-            obtain ⟨rc_idx2, r1, _, hr1, _, heqc2, heq1⟩ :=
-              horder_in_rcY hp1.1 hp1.2 hrc1 (i := lo + (d' + 1)) (j := hi) (by omega) (by omega) (by omega) hcurY hcur_d3 hhi_Y hhid3
-            have hr_eq : rc_idx = rc_idx2 :=
-              (List.Nodup.getElem_inj_iff rc₁.hY_path.support_nodup).mp (heqc.trans heqc2.symm)
-            have hp_r0 := (hiff r0 hr0).mp (heq0.symm ▸ hlo_fr)
-            have hp_r1 := (hiff r1 hr1).mp (heq1.symm ▸ hhi_fr)
-            exact ⟨by rw [← heqc]; exact (hiff rc_idx hrc_i).mpr ⟨by omega, by omega⟩, hcurY⟩
-    -- Since `[a₁, b₁]` and `[a₂, b₂]` are connected by `[min k₁ k₂, max k₁ k₂]` inside `diskExtVerts ℓ`,
-    -- EVERY `m ∈ [min a₁ a₂, max b₁ b₂]` lies in `diskExtVerts ℓ`!
-    have hall_union : ∀ m (hm : m ≤ w'.length), min a₁ a₂ ≤ m → m ≤ max b₁ b₂ → w'.support[m]'(by omega) ∈ I.diskExtVerts W ℓ := by
-      intro m hm h1 h2
-      by_cases hm1 : a₁ ≤ m ∧ m ≤ b₁
-      · exact h1_in m hm hm1.1 hm1.2
-      · by_cases hm2 : a₂ ≤ m ∧ m ≤ b₂
-        · exact h2_in m hm hm2.1 hm2.2
-        · exact hbetween_in m hm (by omega) (by omega)
-    constructor
-    · by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · rcases h2_L with ha20 | ⟨ha20, hnot⟩
-        · omega
-        · exact hnot (hall_union (a₂ - 1) (by omega) (by omega) (by omega))
-      · rcases h1_L with ha10 | ⟨ha10, hnot⟩
-        · omega
-        · exact hnot (hall_union (a₁ - 1) (by omega) (by omega) (by omega))
-    · by_contra hne
-      rcases lt_or_gt_of_ne hne with hlt | hgt
-      · rcases h1_R with hb1L | ⟨hb1L, hnot⟩
-        · omega
-        · exact hnot (hall_union (b₁ + 1) (by omega) (by omega) (by omega))
-      · rcases h2_R with hb2L | ⟨hb2L, hnot⟩
-        · omega
-        · exact hnot (hall_union (b₂ + 1) (by omega) (by omega) (by omega))
+        e₁ = e₂ ∧ a₁ = a₂ ∧ b₁ = b₂ :=
+    fun i j hij_fr e₁ e₂ a₁ b₁ a₂ b₂ hseg1 hseg2 hhit1 hhit2 =>
+      I.untangled_cond5 W RC LsF hRC_eq_of_noose hLsF_mem hfr_in_cell
+        (fun {_ _} huv hadj {_ _} hm1 hm2 h => hnbr_same_rc huv hadj hm1 hm2 h)
+        (fun {_ _} huv hadj {_} hrc {_ _} hi hj => horder_in_rcY huv hadj hrc hi hj)
+        i j hij_fr e₁ e₂ a₁ b₁ a₂ b₂ hseg1 hseg2 hhit1 hhit2
   exact ⟨M_new, ⟨htf_new_3, hcond2, hcond3, hcond4, hcond5⟩, hphi_eq, hMnew_ext_v, hMnew_ext_e⟩
 
 /-- **Lemma 11.6** (`[FLPSZ, Lemma 11.6]`, folio-solution version):

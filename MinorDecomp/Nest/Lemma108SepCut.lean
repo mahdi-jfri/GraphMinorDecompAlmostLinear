@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.Lemma108Ends
 public import MinorDecomp.Nest.Lemma108Rim
 public import MinorDecomp.Flow.MainProof
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cut between the blue gaps (a step of `splitEntry`, the program)

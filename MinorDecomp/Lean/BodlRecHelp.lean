@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlRecLift
 public import MinorDecomp.Lean.Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1: small facts for the proofs of the driver

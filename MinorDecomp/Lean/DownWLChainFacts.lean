@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.DownWLChain
 public import MinorDecomp.Lean.DownWLKidsInv
 import MinorDecomp.Lean.SBDContractValid
 import MinorDecomp.Lean.SBDSplitValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Chains of contractions and of splits, by node numbers (Lemma 9.9)

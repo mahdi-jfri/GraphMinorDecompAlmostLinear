@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueHandle2Prims
 public import MinorDecomp.Nest.BandAlgoPasteProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Single-Chord Peeler, Glue-Flag Finder, and Map Emitter (`lhRunSphPeelEmitChord`)

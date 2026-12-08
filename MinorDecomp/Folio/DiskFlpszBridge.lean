@@ -9,6 +9,7 @@ public import MinorDecomp.Folio.RowToTopo
 public import MinorDecomp.Flpsz.Patch
 public import MinorDecomp.Flpsz.Workspace
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Disk `C`-Flat Decomposition, Workspace, and FLPSZ Bridge (the apex-or-folio step of Lemma 14.1)

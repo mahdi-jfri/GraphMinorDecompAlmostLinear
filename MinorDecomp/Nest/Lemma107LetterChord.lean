@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.SplitCellRef
 public import MinorDecomp.Nest.Lemma107PlanarCore
 import all MinorDecomp.Nest.CycleSplit
 import all MinorDecomp.Nest.StripRect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pieces of a sphere cut off by labelled cycles (Lemma 10.7 for one letter)

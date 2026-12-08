@@ -12,6 +12,7 @@ import Mathlib.Algebra.CharP.Two
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Data.Fintype.Card
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere recognition for `WordSpace W` from `χ = 2`

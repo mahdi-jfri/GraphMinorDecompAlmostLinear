@@ -6,6 +6,7 @@ public import MinorDecomp.Planar.Defs
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-row rooted grid rows and wall-subdivision extraction (`WallExtract`)

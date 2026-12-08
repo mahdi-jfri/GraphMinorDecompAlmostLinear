@@ -11,7 +11,8 @@ import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts2
 import MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 import MinorDecomp.Nest.BandAlgoLetterHandleCertSphere
 import MinorDecomp.Nest.BandAlgoLetterHandleRunMainAux
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereCellsMath
+import MinorDecomp.Nest.BandAlgoLetterRunSphereCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Handle Main Pure Lemmas — Part 4a: Skeleton & Cells Validity and Capacity Bounds

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.TracedMap
 public import MinorDecomp.Plane.CycleSides
 public import MinorDecomp.Plane.NonAlternating
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Claim 10.A: Tracing grounded cycles, nests, inner/outer graphs, and orthogonal radial paths

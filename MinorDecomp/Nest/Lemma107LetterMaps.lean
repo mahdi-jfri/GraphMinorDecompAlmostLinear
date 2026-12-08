@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107PlanarCore
 public import MinorDecomp.Nest.CropFamily
 public import MinorDecomp.Nest.OuterRingPreserve
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The refined annulus and the refined rectangle

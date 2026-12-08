@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunBase
 public import MinorDecomp.Nest.L107ChildPeelLabN
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Words of a Sphere Map (`lpRunSpheresEnc`)

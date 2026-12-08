@@ -7,6 +7,7 @@ public import MinorDecomp.Bridge.Menger
 
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Pigeonhole
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Generic folios from well-linked clique minors ([KPS, Lemma 8.1])

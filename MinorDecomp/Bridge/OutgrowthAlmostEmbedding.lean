@@ -15,6 +15,7 @@ import GraphMinor.Surface.EdgeLens
 import GraphMinor.Surface.DrawCarry
 import GraphMinor.Surface.SurfacePull
 import GraphMinor.Surface.CutGraph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bridge from `GraphMinor.GM16.IsOutgrowthByRings` to `MinorDecomp.AlmostEmbedding`

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefinePrefProf
 public import MinorDecomp.Dyn.WramRefineDFS2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The torso of the closure as a tree decomposition, for `refRefine`

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDReplaceHelpers
 public import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Subtree parent-reorientation BFS phase for Korhonen, Lemma 8.5 (`lem:superb_impl_breakbydecomp`)

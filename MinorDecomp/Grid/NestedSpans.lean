@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Grid.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Nested intervals on a grid side

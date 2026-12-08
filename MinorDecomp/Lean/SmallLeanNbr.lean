@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanCutAux
 public import MinorDecomp.Lean.UnbrLeanCutNum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The marks of `N[O]` and `N(O)` (for Lemma 15.22)

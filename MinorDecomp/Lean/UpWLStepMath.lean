@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.UpWLPartsOk
 public import MinorDecomp.Lean.SmallAdhesionCost
 public import MinorDecomp.Lean.DownWLSplitOut
 public import MinorDecomp.Lean.DownWLSplitMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One step of the loop of Main Lemma 4.4: the measures

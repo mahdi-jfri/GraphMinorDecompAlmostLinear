@@ -6,6 +6,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MinorDecomp.Dyn.WramDynOpsUnifZeta
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concrete Per-Node `zetaDP` Dispatcher and Full Tree-DP Driver (`WramZetaNode`)
@@ -1415,13 +1417,13 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
       Kapp * (clMaxStates c ell * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab) +
         1))
     (hzn "zetaNodeApp" (fun i => zetaNodeApp (i "tdAdhesion") (i "zetaStepApp"))
-      (by simp [zetaNodeMod]))
+      (by first | mem_step | simp [zetaNodeMod]))
     hKa hApp
   have hna : Meets ws prog (idx "zetaNodeAppCfg") ((zetaNodeAppSpec ws).withCost fun d _ =>
       Kstep * zetaNodeStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap) :=
     (zetaNodeAppCfg_meets
       (hzn "zetaNodeAppCfg" (fun i => zetaNodeAppCfg (i "zetaNodeApp"))
-        (by simp [zetaNodeMod])) hna0).withCost_mono fun d _ => by
+        (by first | mem_step | simp [zetaNodeMod])) hna0).withCost_mono fun d _ => by
       have hle : Kapp ≤ Kmax := le_trans (le_max_left _ _) (le_max_left _ _)
       have h1 := node_cost_app Ka Kapp d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
       have h2 : (3 * Ka + Kapp + 450) ≤ Kstep := by wr_omega
@@ -1430,13 +1432,13 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
     (Tleaf := fun tw W ell capTab =>
       Kleaf * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab + 1))
     (hzn "zetaNodeLeaf" (fun i => zetaNodeLeaf (i "tdAdhesion") (i "zetaStepLeaf"))
-      (by simp [zetaNodeMod]))
+      (by first | mem_step | simp [zetaNodeMod]))
     hKa hLeaf
   have hnl : Meets ws prog (idx "zetaNodeLeafCfg") ((zetaNodeLeafSpec ws).withCost fun d _ =>
       Kstep * zetaNodeStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap) :=
     (zetaNodeLeafCfg_meets
       (hzn "zetaNodeLeafCfg" (fun i => zetaNodeLeafCfg (i "zetaNodeLeaf"))
-        (by simp [zetaNodeMod])) hnl0).withCost_mono fun d _ => by
+        (by first | mem_step | simp [zetaNodeMod])) hnl0).withCost_mono fun d _ => by
       have hle : Kleaf ≤ Kmax := le_trans (le_max_right _ _) (le_max_left _ _)
       have h1 := node_cost_leaf Ka Kleaf d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
       have h2 : (3 * Ka + Kleaf + 450) ≤ Kstep := by wr_omega
@@ -1445,14 +1447,14 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
     (Tone := fun tw W ell capTab ly =>
       Kone * (ly * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab) + 1))
     (hzn "zetaNodeOne" (fun i => zetaNodeOne (i "zetaStepOne"))
-      (by simp [zetaNodeMod]))
+      (by first | mem_step | simp [zetaNodeMod]))
     hOne fun _ _ _ _ _ _ hle =>
       Nat.mul_le_mul_left _ (Nat.add_le_add_right (Nat.mul_le_mul_right _ hle) 1)
   have hno : Meets ws prog (idx "zetaNodeOneCfg") ((zetaNodeOneSpec ws).withCost fun d _ =>
       Kstep * zetaNodeStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap) :=
     (zetaNodeOneCfg_meets (Tadh := fun B => Ka * (B + 1))
       (hzn "zetaNodeOneCfg" (fun i => zetaNodeOneCfg (i "tdAdhesion") (i "zetaNodeOne"))
-        (by simp [zetaNodeMod]))
+        (by first | mem_step | simp [zetaNodeMod]))
       hKa hno0).withCost_mono fun d _ => by
       have hle : Kone ≤ Kmax := le_trans (le_max_left _ _) (le_max_right _ _)
       have h1 := node_cost_one Ka Kone d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
@@ -1463,7 +1465,7 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
     (Ttwo := fun tw W ell capTab ly lz =>
       Ktwo * (ly * (lz * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab) + 1) + 1))
     (hzn "zetaNodeTwo" (fun i => zetaNodeTwo (i "zetaStepTwo"))
-      (by simp [zetaNodeMod]))
+      (by first | mem_step | simp [zetaNodeMod]))
     hTwo fun _ _ _ _ _ _ _ _ hly hlz =>
       Nat.mul_le_mul_left _ (Nat.add_le_add_right
         (Nat.mul_le_mul hly (Nat.add_le_add_right (Nat.mul_le_mul_right _ hlz) 1)) 1)
@@ -1471,7 +1473,7 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
       Kstep * zetaNodeStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap) :=
     (zetaNodeTwoCfg_meets (Tadh := fun B => Ka * (B + 1))
       (hzn "zetaNodeTwoCfg" (fun i => zetaNodeTwoCfg (i "tdAdhesion") (i "zetaNodeTwo"))
-        (by simp [zetaNodeMod]))
+        (by first | mem_step | simp [zetaNodeMod]))
       hKa hnt0).withCost_mono fun d _ => by
       have hle : Ktwo ≤ Kmax := le_trans (le_max_right _ _) (le_max_right _ _)
       have h1 := node_cost_two Ka Ktwo d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
@@ -1482,18 +1484,18 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
     (Tstep := fun tw W c ell capTab => Kstep * zetaNodeStepCost tw W c ell capTab)
     (hzn "zetaNodeStep"
       (fun i => zetaNodeStep (i "zetaNodeAppCfg") (i "zetaNodeStepL") (i "zetaNodeStepNoL"))
-      (by simp [zetaNodeMod]))
+      (by first | mem_step | simp [zetaNodeMod]))
     hna
     (zetaNodeStepL_meets (V := V)
       (Tstep := fun tw W c ell capTab => Kstep * zetaNodeStepCost tw W c ell capTab)
       (hzn "zetaNodeStepL" (fun i => zetaNodeStepL (i "zetaNodeOneCfg") (i "zetaNodeTwoCfg"))
-        (by simp [zetaNodeMod]))
+        (by first | mem_step | simp [zetaNodeMod]))
       hno hnt)
     (zetaNodeStepNoL_meets (V := V)
       (Tstep := fun tw W c ell capTab => Kstep * zetaNodeStepCost tw W c ell capTab)
       (hzn "zetaNodeStepNoL"
         (fun i => zetaNodeStepNoL (i "zetaNodeLeafCfg") (i "zetaNodeOneCfg"))
-        (by simp [zetaNodeMod]))
+        (by first | mem_step | simp [zetaNodeMod]))
       hnl hno)
   refine ⟨fun V _ _ => (hns V).withCost_mono fun d _ => ?_, fun V _ _ => ?_⟩
   · have h1 := zetaNodeStepCost_pos d.ctx.cfg.tw d.ctx.cfg.W d.ctx.cfg.c d.ctx.cfg.ell
@@ -1503,7 +1505,7 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
     (Tnode := fun tw W c ell capTab => Kstep * zetaNodeStepCost tw W c ell capTab + 120)
     (Troot := fun len => Kfr * (len + 1))
     (hzn "zetaDPOnTD" (fun i => zetaDPOnTD (i "zetaNodeStep") (i "zetaFindRoot"))
-      (by simp [zetaNodeMod]))
+      (by first | mem_step | simp [zetaNodeMod]))
     (hns V) hKfr fun _ _ hle => Nat.mul_le_mul_left _ (by wr_omega)
   refine hdp.withCost_mono fun d _ => ?_
   wr_set S := zetaNodeStepCost d.ctx.cfg.tw d.ctx.cfg.W d.ctx.cfg.c d.ctx.cfg.ell d.ctx.cfg.tabCap

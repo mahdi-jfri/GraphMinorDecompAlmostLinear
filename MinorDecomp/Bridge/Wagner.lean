@@ -11,6 +11,7 @@ import MinorDecomp.Grid.Basic
 import GraphMinor.Wagner.ContractibleEdge
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Finset.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wagner's Theorem for All Finite Simple Graphs
@@ -1063,6 +1064,59 @@ private lemma lift_branches_from_two_cut_torso {N : ℕ} {K : SimpleGraph (Fin N
       exact ⟨f u, Or.inl ⟨u, hu, rfl⟩, yb, Or.inr (by simp [haj, hybD]),
         by dsimp only [f]; rw [hu_b]; exact hbyb⟩
 
+private lemma split_cut_sets {N : ℕ} {K : SimpleGraph (Fin N)}
+    {C₁ C₂ S : Finset (Fin N)}
+    (hC₁_ne : C₁.Nonempty) (hC₂_ne : C₂.Nonempty)
+    (h1S : Disjoint C₁ S) (h2S : Disjoint C₂ S) (h12 : Disjoint C₁ C₂)
+    (hU : (C₁ ∪ C₂) ∪ S = Finset.univ)
+    (hno12 : ∀ x ∈ C₁, ∀ y ∈ C₂, ¬ K.Adj x y) :
+    let A₁ := C₁ ∪ S; let A₂ := C₂ ∪ S
+    A₁ ∪ A₂ = Finset.univ ∧ A₁ ∩ A₂ = S ∧
+    (∀ x y : Fin N, K.Adj x y → (x ∈ A₁ ∧ y ∈ A₁) ∨ (x ∈ A₂ ∧ y ∈ A₂)) ∧
+    A₁.card < N ∧ A₂.card < N := by
+  intro A₁ A₂
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · ext x; simp only [A₁, A₂, Finset.mem_union, Finset.mem_univ, iff_true]
+    have hx := Finset.mem_univ x; rw [← hU] at hx; simp only [Finset.mem_union] at hx
+    rcases hx with (h | h) | h
+    · exact Or.inl (Or.inl h)
+    · exact Or.inr (Or.inl h)
+    · exact Or.inl (Or.inr h)
+  · ext x; simp only [A₁, A₂, Finset.mem_inter, Finset.mem_union]
+    constructor
+    · rintro ⟨h1 | h1, h2 | h2⟩
+      · exact absurd h2 (Finset.disjoint_left.mp h12 h1)
+      · exact h2
+      · exact h1
+      · exact h1
+    · intro hx; exact ⟨Or.inr hx, Or.inr hx⟩
+  · intro x y hxy
+    have hx := Finset.mem_univ x; rw [← hU] at hx
+    have hy := Finset.mem_univ y; rw [← hU] at hy
+    simp only [Finset.mem_union] at hx hy
+    rcases hx with (hx1 | hx2) | hxs <;> rcases hy with (hy1 | hy2) | hys
+    · exact Or.inl ⟨Finset.mem_union_left _ hx1, Finset.mem_union_left _ hy1⟩
+    · exact absurd hxy (hno12 x hx1 y hy2)
+    · exact Or.inl ⟨Finset.mem_union_left _ hx1, Finset.mem_union_right _ hys⟩
+    · exact absurd hxy.symm (hno12 y hy1 x hx2)
+    · exact Or.inr ⟨Finset.mem_union_left _ hx2, Finset.mem_union_left _ hy2⟩
+    · exact Or.inr ⟨Finset.mem_union_left _ hx2, Finset.mem_union_right _ hys⟩
+    · exact Or.inl ⟨Finset.mem_union_right _ hxs, Finset.mem_union_left _ hy1⟩
+    · exact Or.inr ⟨Finset.mem_union_right _ hxs, Finset.mem_union_left _ hy2⟩
+    · exact Or.inl ⟨Finset.mem_union_right _ hxs, Finset.mem_union_right _ hys⟩
+  · obtain ⟨v₂, hv₂⟩ := hC₂_ne
+    have hv₂_not : v₂ ∉ A₁ := by
+      simp only [A₁, Finset.mem_union, not_or]
+      exact ⟨Finset.disjoint_right.mp h12 hv₂, Finset.disjoint_left.mp h2S hv₂⟩
+    have hss : A₁ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr fun h => hv₂_not (h ▸ Finset.mem_univ _)
+    simpa [Fintype.card_fin] using Finset.card_lt_card hss
+  · obtain ⟨v₁, hv₁⟩ := hC₁_ne
+    have hv₁_not : v₁ ∉ A₂ := by
+      simp only [A₂, Finset.mem_union, not_or]
+      exact ⟨Finset.disjoint_left.mp h12 hv₁, Finset.disjoint_left.mp h1S hv₁⟩
+    have hss : A₂ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr fun h => hv₁_not (h ▸ Finset.mem_univ _)
+    simpa [Fintype.card_fin] using Finset.card_lt_card hss
+
 private lemma hasK5MinorSimple_of_two_cut_torso {N : ℕ} {K : SimpleGraph (Fin N)}
     {A : Finset (Fin N)} {a b : Fin N}
     {e : Fin A.card ≃ {x : Fin N // x ∈ A}} {T : SimpleGraph (Fin A.card)}
@@ -1266,52 +1320,8 @@ private theorem embedsSphereFin_of_no_k5_k33 :
               split_of_not_connected (S := {a, b}) (by rw [Finset.card_pair hab]; omega) hS_disc
             let A₁ : Finset (Fin N) := C₁ ∪ {a, b}
             let A₂ : Finset (Fin N) := C₂ ∪ {a, b}
-            have hA_U : A₁ ∪ A₂ = Finset.univ := by
-              ext x; simp only [A₁, A₂, Finset.mem_union, Finset.mem_univ, iff_true]
-              have hx := Finset.mem_univ x; rw [← hU] at hx
-              simp only [Finset.mem_union] at hx
-              rcases hx with (h | h) | h
-              · exact Or.inl (Or.inl h)
-              · exact Or.inr (Or.inl h)
-              · exact Or.inl (Or.inr h)
-            have hA_Int : A₁ ∩ A₂ = {a, b} := by
-              ext x; simp only [A₁, A₂, Finset.mem_inter, Finset.mem_union]
-              constructor
-              · rintro ⟨h1 | h1, h2 | h2⟩
-                · exact absurd h2 (Finset.disjoint_left.mp h12 h1)
-                · exact h2
-                · exact h1
-                · exact h1
-              · intro hx; exact ⟨Or.inr hx, Or.inr hx⟩
-            have hA_sep : ∀ x y : Fin N, K.Adj x y → (x ∈ A₁ ∧ y ∈ A₁) ∨ (x ∈ A₂ ∧ y ∈ A₂) := by
-              intro x y hxy
-              have hx := Finset.mem_univ x; rw [← hU] at hx
-              have hy := Finset.mem_univ y; rw [← hU] at hy
-              simp only [Finset.mem_union] at hx hy
-              rcases hx with (hx1 | hx2) | hxs <;> rcases hy with (hy1 | hy2) | hys
-              · exact Or.inl ⟨Finset.mem_union_left _ hx1, Finset.mem_union_left _ hy1⟩
-              · exact absurd hxy (hno12 x hx1 y hy2)
-              · exact Or.inl ⟨Finset.mem_union_left _ hx1, Finset.mem_union_right _ hys⟩
-              · exact absurd hxy.symm (hno12 y hy1 x hx2)
-              · exact Or.inr ⟨Finset.mem_union_left _ hx2, Finset.mem_union_left _ hy2⟩
-              · exact Or.inr ⟨Finset.mem_union_left _ hx2, Finset.mem_union_right _ hys⟩
-              · exact Or.inl ⟨Finset.mem_union_right _ hxs, Finset.mem_union_left _ hy1⟩
-              · exact Or.inr ⟨Finset.mem_union_right _ hxs, Finset.mem_union_left _ hy2⟩
-              · exact Or.inl ⟨Finset.mem_union_right _ hxs, Finset.mem_union_right _ hys⟩
-            have hA₁_lt : A₁.card < N := by
-              obtain ⟨v₂, hv₂⟩ := hC₂_ne
-              have hv₂_not : v₂ ∉ A₁ := by
-                simp only [A₁, Finset.mem_union, not_or]
-                exact ⟨Finset.disjoint_right.mp h12 hv₂, Finset.disjoint_left.mp h2S hv₂⟩
-              have hss : A₁ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr (fun h => hv₂_not (h ▸ Finset.mem_univ _))
-              simpa [Fintype.card_fin] using Finset.card_lt_card hss
-            have hA₂_lt : A₂.card < N := by
-              obtain ⟨v₁, hv₁⟩ := hC₁_ne
-              have hv₁_not : v₁ ∉ A₂ := by
-                simp only [A₂, Finset.mem_union, not_or]
-                exact ⟨Finset.disjoint_left.mp h12 hv₁, Finset.disjoint_left.mp h1S hv₁⟩
-              have hss : A₂ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr (fun h => hv₁_not (h ▸ Finset.mem_univ _))
-              simpa [Fintype.card_fin] using Finset.card_lt_card hss
+            obtain ⟨hA_U, hA_Int, hA_sep, hA₁_lt, hA₂_lt⟩ :=
+              split_cut_sets hC₁_ne hC₂_ne h1S h2S h12 hU hno12
             -- Pick a connected component `D₂ ⊆ C₂` of `K - {a, b}`.
             obtain ⟨v₂, hv₂⟩ := hC₂_ne
             have hv₂S : v₂ ∉ ({a, b} : Finset (Fin N)) := Finset.disjoint_left.mp h2S hv₂
@@ -1437,52 +1447,8 @@ private theorem embedsSphereFin_of_no_k5_k33 :
             split_of_not_connected (S := {c}) (by simp; omega) hc_disc
           let A₁ : Finset (Fin N) := C₁ ∪ {c}
           let A₂ : Finset (Fin N) := C₂ ∪ {c}
-          have hA_U : A₁ ∪ A₂ = Finset.univ := by
-            ext x; simp only [A₁, A₂, Finset.mem_union, Finset.mem_univ, iff_true]
-            have hx := Finset.mem_univ x; rw [← hU] at hx
-            simp only [Finset.mem_union] at hx
-            rcases hx with (h | h) | h
-            · exact Or.inl (Or.inl h)
-            · exact Or.inr (Or.inl h)
-            · exact Or.inl (Or.inr h)
-          have hA_Int : A₁ ∩ A₂ = {c} := by
-            ext x; simp only [A₁, A₂, Finset.mem_inter, Finset.mem_union]
-            constructor
-            · rintro ⟨h1 | h1, h2 | h2⟩
-              · exact absurd h2 (Finset.disjoint_left.mp h12 h1)
-              · exact h2
-              · exact h1
-              · exact h1
-            · intro hx; exact ⟨Or.inr hx, Or.inr hx⟩
-          have hA_sep : ∀ x y : Fin N, K.Adj x y → (x ∈ A₁ ∧ y ∈ A₁) ∨ (x ∈ A₂ ∧ y ∈ A₂) := by
-            intro x y hxy
-            have hx := Finset.mem_univ x; rw [← hU] at hx
-            have hy := Finset.mem_univ y; rw [← hU] at hy
-            simp only [Finset.mem_union] at hx hy
-            rcases hx with (hx1 | hx2) | hxs <;> rcases hy with (hy1 | hy2) | hys
-            · exact Or.inl ⟨Finset.mem_union_left _ hx1, Finset.mem_union_left _ hy1⟩
-            · exact absurd hxy (hno12 x hx1 y hy2)
-            · exact Or.inl ⟨Finset.mem_union_left _ hx1, Finset.mem_union_right _ hys⟩
-            · exact absurd hxy.symm (hno12 y hy1 x hx2)
-            · exact Or.inr ⟨Finset.mem_union_left _ hx2, Finset.mem_union_left _ hy2⟩
-            · exact Or.inr ⟨Finset.mem_union_left _ hx2, Finset.mem_union_right _ hys⟩
-            · exact Or.inl ⟨Finset.mem_union_right _ hxs, Finset.mem_union_left _ hy1⟩
-            · exact Or.inr ⟨Finset.mem_union_right _ hxs, Finset.mem_union_left _ hy2⟩
-            · exact Or.inl ⟨Finset.mem_union_right _ hxs, Finset.mem_union_right _ hys⟩
-          have hA₁_lt : A₁.card < N := by
-            obtain ⟨v₂, hv₂⟩ := hC₂_ne
-            have hv₂_not : v₂ ∉ A₁ := by
-              simp only [A₁, Finset.mem_union, not_or]
-              exact ⟨Finset.disjoint_right.mp h12 hv₂, Finset.disjoint_left.mp h2S hv₂⟩
-            have hss : A₁ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr fun h => hv₂_not (by rw [h]; exact Finset.mem_univ _)
-            simpa [Fintype.card_fin] using Finset.card_lt_card hss
-          have hA₂_lt : A₂.card < N := by
-            obtain ⟨v₁, hv₁⟩ := hC₁_ne
-            have hv₁_not : v₁ ∉ A₂ := by
-              simp only [A₂, Finset.mem_union, not_or]
-              exact ⟨Finset.disjoint_left.mp h12 hv₁, Finset.disjoint_left.mp h1S hv₁⟩
-            have hss : A₂ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr fun h => hv₁_not (by rw [h]; exact Finset.mem_univ _)
-            simpa [Fintype.card_fin] using Finset.card_lt_card hss
+          obtain ⟨hA_U, hA_Int, hA_sep, hA₁_lt, hA₂_lt⟩ :=
+            split_cut_sets hC₁_ne hC₂_ne h1S h2S h12 hU hno12
           let e₁ : Fin A₁.card ≃ {x : Fin N // x ∈ A₁} := (Fintype.equivFinOfCardEq (Fintype.card_coe A₁)).symm
           let e₂ : Fin A₂.card ≃ {x : Fin N // x ∈ A₂} := (Fintype.equivFinOfCardEq (Fintype.card_coe A₂)).symm
           have he₁_inj : Function.Injective (fun i => (e₁ i).1) := fun i j h => e₁.injective (Subtype.ext h)
@@ -1493,28 +1459,10 @@ private theorem embedsSphereFin_of_no_k5_k33 :
             (ih A₂.card hA₂_lt _ (fun h => hK5 (hasK5MinorSimple_comap he₂_inj h))
               (fun h => hK33 (hasK33MinorSimple_comap he₂_inj h)))
       · -- `0`-cut (`K` disconnected)!
-        obtain ⟨A₁, A₂, hA₁_ne, hA₂_ne, _, _, h12, hU, _, hno12⟩ :=
+        obtain ⟨A₁, A₂, hA₁_ne, hA₂_ne, h1S, h2S, h12, hU, _, hno12⟩ :=
           split_of_not_connected (S := ∅) (by simp; omega) h0
-        have hA_U : A₁ ∪ A₂ = Finset.univ := by simpa using hU
-        have hA_sep : ∀ x y : Fin N, K.Adj x y → (x ∈ A₁ ∧ y ∈ A₁) ∨ (x ∈ A₂ ∧ y ∈ A₂) := by
-          intro x y hxy
-          have hx := Finset.mem_univ x; rw [← hA_U] at hx
-          have hy := Finset.mem_univ y; rw [← hA_U] at hy
-          rcases Finset.mem_union.mp hx with hx1 | hx2 <;> rcases Finset.mem_union.mp hy with hy1 | hy2
-          · exact Or.inl ⟨hx1, hy1⟩
-          · exact absurd hxy (hno12 x hx1 y hy2)
-          · exact absurd hxy.symm (hno12 y hy1 x hx2)
-          · exact Or.inr ⟨hx2, hy2⟩
-        have hA₁_lt : A₁.card < N := by
-          obtain ⟨v₂, hv₂⟩ := hA₂_ne
-          have hv₂_not : v₂ ∉ A₁ := Finset.disjoint_right.mp h12 hv₂
-          have hss : A₁ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr fun h => hv₂_not (by rw [h]; exact Finset.mem_univ _)
-          simpa [Fintype.card_fin] using Finset.card_lt_card hss
-        have hA₂_lt : A₂.card < N := by
-          obtain ⟨v₁, hv₁⟩ := hA₁_ne
-          have hv₁_not : v₁ ∉ A₂ := Finset.disjoint_left.mp h12 hv₁
-          have hss : A₂ ⊂ Finset.univ := Finset.ssubset_univ_iff.mpr fun h => hv₁_not (by rw [h]; exact Finset.mem_univ _)
-          simpa [Fintype.card_fin] using Finset.card_lt_card hss
+        obtain ⟨hA_U, -, hA_sep, hA₁_lt, hA₂_lt⟩ := by
+          simpa using split_cut_sets hA₁_ne hA₂_ne h1S h2S h12 hU hno12
         let e₁ : Fin A₁.card ≃ {x : Fin N // x ∈ A₁} := (Fintype.equivFinOfCardEq (Fintype.card_coe A₁)).symm
         let e₂ : Fin A₂.card ≃ {x : Fin N // x ∈ A₂} := (Fintype.equivFinOfCardEq (Fintype.card_coe A₂)).symm
         have he₁_inj : Function.Injective (fun i => (e₁ i).1) := fun i j h => e₁.injective (Subtype.ext h)

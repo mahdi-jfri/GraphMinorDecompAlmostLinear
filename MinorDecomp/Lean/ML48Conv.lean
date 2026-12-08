@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.ML48One
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # All records of Main Lemma 4.8 in the form of `combineMain`

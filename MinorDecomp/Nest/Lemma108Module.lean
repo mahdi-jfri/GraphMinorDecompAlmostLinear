@@ -7,6 +7,9 @@ public import MinorDecomp.Nest.Lemma108Discharge
 public import MinorDecomp.Drivers.BandConst
 public import MinorDecomp.Drivers.Contracts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The program of Lemma 10.8 from the split step
@@ -70,11 +73,12 @@ def l108FixedNames : List String :=
     "l108:endsDel", "l108:writeEnds", "l108:writeDel", "l108:paste", "l108:pz", "l108:conv"] ++
     cellPasteMod.names
 
-private theorem l108FixedNames_nodup : l108FixedNames.Nodup := nodup_of_check (by decide)
+private theorem l108FixedNames_nodup : l108FixedNames.Nodup := by
+  fast_names_nodup
 
 private theorem l108FixedNames_head :
     ∀ y ∈ l108FixedNames, y.toList.head? = some 'l' ∨ y.toList.head? = some 'p' := by
-  decide
+  fast_names_head_in2
 
 theorem l108DiskSplitMod_names (dMod splitMod : Module String) (dEntry : String) :
     (l108DiskSplitMod dMod splitMod dEntry).names =
@@ -166,39 +170,39 @@ theorem diskSplitContract_of_contracts (hP : Lemma107KindHyp .planar)
     (l108DiskSplitMod_placed hpl (m := renameModule ("sp:" ++ ·) (l108SplitMod m107 pic ch))
       (by simp))
   have hcopy := copySlice_meets (w := w)
-    (hpc.get (n := "pc:copy") (b := fun _ => copySlice) (by simp [cellPasteMod]))
+    (hpc.get (n := "pc:copy") (b := fun _ => copySlice) (by first | mem_step | simp [cellPasteMod]))
   have hmapcopy := pcMapCopy_meets (w := w)
-    (hpc.get (n := "pc:mapcopy") (b := fun _ => pcMapCopy) (by simp [cellPasteMod]))
+    (hpc.get (n := "pc:mapcopy") (b := fun _ => pcMapCopy) (by first | mem_step | simp [cellPasteMod]))
   have hslice := l108Slice_meets (hst.get (n := "l108:slice")
-    (b := fun i => l108Slice (i "pc:copy")) (by simp [l108StaticMod])) hcopy
+    (b := fun i => l108Slice (i "pc:copy")) (by first | mem_step | simp [l108StaticMod])) hcopy
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact l108M_meets (hst.get (n := "l108:m") (b := fun i => l108M (i ("bc:" ++ dEntry)))
-      (by simp [l108StaticMod])) (hdmeets w p _ hbc)
+      (by first | mem_step | simp [l108StaticMod])) (hdmeets w p _ hbc)
   · exact l108Init_meets (hst.get (n := "l108:init") (b := fun i => l108Init (i "l108:copyAug"))
-      (by simp [l108StaticMod])) (copyAugWords_meets (by wr_omega)
-        (hst.get (n := "l108:copyAug") (b := fun _ => copyAugWords) (by simp [l108StaticMod])))
+      (by first | mem_step | simp [l108StaticMod])) (copyAugWords_meets (by wr_omega)
+        (hst.get (n := "l108:copyAug") (b := fun _ => copyAugWords) (by first | mem_step | simp [l108StaticMod])))
   · exact l108Prep_meets (hst.get (n := "l108:prep")
       (b := fun i => l108Prep (i "l108:socGraph") (i "l108:maskRays") (i "l108:endsDel"))
-      (by simp [l108StaticMod]))
+      (by first | mem_step | simp [l108StaticMod]))
       (l108SocGraph_meets (hst.get (n := "l108:socGraph") (b := fun i => l108SocGraph (i "l108:slice"))
-        (by simp [l108StaticMod])) hslice)
+        (by first | mem_step | simp [l108StaticMod])) hslice)
       (l108MaskRays_meets (hst.get (n := "l108:maskRays")
-        (b := fun i => l108MaskRays (i "l108:slice")) (by simp [l108StaticMod])) hslice)
+        (b := fun i => l108MaskRays (i "l108:slice")) (by first | mem_step | simp [l108StaticMod])) hslice)
       (l108EndsDel_meets (hst.get (n := "l108:endsDel")
-        (b := fun i => l108EndsDel (i "l108:writeEnds") (i "l108:writeDel")) (by simp [l108StaticMod]))
+        (b := fun i => l108EndsDel (i "l108:writeEnds") (i "l108:writeDel")) (by first | mem_step | simp [l108StaticMod]))
         (writeEnds_meets (hst.get (n := "l108:writeEnds") (b := fun _ => writeEnds)
-          (by simp [l108StaticMod])))
+          (by first | mem_step | simp [l108StaticMod])))
         (writeDel_meets (hst.get (n := "l108:writeDel") (b := fun _ => writeDel)
-          (by simp [l108StaticMod]))))
+          (by first | mem_step | simp [l108StaticMod]))))
   · exact l108SplitMod_meets hw (fun p idx hpl => ⟨(h107m w p idx hpl).1, (h107m w p idx hpl).2.1⟩)
       hsp
   · exact l108PasteE_meets (hst.get (n := "l108:paste")
       (b := fun i => l108PasteE (i "pc:paste") (i "l108:pz") (i "l108:conv") (i "pc:copy"))
-      (by simp [l108StaticMod])) (cellPasteMod_meetsW hpc)
+      (by first | mem_step | simp [l108StaticMod])) (cellPasteMod_meetsW hpc)
       (l108PZ_meets (hst.get (n := "l108:pz") (b := fun i => l108PZ (i "pc:copy") (i "pc:mapcopy"))
-        (by simp [l108StaticMod])) hcopy hmapcopy)
+        (by first | mem_step | simp [l108StaticMod])) hcopy hmapcopy)
       (l108Conv_meets (hst.get (n := "l108:conv") (b := fun i => l108Conv (i "pc:copy"))
-        (by simp [l108StaticMod])) hcopy) hcopy
+        (by first | mem_step | simp [l108StaticMod])) hcopy) hcopy
 
 end
 

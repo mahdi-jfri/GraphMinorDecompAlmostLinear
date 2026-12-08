@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoForestState
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unblocked columns miss the forest cut

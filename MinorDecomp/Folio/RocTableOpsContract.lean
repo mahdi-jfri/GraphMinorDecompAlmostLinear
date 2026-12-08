@@ -8,6 +8,11 @@ import MinorDecomp.Folio.FewerNamesQueryAlgo
 import MinorDecomp.Folio.LiftLocalMainAlgo
 import MinorDecomp.Folio.RootedMinorRealizeAlgo
 import MinorDecomp.Folio.GenericFolioTables
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linked deterministic Word-RAM module contract for Section 14 table operations (`TableOpsContract`)
@@ -80,26 +85,15 @@ private theorem rocTableOpsMod_names_eq :
   simp only [rocTableOpsMod, rocTableOpsNameList, rocTableOpsMods, linkProcs, Module.names,
     List.flatMap_cons, List.flatMap_nil, List.append_nil, List.map_append]
 
-private def noDupStrB : List String → Bool
-  | [] => true
-  | a :: t => !t.elem a && noDupStrB t
-
-private lemma nodup_of_noDupStrB : ∀ l : List String, noDupStrB l = true → l.Nodup
-  | [], _ => List.nodup_nil
-  | a :: t, h => by
-    simp only [noDupStrB, Bool.and_eq_true, Bool.not_eq_true'] at h
-    exact List.nodup_cons.mpr ⟨by simpa only [List.elem_eq_mem, decide_eq_false_iff_not] using h.1,
-      nodup_of_noDupStrB t h.2⟩
-
 private theorem rocTableOpsMod_names_nodup : rocTableOpsMod.names.Nodup := by
   rw [rocTableOpsMod_names_eq]
-  exact nodup_of_noDupStrB rocTableOpsNameList (by decide +kernel)
+  fast_names_nodup
 
 private theorem rocTableToGraph_mem_names : "rocTableToGraph" ∈ rocTableOpsMod.names := by
-  rw [rocTableOpsMod_names_eq]; decide +kernel
+  rw [rocTableOpsMod_names_eq]; fast_names_mem
 
 private theorem rocLiftBagStep_mem_names : "rocLiftBagStep" ∈ rocTableOpsMod.names := by
-  rw [rocTableOpsMod_names_eq]; decide +kernel
+  rw [rocTableOpsMod_names_eq]; fast_names_mem
 
 /-! ## Section 2: `w = 0` Vacuity and Placement Verification -/
 
@@ -107,12 +101,6 @@ private lemma placed_of_mem {m : Module String} {prog : Program} {idx : String �
     (hP : rocTableOpsMod.Placed prog idx) (hm : m ∈ rocTableOpsMods) :
     m.Placed prog idx :=
   fun n b hq => hP n b (List.mem_flatMap.mpr ⟨m, hm, hq⟩)
-
-private lemma arrayMod_get {prog : Program} {idx : String → ℕ}
-    (hP : WordRAM.Std.arrayMod.Placed prog idx) {n : String} {b : (String → ℕ) → Stmt}
-    (h : (n, b) ∈ WordRAM.Std.arrayMod.procs) :
-    prog.procs[idx n]? = some (b idx) :=
-  hP.get h
 
 private theorem tableOps_vacuous_of_le_one {w : ℕ} {prog : Program} {f1 f2 : ℕ} {b1 b2 : Stmt}
     (hp1 : prog.procs[f1]? = some b1) (hp2 : prog.procs[f2]? = some b2)
@@ -239,284 +227,115 @@ private theorem rocTableOpsMod_meets {w : ℕ} {prog : Program} {idx : String �
     Meets w prog (idx "rocTableToGraph")
       (tableToGraphSpec w (fun p => folioPreserverBound p.1 p.2) rocTableToGraphConst) ∧
     Meets w prog (idx "rocLiftBagStep") (liftBagStepSpec w rocLiftBagConst) := by
-  have hP_tg : rocTableToGraphMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-  have hP_lb : rocLiftBagStepMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
+  have hP_tg : rocTableToGraphMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 10) rfl)
+  have hP_lb : rocLiftBagStepMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 11) rfl)
   by_cases hw1 : 1 < 2 ^ w
-  · have hP_arr : WordRAM.Std.arrayMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_adj : WordRAM.Std.adjMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_tbl : gfTablesMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_fn : fewerNamesBaseMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_iso : rowIsoMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_rm : rowModelMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_rl : realizeMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_tq : tableQueryMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_ld : liftLocalDecompMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
-    have hP_fb : rocFindBumpMod.Placed prog idx := placed_of_mem hP (by simp [rocTableOpsMods])
+  · have hP_arr : WordRAM.Std.arrayMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 0) rfl)
+    have hP_adj : WordRAM.Std.adjMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 1) rfl)
+    have hP_tbl : gfTablesMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 2) rfl)
+    have hP_fn : fewerNamesBaseMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 3) rfl)
+    have hP_iso : rowIsoMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 4) rfl)
+    have hP_rm : rowModelMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 5) rfl)
+    have hP_rl : realizeMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 6) rfl)
+    have hP_tq : tableQueryMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 7) rfl)
+    have hP_ld : liftLocalDecompMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 8) rfl)
+    have hP_fb : rocFindBumpMod.Placed prog idx := placed_of_mem hP (List.mem_of_getElem? (i := 9) rfl)
     -- Standard array & adjacency primitives
-    have hfill := fill_meets (w := w) (arrayMod_get hP_arr (n := "fill") (b := fun _ => fill) (by simp [WordRAM.Std.arrayMod]))
-    have hcopy := copy_meets (w := w) (arrayMod_get hP_arr (n := "copy") (b := fun _ => copy) (by simp [WordRAM.Std.arrayMod]))
+    have hfill := Wram.arrayMod_fill_meets (w := w) hP_arr
+    have hcopy := Wram.arrayMod_copy_meets (w := w) hP_arr
     have hcopy18 : Meets w prog (idx "copy") ((copySpec w).withCost fun x _ => 18 * x.1.length + 12) :=
       meets_withCost_mono (fun x _ => by wr_omega) hcopy
-    have hcopySlice := copySlice_meets (w := w) (arrayMod_get hP_arr (n := "copySlice") (b := fun _ => copySlice) (by simp [WordRAM.Std.arrayMod]))
+    have hcopySlice := Wram.arrayMod_copySlice_meets (w := w) hP_arr
     have hcopySlice25 : Meets w prog (idx "copySlice") ((copySliceSpec w).withCost fun x _ => 25 * x.2.2.2.2 + 20) :=
       meets_withCost_mono (fun x _ => by wr_omega) hcopySlice
-    have hpre := prefixSums_meets (w := w) (arrayMod_get hP_arr (n := "prefixSums") (b := fun _ => prefixSums) (by simp [WordRAM.Std.arrayMod]))
-    have hadj := adjBuild_meets
-      (hP_adj.get (n := "adjBuild") (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill")) (by simp [WordRAM.Std.adjMod]))
-      (adjCount_meets hw1 (hP_adj.get (n := "adjCount") (b := fun _ => adjCount) (by simp [WordRAM.Std.adjMod])))
-      hpre
-      (adjFill_meets hw1 (hP_adj.get (n := "adjFill") (b := fun _ => adjFill) (by simp [WordRAM.Std.adjMod])))
+    have hadj := Wram.adjMod_adjBuild_meets hw1 hP_arr hP_adj
     -- gfTablesMod
-    have hodom := gfOdomNext_meets (w := w) (hP_tbl.get (n := "gfOdomNext") (b := fun _ => gfOdomNext) (by simp [gfTablesMod]))
-    have hfillPairs := gfFillPairs_meets (w := w) (hP_tbl.get (n := "gfFillPairs") (b := fun _ => gfFillPairs) (by simp [gfTablesMod]))
-    have hbuildC := gfBuildConstBuf_meets (w := w) (hP_tbl.get (n := "gfBuildConstBuf") (b := fun _ => gfBuildConstBuf) (by simp [gfTablesMod]))
-    have hemitE := gfEmitEdgeSubsets_meets (w := w)
-      (hP_tbl.get (n := "gfEmitEdgeSubsets")
-        (b := fun idx => gfEmitEdgeSubsets (idx "copySlice") (idx "fill") (idx "gfOdomNext")) (by simp [gfTablesMod]))
-      hcopySlice25 hfill hodom
-    have hgenRowStep := gfGenRowTableStep_meets (w := w)
-      (hP_tbl.get (n := "gfGenRowTableStep")
-        (b := fun idx => gfGenRowTableStep (idx "gfOdomNext") (idx "gfBuildConstBuf") (idx "gfEmitEdgeSubsets"))
-        (by simp [gfTablesMod]))
-      hodom hbuildC hemitE
-    have hgenRowRN := gfGenRowTableRN_meets (w := w)
-      (hP_tbl.get (n := "gfGenRowTableRN")
-        (b := fun idx => gfGenRowTableRN (idx "fill") (idx "gfFillPairs") (idx "gfGenRowTableStep"))
-        (by simp [gfTablesMod]))
-      hfill hfillPairs hgenRowStep
-    have hgenRowTbl := gfGenRowTable_meets (w := w)
-      (hP_tbl.get (n := "gfGenRowTable") (b := fun idx => gfGenRowTable (idx "gfGenRowTableRN")) (by simp [gfTablesMod]))
-      hgenRowRN
+    have hodom := gfOdomNext_meets (w := w) (get_proc hP_tbl "gfOdomNext")
+    have hfillPairs := gfFillPairs_meets (w := w) (get_proc hP_tbl "gfFillPairs")
+    have hbuildC := gfBuildConstBuf_meets (w := w) (get_proc hP_tbl "gfBuildConstBuf")
+    have hemitE := gfEmitEdgeSubsets_meets (w := w) (get_proc hP_tbl "gfEmitEdgeSubsets") hcopySlice25 hfill hodom
+    have hgenRowStep := gfGenRowTableStep_meets (w := w) (get_proc hP_tbl "gfGenRowTableStep") hodom hbuildC hemitE
+    have hgenRowRN := gfGenRowTableRN_meets (w := w) (get_proc hP_tbl "gfGenRowTableRN") hfill hfillPairs hgenRowStep
+    have hgenRowTbl := gfGenRowTable_meets (w := w) (get_proc hP_tbl "gfGenRowTable") hgenRowRN
     -- fewerNamesBaseMod
-    have hskipEnc := rmSkipEncLists_meets (w := w)
-      (hP_fn.get (n := "rm_skipEncLists") (b := fun _ => skipEncListsProg) (by simp [fewerNamesBaseMod]))
-    have hidxEnc := indexEncLists_meets (w := w)
-      (hP_fn.get (n := "rm_indexEncLists") (b := fun _ => indexEncListsProg) (by simp [fewerNamesBaseMod]))
-    have hemitPerm := emitPermEncLists_meets
-      (hP_fn.get (n := "rm_emitPermEncLists") (b := fun idx => emitPermEncListsProg (idx "copy")) (by simp [fewerNamesBaseMod]))
-      hcopy18
-    have hfindEdge := findMatchingEdge_meets (w := w)
-      (hP_fn.get (n := "rm_findMatchingEdge") (b := fun _ => findMatchingEdgeProg) (by simp [fewerNamesBaseMod]))
-    have hpull := pullbackWitness_meets
-      (hP_fn.get (n := "rm_pullbackWitness")
-        (b := fun idx => pullbackWitnessProg (idx "rm_indexEncLists") (idx "rm_emitPermEncLists") (idx "rm_findMatchingEdge"))
-        (by simp [fewerNamesBaseMod]))
-      hidxEnc hemitPerm hfindEdge
+    have hskipEnc := rmSkipEncLists_meets (w := w) (get_proc hP_fn "rm_skipEncLists")
+    have hidxEnc := indexEncLists_meets (w := w) (get_proc hP_fn "rm_indexEncLists")
+    have hemitPerm := emitPermEncLists_meets (get_proc hP_fn "rm_emitPermEncLists") hcopy18
+    have hfindEdge := findMatchingEdge_meets (w := w) (get_proc hP_fn "rm_findMatchingEdge")
+    have hpull := pullbackWitness_meets (get_proc hP_fn "rm_pullbackWitness") hidxEnc hemitPerm hfindEdge
     -- rowIsoMod
-    have hfillAdj := fillAdjMat_meets
-      (hP_iso.get (n := "rm_fillAdjMat") (b := fun idx => fillAdjMatProg (idx "fill")) (by simp [rowIsoMod]))
-      hfill
-    have hfillLbl := fillLabelOfName_meets
-      (hP_iso.get (n := "rm_fillLabelOfName") (b := fun idx => fillLabelOfNameProg (idx "fill")) (by simp [rowIsoMod]))
-      hfill
-    have hisoPerm := isRowIsoPerm_meets (w := w)
-      (hP_iso.get (n := "rm_isRowIsoPerm") (b := fun _ => isRowIsoPermProg) (by simp [rowIsoMod]))
-    have hrowIso := rowIsoCheck_meets
-      (hP_iso.get (n := "rm_rowIsoCheck")
-        (b := fun idx => rowIsoCheckProg (idx "fill") (idx "rm_fillAdjMat") (idx "rm_fillLabelOfName")
-          (idx "rm_isRowIsoPerm") (idx "gfOdomNext")) (by simp [rowIsoMod]))
-      hfill hfillAdj hfillLbl hisoPerm hodom
+    have hfillAdj := fillAdjMat_meets (get_proc hP_iso "rm_fillAdjMat") hfill
+    have hfillLbl := fillLabelOfName_meets (get_proc hP_iso "rm_fillLabelOfName") hfill
+    have hisoPerm := isRowIsoPerm_meets (w := w) (get_proc hP_iso "rm_isRowIsoPerm")
+    have hrowIso := rowIsoCheck_meets (get_proc hP_iso "rm_rowIsoCheck") hfill hfillAdj hfillLbl hisoPerm hodom
     -- rowModelMod
-    have hbrConn := branchConn_meets
-      (hP_rm.get (n := "rm_branchConn")
-        (b := fun idx => branchConnProg (idx "fill") (idx "copy") (idx "rm_reachStep")) (by simp [rowModelMod]))
-      hfill hcopy18
-      (reachStep_meets (w := w) (hP_rm.get (n := "rm_reachStep") (b := fun _ => reachStepProg) (by simp [rowModelMod])))
-    have hassM := assignIsModel_meets
-      (hP_rm.get (n := "rm_assignIsModel")
-        (b := fun idx => assignIsModelProg (idx "rm_branchConn") (idx "rm_hasEdgeBetween")) (by simp [rowModelMod]))
-      hbrConn
-      (hasEdgeBetween_meets (w := w) (hP_rm.get (n := "rm_hasEdgeBetween") (b := fun _ => hasEdgeBetweenProg) (by simp [rowModelMod])))
-    have hrowHas := rowHasModel_meets
-      (hP_rm.get (n := "rm_rowHasModel")
-        (b := fun idx => rowHasModelProg (idx "fill") (idx "rm_fillLabelOfName") (idx "rm_assignIsModel") (idx "gfOdomNext"))
-        (by simp [rowModelMod]))
-      hfill hfillLbl hassM hodom
+    have hbrConn := branchConn_meets (get_proc hP_rm "rm_branchConn") hfill hcopy18
+      (reachStep_meets (w := w) (get_proc hP_rm "rm_reachStep"))
+    have hassM := assignIsModel_meets (get_proc hP_rm "rm_assignIsModel") hbrConn
+      (hasEdgeBetween_meets (w := w) (get_proc hP_rm "rm_hasEdgeBetween"))
+    have hrowHas := rowHasModel_meets (get_proc hP_rm "rm_rowHasModel") hfill hfillLbl hassM hodom
     -- realizeMod + rocFindBumpMod
-    have hspecToRow := specToRow_meets
-      (hP_rl.get (n := "rm_specToRow") (b := fun idx => specToConcreteRowProg (idx "copy")) (by simp [realizeMod]))
-      hcopy18
-    have hfillBits := fillGraphFromBits_meets
-      (hP_rl.get (n := "rm_fillGraphFromBits") (b := fun idx => fillGraphFromBitsProg (idx "fill")) (by simp [realizeMod]))
-      hfill
-    have hemitBits := emitGraphFromBits_meets (w := w)
-      (hP_rl.get (n := "rm_emitGraphFromBits") (b := fun _ => emitGraphFromBitsProg) (by simp [realizeMod]))
-    have hscanTbl := scanRowTable_meets
-      (hP_rl.get (n := "rm_scanRowTable")
-        (b := fun idx => scanRowTableProg (idx "rm_specToRow") (idx "rm_rowHasModel")) (by simp [realizeMod]))
-      hspecToRow hrowHas
-    have hchkMat := checkGraphMatches_meets
-      (hP_rl.get (n := "rm_checkGraphMatches")
-        (b := fun idx => checkGraphMatchesProg (idx "rm_scanRowTable")) (by simp [realizeMod]))
-      hscanTbl
-    have htryOrd := tryOrderN_meets
-      (hP_rl.get (n := "rm_tryOrderN")
-        (b := fun idx => tryOrderNProg (idx "fill") (idx "gfFillPairs") (idx "gfOdomNext")
-          (idx "rm_fillGraphFromBits") (idx "rm_checkGraphMatches") (idx "rm_emitGraphFromBits")) (by simp [realizeMod]))
+    have hspecToRow := specToRow_meets (get_proc hP_rl "rm_specToRow") hcopy18
+    have hfillBits := fillGraphFromBits_meets (get_proc hP_rl "rm_fillGraphFromBits") hfill
+    have hemitBits := emitGraphFromBits_meets (w := w) (get_proc hP_rl "rm_emitGraphFromBits")
+    have hscanTbl := scanRowTable_meets (get_proc hP_rl "rm_scanRowTable") hspecToRow hrowHas
+    have hchkMat := checkGraphMatches_meets (get_proc hP_rl "rm_checkGraphMatches") hscanTbl
+    have htryOrd := tryOrderN_meets (get_proc hP_rl "rm_tryOrderN")
       hfill hfillPairs hodom hfillBits hchkMat hemitBits
-    have hfindBump := findRealizingGraphBump_meets
-      (hP_fb.get (n := "rm_findRealizingGraphBump")
-        (b := fun idx => findRealizingGraphBumpProg (idx "rm_tryOrderN")) (by simp [rocFindBumpMod]))
-      htryOrd
+    have hfindBump := findRealizingGraphBump_meets (get_proc hP_fb "rm_findRealizingGraphBump") htryOrd
     -- tableQueryMod
-    have hskipSrc := skipSrcEntry_meets
-      (hP_tq.get (n := "rm_skipSrcEntry") (b := fun idx => skipSrcEntryProg (idx "rm_skipEncLists")) (by simp [tableQueryMod]))
-      hskipEnc
-    have hscanSrc := scanRowInSrc_meets
-      (hP_tq.get (n := "rm_scanRowInSrc")
-        (b := fun idx => scanRowInSrcProg (idx "rm_rowIsoCheck") (idx "rm_skipSrcEntry")) (by simp [tableQueryMod]))
-      hrowIso hskipSrc
-    have htblHit := tableLookupHit_meets
-      (hP_tq.get (n := "rm_tableLookupHit")
-        (b := fun idx => tableLookupHitProg (idx "rm_skipEncLists") (idx "rm_pullbackWitness")) (by simp [tableQueryMod]))
-      hskipEnc hpull
-    have htblLu := tableLookup_meets
-      (hP_tq.get (n := "rm_tableLookup")
-        (b := fun idx => tableLookupProg (idx "rm_rowIsoCheck") (idx "rm_tableLookupHit") (idx "rm_skipSrcEntry"))
-        (by simp [tableQueryMod]))
-      hrowIso htblHit hskipSrc
-    have hextVec := extractFolioVec_meets
-      (hP_tq.get (n := "rm_extractFolioVec")
-        (b := fun idx => extractFolioVecProg (idx "rm_specToRow") (idx "rm_scanRowInSrc")) (by simp [tableQueryMod]))
-      hspecToRow hscanSrc
+    have hskipSrc := skipSrcEntry_meets (get_proc hP_tq "rm_skipSrcEntry") hskipEnc
+    have hscanSrc := scanRowInSrc_meets (get_proc hP_tq "rm_scanRowInSrc") hrowIso hskipSrc
+    have htblHit := tableLookupHit_meets (get_proc hP_tq "rm_tableLookupHit") hskipEnc hpull
+    have htblLu := tableLookup_meets (get_proc hP_tq "rm_tableLookup") hrowIso htblHit hskipSrc
+    have hextVec := extractFolioVec_meets (get_proc hP_tq "rm_extractFolioVec") hspecToRow hscanSrc
     -- liftLocalDecompMod
-    have hextLocal := extractLocalRowDecomp_meets
-      (hP_ld.get (n := "rm_extractLocalRow")
-        (b := fun idx => extractLocalRowDecompProg (idx "rm_extractLocalRowP1") (idx "rm_extractLocalRowP2"))
-        (by simp [liftLocalDecompMod]))
-      (extractLocalRowPhase1_meets
-        (hP_ld.get (n := "rm_extractLocalRowP1")
-          (b := fun idx => extractLocalRowPhase1Prog (idx "rm_buildTrMat") (idx "rm_findLocalParts") (idx "rm_collectPadPorts"))
-          (by simp [liftLocalDecompMod]))
-        (buildTrMat_meets
-          (hP_ld.get (n := "rm_buildTrMat") (b := fun idx => buildTrMatProg (idx "fill")) (by simp [liftLocalDecompMod]))
-          hfill)
-        (findLocalParts_meets
-          (hP_ld.get (n := "rm_findLocalParts")
-            (b := fun idx => findLocalPartsProg (idx "fill") (idx "rm_bfsMarkPart")) (by simp [liftLocalDecompMod]))
-          hfill
-          (bfsMarkPart_meets
-            (hP_ld.get (n := "rm_bfsMarkPart") (b := fun idx => bfsMarkPartProg (idx "rm_bfsScanRow")) (by simp [liftLocalDecompMod]))
-            (bfsScanRow_meets (w := w) (hP_ld.get (n := "rm_bfsScanRow") (b := fun _ => bfsScanRowProg) (by simp [liftLocalDecompMod])))))
-        (collectPadPorts_meets (w := w) (hP_ld.get (n := "rm_collectPadPorts") (b := fun _ => collectPadPortsProg) (by simp [liftLocalDecompMod]))))
-      (extractLocalRowPhase2_meets
-        (hP_ld.get (n := "rm_extractLocalRowP2")
-          (b := fun idx => extractLocalRowPhase2Prog (idx "rm_emitLocalEdges") (idx "rm_emitLocalLabels"))
-          (by simp [liftLocalDecompMod]))
-        (emitLocalEdges_meets
-          (hP_ld.get (n := "rm_emitLocalEdges") (b := fun idx => emitLocalEdgesProg (idx "fill")) (by simp [liftLocalDecompMod]))
-          hfill)
-        (emitLocalLabels_meets
-          (hP_ld.get (n := "rm_emitLocalLabels") (b := fun idx => emitLocalLabelsProg (idx "rm_emitOnePartLabel")) (by simp [liftLocalDecompMod]))
-          (emitOnePartLabel_meets (w := w) (hP_ld.get (n := "rm_emitOnePartLabel") (b := fun _ => emitOnePartLabelProg) (by simp [liftLocalDecompMod])))))
+    have hextLocal := extractLocalRowDecomp_meets (get_proc hP_ld "rm_extractLocalRow")
+      (extractLocalRowPhase1_meets (get_proc hP_ld "rm_extractLocalRowP1")
+        (buildTrMat_meets (get_proc hP_ld "rm_buildTrMat") hfill)
+        (findLocalParts_meets (get_proc hP_ld "rm_findLocalParts") hfill
+          (bfsMarkPart_meets (get_proc hP_ld "rm_bfsMarkPart")
+            (bfsScanRow_meets (w := w) (get_proc hP_ld "rm_bfsScanRow"))))
+        (collectPadPorts_meets (w := w) (get_proc hP_ld "rm_collectPadPorts")))
+      (extractLocalRowPhase2_meets (get_proc hP_ld "rm_extractLocalRowP2")
+        (emitLocalEdges_meets (get_proc hP_ld "rm_emitLocalEdges") hfill)
+        (emitLocalLabels_meets (get_proc hP_ld "rm_emitLocalLabels")
+          (emitOnePartLabel_meets (w := w) (get_proc hP_ld "rm_emitOnePartLabel"))))
     -- Entry 1: rocTableToGraph
-    have htg := rocTableToGraph_meets
-      (hP_tg.get (n := "rocTableToGraph")
-        (b := fun idx => rocTableToGraphProg (idx "gfGenRowTable") (idx "rm_extractFolioVec") (idx "rm_findRealizingGraphBump"))
-        (by simp [rocTableToGraphMod]))
-      hgenRowTbl hextVec hfindBump
+    have htg := rocTableToGraph_meets (get_proc hP_tg "rocTableToGraph") hgenRowTbl hextVec hfindBump
     -- Entry 2: rocLiftBagStep helpers and top-level driver
-    have hmark := markUsed_meets (w := w)
-      (hP_lb.get (n := "roc_markUsed") (b := fun _ => markUsedProg) (by simp [rocLiftBagStepMod]))
-    have hpush := pushPair_meets (w := w)
-      (hP_lb.get (n := "roc_pushPair") (b := fun _ => pushPairProg) (by simp [rocLiftBagStepMod]))
-    have hfillBr := fillBrOfLoc_meets (w := w)
-      (hP_lb.get (n := "roc_fillBrOfLoc") (b := fun _ => fillBrOfLocProg) (by simp [rocLiftBagStepMod]))
-    have hexTr := extractLocalEdgePairs_meets (w := w)
-      (hP_lb.get (n := "roc_extractLocalEdgePairs") (b := fun _ => extractLocalEdgePairsProg) (by simp [rocLiftBagStepMod]))
-    have hexJn := extractLocalJoinPairs_meets (w := w)
-      (hP_lb.get (n := "roc_extractLocalJoinPairs") (b := fun _ => extractLocalJoinPairsProg) (by simp [rocLiftBagStepMod]))
-    have hcsr := buildCSRFromBlock_meets
-      (hP_lb.get (n := "roc_buildCSRFromBlock")
-        (b := fun idx => buildCSRFromBlockProg (idx "fill") (idx "adjBuild")) (by simp [rocLiftBagStepMod]))
-      hfill hadj
-    have hmeas := rocMeasureFolioTbl_meets
-      (hP_lb.get (n := "roc_measureFolioTbl")
-        (b := fun idx => rocMeasureFolioTblProg (idx "rm_skipSrcEntry")) (by simp [rocLiftBagStepMod]))
-      hskipSrc
-    have hvOwn := rocBuildVOwner_meets
-      (hP_lb.get (n := "roc_buildVOwner")
-        (b := fun idx => rocBuildVOwnerProg (idx "fill")) (by simp [rocLiftBagStepMod]))
-      hfill
-    have hcopyEnds := rocCopyGraphEnds_meets (w := w)
-      (hP_lb.get (n := "roc_copyGraphEnds") (b := fun _ => rocCopyGraphEndsProg) (by simp [rocLiftBagStepMod]))
-    have heMeta := rocBuildEdgeMeta_meets
-      (hP_lb.get (n := "roc_buildEdgeMeta")
-        (b := fun idx => rocBuildEdgeMetaProg (idx "fill") (idx "roc_copyGraphEnds")) (by simp [rocLiftBagStepMod]))
-      hfill hcopyEnds
-    have hscanBr := rocScanAllBranches_meets
-      (hP_lb.get (n := "roc_scanAllBranches")
-        (b := fun idx => rocScanAllBranchesProg (idx "roc_scanOneBranch")) (by simp [rocLiftBagStepMod]))
-      (rocScanOneBranch_meets
-        (hP_lb.get (n := "roc_scanOneBranch")
-          (b := fun idx => rocScanOneBranchProg (idx "roc_markUsed") (idx "roc_pushPair")) (by simp [rocLiftBagStepMod]))
-        hmark hpush)
-    have hscanTr := rocScanAllTrees_meets
-      (hP_lb.get (n := "roc_scanAllTrees")
-        (b := fun idx => rocScanAllTreesProg (idx "roc_scanOneTree")) (by simp [rocLiftBagStepMod]))
-      (rocScanOneTree_meets
-        (hP_lb.get (n := "roc_scanOneTree")
-          (b := fun idx => rocScanOneTreeProg (idx "roc_markUsed") (idx "roc_pushPair")) (by simp [rocLiftBagStepMod]))
-        hmark hpush)
-    have hscanJn := rocScanJoins_meets
-      (hP_lb.get (n := "roc_scanJoins")
-        (b := fun idx => rocScanJoinsProg (idx "roc_markUsed") (idx "roc_pushPair")) (by simp [rocLiftBagStepMod]))
-      hmark hpush
-    have hemitBr := rocEmitChildBrIds_meets (w := w)
-      (hP_lb.get (n := "roc_emitChildBrIds") (b := fun _ => rocEmitChildBrIdsProg) (by simp [rocLiftBagStepMod]))
-    have hfindJn := rocFindOneJnId_meets (w := w)
-      (hP_lb.get (n := "roc_findOneJnId") (b := fun _ => rocFindOneJnIdProg) (by simp [rocLiftBagStepMod]))
-    have hemitJn := rocEmitChildJnIds_meets
-      (hP_lb.get (n := "roc_emitChildJnIds")
-        (b := fun idx => rocEmitChildJnIdsProg (idx "roc_findOneJnId")) (by simp [rocLiftBagStepMod]))
-      hfindJn
-    have hemitReq := rocEmitChildReq_meets
-      (hP_lb.get (n := "roc_emitChildReq")
-        (b := fun idx => rocEmitChildReqProg (idx "rm_extractLocalRow")
-          (idx "rm_skipEncLists") (idx "roc_emitChildBrIds") (idx "roc_emitChildJnIds")) (by simp [rocLiftBagStepMod]))
+    have hmark := markUsed_meets (w := w) (get_proc hP_lb "roc_markUsed")
+    have hpush := pushPair_meets (w := w) (get_proc hP_lb "roc_pushPair")
+    have hfillBr := fillBrOfLoc_meets (w := w) (get_proc hP_lb "roc_fillBrOfLoc")
+    have hexTr := extractLocalEdgePairs_meets (w := w) (get_proc hP_lb "roc_extractLocalEdgePairs")
+    have hexJn := extractLocalJoinPairs_meets (w := w) (get_proc hP_lb "roc_extractLocalJoinPairs")
+    have hcsr := buildCSRFromBlock_meets (get_proc hP_lb "roc_buildCSRFromBlock") hfill hadj
+    have hmeas := rocMeasureFolioTbl_meets (get_proc hP_lb "roc_measureFolioTbl") hskipSrc
+    have hvOwn := rocBuildVOwner_meets (get_proc hP_lb "roc_buildVOwner") hfill
+    have hcopyEnds := rocCopyGraphEnds_meets (w := w) (get_proc hP_lb "roc_copyGraphEnds")
+    have heMeta := rocBuildEdgeMeta_meets (get_proc hP_lb "roc_buildEdgeMeta") hfill hcopyEnds
+    have hscanBr := rocScanAllBranches_meets (get_proc hP_lb "roc_scanAllBranches")
+      (rocScanOneBranch_meets (get_proc hP_lb "roc_scanOneBranch") hmark hpush)
+    have hscanTr := rocScanAllTrees_meets (get_proc hP_lb "roc_scanAllTrees")
+      (rocScanOneTree_meets (get_proc hP_lb "roc_scanOneTree") hmark hpush)
+    have hscanJn := rocScanJoins_meets (get_proc hP_lb "roc_scanJoins") hmark hpush
+    have hemitBr := rocEmitChildBrIds_meets (w := w) (get_proc hP_lb "roc_emitChildBrIds")
+    have hfindJn := rocFindOneJnId_meets (w := w) (get_proc hP_lb "roc_findOneJnId")
+    have hemitJn := rocEmitChildJnIds_meets (get_proc hP_lb "roc_emitChildJnIds") hfindJn
+    have hemitReq := rocEmitChildReq_meets (get_proc hP_lb "roc_emitChildReq")
       hextLocal hskipEnc hemitBr hemitJn
-    have hemitOne := rocEmitOneChildTask_meets
-      (hP_lb.get (n := "roc_emitOneChildTask")
-        (b := fun idx => rocEmitOneChildTaskProg (idx "roc_fillBrOfLoc")
-          (idx "roc_extractLocalEdgePairs") (idx "roc_extractLocalJoinPairs") (idx "roc_emitChildReq"))
-        (by simp [rocLiftBagStepMod]))
+    have hemitOne := rocEmitOneChildTask_meets (get_proc hP_lb "roc_emitOneChildTask")
       hfillBr hexTr hexJn hemitReq
-    have hemitAll := rocEmitAllChildTasks_weaken_cost (rocEmitAllChildTasks_meets
-      (hP_lb.get (n := "roc_emitAllChildTasks")
-        (b := fun idx => rocEmitAllChildTasksProg (idx "roc_emitOneChildTask"))
-        (by unfold rocLiftBagStepMod; repeat first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
-      hemitOne)
-    have hp1 := rocLiftBagPhase1_meets
-      (hP_lb.get (n := "roc_liftBagPhase1")
-        (b := fun idx => rocLiftBagPhase1Prog (idx "fill")
-          (idx "roc_buildVOwner") (idx "roc_buildEdgeMeta") (idx "roc_scanAllBranches")
-          (idx "roc_scanAllTrees") (idx "roc_scanJoins") (idx "roc_buildCSRFromBlock"))
-        (by unfold rocLiftBagStepMod; repeat first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
+    have hemitAll := rocEmitAllChildTasks_weaken_cost
+      (rocEmitAllChildTasks_meets (get_proc hP_lb "roc_emitAllChildTasks") hemitOne)
+    have hp1 := rocLiftBagPhase1_meets (get_proc hP_lb "roc_liftBagPhase1")
       hfill hvOwn heMeta hscanBr hscanTr hscanJn hcsr
-    have hp2 := rocLiftBagPhase2Wrap_meets
-      (hP_lb.get (n := "roc_liftBagPhase2Wrap")
-        (b := fun idx => rocLiftBagPhase2WrapProg (idx "roc_emitAllChildTasks"))
-        (by unfold rocLiftBagStepMod; repeat first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
-      hemitAll
-    have hlb := rocLiftBagStep_meets
-      (hP_lb.get (n := "rocLiftBagStep")
-        (b := fun idx => rocLiftBagStepProg (idx "roc_liftBagCore"))
-        (by unfold rocLiftBagStepMod; repeat first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
-      (hP_lb.get (n := "roc_liftBagCore")
-        (b := fun idx => rocLiftBagCoreProg (idx "rm_skipEncLists")
-          (idx "roc_measureFolioTbl") (idx "rm_tableLookup")
-          (idx "roc_liftBagPhase1") (idx "roc_liftBagPhase2Wrap"))
-        (by unfold rocLiftBagStepMod; repeat first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
-      hskipEnc hmeas htblLu hp1 hp2
+    have hp2 := rocLiftBagPhase2Wrap_meets (get_proc hP_lb "roc_liftBagPhase2Wrap") hemitAll
+    have hlb := rocLiftBagStep_meets (get_proc hP_lb "rocLiftBagStep")
+      (get_proc hP_lb "roc_liftBagCore") hskipEnc hmeas htblLu hp1 hp2
     exact ⟨htg, hlb⟩
   · exact tableOps_vacuous_of_le_one
-      (hP_tg.get (n := "rocTableToGraph")
-        (b := fun idx => rocTableToGraphProg (idx "gfGenRowTable") (idx "rm_extractFolioVec") (idx "rm_findRealizingGraphBump"))
-        (by simp [rocTableToGraphMod]))
-      (hP_lb.get (n := "rocLiftBagStep")
-        (b := fun idx => rocLiftBagStepProg (idx "roc_liftBagCore"))
-        (by unfold rocLiftBagStepMod; repeat first | exact List.mem_cons_self | apply List.mem_cons_of_mem))
-      hw1
+      (get_proc hP_tg "rocTableToGraph") (get_proc hP_lb "rocLiftBagStep") hw1
 
 /-! ## Section 3: Unconditional Proof of `TableOpsContract` -/
 

@@ -7,6 +7,7 @@ public import Mathlib.Computability.Partrec
 
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bounded-Order Folio Preservers (`[KPS, Lemma 6.13]`)

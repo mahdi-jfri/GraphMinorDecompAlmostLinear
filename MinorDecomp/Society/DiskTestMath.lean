@@ -9,6 +9,7 @@ import MinorDecomp.Society.Stars
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Tactic.IntervalCases
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Auxiliary planarity test graph and hub removal for `Disk` (Lemma 8.3)

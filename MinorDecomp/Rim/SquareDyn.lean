@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Rim.SquareQuery
 public import MinorDecomp.Dyn.Interface
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Semantic bridge from `squareGridQuery` (`Mso.Formula`) to `Dyn.MSO2Formula 1`

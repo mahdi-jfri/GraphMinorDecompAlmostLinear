@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.BandAlgoLetterRingPasteCert
 public import MinorDecomp.Nest.Lemma107LetterHandleRingEx
 public import MinorDecomp.Nest.BandAlgoPasteMath
 import MinorDecomp.Nest.LetterHandleInputSrc
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The prism and the cycle of pieces of the handle program (Lemma 10.7)
@@ -154,6 +155,32 @@ theorem lhGlueFlag_rev {Q : List ℕ} (hQ : ∃ r, Q = ((W.ν.rotate r).rotate 1
   simp only [ite_true]
   rw [ψ.map_faceStep_iter, ψ.map_t1]
 
+include hψb in
+/-- Existence of the forward sealing flag `g` of `W.piece` reading `Q` from corner `a`. -/
+private theorem lhGlueFlag_seal_fwd {Q : List ℕ} (hQ : ∃ r, Q = W.ν.rotate r) {a : ℕ}
+    (ha : Q.head? = some a) :
+    ∃ g : Fin W.piece.F, W.piece.IsSimpleFace g ∧ W.piece.faceLabs g = Q.map some ∧
+      W.piece.toMap.SameFace g W.bdry ∧ (ψ.e g).1 = lhGlueFlag pc a false := by
+  obtain ⟨eQ, hf⟩ := lhGlueFlag_fwd W ψ hψb hQ ha
+  let r := lcFindFaceRot pc.piece (ψ.e W.bdry) pc.piece.F a
+  have hP := W.piece_face r
+  exact ⟨W.piece.faceStep^[r] W.bdry, hP.2.2.1, hP.2.2.2.trans (congrArg (List.map some) eQ.symm),
+    (W.piece.toMap.sameFace_faceStep_iterate _ _).symm, hf.symm⟩
+
+include hψb in
+/-- Existence of the reversed sealing flag `g` of `W.piece` reading `Q` from corner `a`. -/
+private theorem lhGlueFlag_seal_rev {Q : List ℕ} (hQ : ∃ r, Q = ((W.ν.rotate r).rotate 1).reverse)
+    {a : ℕ} (ha : Q.head? = some a) :
+    ∃ g : Fin W.piece.F, W.piece.IsSimpleFace g ∧ W.piece.faceLabs g = Q.map some ∧
+      W.piece.toMap.SameFace g W.bdry ∧ (ψ.e g).1 = lhGlueFlag pc a true := by
+  obtain ⟨eQ, hf⟩ := lhGlueFlag_rev W ψ hψb hQ ha
+  let r := lcFindFaceRot pc.piece (ψ.e W.bdry) pc.piece.F a
+  have hP := W.piece_face_rev r
+  exact ⟨W.piece.t1 (W.piece.faceStep^[r] W.bdry), hP.1,
+    hP.2.trans (congrArg (List.map some) eQ.symm),
+    ((W.piece.toMap.sameFace_t1 _).symm.trans (W.piece.toMap.sameFace_faceStep_iterate _ _).symm),
+    hf.symm⟩
+
 end Glue
 
 /-! ## 2. The cycle of the proof with the prism and the flags of the program -/
@@ -172,7 +199,7 @@ namespace Chords
 variable (ch : su.Chords)
 
 /-- The prism over an octagon of the program, at the labels of the chords. -/
-abbrev skelDet : NodeMap :=
+def skelDet : NodeMap :=
   letterRing8SkelDet (ch.labels.a 0) (ch.labels.a 1) (ch.labels.a 2) (ch.labels.a 3)
     (ch.labels.a 4) (ch.labels.a 5) (ch.labels.a 6) (ch.labels.a 7)
     (ch.labels.b 0) (ch.labels.b 1) (ch.labels.b 2) (ch.labels.b 3)
@@ -183,6 +210,43 @@ abbrev skelDet : NodeMap :=
     (ch.labels.inO 4) (ch.labels.inO 5) (ch.labels.inO 6) (ch.labels.inO 7)
     (ch.labels.inR 0) (ch.labels.inR 1) (ch.labels.inR 2) (ch.labels.inR 3)
     (ch.labels.inR 4) (ch.labels.inR 5) (ch.labels.inR 6) (ch.labels.inR 7)
+
+/-- Every label on the outer face list belongs to `L.IsOut`. -/
+private theorem isOut_of_mem_outer (L : LetterRingLabels 8) {u : ℕ}
+    (h : u ∈ [L.b 0] ++ L.inO 0 ++ [L.b 1] ++ L.inO 1 ++ [L.b 2] ++ L.inO 2 ++
+      [L.b 3] ++ L.inO 3 ++ [L.b 4] ++ L.inO 4 ++ [L.b 5] ++ L.inO 5 ++
+      [L.b 6] ++ L.inO 6 ++ [L.b 7] ++ L.inO 7) : L.IsOut u := by
+  simp only [List.mem_append, List.mem_singleton, or_assoc] at h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  exacts [⟨0, Or.inl h⟩, ⟨0, Or.inr h⟩, ⟨1, Or.inl h⟩, ⟨1, Or.inr h⟩, ⟨2, Or.inl h⟩,
+    ⟨2, Or.inr h⟩, ⟨3, Or.inl h⟩, ⟨3, Or.inr h⟩, ⟨4, Or.inl h⟩, ⟨4, Or.inr h⟩,
+    ⟨5, Or.inl h⟩, ⟨5, Or.inr h⟩, ⟨6, Or.inl h⟩, ⟨6, Or.inr h⟩, ⟨7, Or.inl h⟩,
+    ⟨7, Or.inr h⟩]
+
+/-- No label on the inner face list belongs to `L.IsOut`. -/
+private theorem not_isOut_of_mem_inner (L : LetterRingLabels 8) (hnd : L.all.Nodup)
+    {u : ℕ}
+    (h : u ∈ [L.a 0] ++ L.inI 0 ++ [L.a 1] ++ L.inI 1 ++ [L.a 2] ++ L.inI 2 ++
+      [L.a 3] ++ L.inI 3 ++ [L.a 4] ++ L.inI 4 ++ [L.a 5] ++ L.inI 5 ++
+      [L.a 6] ++ L.inI 6 ++ [L.a 7] ++ L.inI 7) (hout : L.IsOut u) : False := by
+  simp only [List.mem_append, List.mem_singleton, or_assoc] at h
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · rw [h] at hout; exact L.a_not_out hnd 0 hout
+  · exact L.inI_not_out hnd h hout
+  · rw [h] at hout; exact L.a_not_out hnd 1 hout
+  · exact L.inI_not_out hnd h hout
+  · rw [h] at hout; exact L.a_not_out hnd 2 hout
+  · exact L.inI_not_out hnd h hout
+  · rw [h] at hout; exact L.a_not_out hnd 3 hout
+  · exact L.inI_not_out hnd h hout
+  · rw [h] at hout; exact L.a_not_out hnd 4 hout
+  · exact L.inI_not_out hnd h hout
+  · rw [h] at hout; exact L.a_not_out hnd 5 hout
+  · exact L.inI_not_out hnd h hout
+  · rw [h] at hout; exact L.a_not_out hnd 6 hout
+  · exact L.inI_not_out hnd h hout
+  · rw [h] at hout; exact L.a_not_out hnd 7 hout
+  · exact L.inI_not_out hnd h hout
 
 /-- The labels of the prism, in the order of `letterRing8SkelDet_spec`. -/
 private theorem labels_all_eq : ch.labels.all = [ch.labels.a 0, ch.labels.a 1, ch.labels.a 2,
@@ -198,6 +262,127 @@ private theorem labels_all_eq : ch.labels.all = [ch.labels.a 0, ch.labels.a 1, c
   simp only [LetterRingLabels.all, h8, List.map_cons, List.map_nil, List.flatMap_cons,
     List.flatMap_nil, List.append_nil, List.cons_append, List.nil_append, List.append_assoc]
 
+/-- Assemble `ch.PieceRing` over an abstract prism `B : NodeMap`, avoiding expansion of the
+40-argument `letterRing8SkelDet` term inside the proof. -/
+private theorem pieceRing_of_skel {pc : Fin 8 → LetterCrossChordDet}
+    (ψ : (i : Fin 8) → NodeMapIso (ch.handleCh i).piece (pc i).piece)
+    (hψb : ∀ i, ((ψ i).e (ch.handleCh i).bdry).1 = (pc i).bdry)
+    (B : NodeMap)
+    (hspec : ∃ fs : Fin 10 → Fin B.F,
+      (∀ i : Fin 10, (fs i).1 = #[0, 32, 2, 6, 10, 14, 18, 22, 26, 30].getD i.1 0) ∧
+      B.IsValid ∧ B.eulerChar = 2 ∧
+      (∀ v, B.IsNode v ↔ v ∈ [ch.labels.a 0, ch.labels.a 1, ch.labels.a 2, ch.labels.a 3,
+        ch.labels.a 4, ch.labels.a 5, ch.labels.a 6, ch.labels.a 7, ch.labels.b 0, ch.labels.b 1,
+        ch.labels.b 2, ch.labels.b 3, ch.labels.b 4, ch.labels.b 5, ch.labels.b 6, ch.labels.b 7] ++
+        ch.labels.inI 0 ++ ch.labels.inI 1 ++ ch.labels.inI 2 ++ ch.labels.inI 3 ++
+        ch.labels.inI 4 ++ ch.labels.inI 5 ++ ch.labels.inI 6 ++ ch.labels.inI 7 ++
+        ch.labels.inO 0 ++ ch.labels.inO 1 ++ ch.labels.inO 2 ++ ch.labels.inO 3 ++
+        ch.labels.inO 4 ++ ch.labels.inO 5 ++ ch.labels.inO 6 ++ ch.labels.inO 7 ++
+        ch.labels.inR 0 ++ ch.labels.inR 1 ++ ch.labels.inR 2 ++ ch.labels.inR 3 ++
+        ch.labels.inR 4 ++ ch.labels.inR 5 ++ ch.labels.inR 6 ++ ch.labels.inR 7) ∧
+      (∀ i, B.IsSimpleFace (fs i)) ∧
+      (∀ i j, B.SameFace (fs i) (fs j) → i = j) ∧
+      (∀ z : Fin B.F, ∃ i, B.SameFace (fs i) z) ∧
+      B.faceLabs (fs 0) =
+        ([ch.labels.a 0] ++ ch.labels.inI 0 ++ [ch.labels.a 1] ++ ch.labels.inI 1 ++
+         [ch.labels.a 2] ++ ch.labels.inI 2 ++ [ch.labels.a 3] ++ ch.labels.inI 3 ++
+         [ch.labels.a 4] ++ ch.labels.inI 4 ++ [ch.labels.a 5] ++ ch.labels.inI 5 ++
+         [ch.labels.a 6] ++ ch.labels.inI 6 ++ [ch.labels.a 7] ++ ch.labels.inI 7).map some ∧
+      B.faceLabs (fs 1) =
+        ([ch.labels.b 0] ++ ch.labels.inO 0 ++ [ch.labels.b 1] ++ ch.labels.inO 1 ++
+         [ch.labels.b 2] ++ ch.labels.inO 2 ++ [ch.labels.b 3] ++ ch.labels.inO 3 ++
+         [ch.labels.b 4] ++ ch.labels.inO 4 ++ [ch.labels.b 5] ++ ch.labels.inO 5 ++
+         [ch.labels.b 6] ++ ch.labels.inO 6 ++ [ch.labels.b 7] ++ ch.labels.inO 7).map some ∧
+      B.faceLabs (fs 2) = ([ch.labels.a 0] ++ ch.labels.inI 0 ++ [ch.labels.a 1] ++ ch.labels.inR 1 ++ [ch.labels.b 1] ++ (ch.labels.inO 0).reverse ++ [ch.labels.b 0] ++ (ch.labels.inR 0).reverse).map some ∧
+      B.faceLabs (fs 3) = ([ch.labels.a 1] ++ ch.labels.inI 1 ++ [ch.labels.a 2] ++ ch.labels.inR 2 ++ [ch.labels.b 2] ++ (ch.labels.inO 1).reverse ++ [ch.labels.b 1] ++ (ch.labels.inR 1).reverse).map some ∧
+      B.faceLabs (fs 4) = ([ch.labels.a 2] ++ ch.labels.inI 2 ++ [ch.labels.a 3] ++ ch.labels.inR 3 ++ [ch.labels.b 3] ++ (ch.labels.inO 2).reverse ++ [ch.labels.b 2] ++ (ch.labels.inR 2).reverse).map some ∧
+      B.faceLabs (fs 5) = ([ch.labels.a 3] ++ ch.labels.inI 3 ++ [ch.labels.a 4] ++ ch.labels.inR 4 ++ [ch.labels.b 4] ++ (ch.labels.inO 3).reverse ++ [ch.labels.b 3] ++ (ch.labels.inR 3).reverse).map some ∧
+      B.faceLabs (fs 6) = ([ch.labels.a 4] ++ ch.labels.inI 4 ++ [ch.labels.a 5] ++ ch.labels.inR 5 ++ [ch.labels.b 5] ++ (ch.labels.inO 4).reverse ++ [ch.labels.b 4] ++ (ch.labels.inR 4).reverse).map some ∧
+      B.faceLabs (fs 7) = ([ch.labels.a 5] ++ ch.labels.inI 5 ++ [ch.labels.a 6] ++ ch.labels.inR 6 ++ [ch.labels.b 6] ++ (ch.labels.inO 5).reverse ++ [ch.labels.b 5] ++ (ch.labels.inR 5).reverse).map some ∧
+      B.faceLabs (fs 8) = ([ch.labels.a 6] ++ ch.labels.inI 6 ++ [ch.labels.a 7] ++ ch.labels.inR 7 ++ [ch.labels.b 7] ++ (ch.labels.inO 6).reverse ++ [ch.labels.b 6] ++ (ch.labels.inR 6).reverse).map some ∧
+      B.faceLabs (fs 9) = ([ch.labels.a 7] ++ ch.labels.inI 7 ++ [ch.labels.a 0] ++ ch.labels.inR 0 ++ [ch.labels.b 0] ++ (ch.labels.inO 7).reverse ++ [ch.labels.b 7] ++ (ch.labels.inR 7).reverse).map some) :
+    ∃ X : ch.PieceRing, X.B = B ∧
+      (∀ i : Fin 10, (X.fs i).1 = #[0, 32, 2, 6, 10, 14, 18, 22, 26, 30].getD i.1 0) ∧
+      ∀ i : Fin 8, ((ψ i).e (X.g i)).1 = lhGlueFlag (pc i) (ch.labels.a i) (i.1 % 2 == 1) := by
+  obtain ⟨X0⟩ := ch.pieceRing_exists
+  have hnd := ch.labels_nodup
+  have hall := labels_all_eq ch
+  obtain ⟨fs, hfs, hB, hBχ, hnode, hsimple, hne, hcover, h0, h1, q0, q1, q2, q3, q4, q5, q6, q7⟩ :=
+    hspec
+  have hq : ∀ i : Fin 8, B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩) =
+      (ch.labels.quad i).map some := by
+    have hsc : ch.labels.sc = letterNext8 := rfl
+    intro i
+    fin_cases i
+    · rw [LetterRingLabels.quad, hsc]; exact q0
+    · rw [LetterRingLabels.quad, hsc]; exact q1
+    · rw [LetterRingLabels.quad, hsc]; exact q2
+    · rw [LetterRingLabels.quad, hsc]; exact q3
+    · rw [LetterRingLabels.quad, hsc]; exact q4
+    · rw [LetterRingLabels.quad, hsc]; exact q5
+    · rw [LetterRingLabels.quad, hsc]; exact q6
+    · rw [LetterRingLabels.quad, hsc]; exact q7
+  have hnode' : ∀ v, B.IsNode v ↔ v ∈ ch.labels.all := fun v => by rw [hnode, hall]
+  have hhead : ∀ i : Fin 8, (ch.labels.quad i).head? = some (ch.labels.a i) := fun i => by
+    simp [LetterRingLabels.quad]
+  have hseal : ∀ i : Fin 8, ∃ g : Fin (ch.handleCh i).piece.F,
+      (ch.handleCh i).piece.IsSimpleFace g ∧
+      (ch.handleCh i).piece.faceLabs g = (ch.labels.quad i).map some ∧
+      (ch.handleCh i).piece.toMap.SameFace g (ch.handleCh i).bdry ∧
+      ((ψ i).e g).1 = lhGlueFlag (pc i) (ch.labels.a i) (i.1 % 2 == 1) := fun i => by
+    fin_cases i
+    · exact lhGlueFlag_seal_fwd ch.W1 (ψ 0) (hψb 0) ch.quad0_eq (hhead 0)
+    · exact lhGlueFlag_seal_rev (ch.S1 1) (ψ 1) (hψb 1) ch.quad1_eq (hhead 1)
+    · exact lhGlueFlag_seal_fwd ch.W4 (ψ 2) (hψb 2) ch.quad2_eq (hhead 2)
+    · exact lhGlueFlag_seal_rev (ch.S1 0) (ψ 3) (hψb 3) ch.quad3_eq (hhead 3)
+    · exact lhGlueFlag_seal_fwd ch.W3 (ψ 4) (hψb 4) ch.quad4_eq (hhead 4)
+    · exact lhGlueFlag_seal_rev (ch.S2 1) (ψ 5) (hψb 5) ch.quad5_eq (hhead 5)
+    · exact lhGlueFlag_seal_fwd ch.W2 (ψ 6) (hψb 6) ch.quad6_eq (hhead 6)
+    · exact lhGlueFlag_seal_rev (ch.S2 0) (ψ 7) (hψb 7) ch.quad7_eq (hhead 7)
+  choose g hg_simple hg_labs hg_bdry hg_eq using hseal
+  refine ⟨{
+    B := B
+    fs := fs
+    g := g
+    hB := hB
+    hBχ := hBχ
+    hfs_simple := hsimple
+    hfs_ne := hne
+    hfs_cover := hcover
+    hB_lab := fun z => by
+      obtain ⟨i, hi⟩ := hcover z
+      have hlabs : ∃ l : List ℕ, B.faceLabs (fs i) = l.map some := by
+        by_cases h0i : i.1 = 0
+        · exact ⟨_, (show i = 0 from Fin.ext h0i) ▸ h0⟩
+        · by_cases h1i : i.1 = 1
+          · exact ⟨_, (show i = 1 from Fin.ext h1i) ▸ h1⟩
+          · refine ⟨ch.labels.quad ⟨i.1 - 2, by wr_omega⟩, ?_⟩
+            have hi' : (⟨(i.1 - 2) + 2, by wr_omega⟩ : Fin 10) = i := Fin.ext (by dsimp; wr_omega)
+            exact hi' ▸ hq ⟨i.1 - 2, by wr_omega⟩
+      obtain ⟨l, hl⟩ := hlabs
+      obtain ⟨v, -, hv⟩ := letterLab_of_sameFace hB hl hi
+      exact ⟨v, hv⟩
+    hg_simple := hg_simple
+    hg_labs := fun i => (hg_labs i).trans (hq i).symm
+    hnodesB := fun i v hBv hP => by
+      have h := X0.hnodesB i v ((X0.hB_node v).mpr ((hnode' v).mp hBv)) hP
+      rwa [X0.hquad i, ← hq i] at h
+    hnodesP := fun i i' v hii h h' => by
+      have h2 := X0.hnodesP i i' v hii h h'
+      rwa [X0.hquad i, ← hq i] at h2
+    hOT := fun a ha hb => by
+      obtain ⟨u, hu, hlu⟩ := letterLab_of_sameFace hB h0 ha
+      obtain ⟨w, hw, hlw⟩ := letterLab_of_sameFace hB h1 hb
+      rw [(hB.2.1 a).2, hlu, Option.some.injEq] at hlw
+      subst hlw
+      exact not_isOut_of_mem_inner ch.labels hnd hu (isOut_of_mem_outer ch.labels hw)
+    hg_bdry := hg_bdry
+    hB_node := hnode'
+    hfs0 := h0
+    hfs1 := h1
+    hquad := hq }, rfl, hfs, hg_eq⟩
+
+attribute [local irreducible] letterRing8SkelDet in
 /-- **The cycle of the eight pieces with the prism and the flags of the program.** Let `pc i` be
 maps of the program with isomorphisms `ψ i` from the pieces that send the boundary flag of
 each piece to the boundary flag of the program. Then there is a cycle `X` whose prism is the
@@ -215,169 +400,11 @@ theorem pieceRing_det {pc : Fin 8 → LetterCrossChordDet}
     ∃ X : ch.PieceRing, X.B = ch.skelDet ∧
       (∀ i : Fin 10, (X.fs i).1 = #[0, 32, 2, 6, 10, 14, 18, 22, 26, 30].getD i.1 0) ∧
       ∀ i : Fin 8, ((ψ i).e (X.g i)).1 = lhGlueFlag (pc i) (ch.labels.a i) (i.1 % 2 == 1) := by
-  obtain ⟨X0⟩ := ch.pieceRing_exists
-  have hnd := ch.labels_nodup
-  have hall := labels_all_eq ch
-  have hnd' := hnd
-  rw [hall] at hnd'
-  obtain ⟨fs, hfs, hB, hBχ, hnode, hsimple, hne, hcover, h0, h1, q0, q1, q2, q3, q4, q5, q6, q7⟩ :=
-    letterRing8SkelDet_spec _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      _ _ _ _ _ _ _ _ hnd'
-  have hq : ∀ i : Fin 8, ch.skelDet.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩) =
-      (ch.labels.quad i).map some := by
-    have hsc : ch.labels.sc = letterNext8 := rfl
-    intro i
-    fin_cases i
-    · rw [LetterRingLabels.quad, hsc]; exact q0
-    · rw [LetterRingLabels.quad, hsc]; exact q1
-    · rw [LetterRingLabels.quad, hsc]; exact q2
-    · rw [LetterRingLabels.quad, hsc]; exact q3
-    · rw [LetterRingLabels.quad, hsc]; exact q4
-    · rw [LetterRingLabels.quad, hsc]; exact q5
-    · rw [LetterRingLabels.quad, hsc]; exact q6
-    · rw [LetterRingLabels.quad, hsc]; exact q7
-  have hnode' : ∀ v, ch.skelDet.IsNode v ↔ v ∈ ch.labels.all := fun v => by rw [hnode, hall]
-  -- the head of each quadrilateral is its corner
-  have hhead : ∀ i : Fin 8, (ch.labels.quad i).head? = some (ch.labels.a i) := fun i => by
-    simp [LetterRingLabels.quad]
-  -- the sealing flags of the program, read back in the pieces
-  obtain ⟨e0, f0⟩ := lhGlueFlag_fwd ch.W1 (ψ 0) (hψb 0) ch.quad0_eq (hhead 0)
-  obtain ⟨e1, f1⟩ := lhGlueFlag_rev (ch.S1 1) (ψ 1) (hψb 1) ch.quad1_eq (hhead 1)
-  obtain ⟨e2, f2⟩ := lhGlueFlag_fwd ch.W4 (ψ 2) (hψb 2) ch.quad2_eq (hhead 2)
-  obtain ⟨e3, f3⟩ := lhGlueFlag_rev (ch.S1 0) (ψ 3) (hψb 3) ch.quad3_eq (hhead 3)
-  obtain ⟨e4, f4⟩ := lhGlueFlag_fwd ch.W3 (ψ 4) (hψb 4) ch.quad4_eq (hhead 4)
-  obtain ⟨e5, f5⟩ := lhGlueFlag_rev (ch.S2 1) (ψ 5) (hψb 5) ch.quad5_eq (hhead 5)
-  obtain ⟨e6, f6⟩ := lhGlueFlag_fwd ch.W2 (ψ 6) (hψb 6) ch.quad6_eq (hhead 6)
-  obtain ⟨e7, f7⟩ := lhGlueFlag_rev (ch.S2 0) (ψ 7) (hψb 7) ch.quad7_eq (hhead 7)
-  wr_set r0 := lcFindFaceRot (pc 0).piece ((ψ 0).e ch.W1.bdry) (pc 0).piece.F (ch.labels.a 0)
-  wr_set r1 := lcFindFaceRot (pc 1).piece ((ψ 1).e (ch.S1 1).bdry) (pc 1).piece.F (ch.labels.a 1)
-  wr_set r2 := lcFindFaceRot (pc 2).piece ((ψ 2).e ch.W4.bdry) (pc 2).piece.F (ch.labels.a 2)
-  wr_set r3 := lcFindFaceRot (pc 3).piece ((ψ 3).e (ch.S1 0).bdry) (pc 3).piece.F (ch.labels.a 3)
-  wr_set r4 := lcFindFaceRot (pc 4).piece ((ψ 4).e ch.W3.bdry) (pc 4).piece.F (ch.labels.a 4)
-  wr_set r5 := lcFindFaceRot (pc 5).piece ((ψ 5).e (ch.S2 1).bdry) (pc 5).piece.F (ch.labels.a 5)
-  wr_set r6 := lcFindFaceRot (pc 6).piece ((ψ 6).e ch.W2.bdry) (pc 6).piece.F (ch.labels.a 6)
-  wr_set r7 := lcFindFaceRot (pc 7).piece ((ψ 7).e (ch.S2 0).bdry) (pc 7).piece.F (ch.labels.a 7)
-  have p0 := ch.W1.piece_face r0
-  have p1 := (ch.S1 1).piece_face_rev r1
-  have p2 := ch.W4.piece_face r2
-  have p3 := (ch.S1 0).piece_face_rev r3
-  have p4 := ch.W3.piece_face r4
-  have p5 := (ch.S2 1).piece_face_rev r5
-  have p6 := ch.W2.piece_face r6
-  have p7 := (ch.S2 0).piece_face_rev r7
-  refine ⟨{
-    B := ch.skelDet
-    fs := fs
-    g := letterHandleG
-      (ch.W1.piece.faceStep^[r0] ch.W1.bdry)
-      ((ch.S1 1).piece.t1 ((ch.S1 1).piece.faceStep^[r1] (ch.S1 1).bdry))
-      (ch.W4.piece.faceStep^[r2] ch.W4.bdry)
-      ((ch.S1 0).piece.t1 ((ch.S1 0).piece.faceStep^[r3] (ch.S1 0).bdry))
-      (ch.W3.piece.faceStep^[r4] ch.W3.bdry)
-      ((ch.S2 1).piece.t1 ((ch.S2 1).piece.faceStep^[r5] (ch.S2 1).bdry))
-      (ch.W2.piece.faceStep^[r6] ch.W2.bdry)
-      ((ch.S2 0).piece.t1 ((ch.S2 0).piece.faceStep^[r7] (ch.S2 0).bdry))
-    hB := hB
-    hBχ := hBχ
-    hfs_simple := hsimple
-    hfs_ne := hne
-    hfs_cover := hcover
-    hB_lab := ?_
-    hg_simple := ?_
-    hg_labs := ?_
-    hnodesB := ?_
-    hnodesP := ?_
-    hOT := ?_
-    hg_bdry := ?_
-    hB_node := hnode'
-    hfs0 := h0
-    hfs1 := h1
-    hquad := hq }, rfl, hfs, ?_⟩
-  · -- every flag lies in a face with a list of labels
-    intro z
-    obtain ⟨i, hi⟩ := hcover z
-    have hlabs : ∃ l : List ℕ, ch.skelDet.faceLabs (fs i) = l.map some := by
-      fin_cases i
-      exacts [⟨_, h0⟩, ⟨_, h1⟩, ⟨_, q0⟩, ⟨_, q1⟩, ⟨_, q2⟩, ⟨_, q3⟩, ⟨_, q4⟩, ⟨_, q5⟩, ⟨_, q6⟩,
-        ⟨_, q7⟩]
-    obtain ⟨l, hl⟩ := hlabs
-    obtain ⟨v, -, hv⟩ := letterLab_of_sameFace hB hl hi
-    exact ⟨v, hv⟩
-  · intro i
-    fin_cases i
-    exacts [p0.2.2.1, p1.1, p2.2.2.1, p3.1, p4.2.2.1, p5.1, p6.2.2.1, p7.1]
-  · intro i
-    fin_cases i
-    · exact p0.2.2.2.trans (e0 ▸ (hq 0).symm)
-    · exact p1.2.trans (e1 ▸ (hq 1).symm)
-    · exact p2.2.2.2.trans (e2 ▸ (hq 2).symm)
-    · exact p3.2.trans (e3 ▸ (hq 3).symm)
-    · exact p4.2.2.2.trans (e4 ▸ (hq 4).symm)
-    · exact p5.2.trans (e5 ▸ (hq 5).symm)
-    · exact p6.2.2.2.trans (e6 ▸ (hq 6).symm)
-    · exact p7.2.trans (e7 ▸ (hq 7).symm)
-  · -- the nodes shared with the prism, read from the cycle of `pieceRing_exists`
-    intro i v hBv hP
-    have h := X0.hnodesB i v ((X0.hB_node v).mpr ((hnode' v).mp hBv)) hP
-    rwa [X0.hquad i, ← hq i] at h
-  · intro i i' v hii h h'
-    have h2 := X0.hnodesP i i' v hii h h'
-    rwa [X0.hquad i, ← hq i] at h2
-  · -- a flag of the opening is labelled by an inner label, and its `t2` has the same label
-    intro a ha hb
-    obtain ⟨u, hu, hlu⟩ := letterLab_of_sameFace hB h0 ha
-    obtain ⟨w, hw, hlw⟩ := letterLab_of_sameFace hB h1 hb
-    rw [(hB.2.1 a).2, hlu, Option.some.injEq] at hlw
-    subst hlw
-    have hout : ch.labels.IsOut u := by
-      simp only [List.mem_append, List.mem_singleton, or_assoc] at hw
-      rcases hw with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-      exacts [⟨0, Or.inl h⟩, ⟨0, Or.inr h⟩, ⟨1, Or.inl h⟩, ⟨1, Or.inr h⟩, ⟨2, Or.inl h⟩,
-        ⟨2, Or.inr h⟩, ⟨3, Or.inl h⟩, ⟨3, Or.inr h⟩, ⟨4, Or.inl h⟩, ⟨4, Or.inr h⟩,
-        ⟨5, Or.inl h⟩, ⟨5, Or.inr h⟩, ⟨6, Or.inl h⟩, ⟨6, Or.inr h⟩, ⟨7, Or.inl h⟩,
-        ⟨7, Or.inr h⟩]
-    simp only [List.mem_append, List.mem_singleton, or_assoc] at hu
-    rcases hu with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
-    · rw [h] at hout; exact ch.labels.a_not_out hnd 0 hout
-    · exact ch.labels.inI_not_out hnd h hout
-    · rw [h] at hout; exact ch.labels.a_not_out hnd 1 hout
-    · exact ch.labels.inI_not_out hnd h hout
-    · rw [h] at hout; exact ch.labels.a_not_out hnd 2 hout
-    · exact ch.labels.inI_not_out hnd h hout
-    · rw [h] at hout; exact ch.labels.a_not_out hnd 3 hout
-    · exact ch.labels.inI_not_out hnd h hout
-    · rw [h] at hout; exact ch.labels.a_not_out hnd 4 hout
-    · exact ch.labels.inI_not_out hnd h hout
-    · rw [h] at hout; exact ch.labels.a_not_out hnd 5 hout
-    · exact ch.labels.inI_not_out hnd h hout
-    · rw [h] at hout; exact ch.labels.a_not_out hnd 6 hout
-    · exact ch.labels.inI_not_out hnd h hout
-    · rw [h] at hout; exact ch.labels.a_not_out hnd 7 hout
-    · exact ch.labels.inI_not_out hnd h hout
-  · intro i
-    fin_cases i
-    · exact (ch.W1.piece.toMap.sameFace_faceStep_iterate _ _).symm
-    · exact ((ch.S1 1).piece.toMap.sameFace_t1 _).symm.trans
-        ((ch.S1 1).piece.toMap.sameFace_faceStep_iterate _ _).symm
-    · exact (ch.W4.piece.toMap.sameFace_faceStep_iterate _ _).symm
-    · exact ((ch.S1 0).piece.toMap.sameFace_t1 _).symm.trans
-        ((ch.S1 0).piece.toMap.sameFace_faceStep_iterate _ _).symm
-    · exact (ch.W3.piece.toMap.sameFace_faceStep_iterate _ _).symm
-    · exact ((ch.S2 1).piece.toMap.sameFace_t1 _).symm.trans
-        ((ch.S2 1).piece.toMap.sameFace_faceStep_iterate _ _).symm
-    · exact (ch.W2.piece.toMap.sameFace_faceStep_iterate _ _).symm
-    · exact ((ch.S2 0).piece.toMap.sameFace_t1 _).symm.trans
-        ((ch.S2 0).piece.toMap.sameFace_faceStep_iterate _ _).symm
-  · intro i
-    fin_cases i
-    · exact f0.symm
-    · exact f1.symm
-    · exact f2.symm
-    · exact f3.symm
-    · exact f4.symm
-    · exact f5.symm
-    · exact f6.symm
-    · exact f7.symm
+  have hnd' := ch.labels_nodup
+  rw [labels_all_eq ch] at hnd'
+  exact pieceRing_of_skel ch ψ hψb ch.skelDet
+    (letterRing8SkelDet_spec _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+      _ _ _ _ _ _ _ _ hnd')
 
 end Chords
 
@@ -493,7 +520,7 @@ theorem lhSkel_eq {ch : (lhSetup hrun).Chords}
     (lhRcD_spec hrun φ).2.2.2.2.2.2.2.2.2.2
   have hinR : ∀ φ, (lhRcD idx st φ).inR = (lhSetup hrun).Rs φ := fun φ => (lhRcD_spec hrun φ).2.2.2.2.2.1
   have hinL : ∀ φ, (lhRcD idx st φ).inL = (lhSetup hrun).Ls φ := fun φ => (lhRcD_spec hrun φ).2.2.2.2.2.2.1
-  simp only [lhSkelD, letterHandleSkelDet, lhSpD_Xb hrun, lhSpD_Yb hrun, lhSpD_inG1 hrun,
+  simp only [lhSkelD, letterHandleSkelDet, LetterHandleSetup.Chords.skelDet, lhSpD_Xb hrun, lhSpD_Yb hrun, lhSpD_inG1 hrun,
     lhSpD_inG2 hrun, lhSpD_inG3 hrun, lhSpD_inG4 hrun, hx1, hxR, hyR, hy1, hinR, hinL,
     lhStart_of_matches m0, lhEnd_of_matches m0, lhMid_of_matches m0,
     lhStart_of_matches m2, lhEnd_of_matches m2, lhMid_of_matches m2,
@@ -529,6 +556,7 @@ private theorem trans_ofEq_val {M₁ M₂ M₃ : NodeMap} (e : NodeMapIso M₁ M
     (z : Fin M₁.F) : ((e.trans (NodeMapIso.ofEq h)).e z).1 = (e.e z).1 := by
   cases h; rfl
 
+set_option genInjectivity false in
 /-- **The paste of the handle program, read on the pieces.** The chords `ch` of the pieces that
 the program traces (`hmatch`, with the side table `hside`), the isomorphism `ψ i` from piece `i`
 to the map of the program (with its flag map `hotn` and boundary flag `hbdry`), the cycle `X`

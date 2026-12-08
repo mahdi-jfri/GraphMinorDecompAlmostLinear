@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoSearchMarkSets
 import MinorDecomp.Wall.FlatTransAlgoLeafFamilies
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Forest meaning of the prepared endpoint sets

@@ -10,6 +10,7 @@ import all MinorDecomp.Nest.BandAlgoLetterKindLemmas
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertRing
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertCrop
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertAnnulus
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Pure Facts for Handle Lemma 10.7 (`BandAlgoLetterHandleRunCropFacts`)

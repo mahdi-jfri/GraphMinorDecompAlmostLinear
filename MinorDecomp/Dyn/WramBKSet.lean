@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Dyn.WramBKProjBuild
 public import MinorDecomp.Dyn.WramBKChecks
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Word-RAM State-Set Operations and Odometer Helpers for `bkAutomatonDet`

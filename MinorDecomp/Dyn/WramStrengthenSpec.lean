@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramStrengthenGeom
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Specification of the Edge-Insertion Strengthening Driver (`WramStrengthenSpec`, `[Dyn2023, §7.1]`)

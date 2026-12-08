@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.PasteScan
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The maps of the paste as tables

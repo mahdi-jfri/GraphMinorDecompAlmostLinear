@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Society.LiftAlgoEmit
 public import MinorDecomp.Society.LiftAlgoFrame2
 public import MinorDecomp.Society.LiftAlgoMath3
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.7 — Pure list-to-mathematics bridge for Phases 1–4

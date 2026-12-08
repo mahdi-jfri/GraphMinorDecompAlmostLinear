@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoClamp
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Post-star workspace layout and carving for Korhonen, Lemma 11.4

@@ -4,6 +4,7 @@ public import MinorDecomp.Maps.ChangeSurface
 import Mathlib.Data.Fintype.Card
 import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.Logic.Equiv.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Classification of closed surfaces
@@ -112,10 +113,7 @@ theorem isOrientable_sphere : sphere.IsOrientable :=
 
 section ContractionHelpers
 
-/-- Deleting the two flags `{x, M.t2 x}` from a vertex of degree `≥ 2` (`M.t1 x ≠ M.t2 x`) leaves
-all remaining flags of that vertex connected by `(t1, t2)`-steps inside the complement, and any
-valid 2-coloring of the complement assigns opposite colors to `M.t1 x` and `M.t1 (M.t2 x)`. -/
-theorem vertex_remove_t2_pair {M : Map} (hM : M.IsClosed) (x : Fin M.F)
+private lemma vertex_remove_t2_pair_aux {M : Map} (hM : M.IsClosed) (x : Fin M.F)
     (hne : M.t1 x ≠ M.t2 x) :
     let S := { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x }
     let sStep : S → S → Prop := fun a b => b.1 = M.t1 a.1 ∨ b.1 = M.t2 a.1
@@ -123,38 +121,33 @@ theorem vertex_remove_t2_pair {M : Map} (hM : M.IsClosed) (x : Fin M.F)
     have h2S : M.t1 (M.t2 x) ≠ x ∧ M.t1 (M.t2 x) ≠ M.t2 x :=
       ⟨fun h => hne (hM.t1_injective (by rw [hM.t1_t1]; exact h.symm)), hM.t1_ne (M.t2 x)⟩
     (∀ z : S, M.SameVertex x z.1 → Relation.EqvGen sStep z ⟨M.t1 x, h1S⟩) ∧
-    (∀ c : S → Bool, (∀ a b : S, sStep a b → c b ≠ c a) →
+    (∀ c : S → Bool, (∀ a b : S, M.SameVertex x a.1 → sStep a b → c b ≠ c a) →
       c ⟨M.t1 x, h1S⟩ ≠ c ⟨M.t1 (M.t2 x), h2S⟩) := by
   intro S sStep h1S h2S
   let d := Function.minimalPeriod M.vertexStep x
   have hd_pos : 0 < d := hM.vertexStep_pos_period x
   have hd_ge2 : 2 ≤ d := by
-    by_contra hlt
-    have hd1 : d = 1 := by omega
+    by_contra hlt; have hd1 : d = 1 := by omega
     have hper : M.vertexStep^[1] x = x := by rw [← hd1]; exact Function.iterate_minimalPeriod
     rw [Function.iterate_one] at hper
     exact hne (hM.t2_injective (by rw [hM.t2_t2]; exact hper))
+  have hv_same : ∀ j, M.SameVertex x (M.vertexStep^[j] x) := fun j => by
+    induction j with
+    | zero => exact M.sameVertex_refl x
+    | succ j ih => rw [Function.iterate_succ_apply']; exact ih.trans ((M.sameVertex_t1 _).trans (M.sameVertex_t2 _))
   have hmem1 : ∀ j, 1 ≤ j → j < d → M.vertexStep^[j] x ≠ x ∧ M.vertexStep^[j] x ≠ M.t2 x := by
     intro j hj1 hjd
-    refine ⟨?_, ?_⟩
-    · intro h
-      have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod hjd hd_pos).mp h
-      omega
-    · intro h
-      have hj_eq : j = (j - 1) + 1 := by omega
-      rw [hj_eq, Function.iterate_succ_apply'] at h
-      have h' : M.t1 (M.vertexStep^[j - 1] x) = x := hM.t2_injective h
-      exact hM.not_sameVertexOrbit_t1 x ⟨j - 1, hM.t1_injective (by rw [h', hM.t1_t1])⟩
+    refine ⟨fun h => by have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod hjd hd_pos).mp h; omega, fun h => ?_⟩
+    have hje : j = (j - 1) + 1 := by omega
+    rw [hje, Function.iterate_succ_apply'] at h
+    exact hM.not_sameVertexOrbit_t1 x ⟨j - 1, hM.t1_injective (by rw [hM.t2_injective h, hM.t1_t1])⟩
   have hmem2 : ∀ j, j < d - 1 → M.t1 (M.vertexStep^[j] x) ≠ x ∧ M.t1 (M.vertexStep^[j] x) ≠ M.t2 x := by
     intro j hj
-    refine ⟨?_, ?_⟩
-    · intro h
-      exact hM.not_sameVertexOrbit_t1 x ⟨j, hM.t1_injective (by rw [h, hM.t1_t1])⟩
-    · intro h
-      have h1 : M.vertexStep^[j + 1] x = x := by
-        rw [Function.iterate_succ_apply']; change M.t2 (M.t1 _) = x; rw [h, hM.t2_t2]
-      have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega : j + 1 < d) hd_pos).mp h1
-      omega
+    refine ⟨fun h => hM.not_sameVertexOrbit_t1 x ⟨j, hM.t1_injective (by rw [h, hM.t1_t1])⟩, fun h => ?_⟩
+    have h1 : M.vertexStep^[j + 1] x = x := by
+      rw [Function.iterate_succ_apply']; change M.t2 (M.t1 _) = x; rw [h, hM.t2_t2]
+    have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega : j + 1 < d) hd_pos).mp h1
+    omega
   have hend : M.vertexStep^[d - 1] x = M.t1 (M.t2 x) := by
     have hd1 : d - 1 + 1 = d := by omega
     have hper : M.vertexStep^[d - 1 + 1] x = x := by rw [hd1]; exact Function.iterate_minimalPeriod
@@ -169,17 +162,15 @@ theorem vertex_remove_t2_pair {M : Map} (hM : M.IsClosed) (x : Fin M.F)
     | succ j ih =>
       intro hj1 hjd
       by_cases hj0 : j = 0
-      · subst hj0
-        exact Relation.EqvGen.rel _ _ (Or.inr rfl)
+      · subst hj0; exact Relation.EqvGen.rel _ _ (Or.inr rfl)
       · have hj1' : 1 ≤ j := by omega
-        have hstep1 : sStep ⟨M.vertexStep^[j] x, hmem1 j hj1' (by omega)⟩
-            ⟨M.t1 (M.vertexStep^[j] x), hmem2 j (by omega)⟩ := Or.inl rfl
-        have hstep2 : sStep ⟨M.t1 (M.vertexStep^[j] x), hmem2 j (by omega)⟩
-            ⟨M.vertexStep^[j + 1] x, hmem1 (j + 1) hj1 hjd⟩ :=
-          Or.inr (by dsimp only; rw [Function.iterate_succ_apply']; rfl)
         exact Relation.EqvGen.trans _ _ _ (ih hj1' (by omega))
-          (Relation.EqvGen.trans _ _ _ (Relation.EqvGen.rel _ _ hstep1) (Relation.EqvGen.rel _ _ hstep2))
-  constructor
+          (Relation.EqvGen.trans _ _ _
+            (Relation.EqvGen.rel _ _ (Or.inl rfl : sStep ⟨M.vertexStep^[j] x, hmem1 j hj1' (by omega)⟩
+              ⟨M.t1 (M.vertexStep^[j] x), hmem2 j (by omega)⟩))
+            (Relation.EqvGen.rel _ _ (Or.inr (by dsimp only; rw [Function.iterate_succ_apply']; rfl) :
+              sStep ⟨M.t1 (M.vertexStep^[j] x), hmem2 j (by omega)⟩ ⟨M.vertexStep^[j + 1] x, hmem1 (j + 1) hj1 hjd⟩)))
+  refine ⟨?_, fun c hc => ?_⟩
   · rintro ⟨z, hzS⟩ hzv
     rcases hM.sameVertex_iff_orbits.mp hzv with ⟨k, rfl⟩ | ⟨k, rfl⟩
     · let r := k % d
@@ -188,9 +179,7 @@ theorem vertex_remove_t2_pair {M : Map} (hM : M.IsClosed) (x : Fin M.F)
       have hr1 : 1 ≤ r := by
         by_contra h0; have hr0 : r = 0 := by omega
         rw [hr0] at hmod; exact hzS.1 hmod.symm
-      have hEq : (⟨M.vertexStep^[k] x, hzS⟩ : S) = ⟨M.vertexStep^[r] x, hmem1 r hr1 hr⟩ :=
-        Subtype.ext hmod.symm
-      rw [hEq]
+      rw [show (⟨M.vertexStep^[k] x, hzS⟩ : S) = ⟨M.vertexStep^[r] x, hmem1 r hr1 hr⟩ from Subtype.ext hmod.symm]
       exact (hpath r hr1 hr).symm
     · have h1 : M.t1 (M.vertexStep^[k] (M.t1 x)) = (M.t1 ∘ M.t2)^[k] x := by
         change M.t1 ((M.t2 ∘ M.t1)^[k] (M.t1 x)) = (M.t1 ∘ M.t2)^[k] x
@@ -206,21 +195,16 @@ theorem vertex_remove_t2_pair {M : Map} (hM : M.IsClosed) (x : Fin M.F)
         hz_eq.trans (congrArg M.t1 hmod.symm)
       have hr_lt : r < d - 1 := by
         by_contra hge; have hrd : r = d - 1 := by omega
-        rw [hrd, hend, hM.t1_t1] at hz_eq'
-        exact hzS.2 hz_eq'
-      have hEq : (⟨M.vertexStep^[k] (M.t1 x), hzS⟩ : S) =
-          ⟨M.t1 (M.vertexStep^[r] x), hmem2 r hr_lt⟩ := Subtype.ext hz_eq'
-      rw [hEq]
+        rw [hrd, hend, hM.t1_t1] at hz_eq'; exact hzS.2 hz_eq'
+      rw [show (⟨M.vertexStep^[k] (M.t1 x), hzS⟩ : S) = ⟨M.t1 (M.vertexStep^[r] x), hmem2 r hr_lt⟩ from Subtype.ext hz_eq']
       by_cases hr0 : r = 0
-      · have hEq0 : (⟨M.t1 (M.vertexStep^[r] x), hmem2 r hr_lt⟩ : S) = ⟨M.t1 x, h1S⟩ :=
-          Subtype.ext (by dsimp only; rw [hr0]; rfl)
-        rw [hEq0]; exact Relation.EqvGen.refl _
+      · rw [show (⟨M.t1 (M.vertexStep^[r] x), hmem2 r hr_lt⟩ : S) = ⟨M.t1 x, h1S⟩ from Subtype.ext (by dsimp only; rw [hr0]; rfl)]
+        exact Relation.EqvGen.refl _
       · have hstep : sStep ⟨M.vertexStep^[r] x, hmem1 r (by omega) hr⟩
             ⟨M.t1 (M.vertexStep^[r] x), hmem2 r hr_lt⟩ := Or.inl rfl
         exact Relation.EqvGen.trans _ ⟨M.vertexStep^[r] x, hmem1 r (by omega) hr⟩ _
           (Relation.EqvGen.rel _ _ hstep).symm (hpath r (by omega) hr).symm
-  · intro c hc
-    have hcol : ∀ j (hj1 : 1 ≤ j) (hjd : j < d),
+  · have hcol : ∀ j (hj1 : 1 ≤ j) (hjd : j < d),
         c ⟨M.vertexStep^[j] x, hmem1 j hj1 hjd⟩ ≠ c ⟨M.t1 x, h1S⟩ := by
       intro j
       induction j with
@@ -229,20 +213,229 @@ theorem vertex_remove_t2_pair {M : Map} (hM : M.IsClosed) (x : Fin M.F)
         intro hj1 hjd
         by_cases hj0 : j = 0
         · subst hj0
-          exact hc ⟨M.t1 x, h1S⟩ ⟨M.vertexStep^[1] x, hmem1 1 (le_refl _) hjd⟩ (Or.inr rfl)
+          exact hc ⟨M.t1 x, h1S⟩ ⟨M.vertexStep^[1] x, hmem1 1 (le_refl _) hjd⟩ (M.sameVertex_t1 x) (Or.inr rfl)
         · have hj1' : 1 ≤ j := by omega
           have ha := hc ⟨M.vertexStep^[j] x, hmem1 j hj1' (by omega)⟩
-            ⟨M.t1 (M.vertexStep^[j] x), hmem2 j (by omega)⟩ (Or.inl rfl)
+            ⟨M.t1 (M.vertexStep^[j] x), hmem2 j (by omega)⟩ (hv_same j) (Or.inl rfl)
           have hb := hc ⟨M.t1 (M.vertexStep^[j] x), hmem2 j (by omega)⟩
-            ⟨M.vertexStep^[j + 1] x, hmem1 (j + 1) hj1 hjd⟩
+            ⟨M.vertexStep^[j + 1] x, hmem1 (j + 1) hj1 hjd⟩ ((hv_same j).trans (M.sameVertex_t1 _))
             (Or.inr (by dsimp only; rw [Function.iterate_succ_apply']; rfl))
-          rw [bool_ne2 ha hb]
-          exact ih hj1' (by omega)
+          rw [bool_ne2 ha hb]; exact ih hj1' (by omega)
     have hlast := hcol (d - 1) (by omega) (by omega)
-    have hEq : (⟨M.vertexStep^[d - 1] x, hmem1 (d - 1) (by omega) (by omega)⟩ : S) =
-        ⟨M.t1 (M.t2 x), h2S⟩ := Subtype.ext hend
-    rw [hEq] at hlast
+    rw [show (⟨M.vertexStep^[d - 1] x, hmem1 (d - 1) (by omega) (by omega)⟩ : S) = ⟨M.t1 (M.t2 x), h2S⟩ from Subtype.ext hend] at hlast
     exact hlast.symm
+
+/-- Deleting the two flags `{x, M.t2 x}` from a vertex of degree `≥ 2` (`M.t1 x ≠ M.t2 x`) leaves
+all remaining flags of that vertex connected by `(t1, t2)`-steps inside the complement, and any
+valid 2-coloring of the complement assigns opposite colors to `M.t1 x` and `M.t1 (M.t2 x)`. -/
+theorem vertex_remove_t2_pair {M : Map} (hM : M.IsClosed) (x : Fin M.F)
+    (hne : M.t1 x ≠ M.t2 x) :
+    let S := { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x }
+    let sStep : S → S → Prop := fun a b => b.1 = M.t1 a.1 ∨ b.1 = M.t2 a.1
+    have h1S : M.t1 x ≠ x ∧ M.t1 x ≠ M.t2 x := ⟨hM.t1_ne x, hne⟩
+    have h2S : M.t1 (M.t2 x) ≠ x ∧ M.t1 (M.t2 x) ≠ M.t2 x :=
+      ⟨fun h => hne (hM.t1_injective (by rw [hM.t1_t1]; exact h.symm)), hM.t1_ne (M.t2 x)⟩
+    (∀ z : S, M.SameVertex x z.1 → Relation.EqvGen sStep z ⟨M.t1 x, h1S⟩) ∧
+    (∀ c : S → Bool, (∀ a b : S, sStep a b → c b ≠ c a) →
+      c ⟨M.t1 x, h1S⟩ ≠ c ⟨M.t1 (M.t2 x), h2S⟩) :=
+  let h := vertex_remove_t2_pair_aux hM x hne
+  ⟨h.1, fun c hc => h.2 c fun a b _ hab => hc a b hab⟩
+
+private lemma card_compl_sameEdge {M : Map} (hM : M.IsClosed) (x : Fin M.F) :
+    Nat.card { z : Fin M.F // ¬ M.SameEdge x z } + 4 = M.F := by
+  classical
+  have hse_x : M.SameEdge x x := M.sameEdge_refl x
+  have hse_t0 : M.SameEdge x (M.t0 x) := M.sameEdge_t0 x
+  have hse_t2 : M.SameEdge x (M.t2 x) := M.sameEdge_t2 x
+  have hse_t02 : M.SameEdge x (M.t0 (M.t2 x)) := (M.sameEdge_t2 x).trans (M.sameEdge_t0 _)
+  have he4 : Nat.card { z : Fin M.F // M.SameEdge x z } = 4 := by
+    let f : Fin 4 → { z : Fin M.F // M.SameEdge x z } := fun i =>
+      match i.1 with
+      | 0 => ⟨x, hse_x⟩
+      | 1 => ⟨M.t0 x, hse_t0⟩
+      | 2 => ⟨M.t2 x, hse_t2⟩
+      | _ => ⟨M.t0 (M.t2 x), hse_t02⟩
+    have hbij : Function.Bijective f := by
+      refine ⟨?_, ?_⟩
+      · intro a b hab
+        have hval : (f a).1 = (f b).1 := congrArg Subtype.val hab
+        fin_cases a <;> fin_cases b <;> dsimp only [f] at hval <;> try rfl
+        all_goals exfalso
+        · exact hM.t0_ne x hval.symm
+        · exact hM.t2_ne x hval.symm
+        · exact hM.t0_ne_t2 x (hM.t0_injective (by rw [hM.t0_t0]; exact hval))
+        · exact hM.t0_ne x hval
+        · exact hM.t0_ne_t2 x hval
+        · exact hM.t2_ne x (hM.t0_injective hval).symm
+        · exact hM.t2_ne x hval
+        · exact hM.t0_ne_t2 x hval.symm
+        · exact hM.t0_ne (M.t2 x) hval.symm
+        · exact hM.t0_ne_t2 x (hM.t0_injective (by rw [hM.t0_t0]; exact hval.symm))
+        · exact hM.t2_ne x (hM.t0_injective hval)
+        · exact hM.t0_ne (M.t2 x) hval
+      · rintro ⟨z, hz⟩
+        rcases (M.sameEdge_iff hM).mp hz with rfl | rfl | rfl | rfl
+        · exact ⟨⟨0, by omega⟩, rfl⟩
+        · exact ⟨⟨1, by omega⟩, rfl⟩
+        · exact ⟨⟨2, by omega⟩, rfl⟩
+        · exact ⟨⟨3, by omega⟩, rfl⟩
+    rw [← Nat.card_congr (Equiv.ofBijective f hbij), Nat.card_fin]
+  have hsum := Nat.card_congr (Equiv.sumCompl (M.SameEdge x))
+  rw [card_sum_eq, he4, Nat.card_fin] at hsum
+  omega
+
+private lemma lift_vertex_remove_t2_pair {M M' : Map} (hM : M.IsClosed) {x a : Fin M.F}
+    (ha_se : M.SameEdge x a) (hnp : M.t1 a ≠ M.t2 a) (hyR : ¬ M.SameEdge x (M.t1 a))
+    (inR : { z : Fin M.F // ¬ M.SameEdge x z } → Fin M'.F)
+    (hT2 : ∀ p : { z : Fin M.F // ¬ M.SameEdge x z },
+      M'.t2 (inR p) = inR ⟨M.t2 p.1, fun h => p.2 (h.trans (M.sameEdge_t2 p.1).symm)⟩)
+    (hnot_se : ∀ z : Fin M.F, M.SameVertex a z → z ≠ a → z ≠ M.t2 a → ¬ M.SameEdge x z)
+    (hT1_step : ∀ (u : { z : Fin M.F // ¬ M.SameEdge x z }),
+      M.SameVertex a u.1 → u.1 ≠ M.t1 a → u.1 ≠ M.t1 (M.t2 a) →
+      ∀ (hvR : ¬ M.SameEdge x (M.t1 u.1)), M'.t1 (inR u) = inR ⟨M.t1 u.1, hvR⟩) :
+    ∀ p : { z : Fin M.F // ¬ M.SameEdge x z }, M.SameVertex a p.1 →
+      Relation.EqvGen M'.vStep (inR p) (inR ⟨M.t1 a, hyR⟩) := by
+  classical
+  intro p hp
+  have hpS : p.1 ≠ a ∧ p.1 ≠ M.t2 a :=
+    ⟨fun h => p.2 (h ▸ ha_se), fun h => p.2 (h ▸ ha_se.trans (M.sameEdge_t2 a))⟩
+  have hrel := (vertex_remove_t2_pair hM a hnp).1 ⟨p.1, hpS⟩ hp
+  let S := { z : Fin M.F // z ≠ a ∧ z ≠ M.t2 a }
+  let f : S → Fin M'.F := fun q =>
+    if hq : M.SameEdge x q.1 then inR ⟨M.t1 a, hyR⟩ else inR ⟨q.1, hq⟩
+  have hf_R : ∀ (q : S) (hq : ¬ M.SameEdge x q.1), f q = inR ⟨q.1, hq⟩ := fun q hq => by simp [f, hq]
+  have hstep_v : ∀ u v : S,
+      Relation.EqvGen (fun c d => d.1 = M.t1 c.1 ∨ d.1 = M.t2 c.1) u v → M.SameVertex u.1 v.1 :=
+    fun u v h => eqvGen_cls_eq (fun q : S => Quot.mk M.vStep q.1) (fun c d hcd => by
+      rcases hcd with h1 | h1
+      · rw [h1]; exact M.sameVertex_t1 c.1
+      · rw [h1]; exact M.sameVertex_t2 c.1) h
+  have hwalk : ∀ u v : S,
+      Relation.EqvGen (fun c d => d.1 = M.t1 c.1 ∨ d.1 = M.t2 c.1) u v →
+      M.SameVertex a u.1 → Relation.EqvGen M'.vStep (f u) (f v) := by
+    intro u v hab
+    induction hab with
+    | refl _ => intro _; exact Relation.EqvGen.refl _
+    | symm c d hcd ih => intro hd; exact (ih (hd.trans (hstep_v c d hcd).symm)).symm
+    | trans c d g hcd _ ih1 ih2 => intro hc; exact Relation.EqvGen.trans _ _ _ (ih1 hc) (ih2 (hc.trans (hstep_v c d hcd)))
+    | rel c d hcd =>
+      intro hc
+      have hcR : ¬ M.SameEdge x c.1 := hnot_se c.1 hc c.2.1 c.2.2
+      have hdR : ¬ M.SameEdge x d.1 := by
+        rcases hcd with h | h
+        · exact hnot_se d.1 (hc.trans (by rw [h]; exact M.sameVertex_t1 c.1)) d.2.1 d.2.2
+        · exact hnot_se d.1 (hc.trans (by rw [h]; exact M.sameVertex_t2 c.1)) d.2.1 d.2.2
+      rw [hf_R c hcR, hf_R d hdR]
+      rcases hcd with h | h
+      · have hc1 : c.1 ≠ M.t1 a := fun heq => d.2.1 (by rw [heq, hM.t1_t1] at h; exact h)
+        have hc2 : c.1 ≠ M.t1 (M.t2 a) := fun heq => d.2.2 (by rw [heq, hM.t1_t1] at h; exact h)
+        refine Relation.EqvGen.rel _ _ (Or.inl ?_)
+        rw [hT1_step ⟨c.1, hcR⟩ hc hc1 hc2 (h ▸ hdR)]; congr 1; exact Subtype.ext h
+      · refine Relation.EqvGen.rel _ _ (Or.inr ?_)
+        rw [hT2]; congr 1; exact Subtype.ext h
+  have hres := hwalk ⟨p.1, hpS⟩ ⟨M.t1 a, hM.t1_ne a, hnp⟩ hrel hp
+  rwa [hf_R _ p.2, hf_R _ hyR] at hres
+
+private lemma lift_vStep_outside_edge {M M' : Map} (hM : M.IsClosed) {x : Fin M.F}
+    (inR : { z : Fin M.F // ¬ M.SameEdge x z } → Fin M'.F)
+    (hT2 : ∀ p : { z : Fin M.F // ¬ M.SameEdge x z },
+      M'.t2 (inR p) = inR ⟨M.t2 p.1, fun h => p.2 (h.trans (M.sameEdge_t2 p.1).symm)⟩)
+    (hT1_out : ∀ (c : { z : Fin M.F // ¬ M.SameEdge x z }),
+      ¬ M.SameVertex x c.1 → ¬ M.SameVertex (M.t0 x) c.1 →
+      ∀ (hc1 : ¬ M.SameEdge x (M.t1 c.1)), M'.t1 (inR c) = inR ⟨M.t1 c.1, hc1⟩) :
+    ∀ u v : Fin M.F, Relation.EqvGen M.vStep u v →
+      ¬ M.SameVertex x u → ¬ M.SameVertex (M.t0 x) u →
+      ∀ (hu : ¬ M.SameEdge x u) (hv : ¬ M.SameEdge x v),
+      Relation.EqvGen M'.vStep (inR ⟨u, hu⟩) (inR ⟨v, hv⟩) := by
+  intro u v hw
+  induction hw with
+  | refl _ => intro _ _ _ _; exact Relation.EqvGen.refl _
+  | symm c d hcd ih =>
+    intro h1 h2 hd hc
+    exact (ih (fun h => h1 (h.trans (Quot.eqvGen_sound hcd)))
+      (fun h => h2 (h.trans (Quot.eqvGen_sound hcd))) hc hd).symm
+  | trans c d g hcd _ ih1 ih2 =>
+    intro h1 h2 hc hg
+    have hd1 : ¬ M.SameVertex x d := fun h => h1 (h.trans (Quot.eqvGen_sound hcd).symm)
+    have hd2 : ¬ M.SameVertex (M.t0 x) d := fun h => h2 (h.trans (Quot.eqvGen_sound hcd).symm)
+    have hdR : ¬ M.SameEdge x d := by
+      intro hs
+      rcases (M.sameEdge_iff hM).mp hs with hd' | hd' | hd' | hd'
+      · exact hd1 (by rw [hd']; exact M.sameVertex_refl _)
+      · exact hd2 (by rw [hd']; exact M.sameVertex_refl _)
+      · exact hd1 (by rw [hd']; exact M.sameVertex_t2 x)
+      · exact hd2 (by rw [hd', hM.t0_t2]; exact M.sameVertex_t2 _)
+    exact Relation.EqvGen.trans _ _ _ (ih1 h1 h2 hc hdR) (ih2 hd1 hd2 hdR hg)
+  | rel c d hcd =>
+    intro h1 h2 hc hd
+    rcases hcd with rfl | rfl
+    · exact Relation.EqvGen.rel _ _ (Or.inl (hT1_out ⟨c, hc⟩ h1 h2 hd).symm)
+    · exact Relation.EqvGen.rel _ _ (Or.inr (hT2 ⟨c, hc⟩).symm)
+
+/-- Generic closedness + edge-count lemma for a map on `R = { z // ¬ M.SameEdge x z }` built by
+restricting `M.t0`, `M.t2` and supplying an involutive fixed-point-free `T1 : R → R`. -/
+private lemma subEdgeMap_isClosed_and_edges {M : Map} (hM : M.IsClosed) (x : Fin M.F)
+    [∀ w, Decidable (M.SameEdge x w)]
+    (T1 : { z : Fin M.F // ¬ M.SameEdge x z } → { z : Fin M.F // ¬ M.SameEdge x z })
+    (e : Fin (Nat.card { z : Fin M.F // ¬ M.SameEdge x z }) ≃ { z : Fin M.F // ¬ M.SameEdge x z })
+    (hR_pos : 0 < Nat.card { z : Fin M.F // ¬ M.SameEdge x z })
+    (hT1_inv : ∀ p, T1 (T1 p) = p)
+    (hT1_ne : ∀ p, T1 p ≠ p)
+    (y0 : { z : Fin M.F // ¬ M.SameEdge x z }) :
+    let R := { z : Fin M.F // ¬ M.SameEdge x z }
+    let T0 : R → R := fun p => ⟨M.t0 p.1, fun h => p.2 (h.trans (M.sameEdge_t0 p.1).symm)⟩
+    let T2 : R → R := fun p => ⟨M.t2 p.1, fun h => p.2 (h.trans (M.sameEdge_t2 p.1).symm)⟩
+    let M' : Map := ⟨Nat.card R, fun z => e.symm (T0 (e z)), fun z => e.symm (T1 (e z)), fun z => e.symm (T2 (e z))⟩
+    (∀ a : Fin M.F,
+      let g : Fin M.F → Fin M'.F := fun w => if hw : M.SameEdge x w then e.symm y0 else e.symm ⟨w, hw⟩
+      Relation.EqvGen M'.step (g a) (g (M.t1 a))) →
+    M'.IsClosed ∧ Nat.card (Quot M'.eStep) = Nat.card (Quot M.eStep) - 1 := by
+  intro R T0 T2 M' hg_t1
+  have hcardR : Nat.card R + 4 = M.F := card_compl_sameEdge hM x
+  have hF_eq := M.F_eq_four_mul_edges hM
+  have hT0 : ∀ p : R, M'.t0 (e.symm p) = e.symm (T0 p) := fun p => by simp [M']
+  have hT2 : ∀ p : R, M'.t2 (e.symm p) = e.symm (T2 p) := fun p => by simp [M']
+  have hM'_closed : M'.IsClosed := by
+    refine ⟨hR_pos, ?_, ?_, ?_, ?_⟩
+    · intro z; obtain ⟨p, rfl⟩ := e.symm.surjective z
+      refine ⟨?_, ?_, ?_⟩
+      · simp [M', T0, hM.t0_t0]
+      · simp [M', hT1_inv]
+      · simp [M', T2, hM.t2_t2]
+    · intro z; obtain ⟨p, rfl⟩ := e.symm.surjective z
+      refine ⟨?_, ?_, ?_⟩
+      · simp only [M', Equiv.apply_symm_apply]; intro h; exact hM.t0_ne p.1 (congrArg Subtype.val (e.symm.injective h))
+      · simp only [M', Equiv.apply_symm_apply]; intro h; exact hT1_ne p (e.symm.injective h)
+      · simp only [M', Equiv.apply_symm_apply]; intro h; exact hM.t2_ne p.1 (congrArg Subtype.val (e.symm.injective h))
+    · intro z; obtain ⟨p, rfl⟩ := e.symm.surjective z
+      refine ⟨?_, ?_⟩
+      · simp [M', T0, T2, hM.t0_t2]
+      · simp only [M', Equiv.apply_symm_apply]; intro h; exact hM.t0_ne_t2 p.1 (congrArg Subtype.val (e.symm.injective h))
+    · let g : Fin M.F → Fin M'.F := fun w => if hw : M.SameEdge x w then e.symm y0 else e.symm ⟨w, hw⟩
+      have hg_R : ∀ p : R, g p.1 = e.symm p := fun p => by simp [g, p.2]
+      have hg_step : ∀ a b : Fin M.F, M.step a b → Relation.EqvGen M'.step (g a) (g b) := by
+        rintro a _ (rfl | rfl | rfl)
+        · by_cases ha : M.SameEdge x a
+          · have ha0 : M.SameEdge x (M.t0 a) := ha.trans (M.sameEdge_t0 a)
+            simp only [g, ha, ha0, ↓reduceDIte]; exact Relation.EqvGen.refl _
+          · have ha0 : ¬ M.SameEdge x (M.t0 a) := fun h => ha (h.trans (M.sameEdge_t0 a).symm)
+            simp only [g, ha, ha0, ↓reduceDIte]
+            exact Relation.EqvGen.rel _ _ (Or.inl (hT0 ⟨a, ha⟩).symm)
+        · exact hg_t1 a
+        · by_cases ha : M.SameEdge x a
+          · have ha2 : M.SameEdge x (M.t2 a) := ha.trans (M.sameEdge_t2 a)
+            simp only [g, ha, ha2, ↓reduceDIte]; exact Relation.EqvGen.refl _
+          · have ha2 : ¬ M.SameEdge x (M.t2 a) := fun h => ha (h.trans (M.sameEdge_t2 a).symm)
+            simp only [g, ha, ha2, ↓reduceDIte]
+            exact Relation.EqvGen.rel _ _ (Or.inr (Or.inr (hT2 ⟨a, ha⟩).symm))
+      intro z₁ z₂
+      obtain ⟨p₁, rfl⟩ := e.symm.surjective z₁; obtain ⟨p₂, rfl⟩ := e.symm.surjective z₂
+      rw [← hg_R p₁, ← hg_R p₂]; exact eqvGen_map_eqvGen g hg_step (hM.connected p₁.1 p₂.1)
+  have hE' : Nat.card (Quot M'.eStep) = Nat.card (Quot M.eStep) - 1 := by
+    have hF' := M'.F_eq_four_mul_edges hM'_closed
+    change Nat.card R = 4 * Nat.card (Quot M'.eStep) at hF'
+    omega
+  exact ⟨hM'_closed, hE'⟩
 
 /-- Contracting a pendant non-loop edge `x` (`M.t1 x = M.t2 x`, `¬ M.SameVertex x (M.t0 x)`) in a
 closed map with at least 2 edges produces a closed map with `E - 1` edges, the same Euler
@@ -321,43 +514,7 @@ private theorem contract_pendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
     · exact h1 (hM.t1_injective (by rw [h, hM.t1_t1]))
     · exact z.2 (by rw [show z.1 = x from hM.t1_injective (by rw [h, hpend])]; exact hse_x)
     · exact h3 (hM.t1_injective (by rw [h, hM.t1_t1]))
-  have hcardR : Nat.card R + 4 = M.F := by
-    have he4 : Nat.card { z : Fin M.F // M.SameEdge x z } = 4 := by
-      let f : Fin 4 → { z : Fin M.F // M.SameEdge x z } := fun i =>
-        match i.1 with
-        | 0 => ⟨x, hse_x⟩
-        | 1 => ⟨M.t0 x, hse_t0⟩
-        | 2 => ⟨M.t2 x, hse_t2⟩
-        | _ => ⟨M.t0 (M.t2 x), hse_t02⟩
-      have hbij : Function.Bijective f := by
-        refine ⟨?_, ?_⟩
-        · intro a b hab
-          have hval : (f a).1 = (f b).1 := congrArg Subtype.val hab
-          fin_cases a <;> fin_cases b <;> dsimp only [f] at hval <;> try rfl
-          all_goals exfalso
-          · exact hM.t0_ne x hval.symm
-          · exact hM.t2_ne x hval.symm
-          · exact hM.t0_ne_t2 x (hM.t0_injective (by rw [hM.t0_t0]; exact hval))
-          · exact hM.t0_ne x hval
-          · exact hM.t0_ne_t2 x hval
-          · exact hM.t2_ne x (hM.t0_injective hval).symm
-          · exact hM.t2_ne x hval
-          · exact hM.t0_ne_t2 x hval.symm
-          · exact hM.t0_ne (M.t2 x) hval.symm
-          · exact hM.t0_ne_t2 x (hM.t0_injective (by rw [hM.t0_t0]; exact hval.symm))
-          · exact hM.t2_ne x (hM.t0_injective hval)
-          · exact hM.t0_ne (M.t2 x) hval
-        · rintro ⟨z, hz⟩
-          rcases (M.sameEdge_iff hM).mp hz with rfl | rfl | rfl | rfl
-          · exact ⟨⟨0, by omega⟩, rfl⟩
-          · exact ⟨⟨1, by omega⟩, rfl⟩
-          · exact ⟨⟨2, by omega⟩, rfl⟩
-          · exact ⟨⟨3, by omega⟩, rfl⟩
-      rw [← Nat.card_congr (Equiv.ofBijective f hbij), Nat.card_fin]
-    have hsum := Nat.card_congr (Equiv.sumCompl (M.SameEdge x))
-    rw [card_sum_eq, he4, Nat.card_fin] at hsum
-    change 4 + Nat.card R = M.F at hsum
-    omega
+  have hcardR : Nat.card R + 4 = M.F := card_compl_sameEdge hM x
   let e : Fin (Nat.card R) ≃ R := (Finite.equivFinOfCardEq rfl).symm
   let T0 : R → R := fun p => ⟨M.t0 p.1, fun h => p.2 (h.trans (M.sameEdge_t0 p.1).symm)⟩
   let T2 : R → R := fun p => ⟨M.t2 p.1, fun h => p.2 (h.trans (M.sameEdge_t2 p.1).symm)⟩
@@ -376,10 +533,9 @@ private theorem contract_pendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
   have hT1_y3 : T1 ⟨y₃, hy₃R⟩ = ⟨y₁, hy₁R⟩ := by simp [T1, hy₁_ne_y₃.symm]
   have hT1_other : ∀ p : R, ∀ (h1 : p.1 ≠ y₁) (h3 : p.1 ≠ y₃), T1 p = ⟨M.t1 p.1, ht1_R p h1 h3⟩ :=
     fun p h1 h3 => by simp [T1, h1, h3]
-  -- Vertex connectivity of `v(t0 x) \ {t0 x, t0 (t2 x)}` via `vertex_remove_t2_pair`.
+  -- Vertex connectivity of `v(t0 x) \ {t0 x, t0 (t2 x)}` via `lift_vertex_remove_t2_pair`.
   have hnot_pend_t2 : M.t1 (M.t0 x) ≠ M.t2 (M.t0 x) := by
     rw [← hM.t0_t2]; exact hnot_pend_other
-  have hvr := vertex_remove_t2_pair hM (M.t0 x) hnot_pend_t2
   have hvr_to_R : ∀ z : Fin M.F, M.SameVertex (M.t0 x) z → z ≠ M.t0 x → z ≠ M.t2 (M.t0 x) → ¬ M.SameEdge x z := by
     intro z hzv h1 h2 hs
     rcases (M.sameEdge_iff hM).mp hs with rfl | rfl | rfl | rfl
@@ -388,130 +544,48 @@ private theorem contract_pendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
     · exact hnl ((M.sameVertex_t2 x).trans hzv.symm)
     · exact h2 (hM.t0_t2 x)
   have hvr_vStep : ∀ p : R, M.SameVertex (M.t0 x) p.1 →
-      Relation.EqvGen M'.vStep (inR p) (inR ⟨y₁, hy₁R⟩) := by
-    intro p hp
-    have hpS : p.1 ≠ M.t0 x ∧ p.1 ≠ M.t2 (M.t0 x) :=
-      ⟨fun h => p.2 (by rw [h]; exact hse_t0), fun h => p.2 (by rw [h, ← hM.t0_t2]; exact hse_t02)⟩
-    have hrel := hvr.1 ⟨p.1, hpS⟩ hp
-    let f : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) } → Fin M'.F := fun q =>
-      if hq : M.SameEdge x q.1 then inR ⟨y₁, hy₁R⟩ else inR ⟨q.1, hq⟩
-    have hf_R : ∀ q : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) },
-        ∀ hq : ¬ M.SameEdge x q.1, f q = inR ⟨q.1, hq⟩ := fun q hq => by simp [f, hq]
-    have hstep_v : ∀ a b : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t2 u.1) a b → M.SameVertex a.1 b.1 :=
-      fun a b h => eqvGen_cls_eq (fun (q : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) }) => Quot.mk M.vStep q.1) (fun c d hcd => by
-        rcases hcd with h1 | h1
-        · rw [h1]; exact M.sameVertex_t1 c.1
-        · rw [h1]; exact M.sameVertex_t2 c.1) h
-    have hwalk : ∀ a b : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t2 u.1) a b →
-        M.SameVertex (M.t0 x) a.1 → Relation.EqvGen M'.vStep (f a) (f b) := by
-      intro a b hab
-      induction hab with
-      | refl _ => intro _; exact Relation.EqvGen.refl _
-      | symm u v huv ih => intro hv; exact (ih (hv.trans (hstep_v u v huv).symm)).symm
-      | trans u v w huv _ ih1 ih2 => intro hu; exact Relation.EqvGen.trans _ _ _ (ih1 hu) (ih2 (hu.trans (hstep_v u v huv)))
-      | rel u v huv =>
-        intro hu
-        have huR : ¬ M.SameEdge x u.1 := hvr_to_R u.1 hu u.2.1 u.2.2
-        have hvR : ¬ M.SameEdge x v.1 := by
-          rcases huv with h | h
-          · exact hvr_to_R v.1 (hu.trans (by rw [h]; exact M.sameVertex_t1 u.1)) v.2.1 v.2.2
-          · exact hvr_to_R v.1 (hu.trans (by rw [h]; exact M.sameVertex_t2 u.1)) v.2.1 v.2.2
-        rw [hf_R u huR, hf_R v hvR]
-        rcases huv with h | h
-        · have hu1 : u.1 ≠ y₁ := fun heq => by
-            rw [heq, hM.t1_t1] at h; exact v.2.1 h
-          have hu3 : u.1 ≠ y₃ := fun heq => by
-            rw [heq, hM.t1_t1] at h; exact v.2.2 (h.trans (hM.t0_t2 x))
-          refine Relation.EqvGen.rel _ _ (Or.inl ?_)
-          rw [hT1, hT1_other ⟨u.1, huR⟩ hu1 hu3]; congr 1; exact Subtype.ext h
-        · refine Relation.EqvGen.rel _ _ (Or.inr ?_)
-          rw [hT2]; congr 1; exact Subtype.ext h
-    have hres := hwalk ⟨p.1, hpS⟩ ⟨y₁, hM.t1_ne (M.t0 x), hnot_pend_t2⟩ hrel hp
-    rwa [hf_R _ p.2, hf_R _ hy₁R] at hres
-  -- 1. Prove `M'.IsClosed`.
-  have hM'_closed : M'.IsClosed := by
-    refine ⟨by change 0 < Nat.card R; omega, ?_, ?_, ?_, ?_⟩
-    · intro z
-      obtain ⟨p, rfl⟩ := hinR_surj z
-      refine ⟨?_, ?_, ?_⟩
-      · rw [hT0 p, hT0]; congr 1; exact Subtype.ext (hM.t0_t0 p.1)
-      · rw [hT1 p, hT1]
-        by_cases h1 : p.1 = y₁
-        · have hp : p = ⟨y₁, hy₁R⟩ := Subtype.ext h1; subst hp; rw [hT1_y1, hT1_y3]
-        · by_cases h3 : p.1 = y₃
-          · have hp : p = ⟨y₃, hy₃R⟩ := Subtype.ext h3; subst hp; rw [hT1_y3, hT1_y1]
-          · rw [hT1_other p h1 h3,
-              hT1_other _ (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t0))
-                (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t02))]
-            congr 1; exact Subtype.ext (hM.t1_t1 p.1)
-      · rw [hT2 p, hT2]; congr 1; exact Subtype.ext (hM.t2_t2 p.1)
-    · intro z
-      obtain ⟨p, rfl⟩ := hinR_surj z
-      refine ⟨?_, ?_, ?_⟩
-      · rw [hT0]; intro heq; exact hM.t0_ne p.1 (congrArg Subtype.val (hinR_inj heq))
-      · rw [hT1]
-        by_cases h1 : p.1 = y₁
-        · have hp : p = ⟨y₁, hy₁R⟩ := Subtype.ext h1; subst hp; rw [hT1_y1]
-          intro heq; exact hy₁_ne_y₃ (congrArg Subtype.val (hinR_inj heq)).symm
-        · by_cases h3 : p.1 = y₃
-          · have hp : p = ⟨y₃, hy₃R⟩ := Subtype.ext h3; subst hp; rw [hT1_y3]
-            intro heq; exact hy₁_ne_y₃ (congrArg Subtype.val (hinR_inj heq))
-          · rw [hT1_other p h1 h3]
-            intro heq; exact hM.t1_ne p.1 (congrArg Subtype.val (hinR_inj heq))
-      · rw [hT2]; intro heq; exact hM.t2_ne p.1 (congrArg Subtype.val (hinR_inj heq))
-    · intro z
-      obtain ⟨p, rfl⟩ := hinR_surj z
-      refine ⟨?_, ?_⟩
-      · rw [hT2, hT0, hT0, hT2]; congr 1; exact Subtype.ext (hM.t0_t2 p.1)
-      · rw [hT0, hT2]; intro heq; exact hM.t0_ne_t2 p.1 (congrArg Subtype.val (hinR_inj heq))
-    · -- Connectedness of `M'`: map `Fin M.F → Fin M'.F` sending `{x, t0 x, t2 x, t0 (t2 x)}` to `inR y₁`.
-      let g : Fin M.F → Fin M'.F := fun w =>
-        if hw : M.SameEdge x w then inR ⟨y₁, hy₁R⟩ else inR ⟨w, hw⟩
-      have hg_R : ∀ p : R, g p.1 = inR p := fun p => by simp [g, p.2]
-      have hg_step : ∀ a b : Fin M.F, M.step a b → Relation.EqvGen M'.step (g a) (g b) := by
-        rintro a _ (rfl | rfl | rfl)
-        · by_cases ha : M.SameEdge x a
-          · have ha0 : M.SameEdge x (M.t0 a) := ha.trans (M.sameEdge_t0 a)
-            simp only [g, ha, ha0, ↓reduceDIte]; exact Relation.EqvGen.refl _
-          · have ha0 : ¬ M.SameEdge x (M.t0 a) := fun h => ha (h.trans (M.sameEdge_t0 a).symm)
-            simp only [g, ha, ha0, ↓reduceDIte]
-            exact Relation.EqvGen.rel _ _ (Or.inl (hT0 ⟨a, ha⟩).symm)
-        · by_cases ha : M.SameEdge x a
-          · rcases (M.sameEdge_iff hM).mp ha with ha' | ha' | ha' | ha'
-            · rw [ha']; simp only [g, hse_x, hpend, hse_t2, ↓reduceDIte]; exact Relation.EqvGen.refl _
-            · rw [ha', show M.t1 (M.t0 x) = y₁ from rfl, hg_R ⟨y₁, hy₁R⟩]
-              simp only [g, hse_t0, ↓reduceDIte]; exact Relation.EqvGen.refl _
-            · rw [ha']; simp only [g, hse_t2, hpend2, hse_x, ↓reduceDIte]; exact Relation.EqvGen.refl _
-            · rw [ha', show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl, hg_R ⟨y₃, hy₃R⟩]
-              simp only [g, hse_t02, ↓reduceDIte]
-              exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [hT1, hT1_y1])))
-          · by_cases h1 : a = y₁
-            · subst h1; simp only [g, hy₁R, show M.t1 y₁ = M.t0 x from hM.t1_t1 _, hse_t0, ↓reduceDIte]
-              exact Relation.EqvGen.refl _
-            · by_cases h3 : a = y₃
-              · subst h3; simp only [g, hy₃R, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _, hse_t02, ↓reduceDIte]
-                exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [hT1, hT1_y3])))
-              · have ha1 : ¬ M.SameEdge x (M.t1 a) := ht1_R ⟨a, ha⟩ h1 h3
-                simp only [g, ha, ha1, ↓reduceDIte]
-                exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [hT1, hT1_other ⟨a, ha⟩ h1 h3])))
-        · by_cases ha : M.SameEdge x a
-          · have ha2 : M.SameEdge x (M.t2 a) := ha.trans (M.sameEdge_t2 a)
-            simp only [g, ha, ha2, ↓reduceDIte]; exact Relation.EqvGen.refl _
-          · have ha2 : ¬ M.SameEdge x (M.t2 a) := fun h => ha (h.trans (M.sameEdge_t2 a).symm)
-            simp only [g, ha, ha2, ↓reduceDIte]
-            exact Relation.EqvGen.rel _ _ (Or.inr (Or.inr (hT2 ⟨a, ha⟩).symm))
-      intro z₁ z₂
-      obtain ⟨p₁, rfl⟩ := hinR_surj z₁
-      obtain ⟨p₂, rfl⟩ := hinR_surj z₂
-      rw [← hg_R p₁, ← hg_R p₂]
-      exact eqvGen_map_eqvGen g hg_step (hM.connected p₁.1 p₂.1)
-  -- 2. Edge count `E' = E - 1`.
-  have hE' : Nat.card (Quot M'.eStep) = Nat.card (Quot M.eStep) - 1 := by
-    have hF' := M'.F_eq_four_mul_edges hM'_closed
-    change Nat.card R = 4 * Nat.card (Quot M'.eStep) at hF'
-    omega
+      Relation.EqvGen M'.vStep (inR p) (inR ⟨y₁, hy₁R⟩) :=
+    lift_vertex_remove_t2_pair hM hse_t0 hnot_pend_t2 hy₁R inR hT2 hvr_to_R fun u _ hu1 hu3 _ => by
+      have hu3' : u.1 ≠ y₃ := by rwa [← hM.t0_t2] at hu3
+      rw [hT1, hT1_other u hu1 hu3']
+  -- 1–2. Prove `M'.IsClosed` and `E' = E - 1` via `subEdgeMap_isClosed_and_edges`.
+  have hT1_inv : ∀ p : R, T1 (T1 p) = p := fun p => by
+    by_cases h1 : p.1 = y₁
+    · have hp : p = ⟨y₁, hy₁R⟩ := Subtype.ext h1; subst hp; rw [hT1_y1, hT1_y3]
+    · by_cases h3 : p.1 = y₃
+      · have hp : p = ⟨y₃, hy₃R⟩ := Subtype.ext h3; subst hp; rw [hT1_y3, hT1_y1]
+      · rw [hT1_other p h1 h3,
+          hT1_other _ (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t0))
+            (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t02))]
+        exact Subtype.ext (hM.t1_t1 p.1)
+  have hT1_ne : ∀ p : R, T1 p ≠ p := fun p => by
+    by_cases h1 : p.1 = y₁
+    · have hp : p = ⟨y₁, hy₁R⟩ := Subtype.ext h1; subst hp; rw [hT1_y1]
+      intro h; exact hy₁_ne_y₃ (congrArg Subtype.val h).symm
+    · by_cases h3 : p.1 = y₃
+      · have hp : p = ⟨y₃, hy₃R⟩ := Subtype.ext h3; subst hp; rw [hT1_y3]
+        intro h; exact hy₁_ne_y₃ (congrArg Subtype.val h)
+      · rw [hT1_other p h1 h3]; intro h; exact hM.t1_ne p.1 (congrArg Subtype.val h)
+  obtain ⟨(hM'_closed : M'.IsClosed), (hE' : Nat.card (Quot M'.eStep) = Nat.card (Quot M.eStep) - 1)⟩ :=
+    subEdgeMap_isClosed_and_edges hM x T1 e (by change 0 < Nat.card R; omega) hT1_inv hT1_ne ⟨y₁, hy₁R⟩ fun a => by
+      dsimp only
+      by_cases ha : M.SameEdge x a
+      · rcases (M.sameEdge_iff hM).mp ha with ha' | ha' | ha' | ha'
+        · rw [ha']; simp only [hse_x, hpend, hse_t2, ↓reduceDIte]; exact Relation.EqvGen.refl _
+        · rw [ha', show M.t1 (M.t0 x) = y₁ from rfl]; simp only [hse_t0, hy₁R, ↓reduceDIte]
+          exact Relation.EqvGen.refl _
+        · rw [ha']; simp only [hse_t2, hpend2, hse_x, ↓reduceDIte]; exact Relation.EqvGen.refl _
+        · rw [ha', show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl]; simp only [hse_t02, hy₃R, ↓reduceDIte]
+          exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [show e.symm ⟨y₁, hy₁R⟩ = inR ⟨y₁, hy₁R⟩ from rfl, hT1, hT1_y1])))
+      · by_cases h1 : a = y₁
+        · subst h1; simp only [hy₁R, show M.t1 y₁ = M.t0 x from hM.t1_t1 _, hse_t0, ↓reduceDIte]
+          exact Relation.EqvGen.refl _
+        · by_cases h3 : a = y₃
+          · subst h3; simp only [hy₃R, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _, hse_t02, ↓reduceDIte]
+            exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [show e.symm ⟨y₃, hy₃R⟩ = inR ⟨y₃, hy₃R⟩ from rfl, hT1, hT1_y3])))
+          · have ha1 : ¬ M.SameEdge x (M.t1 a) := ht1_R ⟨a, ha⟩ h1 h3
+            simp only [ha, ha1, ↓reduceDIte]
+            exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [show e.symm ⟨a, ha⟩ = inR ⟨a, ha⟩ from rfl, hT1, hT1_other ⟨a, ha⟩ h1 h3])))
   -- 3. Vertex count `V' = V - 1` (vertex `v(x) = {x, t2 x}` disappears).
   have hV' : Nat.card (Quot M'.vStep) + 1 = Nat.card (Quot M.vStep) := by
     let vx := Quot.mk M.vStep x
@@ -580,44 +654,15 @@ private theorem contract_pendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
       by_cases hp1 : M.SameVertex (M.t0 x) p₁.1
       · exact Relation.EqvGen.trans _ (inR ⟨y₁, hy₁R⟩) _
           (hvr_vStep p₁ hp1) (hvr_vStep p₂ (hp1.trans hsv)).symm
-      · have hwalk : ∀ u v : Fin M.F, Relation.EqvGen M.vStep u v →
-            ¬ M.SameVertex x u → ¬ M.SameVertex (M.t0 x) u →
-            ∀ (hu : ¬ M.SameEdge x u) (hv : ¬ M.SameEdge x v),
-            Relation.EqvGen M'.vStep (inR ⟨u, hu⟩) (inR ⟨v, hv⟩) := by
-          intro u v hw
-          induction hw with
-          | refl _ => intro _ _ _ _; exact Relation.EqvGen.refl _
-          | symm c d hcd ih =>
-            intro h1 h2 hd hc
-            exact (ih (fun h => h1 (h.trans (Quot.eqvGen_sound hcd)))
-              (fun h => h2 (h.trans (Quot.eqvGen_sound hcd))) hc hd).symm
-          | trans c d g hcd _ ih1 ih2 =>
-            intro h1 h2 hc hg
-            have hd1 : ¬ M.SameVertex x d := fun h => h1 (h.trans (Quot.eqvGen_sound hcd).symm)
-            have hd2 : ¬ M.SameVertex (M.t0 x) d := fun h => h2 (h.trans (Quot.eqvGen_sound hcd).symm)
-            have hdR : ¬ M.SameEdge x d := by
-              intro hs
-              rcases (M.sameEdge_iff hM).mp hs with hd' | hd' | hd' | hd'
-              · exact hd1 (by rw [hd']; exact M.sameVertex_refl _)
-              · exact hd2 (by rw [hd']; exact M.sameVertex_refl _)
-              · exact hd1 (by rw [hd']; exact M.sameVertex_t2 x)
-              · exact hd2 (by rw [hd', hM.t0_t2]; exact M.sameVertex_t2 _)
-            exact Relation.EqvGen.trans _ _ _ (ih1 h1 h2 hc hdR) (ih2 hd1 hd2 hdR hg)
-          | rel c d hcd =>
-            intro _ h2 hc hd
-            rcases hcd with rfl | rfl
-            · have hc1 : c ≠ y₁ := fun h => h2 (by rw [h]; exact M.sameVertex_t1 _)
-              have hc3 : c ≠ y₃ := fun h => h2 (by
-                rw [h]; exact (M.sameVertex_t2 (M.t0 x)).trans (by rw [← hM.t0_t2]; exact M.sameVertex_t1 _))
-              refine Relation.EqvGen.rel _ _ (Or.inl ?_)
-              rw [hT1, hT1_other ⟨c, hc⟩ hc1 hc3]
-            · refine Relation.EqvGen.rel _ _ (Or.inr ?_)
-              rw [hT2]
-        have hnx : ¬ M.SameVertex x p₁.1 := fun h => by
+      · have hnx : ¬ M.SameVertex x p₁.1 := fun h => by
           rcases hvx_only p₁.1 h with h1 | h2
           · exact p₁.2 (by rw [h1]; exact hse_x)
           · exact p₁.2 (by rw [h2]; exact hse_t2)
-        exact hwalk p₁.1 p₂.1 (sameVertex_iff_eqvGen.mp hsv) hnx hp1 p₁.2 p₂.2
+        exact lift_vStep_outside_edge hM inR hT2 (fun c _ h2 _ => by
+          have hc1 : c.1 ≠ y₁ := fun h => h2 (by rw [h]; exact M.sameVertex_t1 _)
+          have hc3 : c.1 ≠ y₃ := fun h => h2 (by
+            rw [h]; exact (M.sameVertex_t2 (M.t0 x)).trans (by rw [← hM.t0_t2]; exact M.sameVertex_t1 _))
+          rw [hT1, hT1_other c hc1 hc3]) p₁.1 p₂.1 (sameVertex_iff_eqvGen.mp hsv) hnx hp1 p₁.2 p₂.2
     rw [card_quot_eq_of_cls cls hsurj hinv hconn, ← card_option_eq { q : Quot M.vStep // q ≠ vx }]
     exact Nat.card_congr (Equiv.optionSubtypeNe vx)
   -- 4. Face count `F' = F`.
@@ -831,43 +876,7 @@ private theorem contract_nonPendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
     · exact h1 (hM.t1_injective (by rw [h, hM.t1_t1]))
     · exact h2 (hM.t1_injective (by rw [h, hM.t1_t1]))
     · exact h3 (hM.t1_injective (by rw [h, hM.t1_t1]))
-  have hcardR : Nat.card R + 4 = M.F := by
-    have he4 : Nat.card { z : Fin M.F // M.SameEdge x z } = 4 := by
-      let f : Fin 4 → { z : Fin M.F // M.SameEdge x z } := fun i =>
-        match i.1 with
-        | 0 => ⟨x, hse_x⟩
-        | 1 => ⟨M.t0 x, hse_t0⟩
-        | 2 => ⟨M.t2 x, hse_t2⟩
-        | _ => ⟨M.t0 (M.t2 x), hse_t02⟩
-      have hbij : Function.Bijective f := by
-        refine ⟨?_, ?_⟩
-        · intro a b hab
-          have hval : (f a).1 = (f b).1 := congrArg Subtype.val hab
-          fin_cases a <;> fin_cases b <;> dsimp only [f] at hval <;> try rfl
-          all_goals exfalso
-          · exact hM.t0_ne x hval.symm
-          · exact hM.t2_ne x hval.symm
-          · exact hM.t0_ne_t2 x (hM.t0_injective (by rw [hM.t0_t0]; exact hval))
-          · exact hM.t0_ne x hval
-          · exact hM.t0_ne_t2 x hval
-          · exact hM.t2_ne x (hM.t0_injective hval).symm
-          · exact hM.t2_ne x hval
-          · exact hM.t0_ne_t2 x hval.symm
-          · exact hM.t0_ne (M.t2 x) hval.symm
-          · exact hM.t0_ne_t2 x (hM.t0_injective (by rw [hM.t0_t0]; exact hval.symm))
-          · exact hM.t2_ne x (hM.t0_injective hval)
-          · exact hM.t0_ne (M.t2 x) hval
-        · rintro ⟨z, hz⟩
-          rcases (M.sameEdge_iff hM).mp hz with rfl | rfl | rfl | rfl
-          · exact ⟨⟨0, by omega⟩, rfl⟩
-          · exact ⟨⟨1, by omega⟩, rfl⟩
-          · exact ⟨⟨2, by omega⟩, rfl⟩
-          · exact ⟨⟨3, by omega⟩, rfl⟩
-      rw [← Nat.card_congr (Equiv.ofBijective f hbij), Nat.card_fin]
-    have hsum := Nat.card_congr (Equiv.sumCompl (M.SameEdge x))
-    rw [card_sum_eq, he4, Nat.card_fin] at hsum
-    change 4 + Nat.card R = M.F at hsum
-    omega
+  have hcardR : Nat.card R + 4 = M.F := card_compl_sameEdge hM x
   have hR_pos : 0 < Nat.card R := by
     have : Nonempty R := ⟨⟨y₀, hy₀R⟩⟩
     exact Nat.card_pos
@@ -895,9 +904,7 @@ private theorem contract_nonPendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
       T1 p = ⟨M.t1 p.1, ht1_R p h0 h1 h2 h3⟩ :=
     fun p h0 h1 h2 h3 => by simp [T1, h0, h1, h2, h3]
   -- Helper: lift `vertex_remove_t2_pair` for both ends `x` and `M.t0 x` into `M'.vStep`!
-  have hvr0 := vertex_remove_t2_pair hM x hnp0
   have hnp1' : M.t1 (M.t0 x) ≠ M.t2 (M.t0 x) := by rw [← hM.t0_t2]; exact hnp1
-  have hvr1 := vertex_remove_t2_pair hM (M.t0 x) hnp1'
   have hnot_se_of_v0 : ∀ z : Fin M.F, M.SameVertex x z → z ≠ x → z ≠ M.t2 x → ¬ M.SameEdge x z := by
     intro z hz h1 h2 hs
     rcases (M.sameEdge_iff hM).mp hs with rfl | rfl | rfl | rfl
@@ -912,202 +919,78 @@ private theorem contract_nonPendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
     · exact h1 rfl
     · exact hnl ((M.sameVertex_t2 x).trans hz.symm)
     · exact h2 (hM.t0_t2 x)
-  have hv0_to_y0 : ∀ p : R, M.SameVertex x p.1 → Relation.EqvGen M'.vStep (inR p) (inR ⟨y₀, hy₀R⟩) := by
-    intro p hp
-    have hpS : p.1 ≠ x ∧ p.1 ≠ M.t2 x :=
-      ⟨fun h => p.2 (by rw [h]; exact hse_x), fun h => p.2 (by rw [h]; exact hse_t2)⟩
-    have hrel := hvr0.1 ⟨p.1, hpS⟩ hp
-    let f : { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x } → Fin M'.F := fun q =>
-      if hq : M.SameEdge x q.1 then inR ⟨y₀, hy₀R⟩ else inR ⟨q.1, hq⟩
-    have hf_R : ∀ q : { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x },
-        ∀ hq : ¬ M.SameEdge x q.1, f q = inR ⟨q.1, hq⟩ := fun q hq => by simp [f, hq]
-    have hstep_v : ∀ a b : { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t2 u.1) a b → M.SameVertex a.1 b.1 :=
-      fun a b h => eqvGen_cls_eq (fun (q : { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x }) => Quot.mk M.vStep q.1) (fun c d hcd => by
-        rcases hcd with h1 | h1
-        · rw [h1]; exact M.sameVertex_t1 c.1
-        · rw [h1]; exact M.sameVertex_t2 c.1) h
-    have hwalk : ∀ a b : { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t2 u.1) a b →
-        M.SameVertex x a.1 → Relation.EqvGen M'.vStep (f a) (f b) := by
-      intro a b hab
-      induction hab with
-      | refl _ => intro _; exact Relation.EqvGen.refl _
-      | symm u v huv ih => intro hv; exact (ih (hv.trans (hstep_v u v huv).symm)).symm
-      | trans u v w huv _ ih1 ih2 => intro hu; exact Relation.EqvGen.trans _ _ _ (ih1 hu) (ih2 (hu.trans (hstep_v u v huv)))
-      | rel u v huv =>
-        intro hu
-        have huR : ¬ M.SameEdge x u.1 := hnot_se_of_v0 u.1 hu u.2.1 u.2.2
-        have hvR : ¬ M.SameEdge x v.1 := by
-          rcases huv with h | h
-          · exact hnot_se_of_v0 v.1 (hu.trans (by rw [h]; exact M.sameVertex_t1 u.1)) v.2.1 v.2.2
-          · exact hnot_se_of_v0 v.1 (hu.trans (by rw [h]; exact M.sameVertex_t2 u.1)) v.2.1 v.2.2
-        rw [hf_R u huR, hf_R v hvR]
-        rcases huv with h | h
-        · have hu0 : u.1 ≠ y₀ := fun heq => v.2.1 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hu1 : u.1 ≠ y₁ := fun heq => hnl (hu.trans (by rw [heq]; exact (M.sameVertex_t1 _).symm))
-          have hu2 : u.1 ≠ y₂ := fun heq => v.2.2 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hu3 : u.1 ≠ y₃ := fun heq => hnl (hu.trans (by
-            rw [heq]; exact (M.sameVertex_t1 _).symm.trans (by rw [hM.t0_t2]; exact (M.sameVertex_t2 _).symm)))
-          refine Relation.EqvGen.rel _ _ (Or.inl ?_)
-          rw [hT1, hT1_other ⟨u.1, huR⟩ hu0 hu1 hu2 hu3]; congr 1; exact Subtype.ext h
-        · refine Relation.EqvGen.rel _ _ (Or.inr ?_)
-          rw [hT2]; congr 1; exact Subtype.ext h
-    have hres := hwalk ⟨p.1, hpS⟩ ⟨y₀, hM.t1_ne x, hnp0⟩ hrel hp
-    rwa [hf_R _ p.2, hf_R _ hy₀R] at hres
-  have hv1_to_y1 : ∀ p : R, M.SameVertex (M.t0 x) p.1 → Relation.EqvGen M'.vStep (inR p) (inR ⟨y₁, hy₁R⟩) := by
-    intro p hp
-    have hpS : p.1 ≠ M.t0 x ∧ p.1 ≠ M.t2 (M.t0 x) :=
-      ⟨fun h => p.2 (by rw [h]; exact hse_t0), fun h => p.2 (by rw [h, ← hM.t0_t2]; exact hse_t02)⟩
-    have hrel := hvr1.1 ⟨p.1, hpS⟩ hp
-    let f : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) } → Fin M'.F := fun q =>
-      if hq : M.SameEdge x q.1 then inR ⟨y₁, hy₁R⟩ else inR ⟨q.1, hq⟩
-    have hf_R : ∀ q : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) },
-        ∀ hq : ¬ M.SameEdge x q.1, f q = inR ⟨q.1, hq⟩ := fun q hq => by simp [f, hq]
-    have hstep_v : ∀ a b : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t2 u.1) a b → M.SameVertex a.1 b.1 :=
-      fun a b h => eqvGen_cls_eq (fun (q : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) }) => Quot.mk M.vStep q.1) (fun c d hcd => by
-        rcases hcd with h1 | h1
-        · rw [h1]; exact M.sameVertex_t1 c.1
-        · rw [h1]; exact M.sameVertex_t2 c.1) h
-    have hwalk : ∀ a b : { z : Fin M.F // z ≠ M.t0 x ∧ z ≠ M.t2 (M.t0 x) },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t2 u.1) a b →
-        M.SameVertex (M.t0 x) a.1 → Relation.EqvGen M'.vStep (f a) (f b) := by
-      intro a b hab
-      induction hab with
-      | refl _ => intro _; exact Relation.EqvGen.refl _
-      | symm u v huv ih => intro hv; exact (ih (hv.trans (hstep_v u v huv).symm)).symm
-      | trans u v w huv _ ih1 ih2 => intro hu; exact Relation.EqvGen.trans _ _ _ (ih1 hu) (ih2 (hu.trans (hstep_v u v huv)))
-      | rel u v huv =>
-        intro hu
-        have huR : ¬ M.SameEdge x u.1 := hnot_se_of_v1 u.1 hu u.2.1 u.2.2
-        have hvR : ¬ M.SameEdge x v.1 := by
-          rcases huv with h | h
-          · exact hnot_se_of_v1 v.1 (hu.trans (by rw [h]; exact M.sameVertex_t1 u.1)) v.2.1 v.2.2
-          · exact hnot_se_of_v1 v.1 (hu.trans (by rw [h]; exact M.sameVertex_t2 u.1)) v.2.1 v.2.2
-        rw [hf_R u huR, hf_R v hvR]
-        rcases huv with h | h
-        · have hu0 : u.1 ≠ y₀ := fun heq => hnl ((M.sameVertex_t1 x).trans ((heq ▸ hu).symm))
-          have hu1 : u.1 ≠ y₁ := fun heq => v.2.1 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hu2 : u.1 ≠ y₂ := fun heq => hnl ((M.sameVertex_t2 x).trans ((M.sameVertex_t1 _).trans ((heq ▸ hu).symm)))
-          have hu3 : u.1 ≠ y₃ := fun heq => v.2.2 (by rw [heq, hM.t1_t1] at h; exact h.trans (hM.t0_t2 x))
-          refine Relation.EqvGen.rel _ _ (Or.inl ?_)
-          rw [hT1, hT1_other ⟨u.1, huR⟩ hu0 hu1 hu2 hu3]; congr 1; exact Subtype.ext h
-        · refine Relation.EqvGen.rel _ _ (Or.inr ?_)
-          rw [hT2]; congr 1; exact Subtype.ext h
-    have hres := hwalk ⟨p.1, hpS⟩ ⟨y₁, hM.t1_ne _, hnp1'⟩ hrel hp
-    rwa [hf_R _ p.2, hf_R _ hy₁R] at hres
+  have hv0_to_y0 : ∀ p : R, M.SameVertex x p.1 → Relation.EqvGen M'.vStep (inR p) (inR ⟨y₀, hy₀R⟩) :=
+    lift_vertex_remove_t2_pair hM hse_x hnp0 hy₀R inR hT2 hnot_se_of_v0 fun u hu hu0 hu2 _ => by
+      have hu1 : u.1 ≠ y₁ := fun heq => hnl (hu.trans (by rw [heq]; exact (M.sameVertex_t1 _).symm))
+      have hu3 : u.1 ≠ y₃ := fun heq => hnl (hu.trans (by
+        rw [heq]; exact (M.sameVertex_t1 _).symm.trans (by rw [hM.t0_t2]; exact (M.sameVertex_t2 _).symm)))
+      rw [hT1, hT1_other u hu0 hu1 hu2 hu3]
+  have hv1_to_y1 : ∀ p : R, M.SameVertex (M.t0 x) p.1 → Relation.EqvGen M'.vStep (inR p) (inR ⟨y₁, hy₁R⟩) :=
+    lift_vertex_remove_t2_pair hM hse_t0 hnp1' hy₁R inR hT2 hnot_se_of_v1 fun u hu hu1 hu3 _ => by
+      have hu0 : u.1 ≠ y₀ := fun heq => hnl ((M.sameVertex_t1 x).trans ((heq ▸ hu).symm))
+      have hu2 : u.1 ≠ y₂ := fun heq => hnl ((M.sameVertex_t2 x).trans ((M.sameVertex_t1 _).trans ((heq ▸ hu).symm)))
+      have hu3' : u.1 ≠ y₃ := by rwa [← hM.t0_t2] at hu3
+      rw [hT1, hT1_other u hu0 hu1 hu2 hu3']
   have hy0_y1_vStep : Relation.EqvGen M'.vStep (inR ⟨y₀, hy₀R⟩) (inR ⟨y₁, hy₁R⟩) :=
     Relation.EqvGen.rel _ _ (Or.inl (by rw [hT1, hT1_y0]))
-  -- 1. Prove `M'.IsClosed`.
-  have hM'_closed : M'.IsClosed := by
-    refine ⟨hR_pos, ?_, ?_, ?_, ?_⟩
-    · intro z
-      obtain ⟨p, rfl⟩ := hinR_surj z
-      refine ⟨?_, ?_, ?_⟩
-      · rw [hT0 p, hT0]; congr 1; exact Subtype.ext (hM.t0_t0 p.1)
-      · rw [hT1 p, hT1]
-        by_cases h0 : p.1 = y₀
-        · have hp : p = ⟨y₀, hy₀R⟩ := Subtype.ext h0; subst hp; rw [hT1_y0, hT1_y1]
-        · by_cases h1 : p.1 = y₁
-          · have hp : p = ⟨y₁, hy₁R⟩ := Subtype.ext h1; subst hp; rw [hT1_y1, hT1_y0]
-          · by_cases h2 : p.1 = y₂
-            · have hp : p = ⟨y₂, hy₂R⟩ := Subtype.ext h2; subst hp; rw [hT1_y2, hT1_y3]
-            · by_cases h3 : p.1 = y₃
-              · have hp : p = ⟨y₃, hy₃R⟩ := Subtype.ext h3; subst hp; rw [hT1_y3, hT1_y2]
-              · rw [hT1_other p h0 h1 h2 h3,
-                  hT1_other _ (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_x))
-                    (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t0))
-                    (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t2))
-                    (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t02))]
-                congr 1; exact Subtype.ext (hM.t1_t1 p.1)
-      · rw [hT2 p, hT2]; congr 1; exact Subtype.ext (hM.t2_t2 p.1)
-    · intro z
-      obtain ⟨p, rfl⟩ := hinR_surj z
-      refine ⟨?_, ?_, ?_⟩
-      · rw [hT0]; intro heq; exact hM.t0_ne p.1 (congrArg Subtype.val (hinR_inj heq))
-      · rw [hT1]
-        by_cases h0 : p.1 = y₀
-        · have hp : p = ⟨y₀, hy₀R⟩ := Subtype.ext h0; subst hp; rw [hT1_y0]
-          intro heq; exact h01 (congrArg Subtype.val (hinR_inj heq)).symm
-        · by_cases h1 : p.1 = y₁
-          · have hp : p = ⟨y₁, hy₁R⟩ := Subtype.ext h1; subst hp; rw [hT1_y1]
-            intro heq; exact h01 (congrArg Subtype.val (hinR_inj heq))
-          · by_cases h2 : p.1 = y₂
-            · have hp : p = ⟨y₂, hy₂R⟩ := Subtype.ext h2; subst hp; rw [hT1_y2]
-              intro heq; exact h23 (congrArg Subtype.val (hinR_inj heq)).symm
-            · by_cases h3 : p.1 = y₃
-              · have hp : p = ⟨y₃, hy₃R⟩ := Subtype.ext h3; subst hp; rw [hT1_y3]
-                intro heq; exact h23 (congrArg Subtype.val (hinR_inj heq))
-              · rw [hT1_other p h0 h1 h2 h3]
-                intro heq; exact hM.t1_ne p.1 (congrArg Subtype.val (hinR_inj heq))
-      · rw [hT2]; intro heq; exact hM.t2_ne p.1 (congrArg Subtype.val (hinR_inj heq))
-    · intro z
-      obtain ⟨p, rfl⟩ := hinR_surj z
-      refine ⟨?_, ?_⟩
-      · rw [hT2, hT0, hT0, hT2]; congr 1; exact Subtype.ext (hM.t0_t2 p.1)
-      · rw [hT0, hT2]; intro heq; exact hM.t0_ne_t2 p.1 (congrArg Subtype.val (hinR_inj heq))
-    · -- Connectedness of `M'`: map `x, t0 x, t2 x, t0 (t2 x)` to `inR y₀`.
-      let g : Fin M.F → Fin M'.F := fun w =>
-        if hw : M.SameEdge x w then inR ⟨y₀, hy₀R⟩ else inR ⟨w, hw⟩
-      have hg_R : ∀ p : R, g p.1 = inR p := fun p => by simp [g, p.2]
-      have hy2_step : Relation.EqvGen M'.step (inR ⟨y₀, hy₀R⟩) (inR ⟨y₂, hy₂R⟩) :=
-        (hv0_to_y0 ⟨y₂, hy₂R⟩ ((M.sameVertex_t2 x).trans (M.sameVertex_t1 _))).symm.mono
-          (fun _ _ hr => by rcases hr with rfl | rfl <;> simp [Map.step])
-      have hy3_step : Relation.EqvGen M'.step (inR ⟨y₀, hy₀R⟩) (inR ⟨y₃, hy₃R⟩) :=
-        Relation.EqvGen.trans _ (inR ⟨y₂, hy₂R⟩) _ hy2_step
-          (Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [hT1, hT1_y2]))))
-      have hy1_step : Relation.EqvGen M'.step (inR ⟨y₀, hy₀R⟩) (inR ⟨y₁, hy₁R⟩) :=
-        hy0_y1_vStep.mono (fun _ _ hr => by rcases hr with rfl | rfl <;> simp [Map.step])
-      have hg_step : ∀ a b : Fin M.F, M.step a b → Relation.EqvGen M'.step (g a) (g b) := by
-        rintro a _ (rfl | rfl | rfl)
-        · by_cases ha : M.SameEdge x a
-          · have ha0 : M.SameEdge x (M.t0 a) := ha.trans (M.sameEdge_t0 a)
-            simp only [g, ha, ha0, ↓reduceDIte]; exact Relation.EqvGen.refl _
-          · have ha0 : ¬ M.SameEdge x (M.t0 a) := fun h => ha (h.trans (M.sameEdge_t0 a).symm)
-            simp only [g, ha, ha0, ↓reduceDIte]
-            exact Relation.EqvGen.rel _ _ (Or.inl (hT0 ⟨a, ha⟩).symm)
-        · by_cases ha : M.SameEdge x a
-          · rcases (M.sameEdge_iff hM).mp ha with ha' | ha' | ha' | ha'
-            · rw [ha', show M.t1 x = y₀ from rfl, hg_R ⟨y₀, hy₀R⟩]
-              simp only [g, hse_x, ↓reduceDIte]; exact Relation.EqvGen.refl _
-            · rw [ha', show M.t1 (M.t0 x) = y₁ from rfl, hg_R ⟨y₁, hy₁R⟩]
-              simp only [g, hse_t0, ↓reduceDIte]; exact hy1_step
-            · rw [ha', show M.t1 (M.t2 x) = y₂ from rfl, hg_R ⟨y₂, hy₂R⟩]
-              simp only [g, hse_t2, ↓reduceDIte]; exact hy2_step
-            · rw [ha', show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl, hg_R ⟨y₃, hy₃R⟩]
-              simp only [g, hse_t02, ↓reduceDIte]; exact hy3_step
-          · by_cases h0 : a = y₀
-            · subst h0; simp only [g, hy₀R, show M.t1 y₀ = x from hM.t1_t1 _, hse_x, ↓reduceDIte]
-              exact Relation.EqvGen.refl _
-            · by_cases h1 : a = y₁
-              · subst h1; simp only [g, hy₁R, show M.t1 y₁ = M.t0 x from hM.t1_t1 _, hse_t0, ↓reduceDIte]
-                exact hy1_step.symm
-              · by_cases h2 : a = y₂
-                · subst h2; simp only [g, hy₂R, show M.t1 y₂ = M.t2 x from hM.t1_t1 _, hse_t2, ↓reduceDIte]
-                  exact hy2_step.symm
-                · by_cases h3 : a = y₃
-                  · subst h3; simp only [g, hy₃R, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _, hse_t02, ↓reduceDIte]
-                    exact hy3_step.symm
-                  · have ha1 : ¬ M.SameEdge x (M.t1 a) := ht1_R ⟨a, ha⟩ h0 h1 h2 h3
-                    simp only [g, ha, ha1, ↓reduceDIte]
-                    exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [hT1, hT1_other ⟨a, ha⟩ h0 h1 h2 h3])))
-        · by_cases ha : M.SameEdge x a
-          · have ha2 : M.SameEdge x (M.t2 a) := ha.trans (M.sameEdge_t2 a)
-            simp only [g, ha, ha2, ↓reduceDIte]; exact Relation.EqvGen.refl _
-          · have ha2 : ¬ M.SameEdge x (M.t2 a) := fun h => ha (h.trans (M.sameEdge_t2 a).symm)
-            simp only [g, ha, ha2, ↓reduceDIte]
-            exact Relation.EqvGen.rel _ _ (Or.inr (Or.inr (hT2 ⟨a, ha⟩).symm))
-      intro z₁ z₂
-      obtain ⟨p₁, rfl⟩ := hinR_surj z₁
-      obtain ⟨p₂, rfl⟩ := hinR_surj z₂
-      rw [← hg_R p₁, ← hg_R p₂]
-      exact eqvGen_map_eqvGen g hg_step (hM.connected p₁.1 p₂.1)
-  -- 2. Edge count `E' = E - 1`.
-  have hE' : Nat.card (Quot M'.eStep) = Nat.card (Quot M.eStep) - 1 := by
-    have hF' := M'.F_eq_four_mul_edges hM'_closed
-    change Nat.card R = 4 * Nat.card (Quot M'.eStep) at hF'
-    omega
+  -- 1–2. Prove `M'.IsClosed` and `E' = E - 1` via `subEdgeMap_isClosed_and_edges`.
+  have hT1_inv : ∀ p : R, T1 (T1 p) = p := fun p => by
+    by_cases h0 : p.1 = y₀
+    · have hp : p = ⟨y₀, hy₀R⟩ := Subtype.ext h0; subst hp; rw [hT1_y0, hT1_y1]
+    · by_cases h1 : p.1 = y₁
+      · have hp : p = ⟨y₁, hy₁R⟩ := Subtype.ext h1; subst hp; rw [hT1_y1, hT1_y0]
+      · by_cases h2 : p.1 = y₂
+        · have hp : p = ⟨y₂, hy₂R⟩ := Subtype.ext h2; subst hp; rw [hT1_y2, hT1_y3]
+        · by_cases h3 : p.1 = y₃
+          · have hp : p = ⟨y₃, hy₃R⟩ := Subtype.ext h3; subst hp; rw [hT1_y3, hT1_y2]
+          · rw [hT1_other p h0 h1 h2 h3,
+              hT1_other _ (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_x))
+                (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t0))
+                (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t2))
+                (fun h => p.2 (by rw [hM.t1_injective h]; exact hse_t02))]
+            exact Subtype.ext (hM.t1_t1 p.1)
+  have hT1_ne : ∀ p : R, T1 p ≠ p := fun p => by
+    by_cases h0 : p.1 = y₀
+    · have hp : p = ⟨y₀, hy₀R⟩ := Subtype.ext h0; subst hp; rw [hT1_y0]
+      intro h; exact h01 (congrArg Subtype.val h).symm
+    · by_cases h1 : p.1 = y₁
+      · have hp : p = ⟨y₁, hy₁R⟩ := Subtype.ext h1; subst hp; rw [hT1_y1]
+        intro h; exact h01 (congrArg Subtype.val h)
+      · by_cases h2 : p.1 = y₂
+        · have hp : p = ⟨y₂, hy₂R⟩ := Subtype.ext h2; subst hp; rw [hT1_y2]
+          intro h; exact h23 (congrArg Subtype.val h).symm
+        · by_cases h3 : p.1 = y₃
+          · have hp : p = ⟨y₃, hy₃R⟩ := Subtype.ext h3; subst hp; rw [hT1_y3]
+            intro h; exact h23 (congrArg Subtype.val h)
+          · rw [hT1_other p h0 h1 h2 h3]; intro h; exact hM.t1_ne p.1 (congrArg Subtype.val h)
+  have hy2_step : Relation.EqvGen M'.step (inR ⟨y₀, hy₀R⟩) (inR ⟨y₂, hy₂R⟩) :=
+    (hv0_to_y0 ⟨y₂, hy₂R⟩ ((M.sameVertex_t2 x).trans (M.sameVertex_t1 _))).symm.mono
+      (fun _ _ hr => by rcases hr with rfl | rfl <;> simp [Map.step])
+  have hy3_step : Relation.EqvGen M'.step (inR ⟨y₀, hy₀R⟩) (inR ⟨y₃, hy₃R⟩) :=
+    Relation.EqvGen.trans _ (inR ⟨y₂, hy₂R⟩) _ hy2_step
+      (Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [hT1, hT1_y2]))))
+  have hy1_step : Relation.EqvGen M'.step (inR ⟨y₀, hy₀R⟩) (inR ⟨y₁, hy₁R⟩) :=
+    hy0_y1_vStep.mono (fun _ _ hr => by rcases hr with rfl | rfl <;> simp [Map.step])
+  obtain ⟨(hM'_closed : M'.IsClosed), (hE' : Nat.card (Quot M'.eStep) = Nat.card (Quot M.eStep) - 1)⟩ :=
+    subEdgeMap_isClosed_and_edges hM x T1 e hR_pos hT1_inv hT1_ne ⟨y₀, hy₀R⟩ fun a => by
+      dsimp only
+      by_cases ha : M.SameEdge x a
+      · rcases (M.sameEdge_iff hM).mp ha with ha' | ha' | ha' | ha'
+        · rw [ha', show M.t1 x = y₀ from rfl]; simp only [hse_x, hy₀R, ↓reduceDIte]; exact Relation.EqvGen.refl _
+        · rw [ha', show M.t1 (M.t0 x) = y₁ from rfl]; simp only [hse_t0, hy₁R, ↓reduceDIte]; exact hy1_step
+        · rw [ha', show M.t1 (M.t2 x) = y₂ from rfl]; simp only [hse_t2, hy₂R, ↓reduceDIte]; exact hy2_step
+        · rw [ha', show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl]; simp only [hse_t02, hy₃R, ↓reduceDIte]; exact hy3_step
+      · by_cases h0 : a = y₀
+        · subst h0; simp only [hy₀R, show M.t1 y₀ = x from hM.t1_t1 _, hse_x, ↓reduceDIte]; exact Relation.EqvGen.refl _
+        · by_cases h1 : a = y₁
+          · subst h1; simp only [hy₁R, show M.t1 y₁ = M.t0 x from hM.t1_t1 _, hse_t0, ↓reduceDIte]; exact hy1_step.symm
+          · by_cases h2 : a = y₂
+            · subst h2; simp only [hy₂R, show M.t1 y₂ = M.t2 x from hM.t1_t1 _, hse_t2, ↓reduceDIte]; exact hy2_step.symm
+            · by_cases h3 : a = y₃
+              · subst h3; simp only [hy₃R, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _, hse_t02, ↓reduceDIte]; exact hy3_step.symm
+              · have ha1 : ¬ M.SameEdge x (M.t1 a) := ht1_R ⟨a, ha⟩ h0 h1 h2 h3
+                simp only [ha, ha1, ↓reduceDIte]
+                exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl (by rw [show e.symm ⟨a, ha⟩ = inR ⟨a, ha⟩ from rfl, hT1, hT1_other ⟨a, ha⟩ h0 h1 h2 h3])))
   -- 3. Vertex count `V' = V - 1` (`v(x)` and `v(t0 x)` merge!).
   have hV' : Nat.card (Quot M'.vStep) + 1 = Nat.card (Quot M.vStep) := by
     let v0 := Quot.mk M.vStep x
@@ -1186,41 +1069,12 @@ private theorem contract_nonPendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
         have hsv : M.SameVertex p₁.1 p₂.1 := by
           have := congrArg Subtype.val hab; rwa [hcls_ne p₁ hnv1₁, hcls_ne p₂ hnv1₂] at this
         have hnv0₁ : ¬ M.SameVertex x p₁.1 := fun h => h0 (by rw [hcls_ne p₁ hnv1₁]; exact h.symm)
-        have hwalk : ∀ u v : Fin M.F, Relation.EqvGen M.vStep u v →
-            ¬ M.SameVertex x u → ¬ M.SameVertex (M.t0 x) u →
-            ∀ (hu : ¬ M.SameEdge x u) (hv : ¬ M.SameEdge x v),
-            Relation.EqvGen M'.vStep (inR ⟨u, hu⟩) (inR ⟨v, hv⟩) := by
-          intro u v hw
-          induction hw with
-          | refl _ => intro _ _ _ _; exact Relation.EqvGen.refl _
-          | symm c d hcd ih =>
-            intro h1 h2 hd hc
-            exact (ih (fun h => h1 (h.trans (Quot.eqvGen_sound hcd)))
-              (fun h => h2 (h.trans (Quot.eqvGen_sound hcd))) hc hd).symm
-          | trans c d g hcd _ ih1 ih2 =>
-            intro h1 h2 hc hg
-            have hd1 : ¬ M.SameVertex x d := fun h => h1 (h.trans (Quot.eqvGen_sound hcd).symm)
-            have hd2 : ¬ M.SameVertex (M.t0 x) d := fun h => h2 (h.trans (Quot.eqvGen_sound hcd).symm)
-            have hdR : ¬ M.SameEdge x d := by
-              intro hs
-              rcases (M.sameEdge_iff hM).mp hs with hd' | hd' | hd' | hd'
-              · exact hd1 (by rw [hd']; exact M.sameVertex_refl _)
-              · exact hd2 (by rw [hd']; exact M.sameVertex_refl _)
-              · exact hd1 (by rw [hd']; exact M.sameVertex_t2 x)
-              · exact hd2 (by rw [hd', hM.t0_t2]; exact M.sameVertex_t2 _)
-            exact Relation.EqvGen.trans _ _ _ (ih1 h1 h2 hc hdR) (ih2 hd1 hd2 hdR hg)
-          | rel c d hcd =>
-            intro h1 h2 hc hd
-            rcases hcd with rfl | rfl
-            · have hc0 : c ≠ y₀ := fun h => h1 (by rw [h]; exact M.sameVertex_t1 x)
-              have hc1 : c ≠ y₁ := fun h => h2 (by rw [h]; exact M.sameVertex_t1 _)
-              have hc2 : c ≠ y₂ := fun h => h1 ((M.sameVertex_t2 x).trans (by rw [h]; exact M.sameVertex_t1 _))
-              have hc3 : c ≠ y₃ := fun h => h2 ((M.sameVertex_t2 (M.t0 x)).trans (by rw [← hM.t0_t2, h]; exact M.sameVertex_t1 _))
-              refine Relation.EqvGen.rel _ _ (Or.inl ?_)
-              rw [hT1, hT1_other ⟨c, hc⟩ hc0 hc1 hc2 hc3]
-            · refine Relation.EqvGen.rel _ _ (Or.inr ?_)
-              rw [hT2]
-        exact hwalk p₁.1 p₂.1 (sameVertex_iff_eqvGen.mp hsv) hnv0₁ hnv1₁ p₁.2 p₂.2
+        exact lift_vStep_outside_edge hM inR hT2 (fun c h1 h2 _ => by
+          have hc0 : c.1 ≠ y₀ := fun h => h1 (by rw [h]; exact M.sameVertex_t1 x)
+          have hc1 : c.1 ≠ y₁ := fun h => h2 (by rw [h]; exact M.sameVertex_t1 _)
+          have hc2 : c.1 ≠ y₂ := fun h => h1 ((M.sameVertex_t2 x).trans (by rw [h]; exact M.sameVertex_t1 _))
+          have hc3 : c.1 ≠ y₃ := fun h => h2 ((M.sameVertex_t2 (M.t0 x)).trans (by rw [← hM.t0_t2, h]; exact M.sameVertex_t1 _))
+          rw [hT1, hT1_other c hc0 hc1 hc2 hc3]) p₁.1 p₂.1 (sameVertex_iff_eqvGen.mp hsv) hnv0₁ hnv1₁ p₁.2 p₂.2
     rw [card_quot_eq_of_cls cls hsurj hinv hconn, ← card_option_eq { q : Quot M.vStep // q ≠ v1 }]
     exact Nat.card_congr (Equiv.optionSubtypeNe v1)
   -- 4. Face count `F' = F`.
@@ -1322,76 +1176,30 @@ private theorem contract_nonPendant {M : Map} (hM : M.IsClosed) (x : Fin M.F)
       have hcy23 : c' (inR ⟨y₃, hy₃R⟩) ≠ c' (inR ⟨y₂, hy₂R⟩) := by
         have h := (hc' (inR ⟨y₂, hy₂R⟩)).2.1; rwa [hT1, hT1_y2] at h
       have hcy02 : c' (inR ⟨y₀, hy₀R⟩) ≠ c' (inR ⟨y₂, hy₂R⟩) := by
-        let d := Function.minimalPeriod M.vertexStep x
-        have hd_pos : 0 < d := hM.vertexStep_pos_period x
-        have hd_ge2 : 2 ≤ d := by
-          by_contra hlt; have hd1 : d = 1 := by omega
-          have hper : M.vertexStep^[1] x = x := by rw [← hd1]; exact Function.iterate_minimalPeriod
-          rw [Function.iterate_one] at hper
-          exact hnp0 (hM.t2_injective (by rw [hM.t2_t2]; exact hper))
-        have hv_same : ∀ j, M.SameVertex x (M.vertexStep^[j] x) := fun j => by
-          induction j with
-          | zero => exact M.sameVertex_refl x
-          | succ j ih => rw [Function.iterate_succ_apply']; exact ih.trans ((M.sameVertex_t1 _).trans (M.sameVertex_t2 _))
-        have hm1 : ∀ j, 1 ≤ j → j < d → ¬ M.SameEdge x (M.vertexStep^[j] x) := fun j hj1 hjd =>
-          hnot_se_of_v0 _ (hv_same j)
-            (fun h => by have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod hjd hd_pos).mp h; omega)
-            (fun h => by
-              have hje : j = (j - 1) + 1 := by omega
-              rw [hje, Function.iterate_succ_apply'] at h
-              exact hM.not_sameVertexOrbit_t1 x ⟨j - 1, hM.t1_injective (by rw [hM.t2_injective h, hM.t1_t1])⟩)
-        have hm2 : ∀ j, j < d - 1 → ¬ M.SameEdge x (M.t1 (M.vertexStep^[j] x)) := fun j hj =>
-          hnot_se_of_v0 _ ((hv_same j).trans (M.sameVertex_t1 _))
-            (fun h => hM.not_sameVertexOrbit_t1 x ⟨j, hM.t1_injective (by rw [h, hM.t1_t1])⟩)
-            (fun h => by
-              have h1 : M.vertexStep^[j + 1] x = x := by
-                rw [Function.iterate_succ_apply']; change M.t2 (M.t1 _) = x; rw [h, hM.t2_t2]
-              have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega : j + 1 < d) hd_pos).mp h1
-              omega)
-        have hcol : ∀ j (hj1 : 1 ≤ j) (hjd : j < d),
-            c' (inR ⟨M.vertexStep^[j] x, hm1 j hj1 hjd⟩) ≠ c' (inR ⟨y₀, hy₀R⟩) := by
-          intro j
-          induction j with
-          | zero => intro h; omega
-          | succ j ih =>
-            intro hj1 hjd
-            by_cases hj0 : j = 0
-            · subst hj0
-              have h2 := (hc' (inR ⟨y₀, hy₀R⟩)).2.2; rw [hT2] at h2
-              exact h2
-            · have hj1' : 1 ≤ j := by omega
-              have hne0 : M.vertexStep^[j] x ≠ y₀ := fun h => hM.not_sameVertexOrbit_t1 x ⟨j, h⟩
-              have hne1 : M.vertexStep^[j] x ≠ y₁ := fun h =>
-                hnl ((hv_same j).trans (by rw [h]; exact (M.sameVertex_t1 _).symm))
-              have hne2 : M.vertexStep^[j] x ≠ y₂ := fun h => by
-                have h1 : M.vertexStep^[j + 1] x = x := by
-                  rw [Function.iterate_succ_apply']; change M.t2 (M.t1 _) = x; rw [h, hM.t1_t1, hM.t2_t2]
-                have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod hjd hd_pos).mp h1
-                omega
-              have hne3 : M.vertexStep^[j] x ≠ y₃ := fun h =>
-                hnl ((hv_same j).trans (by
-                  rw [h]; exact (M.sameVertex_t1 _).symm.trans (by rw [hM.t0_t2]; exact (M.sameVertex_t2 _).symm)))
-              have ha := (hc' (inR ⟨M.vertexStep^[j] x, hm1 j hj1' (by omega)⟩)).2.1
-              rw [hT1, hT1_other _ hne0 hne1 hne2 hne3] at ha
-              have hb := (hc' (inR ⟨M.t1 (M.vertexStep^[j] x), hm2 j (by omega)⟩)).2.2
-              rw [hT2] at hb
-              have hEq : (T2 ⟨M.t1 (M.vertexStep^[j] x), hm2 j (by omega)⟩ : R) =
-                  ⟨M.vertexStep^[j + 1] x, hm1 (j + 1) hj1 hjd⟩ :=
-                Subtype.ext (by dsimp only [T2]; rw [Function.iterate_succ_apply']; rfl)
-              rw [hEq] at hb
-              rw [bool_ne2 ha hb]
-              exact ih hj1' (by omega)
-        have hend : M.vertexStep^[d - 1] x = y₂ := by
-          have hd1 : d - 1 + 1 = d := by omega
-          have hper : M.vertexStep^[d - 1 + 1] x = x := by rw [hd1]; exact Function.iterate_minimalPeriod
-          rw [Function.iterate_succ_apply'] at hper
-          have h1 : M.t1 (M.vertexStep^[d - 1] x) = M.t2 x := hM.t2_injective (by rw [hM.t2_t2]; exact hper)
-          exact hM.t1_injective (by rw [h1, hM.t1_t1])
-        have hlast := hcol (d - 1) (by omega) (by omega)
-        have hEq : (⟨M.vertexStep^[d - 1] x, hm1 (d - 1) (by omega) (by omega)⟩ : R) = ⟨y₂, hy₂R⟩ :=
-          Subtype.ext hend
-        rw [hEq] at hlast
-        exact hlast.symm
+        let f : { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x } → Bool := fun q =>
+          if hq : M.SameEdge x q.1 then false else c' (inR ⟨q.1, hq⟩)
+        have hf_R : ∀ (q : { z : Fin M.F // z ≠ x ∧ z ≠ M.t2 x }) (hq : ¬ M.SameEdge x q.1),
+            f q = c' (inR ⟨q.1, hq⟩) := fun q hq => by simp [f, hq]
+        have hres := (vertex_remove_t2_pair_aux hM x hnp0).2 f fun a b ha hab => by
+          have haR : ¬ M.SameEdge x a.1 := hnot_se_of_v0 a.1 ha a.2.1 a.2.2
+          have hbR : ¬ M.SameEdge x b.1 := by
+            rcases hab with h | h
+            · exact hnot_se_of_v0 b.1 (ha.trans (by rw [h]; exact M.sameVertex_t1 a.1)) b.2.1 b.2.2
+            · exact hnot_se_of_v0 b.1 (ha.trans (by rw [h]; exact M.sameVertex_t2 a.1)) b.2.1 b.2.2
+          rw [hf_R a haR, hf_R b hbR]
+          rcases hab with h | h
+          · have ha0 : a.1 ≠ y₀ := fun heq => b.2.1 (by rw [heq, hM.t1_t1] at h; exact h)
+            have ha1 : a.1 ≠ y₁ := fun heq => hnl (ha.trans (by rw [heq]; exact (M.sameVertex_t1 _).symm))
+            have ha2 : a.1 ≠ y₂ := fun heq => b.2.2 (by rw [heq, hM.t1_t1] at h; exact h)
+            have ha3 : a.1 ≠ y₃ := fun heq => hnl (ha.trans (by
+              rw [heq]; exact (M.sameVertex_t1 _).symm.trans (by rw [hM.t0_t2]; exact (M.sameVertex_t2 _).symm)))
+            have h1 := (hc' (inR ⟨a.1, haR⟩)).2.1
+            rw [hT1, hT1_other ⟨a.1, haR⟩ ha0 ha1 ha2 ha3] at h1
+            rwa [show (⟨M.t1 a.1, ht1_R ⟨a.1, haR⟩ ha0 ha1 ha2 ha3⟩ : R) = ⟨b.1, hbR⟩ from Subtype.ext h.symm] at h1
+          · have h2 := (hc' (inR ⟨a.1, haR⟩)).2.2
+            rw [hT2] at h2
+            rwa [show (T2 ⟨a.1, haR⟩ : R) = ⟨b.1, hbR⟩ from Subtype.ext h.symm] at h2
+        rwa [hf_R _ hy₀R, hf_R _ hy₂R] at hres
       let c0 := c' (inR ⟨y₀, hy₀R⟩)
       have hcy1 : c' (inR ⟨y₁, hy₁R⟩) = !c0 := hne_not _ _ hcy01
       have hcy2 : c' (inR ⟨y₂, hy₂R⟩) = !c0 := hne_not _ _ hcy02.symm

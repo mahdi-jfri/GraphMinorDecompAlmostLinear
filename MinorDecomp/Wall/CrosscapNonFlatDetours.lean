@@ -7,6 +7,7 @@ public import MinorDecomp.Wall.NonFlatRawCross
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]` for crosscap transactions: node contacts, open arcs, and 30 detours
@@ -1276,6 +1277,596 @@ public lemma cc_nonFlat_outside_strip {S : Society} {R : Rendition} {T : TracedM
       · exact hwk2 z (List.mem_of_mem_tail h2)
     exact hpO_out_strip colCutR hcolCutR_c (Or.inr (by dsimp only [colCutR]; omega)) _ hhit hreach
 
+private lemma cc_disj_ivl_2x2 {t a1 b1 a2 b2 c1 d1 c2 d2 : ℕ}
+    (h1 : (a1 ≤ t ∧ t ≤ b1) ∨ (a2 ≤ t ∧ t ≤ b2))
+    (h2 : (c1 ≤ t ∧ t ≤ d1) ∨ (c2 ≤ t ∧ t ≤ d2))
+    (h11 : b1 < c1 ∨ d1 < a1) (h12 : b1 < c2 ∨ d2 < a1)
+    (h21 : b2 < c1 ∨ d1 < a2) (h22 : b2 < c2 ∨ d2 < a2) : False := by omega
+
+private lemma cc_disj_ivl_lt {t a1 b1 a2 b2 c1 d1 c2 d2 : ℕ}
+    (h1 : (a1 ≤ t ∧ t ≤ b1) ∨ (a2 ≤ t ∧ t ≤ b2))
+    (h2 : (c1 ≤ t ∧ t < d1) ∨ (c2 ≤ t ∧ t < d2))
+    (h11 : b1 < c1 ∨ d1 ≤ a1) (h12 : b1 < c2 ∨ d2 ≤ a1)
+    (h21 : b2 < c1 ∨ d1 ≤ a2) (h22 : b2 < c2 ∨ d2 ≤ a2) : False := by omega
+
+private lemma cc_disj_ivl_gt {t a1 b1 a2 b2 c1 d1 c2 d2 : ℕ}
+    (h1 : (a1 ≤ t ∧ t ≤ b1) ∨ (a2 ≤ t ∧ t ≤ b2))
+    (h2 : (c1 < t ∧ t ≤ d1) ∨ (c2 < t ∧ t ≤ d2))
+    (h11 : b1 ≤ c1 ∨ d1 < a1) (h12 : b1 ≤ c2 ∨ d2 < a1)
+    (h21 : b2 ≤ c1 ∨ d1 < a2) (h22 : b2 ≤ c2 ∨ d2 < a2) : False := by omega
+
+private lemma cc_ring_len2 {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ} (hw2 : 2 ≤ w)
+    (D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w) (r : Fin s) :
+    2 ≤ (D.ringCyc r).verts.length := by
+  have h0 := D.hc_bounds r ⟨0, by omega⟩
+  have h1 := D.hc_bounds r ⟨1, by omega⟩
+  have hs01 := D.hc_strict r (show (⟨0, by omega⟩ : Fin (2 * w)) < ⟨1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
+  omega
+
+private lemma cc_c_lt {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w) (r : Fin s)
+    {i j : ℕ} (hij : i < j) (hj : j < 2 * w) :
+    D.cHi r ⟨i, by omega⟩ < D.cLo r ⟨j, hj⟩ :=
+  D.hc_strict r (Fin.mk_lt_mk.mpr hij)
+
+private lemma cc_ring_col_idx {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w) (r : Fin s) (col : Fin w) {v : ℕ}
+    (hvP : v ∈ (D.pO col).verts) (hvC : v ∈ (C r).verts) :
+    ∃ (t : ℕ) (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+      ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht = v ∧
+      ((D.cLo r ⟨col.1, by omega⟩ ≤ t ∧ t ≤ D.cHi r ⟨col.1, by omega⟩) ∨
+       (D.cLo r ⟨w + col.1, by omega⟩ ≤ t ∧ t ≤ D.cHi r ⟨w + col.1, by omega⟩)) := by
+  rcases List.mem_iff_getElem.mp hvP with ⟨k, hk, rfl⟩
+  rcases (D.hxy_mem_C col r k hk).mp hvC with hX | hY
+  · obtain ⟨t, h1, h2, ht, heq⟩ := (D.hc_mem_X r col _).mp ⟨k, hX.1, hX.2, hk, rfl⟩
+    exact ⟨t, ht, heq, Or.inl ⟨h1, h2⟩⟩
+  · obtain ⟨t, h1, h2, ht, heq⟩ := (D.hc_mem_Y r col _).mp ⟨k, hY.1, hY.2, hk, rfl⟩
+    exact ⟨t, ht, heq, Or.inr ⟨h1, h2⟩⟩
+
+private lemma cc_ring_col_idx_eq {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w) (r : Fin s) (col : Fin w)
+    {t : ℕ} (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length)
+    (hvP : ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht ∈ (D.pO col).verts) :
+    (D.cLo r ⟨col.1, by omega⟩ ≤ t ∧ t ≤ D.cHi r ⟨col.1, by omega⟩) ∨
+    (D.cLo r ⟨w + col.1, by omega⟩ ≤ t ∧ t ≤ D.cHi r ⟨w + col.1, by omega⟩) := by
+  have hvC : ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht ∈ (C r).verts :=
+    (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht))
+  obtain ⟨t', ht', heq, hr⟩ := cc_ring_col_idx D r col hvP hvC
+  have hnd : ((D.ringCyc r).verts.rotate (D.rot r)).Nodup :=
+    List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
+  have hteq : t' = t := (hnd.getElem_inj_iff).mp heq
+  exact hteq ▸ hr
+
+private lemma splice_cc_detour_core {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w) (r : Fin s) (col : Fin w)
+    {lo1 hi1 lo2 hi2 u v : ℕ} {Arc1 Arc2 : List ℕ}
+    (hhi1_lt_lo2 : hi1 < lo2)
+    (ht1_mem : ∃ (t1 : ℕ) (ht1 : t1 < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+      lo1 ≤ t1 ∧ t1 ≤ hi1 ∧ ((D.ringCyc r).verts.rotate (D.rot r))[t1]'ht1 = (D.pO col).verts[D.xHi col r]'(by have := D.hxy_ord col r; omega))
+    (ht2_mem : ∃ (t2 : ℕ) (ht2 : t2 < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+      lo2 ≤ t2 ∧ t2 ≤ hi2 ∧ ((D.ringCyc r).verts.rotate (D.rot r))[t2]'ht2 = (D.pO col).verts[D.yLo col r]'(by have := D.hxy_ord col r; omega))
+    (hA1p : IsSimplePath S.graph.adj Arc1) (hA1h : Arc1.head? = some u)
+    (hA1t : Arc1.getLast? = some ((D.pO col).verts[D.xHi col r]'(by have := D.hxy_ord col r; omega)))
+    (hA1m : ∀ x, x ∈ Arc1 ↔ ∃ (t : ℕ) (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+      lo1 ≤ t ∧ t ≤ hi1 ∧ ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht = x)
+    (hA2p : IsSimplePath S.graph.adj Arc2)
+    (hA2h : Arc2.head? = some ((D.pO col).verts[D.yLo col r]'(by have := D.hxy_ord col r; omega)))
+    (hA2t : Arc2.getLast? = some v)
+    (hA2m : ∀ x, x ∈ Arc2 ↔ ∃ (t : ℕ) (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+      lo2 ≤ t ∧ t ≤ hi2 ∧ ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht = x) :
+    let ov := (D.ringCyc r).verts.rotate (D.rot r)
+    let CIr := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (C r)
+    ∃ Det : List ℕ, IsSimplePath S.graph.adj Det ∧ Det.head? = some u ∧ Det.getLast? = some v ∧
+      (∀ x ∈ Det, x ∈ CIr.verts ∧ x < S.graph.n) ∧
+      (∀ x ∈ Det, x ∈ (D.pO col).verts ∨
+        ∃ (t : ℕ) (ht : t < ov.length), ov[t]'ht = x ∧ ((lo1 ≤ t ∧ t ≤ hi1) ∨ (lo2 ≤ t ∧ t ≤ hi2))) ∧
+      (∀ x ∈ pathInner Det, x ∈ (D.pO col).verts ∨
+        ∃ (t : ℕ) (ht : t < ov.length), ov[t]'ht = x ∧
+          ((lo1 ≤ t ∧ t ≤ hi1 ∧ ov[t]'ht ≠ u) ∨ (lo2 ≤ t ∧ t ≤ hi2 ∧ ov[t]'ht ≠ v))) := by
+  intro ov CIr
+  have hnd : ov.Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
+  have hord := D.hxy_ord col r
+  obtain ⟨t1, ht1_lt, ht1_lo, ht1_hi, ht1_eq⟩ := ht1_mem
+  obtain ⟨t2, ht2_lt, ht2_lo, ht2_hi, ht2_eq⟩ := ht2_mem
+  let Mid := (pathSlice (D.pO col) (D.xHi col r) (D.yLo col r) (by omega) (by omega)).verts
+  have hMidp : IsSimplePath S.graph.adj Mid := path_isSimplePath_nf (pathSlice_isPathIn (D.hpO_path col).1 _ _)
+  have hMidh : Mid.head? = some ((D.pO col).verts[D.xHi col r]'(by omega)) :=
+    (path_head_eq_nf hMidp.1).trans (congrArg some (pathSlice_first _ _))
+  have hMidt : Mid.getLast? = some ((D.pO col).verts[D.yLo col r]'(by omega)) :=
+    (path_getLast_eq_nf hMidp.1).trans (congrArg some (pathSlice_last _ _))
+  have hMid_C : ∀ x ∈ Mid, x ∈ (C r).verts →
+      x = (D.pO col).verts[D.xHi col r]'(by omega) ∨ x = (D.pO col).verts[D.yLo col r]'(by omega) := by
+    intro x hx hxC; rcases (pathSlice_verts_mem _ _ x).mp hx with ⟨k, hk1, hk2, hklt, rfl⟩
+    rcases (D.hxy_mem_C col r k hklt).mp hxC with hX | hY
+    · left; congr 1; omega
+    · right; congr 1; omega
+  have hA1_Mid : ∀ x ∈ Arc1, x ∈ Mid → x = (D.pO col).verts[D.xHi col r]'(by omega) := by
+    intro x hx1 hxM; obtain ⟨t, ht_lt, _, ht_hi, rfl⟩ := (hA1m x).mp hx1
+    have hxC : ov[t]'ht_lt ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
+    rcases hMid_C _ hxM hxC with h | h
+    · exact h
+    · exfalso; have := (hnd.getElem_inj_iff).mp (h.trans ht2_eq.symm); omega
+  obtain ⟨hAMp, hAMh, hAMt, hAMm, _⟩ := simplePath_splice_nf hA1p hMidp hA1t hMidh hA1_Mid
+  have hAM_A2 : ∀ x ∈ Arc1 ++ Mid.tail, x ∈ Arc2 → x = (D.pO col).verts[D.yLo col r]'(by omega) := by
+    intro x hxAM hx2; obtain ⟨t, ht_lt, ht_lo, _, rfl⟩ := (hA2m x).mp hx2
+    rcases (hAMm _).mp hxAM with hx1 | hxM
+    · exfalso; obtain ⟨t', _, _, ht'_hi, heq⟩ := (hA1m _).mp hx1
+      have := (hnd.getElem_inj_iff).mp heq; omega
+    · have hxC : ov[t]'ht_lt ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
+      rcases hMid_C _ hxM hxC with h | h
+      · exfalso; have := (hnd.getElem_inj_iff).mp (h.trans ht1_eq.symm); omega
+      · exact h
+  obtain ⟨hDp, hDh, hDt, hDm, _⟩ := simplePath_splice_nf hAMp hA2p (hAMt.trans hMidt) hA2h hAM_A2
+  let Det := (Arc1 ++ Mid.tail) ++ Arc2.tail
+  have hDet_hd : Det.head? = some u := hDh.trans (hAMh.trans hA1h)
+  have hDet_tl : Det.getLast? = some v := hDt.trans hA2t
+  refine ⟨Det, hDp, hDet_hd, hDet_tl, ?_, ?_, ?_⟩
+  · intro x hx
+    rcases (hDm x).mp hx with hvAM | hv2
+    · rcases (hAMm x).mp hvAM with hv1 | hvM
+      · obtain ⟨t, ht_lt, _, _, rfl⟩ := (hA1m x).mp hv1
+        have hvC := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
+        exact ⟨Or.inr hvC, (hN.grounded r).1.2.2.2.2.1 _ hvC⟩
+      · rcases (pathSlice_verts_mem _ _ x).mp hvM with ⟨k, hk1, hk2, hklt, rfl⟩
+        exact ⟨D.hxy_closedInner col r k hklt ⟨by omega, by omega⟩, (D.hpO_path col).1.2.2.2.1 _ (List.getElem_mem hklt)⟩
+    · obtain ⟨t, ht_lt, _, _, rfl⟩ := (hA2m x).mp hv2
+      have hvC := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
+      exact ⟨Or.inr hvC, (hN.grounded r).1.2.2.2.2.1 _ hvC⟩
+  · intro x hx
+    rcases (hDm x).mp hx with hvAM | hv2
+    · rcases (hAMm x).mp hvAM with hv1 | hvM
+      · right; obtain ⟨t, ht, h1, h2, rfl⟩ := (hA1m x).mp hv1; exact ⟨t, ht, rfl, Or.inl ⟨h1, h2⟩⟩
+      · left; rcases (pathSlice_verts_mem _ _ x).mp hvM with ⟨_, _, _, hklt, rfl⟩; exact List.getElem_mem hklt
+    · right; obtain ⟨t, ht, h1, h2, rfl⟩ := (hA2m x).mp hv2; exact ⟨t, ht, rfl, Or.inr ⟨h1, h2⟩⟩
+  · intro x hx
+    obtain ⟨hvD, hxu, hxv⟩ := (mem_pathInner_iff_nf hDp.2.1 hDet_hd hDet_tl x).mp hx
+    rcases (hDm x).mp hvD with hvAM | hv2
+    · rcases (hAMm x).mp hvAM with hv1 | hvM
+      · right; obtain ⟨t, ht, h1, h2, rfl⟩ := (hA1m x).mp hv1; exact ⟨t, ht, rfl, Or.inl ⟨h1, h2, hxu⟩⟩
+      · left; rcases (pathSlice_verts_mem _ _ x).mp hvM with ⟨_, _, _, hklt, rfl⟩; exact List.getElem_mem hklt
+    · right; obtain ⟨t, ht, h1, h2, rfl⟩ := (hA2m x).mp hv2; exact ⟨t, ht, rfl, Or.inr ⟨h1, h2, hxv⟩⟩
+
+private lemma cc_detour_CI_facts {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} (hs17 : 17 ≤ s) {C : Fin s → Cycle} {hN : T.IsNest hR C} :
+    let r15 : Fin s := ⟨15, by omega⟩
+    let CI15 := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r15) (hN.avoids_center r15)) (C r15)
+    (∀ (r : Fin s), r.1 ≤ 15 →
+      (T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (C r)).verts ⊆ CI15.verts) ∧
+    (∀ {r₁ r₂ : Fin s}, r₁ < r₂ →
+      ∀ v ∈ (T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r₁) (hN.avoids_center r₁)) (C r₁)).verts,
+      v ∉ (C r₂).verts) := by
+  intro r15 CI15
+  refine ⟨?_, fun hlt v hv1 hv2 => Set.disjoint_left.mp (T.lemma_10_3_part1 hR hCyl arcChoice hN hlt).1 hv1 (Or.inr hv2)⟩
+  intro r hr v hv
+  by_cases he : r.1 = 15
+  · have : r = r15 := Fin.ext he; subst this; exact hv
+  · have hlt : r < r15 := Fin.mk_lt_mk.mpr (by omega)
+    have hmono := (hN.fullTrace_inner_mono arcChoice (le_of_lt hlt)).1
+    rcases hv with hI | hC
+    · exact Or.inl (hmono hI)
+    · have hnotO : v ∉ (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r15) (hN.avoids_center r15))).verts := fun hO =>
+        Set.disjoint_left.mp (T.lemma_10_3_part1 hR hCyl arcChoice hN hlt).1 (Or.inr hC) (Or.inl hO)
+      have hv_lt := (hN.grounded r).1.2.2.2.2.1 v hC
+      have hpart : v ∈ (T.innerSubgraph arcChoice (T.fullTrace hR (hN.grounded r15) (hN.avoids_center r15))).verts ∪
+          (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r15) (hN.avoids_center r15))).verts := by
+        rw [(T.inner_outer_partition hR hCyl arcChoice
+          (T.fullTrace_isCycle hR (hN.grounded r15) (hN.avoids_center r15)) (hN.separates r15)).2.2.2.1]
+        exact hv_lt
+      exact Or.inl (hpart.resolve_right hnotO)
+
+private lemma build_cc_nonFlat_detourL {S : Society} {R : Rendition} {T : TracedMap S R}
+    (hS : S.IsValid) {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} (hs17 : 17 ≤ s) {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (hP : IsCrosscapWithSegments S P X Y)
+    (D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w)
+    {𝒴 : Finset (Fin w)} {sk w' : ℕ} (hsk_hi : sk + w' + 40 ≤ w)
+    (hclean : ∀ d : ℕ, d < w' + 40 → ∀ hlt : sk + d < w, (⟨sk + d, hlt⟩ : Fin w) ∉ 𝒴)
+    {stripVerts : Set ℕ}
+    (hpO_out_strip : ∀ col : Fin w, col ∉ 𝒴 →
+      (col.1 < sk + 20 ∨ sk + 20 + w' - 1 < col.1) → ∀ v ∈ (D.pO col).verts, v ∉ stripVerts)
+    (hArc_out_strip : ∀ (r : Fin s) (_hr : 0 < r.1) (t : ℕ)
+      (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+      (t < D.cLo r ⟨sk + 17, by omega⟩ ∨
+       (D.cHi r ⟨sk + 20 + w' + 1, by omega⟩ < t ∧ t < D.cLo r ⟨w + (sk + 17), by omega⟩) ∨
+       D.cHi r ⟨w + (sk + 20 + w' + 1), by omega⟩ < t) →
+      ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht ∉ stripVerts)
+    (m : Fin 15) :
+    let hw2 : 2 ≤ w := by omega
+    let colCutL : Fin w := ⟨sk + 16, by omega⟩
+    let colCutR : Fin w := ⟨sk + 20 + w' + 2, by omega⟩
+    let radCol : Fin 5 → Fin w := fun i => match i.1 with
+      | 0 => ⟨sk + 17, by omega⟩ | 1 => ⟨sk + 18, by omega⟩ | 2 => ⟨sk + 19, by omega⟩
+      | 3 => ⟨sk + 20 + w', by omega⟩ | _ => ⟨sk + 20 + w' + 1, by omega⟩
+    let r : Fin s := ⟨m.1 + 1, by omega⟩
+    let col : Fin w := ⟨sk + 15 - m.1, by omega⟩
+    let CIr := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (C r)
+    let uLm := ((D.ringCyc r).verts.rotate (D.rot r))[cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL]'(
+      (cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r colCutL).2.2.1.choose)
+    let vLm := ((D.ringCyc r).verts.rotate (D.rot r))[cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL]'(
+      (cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r colCutL).2.2.1.choose)
+    ∃ Det : List ℕ, IsSimplePath S.graph.adj Det ∧ Det.head? = some uLm ∧ Det.getLast? = some vLm ∧
+      (∀ v ∈ Det, v ∈ CIr.verts ∧ v < S.graph.n) ∧
+      (∀ v ∈ Det, v ∈ (D.pO col).verts ∨
+        ∃ (t : ℕ) (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+          ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht = v ∧
+          ((D.cLo r ⟨col.1, by omega⟩ ≤ t ∧ t ≤ cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL) ∨
+           (D.cLo r ⟨w + col.1, by omega⟩ ≤ t ∧ t ≤ cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL))) ∧
+      (∀ v ∈ pathInner Det, v ∉ stripVerts ∧
+        (∀ i : Fin 5, v ∉ (D.pO (radCol i)).verts) ∧
+        (∀ (r' : Fin s) (_hr' : 0 < r'.1) (t : ℕ) (ht : t < ((D.ringCyc r').verts.rotate (D.rot r')).length),
+          ((D.ringCyc r').verts.rotate (D.rot r'))[t]'ht = v →
+          ¬ (cc_maxNodeIdx_X hS hCyl hw2 hP D r' colCutL ≤ t ∧ t ≤ cc_minNodeIdx_X hS hCyl hw2 hP D r' colCutR) ∧
+          ¬ (cc_maxNodeIdx_Y hS hCyl hw2 hP D r' colCutL ≤ t ∧ t ≤ cc_minNodeIdx_Y hS hCyl hw2 hP D r' colCutR))) := by
+  intro hw2 colCutL colCutR radCol r col CIr uLm vLm
+  let ov := (D.ringCyc r).verts.rotate (D.rot r)
+  have hnd : ov.Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
+  have hord := D.hxy_ord col r
+  have huL_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r colCutL
+  have hvL_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r colCutL
+  set tu := cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL
+  set tv := cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL
+  obtain ⟨t1, ht1_lo, ht1_hi, ht1_lt, ht1_eq⟩ := (D.hc_mem_X r col _).mp ⟨D.xHi col r, hord.1, le_rfl, by omega, rfl⟩
+  obtain ⟨t2, ht2_lo, ht2_hi, ht2_lt, ht2_eq⟩ := (D.hc_mem_Y r col _).mp ⟨D.yLo col r, le_rfl, hord.2.2.2.1, by omega, rfl⟩
+  have h1 := cc_c_lt D r (i := col.1) (j := colCutL.1) (by dsimp only [col, colCutL]; omega) (by omega)
+  have h2 := cc_c_lt D r (i := colCutL.1) (j := w + col.1) (by dsimp only [colCutL]; omega) (by omega)
+  have h3 := cc_c_lt D r (i := w + col.1) (j := w + colCutL.1) (by dsimp only [col, colCutL]; omega) (by omega)
+  have htu_lt_C : tu < (D.ringCyc r).verts.length := by have := D.hc_bounds r ⟨colCutL.1, by omega⟩; omega
+  have htv_lt_C : tv < (D.ringCyc r).verts.length := by have := D.hc_bounds r ⟨w + colCutL.1, by omega⟩; omega
+  obtain ⟨hA1p, hA1h, hA1t, hA1m⟩ := cycle_arc_simplePath (D.hringCyc_isCycle r) (cc_ring_len2 hw2 D r) (D.rot r) t1 tu (by omega) htu_lt_C
+  obtain ⟨hA2p, hA2h, hA2t, hA2m⟩ := cycle_arc_simplePath (D.hringCyc_isCycle r) (cc_ring_len2 hw2 D r) (D.rot r) t2 tv (by omega) htv_lt_C
+  obtain ⟨Det, hDp, hDh, hDt, hCI, hloc, hinner⟩ := splice_cc_detour_core D r col
+    (lo1 := t1) (hi1 := tu) (lo2 := t2) (hi2 := tv) (u := uLm) (v := vLm) (by omega)
+    ⟨t1, ht1_lt, le_rfl, by omega, ht1_eq⟩ ⟨t2, ht2_lt, le_rfl, by omega, ht2_eq⟩
+    (isSimplePath_reverse_nf hA1p) (by rw [List.head?_reverse, hA1t])
+    ((List.getLast?_reverse.trans hA1h).trans (congrArg some ht1_eq))
+    (fun x => (List.mem_reverse.trans (hA1m x)).trans ⟨fun ⟨t, a, b, c, d⟩ => ⟨t, c, a, b, d⟩, fun ⟨t, c, a, b, d⟩ => ⟨t, a, b, c, d⟩⟩)
+    hA2p (hA2h.trans (congrArg some ht2_eq)) hA2t
+    (fun x => (hA2m x).trans ⟨fun ⟨t, a, b, c, d⟩ => ⟨t, c, a, b, d⟩, fun ⟨t, c, a, b, d⟩ => ⟨t, a, b, c, d⟩⟩)
+  refine ⟨Det, hDp, hDh, hDt, hCI, ?_, ?_⟩
+  · intro v hv
+    rcases hloc v hv with hP | ⟨t, ht, rfl, ⟨a, b⟩ | ⟨a, b⟩⟩
+    · exact Or.inl hP
+    · exact Or.inr ⟨t, ht, rfl, Or.inl ⟨by omega, b⟩⟩
+    · exact Or.inr ⟨t, ht, rfl, Or.inr ⟨by omega, b⟩⟩
+  · intro v hv
+    have hv_case : v ∈ (D.pO col).verts ∨
+        ∃ (t : ℕ) (ht : t < ov.length), ov[t]'ht = v ∧
+          ((D.cLo r ⟨col.1, by omega⟩ ≤ t ∧ t < tu) ∨ (D.cLo r ⟨w + col.1, by omega⟩ ≤ t ∧ t < tv)) := by
+      rcases hinner v hv with hP | ⟨t, ht, rfl, ⟨a, b, hne⟩ | ⟨a, b, hne⟩⟩
+      · exact Or.inl hP
+      · exact Or.inr ⟨t, ht, rfl, Or.inl ⟨by omega, lt_of_le_of_ne b fun heq => hne (by dsimp only [uLm, r]; congr 1)⟩⟩
+      · exact Or.inr ⟨t, ht, rfl, Or.inr ⟨by omega, lt_of_le_of_ne b fun heq => hne (by dsimp only [vLm, r]; congr 1)⟩⟩
+    have hrad_b : ∀ i : Fin 5, sk + 17 ≤ (radCol i).1 ∧ (radCol i).1 ≤ sk + 20 + w' + 1 := by
+      intro i; fin_cases i <;> simp [radCol] <;> omega
+    refine ⟨?_, ?_, ?_⟩
+    · rcases hv_case with hPv | ⟨t, ht, rfl, htr⟩
+      · have hcol_c : col ∉ 𝒴 := by
+          have heq : col = ⟨sk + (15 - m.1), by omega⟩ := Fin.ext (by dsimp only [col]; omega)
+          rw [heq]; exact hclean (15 - m.1) (by omega) (by omega)
+        exact hpO_out_strip col hcol_c (Or.inl (by dsimp only [col]; omega)) v hPv
+      · refine hArc_out_strip r (by dsimp only [r]; omega) t ht ?_
+        rcases htr with ⟨_, h2⟩ | ⟨h1, h2⟩
+        · left; have := cc_c_lt D r (i := colCutL.1) (j := sk + 17) (by dsimp only [colCutL]; omega) (by omega); omega
+        · right; left
+          have h1' := cc_c_lt D r (i := sk + 20 + w' + 1) (j := w + col.1) (by omega) (by omega)
+          have h2' := cc_c_lt D r (i := w + colCutL.1) (j := w + (sk + 17)) (by dsimp only [colCutL]; omega) (by omega)
+          omega
+    · intro i hvR
+      rcases hv_case with hPv | ⟨t, ht, rfl, htr⟩
+      · have hne : col ≠ radCol i := fun h => by have hval := congrArg Fin.val h; have hb := hrad_b i; dsimp only [col] at hval; omega
+        exact Set.disjoint_left.mp (D.hpO_disj col (radCol i) hne) hPv hvR
+      · have hb := hrad_b i
+        have h1' := le_of_lt (lt_of_le_of_lt huL_sp.2.1 (cc_c_lt D r (i := colCutL.1) (j := (radCol i).1) (by dsimp only [colCutL]; omega) (by omega)))
+        have h2' := cc_c_lt D r (i := (radCol i).1) (j := w + col.1) (by have := (radCol i).2; omega) (by omega)
+        have h3' := le_of_lt (lt_of_le_of_lt huL_sp.2.1 (cc_c_lt D r (i := colCutL.1) (j := w + (radCol i).1) (by dsimp only [colCutL]; omega) (by omega)))
+        have h4' := le_of_lt (lt_of_le_of_lt hvL_sp.2.1 (cc_c_lt D r (i := w + colCutL.1) (j := w + (radCol i).1) (by dsimp only [colCutL]; omega) (by omega)))
+        exact cc_disj_ivl_lt (cc_ring_col_idx_eq D r (radCol i) ht hvR) htr
+          (Or.inr h1') (Or.inl h2') (Or.inr h3') (Or.inr h4')
+    · intro r' hr' t' ht' heqv
+      have huL'_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r' colCutL
+      have huR'_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D r' colCutR
+      have hvL'_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r' colCutL
+      have hvR'_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r' colCutR
+      rcases hv_case with hPv | ⟨t, ht, rfl, htr⟩
+      · have hidx := cc_ring_col_idx_eq D r' col ht' (heqv.symm ▸ hPv)
+        have h1' := lt_of_lt_of_le (cc_c_lt D r' (i := col.1) (j := colCutL.1) (by dsimp only [col, colCutL]; omega) (by omega)) huL'_sp.1
+        have h2' := lt_of_lt_of_le (cc_c_lt D r' (i := col.1) (j := w + colCutL.1) (by omega) (by omega)) hvL'_sp.1
+        have h3' := lt_of_le_of_lt huR'_sp.2.1 (cc_c_lt D r' (i := colCutR.1) (j := w + col.1) (by dsimp only [colCutR]; omega) (by omega))
+        have h4' := lt_of_lt_of_le (cc_c_lt D r' (i := w + col.1) (j := w + colCutL.1) (by dsimp only [col, colCutL]; omega) (by omega)) hvL'_sp.1
+        exact ⟨fun h => hidx.elim
+            (fun h0 => Nat.not_lt.mpr h.1 (lt_of_le_of_lt h0.2 h1'))
+            (fun h0 => Nat.not_lt.mpr h0.1 (lt_of_le_of_lt h.2 h3')),
+          fun h => hidx.elim
+            (fun h0 => Nat.not_lt.mpr h.1 (lt_of_le_of_lt h0.2 h2'))
+            (fun h0 => Nat.not_lt.mpr h.1 (lt_of_le_of_lt h0.2 h4'))⟩
+      · have hr_eq : r' = r := by
+          by_contra hne
+          have hc1 := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht))
+          have hc2 := heqv ▸ (D.hringCyc_verts r' _).mp (List.mem_rotate.mp (List.getElem_mem ht'))
+          exact Set.disjoint_left.mp (hN.disjoint r r' (Ne.symm hne)) hc1 hc2
+        subst hr_eq
+        have hteq : t' = t := (hnd.getElem_inj_iff).mp heqv
+        have h1' := lt_of_le_of_lt huR'_sp.2.1 (cc_c_lt D r (i := colCutR.1) (j := w + col.1) (by dsimp only [colCutR]; omega) (by omega))
+        have h2' := le_of_lt (lt_of_le_of_lt huL'_sp.2.1 (lt_of_lt_of_le (cc_c_lt D r (i := colCutL.1) (j := w + colCutL.1) (by omega) (by omega)) hvL'_sp.1))
+        exact ⟨fun h => htr.elim
+            (fun h0 => Nat.not_lt.mpr (hteq ▸ h.1) h0.2)
+            (fun h0 => Nat.not_lt.mpr h0.1 (lt_of_le_of_lt (hteq ▸ h.2) h1')),
+          fun h => htr.elim
+            (fun h0 => Nat.not_lt.mpr (hteq ▸ h.1) (lt_of_lt_of_le h0.2 h2'))
+            (fun h0 => Nat.not_lt.mpr (hteq ▸ h.1) h0.2)⟩
+
+private lemma build_cc_nonFlat_detourR {S : Society} {R : Rendition} {T : TracedMap S R}
+    (hS : S.IsValid) {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} (hs17 : 17 ≤ s) {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (hP : IsCrosscapWithSegments S P X Y)
+    (D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w)
+    {𝒴 : Finset (Fin w)} {sk w' : ℕ} (hw' : 2 ≤ w') (hsk_hi : sk + w' + 40 ≤ w)
+    (hclean : ∀ d : ℕ, d < w' + 40 → ∀ hlt : sk + d < w, (⟨sk + d, hlt⟩ : Fin w) ∉ 𝒴)
+    {stripVerts : Set ℕ}
+    (hpO_out_strip : ∀ col : Fin w, col ∉ 𝒴 →
+      (col.1 < sk + 20 ∨ sk + 20 + w' - 1 < col.1) → ∀ v ∈ (D.pO col).verts, v ∉ stripVerts)
+    (hArc_out_strip : ∀ (r : Fin s) (_hr : 0 < r.1) (t : ℕ)
+      (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+      (t < D.cLo r ⟨sk + 17, by omega⟩ ∨
+       (D.cHi r ⟨sk + 20 + w' + 1, by omega⟩ < t ∧ t < D.cLo r ⟨w + (sk + 17), by omega⟩) ∨
+       D.cHi r ⟨w + (sk + 20 + w' + 1), by omega⟩ < t) →
+      ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht ∉ stripVerts)
+    (m : Fin 15) :
+    let hw2 : 2 ≤ w := by omega
+    let colCutL : Fin w := ⟨sk + 16, by omega⟩
+    let colCutR : Fin w := ⟨sk + 20 + w' + 2, by omega⟩
+    let radCol : Fin 5 → Fin w := fun i => match i.1 with
+      | 0 => ⟨sk + 17, by omega⟩ | 1 => ⟨sk + 18, by omega⟩ | 2 => ⟨sk + 19, by omega⟩
+      | 3 => ⟨sk + 20 + w', by omega⟩ | _ => ⟨sk + 20 + w' + 1, by omega⟩
+    let r : Fin s := ⟨m.1 + 1, by omega⟩
+    let col : Fin w := ⟨sk + 20 + w' + 3 + m.1, by omega⟩
+    let CIr := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (C r)
+    let uRm := ((D.ringCyc r).verts.rotate (D.rot r))[cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR]'(
+      (cc_minNodeIdx_X_spec hS hCyl hw2 hP D r colCutR).2.2.1.choose)
+    let vRm := ((D.ringCyc r).verts.rotate (D.rot r))[cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR]'(
+      (cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r colCutR).2.2.1.choose)
+    ∃ Det : List ℕ, IsSimplePath S.graph.adj Det ∧ Det.head? = some uRm ∧ Det.getLast? = some vRm ∧
+      (∀ v ∈ Det, v ∈ CIr.verts ∧ v < S.graph.n) ∧
+      (∀ v ∈ Det, v ∈ (D.pO col).verts ∨
+        ∃ (t : ℕ) (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
+          ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht = v ∧
+          ((cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR ≤ t ∧ t ≤ D.cHi r ⟨col.1, by omega⟩) ∨
+           (cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR ≤ t ∧ t ≤ D.cHi r ⟨w + col.1, by omega⟩))) ∧
+      (∀ v ∈ pathInner Det, v ∉ stripVerts ∧
+        (∀ i : Fin 5, v ∉ (D.pO (radCol i)).verts) ∧
+        (∀ (r' : Fin s) (_hr' : 0 < r'.1) (t : ℕ) (ht : t < ((D.ringCyc r').verts.rotate (D.rot r')).length),
+          ((D.ringCyc r').verts.rotate (D.rot r'))[t]'ht = v →
+          ¬ (cc_maxNodeIdx_X hS hCyl hw2 hP D r' colCutL ≤ t ∧ t ≤ cc_minNodeIdx_X hS hCyl hw2 hP D r' colCutR) ∧
+          ¬ (cc_maxNodeIdx_Y hS hCyl hw2 hP D r' colCutL ≤ t ∧ t ≤ cc_minNodeIdx_Y hS hCyl hw2 hP D r' colCutR))) := by
+  intro hw2 colCutL colCutR radCol r col CIr uRm vRm
+  let ov := (D.ringCyc r).verts.rotate (D.rot r)
+  have hnd : ov.Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
+  have hlen : ov.length = (D.ringCyc r).verts.length := by simp [ov]
+  have hord := D.hxy_ord col r
+  have huR_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D r colCutR
+  have hvR_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r colCutR
+  set tu := cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR
+  set tv := cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR
+  obtain ⟨t1, ht1_lo, ht1_hi, ht1_lt, ht1_eq⟩ := (D.hc_mem_X r col _).mp ⟨D.xHi col r, hord.1, le_rfl, by omega, rfl⟩
+  obtain ⟨t2, ht2_lo, ht2_hi, ht2_lt, ht2_eq⟩ := (D.hc_mem_Y r col _).mp ⟨D.yLo col r, le_rfl, hord.2.2.2.1, by omega, rfl⟩
+  have h1 := cc_c_lt D r (i := colCutR.1) (j := col.1) (by dsimp only [col, colCutR]; omega) (by omega)
+  have h2 := cc_c_lt D r (i := col.1) (j := w + colCutR.1) (by have := col.2; omega) (by omega)
+  have h3 := cc_c_lt D r (i := w + colCutR.1) (j := w + col.1) (by dsimp only [col, colCutR]; omega) (by omega)
+  obtain ⟨hA1p, hA1h, hA1t, hA1m⟩ := cycle_arc_simplePath (D.hringCyc_isCycle r) (cc_ring_len2 hw2 D r) (D.rot r) tu t1 (by omega) (by rw [← hlen]; exact ht1_lt)
+  obtain ⟨hA2p, hA2h, hA2t, hA2m⟩ := cycle_arc_simplePath (D.hringCyc_isCycle r) (cc_ring_len2 hw2 D r) (D.rot r) tv t2 (by omega) (by rw [← hlen]; exact ht2_lt)
+  obtain ⟨Det, hDp, hDh, hDt, hCI, hloc, hinner⟩ := splice_cc_detour_core D r col
+    (lo1 := tu) (hi1 := t1) (lo2 := tv) (hi2 := t2) (u := uRm) (v := vRm) (by omega)
+    ⟨t1, ht1_lt, by omega, le_rfl, ht1_eq⟩ ⟨t2, ht2_lt, by omega, le_rfl, ht2_eq⟩
+    hA1p hA1h (hA1t.trans (congrArg some ht1_eq))
+    (fun x => (hA1m x).trans ⟨fun ⟨t, a, b, c, d⟩ => ⟨t, c, a, b, d⟩, fun ⟨t, c, a, b, d⟩ => ⟨t, a, b, c, d⟩⟩)
+    (isSimplePath_reverse_nf hA2p) ((List.head?_reverse.trans hA2t).trans (congrArg some ht2_eq))
+    (by rw [List.getLast?_reverse, hA2h])
+    (fun x => (List.mem_reverse.trans (hA2m x)).trans ⟨fun ⟨t, a, b, c, d⟩ => ⟨t, c, a, b, d⟩, fun ⟨t, c, a, b, d⟩ => ⟨t, a, b, c, d⟩⟩)
+  refine ⟨Det, hDp, hDh, hDt, hCI, ?_, ?_⟩
+  · intro v hv
+    rcases hloc v hv with hP | ⟨t, ht, rfl, ⟨a, b⟩ | ⟨a, b⟩⟩
+    · exact Or.inl hP
+    · exact Or.inr ⟨t, ht, rfl, Or.inl ⟨a, by omega⟩⟩
+    · exact Or.inr ⟨t, ht, rfl, Or.inr ⟨a, by omega⟩⟩
+  · intro v hv
+    have hv_case : v ∈ (D.pO col).verts ∨
+        ∃ (t : ℕ) (ht : t < ov.length), ov[t]'ht = v ∧
+          ((tu < t ∧ t ≤ D.cHi r ⟨col.1, by omega⟩) ∨ (tv < t ∧ t ≤ D.cHi r ⟨w + col.1, by omega⟩)) := by
+      rcases hinner v hv with hP | ⟨t, ht, rfl, ⟨a, b, hne⟩ | ⟨a, b, hne⟩⟩
+      · exact Or.inl hP
+      · exact Or.inr ⟨t, ht, rfl, Or.inl ⟨lt_of_le_of_ne a fun heq => hne (by dsimp only [uRm, r]; congr 1; exact heq.symm), by omega⟩⟩
+      · exact Or.inr ⟨t, ht, rfl, Or.inr ⟨lt_of_le_of_ne a fun heq => hne (by dsimp only [vRm, r]; congr 1; exact heq.symm), by omega⟩⟩
+    have hrad_b : ∀ i : Fin 5, sk + 17 ≤ (radCol i).1 ∧ (radCol i).1 ≤ sk + 20 + w' + 1 := by
+      intro i; fin_cases i <;> simp [radCol] <;> omega
+    refine ⟨?_, ?_, ?_⟩
+    · rcases hv_case with hPv | ⟨t, ht, rfl, htr⟩
+      · have hcol_c : col ∉ 𝒴 := by
+          have heq : col = ⟨sk + (20 + w' + 3 + m.1), by omega⟩ := Fin.ext (by dsimp only [col]; omega)
+          rw [heq]; exact hclean (20 + w' + 3 + m.1) (by omega) (by omega)
+        exact hpO_out_strip col hcol_c (Or.inr (by dsimp only [col]; omega)) v hPv
+      · refine hArc_out_strip r (by dsimp only [r]; omega) t ht ?_
+        rcases htr with ⟨h1', h2'⟩ | ⟨h1', _⟩
+        · right; left
+          have h1'' := cc_c_lt D r (i := sk + 20 + w' + 1) (j := colCutR.1) (by dsimp only [colCutR]; omega) (by omega)
+          have h2'' := cc_c_lt D r (i := col.1) (j := w + (sk + 17)) (by have := col.2; omega) (by omega)
+          omega
+        · right; right
+          have h1'' := cc_c_lt D r (i := w + (sk + 20 + w' + 1)) (j := w + colCutR.1) (by dsimp only [colCutR]; omega) (by omega)
+          omega
+    · intro i hvR
+      rcases hv_case with hPv | ⟨t, ht, rfl, htr⟩
+      · have hne : col ≠ radCol i := fun h => by have hval := congrArg Fin.val h; have hb := hrad_b i; dsimp only [col] at hval; omega
+        exact Set.disjoint_left.mp (D.hpO_disj col (radCol i) hne) hPv hvR
+      · have hb := hrad_b i
+        have h1' := le_of_lt (lt_of_lt_of_le (cc_c_lt D r (i := (radCol i).1) (j := colCutR.1) (by dsimp only [colCutR]; omega) (by omega)) huR_sp.1)
+        have h2' := le_of_lt (lt_of_lt_of_le (cc_c_lt D r (i := (radCol i).1) (j := w + colCutR.1) (by dsimp only [colCutR]; omega) (by omega)) hvR_sp.1)
+        have h3' := cc_c_lt D r (i := col.1) (j := w + (radCol i).1) (by have := col.2; omega) (by omega)
+        have h4' := le_of_lt (lt_of_lt_of_le (cc_c_lt D r (i := w + (radCol i).1) (j := w + colCutR.1) (by dsimp only [colCutR]; omega) (by omega)) hvR_sp.1)
+        exact cc_disj_ivl_gt (cc_ring_col_idx_eq D r (radCol i) ht hvR) htr
+          (Or.inl h1') (Or.inl h2') (Or.inr h3') (Or.inl h4')
+    · intro r' hr' t' ht' heqv
+      have huL'_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r' colCutL
+      have huR'_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D r' colCutR
+      have hvL'_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r' colCutL
+      have hvR'_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r' colCutR
+      rcases hv_case with hPv | ⟨t, ht, rfl, htr⟩
+      · have hidx := cc_ring_col_idx_eq D r' col ht' (heqv.symm ▸ hPv)
+        have h1' := lt_of_le_of_lt huR'_sp.2.1 (cc_c_lt D r' (i := colCutR.1) (j := col.1) (by dsimp only [col, colCutR]; omega) (by omega))
+        have h2' := lt_of_lt_of_le (cc_c_lt D r' (i := col.1) (j := w + colCutL.1) (by have := col.2; omega) (by omega)) hvL'_sp.1
+        have h3' := lt_of_le_of_lt huR'_sp.2.1 (cc_c_lt D r' (i := colCutR.1) (j := w + col.1) (by dsimp only [colCutR]; omega) (by omega))
+        have h4' := lt_of_le_of_lt hvR'_sp.2.1 (cc_c_lt D r' (i := w + colCutR.1) (j := w + col.1) (by dsimp only [col, colCutR]; omega) (by omega))
+        exact ⟨fun h => hidx.elim
+            (fun h0 => Nat.not_lt.mpr h0.1 (lt_of_le_of_lt h.2 h1'))
+            (fun h0 => Nat.not_lt.mpr h0.1 (lt_of_le_of_lt h.2 h3')),
+          fun h => hidx.elim
+            (fun h0 => Nat.not_lt.mpr h.1 (lt_of_le_of_lt h0.2 h2'))
+            (fun h0 => Nat.not_lt.mpr h0.1 (lt_of_le_of_lt h.2 h4'))⟩
+      · have hr_eq : r' = r := by
+          by_contra hne
+          have hc1 := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht))
+          have hc2 := heqv ▸ (D.hringCyc_verts r' _).mp (List.mem_rotate.mp (List.getElem_mem ht'))
+          exact Set.disjoint_left.mp (hN.disjoint r r' (Ne.symm hne)) hc1 hc2
+        subst hr_eq
+        have hteq : t' = t := (hnd.getElem_inj_iff).mp heqv
+        have h1' := lt_of_lt_of_le (cc_c_lt D r (i := col.1) (j := w + colCutL.1) (by have := col.2; omega) (by omega)) hvL'_sp.1
+        have h2' := le_of_lt (lt_of_le_of_lt huR'_sp.2.1 (lt_of_lt_of_le (cc_c_lt D r (i := colCutR.1) (j := w + colCutR.1) (by omega) (by omega)) hvR'_sp.1))
+        exact ⟨fun h => htr.elim
+            (fun h0 => Nat.not_lt.mpr (hteq ▸ h.2) h0.1)
+            (fun h0 => Nat.not_lt.mpr (hteq ▸ h.2) (lt_of_le_of_lt h2' h0.1)),
+          fun h => htr.elim
+            (fun h0 => Nat.not_lt.mpr (hteq ▸ h.1) (lt_of_le_of_lt h0.2 h1'))
+            (fun h0 => Nat.not_lt.mpr (hteq ▸ h.2) h0.1)⟩
+
+private lemma cc_nonFlat_detours_disjoint {S : Society} {R : Rendition} {T : TracedMap S R}
+    (hS : S.IsValid) {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} (hs17 : 17 ≤ s) {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (hP : IsCrosscapWithSegments S P X Y)
+    (D : CrosscapOrthTransData T hR arcChoice hs hN P X Y w)
+    {sk w' : ℕ} (hsk_hi : sk + w' + 40 ≤ w)
+    (hCI_disj_C : ∀ {r₁ r₂ : Fin s}, r₁ < r₂ →
+      ∀ v ∈ (T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r₁) (hN.avoids_center r₁)) (C r₁)).verts,
+      v ∉ (C r₂).verts)
+    {DetL DetR : Fin 15 → List ℕ}
+    (hL_CI : ∀ m : Fin 15, ∀ v ∈ DetL m,
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨m.1 + 1, by omega⟩) (hN.avoids_center ⟨m.1 + 1, by omega⟩))
+        (C ⟨m.1 + 1, by omega⟩)).verts)
+    (hR_CI : ∀ m : Fin 15, ∀ v ∈ DetR m,
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨m.1 + 1, by omega⟩) (hN.avoids_center ⟨m.1 + 1, by omega⟩))
+        (C ⟨m.1 + 1, by omega⟩)).verts)
+    (hL_loc : ∀ m : Fin 15, ∀ v ∈ DetL m, v ∈ (D.pO ⟨sk + 15 - m.1, by omega⟩).verts ∨
+      ∃ (t : ℕ) (ht : t < ((D.ringCyc ⟨m.1 + 1, by omega⟩).verts.rotate (D.rot ⟨m.1 + 1, by omega⟩)).length),
+        ((D.ringCyc ⟨m.1 + 1, by omega⟩).verts.rotate (D.rot ⟨m.1 + 1, by omega⟩))[t]'ht = v ∧
+        ((D.cLo ⟨m.1 + 1, by omega⟩ ⟨sk + 15 - m.1, by omega⟩ ≤ t ∧ t ≤ cc_maxNodeIdx_X hS hCyl (by omega) hP D ⟨m.1 + 1, by omega⟩ ⟨sk + 16, by omega⟩) ∨
+         (D.cLo ⟨m.1 + 1, by omega⟩ ⟨w + (sk + 15 - m.1), by omega⟩ ≤ t ∧ t ≤ cc_maxNodeIdx_Y hS hCyl (by omega) hP D ⟨m.1 + 1, by omega⟩ ⟨sk + 16, by omega⟩)))
+    (hR_loc : ∀ m : Fin 15, ∀ v ∈ DetR m, v ∈ (D.pO ⟨sk + 20 + w' + 3 + m.1, by omega⟩).verts ∨
+      ∃ (t : ℕ) (ht : t < ((D.ringCyc ⟨m.1 + 1, by omega⟩).verts.rotate (D.rot ⟨m.1 + 1, by omega⟩)).length),
+        ((D.ringCyc ⟨m.1 + 1, by omega⟩).verts.rotate (D.rot ⟨m.1 + 1, by omega⟩))[t]'ht = v ∧
+        ((cc_minNodeIdx_X hS hCyl (by omega) hP D ⟨m.1 + 1, by omega⟩ ⟨sk + 20 + w' + 2, by omega⟩ ≤ t ∧ t ≤ D.cHi ⟨m.1 + 1, by omega⟩ ⟨sk + 20 + w' + 3 + m.1, by omega⟩) ∨
+         (cc_minNodeIdx_Y hS hCyl (by omega) hP D ⟨m.1 + 1, by omega⟩ ⟨sk + 20 + w' + 2, by omega⟩ ≤ t ∧ t ≤ D.cHi ⟨m.1 + 1, by omega⟩ ⟨w + (sk + 20 + w' + 3 + m.1), by omega⟩))) :
+    (∀ m₁ m₂ : Fin 15, m₁ ≠ m₂ → ∀ v ∈ DetL m₁, v ∉ DetL m₂) ∧
+    (∀ m₁ m₂ : Fin 15, m₁ ≠ m₂ → ∀ v ∈ DetR m₁, v ∉ DetR m₂) ∧
+    (∀ m₁ m₂ : Fin 15, ∀ v ∈ DetL m₁, v ∉ DetR m₂) := by
+  have hw2 : 2 ≤ w := by omega
+  let colCutL : Fin w := ⟨sk + 16, by omega⟩
+  let colCutR : Fin w := ⟨sk + 20 + w' + 2, by omega⟩
+  let ringOf (m : Fin 15) : Fin s := ⟨m.1 + 1, by omega⟩
+  let colL (m : Fin 15) : Fin w := ⟨sk + 15 - m.1, by omega⟩
+  let colR (m : Fin 15) : Fin w := ⟨sk + 20 + w' + 3 + m.1, by omega⟩
+  have hLL_lt : ∀ a b : Fin 15, a.1 < b.1 → ∀ v ∈ DetL a, v ∉ DetL b := by
+    intro a b hab v hva hvb
+    rcases hL_loc b v hvb with hvPb | ⟨t, ht, rfl, _⟩
+    · rcases hL_loc a v hva with hvPa | ⟨t, ht, rfl, htr⟩
+      · exact Set.disjoint_left.mp (D.hpO_disj (colL a) (colL b) (fun h => by have := congrArg Fin.val h; dsimp only [colL] at this; omega)) hvPa hvPb
+      · have huL_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D (ringOf a) colCutL
+        have h1 := cc_c_lt D (ringOf a) (i := (colL b).1) (j := (colL a).1) (by dsimp only [colL]; omega) (by omega)
+        have h2 := cc_c_lt D (ringOf a) (i := (colL b).1) (j := w + (colL a).1) (by dsimp only [colL]; omega) (by omega)
+        have h3 := lt_of_le_of_lt huL_sp.2.1 (cc_c_lt D (ringOf a) (i := colCutL.1) (j := w + (colL b).1) (by dsimp only [colCutL, colL]; omega) (by omega))
+        have h4 := cc_c_lt D (ringOf a) (i := w + (colL b).1) (j := w + (colL a).1) (by dsimp only [colL]; omega) (by omega)
+        exact cc_disj_ivl_2x2 (cc_ring_col_idx_eq D (ringOf a) (colL b) ht hvPb) htr
+          (Or.inl h1) (Or.inl h2) (Or.inr h3) (Or.inl h4)
+    · exact hCI_disj_C (show ringOf a < ringOf b from Fin.mk_lt_mk.mpr (by omega)) _ (hL_CI a _ hva)
+        ((D.hringCyc_verts _ _).mp (List.mem_rotate.mp (List.getElem_mem ht)))
+  have hRR_lt : ∀ a b : Fin 15, a.1 < b.1 → ∀ v ∈ DetR a, v ∉ DetR b := by
+    intro a b hab v hva hvb
+    rcases hR_loc b v hvb with hvPb | ⟨t, ht, rfl, _⟩
+    · rcases hR_loc a v hva with hvPa | ⟨t, ht, rfl, htr⟩
+      · exact Set.disjoint_left.mp (D.hpO_disj (colR a) (colR b) (fun h => by have := congrArg Fin.val h; dsimp only [colR] at this; omega)) hvPa hvPb
+      · have hvR_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf a) colCutR
+        have h1 := cc_c_lt D (ringOf a) (i := (colR a).1) (j := (colR b).1) (by dsimp only [colR]; omega) (by omega)
+        have h2 := lt_of_lt_of_le (cc_c_lt D (ringOf a) (i := (colR b).1) (j := w + colCutR.1) (by have := (colR b).2; omega) (by omega)) hvR_sp.1
+        have h3 := cc_c_lt D (ringOf a) (i := (colR a).1) (j := w + (colR b).1) (by have := (colR a).2; omega) (by omega)
+        have h4 := cc_c_lt D (ringOf a) (i := w + (colR a).1) (j := w + (colR b).1) (by dsimp only [colR]; omega) (by omega)
+        exact cc_disj_ivl_2x2 (cc_ring_col_idx_eq D (ringOf a) (colR b) ht hvPb) htr
+          (Or.inr h1) (Or.inl h2) (Or.inr h3) (Or.inr h4)
+    · exact hCI_disj_C (show ringOf a < ringOf b from Fin.mk_lt_mk.mpr (by omega)) _ (hR_CI a _ hva)
+        ((D.hringCyc_verts _ _).mp (List.mem_rotate.mp (List.getElem_mem ht)))
+  refine ⟨fun m₁ m₂ hne v h1 h2 => (lt_or_gt_of_ne (Fin.val_ne_of_ne hne)).elim (fun h => hLL_lt _ _ h v h1 h2) (fun h => hLL_lt _ _ h v h2 h1),
+    fun m₁ m₂ hne v h1 h2 => (lt_or_gt_of_ne (Fin.val_ne_of_ne hne)).elim (fun h => hRR_lt _ _ h v h1 h2) (fun h => hRR_lt _ _ h v h2 h1), ?_⟩
+  intro m₁ m₂ v h1 h2
+  rcases hL_loc m₁ v h1 with hvPL | ⟨t1, ht1, rfl, hr1⟩
+  · rcases hR_loc m₂ v h2 with hvPR | ⟨t2, ht2, rfl, hr2⟩
+    · exact Set.disjoint_left.mp (D.hpO_disj (colL m₁) (colR m₂) (fun h => by have := congrArg Fin.val h; dsimp only [colL, colR] at this; omega)) hvPL hvPR
+    · have huR_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D (ringOf m₂) colCutR
+      have hvR_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf m₂) colCutR
+      have h1' := lt_of_lt_of_le (cc_c_lt D (ringOf m₂) (i := (colL m₁).1) (j := colCutR.1) (by dsimp only [colL, colCutR]; omega) (by omega)) huR_sp.1
+      have h2' := lt_of_lt_of_le (cc_c_lt D (ringOf m₂) (i := (colL m₁).1) (j := w + colCutR.1) (by dsimp only [colL, colCutR]; omega) (by omega)) hvR_sp.1
+      have h3' := cc_c_lt D (ringOf m₂) (i := (colR m₂).1) (j := w + (colL m₁).1) (by have := (colR m₂).2; omega) (by omega)
+      have h4' := lt_of_lt_of_le (cc_c_lt D (ringOf m₂) (i := w + (colL m₁).1) (j := w + colCutR.1) (by dsimp only [colL, colCutR]; omega) (by omega)) hvR_sp.1
+      exact cc_disj_ivl_2x2 (cc_ring_col_idx_eq D (ringOf m₂) (colL m₁) ht2 hvPL) hr2
+        (Or.inl h1') (Or.inl h2') (Or.inr h3') (Or.inl h4')
+  · rcases hR_loc m₂ _ h2 with hvPR | ⟨t2, ht2, heq2, hr2⟩
+    · have huL_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D (ringOf m₁) colCutL
+      have hvL_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf m₁) colCutL
+      have h1' := lt_of_le_of_lt huL_sp.2.1 (cc_c_lt D (ringOf m₁) (i := colCutL.1) (j := (colR m₂).1) (by dsimp only [colCutL, colR]; omega) (by omega))
+      have h2' := cc_c_lt D (ringOf m₁) (i := (colR m₂).1) (j := w + (colL m₁).1) (by have := (colR m₂).2; omega) (by omega)
+      have h3' := lt_of_le_of_lt huL_sp.2.1 (cc_c_lt D (ringOf m₁) (i := colCutL.1) (j := w + (colR m₂).1) (by dsimp only [colCutL, colR]; omega) (by omega))
+      have h4' := lt_of_le_of_lt hvL_sp.2.1 (cc_c_lt D (ringOf m₁) (i := w + colCutL.1) (j := w + (colR m₂).1) (by dsimp only [colCutL, colR]; omega) (by omega))
+      exact cc_disj_ivl_2x2 (cc_ring_col_idx_eq D (ringOf m₁) (colR m₂) ht1 hvPR) hr1
+        (Or.inr h1') (Or.inl h2') (Or.inr h3') (Or.inr h4')
+    · have hm_eq : m₁ = m₂ := by
+        by_contra hne
+        have hc1 := (D.hringCyc_verts (ringOf m₁) _).mp (List.mem_rotate.mp (List.getElem_mem ht1))
+        have hc2 := heq2 ▸ (D.hringCyc_verts (ringOf m₂) _).mp (List.mem_rotate.mp (List.getElem_mem ht2))
+        exact Set.disjoint_left.mp (hN.disjoint (ringOf m₁) (ringOf m₂) (fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp only [ringOf] at this; omega)))) hc1 hc2
+      subst hm_eq
+      have hnd : ((D.ringCyc (ringOf m₁)).verts.rotate (D.rot (ringOf m₁))).Nodup :=
+        List.nodup_rotate.mpr (D.hringCyc_isCycle (ringOf m₁)).2.2.1
+      have hteq : t2 = t1 := (hnd.getElem_inj_iff).mp heq2
+      have huL_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D (ringOf m₁) colCutL
+      have hvL_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf m₁) colCutL
+      have huR_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D (ringOf m₁) colCutR
+      have hvR_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf m₁) colCutR
+      have h1' := lt_of_le_of_lt huL_sp.2.1 (lt_of_lt_of_le (cc_c_lt D (ringOf m₁) (i := colCutL.1) (j := colCutR.1) (by dsimp only [colCutL, colCutR]; omega) (by omega)) huR_sp.1)
+      have h2' := lt_of_le_of_lt huL_sp.2.1 (lt_of_lt_of_le (cc_c_lt D (ringOf m₁) (i := colCutL.1) (j := w + colCutR.1) (by dsimp only [colCutL, colCutR]; omega) (by omega)) hvR_sp.1)
+      have h3' := cc_c_lt D (ringOf m₁) (i := (colR m₁).1) (j := w + (colL m₁).1) (by have := (colR m₁).2; omega) (by omega)
+      have h4' := lt_of_le_of_lt hvL_sp.2.1 (lt_of_lt_of_le (cc_c_lt D (ringOf m₁) (i := w + colCutL.1) (j := w + colCutR.1) (by dsimp only [colCutL, colCutR]; omega) (by omega)) hvR_sp.1)
+      exact cc_disj_ivl_2x2 hr1 (hteq ▸ hr2) (Or.inl h1') (Or.inl h2') (Or.inr h3') (Or.inl h4')
+
 /-- **30-detour package for crosscap Case 2:**
 Constructs 30 pairwise vertex-disjoint simple paths `DetL m : uL_nd (m+1) ↔ vL_nd (m+1)` and
 `DetR m : uR_nd (m+1) ↔ vR_nd (m+1)` (`m : Fin 15`) inside `CI_{m+1}` using columns
@@ -1383,495 +1974,18 @@ public lemma cc_nonFlat_detour_package {S : Society} {R : Rendition} {T : Traced
       (∀ m₁ m₂ : Fin 15, ∀ v ∈ DetL m₁, v ∉ DetR m₂) := by
   classical
   intro hw2 r15 CI15 colCutL colCutR SZ XQ YQ radCol ringOf colL colR uL vL uR vR
-  have hL2 : ∀ r : Fin s, 2 ≤ (D.ringCyc r).verts.length := fun r => by
-    have h0 := D.hc_bounds r ⟨0, by omega⟩
-    have h1 := D.hc_bounds r ⟨1, by omega⟩
-    have hs01 := D.hc_strict r (show (⟨0, by omega⟩ : Fin (2 * w)) < ⟨1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-    omega
-  have hradCol_bounds : ∀ i : Fin 5, sk + 17 ≤ (radCol i).1 ∧ (radCol i).1 ≤ sk + 20 + w' + 1 := by
-    intro i; fin_cases i <;> simp [radCol] <;> omega
   obtain ⟨hpO_out_strip, hArc_out_strip⟩ :=
     cc_nonFlat_outside_strip hS hCyl hs17 hP D hZ_CI0 hpO_noZ hw' hsk_hi hclean hQ_len hQ_props hQ_cc hIso
-  have hCI_sub_CI15 : ∀ (r : Fin s), r.1 ≤ 15 →
-      (T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (C r)).verts ⊆ CI15.verts := by
-    intro r hr v hv
-    by_cases he : r.1 = 15
-    · have : r = r15 := Fin.ext he; subst this; exact hv
-    · have hlt : r < r15 := Fin.mk_lt_mk.mpr (by omega)
-      have hmono := (hN.fullTrace_inner_mono arcChoice (le_of_lt hlt)).1
-      rcases hv with hI | hC
-      · exact Or.inl (hmono hI)
-      · have hnotO : v ∉ (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r15) (hN.avoids_center r15))).verts := fun hO =>
-          Set.disjoint_left.mp (T.lemma_10_3_part1 hR hCyl arcChoice hN hlt).1 (Or.inr hC) (Or.inl hO)
-        have hv_lt := (hN.grounded r).1.2.2.2.2.1 v hC
-        have hpart : v ∈ (T.innerSubgraph arcChoice (T.fullTrace hR (hN.grounded r15) (hN.avoids_center r15))).verts ∪
-            (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r15) (hN.avoids_center r15))).verts := by
-          rw [(T.inner_outer_partition hR hCyl arcChoice
-            (T.fullTrace_isCycle hR (hN.grounded r15) (hN.avoids_center r15)) (hN.separates r15)).2.2.2.1]
-          exact hv_lt
-        exact Or.inl (hpart.resolve_right hnotO)
-  have hCI_disj_C : ∀ {r₁ r₂ : Fin s}, r₁ < r₂ →
-      ∀ v ∈ (T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r₁) (hN.avoids_center r₁)) (C r₁)).verts,
-      v ∉ (C r₂).verts := fun hlt v hv1 hv2 =>
-    Set.disjoint_left.mp (T.lemma_10_3_part1 hR hCyl arcChoice hN hlt).1 hv1 (Or.inr hv2)
-  -- Build `DetL m` (from `uL m` backward on `C r` to `xHi (colL m) r`, along `pO (colL m)` to `yLo`, forward on `C r` to `vL m`)!
-  have hbuild_L : ∀ m : Fin 15,
-      let r := ringOf m; let col := colL m
-      let CIr := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (C r)
-      ∃ Det : List ℕ, IsSimplePath S.graph.adj Det ∧ Det.head? = some (uL m) ∧ Det.getLast? = some (vL m) ∧
-        (∀ v ∈ Det, v ∈ CIr.verts ∧ v < S.graph.n) ∧
-        (∀ v ∈ Det, v ∈ (D.pO col).verts ∨
-          ∃ (t : ℕ) (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
-            ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht = v ∧
-            ((D.cLo r ⟨col.1, by omega⟩ ≤ t ∧ t ≤ cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL) ∨
-             (D.cLo r ⟨w + col.1, by omega⟩ ≤ t ∧ t ≤ cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL))) ∧
-        (∀ v ∈ pathInner Det, v ∉ (stripSubgraph SZ Q XQ YQ).verts ∧
-          (∀ i : Fin 5, v ∉ (D.pO (radCol i)).verts) ∧
-          (∀ (r' : Fin s) (_hr' : 0 < r'.1) (t : ℕ) (ht : t < ((D.ringCyc r').verts.rotate (D.rot r')).length),
-            ((D.ringCyc r').verts.rotate (D.rot r'))[t]'ht = v →
-            ¬ (cc_maxNodeIdx_X hS hCyl hw2 hP D r' colCutL ≤ t ∧ t ≤ cc_minNodeIdx_X hS hCyl hw2 hP D r' colCutR) ∧
-            ¬ (cc_maxNodeIdx_Y hS hCyl hw2 hP D r' colCutL ≤ t ∧ t ≤ cc_minNodeIdx_Y hS hCyl hw2 hP D r' colCutR))) := by
-    intro m r col CIr
-    let ov := (D.ringCyc r).verts.rotate (D.rot r)
-    have hnd : ov.Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
-    have hlen : ov.length = (D.ringCyc r).verts.length := by simp [ov]
-    have hord := D.hxy_ord col r
-    have hcol_lt : col.1 < colCutL.1 := by dsimp only [col, colL, colCutL]; omega
-    have huL_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r colCutL
-    have hvL_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r colCutL
-    set tu := cc_maxNodeIdx_X hS hCyl hw2 hP D r colCutL
-    set tv := cc_maxNodeIdx_Y hS hCyl hw2 hP D r colCutL
-    obtain ⟨t1, ht1_lo, ht1_hi, ht1_lt, ht1_eq⟩ := (D.hc_mem_X r col _).mp ⟨D.xHi col r, hord.1, le_rfl, by omega, rfl⟩
-    obtain ⟨t2, ht2_lo, ht2_hi, ht2_lt, ht2_eq⟩ := (D.hc_mem_Y r col _).mp ⟨D.yLo col r, le_rfl, hord.2.2.2.1, by omega, rfl⟩
-    have ht1_lt_tu : t1 < tu := by
-      have := D.hc_strict r (show (⟨col.1, by omega⟩ : Fin (2 * w)) < ⟨colCutL.1, by omega⟩ from Fin.mk_lt_mk.mpr hcol_lt); omega
-    have ht2_lt_tv : t2 < tv := by
-      have := D.hc_strict r (show (⟨w + col.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega)); omega
-    have htu_lt_t2 : tu < t2 := by
-      have := D.hc_strict r (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + col.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL]; omega)); omega
-    have htu_lt_C : tu < (D.ringCyc r).verts.length := by have := D.hc_bounds r ⟨colCutL.1, by omega⟩; omega
-    have htv_lt_C : tv < (D.ringCyc r).verts.length := by have := D.hc_bounds r ⟨w + colCutL.1, by omega⟩; omega
-    obtain ⟨hA1p, hA1h, hA1t, hA1m⟩ := cycle_arc_simplePath (D.hringCyc_isCycle r) (hL2 r) (D.rot r) t1 tu (by omega) htu_lt_C
-    obtain ⟨hA2p, hA2h, hA2t, hA2m⟩ := cycle_arc_simplePath (D.hringCyc_isCycle r) (hL2 r) (D.rot r) t2 tv (by omega) htv_lt_C
-    let Arc1 := (List.ofFn fun d : Fin (tu - t1 + 1) => ov[t1 + d.1]'(by rw [hlen]; omega)).reverse
-    let Mid := (pathSlice (D.pO col) (D.xHi col r) (D.yLo col r) (by omega) (by omega)).verts
-    let Arc2 := List.ofFn fun d : Fin (tv - t2 + 1) => ov[t2 + d.1]'(by rw [hlen]; omega)
-    have hArc1p := isSimplePath_reverse_nf hA1p
-    have hMidp : IsSimplePath S.graph.adj Mid := path_isSimplePath_nf (pathSlice_isPathIn (D.hpO_path col).1 _ _)
-    have hMidh : Mid.head? = some ((D.pO col).verts[D.xHi col r]'(by omega)) :=
-      (path_head_eq_nf hMidp.1).trans (congrArg some (pathSlice_first _ _))
-    have hMidt : Mid.getLast? = some ((D.pO col).verts[D.yLo col r]'(by omega)) :=
-      (path_getLast_eq_nf hMidp.1).trans (congrArg some (pathSlice_last _ _))
-    have hArc1h : Arc1.head? = some (uL m) := by rw [List.head?_reverse, hA1t]
-    have hArc1t : Arc1.getLast? = some ((D.pO col).verts[D.xHi col r]'(by omega)) := by rw [List.getLast?_reverse, hA1h, ht1_eq]
-    have hArc2h : Arc2.head? = some ((D.pO col).verts[D.yLo col r]'(by omega)) := hA2h.trans (congrArg some ht2_eq)
-    have hArc2t : Arc2.getLast? = some (vL m) := hA2t
-    have hMid_C : ∀ x ∈ Mid, x ∈ (C r).verts → x = (D.pO col).verts[D.xHi col r]'(by omega) ∨ x = (D.pO col).verts[D.yLo col r]'(by omega) := by
-      intro x hx hxC; rcases (pathSlice_verts_mem _ _ x).mp hx with ⟨k, hk1, hk2, hklt, rfl⟩
-      rcases (D.hxy_mem_C col r k hklt).mp hxC with hX | hY
-      · left; congr 1; omega
-      · right; congr 1; omega
-    have hA1_Mid : ∀ x ∈ Arc1, x ∈ Mid → x = (D.pO col).verts[D.xHi col r]'(by omega) := by
-      intro x hx1 hxM; obtain ⟨t, _, ht2', ht_lt, rfl⟩ := (hA1m x).mp (List.mem_reverse.mp hx1)
-      have hxC : ov[t]'ht_lt ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
-      rcases hMid_C _ hxM hxC with h | h
-      · exact h
-      · exfalso; have := (hnd.getElem_inj_iff).mp (h.trans ht2_eq.symm); omega
-    obtain ⟨hAMp, hAMh, hAMt, hAMm, _⟩ := simplePath_splice_nf hArc1p hMidp hArc1t hMidh hA1_Mid
-    have hAM_A2 : ∀ x ∈ Arc1 ++ Mid.tail, x ∈ Arc2 → x = (D.pO col).verts[D.yLo col r]'(by omega) := by
-      intro x hxAM hx2; obtain ⟨t, ht1', _, ht_lt, rfl⟩ := (hA2m x).mp hx2
-      rcases (hAMm _).mp hxAM with hx1 | hxM
-      · exfalso; obtain ⟨t', _, ht2'', _, heq⟩ := (hA1m _).mp (List.mem_reverse.mp hx1)
-        have := (hnd.getElem_inj_iff).mp heq; omega
-      · have hxC : ov[t]'ht_lt ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
-        rcases hMid_C _ hxM hxC with h | h
-        · exfalso; have := (hnd.getElem_inj_iff).mp (h.trans ht1_eq.symm); omega
-        · exact h
-    obtain ⟨hDp, hDh, hDt, hDm, _⟩ := simplePath_splice_nf hAMp hA2p (hAMt.trans hMidt) hArc2h hAM_A2
-    let Det := (Arc1 ++ Mid.tail) ++ Arc2.tail
-    refine ⟨Det, hDp, hDh.trans (hAMh.trans hArc1h), hDt.trans hArc2t, fun v hv => ?_, fun v hv => ?_, fun v hv => ?_⟩
-    · rcases (hDm v).mp hv with hvAM | hv2
-      · rcases (hAMm v).mp hvAM with hv1 | hvM
-        · obtain ⟨t, _, _, ht_lt, rfl⟩ := (hA1m v).mp (List.mem_reverse.mp hv1)
-          have hvC := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
-          exact ⟨Or.inr hvC, (hN.grounded r).1.2.2.2.2.1 _ hvC⟩
-        · rcases (pathSlice_verts_mem _ _ v).mp hvM with ⟨k, hk1, hk2, hklt, rfl⟩
-          exact ⟨D.hxy_closedInner col r k hklt ⟨by omega, by omega⟩, (D.hpO_path col).1.2.2.2.1 _ (List.getElem_mem hklt)⟩
-      · obtain ⟨t, _, _, ht_lt, rfl⟩ := (hA2m v).mp hv2
-        have hvC := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
-        exact ⟨Or.inr hvC, (hN.grounded r).1.2.2.2.2.1 _ hvC⟩
-    · rcases (hDm v).mp hv with hvAM | hv2
-      · rcases (hAMm v).mp hvAM with hv1 | hvM
-        · right; obtain ⟨t, h1, h2, ht, rfl⟩ := (hA1m v).mp (List.mem_reverse.mp hv1)
-          exact ⟨t, ht, rfl, Or.inl ⟨by omega, h2⟩⟩
-        · left; rcases (pathSlice_verts_mem _ _ v).mp hvM with ⟨_, _, _, hklt, rfl⟩; exact List.getElem_mem hklt
-      · right; obtain ⟨t, h1, h2, ht, rfl⟩ := (hA2m v).mp hv2
-        exact ⟨t, ht, rfl, Or.inr ⟨by omega, h2⟩⟩
-    · obtain ⟨hvD, hvu, hvv⟩ := (mem_pathInner_iff_nf hDp.2.1 (hDh.trans (hAMh.trans hArc1h)) (hDt.trans hArc2t) v).mp hv
-      have hcol_c : col ∉ 𝒴 := by
-        have heq : col = ⟨sk + (15 - m.1), by omega⟩ := Fin.ext (by dsimp only [col, colL]; omega)
-        rw [heq]; exact hclean (15 - m.1) (by omega) (by omega)
-      have hv_case : v ∈ (D.pO col).verts ∨
-          ∃ (t : ℕ) (ht : t < ov.length), ov[t]'ht = v ∧
-            ((D.cLo r ⟨col.1, by omega⟩ ≤ t ∧ t < tu) ∨ (D.cLo r ⟨w + col.1, by omega⟩ ≤ t ∧ t < tv)) := by
-        rcases (hDm v).mp hvD with hvAM | hv2
-        · rcases (hAMm v).mp hvAM with hv1 | hvM
-          · right; obtain ⟨t, h1, h2, ht, rfl⟩ := (hA1m v).mp (List.mem_reverse.mp hv1)
-            have hlt : t < tu := lt_of_le_of_ne h2 fun heq => hvu (by dsimp only [uL, r]; congr 1)
-            exact ⟨t, ht, rfl, Or.inl ⟨by omega, hlt⟩⟩
-          · left; rcases (pathSlice_verts_mem _ _ v).mp hvM with ⟨_, _, _, hklt, rfl⟩; exact List.getElem_mem hklt
-        · right; obtain ⟨t, h1, h2, ht, rfl⟩ := (hA2m v).mp hv2
-          have hlt : t < tv := lt_of_le_of_ne h2 fun heq => hvv (by dsimp only [vL, r]; congr 1)
-          exact ⟨t, ht, rfl, Or.inr ⟨by omega, hlt⟩⟩
-      refine ⟨?_, ?_, ?_⟩
-      · rcases hv_case with hP_v | ⟨t, ht, rfl, htr⟩
-        · exact hpO_out_strip col hcol_c (Or.inl (by dsimp only [col, colL]; omega)) v hP_v
-        · refine hArc_out_strip r (by dsimp only [r, ringOf]; omega) t ht ?_
-          rcases htr with ⟨_, h2⟩ | ⟨h1, h2⟩
-          · left
-            have := D.hc_strict r (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨sk + 17, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL]; omega))
-            omega
-          · right; left
-            have h1' := D.hc_strict r (show (⟨sk + 20 + w' + 1, by omega⟩ : Fin (2 * w)) < ⟨w + col.1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-            have h2' := D.hc_strict r (show (⟨w + colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + (sk + 17), by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL]; omega))
-            omega
-      · intro i hvR
-        rcases hv_case with hP_v | ⟨t, ht, rfl, htr⟩
-        · have hne : col ≠ radCol i := fun h => by
-            have hval := congrArg Fin.val h; have hb := hradCol_bounds i; dsimp only [col, colL] at hval; omega
-          exact Set.disjoint_left.mp (D.hpO_disj col (radCol i) hne) hP_v hvR
-        · have hxC : ov[t]'ht ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht))
-          rcases List.mem_iff_getElem.mp hvR with ⟨k, hk, heq⟩
-          have hb := hradCol_bounds i
-          rcases (D.hxy_mem_C (radCol i) r k hk).mp (heq ▸ hxC) with hX | hY
-          · obtain ⟨t', ht1', ht2', _, heqt⟩ := (D.hc_mem_X r (radCol i) _).mp ⟨k, hX.1, hX.2, hk, heq⟩
-            have := (hnd.getElem_inj_iff).mp heqt
-            have h1 := D.hc_strict r (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨(radCol i).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL]; omega))
-            have h2 := D.hc_strict r (show (⟨(radCol i).1, by omega⟩ : Fin (2 * w)) < ⟨w + col.1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := (radCol i).2; omega))
-            omega
-          · obtain ⟨t', ht1', ht2', _, heqt⟩ := (D.hc_mem_Y r (radCol i) _).mp ⟨k, hY.1, hY.2, hk, heq⟩
-            have := (hnd.getElem_inj_iff).mp heqt
-            have h1 := D.hc_strict r (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + (radCol i).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL]; omega))
-            have h2 := D.hc_strict r (show (⟨w + colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + (radCol i).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL]; omega))
-            omega
-      · intro r' hr' t' ht' heqv
-        have huL'_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r' colCutL
-        have huR'_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D r' colCutR
-        have hvL'_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r' colCutL
-        have hvR'_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r' colCutR
-        rcases hv_case with hP_v | ⟨t, ht, rfl, htr⟩
-        · have hvC' : v ∈ (C r').verts := heqv ▸ (D.hringCyc_verts r' _).mp (List.mem_rotate.mp (List.getElem_mem ht'))
-          have hnd' : ((D.ringCyc r').verts.rotate (D.rot r')).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r').2.2.1
-          rcases List.mem_iff_getElem.mp hP_v with ⟨k, hk, heqk⟩
-          rcases (D.hxy_mem_C col r' k hk).mp (heqk ▸ hvC') with hX | hY
-          · obtain ⟨t0, _, ht20, _, heqt⟩ := (D.hc_mem_X r' col _).mp ⟨k, hX.1, hX.2, hk, heqk⟩
-            have := (hnd'.getElem_inj_iff).mp (heqt.trans heqv.symm)
-            have h1 := D.hc_strict r' (show (⟨col.1, by omega⟩ : Fin (2 * w)) < ⟨colCutL.1, by omega⟩ from Fin.mk_lt_mk.mpr hcol_lt)
-            have h2 := D.hc_strict r' (show (⟨col.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-            omega
-          · obtain ⟨t0, ht10, ht20, _, heqt⟩ := (D.hc_mem_Y r' col _).mp ⟨k, hY.1, hY.2, hk, heqk⟩
-            have := (hnd'.getElem_inj_iff).mp (heqt.trans heqv.symm)
-            have h1 := D.hc_strict r' (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + col.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR]; omega))
-            have h2 := D.hc_strict r' (show (⟨w + col.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-            omega
-        · have hr_eq : r' = r := by
-            by_contra hne
-            have hc1 : ov[t]'ht ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht))
-            have hc2 : ov[t]'ht ∈ (C r').verts := heqv ▸ (D.hringCyc_verts r' _).mp (List.mem_rotate.mp (List.getElem_mem ht'))
-            exact Set.disjoint_left.mp (hN.disjoint r r' (Ne.symm hne)) hc1 hc2
-          subst hr_eq
-          have := (hnd.getElem_inj_iff).mp heqv
-          have h1 := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + col.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR]; omega))
-          have h2 := D.hc_strict r (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-          omega
-  -- Build `DetR m` (from `uR m` forward on `C r` to `xHi (colR m) r`, along `pO (colR m)` to `yLo`, backward on `C r` to `vR m`)!
-  have hbuild_R : ∀ m : Fin 15,
-      let r := ringOf m; let col := colR m
-      let CIr := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r) (hN.avoids_center r)) (C r)
-      ∃ Det : List ℕ, IsSimplePath S.graph.adj Det ∧ Det.head? = some (uR m) ∧ Det.getLast? = some (vR m) ∧
-        (∀ v ∈ Det, v ∈ CIr.verts ∧ v < S.graph.n) ∧
-        (∀ v ∈ Det, v ∈ (D.pO col).verts ∨
-          ∃ (t : ℕ) (ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
-            ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht = v ∧
-            ((cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR ≤ t ∧ t ≤ D.cHi r ⟨col.1, by omega⟩) ∨
-             (cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR ≤ t ∧ t ≤ D.cHi r ⟨w + col.1, by omega⟩))) ∧
-        (∀ v ∈ pathInner Det, v ∉ (stripSubgraph SZ Q XQ YQ).verts ∧
-          (∀ i : Fin 5, v ∉ (D.pO (radCol i)).verts) ∧
-          (∀ (r' : Fin s) (_hr' : 0 < r'.1) (t : ℕ) (ht : t < ((D.ringCyc r').verts.rotate (D.rot r')).length),
-            ((D.ringCyc r').verts.rotate (D.rot r'))[t]'ht = v →
-            ¬ (cc_maxNodeIdx_X hS hCyl hw2 hP D r' colCutL ≤ t ∧ t ≤ cc_minNodeIdx_X hS hCyl hw2 hP D r' colCutR) ∧
-            ¬ (cc_maxNodeIdx_Y hS hCyl hw2 hP D r' colCutL ≤ t ∧ t ≤ cc_minNodeIdx_Y hS hCyl hw2 hP D r' colCutR))) := by
-    intro m r col CIr
-    let ov := (D.ringCyc r).verts.rotate (D.rot r)
-    have hnd : ov.Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
-    have hlen : ov.length = (D.ringCyc r).verts.length := by simp [ov]
-    have hord := D.hxy_ord col r
-    have hR_lt_col : colCutR.1 < col.1 := by dsimp only [col, colR, colCutR]; omega
-    have huR_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D r colCutR
-    have hvR_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r colCutR
-    set tu := cc_minNodeIdx_X hS hCyl hw2 hP D r colCutR
-    set tv := cc_minNodeIdx_Y hS hCyl hw2 hP D r colCutR
-    obtain ⟨t1, ht1_lo, ht1_hi, ht1_lt, ht1_eq⟩ := (D.hc_mem_X r col _).mp ⟨D.xHi col r, hord.1, le_rfl, by omega, rfl⟩
-    obtain ⟨t2, ht2_lo, ht2_hi, ht2_lt, ht2_eq⟩ := (D.hc_mem_Y r col _).mp ⟨D.yLo col r, le_rfl, hord.2.2.2.1, by omega, rfl⟩
-    have htu_lt_t1 : tu < t1 := by
-      have := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨col.1, by omega⟩ from Fin.mk_lt_mk.mpr hR_lt_col); omega
-    have htv_lt_t2 : tv < t2 := by
-      have := D.hc_strict r (show (⟨w + colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + col.1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega)); omega
-    have ht1_lt_tv : t1 < tv := by
-      have := D.hc_strict r (show (⟨col.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := col.2; omega)); omega
-    obtain ⟨hA1p, hA1h, hA1t, hA1m⟩ := cycle_arc_simplePath (D.hringCyc_isCycle r) (hL2 r) (D.rot r) tu t1 (by omega) (by rw [← hlen]; exact ht1_lt)
-    obtain ⟨hA2p, hA2h, hA2t, hA2m⟩ := cycle_arc_simplePath (D.hringCyc_isCycle r) (hL2 r) (D.rot r) tv t2 (by omega) (by rw [← hlen]; exact ht2_lt)
-    let Arc1 := List.ofFn fun d : Fin (t1 - tu + 1) => ov[tu + d.1]'(lt_of_le_of_lt (by have := d.2; omega) ht1_lt)
-    let Mid := (pathSlice (D.pO col) (D.xHi col r) (D.yLo col r) (by omega) (by omega)).verts
-    let Arc2 := (List.ofFn fun d : Fin (t2 - tv + 1) => ov[tv + d.1]'(lt_of_le_of_lt (by have := d.2; omega) ht2_lt)).reverse
-    have hArc2p := isSimplePath_reverse_nf hA2p
-    have hMidp : IsSimplePath S.graph.adj Mid := path_isSimplePath_nf (pathSlice_isPathIn (D.hpO_path col).1 _ _)
-    have hMidh : Mid.head? = some ((D.pO col).verts[D.xHi col r]'(by omega)) :=
-      (path_head_eq_nf hMidp.1).trans (congrArg some (pathSlice_first _ _))
-    have hMidt : Mid.getLast? = some ((D.pO col).verts[D.yLo col r]'(by omega)) :=
-      (path_getLast_eq_nf hMidp.1).trans (congrArg some (pathSlice_last _ _))
-    have hArc1h : Arc1.head? = some (uR m) := hA1h
-    have hArc1t : Arc1.getLast? = some ((D.pO col).verts[D.xHi col r]'(by omega)) := hA1t.trans (congrArg some ht1_eq)
-    have hArc2h : Arc2.head? = some ((D.pO col).verts[D.yLo col r]'(by omega)) := by rw [List.head?_reverse, hA2t, ht2_eq]
-    have hArc2t : Arc2.getLast? = some (vR m) := by rw [List.getLast?_reverse, hA2h]
-    have hMid_C : ∀ x ∈ Mid, x ∈ (C r).verts → x = (D.pO col).verts[D.xHi col r]'(by omega) ∨ x = (D.pO col).verts[D.yLo col r]'(by omega) := by
-      intro x hx hxC; rcases (pathSlice_verts_mem _ _ x).mp hx with ⟨k, hk1, hk2, hklt, rfl⟩
-      rcases (D.hxy_mem_C col r k hklt).mp hxC with hX | hY
-      · left; congr 1; omega
-      · right; congr 1; omega
-    have hA1_Mid : ∀ x ∈ Arc1, x ∈ Mid → x = (D.pO col).verts[D.xHi col r]'(by omega) := by
-      intro x hx1 hxM; obtain ⟨t, _, ht2', ht_lt, rfl⟩ := (hA1m x).mp hx1
-      have hxC : ov[t]'ht_lt ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
-      rcases hMid_C _ hxM hxC with h | h
-      · exact h
-      · exfalso; have := (hnd.getElem_inj_iff).mp (h.trans ht2_eq.symm); omega
-    obtain ⟨hAMp, hAMh, hAMt, hAMm, _⟩ := simplePath_splice_nf hA1p hMidp hArc1t hMidh hA1_Mid
-    have hAM_A2 : ∀ x ∈ Arc1 ++ Mid.tail, x ∈ Arc2 → x = (D.pO col).verts[D.yLo col r]'(by omega) := by
-      intro x hxAM hx2; obtain ⟨t, ht1', _, ht_lt, rfl⟩ := (hA2m x).mp (List.mem_reverse.mp hx2)
-      rcases (hAMm _).mp hxAM with hx1 | hxM
-      · exfalso; obtain ⟨t', _, ht2'', _, heq⟩ := (hA1m _).mp hx1
-        have := (hnd.getElem_inj_iff).mp heq; omega
-      · have hxC : ov[t]'ht_lt ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
-        rcases hMid_C _ hxM hxC with h | h
-        · exfalso; have := (hnd.getElem_inj_iff).mp (h.trans ht1_eq.symm); omega
-        · exact h
-    obtain ⟨hDp, hDh, hDt, hDm, _⟩ := simplePath_splice_nf hAMp hArc2p (hAMt.trans hMidt) hArc2h hAM_A2
-    let Det := (Arc1 ++ Mid.tail) ++ Arc2.tail
-    refine ⟨Det, hDp, hDh.trans (hAMh.trans hArc1h), hDt.trans hArc2t, fun v hv => ?_, fun v hv => ?_, fun v hv => ?_⟩
-    · rcases (hDm v).mp hv with hvAM | hv2
-      · rcases (hAMm v).mp hvAM with hv1 | hvM
-        · obtain ⟨t, _, _, ht_lt, rfl⟩ := (hA1m v).mp hv1
-          have hvC := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
-          exact ⟨Or.inr hvC, (hN.grounded r).1.2.2.2.2.1 _ hvC⟩
-        · rcases (pathSlice_verts_mem _ _ v).mp hvM with ⟨k, hk1, hk2, hklt, rfl⟩
-          exact ⟨D.hxy_closedInner col r k hklt ⟨by omega, by omega⟩, (D.hpO_path col).1.2.2.2.1 _ (List.getElem_mem hklt)⟩
-      · obtain ⟨t, _, _, ht_lt, rfl⟩ := (hA2m v).mp (List.mem_reverse.mp hv2)
-        have hvC := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht_lt))
-        exact ⟨Or.inr hvC, (hN.grounded r).1.2.2.2.2.1 _ hvC⟩
-    · rcases (hDm v).mp hv with hvAM | hv2
-      · rcases (hAMm v).mp hvAM with hv1 | hvM
-        · right; obtain ⟨t, h1, h2, ht, rfl⟩ := (hA1m v).mp hv1
-          exact ⟨t, ht, rfl, Or.inl ⟨h1, by omega⟩⟩
-        · left; rcases (pathSlice_verts_mem _ _ v).mp hvM with ⟨_, _, _, hklt, rfl⟩; exact List.getElem_mem hklt
-      · right; obtain ⟨t, h1, h2, ht, rfl⟩ := (hA2m v).mp (List.mem_reverse.mp hv2)
-        exact ⟨t, ht, rfl, Or.inr ⟨h1, by omega⟩⟩
-    · obtain ⟨hvD, hvu, hvv⟩ := (mem_pathInner_iff_nf hDp.2.1 (hDh.trans (hAMh.trans hArc1h)) (hDt.trans hArc2t) v).mp hv
-      have hcol_c : col ∉ 𝒴 := by
-        have heq : col = ⟨sk + (20 + w' + 3 + m.1), by omega⟩ := Fin.ext (by dsimp only [col, colR]; omega)
-        rw [heq]; exact hclean (20 + w' + 3 + m.1) (by omega) (by omega)
-      have hv_case : v ∈ (D.pO col).verts ∨
-          ∃ (t : ℕ) (ht : t < ov.length), ov[t]'ht = v ∧
-            ((tu < t ∧ t ≤ D.cHi r ⟨col.1, by omega⟩) ∨ (tv < t ∧ t ≤ D.cHi r ⟨w + col.1, by omega⟩)) := by
-        rcases (hDm v).mp hvD with hvAM | hv2
-        · rcases (hAMm v).mp hvAM with hv1 | hvM
-          · right; obtain ⟨t, h1, h2, ht, rfl⟩ := (hA1m v).mp hv1
-            have hgt : tu < t := lt_of_le_of_ne h1 fun heq => hvu (by dsimp only [uR, r]; congr 1; exact heq.symm)
-            exact ⟨t, ht, rfl, Or.inl ⟨hgt, by omega⟩⟩
-          · left; rcases (pathSlice_verts_mem _ _ v).mp hvM with ⟨_, _, _, hklt, rfl⟩; exact List.getElem_mem hklt
-        · right; obtain ⟨t, h1, h2, ht, rfl⟩ := (hA2m v).mp (List.mem_reverse.mp hv2)
-          have hgt : tv < t := lt_of_le_of_ne h1 fun heq => hvv (by dsimp only [vR, r]; congr 1; exact heq.symm)
-          exact ⟨t, ht, rfl, Or.inr ⟨hgt, by omega⟩⟩
-      refine ⟨?_, ?_, ?_⟩
-      · rcases hv_case with hP_v | ⟨t, ht, rfl, htr⟩
-        · exact hpO_out_strip col hcol_c (Or.inr (by dsimp only [col, colR]; omega)) v hP_v
-        · refine hArc_out_strip r (by dsimp only [r, ringOf]; omega) t ht ?_
-          rcases htr with ⟨h1, h2⟩ | ⟨h1, _⟩
-          · right; left
-            have h1' := D.hc_strict r (show (⟨sk + 20 + w' + 1, by omega⟩ : Fin (2 * w)) < ⟨colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR]; omega))
-            have h2' := D.hc_strict r (show (⟨col.1, by omega⟩ : Fin (2 * w)) < ⟨w + (sk + 17), by omega⟩ from Fin.mk_lt_mk.mpr (by have := col.2; omega))
-            omega
-          · right; right
-            have h1' := D.hc_strict r (show (⟨w + (sk + 20 + w' + 1), by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR]; omega))
-            omega
-      · intro i hvR
-        rcases hv_case with hP_v | ⟨t, ht, rfl, htr⟩
-        · have hne : col ≠ radCol i := fun h => by
-            have hv := congrArg Fin.val h; have hb := hradCol_bounds i; dsimp only [col, colR] at hv; omega
-          exact Set.disjoint_left.mp (D.hpO_disj col (radCol i) hne) hP_v hvR
-        · have hxC : ov[t]'ht ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht))
-          rcases List.mem_iff_getElem.mp hvR with ⟨k, hk, heq⟩
-          have hb := hradCol_bounds i
-          rcases (D.hxy_mem_C (radCol i) r k hk).mp (heq ▸ hxC) with hX | hY
-          · obtain ⟨t', _, ht2', _, heqt⟩ := (D.hc_mem_X r (radCol i) _).mp ⟨k, hX.1, hX.2, hk, heq⟩
-            have := (hnd.getElem_inj_iff).mp heqt
-            have h1 := D.hc_strict r (show (⟨(radCol i).1, by omega⟩ : Fin (2 * w)) < ⟨colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR]; omega))
-            have h2 := D.hc_strict r (show (⟨(radCol i).1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR]; omega))
-            omega
-          · obtain ⟨t', ht1', ht2', _, heqt⟩ := (D.hc_mem_Y r (radCol i) _).mp ⟨k, hY.1, hY.2, hk, heq⟩
-            have := (hnd.getElem_inj_iff).mp heqt
-            have h1 := D.hc_strict r (show (⟨col.1, by omega⟩ : Fin (2 * w)) < ⟨w + (radCol i).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := col.2; omega))
-            have h2 := D.hc_strict r (show (⟨w + (radCol i).1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR]; omega))
-            omega
-      · intro r' hr' t' ht' heqv
-        have huL'_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D r' colCutL
-        have huR'_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D r' colCutR
-        have hvL'_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D r' colCutL
-        have hvR'_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D r' colCutR
-        rcases hv_case with hP_v | ⟨t, ht, rfl, htr⟩
-        · have hvC' : v ∈ (C r').verts := heqv ▸ (D.hringCyc_verts r' _).mp (List.mem_rotate.mp (List.getElem_mem ht'))
-          have hnd' : ((D.ringCyc r').verts.rotate (D.rot r')).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r').2.2.1
-          rcases List.mem_iff_getElem.mp hP_v with ⟨k, hk, heqk⟩
-          rcases (D.hxy_mem_C col r' k hk).mp (heqk ▸ hvC') with hX | hY
-          · obtain ⟨t0, ht10, ht20, _, heqt⟩ := (D.hc_mem_X r' col _).mp ⟨k, hX.1, hX.2, hk, heqk⟩
-            have := (hnd'.getElem_inj_iff).mp (heqt.trans heqv.symm)
-            have h1 := D.hc_strict r' (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨col.1, by omega⟩ from Fin.mk_lt_mk.mpr hR_lt_col)
-            have h2 := D.hc_strict r' (show (⟨col.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := col.2; omega))
-            omega
-          · obtain ⟨t0, ht10, _, _, heqt⟩ := (D.hc_mem_Y r' col _).mp ⟨k, hY.1, hY.2, hk, heqk⟩
-            have := (hnd'.getElem_inj_iff).mp (heqt.trans heqv.symm)
-            have h1 := D.hc_strict r' (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + col.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR]; omega))
-            have h2 := D.hc_strict r' (show (⟨w + colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + col.1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-            omega
-        · have hr_eq : r' = r := by
-            by_contra hne
-            have hc1 : ov[t]'ht ∈ (C r).verts := (D.hringCyc_verts r _).mp (List.mem_rotate.mp (List.getElem_mem ht))
-            have hc2 : ov[t]'ht ∈ (C r').verts := heqv ▸ (D.hringCyc_verts r' _).mp (List.mem_rotate.mp (List.getElem_mem ht'))
-            exact Set.disjoint_left.mp (hN.disjoint r r' (Ne.symm hne)) hc1 hc2
-          subst hr_eq
-          have := (hnd.getElem_inj_iff).mp heqv
-          have h1 := D.hc_strict r (show (⟨col.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutL.1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := col.2; omega))
-          have h2 := D.hc_strict r (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-          omega
+  obtain ⟨hCI_sub_CI15, hCI_disj_C⟩ := cc_detour_CI_facts (hN := hN) (hs := hs) hCyl hs17 (arcChoice := arcChoice)
+  have hbuild_L := build_cc_nonFlat_detourL hS hCyl hs17 hP D hsk_hi hclean hpO_out_strip hArc_out_strip
+  have hbuild_R := build_cc_nonFlat_detourR hS hCyl hs17 hP D hw' hsk_hi hclean hpO_out_strip hArc_out_strip
   let DetL : Fin 15 → List ℕ := fun m => (hbuild_L m).choose
   let DetR : Fin 15 → List ℕ := fun m => (hbuild_R m).choose
-  -- Pairwise disjointness among all 30 detours (`DetL 0..14`, `DetR 0..14`):
-  have hLL : ∀ m₁ m₂ : Fin 15, m₁ ≠ m₂ → ∀ v ∈ DetL m₁, v ∉ DetL m₂ := by
-    have hlt_c : ∀ a b : Fin 15, a.1 < b.1 → ∀ v ∈ DetL a, v ∉ DetL b := by
-      intro a b hab v hva hvb
-      have hCIa := ((hbuild_L a).choose_spec.2.2.2.1 v hva).1
-      rcases (hbuild_L b).choose_spec.2.2.2.2.1 v hvb with hvPb | ⟨t, ht, rfl, _⟩
-      · rcases (hbuild_L a).choose_spec.2.2.2.2.1 v hva with hvPa | ⟨t, ht, rfl, htr⟩
-        · exact Set.disjoint_left.mp (D.hpO_disj (colL a) (colL b) (fun h => by have := congrArg Fin.val h; dsimp only [colL] at this; omega)) hvPa hvPb
-        · have hvCa := (D.hringCyc_verts (ringOf a) _).mp (List.mem_rotate.mp (List.getElem_mem ht))
-          have hnd : ((D.ringCyc (ringOf a)).verts.rotate (D.rot (ringOf a))).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle (ringOf a)).2.2.1
-          have huL_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D (ringOf a) colCutL
-          have hvL_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf a) colCutL
-          rcases List.mem_iff_getElem.mp hvPb with ⟨k, hk, heq⟩
-          rcases (D.hxy_mem_C (colL b) (ringOf a) k hk).mp (heq ▸ hvCa) with hX | hY
-          · obtain ⟨t', _, ht2', _, heqt⟩ := (D.hc_mem_X (ringOf a) (colL b) _).mp ⟨k, hX.1, hX.2, hk, heq⟩
-            have := (hnd.getElem_inj_iff).mp heqt
-            have h1 := D.hc_strict (ringOf a) (show (⟨(colL b).1, by omega⟩ : Fin (2 * w)) < ⟨(colL a).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colL]; omega))
-            have h2 := D.hc_strict (ringOf a) (show (⟨(colL b).1, by omega⟩ : Fin (2 * w)) < ⟨w + (colL a).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colL]; omega))
-            omega
-          · obtain ⟨t', ht1', ht2', _, heqt⟩ := (D.hc_mem_Y (ringOf a) (colL b) _).mp ⟨k, hY.1, hY.2, hk, heq⟩
-            have := (hnd.getElem_inj_iff).mp heqt
-            have h1 := D.hc_strict (ringOf a) (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + (colL b).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL, colL]; omega))
-            have h2 := D.hc_strict (ringOf a) (show (⟨w + (colL b).1, by omega⟩ : Fin (2 * w)) < ⟨w + (colL a).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colL]; omega))
-            omega
-      · exact hCI_disj_C (show ringOf a < ringOf b from Fin.mk_lt_mk.mpr (by omega)) _ hCIa
-          ((D.hringCyc_verts _ _).mp (List.mem_rotate.mp (List.getElem_mem ht)))
-    intro m₁ m₂ hne v h1 h2
-    rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
-    · exact hlt_c m₁ m₂ hlt v h1 h2
-    · exact hlt_c m₂ m₁ hgt v h2 h1
-  have hRR : ∀ m₁ m₂ : Fin 15, m₁ ≠ m₂ → ∀ v ∈ DetR m₁, v ∉ DetR m₂ := by
-    have hlt_c : ∀ a b : Fin 15, a.1 < b.1 → ∀ v ∈ DetR a, v ∉ DetR b := by
-      intro a b hab v hva hvb
-      have hCIa := ((hbuild_R a).choose_spec.2.2.2.1 v hva).1
-      rcases (hbuild_R b).choose_spec.2.2.2.2.1 v hvb with hvPb | ⟨t, ht, rfl, _⟩
-      · rcases (hbuild_R a).choose_spec.2.2.2.2.1 v hva with hvPa | ⟨t, ht, rfl, htr⟩
-        · exact Set.disjoint_left.mp (D.hpO_disj (colR a) (colR b) (fun h => by have := congrArg Fin.val h; dsimp only [colR] at this; omega)) hvPa hvPb
-        · have hvCa := (D.hringCyc_verts (ringOf a) _).mp (List.mem_rotate.mp (List.getElem_mem ht))
-          have hnd : ((D.ringCyc (ringOf a)).verts.rotate (D.rot (ringOf a))).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle (ringOf a)).2.2.1
-          have huR_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D (ringOf a) colCutR
-          have hvR_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf a) colCutR
-          rcases List.mem_iff_getElem.mp hvPb with ⟨k, hk, heq⟩
-          rcases (D.hxy_mem_C (colR b) (ringOf a) k hk).mp (heq ▸ hvCa) with hX | hY
-          · obtain ⟨t', ht1', ht2', _, heqt⟩ := (D.hc_mem_X (ringOf a) (colR b) _).mp ⟨k, hX.1, hX.2, hk, heq⟩
-            have := (hnd.getElem_inj_iff).mp heqt
-            have h1 := D.hc_strict (ringOf a) (show (⟨(colR a).1, by omega⟩ : Fin (2 * w)) < ⟨(colR b).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colR]; omega))
-            have h2 := D.hc_strict (ringOf a) (show (⟨(colR b).1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := (colR b).2; omega))
-            omega
-          · obtain ⟨t', ht1', _, _, heqt⟩ := (D.hc_mem_Y (ringOf a) (colR b) _).mp ⟨k, hY.1, hY.2, hk, heq⟩
-            have := (hnd.getElem_inj_iff).mp heqt
-            have h1 := D.hc_strict (ringOf a) (show (⟨(colR a).1, by omega⟩ : Fin (2 * w)) < ⟨w + (colR b).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := (colR a).2; omega))
-            have h2 := D.hc_strict (ringOf a) (show (⟨w + (colR a).1, by omega⟩ : Fin (2 * w)) < ⟨w + (colR b).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colR]; omega))
-            omega
-      · exact hCI_disj_C (show ringOf a < ringOf b from Fin.mk_lt_mk.mpr (by omega)) _ hCIa
-          ((D.hringCyc_verts _ _).mp (List.mem_rotate.mp (List.getElem_mem ht)))
-    intro m₁ m₂ hne v h1 h2
-    rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
-    · exact hlt_c m₁ m₂ hlt v h1 h2
-    · exact hlt_c m₂ m₁ hgt v h2 h1
-  have hLR : ∀ m₁ m₂ : Fin 15, ∀ v ∈ DetL m₁, v ∉ DetR m₂ := by
-    intro m₁ m₂ v h1 h2
-    rcases (hbuild_L m₁).choose_spec.2.2.2.2.1 v h1 with hvPL | ⟨t1, ht1, heq1, hr1⟩
-    · rcases (hbuild_R m₂).choose_spec.2.2.2.2.1 v h2 with hvPR | ⟨t2, ht2, heq2, hr2⟩
-      · exact Set.disjoint_left.mp (D.hpO_disj (colL m₁) (colR m₂) (fun h => by have := congrArg Fin.val h; dsimp only [colL, colR] at this; omega)) hvPL hvPR
-      · have hvC2 : v ∈ (C (ringOf m₂)).verts := heq2 ▸ (D.hringCyc_verts _ _).mp (List.mem_rotate.mp (List.getElem_mem ht2))
-        have hnd : ((D.ringCyc (ringOf m₂)).verts.rotate (D.rot (ringOf m₂))).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle (ringOf m₂)).2.2.1
-        have huR_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D (ringOf m₂) colCutR
-        have hvR_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf m₂) colCutR
-        rcases List.mem_iff_getElem.mp hvPL with ⟨k, hk, heqk⟩
-        rcases (D.hxy_mem_C (colL m₁) (ringOf m₂) k hk).mp (heqk ▸ hvC2) with hX | hY
-        · obtain ⟨t', _, ht2', _, heqt⟩ := (D.hc_mem_X (ringOf m₂) (colL m₁) _).mp ⟨k, hX.1, hX.2, hk, heqk⟩
-          have := (hnd.getElem_inj_iff).mp (heqt.trans heq2.symm)
-          have h1' := D.hc_strict (ringOf m₂) (show (⟨(colL m₁).1, by omega⟩ : Fin (2 * w)) < ⟨colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colL, colCutR]; omega))
-          have h2' := D.hc_strict (ringOf m₂) (show (⟨(colL m₁).1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colL, colCutR]; omega))
-          omega
-        · obtain ⟨t', ht1', ht2', _, heqt⟩ := (D.hc_mem_Y (ringOf m₂) (colL m₁) _).mp ⟨k, hY.1, hY.2, hk, heqk⟩
-          have := (hnd.getElem_inj_iff).mp (heqt.trans heq2.symm)
-          have h1' := D.hc_strict (ringOf m₂) (show (⟨(colR m₂).1, by omega⟩ : Fin (2 * w)) < ⟨w + (colL m₁).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := (colR m₂).2; omega))
-          have h2' := D.hc_strict (ringOf m₂) (show (⟨w + (colL m₁).1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colL, colCutR]; omega))
-          omega
-    · subst heq1
-      rcases (hbuild_R m₂).choose_spec.2.2.2.2.1 _ h2 with hvPR | ⟨t2, ht2, heq2, hr2⟩
-      · have hvC1 : ((D.ringCyc (ringOf m₁)).verts.rotate (D.rot (ringOf m₁)))[t1]'ht1 ∈ (C (ringOf m₁)).verts :=
-          (D.hringCyc_verts _ _).mp (List.mem_rotate.mp (List.getElem_mem ht1))
-        have hnd : ((D.ringCyc (ringOf m₁)).verts.rotate (D.rot (ringOf m₁))).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle (ringOf m₁)).2.2.1
-        have huL_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D (ringOf m₁) colCutL
-        have hvL_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf m₁) colCutL
-        rcases List.mem_iff_getElem.mp hvPR with ⟨k, hk, heqk⟩
-        rcases (D.hxy_mem_C (colR m₂) (ringOf m₁) k hk).mp (heqk ▸ hvC1) with hX | hY
-        · obtain ⟨t', ht1', ht2', _, heqt⟩ := (D.hc_mem_X (ringOf m₁) (colR m₂) _).mp ⟨k, hX.1, hX.2, hk, heqk⟩
-          have := (hnd.getElem_inj_iff).mp heqt
-          have h1' := D.hc_strict (ringOf m₁) (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨(colR m₂).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL, colR]; omega))
-          have h2' := D.hc_strict (ringOf m₁) (show (⟨(colR m₂).1, by omega⟩ : Fin (2 * w)) < ⟨w + (colL m₁).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := (colR m₂).2; omega))
-          omega
-        · obtain ⟨t', ht1', _, _, heqt⟩ := (D.hc_mem_Y (ringOf m₁) (colR m₂) _).mp ⟨k, hY.1, hY.2, hk, heqk⟩
-          have := (hnd.getElem_inj_iff).mp heqt
-          have h1' := D.hc_strict (ringOf m₁) (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + (colR m₂).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL, colR]; omega))
-          have h2' := D.hc_strict (ringOf m₁) (show (⟨w + colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + (colR m₂).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL, colR]; omega))
-          omega
-      · have hm_eq : m₁ = m₂ := by
-          by_contra hne
-          have hc1 := (D.hringCyc_verts (ringOf m₁) _).mp (List.mem_rotate.mp (List.getElem_mem ht1))
-          have hc2 := heq2 ▸ (D.hringCyc_verts (ringOf m₂) _).mp (List.mem_rotate.mp (List.getElem_mem ht2))
-          exact Set.disjoint_left.mp (hN.disjoint (ringOf m₁) (ringOf m₂) (fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp only [ringOf] at this; omega)))) hc1 hc2
-        subst hm_eq
-        have hnd : ((D.ringCyc (ringOf m₁)).verts.rotate (D.rot (ringOf m₁))).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle (ringOf m₁)).2.2.1
-        have := (hnd.getElem_inj_iff).mp heq2
-        have huL_sp := cc_maxNodeIdx_X_spec hS hCyl hw2 hP D (ringOf m₁) colCutL
-        have hvL_sp := cc_maxNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf m₁) colCutL
-        have huR_sp := cc_minNodeIdx_X_spec hS hCyl hw2 hP D (ringOf m₁) colCutR
-        have hvR_sp := cc_minNodeIdx_Y_spec hS hCyl hw2 hP D (ringOf m₁) colCutR
-        have h1' := D.hc_strict (ringOf m₁) (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL, colCutR]; omega))
-        have h2' := D.hc_strict (ringOf m₁) (show (⟨(colR m₁).1, by omega⟩ : Fin (2 * w)) < ⟨w + (colL m₁).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := (colR m₁).2; omega))
-        have h3' := D.hc_strict (ringOf m₁) (show (⟨w + colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL, colCutR]; omega))
-        have h4' := D.hc_strict (ringOf m₁) (show (⟨colCutL.1, by omega⟩ : Fin (2 * w)) < ⟨w + colCutR.1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutL, colCutR]; omega))
-        have h5' := D.hc_strict (ringOf m₁) (show (⟨colCutR.1, by omega⟩ : Fin (2 * w)) < ⟨(colR m₁).1, by omega⟩ from Fin.mk_lt_mk.mpr (by dsimp only [colCutR, colR]; omega))
-        have := (D.hc_bounds (ringOf m₁) ⟨(colR m₁).1, by omega⟩).1
-        omega
+  obtain ⟨hLL, hRR, hLR⟩ := cc_nonFlat_detours_disjoint hS hCyl hs17 hP D hsk_hi hCI_disj_C
+    (fun m v hv => ((hbuild_L m).choose_spec.2.2.2.1 v hv).1)
+    (fun m v hv => ((hbuild_R m).choose_spec.2.2.2.1 v hv).1)
+    (fun m => (hbuild_L m).choose_spec.2.2.2.2.1)
+    (fun m => (hbuild_R m).choose_spec.2.2.2.2.1)
   exact ⟨hCI_sub_CI15, hCI_disj_C, DetL, DetR,
     fun m => (hbuild_L m).choose_spec, fun m => (hbuild_R m).choose_spec, hLL, hRR, hLR⟩
 

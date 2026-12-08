@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.SwitchVerts
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Multi-Switch Band Cycle Homology Coloring (`paste (paste M₁ B) M₂`, Lemma 10.7)

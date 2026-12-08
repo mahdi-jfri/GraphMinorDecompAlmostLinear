@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoAddLeaf
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Growing a forest along a simple path

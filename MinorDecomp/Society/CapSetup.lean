@@ -6,6 +6,7 @@ public import MinorDecomp.Society.CapMap
 import MinorDecomp.Society.Peel
 import MinorDecomp.Maps.KeepSurface
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Capped and mixed graphs for Lemma 8.7 (Steps 1–2)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlShrinkRid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.11: writing the new decomposition

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunRect
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueStripRect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (b) Sub-Module for the Planar Picture Program (`lpRunRectMod`)

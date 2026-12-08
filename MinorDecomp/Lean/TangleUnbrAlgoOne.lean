@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoGeometry
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The case `s=k=1` of Korhonen's Lemma 11.2

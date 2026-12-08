@@ -10,6 +10,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2 Child Task Extraction & Emission for `liftBagStep` (`RocTableOpsLiftChild`)

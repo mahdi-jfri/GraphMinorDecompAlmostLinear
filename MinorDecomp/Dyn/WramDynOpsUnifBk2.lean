@@ -6,6 +6,8 @@ public import MinorDecomp.Dyn.WramDynOpsUnifBk1
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uniform-Constant Verification of BK Projection and State-Set Modules (`WramDynOpsUnifBk2`)
@@ -437,87 +439,87 @@ theorem bkProjectMod_meets_unif :
   have hcs := copySlice_meets_unif (w := ws) ha
   have hsc : Meets ws prog (idx "bkProjSubCard")
       ((bkProjSubCardSpec ws).withCost fun (_, W) _ => 60 * (W + 1)) :=
-    (bkProjSubCard_meets (hp "bkProjSubCard" (fun _ => bkProjSubCard) (by simp [bkProjectMod]))).withCost_mono
+    (bkProjSubCard_meets (hp "bkProjSubCard" (fun _ => bkProjSubCard) (by first | mem_step | simp [bkProjectMod]))).withCost_mono
       fun (_, W) _ => by dsimp only; wr_omega
   have hit : Meets ws prog (idx "bkProjIsTerm")
       ((bkProjIsTermSpec ws).withCost fun (_, _, _, W, _) _ => 135 * (W + 1)) :=
-    (bkProjIsTerm_meets (hp "bkProjIsTerm" (fun _ => bkProjIsTerm) (by simp [bkProjectMod]))).withCost_mono
+    (bkProjIsTerm_meets (hp "bkProjIsTerm" (fun _ => bkProjIsTerm) (by first | mem_step | simp [bkProjectMod]))).withCost_mono
       fun (_, _, _, W, _) _ => by dsimp only; wr_omega
   have hmte := hKmte (hp "bkProjMarkTerms" (fun i => bkProjMarkTerms (i "bkProjIsTerm"))
-    (by simp [bkProjectMod])) hit
+    (by first | mem_step | simp [bkProjectMod])) hit
   have hca : Meets ws prog (idx "bkProjIsCommonAnc")
       ((bkProjIsCommonAncSpec ws).withCost fun (_, _, m, _) _ => 45 * (m + 1)) :=
     (bkProjIsCommonAnc_meets (hp "bkProjIsCommonAnc" (fun _ => bkProjIsCommonAnc)
-      (by simp [bkProjectMod]))).withCost_mono fun (_, _, m, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (_, _, m, _) _ => by dsimp only; wr_omega
   have hac : Meets ws prog (idx "bkProjAncCount")
       ((bkProjAncCountSpec ws).withCost fun (_, m, _) _ => 32 * (m + 1)) :=
     (bkProjAncCount_meets (hp "bkProjAncCount" (fun _ => bkProjAncCount)
-      (by simp [bkProjectMod]))).withCost_mono fun (_, m, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (_, m, _) _ => by dsimp only; wr_omega
   have htr := hKtr (hp "bkProjTrunkRoot" (fun i => bkProjTrunkRoot (i "bkProjIsCommonAnc")
-    (i "bkProjAncCount")) (by simp [bkProjectMod])) hca hac
+    (i "bkProjAncCount")) (by first | mem_step | simp [bkProjectMod])) hca hac
   have hist : Meets ws prog (idx "bkProjIsTrunk")
       ((bkProjIsTrunkSpec ws).withCost fun (_, _, m, _, _) _ => 45 * (m + 1)) :=
     (bkProjIsTrunk_meets (hp "bkProjIsTrunk" (fun _ => bkProjIsTrunk)
-      (by simp [bkProjectMod]))).withCost_mono fun (_, _, m, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (_, _, m, _, _) _ => by dsimp only; wr_omega
   have hmt := hKmt (hp "bkProjMarkTrunk" (fun i => bkProjMarkTrunk (i "bkProjIsTrunk"))
-    (by simp [bkProjectMod])) hist
+    (by first | mem_step | simp [bkProjectMod])) hist
   have htd : Meets ws prog (idx "bkProjTrunkDeg")
       ((bkProjTrunkDegSpec ws).withCost fun (buf, _, _, _, _) _ => 55 * (buf.getD 0 0 + 1)) :=
     (bkProjTrunkDeg_meets (hp "bkProjTrunkDeg" (fun _ => bkProjTrunkDeg)
-      (by simp [bkProjectMod]))).withCost_mono fun (buf, _, _, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (buf, _, _, _, _) _ => by dsimp only; wr_omega
   have hmc := hKmc (hp "bkProjMarkCrit" (fun i => bkProjMarkCrit (i "bkProjTrunkDeg"))
-    (by simp [bkProjectMod])) htd
+    (by first | mem_step | simp [bkProjectMod])) htd
   have haeq : Meets ws prog (idx "bkProjAlphaSubEq")
       ((bkProjAlphaSubEqSpec ws).withCost fun (_, _, _, W, _, _) _ => 100 * (W + 1)) :=
     (bkProjAlphaSubEq_meets (hp "bkProjAlphaSubEq" (fun _ => bkProjAlphaSubEq)
-      (by simp [bkProjectMod]))).withCost_mono fun (_, _, _, W, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (_, _, _, W, _, _) _ => by dsimp only; wr_omega
   have hmh := hKmh (hp "bkProjMarkHeads" (fun i => bkProjMarkHeads (i "bkProjAlphaSubEq"))
-    (by simp [bkProjectMod])) haeq
+    (by first | mem_step | simp [bkProjectMod])) haeq
   have hord : Meets ws prog (idx "bkProjOrderHeads")
       ((bkProjOrderHeadsSpec ws).withCost fun (_, m, _) _ => 50 * (m + 1)) :=
     (bkProjOrderHeads_meets (hp "bkProjOrderHeads" (fun _ => bkProjOrderHeads)
-      (by simp [bkProjectMod]))).withCost_mono fun (_, m, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (_, m, _) _ => by dsimp only; wr_omega
   have hsh : Meets ws prog (idx "bkProjSegHead")
       ((bkProjSegHeadSpec ws).withCost fun (_, _, _, _, fuel, _) _ => 45 * (fuel + 1)) :=
     (bkProjSegHead_meets (hp "bkProjSegHead" (fun _ => bkProjSegHead)
-      (by simp [bkProjectMod]))).withCost_mono fun (_, _, _, _, fuel, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (_, _, _, _, fuel, _) _ => by dsimp only; wr_omega
   have hnx : Meets ws prog (idx "bkProjNextInSeg")
       ((bkProjNextInSegSpec ws).withCost fun (buf, _, _, _, _, _) _ => 62 * (buf.getD 0 0 + 1)) :=
     (bkProjNextInSeg_meets (hp "bkProjNextInSeg" (fun _ => bkProjNextInSeg)
-      (by simp [bkProjectMod]))).withCost_mono fun (buf, _, _, _, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (buf, _, _, _, _, _) _ => by dsimp only; wr_omega
   have hwa : Meets ws prog (idx "bkProjWriteAlpha")
       ((bkProjWriteAlphaSpec ws).withCost fun (_, _, _, W, _) _ =>
         (2 * kUnifFill + 115) * (W + 1)) :=
     (bkProjWriteAlpha_meets (Tfill := fun n => kUnifFill * (n + 1))
-      (hp "bkProjWriteAlpha" (fun i => bkProjWriteAlpha (i "fill")) (by simp [bkProjectMod]))
+      (hp "bkProjWriteAlpha" (fun i => bkProjWriteAlpha (i "fill")) (by first | mem_step | simp [bkProjectMod]))
       hfill).withCost_mono fun (_, _, _, W, _) _ => by dsimp only; wr_nlinarith
   have hnd : Meets ws prog (idx "bkProjNodeDelta")
       ((bkProjNodeDeltaSpec ws).withCost fun (_, _, _, W, _, _) _ => 95 * (W + 1)) :=
     (bkProjNodeDelta_meets (hp "bkProjNodeDelta" (fun _ => bkProjNodeDelta)
-      (by simp [bkProjectMod]))).withCost_mono fun (_, _, _, W, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (_, _, _, W, _, _) _ => by dsimp only; wr_omega
   have happ : Meets ws prog (idx "bkProjAppendShifted")
       ((bkProjAppendShiftedSpec ws).withCost fun (buf, tw, W, cur, _, _) _ =>
         45 * (buf.getD (1 + cur * bkNodeWords tw W + W + 2) 0 + 1)) :=
     (bkProjAppendShifted_meets (hp "bkProjAppendShifted" (fun _ => bkProjAppendShifted)
-      (by simp [bkProjectMod]))).withCost_mono fun (buf, tw, W, cur, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkProjectMod]))).withCost_mono fun (buf, tw, W, cur, _, _) _ => by dsimp only; wr_omega
   have hbr := hKbr (hp "bkProjBuildRaw" (fun i => bkProjBuildRaw (i "bkProjNextInSeg")
-    (i "bkProjNodeDelta") (i "bkProjAppendShifted")) (by simp [bkProjectMod])) hnx hnd happ
+    (i "bkProjNodeDelta") (i "bkProjAppendShifted")) (by first | mem_step | simp [bkProjectMod])) hnx hnd happ
   have hnp : Meets ws prog (idx "bkProjNodePar")
       ((bkProjNodeParSpec ws).withCost fun (buf, _, _, _, _, _, _) _ =>
         (45 + 50) * (buf.getD 0 0 + 1)) :=
     (bkProjNodePar_meets (Tsh := fun m => 45 * (m + 1))
-      (hp "bkProjNodePar" (fun i => bkProjNodePar (i "bkProjSegHead")) (by simp [bkProjectMod]))
+      (hp "bkProjNodePar" (fun i => bkProjNodePar (i "bkProjSegHead")) (by first | mem_step | simp [bkProjectMod]))
       hsh).withCost_mono fun (buf, _, _, _, _, _, _) _ => by dsimp only; wr_omega
   have hwn := hKwn (hp "bkProjWriteNode" (fun i => bkProjWriteNode (i "fill") (i "bkProjNodePar")
     (i "bkProjWriteAlpha") (i "bkProjBuildRaw") (i "typSeq") (i "copySlice"))
-    (by simp [bkProjectMod])) hfill hnp hwa hbr hts hcs
+    (by first | mem_step | simp [bkProjectMod])) hfill hnp hwa hbr hts hcs
   have hma := hKma (hp "bkProjMarkAll" (fun i => bkProjMarkAll (i "bkAncMat") (i "bkProjMarkTerms")
     (i "bkProjTrunkRoot") (i "bkProjMarkTrunk") (i "bkProjMarkCrit") (i "bkProjMarkHeads")
-    (i "bkProjOrderHeads")) (by simp [bkProjectMod])) hanc hmte htr hmt hmc hmh hord
+    (i "bkProjOrderHeads")) (by first | mem_step | simp [bkProjectMod])) hanc hmte htr hmt hmc hmh hord
   have hwnodes := hKwnodes (hp "bkProjWriteNodes" (fun i => bkProjWriteNodes (i "fill")
-    (i "bkProjWriteNode")) (by simp [bkProjectMod])) hfill hwn
+    (i "bkProjWriteNode")) (by first | mem_step | simp [bkProjectMod])) hfill hwn
   exact hKpr (hp "bkProject" (fun i => bkProject (i "fill") (i "bkProjSubCard") (i "bkProjMarkAll")
-    (i "bkProjWriteNodes")) (by simp [bkProjectMod])) hfill hsc hma hwnodes
+    (i "bkProjWriteNodes")) (by first | mem_step | simp [bkProjectMod])) hfill hsc hma hwnodes
 
 /-! ## Section 2: `bkSetMod` -/
 
@@ -631,23 +633,23 @@ theorem bkSetMod_meets_unif :
     fun {ws prog idx} ha ht hc hk hp => ?_⟩
   have ⟨_, hciso, hcle, _, _⟩ := hchk (ws := ws) ha ht hc hk
   have hcs := copySlice_meets_unif (w := ws) ha
-  have hiso := hKiso (hp "bkSetHasIso" (fun i => bkSetRel (i "bkCharIso")) (by simp [bkSetMod])) hciso
-  have hle := hKle (hp "bkSetHasLe" (fun i => bkSetRel (i "bkCharLe")) (by simp [bkSetMod])) hcle
+  have hiso := hKiso (hp "bkSetHasIso" (fun i => bkSetRel (i "bkCharIso")) (by first | mem_step | simp [bkSetMod])) hciso
+  have hle := hKle (hp "bkSetHasLe" (fun i => bkSetRel (i "bkCharLe")) (by first | mem_step | simp [bkSetMod])) hcle
   have hins := hKins (hp "bkSetInsert" (fun i => bkSetInsert (i "bkSetHasIso") (i "copySlice"))
-    (by simp [bkSetMod])) hiso hcs
+    (by first | mem_step | simp [bkSetMod])) hiso hcs
   have hacc : Meets ws prog (idx "bkAccept")
       ((bkAcceptSpec ws).withCost fun ⟨_, _, qs, _⟩ _ => 50 * (qs.length + 1)) :=
-    (bkAccept_meets (hp "bkAccept" (fun _ => bkAccept) (by simp [bkSetMod]))).withCost_mono
+    (bkAccept_meets (hp "bkAccept" (fun _ => bkAccept) (by first | mem_step | simp [bkSetMod]))).withCost_mono
       fun ⟨_, _, qs, _⟩ _ => by dsimp only; wr_omega
   have hnb : Meets ws prog (idx "bkFillNodeBounds")
       ((bkFillNodeBoundsSpec ws).withCost fun (tw, W, _, _) _ => 60 * (bkNodeWords tw W + 1)) :=
     (bkFillNodeBounds_meets (hp "bkFillNodeBounds" (fun _ => bkFillNodeBounds)
-      (by simp [bkSetMod]))).withCost_mono fun (tw, W, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [bkSetMod]))).withCost_mono fun (tw, W, _, _) _ => by dsimp only; wr_omega
   have hob : Meets ws prog (idx "bkFillOdoBounds")
       ((bkFillOdoBoundsSpec ws).withCost fun (tw, W, _, m) _ =>
         (60 + 40) * (m * (bkNodeWords tw W + 1) + 1)) :=
     (bkFillOdoBounds_meets (Tnb := fun tw W => 60 * (bkNodeWords tw W + 1))
-      (hp "bkFillOdoBounds" (fun i => bkFillOdoBounds (i "bkFillNodeBounds")) (by simp [bkSetMod]))
+      (hp "bkFillOdoBounds" (fun i => bkFillOdoBounds (i "bkFillNodeBounds")) (by first | mem_step | simp [bkSetMod]))
       hnb).withCost_mono fun (tw, W, _, m) _ => by
       dsimp only
       wr_set S := bkNodeWords tw W + 1
@@ -658,13 +660,13 @@ theorem bkSetMod_meets_unif :
   have hsnb : Meets ws prog (idx "bkFillSeqNodeBounds")
       ((bkFillSeqNodeBoundsSpec ws).withCost fun tw _ => 236 * (tw + 1)) :=
     (bkFillSeqNodeBounds_meets (hp "bkFillSeqNodeBounds" (fun _ => bkFillSeqNodeBounds)
-      (by simp [bkSetMod]))).withCost_mono fun tw _ => by wr_omega
+      (by first | mem_step | simp [bkSetMod]))).withCost_mono fun tw _ => by wr_omega
   have hsob : Meets ws prog (idx "bkFillSeqOdoBounds")
       ((bkFillSeqOdoBoundsSpec ws).withCost fun (tw, m) _ =>
         (236 + 36) * (m * (tw + 1) + 1)) :=
     (bkFillSeqOdoBounds_meets (Tsn := fun tw => 236 * (tw + 1))
       (hp "bkFillSeqOdoBounds" (fun i => bkFillSeqOdoBounds (i "bkFillSeqNodeBounds"))
-        (by simp [bkSetMod])) hsnb).withCost_mono fun (tw, m) _ => by
+        (by first | mem_step | simp [bkSetMod])) hsnb).withCost_mono fun (tw, m) _ => by
       dsimp only
       have h1 : m * (236 * (tw + 1) + 30) ≤ 266 * (m * (tw + 1)) := by
         have := Nat.mul_le_mul_left m (show 236 * (tw + 1) + 30 ≤ 266 * (tw + 1) by wr_omega)
@@ -674,7 +676,7 @@ theorem bkSetMod_meets_unif :
       ((bkLoadSeqsSpec ws).withCost fun (_, _, tw, _, m) _ =>
         (5 * 21 + 50) * (m * (tw + 1) + 1)) :=
     (bkLoadSeqs_meets (Tcs := fun n => 21 * (n + 1))
-      (hp "bkLoadSeqs" (fun i => bkLoadSeqs (i "copySlice")) (by simp [bkSetMod])) hcs).withCost_mono
+      (hp "bkLoadSeqs" (fun i => bkLoadSeqs (i "copySlice")) (by first | mem_step | simp [bkSetMod])) hcs).withCost_mono
       fun (_, _, tw, _, m) _ => by
       dsimp only
       have h1 : m * (21 * (2 * tw + 4 + 1) + 40) ≤ (5 * 21 + 40) * (m * (tw + 1)) := by

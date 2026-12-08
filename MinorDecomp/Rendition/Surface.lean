@@ -5,6 +5,7 @@ public import MinorDecomp.Society.Depth
 import MinorDecomp.Maps.Basic
 import MinorDecomp.Maps.Faces
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Renditions on closed surfaces

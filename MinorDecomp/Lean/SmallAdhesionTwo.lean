@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Tangle
 import MinorDecomp.Lean.TangleLemmas
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Gluing two tangle-unbreakable sides (Korhonen, Section 12)

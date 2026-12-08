@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TangleUnbrAlgoStarInitDefs
 public import MinorDecomp.Lean.TangleUnbrAlgoStarLoop
 import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Composing the initial-star builder of Lemma 11.4

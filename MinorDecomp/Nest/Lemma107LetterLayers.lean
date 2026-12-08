@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.PlanarLayersMixed
 import all MinorDecomp.Nest.PlanarLayersMixed
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The level cycles of a crosscap band (`AA`, Lemma 10.7)

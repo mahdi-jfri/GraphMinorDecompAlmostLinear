@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertSetup
 public import MinorDecomp.Nest.BandAlgoLetterCrossCertRectPre
 public import MinorDecomp.Nest.BandAlgoStripRectCert
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rectangle of each strip of a handle band, from the program

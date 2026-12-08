@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownWLPartMath
 public import MinorDecomp.Lean.LocalSearchWl
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The state of the program of Lemma 9.6

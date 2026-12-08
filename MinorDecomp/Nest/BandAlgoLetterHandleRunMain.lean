@@ -10,6 +10,7 @@ import MinorDecomp.Nest.BandAlgoLetterHandleRunOutFootprint
 import MinorDecomp.Nest.BandAlgoLetterHandleRunHostMainFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Handle Letter Program (`bandLetterHandleRun`)

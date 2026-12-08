@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.Automata
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Bridge from `TreeDecomp` + `bfs` + `binTreeModel` to `rcLoopInv_init`

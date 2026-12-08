@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TangleUnbrAlgoCurrent
 public import WordRAM.Sep.Tactic
 public import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The stale-entry test in Korhonen's Lemma 11.4

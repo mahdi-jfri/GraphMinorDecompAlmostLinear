@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.BodlLiftArr
 public import MinorDecomp.Lean.BodlMatchRow
 public import MinorDecomp.Lean.Thm12StripMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the decomposition without the vertices without edges, as a program

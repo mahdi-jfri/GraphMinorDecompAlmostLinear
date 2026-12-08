@@ -7,6 +7,7 @@ public import MinorDecomp.Wall.FlatTransAlgoJumpElimHelpers
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time Word-RAM helpers for strip isolation testing, flatness testing, and substrip drawing

@@ -5,6 +5,7 @@ public import MinorDecomp.Drivers.SmallSocietyTaggedTransaction
 public import MinorDecomp.Drivers.SmallSocietyVortex
 import MinorDecomp.Drivers.SmallSocietyBounds
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Testing one candidate for excessive vortex depth

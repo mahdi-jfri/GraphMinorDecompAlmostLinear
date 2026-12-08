@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UnbrLeanMergeCopy
 public import MinorDecomp.Lean.UnbrLeanStar
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The merged decomposition of Main Lemma 4.9, as a list

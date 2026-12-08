@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoPairQueue
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the queue front in Korhonen's Lemma 11.4

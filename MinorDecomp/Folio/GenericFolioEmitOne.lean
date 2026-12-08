@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioEmitTrees
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3c-1 of `[KPS, Lemma 8.1]`: single-row emission (`gfEmitOneRow`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossBanks
 public import MinorDecomp.Nest.Lemma107LetterTrace
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The paths of the four chords of a crosscap band

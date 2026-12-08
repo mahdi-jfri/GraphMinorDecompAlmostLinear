@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.WidthScanTree
 public import MinorDecomp.Lean.Contract
 import WordRAM.Syntax
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Width test from a lean tree

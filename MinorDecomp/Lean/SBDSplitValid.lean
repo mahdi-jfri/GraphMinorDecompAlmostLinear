@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Validity of the state after a single split (Korhonen, Lemma 8.2)

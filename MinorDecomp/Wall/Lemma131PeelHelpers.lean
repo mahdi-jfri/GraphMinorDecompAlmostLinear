@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131PeelMath
 public import MinorDecomp.Nest.ScanAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Peeling Sub-Procedures and Pure Table Bridges for Lemma 13.1

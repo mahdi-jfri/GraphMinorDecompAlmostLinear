@@ -6,6 +6,7 @@ public import MinorDecomp.Society.OrderedBagsParts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Helper Word-RAM procedures for Lemma 7.1 (`Lemma71Procs`)

@@ -12,6 +12,7 @@ public import MinorDecomp.Nest.BandAlgoGlueMap
 import all MinorDecomp.Nest.BandAlgoLetterRingPasteCert
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertSkel
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Base Primitives, Paste Validity, and Item-20 Callee Spec (`BandAlgoLetterHandleRunSphereBase1`)

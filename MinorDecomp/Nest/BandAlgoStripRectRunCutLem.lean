@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoCropMain
 public import MinorDecomp.Nest.BandAlgoGlueMap
 import MinorDecomp.Nest.L107ChildPeelAlgo
 import MinorDecomp.Nest.Lemma103
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the cut phase of the rectangle of a strip
@@ -34,6 +35,7 @@ flag. Here are the facts that these steps need.
 namespace MinorDecomp
 
 open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+  MinorDecomp.LetterKind
 
 /-! ### Facts for the cut -/
 

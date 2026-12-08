@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterCrop
 public import MinorDecomp.Nest.Lemma107Full
 import all MinorDecomp.Nest.Lemma107PlanarTop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of Lemma 10.7 for one crosscap, in the form of the restriction

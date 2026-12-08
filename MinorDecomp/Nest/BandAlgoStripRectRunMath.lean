@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueRefine
 public import MinorDecomp.Nest.BandAlgoLetterHandleDet
 public import MinorDecomp.Nest.TracedMap
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts on the tables of the rectangle cut (`bandRect…`)

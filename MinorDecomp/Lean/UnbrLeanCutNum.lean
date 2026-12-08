@@ -6,6 +6,7 @@ public import WordRAM.Sep.CostSpec
 public import WordRAM.Syntax
 public import WordRAM.Module
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Numbering the vertices of `N[C]` (for Korhonen, Lemma 15.18)

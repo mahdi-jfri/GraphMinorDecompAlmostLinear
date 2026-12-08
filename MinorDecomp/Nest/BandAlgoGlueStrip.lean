@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueOuter
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: strip decode (part 1)

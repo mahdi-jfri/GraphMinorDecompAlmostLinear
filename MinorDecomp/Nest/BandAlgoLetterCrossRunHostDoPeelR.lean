@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDefs
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostPeelFar
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Step 3: Rectangle Far-Side Peel Wrapper (`lcRunHostDoPeelR`)

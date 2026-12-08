@@ -11,9 +11,10 @@ public import MinorDecomp.Nest.BandAlgoGlueOuter
 public import MinorDecomp.Wall.StripCutsAlgoSingle
 import all MinorDecomp.Nest.InnerCrop
 import all MinorDecomp.Nest.InnerCropRing
-import all MinorDecomp.Nest.BandAlgoLetterCrossCertAux
+import all MinorDecomp.Nest.BandAlgoLetterKindLemmas
 import all MinorDecomp.Nest.Claim10A
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Trace Alignment and `PlanarCropRunFacts` (`BandAlgoPlanarRunCropMath`)
@@ -26,7 +27,7 @@ mathematical preconditions and postcondition bridges for Stage (a) (`lpCropStage
 
 namespace MinorDecomp
 
-open WordRAM WordRAM.Sep MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+open WordRAM WordRAM.Sep MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram MinorDecomp.LetterKind
 
 /-! ## 1. Small Helper Lemmas -/
 

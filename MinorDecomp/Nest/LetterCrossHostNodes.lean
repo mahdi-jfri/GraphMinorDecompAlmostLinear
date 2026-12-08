@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.LetterCrossHostSkel
 public import MinorDecomp.Nest.Lemma107BandSides
 import all MinorDecomp.Nest.Lemma107LetterOfChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Node disjointness, source-cell tracking, and exclusions for the crosscap host (Lemma 10.7)

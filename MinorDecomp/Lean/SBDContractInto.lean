@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDContract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contracting a tree edge (Korhonen, Lemma 8.1)

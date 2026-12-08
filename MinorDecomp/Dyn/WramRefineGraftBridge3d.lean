@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineGraftBridge3c
 public import MinorDecomp.Dyn.WramRefineGraftTree2b
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3b Pure Semantic Bridge (Part 1): `RefGraftLTreeFlat` & Heap Trees (`WramRefineGraftBridge3d`)

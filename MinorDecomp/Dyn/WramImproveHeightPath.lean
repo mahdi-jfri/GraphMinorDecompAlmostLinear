@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramUnbalDriver
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Live-Node Path Model for `hiLongestPath` (`[Dyn2023, §6]`)

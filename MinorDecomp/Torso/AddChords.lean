@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Maps.BaseOps
 public import MinorDecomp.Statement.Society
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Face lemmas for drawing chords inside cell faces

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunMainFootprintBase
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Heap Footprint Bounds for Planar Stages 2a, (b), and (c) (`BandAlgoPlanarRunMainFootprint`)

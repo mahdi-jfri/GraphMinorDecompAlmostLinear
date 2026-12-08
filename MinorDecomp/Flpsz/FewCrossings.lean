@@ -5,6 +5,7 @@ public import MinorDecomp.Flpsz.CrossingGrid
 public import MinorDecomp.Flpsz.FourWallMain
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 11.2 of `[FLPSZ]`: Few Crossings (Lemma 11.3)

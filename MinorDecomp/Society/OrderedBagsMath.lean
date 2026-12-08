@@ -4,6 +4,7 @@ public import MinorDecomp.Society.OrderedBags
 public import MinorDecomp.Flow.Corollaries
 public import MinorDecomp.Wram.Induced
 public import Mathlib.Data.Nat.Log
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical foundations for the Word-RAM algorithm of Lemma 11.1

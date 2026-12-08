@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleLabels
 public import MinorDecomp.Nest.Lemma107LetterHandleHost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cycle of the eight pieces of a handle band

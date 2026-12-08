@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.PlanarIncidence
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing edge indices for the planarity test

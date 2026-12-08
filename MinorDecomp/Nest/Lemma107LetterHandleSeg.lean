@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleSphereEx
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A level cycle of a handle meets `Ω_g` only inside the seams

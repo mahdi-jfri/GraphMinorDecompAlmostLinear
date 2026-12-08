@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramDynAddEdgeSpec
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contract Bridge for `dynAddEdge` (`DynMSO2AddEdgeBridge`)
@@ -81,14 +82,8 @@ theorem computable₂_dynAddEdgeG : Computable₂ dynAddEdgeG :=
 
 private lemma dynMSO2Mid_pow_le_dynMSO2C_add (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ)
     {p : ℕ} (hp : p ≤ 64) :
-    dynMSO2Mid g K q ^ p ≤ dynMSO2C g K q := by
-  have hb := sixtyFour_le_dynMSO2Base g K q
-  have hT : 64 ≤ dynMSO2Mid g K q := le_trans hb (dynMSO2Base_le_mid g K q)
-  have hpT : p ≤ dynMSO2Mid g K q := le_trans hp hT
-  calc dynMSO2Mid g K q ^ p
-      ≤ tower2 (q.2.2.length + 13 + 2) (dynMSO2Base g K q) :=
-        pow_le_tower2_add_two (by wr_omega) hpT
-    _ ≤ dynMSO2C g K q := tower2_mono_left (by unfold dynMSO2Height; wr_omega)
+    dynMSO2Mid g K q ^ p ≤ dynMSO2C g K q :=
+  dynMSO2Mid_pow_le_of_le g K q hp
 
 private lemma witEvalCost_le_mid_pow_five_add {g : ℕ → ℕ} {Ktot M k numColors : ℕ}
     (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula numColors) :

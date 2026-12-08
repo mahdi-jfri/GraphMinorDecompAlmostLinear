@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineGraftBridge2c
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2b-2 Single-Component Tree Builder Bridge (`WramRefineGraftBridge2d`)

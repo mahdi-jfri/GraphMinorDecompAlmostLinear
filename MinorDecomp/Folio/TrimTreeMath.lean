@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.Contract
 public import MinorDecomp.Folio.RowIsoHelpers
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Graph and Local-CSR Lemmas for `trimBranchTreeProg`

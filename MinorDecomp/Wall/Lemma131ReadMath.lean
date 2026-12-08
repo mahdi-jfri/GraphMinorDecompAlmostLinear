@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.Lemma101Contracts
 public import MinorDecomp.Wall.Claim13ALayout
 public import MinorDecomp.Grid.WallFlat
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the wall words of Lemma 13.1: the facts

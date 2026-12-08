@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.Lemma101Hyps
 public import MinorDecomp.Nest.Lemma105
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linkages on the radial paths of a cylinder

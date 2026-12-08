@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalSearchPrimal
 public import MinorDecomp.Flow.Spec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Marking one 3-way split of the boundary (for Korhonen, Lemma 7.1)

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueHostRend
 public import MinorDecomp.Nest.BandAlgoGlueMap
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Host Rendition Emitters (`lcRunHostEmitNear`, `lcRunHostEmitRend`)

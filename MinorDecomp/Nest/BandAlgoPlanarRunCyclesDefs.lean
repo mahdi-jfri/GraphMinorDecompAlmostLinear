@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunTabs
 public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Plain Data of Stage (d) of the Planar Picture Program (`BandAlgoPlanarRunCyclesDefs`)

@@ -5,8 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoGlueHandle2Skel
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: handle cycle-8 inner & radial edges
@@ -83,24 +85,17 @@ end
 inG2, inR0.reverse`) at `(pFlat, 0)` and the 9 offsets `0 :: lhEdgeOffsAfter 0 (lhRing8InnerEdgeList x)`
 at `pOff9`. Returns the total length `(lhRing8InnerEdgeList x).flatten.length`. -/
 wram_def lhRing8InnerEdges (copySlice : ℕ) (pInPtrs, pInLens, pFlat, pOff9) {
-  p0 := mem[pInPtrs + 0]; l0 := mem[pInLens + 0]
-  p1 := mem[pInPtrs + 1]; l1 := mem[pInLens + 1]
-  p2 := mem[pInPtrs + 2]; l2 := mem[pInLens + 2]
-  p3 := mem[pInPtrs + 3]; l3 := mem[pInLens + 3]
-  p4 := mem[pInPtrs + 4]; l4 := mem[pInLens + 4]
-  p5 := mem[pInPtrs + 5]; l5 := mem[pInLens + 5]
-  p6 := mem[pInPtrs + 6]; l6 := mem[pInLens + 6]
-  p7 := mem[pInPtrs + 7]; l7 := mem[pInLens + 7]
   mem[pOff9 + 0] := 0
   pos := 0
-  d := copySlice(p0, 0, l0, pFlat, pos, 0); pos := pos + d; mem[pOff9 + 1] := pos
-  d := copySlice(p1, 0, l1, pFlat, pos, 1); pos := pos + d; mem[pOff9 + 2] := pos
-  d := copySlice(p2, 0, l2, pFlat, pos, 0); pos := pos + d; mem[pOff9 + 3] := pos
-  d := copySlice(p3, 0, l3, pFlat, pos, 1); pos := pos + d; mem[pOff9 + 4] := pos
-  d := copySlice(p4, 0, l4, pFlat, pos, 0); pos := pos + d; mem[pOff9 + 5] := pos
-  d := copySlice(p5, 0, l5, pFlat, pos, 1); pos := pos + d; mem[pOff9 + 6] := pos
-  d := copySlice(p6, 0, l6, pFlat, pos, 0); pos := pos + d; mem[pOff9 + 7] := pos
-  d := copySlice(p7, 0, l7, pFlat, pos, 1); pos := pos + d; mem[pOff9 + 8] := pos
+  rev := 0
+  for i in 0 .. 8 {
+    pi := mem[pInPtrs + i]
+    li := mem[pInLens + i]
+    d := copySlice(pi, 0, li, pFlat, pos, rev)
+    pos := pos + d
+    mem[pOff9 + (i + 1)] := pos
+    rev := 1 - rev
+  }
   return pos
 }
 
@@ -161,10 +156,6 @@ def lhRing8InnerEdgesCost (x : HandleRing8Input) : ℕ :=
 
 end
 
-private lemma list_set9_eq (a0 a1 a2 a3 a4 a5 a6 a7 a8 : ℕ) :
-    (((((((((List.replicate 9 0).set 0 a0).set 1 a1).set 2 a2).set 3 a3).set 4 a4).set
-      5 a5).set 6 a6).set 7 a7).set 8 a8 = [a0, a1, a2, a3, a4, a5, a6, a7, a8] := rfl
-
 private lemma list_set8_eq (a0 a1 a2 a3 a4 a5 a6 a7 : ℕ) :
     ((((((((List.replicate 8 0).set 0 a0).set 1 a1).set 2 a2).set 3 a3).set 4 a4).set
       5 a5).set 6 a6).set 7 a7 = [a0, a1, a2, a3, a4, a5, a6, a7] := rfl
@@ -172,137 +163,173 @@ private lemma list_set8_eq (a0 a1 a2 a3 a4 a5 a6 a7 : ℕ) :
 private lemma lcSlice_full (l : List ℕ) : lcSlice l 0 l.length = l := by
   simp [lcSlice]
 
-set_option maxHeartbeats 8000000 in
+private lemma list_prod_extract (xs : List Assn) : ∀ (i : ℕ) (hi : i < xs.length),
+    xs.prod = xs[i] * (xs.eraseIdx i).prod := by
+  induction xs with
+  | nil => intro i hi; simp at hi
+  | cons x xs ih =>
+    intro i hi
+    cases i with
+    | zero => simp [List.prod_cons]
+    | succ k =>
+      simp only [List.prod_cons, List.getElem_cons_succ, List.eraseIdx_cons_succ]
+      rw [ih k (Nat.lt_of_succ_lt_succ hi)]
+      ac_rfl
+
+private lemma lhEdgeOffsAfter_length (b : ℕ) (es : List (List ℕ)) :
+    (lhEdgeOffsAfter b es).length = es.length := by
+  induction es generalizing b with
+  | nil => rfl
+  | cons _ _ ih => simp [lhEdgeOffsAfter, ih]
+
+private lemma lhEdgeOffsAfter_take_succ (b : ℕ) (es : List (List ℕ)) (i : ℕ) (hi : i < es.length) :
+    lhEdgeOffsAfter b (es.take (i + 1)) =
+      lhEdgeOffsAfter b (es.take i) ++ [b + (es.take i).flatten.length + es[i].length] := by
+  rw [List.take_succ_eq_append_getElem hi, lhEdgeOffsAfter_append]
+  simp [lhEdgeOffsAfter]
+
+private lemma lhOffs_set_step (es : List (List ℕ)) (i : ℕ) (hi : i < es.length) :
+    ((0 :: lhEdgeOffsAfter 0 (es.take i)) ++ List.replicate (es.length - i) 0).set (i + 1)
+      ((es.take (i + 1)).flatten.length) =
+    (0 :: lhEdgeOffsAfter 0 (es.take (i + 1))) ++ List.replicate (es.length - (i + 1)) 0 := by
+  have hlen : (0 :: lhEdgeOffsAfter 0 (es.take i)).length = i + 1 := by
+    simp [lhEdgeOffsAfter_length, Nat.min_eq_left (Nat.le_of_lt hi)]
+  have hrep : es.length - i = (es.length - (i + 1)) + 1 := by wr_omega
+  rw [hrep, List.replicate_succ, List.set_append, ite_eq_right (by wr_omega), hlen, Nat.sub_self,
+    List.set_cons_zero, lhEdgeOffsAfter_take_succ 0 es i hi,
+    List.take_succ_eq_append_getElem hi]
+  simp only [List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
+    List.length_append, Nat.zero_add, List.cons_append, List.append_assoc, List.nil_append]
+
+private lemma glue_list_patch_prefix_acc (acc r : List ℕ) (len cap : ℕ)
+    (hlen : r.length = len) :
+    (acc ++ List.replicate (cap - acc.length) 0).take acc.length ++ r ++
+      (acc ++ List.replicate (cap - acc.length) 0).drop (acc.length + len) =
+    (acc ++ r) ++ List.replicate (cap - (acc ++ r).length) 0 := by
+  rw [glue_list_patch_prefix acc r acc.length len _ rfl hlen]
+  simp [List.length_append, hlen, Nat.sub_sub]
+
+set_option maxHeartbeats 1000000 in
 public theorem lhRing8InnerEdges_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
     (hp : p.procs[fn]? = some (lhRing8InnerEdges copySlice))
     (hcs : Meets w p copySlice ((lcCopySliceSpec w).withCost fun x _ => lcCopySliceCost x.lo x.hi)) :
     Meets w p fn ((lhRing8InnerEdgesSpec w).withCost fun inp _ => lhRing8InnerEdgesCost inp.x) := by
   sep_enter inp with hcap hpP hpL hp0 hp1 hp2 hp3 hp4 hp5 hp6 hp7 hpF hpO hw
+  refine se_abstract_post fun Q' hQ => ?_
   rcases inp with ⟨x, p0, p1, p2, p3, p4, p5, p6, p7⟩
   rcases x with ⟨rc, Xb, Yb, inG1, inG2, inG3, inG4, W1, W2, W3, W4, S1, S2, capFlat⟩
   dsimp only [lhRing8InnerEdgesCost, lhRing8InnerEdgeList] at *
-  wr_set e0 := inG1; wr_set e1 := (rc 1).inL.reverse; wr_set e2 := inG4; wr_set e3 := (rc 0).inL.reverse
-  wr_set e4 := inG3; wr_set e5 := (rc 1).inR.reverse; wr_set e6 := inG2; wr_set e7 := (rc 0).inR.reverse
-  have hflL : [e0, e1, e2, e3, e4, e5, e6, e7].flatten.length =
-      e0.length + e1.length + e2.length + e3.length +
-      e4.length + e5.length + e6.length + e7.length := by simp; wr_omega
-  have he0L : inG1.length = e0.length := rfl
-  have he1L : e1.length = (rc 1).inL.length := by simp [e1]
-  have he2L : inG4.length = e2.length := rfl
-  have he3L : e3.length = (rc 0).inL.length := by simp [e3]
-  have he4L : inG3.length = e4.length := rfl
-  have he5L : e5.length = (rc 1).inR.length := by simp [e5]
-  have he6L : inG2.length = e6.length := rfl
-  have he7L : e7.length = (rc 0).inR.length := by simp [e7]
-  sep_step; subst p0_1; sep_step; subst l0
-  sep_step; subst p1_1; sep_step; subst l1
-  sep_step; subst p2_1; sep_step; subst l2
-  sep_step; subst p3_1; sep_step; subst l3
-  sep_step; subst p4_1; sep_step; subst l4
-  sep_step; subst p5_1; sep_step; subst l5
-  sep_step; subst p6_1; sep_step; subst l6
-  sep_step; subst p7_1; sep_step; subst l7
+  wr_set srcs : List (ℕ × List ℕ) :=
+    [(p0, inG1), (p1, (rc 1).inL), (p2, inG4), (p3, (rc 0).inL),
+     (p4, inG3), (p5, (rc 1).inR), (p6, inG2), (p7, (rc 0).inR)]
+  wr_set ptrs : List ℕ := [p0, p1, p2, p3, p4, p5, p6, p7]
+  wr_set lens : List ℕ :=
+    [inG1.length, (rc 1).inL.length, inG4.length, (rc 0).inL.length,
+     inG3.length, (rc 1).inR.length, inG2.length, (rc 0).inR.length]
+  wr_set elems : List (List ℕ) :=
+    [inG1, (rc 1).inL.reverse, inG4, (rc 0).inL.reverse,
+     inG3, (rc 1).inR.reverse, inG2, (rc 0).inR.reverse]
+  wr_set srcAtoms : List Assn := srcs.map fun s => Assn.list s.1 s.2
+  have hSrcLen : srcAtoms.length = 8 := rfl
+  have hElemLen : elems.length = 8 := rfl
+  have hSrcProd : Assn.list p0 inG1 * Assn.list p1 (rc 1).inL *
+      Assn.list p2 inG4 * Assn.list p3 (rc 0).inL *
+      Assn.list p4 inG3 * Assn.list p5 (rc 1).inR *
+      Assn.list p6 inG2 * Assn.list p7 (rc 0).inR = srcAtoms.prod := by
+    simp only [srcAtoms, srcs, List.map, List.prod_cons, List.prod_nil, mul_one, mul_assoc]
+  have hPtrGet : ∀ i (hi : i < 8), ptrs[i] = (srcs[i]).1 := fun i hi => by
+    rcases i with _ | _ | _ | _ | _ | _ | _ | _ | i <;> first | rfl | wr_omega
+  have hLenGet : ∀ i (hi : i < 8), lens[i] = (srcs[i]).2.length := fun i hi => by
+    rcases i with _ | _ | _ | _ | _ | _ | _ | _ | i <;> first | rfl | wr_omega
+  have hElemGet : ∀ i (hi : i < 8),
+      elems[i] = if i % 2 = 0 then (srcs[i]).2 else (srcs[i]).2.reverse := fun i hi => by
+    rcases i with _ | _ | _ | _ | _ | _ | _ | _ | i <;> first | rfl | wr_omega
+  have hSrcFit : ∀ i (hi : i < 8), (srcs[i]).1 + (srcs[i]).2.length < 2 ^ w := fun i hi => by
+    rcases i with _ | _ | _ | _ | _ | _ | _ | _ | i <;>
+      first | (dsimp only [srcs]; assumption) | wr_omega
+  clear hp0 hp1 hp2 hp3 hp4 hp5 hp6 hp7
+  obtain ⟨S, hS⟩ : ∃ S : Assn, S = srcAtoms.prod := ⟨srcAtoms.prod, rfl⟩
+  sep_apply (hSrcProd.trans hS.symm)
   sep_apply (show Assn.free pFlat capFlat = Assn.list pFlat (List.replicate capFlat 0) from rfl)
   sep_apply (show Assn.free pOff9 9 = Assn.list pOff9 (List.replicate 9 0) from rfl)
-  sep_step; sep_step
-  -- e0
-  sep_step from (⟨inG1, 0, inG1.length, List.replicate capFlat 0, 0, 0⟩ : LcCopySliceInput)
-  simp only [↓reduceIte, lcSlice_full, List.take_zero, List.nil_append, Nat.zero_add,
-    Nat.sub_zero, List.drop_replicate]
-  have hd0 : d = e0.length := by simpa [e0] using hd
-  subst hd0; clear hd
-  sep_step; sep_step
-  -- e1
-  sep_step from (⟨(rc 1).inL, 0, (rc 1).inL.length, e0 ++ List.replicate (capFlat - e0.length) 0,
-    e0.length, 1⟩ : LcCopySliceInput)
-  simp only [Nat.one_ne_zero, ↓reduceIte, lcSlice_full, Nat.sub_zero]
-  rw [glue_list_patch_prefix e0 e1 e0.length (rc 1).inL.length _ rfl he1L]
-  have hd1 : d = e1.length := by simpa [he1L] using hd
-  subst hd1; clear hd
-  sep_step; sep_step
-  -- e2
-  sep_step from (⟨inG4, 0, inG4.length,
-    (e0 ++ e1) ++ List.replicate (capFlat - e0.length - (rc 1).inL.length) 0,
-    (e0 ++ e1).length, 0⟩ : LcCopySliceInput)
-  simp only [↓reduceIte, lcSlice_full, Nat.sub_zero]
-  rw [glue_list_patch_prefix (e0 ++ e1) e2 (e0 ++ e1).length e2.length _ rfl rfl]
-  have hd2 : d = e2.length := by simpa [e2] using hd
-  subst hd2; clear hd
-  sep_step; sep_step
-  -- e3
-  sep_step from (⟨(rc 0).inL, 0, (rc 0).inL.length,
-    (e0 ++ e1 ++ e2) ++ List.replicate (capFlat - e0.length - (rc 1).inL.length - e2.length) 0,
-    (e0 ++ e1 ++ e2).length, 1⟩ : LcCopySliceInput)
-  simp only [Nat.one_ne_zero, ↓reduceIte, lcSlice_full, Nat.sub_zero]
-  rw [glue_list_patch_prefix (e0 ++ e1 ++ e2) e3 (e0 ++ e1 ++ e2).length (rc 0).inL.length _ rfl he3L]
-  have hd3 : d = e3.length := by simpa [he3L] using hd
-  subst hd3; clear hd
-  sep_step; sep_step
-  -- e4
-  sep_step from (⟨inG3, 0, inG3.length,
-    (e0 ++ e1 ++ e2 ++ e3) ++ List.replicate
-      (capFlat - e0.length - (rc 1).inL.length - e2.length - (rc 0).inL.length) 0,
-    (e0 ++ e1 ++ e2 ++ e3).length, 0⟩ : LcCopySliceInput)
-  simp only [↓reduceIte, lcSlice_full, Nat.sub_zero]
-  rw [glue_list_patch_prefix (e0 ++ e1 ++ e2 ++ e3) e4 (e0 ++ e1 ++ e2 ++ e3).length e4.length _ rfl rfl]
-  have hd4 : d = e4.length := by simpa [e4] using hd
-  subst hd4; clear hd
-  sep_step; sep_step
-  -- e5
-  sep_step from (⟨(rc 1).inR, 0, (rc 1).inR.length,
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4) ++ List.replicate
-      (capFlat - e0.length - (rc 1).inL.length - e2.length - (rc 0).inL.length - e4.length) 0,
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4).length, 1⟩ : LcCopySliceInput)
-  simp only [Nat.one_ne_zero, ↓reduceIte, lcSlice_full, Nat.sub_zero]
-  rw [glue_list_patch_prefix (e0 ++ e1 ++ e2 ++ e3 ++ e4) e5
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4).length (rc 1).inR.length _ rfl he5L]
-  have hd5 : d = e5.length := by simpa [he5L] using hd
-  subst hd5; clear hd
-  sep_step; sep_step
-  -- e6
-  sep_step from (⟨inG2, 0, inG2.length,
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5) ++ List.replicate
-      (capFlat - e0.length - (rc 1).inL.length - e2.length - (rc 0).inL.length - e4.length -
-        (rc 1).inR.length) 0,
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5).length, 0⟩ : LcCopySliceInput)
-  simp only [↓reduceIte, lcSlice_full, Nat.sub_zero]
-  rw [glue_list_patch_prefix (e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5) e6
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5).length e6.length _ rfl rfl]
-  have hd6 : d = e6.length := by simpa [e6] using hd
-  subst hd6; clear hd
-  sep_step; sep_step
-  -- e7
-  sep_step from (⟨(rc 0).inR, 0, (rc 0).inR.length,
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5 ++ e6) ++ List.replicate
-      (capFlat - e0.length - (rc 1).inL.length - e2.length - (rc 0).inL.length - e4.length -
-        (rc 1).inR.length - e6.length) 0,
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5 ++ e6).length, 1⟩ : LcCopySliceInput)
-  simp only [Nat.one_ne_zero, ↓reduceIte, lcSlice_full, Nat.sub_zero]
-  rw [glue_list_patch_prefix (e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5 ++ e6) e7
-    (e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5 ++ e6).length (rc 0).inR.length _ rfl he7L]
-  have hd7 : d = e7.length := by simpa [he7L] using hd
-  subst hd7; clear hd
-  sep_step; sep_step
-  rw [list_set9_eq, hpos_7, hpos_6, hpos_5, hpos_4, hpos_3, hpos_2, hpos_1, hpos]
-  have hflatEq : e0 ++ e1 ++ e2 ++ e3 ++ e4 ++ e5 ++ e6 ++ e7 =
-      [e0, e1, e2, e3, e4, e5, e6, e7].flatten := by simp [List.append_assoc]
-  have hremEq : capFlat - e0.length - (rc 1).inL.length - e2.length - (rc 0).inL.length -
-      e4.length - (rc 1).inR.length - e6.length - (rc 0).inR.length =
-      capFlat - [e0, e1, e2, e3, e4, e5, e6, e7].flatten.length := by wr_omega
-  have hoffsEq : [0, 0 + e0.length, 0 + e0.length + e1.length,
-      0 + e0.length + e1.length + e2.length,
-      0 + e0.length + e1.length + e2.length + e3.length,
-      0 + e0.length + e1.length + e2.length + e3.length + e4.length,
-      0 + e0.length + e1.length + e2.length + e3.length + e4.length + e5.length,
-      0 + e0.length + e1.length + e2.length + e3.length + e4.length + e5.length + e6.length,
-      0 + e0.length + e1.length + e2.length + e3.length + e4.length + e5.length + e6.length +
-        e7.length] =
-      0 :: lhEdgeOffsAfter 0 [e0, e1, e2, e3, e4, e5, e6, e7] := by
-    simp [lhEdgeOffsAfter, Nat.add_assoc]
-  rw [hflatEq, hremEq, hoffsEq]
-  dsimp only [lcCopySliceCost]
-  sep_run
-  simp [lhRing8InnerEdgeList, e1, e3, e5, e7]; wr_omega
+  sep_step; sep_step; sep_step
+  have hOffInit : (List.replicate 9 0).set 0 0 =
+      (0 :: lhEdgeOffsAfter 0 (elems.take 0)) ++ List.replicate (8 - 0) 0 := rfl
+  rw [hOffInit]
+  sep_for (fun i (st0 : ℕ × ℕ × ℕ) =>
+    let pref := (elems.take i).flatten
+    ⟨[pInPtrs, pInLens, pFlat, pOff9, pref.length, i % 2, i, st0.1, st0.2.1, st0.2.2],
+     i ≤ 8, 60 * (elems.drop i).flatten.length + 97 * (8 - i) + 20,
+     [Assn.list pInPtrs ptrs, Assn.list pInLens lens, S,
+      Assn.list pFlat (pref ++ List.replicate (capFlat - pref.length) 0),
+      Assn.list pOff9 ((0 :: lhEdgeOffsAfter 0 (elems.take i)) ++ List.replicate (8 - i) 0)]⟩)
+    with ⟨pi0, li0, d0⟩
+  · have hi8 : i < 8 := by wr_omega
+    have htake_le : (elems.take i).flatten.length + (elems[i]'hi8).length ≤ elems.flatten.length := by
+      have h1 : (elems.take (i + 1)).flatten.length ≤ elems.flatten.length := by
+        have hsp := congrArg (fun l => l.flatten.length) (List.take_append_drop (i + 1) elems)
+        simp only [List.flatten_append, List.length_append] at hsp; wr_omega
+      rw [List.take_succ_eq_append_getElem hi8] at h1
+      simp only [List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
+        List.length_append] at h1
+      exact h1
+    have hdrop_split : (elems.drop i).flatten.length =
+        (elems[i]'hi8).length + (elems.drop (i + 1)).flatten.length := by
+      rw [List.drop_eq_getElem_cons hi8, List.flatten_cons, List.length_append]
+    have hlen_eq : (elems[i]'hi8).length = (srcs[i]'hi8).2.length := by
+      rw [hElemGet i hi8]; split_ifs <;> simp
+    have hfit_i := hSrcFit i hi8
+    sep_step
+    sep_step
+    rw [hPtrGet i hi8, hLenGet i hi8]
+    have hSsplit : S = [Assn.list (srcs[i]'hi8).1 (srcs[i]'hi8).2, (srcAtoms.eraseIdx i).prod].prod := by
+      rw [hS, list_prod_extract srcAtoms i hi8]
+      simp [srcAtoms]
+    refine se_unpack_idx 2 rfl hSsplit ?_
+    dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+    sep_step from (⟨(srcs[i]'hi8).2, 0, (srcs[i]'hi8).2.length,
+      (elems.take i).flatten ++ List.replicate (capFlat - (elems.take i).flatten.length) 0,
+      (elems.take i).flatten.length, i % 2⟩ : LcCopySliceInput)
+    have hSjoin : Assn.list (srcs[i]'hi8).1 (srcs[i]'hi8).2 * (srcAtoms.eraseIdx i).prod = S := by
+      rw [hSsplit]; simp
+    sep_apply hSjoin
+    have hSliceEq : (if i % 2 = 0 then lcSlice (srcs[i]'hi8).2 0 (srcs[i]'hi8).2.length
+        else (lcSlice (srcs[i]'hi8).2 0 (srcs[i]'hi8).2.length).reverse) = elems[i]'hi8 := by
+      rw [lcSlice_full, hElemGet i hi8]
+    rw [Nat.sub_zero, hSliceEq,
+      glue_list_patch_prefix_acc (elems.take i).flatten (elems[i]'hi8) _ capFlat hlen_eq]
+    have hTakeSucc : (elems.take i).flatten ++ elems[i]'hi8 = (elems.take (i + 1)).flatten := by
+      rw [List.take_succ_eq_append_getElem (show i < elems.length from hi8),
+        List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil]
+    rw [hTakeSucc]
+    have hdEq : d = (elems[i]'hi8).length := by rw [hd, Nat.sub_zero, hlen_eq]
+    subst hdEq; clear hd
+    sep_step
+    have hposEq : pos = (elems.take (i + 1)).flatten.length := by
+      rw [hpos, ← hTakeSucc, List.length_append]
+    subst hposEq; clear hpos
+    have hOffLen : (0 :: (lhEdgeOffsAfter 0 (elems.take i) ++ List.replicate (8 - i) 0)).length = 9 := by
+      simp [lhEdgeOffsAfter_length, hElemLen]; wr_omega
+    sep_step
+    have hstep := lhOffs_set_step elems i hi8
+    rw [hElemLen] at hstep
+    rw [← List.cons_append, hstep, List.cons_append]
+    sep_step
+    dsimp only [lcCopySliceCost]
+    rw [Nat.sub_zero, hdrop_split, hlen_eq]
+    wr_omega
+  · have hTakeAll : elems.take 8 = elems := List.take_of_length_le (by rw [hElemLen])
+    rw [hTakeAll]
+    simp only [Nat.sub_self, List.replicate_zero, List.append_nil]
+    have hSall : S = [Assn.list p0 inG1, Assn.list p1 (rc 1).inL, Assn.list p2 inG4,
+        Assn.list p3 (rc 0).inL, Assn.list p4 inG3, Assn.list p5 (rc 1).inR,
+        Assn.list p6 inG2, Assn.list p7 (rc 0).inR].prod := by
+      rw [hS]; rfl
+    refine se_unpack_idx 2 rfl hSall ?_
+    dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+    rw [hQ]
+    sep_run
+  · simp only [List.drop_zero]; wr_omega
 
 /-! ## 3. `lhRing8RadialEdges`: 8 radial edges + 8 offsets -/
 
@@ -376,173 +403,179 @@ def lhRing8RadialEdgesCost (x : HandleRing8Input) : ℕ :=
 
 end
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 1000000 in
 public theorem lhRing8RadialEdges_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
     (hp : p.procs[fn]? = some (lhRing8RadialEdges copySlice))
     (hcs : Meets w p copySlice ((lcCopySliceSpec w).withCost fun x _ => lcCopySliceCost x.lo x.hi)) :
     Meets w p fn ((lhRing8RadialEdgesSpec w).withCost fun inp _ => lhRing8RadialEdgesCost inp.x) := by
   sep_enter inp with hends hcap hpXb0 hpXb1 hpYb0 hpYb1 hpI24 hpF hpO hw
+  refine se_abstract_post fun Q' hQ => ?_
   rcases inp with ⟨x, pref⟩
   rcases x with ⟨rc, Xb, Yb, inG1, inG2, inG3, inG4, W1, W2, W3, W4, S1, S2, capFlat⟩
   dsimp only [lhRing8RadialEdgesCost, lhRing8RadialEdgeList, lhRing8Idx24,
     HandleRing8Input.EndsInBanks] at *
-  rcases hends with ⟨heW1, heS20, hsW1, hsS11, heW4, heS11, hsW4, hsS10,
-    heW3, heS10, hsW3, hsS21, heW2, heS21, hsW2, hsS20⟩
-  have h0a := List.idxOf_lt_length_of_mem heW1; have h0b := List.idxOf_lt_length_of_mem heS20
-  have h1a := List.idxOf_lt_length_of_mem hsW1; have h1b := List.idxOf_lt_length_of_mem hsS11
-  have h2a := List.idxOf_lt_length_of_mem heW4; have h2b := List.idxOf_lt_length_of_mem heS11
-  have h3a := List.idxOf_lt_length_of_mem hsW4; have h3b := List.idxOf_lt_length_of_mem hsS10
-  have h4a := List.idxOf_lt_length_of_mem heW3; have h4b := List.idxOf_lt_length_of_mem heS10
-  have h5a := List.idxOf_lt_length_of_mem hsW3; have h5b := List.idxOf_lt_length_of_mem hsS21
-  have h6a := List.idxOf_lt_length_of_mem heW2; have h6b := List.idxOf_lt_length_of_mem heS21
-  have h7a := List.idxOf_lt_length_of_mem hsW2; have h7b := List.idxOf_lt_length_of_mem hsS20
-  wr_set b0v := max ((Xb 0).idxOf (lhEnd W1)) ((Xb 0).idxOf (lhEnd (S2 0)))
-  wr_set b1v := min ((Xb 1).idxOf (lhStart W1)) ((Xb 1).idxOf (lhStart (S1 1)))
-  wr_set b2v := max ((Yb 1).idxOf (lhEnd W4)) ((Yb 1).idxOf (lhEnd (S1 1)))
-  wr_set b3v := min ((Xb 0).idxOf (lhStart W4)) ((Xb 0).idxOf (lhStart (S1 0)))
-  wr_set b4v := max ((Yb 0).idxOf (lhEnd W3)) ((Yb 0).idxOf (lhEnd (S1 0)))
-  wr_set b5v := min ((Yb 1).idxOf (lhStart W3)) ((Yb 1).idxOf (lhStart (S2 1)))
-  wr_set b6v := max ((Xb 1).idxOf (lhEnd W2)) ((Xb 1).idxOf (lhEnd (S2 1)))
-  wr_set b7v := min ((Yb 0).idxOf (lhStart W2)) ((Yb 0).idxOf (lhStart (S2 0)))
-  have hb0 : b0v < (Xb 0).length := max_lt h0a h0b
-  have hb1 : b1v < (Xb 1).length := lt_of_le_of_lt (Nat.min_le_left _ _) h1a
-  have hb2 : b2v < (Yb 1).length := max_lt h2a h2b
-  have hb3 : b3v < (Xb 0).length := lt_of_le_of_lt (Nat.min_le_left _ _) h3a
-  have hb4 : b4v < (Yb 0).length := max_lt h4a h4b
-  have hb5 : b5v < (Yb 1).length := lt_of_le_of_lt (Nat.min_le_left _ _) h5a
-  have hb6 : b6v < (Xb 1).length := max_lt h6a h6b
-  have hb7 : b7v < (Yb 0).length := lt_of_le_of_lt (Nat.min_le_left _ _) h7a
-  wr_set r0 := (lcSlice (Xb 0) (b0v + 1) ((Xb 0).length - 1)).reverse
-  wr_set r1 := lcSlice (Xb 1) 1 b1v
-  wr_set r2 := (lcSlice (Yb 1) (b2v + 1) ((Yb 1).length - 1)).reverse
-  wr_set r3 := lcSlice (Xb 0) 1 b3v
-  wr_set r4 := (lcSlice (Yb 0) (b4v + 1) ((Yb 0).length - 1)).reverse
-  wr_set r5 := lcSlice (Yb 1) 1 b5v
-  wr_set r6 := (lcSlice (Xb 1) (b6v + 1) ((Xb 1).length - 1)).reverse
-  wr_set r7 := lcSlice (Yb 0) 1 b7v
+  wr_set b0v := max ((Xb 0).idxOf (lhEnd W1)) ((Xb 0).idxOf (lhEnd (S2 0))) with hb0def
+  wr_set b1v := min ((Xb 1).idxOf (lhStart W1)) ((Xb 1).idxOf (lhStart (S1 1))) with hb1def
+  wr_set b2v := max ((Yb 1).idxOf (lhEnd W4)) ((Yb 1).idxOf (lhEnd (S1 1))) with hb2def
+  wr_set b3v := min ((Xb 0).idxOf (lhStart W4)) ((Xb 0).idxOf (lhStart (S1 0))) with hb3def
+  wr_set b4v := max ((Yb 0).idxOf (lhEnd W3)) ((Yb 0).idxOf (lhEnd (S1 0))) with hb4def
+  wr_set b5v := min ((Yb 1).idxOf (lhStart W3)) ((Yb 1).idxOf (lhStart (S2 1))) with hb5def
+  wr_set b6v := max ((Xb 1).idxOf (lhEnd W2)) ((Xb 1).idxOf (lhEnd (S2 1))) with hb6def
+  wr_set b7v := min ((Yb 0).idxOf (lhStart W2)) ((Yb 0).idxOf (lhStart (S2 0))) with hb7def
+  have he4 := hends.2.2.2.2; have he8 := he4.2.2.2.2; have he12 := he8.2.2.2.2
+  have hb0 : b0v < (Xb 0).length :=
+    max_lt (List.idxOf_lt_length_of_mem hends.1) (List.idxOf_lt_length_of_mem hends.2.1)
+  have hb1 : b1v < (Xb 1).length :=
+    lt_of_le_of_lt (Nat.min_le_left _ _) (List.idxOf_lt_length_of_mem hends.2.2.1)
+  have hb2 : b2v < (Yb 1).length :=
+    max_lt (List.idxOf_lt_length_of_mem he4.1) (List.idxOf_lt_length_of_mem he4.2.1)
+  have hb3 : b3v < (Xb 0).length :=
+    lt_of_le_of_lt (Nat.min_le_left _ _) (List.idxOf_lt_length_of_mem he4.2.2.1)
+  have hb4 : b4v < (Yb 0).length :=
+    max_lt (List.idxOf_lt_length_of_mem he8.1) (List.idxOf_lt_length_of_mem he8.2.1)
+  have hb5 : b5v < (Yb 1).length :=
+    lt_of_le_of_lt (Nat.min_le_left _ _) (List.idxOf_lt_length_of_mem he8.2.2.1)
+  have hb6 : b6v < (Xb 1).length :=
+    max_lt (List.idxOf_lt_length_of_mem he12.1) (List.idxOf_lt_length_of_mem he12.2.1)
+  have hb7 : b7v < (Yb 0).length :=
+    lt_of_le_of_lt (Nat.min_le_left _ _) (List.idxOf_lt_length_of_mem he12.2.2.1)
+  clear he12 he8 he4 hends
+  clear_value b0v b1v b2v b3v b4v b5v b6v b7v
+  wr_set r0 := (lcSlice (Xb 0) (b0v + 1) ((Xb 0).length - 1)).reverse with hr0def
+  wr_set r1 := lcSlice (Xb 1) 1 b1v with hr1def
+  wr_set r2 := (lcSlice (Yb 1) (b2v + 1) ((Yb 1).length - 1)).reverse with hr2def
+  wr_set r3 := lcSlice (Xb 0) 1 b3v with hr3def
+  wr_set r4 := (lcSlice (Yb 0) (b4v + 1) ((Yb 0).length - 1)).reverse with hr4def
+  wr_set r5 := lcSlice (Yb 1) 1 b5v with hr5def
+  wr_set r6 := (lcSlice (Xb 1) (b6v + 1) ((Xb 1).length - 1)).reverse with hr6def
+  wr_set r7 := lcSlice (Yb 0) 1 b7v with hr7def
   have hr0L : r0.length = ((Xb 0).length - 1) - (b0v + 1) := by
-    simp only [r0, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
+    rw [hr0def, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
   have hr1L : r1.length = b1v - 1 := by
-    simp only [r1]; exact lcSlice_length (by wr_omega) (by wr_omega)
+    rw [hr1def]; exact lcSlice_length (by wr_omega) (by wr_omega)
   have hr2L : r2.length = ((Yb 1).length - 1) - (b2v + 1) := by
-    simp only [r2, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
+    rw [hr2def, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
   have hr3L : r3.length = b3v - 1 := by
-    simp only [r3]; exact lcSlice_length (by wr_omega) (by wr_omega)
+    rw [hr3def]; exact lcSlice_length (by wr_omega) (by wr_omega)
   have hr4L : r4.length = ((Yb 0).length - 1) - (b4v + 1) := by
-    simp only [r4, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
+    rw [hr4def, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
   have hr5L : r5.length = b5v - 1 := by
-    simp only [r5]; exact lcSlice_length (by wr_omega) (by wr_omega)
+    rw [hr5def]; exact lcSlice_length (by wr_omega) (by wr_omega)
   have hr6L : r6.length = ((Xb 1).length - 1) - (b6v + 1) := by
-    simp only [r6, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
+    rw [hr6def, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
   have hr7L : r7.length = b7v - 1 := by
-    simp only [r7]; exact lcSlice_length (by wr_omega) (by wr_omega)
+    rw [hr7def]; exact lcSlice_length (by wr_omega) (by wr_omega)
   have hRL : [r0, r1, r2, r3, r4, r5, r6, r7].flatten.length =
       r0.length + r1.length + r2.length + r3.length +
       r4.length + r5.length + r6.length + r7.length := by simp; wr_omega
-  sep_step; subst b0; sep_step; subst b1; sep_step; subst b2; sep_step; subst b3
-  sep_step; subst b4; sep_step; subst b5; sep_step; subst b6; sep_step; subst b7
+  wr_set a1 := pref ++ r0 with ha1def
+  wr_set a2 := a1 ++ r1 with ha2def
+  wr_set a3 := a2 ++ r2 with ha3def
+  wr_set a4 := a3 ++ r3 with ha4def
+  wr_set a5 := a4 ++ r4 with ha5def
+  wr_set a6 := a5 ++ r5 with ha6def
+  wr_set a7 := a6 ++ r6 with ha7def
+  wr_set a8 := a7 ++ r7 with ha8def
+  have ha1 : a1.length = pref.length + r0.length := List.length_append
+  have ha2 : a2.length = a1.length + r1.length := List.length_append
+  have ha3 : a3.length = a2.length + r2.length := List.length_append
+  have ha4 : a4.length = a3.length + r3.length := List.length_append
+  have ha5 : a5.length = a4.length + r4.length := List.length_append
+  have ha6 : a6.length = a5.length + r5.length := List.length_append
+  have ha7 : a7.length = a6.length + r6.length := List.length_append
+  have ha8 : a8.length = a7.length + r7.length := List.length_append
+  have hflatEq : a8 = pref ++ [r0, r1, r2, r3, r4, r5, r6, r7].flatten := by
+    simp [a8, a7, a6, a5, a4, a3, a2, a1, List.append_assoc]
+  have ha8Len : a8.length = pref.length + [r0, r1, r2, r3, r4, r5, r6, r7].flatten.length := by
+    wr_omega
+  have hoffsEq : [a1.length, a2.length, a3.length, a4.length, a5.length, a6.length, a7.length,
+      a8.length] = lhEdgeOffsAfter pref.length [r0, r1, r2, r3, r4, r5, r6, r7] := by
+    simp [lhEdgeOffsAfter, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8, Nat.add_assoc]
+  clear_value a1 a2 a3 a4 a5 a6 a7 a8 r0 r1 r2 r3 r4 r5 r6 r7
+  dsimp only [Spec.withCost, lhRing8RadialEdgesSpec, lhRing8RadialEdgeList, lhRing8Idx24] at hQ
+  rw [← hb0def, ← hb1def, ← hb2def, ← hb3def, ← hb4def, ← hb5def, ← hb6def, ← hb7def] at hQ
+  rw [← hr0def, ← hr1def, ← hr2def, ← hr3def, ← hr4def, ← hr5def, ← hr6def, ← hr7def] at hQ
+  clear hb0def hb1def hb2def hb3def hb4def hb5def hb6def hb7def
+  refine se_hide_mask [false, false, false, false, true, false, false] fun H0 hH0 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH0 ⊢
+  sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step
+  simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hb0_1 hb1_1 hb2_1 hb3_1 hb4_1 hb5_1 hb6_1 hb7_1
+  subst b0 b1 b2 b3 b4 b5 b6 b7
+  refine se_unpack_idx 1 rfl hH0 ?_; clear hH0
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  refine se_hide_mask [false, true, true, true, true, true, true] fun Hdead hHdead => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHdead ⊢
   sep_apply (show Assn.free pOff8 8 = Assn.list pOff8 (List.replicate 8 0) from rfl)
   -- r0
   sep_step from (⟨Xb 0, b0v + 1, (Xb 0).length - 1,
     pref ++ List.replicate (capFlat - pref.length) 0, pref.length, 1⟩ : LcCopySliceInput)
   simp only [Nat.one_ne_zero, ↓reduceIte]
-  rw [glue_list_patch_prefix pref r0 pref.length _ _ rfl hr0L]
+  rw [← hr0def, glue_list_patch_prefix_acc pref r0 _ capFlat hr0L, ← ha1def]
   sep_step; sep_step
-  have hp0' : pos = (pref ++ r0).length := by simp [hpos, hd, hr0L]
-  subst hp0'
+  subst hd; have hp0' : pos = a1.length := by rw [hpos, ← hr0L, ha1]
+  subst hp0'; clear hpos
   -- r1
   sep_step from (⟨Xb 1, 1, b1v,
-    (pref ++ r0) ++ List.replicate (capFlat - pref.length - r0.length) 0,
-    (pref ++ r0).length, 0⟩ : LcCopySliceInput)
+    a1 ++ List.replicate (capFlat - a1.length) 0, a1.length, 0⟩ : LcCopySliceInput)
   simp only [↓reduceIte]
-  rw [glue_list_patch_prefix (pref ++ r0) r1 (pref ++ r0).length _ _ rfl hr1L]
+  rw [← hr1def, glue_list_patch_prefix_acc a1 r1 _ capFlat hr1L, ← ha2def]
   sep_step; sep_step
-  have hp1' : pos = (pref ++ r0 ++ r1).length := by simp [hpos_1, hr1L]; wr_omega
-  subst hp1'
+  have hp1' : pos = a2.length := by rw [hpos, ← hr1L, ha2]
+  subst hp1'; clear hpos
   -- r2
   sep_step from (⟨Yb 1, b2v + 1, (Yb 1).length - 1,
-    (pref ++ r0 ++ r1) ++ List.replicate (capFlat - pref.length - r0.length - r1.length) 0,
-    (pref ++ r0 ++ r1).length, 1⟩ : LcCopySliceInput)
+    a2 ++ List.replicate (capFlat - a2.length) 0, a2.length, 1⟩ : LcCopySliceInput)
   simp only [Nat.one_ne_zero, ↓reduceIte]
-  rw [glue_list_patch_prefix (pref ++ r0 ++ r1) r2 (pref ++ r0 ++ r1).length _ _ rfl hr2L]
+  rw [← hr2def, glue_list_patch_prefix_acc a2 r2 _ capFlat hr2L, ← ha3def]
   sep_step; sep_step
-  have hp2' : pos = (pref ++ r0 ++ r1 ++ r2).length := by simp [hpos_2, hr2L]; wr_omega
-  subst hp2'
+  subst hd; have hp2' : pos = a3.length := by rw [hpos, ← hr2L, ha3]
+  subst hp2'; clear hpos
   -- r3
   sep_step from (⟨Xb 0, 1, b3v,
-    (pref ++ r0 ++ r1 ++ r2) ++ List.replicate
-      (capFlat - pref.length - r0.length - r1.length - r2.length) 0,
-    (pref ++ r0 ++ r1 ++ r2).length, 0⟩ : LcCopySliceInput)
+    a3 ++ List.replicate (capFlat - a3.length) 0, a3.length, 0⟩ : LcCopySliceInput)
   simp only [↓reduceIte]
-  rw [glue_list_patch_prefix (pref ++ r0 ++ r1 ++ r2) r3
-    (pref ++ r0 ++ r1 ++ r2).length _ _ rfl hr3L]
+  rw [← hr3def, glue_list_patch_prefix_acc a3 r3 _ capFlat hr3L, ← ha4def]
   sep_step; sep_step
-  have hp3' : pos = (pref ++ r0 ++ r1 ++ r2 ++ r3).length := by simp [hpos_3, hr3L]; wr_omega
-  subst hp3'
+  have hp3' : pos = a4.length := by rw [hpos, ← hr3L, ha4]
+  subst hp3'; clear hpos
   -- r4
   sep_step from (⟨Yb 0, b4v + 1, (Yb 0).length - 1,
-    (pref ++ r0 ++ r1 ++ r2 ++ r3) ++ List.replicate
-      (capFlat - pref.length - r0.length - r1.length - r2.length - r3.length) 0,
-    (pref ++ r0 ++ r1 ++ r2 ++ r3).length, 1⟩ : LcCopySliceInput)
+    a4 ++ List.replicate (capFlat - a4.length) 0, a4.length, 1⟩ : LcCopySliceInput)
   simp only [Nat.one_ne_zero, ↓reduceIte]
-  rw [glue_list_patch_prefix (pref ++ r0 ++ r1 ++ r2 ++ r3) r4
-    (pref ++ r0 ++ r1 ++ r2 ++ r3).length _ _ rfl hr4L]
+  rw [← hr4def, glue_list_patch_prefix_acc a4 r4 _ capFlat hr4L, ← ha5def]
   sep_step; sep_step
-  have hp4' : pos = (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4).length := by simp [hpos_4, hr4L]; wr_omega
-  subst hp4'
+  subst hd; have hp4' : pos = a5.length := by rw [hpos, ← hr4L, ha5]
+  subst hp4'; clear hpos
   -- r5
   sep_step from (⟨Yb 1, 1, b5v,
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4) ++ List.replicate
-      (capFlat - pref.length - r0.length - r1.length - r2.length - r3.length - r4.length) 0,
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4).length, 0⟩ : LcCopySliceInput)
+    a5 ++ List.replicate (capFlat - a5.length) 0, a5.length, 0⟩ : LcCopySliceInput)
   simp only [↓reduceIte]
-  rw [glue_list_patch_prefix (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4) r5
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4).length _ _ rfl hr5L, ← hr5L]
+  rw [← hr5def, glue_list_patch_prefix_acc a5 r5 _ capFlat hr5L, ← ha6def]
   sep_step; sep_step
-  have hp5' : pos = (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5).length := by
-    simp [hpos_5, hr5L]; wr_omega
-  subst hp5'
+  have hp5' : pos = a6.length := by rw [hpos, ← hr5L, ha6]
+  subst hp5'; clear hpos
   -- r6
   sep_step from (⟨Xb 1, b6v + 1, (Xb 1).length - 1,
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5) ++ List.replicate
-      (capFlat - pref.length - r0.length - r1.length - r2.length - r3.length - r4.length -
-        r5.length) 0,
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5).length, 1⟩ : LcCopySliceInput)
+    a6 ++ List.replicate (capFlat - a6.length) 0, a6.length, 1⟩ : LcCopySliceInput)
   simp only [Nat.one_ne_zero, ↓reduceIte]
-  rw [glue_list_patch_prefix (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5) r6
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5).length _ _ rfl hr6L, ← hr6L]
+  rw [← hr6def, glue_list_patch_prefix_acc a6 r6 _ capFlat hr6L, ← ha7def]
   sep_step; sep_step
-  have hp6' : pos = (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5 ++ r6).length := by
-    simp [hpos_6, hr6L]; wr_omega
-  subst hp6'
+  subst hd; have hp6' : pos = a7.length := by rw [hpos, ← hr6L, ha7]
+  subst hp6'; clear hpos
   -- r7
   sep_step from (⟨Yb 0, 1, b7v,
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5 ++ r6) ++ List.replicate
-      (capFlat - pref.length - r0.length - r1.length - r2.length - r3.length - r4.length -
-        r5.length - r6.length) 0,
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5 ++ r6).length, 0⟩ : LcCopySliceInput)
+    a7 ++ List.replicate (capFlat - a7.length) 0, a7.length, 0⟩ : LcCopySliceInput)
   simp only [↓reduceIte]
-  rw [glue_list_patch_prefix (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5 ++ r6) r7
-    (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5 ++ r6).length _ _ rfl hr7L]
+  rw [← hr7def, glue_list_patch_prefix_acc a7 r7 _ capFlat hr7L, ← ha8def]
   sep_step; sep_step
-  have hp7' : pos = pref.length + [r0, r1, r2, r3, r4, r5, r6, r7].flatten.length := by
-    simp [hpos_7, hr7L]; wr_omega
-  subst hp7'
-  rw [list_set8_eq]
-  have hflatEq : pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5 ++ r6 ++ r7 =
-      pref ++ [r0, r1, r2, r3, r4, r5, r6, r7].flatten := by simp [List.append_assoc]
-  have hremEq : capFlat - pref.length - r0.length - r1.length - r2.length - r3.length -
-      r4.length - r5.length - r6.length - r7.length =
-      capFlat - (pref.length + [r0, r1, r2, r3, r4, r5, r6, r7].flatten.length) := by wr_omega
-  have hoffsEq : [(pref ++ r0).length, (pref ++ r0 ++ r1).length, (pref ++ r0 ++ r1 ++ r2).length,
-      (pref ++ r0 ++ r1 ++ r2 ++ r3).length, (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4).length,
-      (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5).length,
-      (pref ++ r0 ++ r1 ++ r2 ++ r3 ++ r4 ++ r5 ++ r6).length,
-      pref.length + [r0, r1, r2, r3, r4, r5, r6, r7].flatten.length] =
-      lhEdgeOffsAfter pref.length [r0, r1, r2, r3, r4, r5, r6, r7] := by
-    simp [lhEdgeOffsAfter, Nat.add_assoc]
-  rw [← hr7L, hflatEq, hremEq, hoffsEq]
+  have hp7' : pos = a8.length := by rw [hpos, ← hr7L, ha8]
+  subst hp7'; clear hpos
+  rw [list_set8_eq, hoffsEq, ha8Len, hflatEq]
+  refine se_unpack_idx 1 rfl hHdead ?_; clear hHdead
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   dsimp only [lcCopySliceCost]
+  rw [hQ]
   sep_run
 
 end MinorDecomp

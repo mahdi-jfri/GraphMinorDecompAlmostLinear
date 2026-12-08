@@ -15,6 +15,7 @@ import all MinorDecomp.Nest.BandAlgoLetterCrossDet
 import all MinorDecomp.Nest.BandAlgoCropMath
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Front-End, Bound, and Congruence Helpers (`BandAlgoLetterCrossRunSphereFacts4`)
@@ -207,7 +208,7 @@ theorem lcRun_chord_piece_props {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     exact ⟨rfl, rfl, rfl⟩
   have hbdry_lt : pc.bdry < pc.piece.F := by rw [← hbdry]; exact (ψ.e _).2
   have hside_len : pc.side.length = M.F := by
-    rw [hpl.2.1]; unfold lcPeelDet; dsimp only; exact lcSideMaskDet_length M.toMap ch.C ch.side
+    rw [hpl.2.1]; unfold lcPeelDet; dsimp only; simp [lcSideMaskDet]
   have hotn_len : pc.otn.length = M.F := by
     rw [hpl.2.2]; unfold lcPeelDet oldToNewTable; dsimp only; exact oldToNewPrefix_length _ _ _
   have hF_eq : pc.piece.F = (keptFlagsBySide M.toMap (lcSideMaskDet M.toMap ch.C ch.side)).length := by

@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineDriverFrontMath
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The front of `refRefine`: closure, torso and prefix profiles
@@ -330,6 +331,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
         Kp * refFrontPrefCost d.k d.Wl.length + 200) := by
   sep_enter d with hv hW hdep htw hCM hC'M hws hpC hpR hpO
   obtain ⟨-, hk, -, hell, -, hcCl, -, -, -, -, hScl, -, -, hM⟩ := hv.params
+  apply ref_se_hide_Q; intro Qpost hQpost
   sep_apply (show Assn.block pTabs (refFrontVWords d.M d.k d.h d.s.n) =
       Assn.block pTabs (refZetaTabWords d.k d.h) *
       Assn.block (pTabs + refZetaTabWords d.k d.h) (refFrontTorsoMax d.M d.k d.h d.s.n) from
@@ -374,6 +376,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
   sep_step -- nX
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hnApp hnX
   subst hnApp hnX
+  apply ref_se_hide_Hs; intro Hmid1 hHmid1
   sep_step -- ordLen
   subst hordLen
   sep_step -- mv
@@ -383,6 +386,7 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
   sep_step -- ew
   sep_step -- w
   subst hcapRaw hbs1 hew hw
+  apply ref_se_unhide_Hs hHmid1; clear hHmid1
   -- The closure, and the facts for the torso phase.
   obtain ⟨hv', hW', esOf, qsOf, hZ⟩ := hfin
   have hord := refOrder_bottomUp hW hAnd hAmem
@@ -548,10 +552,12 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
   obtain ⟨hTopL, hDepL, hBLL, hBagLL, hEdgesL, hlvW⟩ := id hlv
   have hbs : d.h.ell_aut = 9 * (2 * d.k + 1) + 9 := by
     rw [hell]; unfold dynEllAut leanDynWidth; wr_omega
+  apply ref_se_hide_Hs; intro Hmid2 hHmid2
   sep_step -- pDepL
   sep_step -- pTopL
   sep_step -- pEdgesL
   subst hpDepL hpEdgesL
+  apply ref_se_unhide_Hs hHmid2; clear hHmid2
   -- The facts for the prefix phase.
   have hWnd : (d.Wl.map d.nid).Nodup := hW.nodup.map hv.clRep.nid_inj
   have hWS := hv.clRep.wellSized
@@ -640,7 +646,10 @@ theorem refRefineFront_meets {ws : ℕ} {prog : Program} {f closureP torsoP pref
     rw [List.length_map]
   have hTCk := Nat.mul_le_mul_left Kt hTC
   have hPCk := Nat.mul_le_mul_left Kp hPC.le
+  apply ref_se_hide_Hs; intro Hfin hHfin
   sep_step -- pXs
+  apply ref_se_unhide_Hs hHfin; clear hHfin
+  rw [hQpost.1]; clear hQpost
   sep_step -- return
   sep_exists pW, pMark, pOrder, pIsApp, pCfgZ, pTabs, pLens, pSelIdx, pLamIdx, pInX, pXToV, pVToX,
     pRes, pOutHdr, pCBag, pProf, A, isAppF, tabsF, lensF, selIdxF, lamIdxF, inXF, xToVF, vToXF, G,

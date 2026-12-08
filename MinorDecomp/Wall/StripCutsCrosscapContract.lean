@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.StripCutsCrosscapAlgo
 public import MinorDecomp.Society.DiskContract
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Module contract for Lemma 10.6 (`lem:strip-cuts`) — one crosscap family

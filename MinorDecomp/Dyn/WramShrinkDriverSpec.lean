@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramShrinkPhase1
 public import MinorDecomp.Dyn.WramShrinkPhase2
 
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shrinking Driver Specification (`dynShrink`, `dynShrinkSpec`, `[Dyn2023, Lemma 3.9]`)

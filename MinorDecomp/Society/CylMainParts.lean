@@ -14,6 +14,7 @@ import WordRAM.Syntax
 import MinorDecomp.Planarity.Spec
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Helper subroutines and mathematical glue for Lemma 8.1 (`Cylinder`)

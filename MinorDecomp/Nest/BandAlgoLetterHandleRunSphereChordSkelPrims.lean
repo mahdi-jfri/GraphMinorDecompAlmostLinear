@@ -9,6 +9,7 @@ public import WordRAM.Sep.Layouts
 public import WordRAM.Logic
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Leaf `lhRunSphChordSkel`: Packing and Left-Shift Helpers

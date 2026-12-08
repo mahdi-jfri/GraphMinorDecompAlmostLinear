@@ -3,6 +3,7 @@ module
 public import MinorDecomp.TreeDecomp.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Expanding indexed bags and attaching private graphs (Section 11)

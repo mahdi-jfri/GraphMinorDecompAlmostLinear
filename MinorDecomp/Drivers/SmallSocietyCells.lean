@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.SmallSocietyChecker
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the cells of a rendition

@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesNeeds
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: Views of the Tables for the Calls of `lhRunBuildChordPieces`

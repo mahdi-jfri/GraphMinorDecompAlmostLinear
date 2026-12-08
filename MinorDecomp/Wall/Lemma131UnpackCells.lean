@@ -5,6 +5,7 @@ public import WordRAM.Sep.Spec
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unpacking Cell CSR and `edgeToCell` Tables for Lemma 13.1

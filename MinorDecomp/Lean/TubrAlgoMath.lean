@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.TangleUnbr
 public import MinorDecomp.Lean.DownMultMath
 public import MinorDecomp.Lean.SmallAdhesionTwo
 import MinorDecomp.Lean.WellLinked
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure mathematics for the Section 13 algorithms (Korhonen, Main Lemma 4.7)

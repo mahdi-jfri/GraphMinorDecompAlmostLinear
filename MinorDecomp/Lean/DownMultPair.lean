@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownMultChain
 public import MinorDecomp.Lean.SBDSplit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One pair split of Lemma 9.4 as a program

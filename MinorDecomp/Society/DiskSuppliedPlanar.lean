@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.DiskSuppliedDefs
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`, supplied `B`) — Planar boundary cycle finding and rendition emission

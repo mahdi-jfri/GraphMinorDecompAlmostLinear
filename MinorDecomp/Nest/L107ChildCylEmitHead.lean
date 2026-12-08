@@ -5,6 +5,8 @@ public import MinorDecomp.Nest.L107ChildEmitB
 public import MinorDecomp.Nest.L107ChildEmitC
 public import MinorDecomp.Nest.L107ChildEmitD
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.PackAtom
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Child Cylinder `encParts` Assembly Emitters (`L107ChildCylEmitAll`)
@@ -309,184 +311,375 @@ private lemma l107_free6_pts (p : ℕ) :
   simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil,
     mul_one, ← mul_assoc]
 
-set_option maxHeartbeats 800000 in
-public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
-    {f liftP sitesP graphP nodeMapP survCellsP : ℕ}
-    (hp : p.procs[f]? = some (l107EmitCylP0To3 liftP sitesP graphP nodeMapP survCellsP))
+open MinorDecomp.Wram
+
+private def stmtDrop : ℕ → Stmt → Stmt
+  | 0, s => s
+  | n + 1, .seq _ t => stmtDrop n t
+  | _ + 1, s => s
+
+private def emitHeadNames : List String :=
+  ["nParts", "q", "nG", "nCells", "nSurv", "vLen", "eLen", "rev", "topLen", "ctrPortsLen",
+   "vCtrLen", "eCtrLen", "Fc", "outerF", "ctrF", "sphP", "gEdgesP", "eListP", "vCtrP", "eCtrP",
+   "vInvP", "eInvP", "survKsP", "otnP", "topP", "ctrPortsP", "rcT0P", "rcT1P", "rcT2P", "rcLabP",
+   "outP", "hdrLen", "cur", "tmp", "sLen"]
+
+private theorem se_heap_eq' {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
+    {c : ℤ} {Hs Hs' : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hh : Hs.prod = Hs'.prod) (hse : SE w p names l c Hs' s Q) :
+    SE w p names l c Hs s Q := by
+  unfold SE at hse ⊢; rwa [hh]
+
+private lemma free_split_pts1 (p a b : ℕ) (h : 1 + a ≤ b) :
+    Assn.free p b = (p ↦ 0) * Assn.free (p + 1) a * Assn.free (p + (1 + a)) (b - (1 + a)) := by
+  rw [l107_free_split_sub p (1 + a) b h, Assn.free_add' p 1 a]
+  simp only [Assn.free, List.replicate_one, Assn.list_singleton]
+
+private lemma free_split_2 (p b : ℕ) (h : 2 ≤ b) :
+    Assn.free p b = (p ↦ 0) * (p + 1 ↦ 0) * Assn.free (p + 2) (b - 2) := by
+  rw [l107_free_split_sub p 2 b h]
+  simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil, mul_one]
+
+private lemma free_split_3 (p b : ℕ) (h : 3 ≤ b) :
+    Assn.free p b = (p ↦ 0) * (p + 1 ↦ 0) * (p + 2 ↦ 0) * Assn.free (p + 3) (b - 3) := by
+  rw [l107_free_split_sub p 3 b h]
+  simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil, mul_one, ← mul_assoc]
+
+private lemma free_split_1 (p b : ℕ) (h : 1 ≤ b) :
+    Assn.free p b = (p ↦ 0) * Assn.free (p + 1) (b - 1) := by
+  rw [l107_free_split_sub p 1 b h]
+  simp only [Assn.free, List.replicate_one, Assn.list_singleton]
+
+private theorem perm_eh_init {aSph aGE aEL aVC aEC aVI aEI aSK aOtn aTop aCP aT0 aT1 aT2 aLab
+    h0 h1 h2 h3 h4 h5 b0 b1 b2 bP1 bP2 bRem : Assn} :
+    aSph * (aGE * (aEL * (aVC * (aEC * (aVI * (aEI * (aSK * (aOtn * (aTop * (aCP * (aT0 * (aT1 * (aT2 * (aLab *
+      ((h0 * h1 * h2 * h3 * h4 * h5) * ((b0 * b1 * b2 * (bP1 * (bP2 * bRem))) * 1)))))))))))))))) =
+    h0 * (h1 * (h2 * (b0 * (b1 * (b2 *
+      (((aGE * aEL * aVI * bP1 * h3) * (aTop * bP2 * h4) *
+        (aT0 * aT1 * aT2 * aLab * aCP * aVC * aEC * aEI * aSph * aSK * aOtn * h5 * bRem)) * 1)))))) := by ac_rfl
+
+private theorem perm_eh_p1 {h0 h1 h2 b0 b1 b2 aGE aEL aVI bP1 h3 R2 R3 : Assn} :
+    h0 * (h1 * (h2 * (b0 * (b1 * (b2 * (((aGE * aEL * aVI * bP1 * h3) * R2 * R3) * 1)))))) =
+    aGE * (aEL * (aVI * (bP1 * (h3 * ((h0 * h1 * h2 * b0 * b1 * b2 * R2 * R3) * 1))))) := by ac_rfl
+
+private theorem perm_eh_p2 {h0 h1 h2 b0 b1 b2 aTop bP2 h4 R3 h3 aGE aEL aVI bP1 : Assn} :
+    h3 * ((h0 * h1 * h2 * b0 * b1 * b2 * (aTop * bP2 * h4) * R3) * (aGE * (aEL * (aVI * (bP1 * 1))))) =
+    aTop * (aVI * (bP2 * (h4 * (((h0 * h1 * h2 * h3 * b0 * b1 * b2 * bP1 * aGE * aEL) * R3) * 1)))) := by ac_rfl
+
+private theorem perm_eh_p3_enter {R0 aT0 aT1 aT2 aLab aCP aVC aEC aEI aSph aSK aOtn h5 bRem h4 aTop aVI bP2 : Assn} :
+    h4 * ((R0 * (aT0 * aT1 * aT2 * aLab * aCP * aVC * aEC * aEI * aSph * aSK * aOtn * h5 * bRem)) *
+      (aTop * (aVI * (bP2 * 1)))) =
+    aT0 * (aT1 * (aT2 * (aLab * (bRem *
+      ((aVI * (aCP * aVC * aEC * aEI * aSph * aSK * aOtn * h5) * (R0 * h4 * aTop * bP2)) * 1))))) := by ac_rfl
+
+private theorem perm_eh_p3_map {aT0 aT1 aT2 aLab bMap bRem aVI Rmid Rdone : Assn} :
+    aT0 * (aT1 * (aT2 * (aLab * ((bMap * bRem) * ((aVI * Rmid * Rdone) * 1))))) =
+    aT0 * (aT1 * (aT2 * (aLab * (bMap * ((bRem * aVI * Rmid * Rdone) * 1))))) := by ac_rfl
+
+private theorem perm_eh_p3_cp {aVI aCP aVC aEC aEI aSph aSK aOtn h5 Rdone aT0 aT1 aT2 aLab bMap
+    bOut0 bOut1 bCPL bCP bRem2 : Assn} :
+    ((bOut0 * bOut1 * (bCPL * bCP * bRem2)) * aVI * (aCP * aVC * aEC * aEI * aSph * aSK * aOtn * h5) * Rdone) *
+      (aT0 * (aT1 * (aT2 * (aLab * (bMap * 1))))) =
+    bOut0 * (bOut1 * (bCPL * (aCP * (aVI * (bCP *
+      ((bRem2 * (aVC * aEC * aEI * aSph * aSK * aOtn * h5) * (Rdone * aT0 * aT1 * aT2 * aLab * bMap)) * 1)))))) := by ac_rfl
+
+private theorem perm_eh_p3_vc {bVCL bVC bRem3 aVC aEC aEI aSph aSK aOtn h5 Rdone bOut0 bOut1 bCPL aCP aVI bCP : Assn} :
+    bOut0 * (bOut1 * (bCPL * (((bVCL * bVC * bRem3) * (aVC * aEC * aEI * aSph * aSK * aOtn * h5) * Rdone) *
+      (aCP * (aVI * (bCP * 1)))))) =
+    bVCL * (aVC * (aVI * (bVC *
+      ((bRem3 * (aEC * aEI * aSph * aSK * aOtn * h5) * (Rdone * bOut0 * bOut1 * bCPL * aCP * bCP)) * 1)))) := by ac_rfl
+
+private theorem perm_eh_p3_ec {bECL bEC bF bRem4 aEC aEI aSph aSK aOtn h5 Rdone bVCL aVC aVI bVC : Assn} :
+    bVCL * (((bECL * bEC * (bF * bRem4)) * (aEC * aEI * aSph * aSK * aOtn * h5) * Rdone) *
+      (aVC * (aVI * (bVC * 1)))) =
+    bECL * (aEC * (aEI * (bEC * (bF *
+      ((bRem4 * aVI * (aSph * aSK * aOtn * h5) * (Rdone * bVCL * aVC * bVC)) * 1))))) := by ac_rfl
+
+private theorem perm_eh_p3_surv {bSurv bZero bEnd aVI aSph aSK aOtn h5 Rdone bECL aEC aEI bEC bF : Assn} :
+    bECL * (bF * (((bSurv * bZero * bEnd) * aVI * (aSph * aSK * aOtn * h5) * Rdone) *
+      (aEC * (aEI * (bEC * 1))))) =
+    aSph * (aSK * (aOtn * (aVI * (aEI * (bSurv * (bZero * (h5 *
+      ((bEnd * Rdone * bECL * aEC * bEC * bF) * 1)))))))) := by ac_rfl
+
+private theorem perm_eh_post {aSph aSK aOtn aVI aEI bSurv bSurvF bZero h5 bEnd
+    h0 h1 h2 h3 b0 b1 b2 bP1 aGE aEL h4 aTop bP2 aT0 aT1 aT2 aLab bMap
+    bOut0 bOut1 bCPL aCP bCP bVCL aVC bVC bECL aEC bEC bF : Assn} :
+    bZero * (h5 * ((bEnd * (((((h0 * h1 * h2 * h3 * b0 * b1 * b2 * bP1 * aGE * aEL) * h4 * aTop * bP2) *
+      aT0 * aT1 * aT2 * aLab * bMap) * bOut0 * bOut1 * bCPL * aCP * bCP) * bVCL * aVC * bVC) *
+      bECL * aEC * bEC * bF) *
+      (aSph * (aSK * (aOtn * (aVI * (aEI * (bSurv * (bSurvF * 1))))))))) =
+    (aSph * aGE * aEL * aVC * aEC * aVI * aEI * aSK * aOtn * aTop * aCP * aT0 * aT1 * aT2 * aLab *
+      h0 * h1 * (h2 * h3 * h4 * h5) *
+      (b0 * b1 * b2 * bP1 * bP2 * bMap * bOut0 * bOut1 * bCPL * bCP * bVCL * bVC * bECL * bEC * bF * bSurv * bZero) *
+      bEnd) * bSurvF := by ac_rfl
+
+private theorem emitHead_part3 {w : ℕ} {p : Program}
+    {liftP sitesP graphP nodeMapP survCellsP : ℕ}
     (hlift : Meets w p liftP ((l107LiftCycleSpec w).withCost fun x _ => l107LiftCycleCost x.1.length))
-    (hsites : Meets w p sitesP ((l107EmitSitesSpec w).withCost fun x _ => l107EmitSitesCost x.2.1.length))
-    (hgraph : Meets w p graphP ((l107EmitGraphSpec w).withCost fun s _ => l107EmitGraphCost s.eList.length))
     (hmap : Meets w p nodeMapP ((l107EmitNodeMapSpec w).withCost fun s _ => l107EmitNodeMapCost s.t0.length))
     (hsurv : Meets w p survCellsP ((l107EmitSurvCellsSpec w).withCost fun s _ =>
       l107EmitSurvCellsCost
         (l107SurvCellsOut s.sphParts s.nCells s.cells s.survKs s.otn s.vInv s.eInv).length
-        s.survKs.length)) :
-    Meets w p f ((l107EmitCylP0To3Spec w).withCost fun s _ =>
-      l107EmitCylP0To3Cost s.eList.length s.top.length s.rcT0.length s.ctrPorts.length
-        s.vCtr.length s.eCtr.length
-        (l107SurvCellsOut s.sphParts s.nCells s.cells s.survKs s.otn s.vInv s.eInv).length
-        s.survKs.length) := by
-  sep_enter s with hw1 ht1L ht2L hlbL hcap hge htopD hcpD hvcD hecD hsurvD
-    hsphP hgeP heLP hvcP hecP hvIP heIP hskP hotnP htopP hcpP houtP hnP4 hnS1
-  rcases s with ⟨nParts, q, nG, nCells, cells, sphParts, gEdges, vLen, eList, rev, top,
-    ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2, rcLab, outerF, ctrF, bodyCap⟩
-  dsimp only [l107EmitCylP0To3Cost, l107LiftCycleCost, l107EmitSitesCost, l107EmitGraphCost,
-    l107EmitNodeMapCost, l107EmitSurvCellsCost] at *
-  let Fc := rcT0.length
-  let nSurv := survKs.length
-  let hdrLen := nParts + 2
+        s.survKs.length))
+    (nParts q nG nCells vLen : ℕ) (cells : List Cell) (sphParts : List (List ℕ))
+    (gEdges : List (ℕ × ℕ)) (eList : List ℕ) (rev : Bool) (top ctrPorts vCtr eCtr vInv eInv survKs otn
+      rcT0 rcT1 rcT2 rcLab : List ℕ) (outerF ctrF bodyCap : ℕ)
+    (sphP gEdgesP eListP vCtrP eCtrP vInvP eInvP survKsP otnP topP ctrPortsP
+      rcT0P rcT1P rcT2P rcLabP outP tmp : ℕ)
+    (hw1 : 1 < 2 ^ w) (ht1L : rcT1.length = rcT0.length) (ht2L : rcT2.length = rcT0.length)
+    (hlbL : rcLab.length = rcT0.length)
+    (hcpD : ∀ v ∈ ctrPorts, v < vInv.length) (hvcD : ∀ v ∈ vCtr, v < vInv.length)
+    (hecD : ∀ e ∈ eCtr, e < eInv.length)
+    (hsurvD : ∀ k ∈ survKs, k < nCells ∧ k < cells.length ∧ 3 + nCells + k < sphParts.length ∧
+      sphParts.getD (3 + k) [] = (cells.getD k ⟨[], [], [], 0⟩).encode ∧
+      0 < (sphParts.getD (3 + nCells + k) []).length ∧
+      (sphParts.getD (3 + nCells + k) []).getD 0 0 < otn.length ∧
+      (∀ v ∈ (cells.getD k ⟨[], [], [], 0⟩).ports, v < vInv.length) ∧
+      (∀ v ∈ (cells.getD k ⟨[], [], [], 0⟩).verts, v < vInv.length) ∧
+      (∀ e ∈ (cells.getD k ⟨[], [], [], 0⟩).edges, e < eInv.length))
+    (hsphP : sphP + (encParts sphParts).length < 2 ^ w)
+    (hvcP : vCtrP + vCtr.length < 2 ^ w) (hecP : eCtrP + eCtr.length < 2 ^ w)
+    (hvIP : vInvP + vInv.length < 2 ^ w) (heIP : eInvP + eInv.length < 2 ^ w)
+    (hskP : survKsP + survKs.length < 2 ^ w) (hotnP : otnP + otn.length < 2 ^ w)
+    (hcpP : ctrPortsP + ctrPorts.length < 2 ^ w)
+    (houtP : outP + (nParts + 2) + bodyCap < 2 ^ w) (hnS1 : 1 + survKs.length < 2 ^ w)
+    (hfl_le : 3 + (2 + 2 * eList.length) + top.length +
+      ((4 * rcT0.length + 1) + 2 + (1 + ctrPorts.length) + (1 + vCtr.length) + (1 + eCtr.length) + 1 +
+        (l107SurvCellsOut sphParts nCells cells survKs otn vInv eInv).length + 1) ≤ bodyCap)
+    (c : ℤ)
+    (hc : (l107EmitNodeMapCost rcT0.length + l107LiftCycleCost ctrPorts.length +
+      l107LiftCycleCost vCtr.length + l107LiftCycleCost eCtr.length +
+      l107EmitSurvCellsCost (l107SurvCellsOut sphParts nCells cells survKs otn vInv eInv).length survKs.length +
+      300 : ℕ) ≤ c)
+    (F3 : Assn)
+    (hF3 :
+      let hdrLen := nParts + 2
+      let c1 := hdrLen + 3
+      let c2 := c1 + 2 + 2 * eList.length
+      let c3 := c2 + top.length
+      let edgesOut := eList.map fun e => (vInv.getD (gEdges.getD e (0, 0)).1 0, vInv.getD (gEdges.getD e (0, 0)).2 0)
+      let p1 := vLen :: encPairs edgesOut
+      let p2 := (if rev then top.reverse else top).map fun v => vInv.getD v 0
+      Assn.list vInvP vInv *
+      (Assn.list ctrPortsP ctrPorts * Assn.list vCtrP vCtr * Assn.list eCtrP eCtr *
+       Assn.list eInvP eInv * Assn.list sphP (encParts sphParts) * Assn.list survKsP survKs *
+       Assn.list otnP otn * (outP + 5 ↦ 0)) *
+      (((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) * (outP + 3 ↦ c2) *
+        (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + survKs.length) *
+        Assn.list (outP + c1) p1 * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+        Assn.list eListP eList) *
+       (outP + 4 ↦ c3) * Assn.list topP top * Assn.list (outP + c2) p2) = packAssn F3)
+    (Q : Outcome → Regs → Assn)
+    (hQ : ∀ r,
+      let s : L107EmitP0To3Input := ⟨nParts, q, nG, nCells, cells, sphParts, gEdges, vLen, eList, rev, top,
+        ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2, rcLab, outerF, ctrF, bodyCap⟩
+      let ps := l107CylP0To3Parts s
+      let hdrLen := nParts + 2
+      Assn.list sphP (encParts sphParts) * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+      Assn.list eListP eList * Assn.list vCtrP vCtr * Assn.list eCtrP eCtr *
+      Assn.list vInvP vInv * Assn.list eInvP eInv * Assn.list survKsP survKs *
+      Assn.list otnP otn * Assn.list topP top * Assn.list ctrPortsP ctrPorts *
+      Assn.list rcT0P rcT0 * Assn.list rcT1P rcT1 * Assn.list rcT2P rcT2 * Assn.list rcLabP rcLab *
+      (outP ↦ nParts) * (outP + 1 ↦ hdrLen) *
+      Assn.list (outP + 2) (partEnds hdrLen ps) *
+      Assn.list (outP + hdrLen) ps.flatten *
+      Assn.free (outP + hdrLen + ps.flatten.length) (bodyCap - ps.flatten.length) ≤
+        Q (.returned (hdrLen + ps.flatten.length)) r) :
+    let hdrLen := nParts + 2
+    let c3 := hdrLen + 3 + 2 + 2 * eList.length + top.length
+    let rem3 := bodyCap - 3 - (2 + 2 * eList.length) - top.length
+    SE w p emitHeadNames
+      [nParts, q, nG, nCells, survKs.length, vLen, eList.length, rev.toNat, top.length,
+       ctrPorts.length, vCtr.length, eCtr.length, rcT0.length, outerF, ctrF,
+       sphP, gEdgesP, eListP, vCtrP, eCtrP, vInvP, eInvP, survKsP, otnP, topP, ctrPortsP,
+       rcT0P, rcT1P, rcT2P, rcLabP, outP, hdrLen, c3, tmp, 0]
+      c
+      [Assn.list rcT0P rcT0, Assn.list rcT1P rcT1, Assn.list rcT2P rcT2, Assn.list rcLabP rcLab,
+       Assn.free (outP + c3) rem3, packAssn F3]
+      (stmtDrop 15 (l107EmitCylP0To3 liftP sitesP graphP nodeMapP survCellsP)) Q := by
+  dsimp only [stmtDrop, l107EmitCylP0To3]
+  let Fc := rcT0.length; let nSurv := survKs.length; let hdrLen := nParts + 2
+  let c1 := hdrLen + 3; let c2 := c1 + 2 + 2 * eList.length; let c3 := c2 + top.length
+  let rem3 := bodyCap - 3 - (2 + 2 * eList.length) - top.length
   let survOut := l107SurvCellsOut sphParts nCells cells survKs otn vInv eInv
-  let edgesOut := eList.map fun e =>
-    (vInv.getD (gEdges.getD e (0, 0)).1 0, vInv.getD (gEdges.getD e (0, 0)).2 0)
+  let c3a := c3 + 1 + 4 * Fc; let rem3a := rem3 - (4 * Fc + 1)
+  let c3b := c3a + 2; let rem3b := rem3a - 2
+  let c3c := c3b + 1 + ctrPorts.length; let rem3c := rem3b - (1 + ctrPorts.length)
+  let c3d := c3c + 1 + vCtr.length; let rem3d := rem3c - (1 + vCtr.length)
+  let c3e := c3d + 1 + eCtr.length; let rem3e := rem3d - (1 + eCtr.length)
+  let c3f := c3e + 1; let rem3f := rem3e - 1
+  let edgesOut := eList.map fun e => (vInv.getD (gEdges.getD e (0, 0)).1 0, vInv.getD (gEdges.getD e (0, 0)).2 0)
   let p0 := [q, nG, 1 + nSurv]
   let p1 := vLen :: encPairs edgesOut
   let p2 := (if rev then top.reverse else top).map fun v => vInv.getD v 0
+  let mapW := Fc :: (rcT0 ++ rcT1 ++ rcT2 ++ rcLab)
   let ctrCell : Cell := ⟨ctrPorts.map fun v => vInv.getD v 0,
     vCtr.map fun v => vInv.getD v 0, eCtr.map fun e => eInv.getD e 0, ctrF⟩
-  let mapW := Fc :: (rcT0 ++ rcT1 ++ rcT2 ++ rcLab)
   let p3 := mapW ++ [outerF, 1 + nSurv] ++ ctrCell.encode ++ survOut ++ [0]
   have hp1_len : p1.length = 2 + 2 * eList.length := by
     have hfm : ∀ ls : List (ℕ × ℕ), (ls.flatMap fun p => [p.1, p.2]).length = 2 * ls.length := by
       intro ls; induction ls with | nil => simp | cons a tl ih => simp [ih]; wr_omega
     simp only [p1, encPairs, List.length_cons, hfm, edgesOut, List.length_map]; wr_omega
   have hp2_len : p2.length = top.length := by cases rev <;> simp [p2]
-  have hmap_len : mapW.length = 4 * Fc + 1 := by
-    simp [mapW, Fc, ht1L, ht2L, hlbL]; wr_omega
+  have hmap_len : mapW.length = 4 * Fc + 1 := by simp [mapW, Fc, ht1L, ht2L, hlbL]; wr_omega
   have hctr_len : ctrCell.encode.length = 4 + ctrPorts.length + vCtr.length + eCtr.length := by
     simp [ctrCell, Cell.encode, encList]; wr_omega
   have hp3_len : p3.length =
-      (4 * Fc + 1) + 2 + (1 + ctrPorts.length) + (1 + vCtr.length) + (1 + eCtr.length) + 1 +
-      survOut.length + 1 := by
+      (4 * Fc + 1) + 2 + (1 + ctrPorts.length) + (1 + vCtr.length) + (1 + eCtr.length) + 1 + survOut.length + 1 := by
     simp [p3, hmap_len, hctr_len]; wr_omega
+  -- Split `free (outP + c3) rem3` → mapW + rem3a, pack rem3a with F3, call nodeMapP (6 atoms!)
+  have hsp_map : Assn.free (outP + c3) rem3 = Assn.free (outP + c3) (4 * Fc + 1) * Assn.free (outP + c3a) rem3a := by
+    rw [l107_free_split_sub (outP + c3) (4 * Fc + 1) rem3 (by wr_omega)]; congr 1; congr 1; wr_omega
+  obtain ⟨Fm, hFm⟩ := pack_exists
+    (Assn.free (outP + c3a) rem3a * Assn.list vInvP vInv *
+     (Assn.list ctrPortsP ctrPorts * Assn.list vCtrP vCtr * Assn.list eCtrP eCtr *
+      Assn.list eInvP eInv * Assn.list sphP (encParts sphParts) * Assn.list survKsP survKs *
+      Assn.list otnP otn * (outP + 5 ↦ 0)) *
+     (((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) * (outP + 3 ↦ c2) *
+       (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + survKs.length) *
+       Assn.list (outP + c1) p1 * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+       Assn.list eListP eList) *
+      (outP + 4 ↦ c3) * Assn.list topP top * Assn.list (outP + c2) p2))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list rcT0P rcT0, Assn.list rcT1P rcT1, Assn.list rcT2P rcT2, Assn.list rcLabP rcLab,
+     Assn.free (outP + c3) (4 * Fc + 1), packAssn Fm])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [hsp_map, ← hF3, ← hFm, perm_eh_p3_map]) ?_
+  sep_step from (⟨rcT0, rcT1, rcT2, rcLab⟩ : L107EmitNodeMapInput)
+  sep_step; subst cur
+  -- Split rem3a → (outerF, 1+nSurv, ctrPortsLen, ctrPorts, rem3c), run 3 stores + liftP ctrPorts (7 atoms!)
+  have hsp_cp : Assn.free (outP + c3a) rem3a =
+      (outP + c3a ↦ 0) * (outP + c3a + 1 ↦ 0) *
+      ((outP + c3b ↦ 0) * Assn.free (outP + c3b + 1) ctrPorts.length * Assn.free (outP + c3c) rem3c) := by
+    rw [free_split_2 (outP + c3a) rem3a (by wr_omega),
+      show outP + c3a + 2 = outP + c3b by wr_omega,
+      free_split_pts1 (outP + c3b) ctrPorts.length rem3b (by wr_omega)]
+    congr 1; congr 1; congr 1; wr_omega
+  obtain ⟨Fcp, hFcp⟩ := pack_exists
+    (Assn.free (outP + c3c) rem3c *
+     (Assn.list vCtrP vCtr * Assn.list eCtrP eCtr * Assn.list eInvP eInv *
+      Assn.list sphP (encParts sphParts) * Assn.list survKsP survKs * Assn.list otnP otn * (outP + 5 ↦ 0)) *
+     ((((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) * (outP + 3 ↦ c2) *
+        (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + survKs.length) *
+        Assn.list (outP + c1) p1 * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+        Assn.list eListP eList) *
+       (outP + 4 ↦ c3) * Assn.list topP top * Assn.list (outP + c2) p2) *
+      Assn.list rcT0P rcT0 * Assn.list rcT1P rcT1 * Assn.list rcT2P rcT2 * Assn.list rcLabP rcLab *
+      Assn.list (outP + c3) mapW))
+  refine se_heap_eq' (Hs' :=
+    [(outP + c3a ↦ 0), (outP + c3a + 1 ↦ 0), (outP + c3b ↦ 0),
+     Assn.list ctrPortsP ctrPorts, Assn.list vInvP vInv, Assn.free (outP + c3b + 1) ctrPorts.length,
+     packAssn Fcp])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hFm, hsp_cp, ← hFcp, perm_eh_p3_cp]; rfl) ?_
+  sep_step; sep_step; sep_step; subst cur
+  sep_step
+  sep_step from (ctrPorts, vInv)
+  sep_step; subst cur
+  -- Split rem3c → (vCtrLen, vCtr, rem3d), run 1 store + liftP vCtr (5 atoms!)
+  have hsp_vc : Assn.free (outP + c3c) rem3c =
+      (outP + c3c ↦ 0) * Assn.free (outP + c3c + 1) vCtr.length * Assn.free (outP + c3d) rem3d := by
+    rw [free_split_pts1 (outP + c3c) vCtr.length rem3c (by wr_omega)]; congr 1; congr 1; wr_omega
+  obtain ⟨Fvc, hFvc⟩ := pack_exists
+    (Assn.free (outP + c3d) rem3d *
+     (Assn.list eCtrP eCtr * Assn.list eInvP eInv * Assn.list sphP (encParts sphParts) *
+      Assn.list survKsP survKs * Assn.list otnP otn * (outP + 5 ↦ 0)) *
+     (((((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) * (outP + 3 ↦ c2) *
+         (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + survKs.length) *
+         Assn.list (outP + c1) p1 * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+         Assn.list eListP eList) *
+        (outP + 4 ↦ c3) * Assn.list topP top * Assn.list (outP + c2) p2) *
+       Assn.list rcT0P rcT0 * Assn.list rcT1P rcT1 * Assn.list rcT2P rcT2 * Assn.list rcLabP rcLab *
+       Assn.list (outP + c3) mapW) *
+      (outP + c3a ↦ outerF) * (outP + c3a + 1 ↦ 1 + nSurv) * (outP + c3b ↦ ctrPorts.length) *
+      Assn.list ctrPortsP ctrPorts * Assn.list (outP + c3b + 1) (ctrPorts.map fun v => vInv.getD v 0)))
+  refine se_heap_eq' (Hs' :=
+    [(outP + c3c ↦ 0), Assn.list vCtrP vCtr, Assn.list vInvP vInv, Assn.free (outP + c3c + 1) vCtr.length,
+     packAssn Fvc])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hFcp, hsp_vc, ← hFvc, perm_eh_p3_vc]) ?_
+  sep_step
+  sep_step from (vCtr, vInv)
+  sep_step; subst cur
+  -- Split rem3d → (eCtrLen, eCtr, ctrF, rem3f), run 1 store + liftP eCtr + 1 store (6 atoms!)
+  have hsp_ec : Assn.free (outP + c3d) rem3d =
+      (outP + c3d ↦ 0) * Assn.free (outP + c3d + 1) eCtr.length *
+      ((outP + c3e ↦ 0) * Assn.free (outP + c3f) rem3f) := by
+    rw [free_split_pts1 (outP + c3d) eCtr.length rem3d (by wr_omega),
+      show outP + c3d + (1 + eCtr.length) = outP + c3e by wr_omega,
+      free_split_1 (outP + c3e) rem3e (by wr_omega),
+      show outP + c3e + 1 = outP + c3f by wr_omega]
+  obtain ⟨Fec, hFec⟩ := pack_exists
+    (Assn.free (outP + c3f) rem3f * Assn.list vInvP vInv *
+     (Assn.list sphP (encParts sphParts) * Assn.list survKsP survKs * Assn.list otnP otn * (outP + 5 ↦ 0)) *
+     ((((((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) * (outP + 3 ↦ c2) *
+          (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + survKs.length) *
+          Assn.list (outP + c1) p1 * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+          Assn.list eListP eList) *
+         (outP + 4 ↦ c3) * Assn.list topP top * Assn.list (outP + c2) p2) *
+        Assn.list rcT0P rcT0 * Assn.list rcT1P rcT1 * Assn.list rcT2P rcT2 * Assn.list rcLabP rcLab *
+        Assn.list (outP + c3) mapW) *
+       (outP + c3a ↦ outerF) * (outP + c3a + 1 ↦ 1 + nSurv) * (outP + c3b ↦ ctrPorts.length) *
+       Assn.list ctrPortsP ctrPorts * Assn.list (outP + c3b + 1) (ctrPorts.map fun v => vInv.getD v 0)) *
+      (outP + c3c ↦ vCtr.length) * Assn.list vCtrP vCtr * Assn.list (outP + c3c + 1) (vCtr.map fun v => vInv.getD v 0)))
+  refine se_heap_eq' (Hs' :=
+    [(outP + c3d ↦ 0), Assn.list eCtrP eCtr, Assn.list eInvP eInv, Assn.free (outP + c3d + 1) eCtr.length,
+     (outP + c3e ↦ 0), packAssn Fec])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hFvc, hsp_ec, ← hFec, perm_eh_p3_ec]) ?_
+  sep_step
+  sep_step from (eCtr, eInv)
+  sep_step; subst cur
+  sep_step; sep_step; subst cur
+  -- Split rem3f → (survOut, 0, rem_end), call survCellsP + 2 stores (9 atoms!)
+  have hsp_surv : Assn.free (outP + c3f) rem3f =
+      Assn.free (outP + c3f) survOut.length * (outP + (c3f + survOut.length) ↦ 0) *
+      Assn.free (outP + (c3f + survOut.length + 1)) (rem3f - survOut.length - 1) := by
+    rw [l107_free_split_sub (outP + c3f) (survOut.length + 1) rem3f
+        (by dsimp only [rem3f, rem3e, rem3d, rem3c, rem3b, rem3a, rem3, Fc, survOut]; wr_omega),
+      Assn.free_add' (outP + c3f) survOut.length 1]
+    simp only [Assn.free, List.replicate_one, Assn.list_singleton]
+    congr 1; congr 1
+    · congr 1; wr_omega
+    · congr 1; wr_omega
+  obtain ⟨Fsv, hFsv⟩ := pack_exists
+    (Assn.free (outP + (c3f + survOut.length + 1)) (rem3f - survOut.length - 1) *
+     ((((((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) * (outP + 3 ↦ c2) *
+          (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + survKs.length) *
+          Assn.list (outP + c1) p1 * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+          Assn.list eListP eList) *
+         (outP + 4 ↦ c3) * Assn.list topP top * Assn.list (outP + c2) p2) *
+        Assn.list rcT0P rcT0 * Assn.list rcT1P rcT1 * Assn.list rcT2P rcT2 * Assn.list rcLabP rcLab *
+        Assn.list (outP + c3) mapW) *
+       (outP + c3a ↦ outerF) * (outP + c3a + 1 ↦ 1 + nSurv) * (outP + c3b ↦ ctrPorts.length) *
+       Assn.list ctrPortsP ctrPorts * Assn.list (outP + c3b + 1) (ctrPorts.map fun v => vInv.getD v 0)) *
+      (outP + c3c ↦ vCtr.length) * Assn.list vCtrP vCtr * Assn.list (outP + c3c + 1) (vCtr.map fun v => vInv.getD v 0)) *
+     (outP + c3d ↦ eCtr.length) * Assn.list eCtrP eCtr * Assn.list (outP + c3d + 1) (eCtr.map fun e => eInv.getD e 0) *
+     (outP + c3e ↦ ctrF))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list sphP (encParts sphParts), Assn.list survKsP survKs, Assn.list otnP otn,
+     Assn.list vInvP vInv, Assn.list eInvP eInv, Assn.free (outP + c3f) survOut.length,
+     (outP + (c3f + survOut.length) ↦ 0), (outP + 5 ↦ 0), packAssn Fsv])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hFec, hsp_surv, ← hFsv, perm_eh_p3_surv]) ?_
+  sep_step from (⟨sphParts, nCells, cells, survKs, otn, vInv, eInv, survOut.length⟩ : L107EmitSurvCellsInput)
+  subst sLen
+  have hcur_lt : outP + c3f + survOut.length + 1 < 2 ^ w := by
+    dsimp only [c3f, c3e, c3d, c3c, c3b, c3a, c3, c2, c1, hdrLen, Fc, survOut]; wr_omega
+  sep_step; subst cur; sep_step; sep_step; subst cur; sep_step
+  -- Return cur via `SE.ret`!
   have hfl_len : (l107CylP0To3Parts ⟨nParts, q, nG, nCells, cells, sphParts, gEdges, vLen, eList,
       rev, top, ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2, rcLab,
       outerF, ctrF, bodyCap⟩).flatten.length = 3 + p1.length + p2.length + p3.length := by
-    simp [l107CylP0To3Parts, p1, p2, p3, edgesOut, ctrCell, mapW, survOut, Fc, nSurv]
-    wr_omega
-  have hfl_le : 3 + p1.length + p2.length + p3.length ≤ bodyCap := by wr_omega
-  -- Split outP[0..5] and bodyCap
-  sep_apply (l107_free6_pts outP)
-  sep_step; sep_step; sep_step; sep_step
-  -- Part 0 (3 words)
-  sep_apply (l107_free_split_sub (outP + hdrLen) 3 bodyCap (by wr_omega))
-  have hf3 : Assn.free (outP + hdrLen) 3 =
-      (outP + hdrLen ↦ 0) * (outP + hdrLen + 1 ↦ 0) * (outP + hdrLen + 2 ↦ 0) := by
-    simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil,
-      mul_one, ← mul_assoc]
-  sep_apply hf3
-  sep_step; sep_step; sep_step; sep_step; (try subst cur); sep_step
-  -- Part 1 (2 + 2 * eList.length words)
-  let c1 := hdrLen + 3
-  sep_apply (show Assn.free (outP + hdrLen + 3) (bodyCap - 3) =
-      Assn.free (outP + c1) (2 + 2 * eList.length) *
-      Assn.free (outP + (c1 + 2 + 2 * eList.length)) (bodyCap - 3 - (2 + 2 * eList.length)) by
-    rw [show outP + hdrLen + 3 = outP + c1 by dsimp [c1]; wr_omega,
-      l107_free_split_sub (outP + c1) (2 + 2 * eList.length) (bodyCap - 3) (by wr_omega)]
-    congr 1; congr 1; wr_omega)
-  sep_step from (⟨gEdges, eList, vLen, vInv⟩ : L107EmitGraphInput)
-  sep_step; (try subst cur); sep_step
-  -- Part 2 (top.length words)
-  let c2 := c1 + 2 + 2 * eList.length
-  sep_apply (show Assn.free (outP + c2) (bodyCap - 3 - (2 + 2 * eList.length)) =
-      Assn.free (outP + c2) top.length *
-      Assn.free (outP + (c2 + top.length)) (bodyCap - 3 - (2 + 2 * eList.length) - top.length) by
-    rw [l107_free_split_sub (outP + c2) top.length _ (by wr_omega)]
-    congr 1; congr 1; wr_omega)
-  sep_step from (rev, top, vInv)
-  sep_step; (try subst cur); sep_step
-  -- Part 3: map (4*Fc+1) + [outerF, 1+nSurv] (2) + ctrCell + survOut + [0]
-  let c3 := c2 + top.length
-  let rem3 := bodyCap - 3 - (2 + 2 * eList.length) - top.length
-  sep_apply (show Assn.free (outP + c3) rem3 =
-      Assn.free (outP + c3) (4 * Fc + 1) *
-      Assn.free (outP + (c3 + 1 + 4 * Fc)) (rem3 - (4 * Fc + 1)) by
-    rw [l107_free_split_sub (outP + c3) (4 * Fc + 1) rem3 (by wr_omega)]
-    congr 1; congr 1; wr_omega)
-  sep_step from (⟨rcT0, rcT1, rcT2, rcLab⟩ : L107EmitNodeMapInput)
-  sep_step; (try subst cur)
-  let c3a := c3 + 1 + 4 * Fc
-  let rem3a := rem3 - (4 * Fc + 1)
-  sep_apply (show Assn.free (outP + c3a) rem3a =
-      (outP + c3a ↦ 0) * (outP + c3a + 1 ↦ 0) *
-      Assn.free (outP + (c3a + 2)) (rem3a - 2) by
-    rw [l107_free_split_sub (outP + c3a) 2 rem3a (by wr_omega)]
-    simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil,
-      mul_one]
-    exact congrArg (((outP + c3a ↦ 0) * (outP + c3a + 1 ↦ 0)) * ·)
-      (congrArg (Assn.list · _) (by wr_omega)))
-  sep_step; sep_step; sep_step; (try subst cur)
-  -- ctrPorts
-  let c3b := c3a + 2
-  let rem3b := rem3a - 2
-  sep_apply (show Assn.free (outP + c3b) rem3b =
-      (outP + c3b ↦ 0) * Assn.free (outP + c3b + 1) ctrPorts.length *
-      Assn.free (outP + (c3b + 1 + ctrPorts.length)) (rem3b - (1 + ctrPorts.length)) by
-    rw [l107_free_split_sub (outP + c3b) (1 + ctrPorts.length) rem3b (by wr_omega),
-      Assn.free_add' (outP + c3b) 1 ctrPorts.length]
-    simp only [Assn.free, List.replicate_one, Assn.list_singleton, mul_assoc]
-    congr 1; congr 1; congr 1; wr_omega)
-  sep_step
-  sep_step from (ctrPorts, vInv)
-  sep_step; (try subst cur)
-  -- vCtr
-  let c3c := c3b + 1 + ctrPorts.length
-  let rem3c := rem3b - (1 + ctrPorts.length)
-  sep_apply (show Assn.free (outP + c3c) rem3c =
-      (outP + c3c ↦ 0) * Assn.free (outP + c3c + 1) vCtr.length *
-      Assn.free (outP + (c3c + 1 + vCtr.length)) (rem3c - (1 + vCtr.length)) by
-    rw [l107_free_split_sub (outP + c3c) (1 + vCtr.length) rem3c (by wr_omega),
-      Assn.free_add' (outP + c3c) 1 vCtr.length]
-    simp only [Assn.free, List.replicate_one, Assn.list_singleton, mul_assoc]
-    congr 1; congr 1; congr 1; wr_omega)
-  sep_step
-  sep_step from (vCtr, vInv)
-  sep_step; (try subst cur)
-  -- eCtr
-  let c3d := c3c + 1 + vCtr.length
-  let rem3d := rem3c - (1 + vCtr.length)
-  sep_apply (show Assn.free (outP + c3d) rem3d =
-      (outP + c3d ↦ 0) * Assn.free (outP + c3d + 1) eCtr.length *
-      Assn.free (outP + (c3d + 1 + eCtr.length)) (rem3d - (1 + eCtr.length)) by
-    rw [l107_free_split_sub (outP + c3d) (1 + eCtr.length) rem3d (by wr_omega),
-      Assn.free_add' (outP + c3d) 1 eCtr.length]
-    simp only [Assn.free, List.replicate_one, Assn.list_singleton, mul_assoc]
-    congr 1; congr 1; congr 1; wr_omega)
-  sep_step
-  sep_step from (eCtr, eInv)
-  sep_step; (try subst cur)
-  -- ctrF
-  let c3e := c3d + 1 + eCtr.length
-  let rem3e := rem3d - (1 + eCtr.length)
-  sep_apply (show Assn.free (outP + c3e) rem3e =
-      (outP + c3e ↦ 0) * Assn.free (outP + (c3e + 1)) (rem3e - 1) by
-    rw [l107_free_split_sub (outP + c3e) 1 rem3e (by wr_omega)]
-    simp only [Assn.free, List.replicate_one, Assn.list_singleton]
-    exact congrArg ((outP + c3e ↦ 0) * ·) (congrArg (Assn.list · _) (by wr_omega)))
-  sep_step; sep_step; (try subst cur)
-  -- surviving cells + trailing [0]
-  let c3f := c3e + 1
-  let rem3f := rem3e - 1
-  sep_apply (show Assn.free (outP + c3f) rem3f =
-      Assn.free (outP + c3f) survOut.length *
-      (outP + (c3f + survOut.length) ↦ 0) *
-      Assn.free (outP + (c3f + survOut.length + 1)) (rem3f - survOut.length - 1) by
-    rw [l107_free_split_sub (outP + c3f) (survOut.length + 1) rem3f (by wr_omega),
-      Assn.free_add' (outP + c3f) survOut.length 1]
-    simp only [Assn.free, List.replicate_one, Assn.list_singleton, mul_assoc]
-    congr 1; congr 1
-    · congr 1; wr_omega
-    · congr 1; wr_omega)
-  sep_step from (⟨sphParts, nCells, cells, survKs, otn, vInv, eInv, survOut.length⟩ :
-    L107EmitSurvCellsInput)
-  (try subst sLen)
-  sep_apply (show Assn.free (outP + c3f + survOut.length) (survOut.length - survOut.length) = 1 by
-    simp)
-  have hcur_lt : outP + (nParts + 2 + 3 + 2 + 2 * eList.length + top.length + 1 + 4 * rcT0.length +
-      2 + 1 + ctrPorts.length + 1 + vCtr.length + 1 + eCtr.length + 1) +
-      (l107SurvCellsOut sphParts nCells cells survKs otn vInv eInv).length + 1 < 2 ^ w := by
-    change outP + c3f + survOut.length + 1 < 2 ^ w; wr_omega
-  sep_step; (try subst cur); sep_step; sep_step; (try subst cur); sep_step
-  -- Assemble header partEnds and body flatten
+    simp [l107CylP0To3Parts, p1, p2, p3, edgesOut, ctrCell, mapW, survOut, Fc, nSurv]; wr_omega
+  have hret_eq : c3f + survOut.length + 1 = hdrLen + (l107CylP0To3Parts ⟨nParts, q, nG, nCells, cells, sphParts, gEdges, vLen, eList,
+      rev, top, ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2, rcLab,
+      outerF, ctrF, bodyCap⟩).flatten.length := by
+    rw [hfl_len]; dsimp only [c3f, c3e, c3d, c3c, c3b, c3a, c3, c2, c1, hdrLen, Fc]; wr_omega
+  refine SE.ret (v := c3f + survOut.length + 1) (n := 2) ((EvalsTo.reg 32).congr_val rfl) rfl
+    (c' := c - 156 - ↑(l107EmitNodeMapCost rcT0.length) - ↑(l107LiftCycleCost ctrPorts.length) -
+      ↑(l107LiftCycleCost vCtr.length) - ↑(l107LiftCycleCost eCtr.length) -
+      ↑(l107EmitSurvCellsCost survOut.length survKs.length))
+    (by ring) ?_
+  simp only [List.prod_cons, List.prod_nil]
+  rw [← hFsv, perm_eh_post, mul_comm ($ _)]
+  have hsurvF_eq : Assn.free (outP + c3f + survOut.length) (survOut.length - survOut.length) = 1 := by simp
+  rw [hsurvF_eq, mul_one]
   have hpe_eq : (outP + 2 ↦ c1) * (outP + 3 ↦ c2) * (outP + 4 ↦ c3) *
       (outP + 5 ↦ c3f + survOut.length + 1) =
       Assn.list (outP + 2) (partEnds hdrLen [p0, p1, p2, p3]) := by
@@ -542,14 +735,138 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
           vLen, eList, rev, top, ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2,
           rcLab, outerF, ctrF, bodyCap⟩).flatten.length) := by
     rw [hfl_len]; congr 1 <;> wr_omega
-  sep_apply hpe_eq
-  sep_apply hbody_eq
-  sep_apply hrem_eq
-  sep_step
-  have hL : [p0, p1, p2, p3].flatten.length = 3 + p1.length + p2.length + p3.length := by
-    simp [p0]; wr_omega
-  change c3f + survOut.length + 1 = hdrLen + [p0, p1, p2, p3].flatten.length
-  wr_omega
+  rw [hpe_eq, hbody_eq, hrem_eq, hret_eq]
+  have hc_nn : (0 : ℤ) ≤ c - 156 - ↑(l107EmitNodeMapCost rcT0.length) - ↑(l107LiftCycleCost ctrPorts.length) -
+      ↑(l107LiftCycleCost vCtr.length) - ↑(l107LiftCycleCost eCtr.length) -
+      ↑(l107EmitSurvCellsCost survOut.length survKs.length) := by dsimp only [survOut]; wr_omega
+  exact le_trans (Assn.mul_le_mul_of_le (hQ _) (Assn.noDebt_credits hc_nn)) le_rfl
+
+public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
+    {f liftP sitesP graphP nodeMapP survCellsP : ℕ}
+    (hp : p.procs[f]? = some (l107EmitCylP0To3 liftP sitesP graphP nodeMapP survCellsP))
+    (hlift : Meets w p liftP ((l107LiftCycleSpec w).withCost fun x _ => l107LiftCycleCost x.1.length))
+    (hsites : Meets w p sitesP ((l107EmitSitesSpec w).withCost fun x _ => l107EmitSitesCost x.2.1.length))
+    (hgraph : Meets w p graphP ((l107EmitGraphSpec w).withCost fun s _ => l107EmitGraphCost s.eList.length))
+    (hmap : Meets w p nodeMapP ((l107EmitNodeMapSpec w).withCost fun s _ => l107EmitNodeMapCost s.t0.length))
+    (hsurv : Meets w p survCellsP ((l107EmitSurvCellsSpec w).withCost fun s _ =>
+      l107EmitSurvCellsCost
+        (l107SurvCellsOut s.sphParts s.nCells s.cells s.survKs s.otn s.vInv s.eInv).length
+        s.survKs.length)) :
+    Meets w p f ((l107EmitCylP0To3Spec w).withCost fun s _ =>
+      l107EmitCylP0To3Cost s.eList.length s.top.length s.rcT0.length s.ctrPorts.length
+        s.vCtr.length s.eCtr.length
+        (l107SurvCellsOut s.sphParts s.nCells s.cells s.survKs s.otn s.vInv s.eInv).length
+        s.survKs.length) := by
+  sep_enter s with hw1 ht1L ht2L hlbL hcap hge htopD hcpD hvcD hecD hsurvD
+    hsphP hgeP heLP hvcP hecP hvIP heIP hskP hotnP htopP hcpP houtP hnP4 hnS1
+  rcases s with ⟨nParts, q, nG, nCells, cells, sphParts, gEdges, vLen, eList, rev, top,
+    ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2, rcLab, outerF, ctrF, bodyCap⟩
+  dsimp only at *
+  let Fc := rcT0.length; let nSurv := survKs.length; let hdrLen := nParts + 2
+  let c1 := hdrLen + 3; let c2 := c1 + 2 + 2 * eList.length; let c3 := c2 + top.length
+  let rem3 := bodyCap - 3 - (2 + 2 * eList.length) - top.length
+  let survOut := l107SurvCellsOut sphParts nCells cells survKs otn vInv eInv
+  have hfl_le : 3 + (2 + 2 * eList.length) + top.length +
+      ((4 * Fc + 1) + 2 + (1 + ctrPorts.length) + (1 + vCtr.length) + (1 + eCtr.length) + 1 +
+        survOut.length + 1) ≤ bodyCap := by
+    have hfm : ∀ ls : List (ℕ × ℕ), (ls.flatMap fun p => [p.1, p.2]).length = 2 * ls.length := by
+      intro ls; induction ls with | nil => simp | cons a tl ih => simp [ih]; wr_omega
+    simp only [l107CylP0To3Parts, List.flatten_cons, List.flatten_nil, List.append_nil,
+      List.length_append, List.length_cons, List.length_nil, List.length_map, encPairs, hfm,
+      Cell.encode, encList, ht1L, ht2L, hlbL] at hcap
+    have hrev : (if rev then top.reverse else top).length = top.length := by cases rev <;> simp
+    rw [hrev] at hcap
+    dsimp only [Fc, survOut]; wr_omega
+  have hsp_body : Assn.free (outP + hdrLen) bodyCap =
+      (outP + hdrLen ↦ 0) * (outP + hdrLen + 1 ↦ 0) * (outP + hdrLen + 2 ↦ 0) *
+      (Assn.free (outP + c1) (2 + 2 * eList.length) *
+       (Assn.free (outP + c2) top.length * Assn.free (outP + c3) rem3)) := by
+    rw [free_split_3 (outP + hdrLen) bodyCap (by wr_omega),
+      show outP + hdrLen + 3 = outP + c1 by wr_omega,
+      l107_free_split_sub (outP + c1) (2 + 2 * eList.length) (bodyCap - 3) (by wr_omega),
+      show outP + c1 + (2 + 2 * eList.length) = outP + c2 by wr_omega,
+      l107_free_split_sub (outP + c2) top.length (bodyCap - 3 - (2 + 2 * eList.length)) (by wr_omega)]
+    congr 1; congr 1; congr 1; congr 1; wr_omega
+  -- Pack 17 atoms → 7 atoms for header + Part 0!
+  obtain ⟨F0, hF0⟩ := pack_exists
+    ((Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) * Assn.list eListP eList *
+      Assn.list vInvP vInv * Assn.free (outP + c1) (2 + 2 * eList.length) * (outP + 3 ↦ 0)) *
+     (Assn.list topP top * Assn.free (outP + c2) top.length * (outP + 4 ↦ 0)) *
+     (Assn.list rcT0P rcT0 * Assn.list rcT1P rcT1 * Assn.list rcT2P rcT2 * Assn.list rcLabP rcLab *
+      Assn.list ctrPortsP ctrPorts * Assn.list vCtrP vCtr * Assn.list eCtrP eCtr * Assn.list eInvP eInv *
+      Assn.list sphP (encParts sphParts) * Assn.list survKsP survKs * Assn.list otnP otn *
+      (outP + 5 ↦ 0) * Assn.free (outP + c3) rem3))
+  refine se_heap_eq' (Hs' :=
+    [(outP ↦ 0), (outP + 1 ↦ 0), (outP + 2 ↦ 0),
+     (outP + hdrLen ↦ 0), (outP + hdrLen + 1 ↦ 0), (outP + hdrLen + 2 ↦ 0), packAssn F0])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [l107_free6_pts outP, hsp_body, ← hF0, perm_eh_init]) ?_
+  sep_step; sep_step; sep_step; sep_step
+  sep_step; sep_step; sep_step; sep_step; subst cur; sep_step
+  -- Part 1: graphP on 6 atoms!
+  obtain ⟨F1, hF1⟩ := pack_exists
+    ((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) *
+     (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + nSurv) *
+     (Assn.list topP top * Assn.free (outP + c2) top.length * (outP + 4 ↦ 0)) *
+     (Assn.list rcT0P rcT0 * Assn.list rcT1P rcT1 * Assn.list rcT2P rcT2 * Assn.list rcLabP rcLab *
+      Assn.list ctrPortsP ctrPorts * Assn.list vCtrP vCtr * Assn.list eCtrP eCtr * Assn.list eInvP eInv *
+      Assn.list sphP (encParts sphParts) * Assn.list survKsP survKs * Assn.list otnP otn *
+      (outP + 5 ↦ 0) * Assn.free (outP + c3) rem3))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]), Assn.list eListP eList,
+     Assn.list vInvP vInv, Assn.free (outP + c1) (2 + 2 * eList.length), (outP + 3 ↦ 0), packAssn F1])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF0, ← hF1, perm_eh_p1]) ?_
+  sep_step from (⟨gEdges, eList, vLen, vInv⟩ : L107EmitGraphInput)
+  sep_step; subst cur; sep_step
+  -- Part 2: sitesP on 5 atoms!
+  let edgesOut := eList.map fun e => (vInv.getD (gEdges.getD e (0, 0)).1 0, vInv.getD (gEdges.getD e (0, 0)).2 0)
+  let p1 := vLen :: encPairs edgesOut
+  obtain ⟨F2, hF2⟩ := pack_exists
+    (((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) * (outP + 3 ↦ c2) *
+      (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + nSurv) *
+      Assn.list (outP + c1) p1 * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+      Assn.list eListP eList) *
+     (Assn.list rcT0P rcT0 * Assn.list rcT1P rcT1 * Assn.list rcT2P rcT2 * Assn.list rcLabP rcLab *
+      Assn.list ctrPortsP ctrPorts * Assn.list vCtrP vCtr * Assn.list eCtrP eCtr * Assn.list eInvP eInv *
+      Assn.list sphP (encParts sphParts) * Assn.list survKsP survKs * Assn.list otnP otn *
+      (outP + 5 ↦ 0) * Assn.free (outP + c3) rem3))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list topP top, Assn.list vInvP vInv, Assn.free (outP + c2) top.length, (outP + 4 ↦ 0), packAssn F2])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF1, ← hF2, perm_eh_p2]) ?_
+  sep_step from (rev, top, vInv)
+  sep_step; subst cur; sep_step
+  -- Hand off to `emitHead_part3`!
+  let p2 := (if rev then top.reverse else top).map fun v => vInv.getD v 0
+  obtain ⟨F3, hF3⟩ := pack_exists
+    (Assn.list vInvP vInv *
+     (Assn.list ctrPortsP ctrPorts * Assn.list vCtrP vCtr * Assn.list eCtrP eCtr *
+      Assn.list eInvP eInv * Assn.list sphP (encParts sphParts) * Assn.list survKsP survKs *
+      Assn.list otnP otn * (outP + 5 ↦ 0)) *
+     (((outP ↦ nParts) * (outP + 1 ↦ hdrLen) * (outP + 2 ↦ c1) * (outP + 3 ↦ c2) *
+       (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + nSurv) *
+       Assn.list (outP + c1) p1 * Assn.list gEdgesP (gEdges.flatMap fun p => [p.1, p.2]) *
+       Assn.list eListP eList) *
+      (outP + 4 ↦ c3) * Assn.list topP top * Assn.list (outP + c2) p2))
+  refine se_heap_eq' (Hs' :=
+    [Assn.list rcT0P rcT0, Assn.list rcT1P rcT1, Assn.list rcT2P rcT2, Assn.list rcLabP rcLab,
+     Assn.free (outP + c3) rem3, packAssn F3])
+    (by simp only [List.prod_cons, List.prod_nil]; rw [← hF2, ← hF3, perm_eh_p3_enter]) ?_
+  refine emitHead_part3 (sitesP := sitesP) (graphP := graphP) hlift hmap hsurv
+    nParts q nG nCells vLen cells sphParts gEdges eList rev top ctrPorts vCtr eCtr vInv eInv
+    survKs otn rcT0 rcT1 rcT2 rcLab outerF ctrF bodyCap
+    sphP gEdgesP eListP vCtrP eCtrP vInvP eInvP survKsP otnP topP ctrPortsP
+    rcT0P rcT1P rcT2P rcLabP outP _
+    hw1 ht1L ht2L hlbL hcpD hvcD hecD hsurvD
+    hsphP hvcP hecP hvIP heIP hskP hotnP hcpP houtP hnS1 hfl_le _ ?_ F3 hF3 _ fun _ => ?_
+  · dsimp only [l107EmitCylP0To3Cost, l107EmitGraphCost, l107EmitSitesCost, l107EmitNodeMapCost,
+      l107LiftCycleCost, l107EmitSurvCellsCost]
+    wr_omega
+  · dsimp only [l107EmitCylP0To3Spec]
+    refine Assn.le_iSup_of sphP (Assn.le_iSup_of gEdgesP (Assn.le_iSup_of eListP (Assn.le_iSup_of vCtrP
+      (Assn.le_iSup_of eCtrP (Assn.le_iSup_of vInvP (Assn.le_iSup_of eInvP (Assn.le_iSup_of survKsP
+      (Assn.le_iSup_of otnP (Assn.le_iSup_of topP (Assn.le_iSup_of ctrPortsP (Assn.le_iSup_of rcT0P
+      (Assn.le_iSup_of rcT1P (Assn.le_iSup_of rcT2P (Assn.le_iSup_of rcLabP (Assn.le_iSup_of outP ?_)))))))))))))))
+    simp only [mul_assoc]
+    exact Assn.le_pure_mul ⟨trivial, rfl⟩ le_rfl
 
 
 end MinorDecomp

@@ -1,13 +1,14 @@
 module
 
 public import MinorDecomp.Folio.RootedMinorRecFullParts
-public import MinorDecomp.Folio.CodeEvalAlgo
+public import MinorDecomp.Folio.PartrecEntries
 public import MinorDecomp.Folio.RootedMinorCompModelAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Model-Mode Step Building Blocks (`RootedMinorRecFullLift`)

@@ -12,6 +12,7 @@ public import MinorDecomp.Nest.L107ChildTracedMath
 public import MinorDecomp.Wall.FlatTransAlgoStripMath
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Deterministic Pipeline for Crosscap Lemma 10.7 (`BandAlgoLetterCrossDet`)

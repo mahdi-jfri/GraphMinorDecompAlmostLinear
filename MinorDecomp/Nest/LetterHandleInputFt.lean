@@ -6,6 +6,7 @@ import MinorDecomp.Nest.LetterCrossHostSeg
 import MinorDecomp.Nest.LetterHandleRaysUnpack
 import MinorDecomp.Nest.Lemma107LetterHandleSphereEx
 import MinorDecomp.Nest.Lemma107LetterFar
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Outside face and top-cycle avoidance for the host input of a handle band

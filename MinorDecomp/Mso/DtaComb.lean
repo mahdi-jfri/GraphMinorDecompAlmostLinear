@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Mso.DtaAtomic
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime Word-RAM combinator DTA builders (`DtaComb`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Flow.Defs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Augmentation and separators on the split-vertex network

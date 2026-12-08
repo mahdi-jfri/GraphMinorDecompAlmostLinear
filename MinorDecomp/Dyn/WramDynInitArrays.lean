@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramDynInitMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Array Initialization Helpers for `dynInit`

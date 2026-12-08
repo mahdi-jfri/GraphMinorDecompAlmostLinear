@@ -16,6 +16,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossRunHostFactsAux
 import MinorDecomp.Nest.BandAlgoLetterKindLemmas
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Perm.Subperm
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Sphere and Host Facts of Stage (e) (`BandAlgoPlanarRunSpheresBridgeSph`)

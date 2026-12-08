@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalChipInc
 import MinorDecomp.Lean.HGraphOpsBase
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Adding the hyperedges at a vertex to `I` (for Korhonen's Lemma 7.3)

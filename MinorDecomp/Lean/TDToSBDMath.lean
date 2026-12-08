@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.CliqTDMath
 public import MinorDecomp.Lean.SBDMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tree of Main Lemma 4.2 from a rooted tree decomposition

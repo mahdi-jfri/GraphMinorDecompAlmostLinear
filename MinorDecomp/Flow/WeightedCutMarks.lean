@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Flow.WeightedCutEmit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The marks of the blow-up of a vertex-weighted graph

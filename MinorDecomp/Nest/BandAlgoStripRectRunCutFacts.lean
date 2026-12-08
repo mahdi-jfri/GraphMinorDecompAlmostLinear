@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoStripRectRunMapFacts
 import MinorDecomp.Nest.Lemma103
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the cut phase of the rectangle of a strip
@@ -35,7 +36,7 @@ outer flag. Here are the facts it needs.
 
 namespace MinorDecomp
 
-open WordRAM WordRAM.Sep MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+open WordRAM WordRAM.Sep MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram MinorDecomp.LetterKind
 
 @[expose] public section
 
@@ -239,7 +240,7 @@ of `f` is the side mask of `C` and `f`. -/
 theorem bandRect_side_eq {M : Map} {C : List (Fin M.F)} {f : Fin M.F} {side : List ℕ}
     (hlen : side.length = M.F) (hiff : ∀ z : Fin M.F, side.getD z.1 0 = 1 ↔ M.SameFaceSide C f z)
     (hbin : ∀ z < M.F, side.getD z 0 = 0 ∨ side.getD z 0 = 1) : side = lcSideMaskDet M C f := by
-  apply List.ext_getElem (by rw [hlen, lcSideMaskDet_length])
+  apply List.ext_getElem (by rw [hlen]; simp [lcSideMaskDet])
   intro i h1 h2
   have hi : i < M.F := by wr_omega
   have e1 : side.getD i 0 = 1 ↔ M.SameFaceSide C f ⟨i, hi⟩ := hiff ⟨i, hi⟩

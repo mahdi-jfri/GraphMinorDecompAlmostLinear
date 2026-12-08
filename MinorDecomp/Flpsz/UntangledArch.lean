@@ -8,6 +8,7 @@ public import MinorDecomp.Flpsz.RegretFree
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
 import Mathlib.Data.List.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[FLPSZ]` Quadrant Crossing Rerouting (Observation 11.4, Claims 11.4–11.6)

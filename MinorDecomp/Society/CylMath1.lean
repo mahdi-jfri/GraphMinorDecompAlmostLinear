@@ -6,6 +6,7 @@ public import MinorDecomp.Society.Peel
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.1 (`Cylinder`) — Relabeling, Hit-Branch Conversion, and Multigraph Rendition Lift

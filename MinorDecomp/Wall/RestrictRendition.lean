@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Claim10A
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Edge-subset restrictions of societies, cylindrical renditions, and traced maps

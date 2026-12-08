@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDStarHG
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The star, assembled

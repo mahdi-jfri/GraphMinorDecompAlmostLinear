@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoGlueChordsSteps
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue Procedures for Chord Pieces: Running the Four Chord Pieces

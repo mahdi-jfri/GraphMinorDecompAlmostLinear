@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueChordTab
 public import MinorDecomp.Nest.BandAlgoRectMain
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 1A: Header, Map Unpack, and Cell Tables (`BandAlgoPlanarRunCrop1A`)

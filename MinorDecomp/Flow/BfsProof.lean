@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Flow.ProgramDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verification of residual-graph BFS procedures

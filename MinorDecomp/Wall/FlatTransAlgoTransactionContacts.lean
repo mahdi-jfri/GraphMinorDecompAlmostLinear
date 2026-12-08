@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoEncodedContacts
 import MinorDecomp.Wall.FlatTransAlgoOrientEncoded
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading one cycle's contacts with the whole transaction
@@ -191,23 +193,23 @@ theorem flatTransactionContactsMod_meets {w : ℕ} {p : Program} {idx : String �
   apply flatTransactionContacts_meets
   · exact hp.get (n := "flat_transaction_contacts")
       (b := fun idx => flatTransactionContacts (idx "flat_encoded_contacts"))
-      (by simp [flatTransactionContactsMod])
+      (by first | mem_step | simp [flatTransactionContactsMod])
   · apply flatEncodedContacts_meets
     · exact hp.get (n := "flat_encoded_contacts")
         (b := fun idx => flatEncodedContacts (idx "flat_path_header") (idx "flat_two_contacts"))
-        (by simp [flatTransactionContactsMod])
+        (by first | mem_step | simp [flatTransactionContactsMod])
     · exact flatPathHeader_meets (hp.get (n := "flat_path_header")
-        (b := fun _ => flatPathHeader) (by simp [flatTransactionContactsMod]))
+        (b := fun _ => flatPathHeader) (by first | mem_step | simp [flatTransactionContactsMod]))
     · apply flatTwoContacts_meets
       · exact hp.get (n := "flat_two_contacts")
           (b := fun idx => flatTwoContacts (idx "flat_contact_interval"))
-          (by simp [flatTransactionContactsMod])
+          (by first | mem_step | simp [flatTransactionContactsMod])
       · apply flatContactInterval_meets
         · exact hp.get (n := "flat_contact_interval")
             (b := fun idx => flatContactInterval (idx "flat_contact_search"))
-            (by simp [flatTransactionContactsMod])
+            (by first | mem_step | simp [flatTransactionContactsMod])
         · exact flatContactSearch_meets (hp.get (n := "flat_contact_search")
-            (b := fun _ => flatContactSearch) (by simp [flatTransactionContactsMod]))
+            (b := fun _ => flatContactSearch) (by first | mem_step | simp [flatTransactionContactsMod]))
 
 /-- The contact-pass module has no random instructions or repeated names. -/
 theorem flatTransactionContactsMod_deterministic :

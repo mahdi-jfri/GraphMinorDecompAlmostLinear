@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.SmallAdhesionLoopInv
 public import MinorDecomp.Lean.SmallAdhesionBfs
 import MinorDecomp.Lean.SBDReplaceMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cost bounds of Main Lemma 4.6

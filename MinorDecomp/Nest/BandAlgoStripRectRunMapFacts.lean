@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunHelp
 public import MinorDecomp.Nest.BandAlgoRefineMapRun
 public import MinorDecomp.Society.LiftAlgoBridge
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the map phase of the rectangle of a strip

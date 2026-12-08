@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterHandleRuns
 import all MinorDecomp.Nest.Lemma107LetterOfChords
 import all MinorDecomp.Nest.Lemma107LetterRingCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sides of the traces of a handle

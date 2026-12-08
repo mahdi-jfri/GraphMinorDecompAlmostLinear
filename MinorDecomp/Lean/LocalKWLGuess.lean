@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalKWLRun
 import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One guess of Korhonen's Lemma 7.4

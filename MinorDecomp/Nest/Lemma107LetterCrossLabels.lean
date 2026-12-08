@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossCuts
 public import MinorDecomp.Nest.Lemma107LetterRingSep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The labels of the cycle skeleton of a crosscap band

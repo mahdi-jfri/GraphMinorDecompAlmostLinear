@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Drivers.SmallDecompExistence
 import WordRAM.Sep.Tactic
 import WordRAM.Std.Array
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Polynomial-space Word-RAM checker for deduplicated H-minor models
@@ -1853,31 +1855,31 @@ theorem smallMinorCheckMod_placed_meets {w : â„•} {P : Program} {idx : String â†
     (harr : arrayMod.Placed P idx) :
     Meets w P (idx "sm:checkMinor") (checkTaggedMinorSpec w) := by
   have hfill : P.procs[idx "fill"]? = some WordRAM.Std.fill :=
-    arrayMod_get harr (by simp [arrayMod])
+    arrayMod_get harr (by first | mem_step | simp [arrayMod])
   have hscan : Meets w P (idx "sm:scanBranch") (scanBranchVertsSpec w) :=
     scanBranchVerts_meets (hpl "sm:scanBranch" (fun _ => scanBranchVerts)
-      (by simp [smallMinorCheckMod]))
+      (by first | mem_step | simp [smallMinorCheckMod]))
   have hparse : Meets w P (idx "sm:parseBranches") (parseMinorBranchesSpec w) :=
     parseMinorBranches_meets (hpl "sm:parseBranches" (fun i => parseMinorBranches (i "sm:scanBranch"))
-      (by simp [smallMinorCheckMod])) hscan
+      (by first | mem_step | simp [smallMinorCheckMod])) hscan
   have hrelax : Meets w P (idx "sm:relaxBranch") (relaxBranchOnceSpec w) :=
     relaxBranchOnce_meets (hpl "sm:relaxBranch" (fun _ => relaxBranchOnce)
-      (by simp [smallMinorCheckMod]))
+      (by first | mem_step | simp [smallMinorCheckMod]))
   have hreach : Meets w P (idx "sm:checkReach") (checkBranchReachSpec w) :=
     checkBranchReach_meets (hpl "sm:checkReach" (fun i => checkBranchReach (i "sm:relaxBranch"))
-      (by simp [smallMinorCheckMod])) hrelax
+      (by first | mem_step | simp [smallMinorCheckMod])) hrelax
   have hconn : Meets w P (idx "sm:checkConn") (checkMinorConnectivitySpec w) :=
     checkMinorConnectivity_meets (hpl "sm:checkConn"
       (fun i => checkMinorConnectivity (i "fill") (i "sm:checkReach"))
-      (by simp [smallMinorCheckMod])) hfill hreach
+      (by first | mem_step | simp [smallMinorCheckMod])) hfill hreach
   have hpm : Meets w P (idx "sm:pairMatch") (pairMatchesSpec w) :=
     pairMatches_meets (hpl "sm:pairMatch" (fun _ => pairMatches)
-      (by simp [smallMinorCheckMod]))
+      (by first | mem_step | simp [smallMinorCheckMod]))
   have hed : Meets w P (idx "sm:checkEdges") (checkMinorEdgesSpec w) :=
     checkMinorEdges_meets (hpl "sm:checkEdges" (fun i => checkMinorEdges (i "sm:pairMatch"))
-      (by simp [smallMinorCheckMod])) hpm
+      (by first | mem_step | simp [smallMinorCheckMod])) hpm
   exact checkTaggedMinor_meets (hpl "sm:checkMinor"
     (fun i => checkTaggedMinor (i "fill") (i "sm:parseBranches") (i "sm:checkConn") (i "sm:checkEdges"))
-    (by simp [smallMinorCheckMod])) hfill hparse hconn hed
+    (by first | mem_step | simp [smallMinorCheckMod])) hfill hparse hconn hed
 
 end MinorDecomp

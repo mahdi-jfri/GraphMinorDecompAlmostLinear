@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildCylCoreMod1
 public import MinorDecomp.Nest.L107ChildCylCoreMod2
 public import MinorDecomp.Nest.L107ChildRefineAlgo
 import MinorDecomp.Nest.L107ChildCylStage4
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 4 Sub-Module of `l107ChildCylCore` (`L107ChildCylCoreMod4`)

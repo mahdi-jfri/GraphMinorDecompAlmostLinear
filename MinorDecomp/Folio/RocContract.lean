@@ -12,6 +12,11 @@ import MinorDecomp.Lean.TubrAlgoLeanContract
 import MinorDecomp.Mso.Runtime
 import MinorDecomp.Folio.FolioApexModule
 import MinorDecomp.Drivers.WidthModule
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linked deterministic Word-RAM module contract for the rows-or-clique step of Lemma 14.1
@@ -115,59 +120,63 @@ private theorem rocSpec_vacuous_of_le_one {w : ℕ} {p : Program} {f : ℕ} {bod
 
 /-! ## Section 2: Unified base module and namespace-prefix `Nodup` helper -/
 
+private def rocBaseModList (leanEntry evalM evalT evalEMax agOrder procBag tableToGraph liftBag : String) :
+    List (Module String) :=
+  [rocMainTopMod,
+   rocEarlyCliqueMod "rocPassVal" "rocPassModel",
+   rocEarlyScanMod,
+   rocRootTraceTopMod,
+   rocRootTraceRowMod,
+   rocRootTraceDfsMod liftBag,
+   rocRootTraceHelpersMod,
+   rocPostorderPassTopMod,
+   rocPostorderAlgoTopMod,
+   rocPostorderBagTopMod evalM evalT evalEMax agOrder procBag tableToGraph,
+   rocBagAssembleMod,
+   rocBagHelpersMod,
+   rocPrepTreeTopMod leanEntry,
+   rocPrepMod,
+   rocRowPrepMod,
+   bagOwnersSub1Mod,
+   countSortMod,
+   WordRAM.Std.bfsMod,
+   WordRAM.Std.adjMod,
+   Wram.incMod,
+   Wram.inducedMod,
+   WordRAM.Std.arrayMod]
+
 private def rocBaseMod (leanEntry evalM evalT evalEMax agOrder procBag tableToGraph liftBag : String) :
-    Module String := ⟨
-  rocMainTopMod.procs ++
-  (rocEarlyCliqueMod "rocPassVal" "rocPassModel").procs ++
-  rocEarlyScanMod.procs ++
-  rocRootTraceTopMod.procs ++
-  rocRootTraceRowMod.procs ++
-  (rocRootTraceDfsMod liftBag).procs ++
-  rocRootTraceHelpersMod.procs ++
-  rocPostorderPassTopMod.procs ++
-  rocPostorderAlgoTopMod.procs ++
-  (rocPostorderBagTopMod evalM evalT evalEMax agOrder procBag tableToGraph).procs ++
-  rocBagAssembleMod.procs ++
-  rocBagHelpersMod.procs ++
-  (rocPrepTreeTopMod leanEntry).procs ++
-  rocPrepMod.procs ++
-  rocRowPrepMod.procs ++
-  bagOwnersSub1Mod.procs ++
-  countSortMod.procs ++
-  WordRAM.Std.bfsMod.procs ++
-  WordRAM.Std.adjMod.procs ++
-  Wram.incMod.procs ++
-  Wram.inducedMod.procs ++
-  WordRAM.Std.arrayMod.procs
-⟩
+    Module String :=
+  Wram.concatMods (rocBaseModList leanEntry evalM evalT evalEMax agOrder procBag tableToGraph liftBag)
 
 private theorem rocBaseMod_noRand (leanEntry evalM evalT evalEMax agOrder procBag tableToGraph liftBag : String) :
     (rocBaseMod leanEntry evalM evalT evalEMax agOrder procBag tableToGraph liftBag).NoRand := by
-  intro q hq idx
-  simp only [rocBaseMod, List.mem_append] at hq
-  rcases hq with (((((((((((((((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h)
-  · exact rocMainTopMod_noRand q h idx
-  · exact rocEarlyCliqueMod_noRand _ _ q h idx
-  · exact rocEarlyScanMod_noRand q h idx
-  · exact rocRootTraceTopMod_noRand q h idx
-  · exact rocRootTraceRowMod_noRand q h idx
-  · exact rocRootTraceDfsMod_noRand _ q h idx
-  · exact rocRootTraceHelpersMod_noRand q h idx
-  · exact rocPostorderPassTopMod_noRand q h idx
-  · exact rocPostorderAlgoTopMod_noRand q h idx
-  · exact rocPostorderBagTopMod_noRand _ _ _ _ _ _ q h idx
-  · exact rocBagAssembleMod_noRand q h idx
-  · exact rocBagHelpersMod_noRand q h idx
-  · exact rocPrepTreeTopMod_noRand _ q h idx
-  · exact rocPrepMod_noRand q h idx
-  · exact rocRowPrepMod_noRand q h idx
-  · exact (by unfold bagOwnersSub1Mod; wram_no_rand : bagOwnersSub1Mod.NoRand) q h idx
-  · exact (by unfold countSortMod; wram_no_rand : countSortMod.NoRand) q h idx
-  · exact (by unfold WordRAM.Std.bfsMod; wram_no_rand : WordRAM.Std.bfsMod.NoRand) q h idx
-  · exact (by unfold WordRAM.Std.adjMod; wram_no_rand : WordRAM.Std.adjMod.NoRand) q h idx
-  · exact Wram.incMod_noRand q h idx
-  · exact Wram.inducedMod_noRand q h idx
-  · exact (by unfold WordRAM.Std.arrayMod; wram_no_rand : WordRAM.Std.arrayMod.NoRand) q h idx
+  refine Wram.concatMods_noRand fun m hm => ?_
+  simp only [rocBaseModList, List.mem_cons, List.not_mem_nil, or_false] at hm
+  rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · exact rocMainTopMod_noRand
+  · exact rocEarlyCliqueMod_noRand _ _
+  · exact rocEarlyScanMod_noRand
+  · exact rocRootTraceTopMod_noRand
+  · exact rocRootTraceRowMod_noRand
+  · exact rocRootTraceDfsMod_noRand _
+  · exact rocRootTraceHelpersMod_noRand
+  · exact rocPostorderPassTopMod_noRand
+  · exact rocPostorderAlgoTopMod_noRand
+  · exact rocPostorderBagTopMod_noRand _ _ _ _ _ _
+  · exact rocBagAssembleMod_noRand
+  · exact rocBagHelpersMod_noRand
+  · exact rocPrepTreeTopMod_noRand _
+  · exact rocPrepMod_noRand
+  · exact rocRowPrepMod_noRand
+  · unfold bagOwnersSub1Mod; wram_no_rand
+  · unfold countSortMod; wram_no_rand
+  · unfold WordRAM.Std.bfsMod; wram_no_rand
+  · unfold WordRAM.Std.adjMod; wram_no_rand
+  · exact Wram.incMod_noRand
+  · exact Wram.inducedMod_noRand
+  · unfold WordRAM.Std.arrayMod; wram_no_rand
 
 private def rocBaseNames : List String :=
   ["rocMainModel",
@@ -213,7 +222,8 @@ private def rocBaseNames : List String :=
 private theorem rocBaseMod_names_eq (leanEntry evalM evalT evalEMax agOrder procBag tableToGraph liftBag : String) :
     (rocBaseMod leanEntry evalM evalT evalEMax agOrder procBag tableToGraph liftBag).names =
       rocBaseNames := by
-  simp only [rocBaseMod, Module.names,
+  rw [rocBaseMod, Wram.concatMods_names]
+  simp only [rocBaseModList, List.flatMap_cons, List.flatMap_nil, Module.names,
     rocMainTopMod, rocEarlyCliqueMod, rocEarlyScanMod, rocRootTraceTopMod, rocRootTraceRowMod,
     rocRootTraceDfsMod, rocRootTraceHelpersMod, rocPostorderPassTopMod, rocPostorderAlgoTopMod,
     rocPostorderBagTopMod, rocBagAssembleMod, rocBagHelpersMod, rocPrepTreeTopMod, rocPrepMod,
@@ -221,12 +231,12 @@ private theorem rocBaseMod_names_eq (leanEntry evalM evalT evalEMax agOrder proc
     Wram.incMod, Wram.inducedMod, WordRAM.Std.arrayMod,
     List.map_cons, List.map_nil, List.cons_append, List.nil_append, rocBaseNames]
 
-private theorem rocBaseNames_nodup : rocBaseNames.Nodup :=
-  nodup_of_check (by decide +kernel)
+private theorem rocBaseNames_nodup : rocBaseNames.Nodup := by
+  fast_names_nodup
 
 private theorem rocBaseNames_noDotPrefix :
     ∀ s ∈ rocBaseNames, s.toList.getD 2 'x' ≠ '.' := by
-  decide +kernel
+  fast_names_getD_ne
 
 private lemma rocPref_inj (p : String) : Function.Injective (p ++ ·) := fun a b h => by
   have := congrArg String.toList h
@@ -281,118 +291,51 @@ private theorem rocPrepTree_of_placed {w : ℕ} {prog : Program} {idx : String �
     Meets w prog (idx "rocPrepTree") (rocPrepTreeSpec w C_lean C'_lean) ∧
     Meets w prog (idx "rocStore5") ((rocStore5Spec w).withCost fun _ _ => 45) ∧
     Meets w prog (idx "rocStore7") ((rocStore7Spec w).withCost fun _ _ => 60) := by
-  have hfill14 : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 14 * x.1.length + 10) :=
-    fill_meets (w := w) (arrayMod_get harr (n := "fill") (s := fill) (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
-  have hcs := copySlice_meets (w := w) (arrayMod_get harr (n := "copySlice") (s := copySlice) (by simp [arrayMod]))
-  have hadj := adjBuild_meets (w := w)
-    (hadjM.get (n := "adjBuild") (b := fun i => adjBuild (i "adjCount") (i "prefixSums") (i "adjFill")) (by simp [adjMod]))
-    (adjCount_meets hw1 (hadjM.get (n := "adjCount") (b := fun _ => adjCount) (by simp [adjMod])))
-    hpre
-    (adjFill_meets hw1 (hadjM.get (n := "adjFill") (b := fun _ => adjFill) (by simp [adjMod])))
-  have hbfs := bfs_meets (w := w)
-    (hbfsM.get (n := "bfs") (b := fun i => bfs (i "bfsScan")) (by simp [bfsMod]))
-    (bfsScan_meets (w := w) (hbfsM.get (n := "bfsScan") (b := fun _ => bfsScan) (by simp [bfsMod])))
-  have hsort := countSortRec_meets (w := w)
-    (hcsM.get (n := "countSortRec") (b := fun i => countSortRec (i "fill") (i "csCount") (i "prefixSums") (i "csFill")) (by simp [countSortMod]))
-    hfill14
-    (csCount_meets (w := w) (hcsM.get (n := "csCount") (b := fun _ => csCount) (by simp [countSortMod])))
-    hpre
-    (csFill_meets (w := w) (hcsM.get (n := "csFill") (b := fun i => csFill (i "copySlice")) (by simp [countSortMod])) hcs)
-  have hdbl := doubleEdges_meets (w := w) (hboM.get (n := "doubleEdges") (b := fun _ => doubleEdges) (by simp [bagOwnersSub1Mod]))
-  have hpar := findParents_meets (w := w) (hboM.get (n := "findParents") (b := fun _ => findParents) (by simp [bagOwnersSub1Mod]))
-  have hhigh := findHighest_meets (w := w)
-    (hboM.get (n := "findHighest") (b := fun i => findHighest (i "findHighestBag")) (by simp [bagOwnersSub1Mod]))
-    (findHighestBag_meets (w := w) (hboM.get (n := "findHighestBag") (b := fun _ => findHighestBag) (by simp [bagOwnersSub1Mod])))
-  have hemitClq := rocEmitCliqueFrom_meets (w := w)
-    (hprepM.get (n := "rocEmitCliqueFrom") (b := fun _ => rocEmitCliqueFrom) (by simp [rocPrepMod]))
-  have haddClq := rocAddClique_meets (w := w)
-    (hprepM.get (n := "rocAddClique") (b := fun i => rocAddClique (i "copySlice") (i "rocEmitCliqueFrom")) (by simp [rocPrepMod]))
-    hcs hemitClq
-  have hdedup := rocDedupBag_meets (w := w)
-    (hprepM.get (n := "rocDedupBag") (b := fun _ => rocDedupBag) (by simp [rocPrepMod]))
-  have hunpack := rocUnpackDedupTD_meets (w := w)
-    (hprepM.get (n := "rocUnpackDedupTD") (b := fun i => rocUnpackDedupTD (i "fill") (i "rocDedupBag") (i "copySlice")) (by simp [rocPrepMod]))
-    hfill14 hdedup hcs
-  have hcntM := rocCountMarked_meets (w := w)
-    (hprepM.get (n := "rocCountMarked") (b := fun _ => rocCountMarked) (by simp [rocPrepMod]))
-  have hfindR := rocFindRootBag_meets (w := w)
-    (hprepM.get (n := "rocFindRootBag") (b := fun i => rocFindRootBag (i "fill") (i "rocCountMarked")) (by simp [rocPrepMod]))
-    hfill14 hcntM
-  have hpost := rocBuildPostorder_meets (w := w)
-    (hprepM.get (n := "rocBuildPostorder") (b := fun i => rocBuildPostorder (i "countSortRec")) (by simp [rocPrepMod]))
-    hsort
-  have hch := rocBuildChildren_meets (w := w)
-    (hprepM.get (n := "rocBuildChildren") (b := fun i => rocBuildChildren (i "adjBuild")) (by simp [rocPrepMod]))
-    hadj
-  have hfiltA := rocFilterAdh_meets (w := w)
-    (hprepM.get (n := "rocFilterAdh") (b := fun _ => rocFilterAdh) (by simp [rocPrepMod]))
-  have hseps := rocBuildSeps_meets (w := w)
-    (hprepM.get (n := "rocBuildSeps") (b := fun i => rocBuildSeps (i "copySlice") (i "rocFilterAdh")) (by simp [rocPrepMod]))
-    hcs hfiltA
-  have hoe := rocBuildOwnedEdges_meets (w := w)
-    (hprepM.get (n := "rocBuildOwnedEdges") (b := fun i => rocBuildOwnedEdges (i "adjBuild")) (by simp [rocPrepMod]))
-    hadj
-  have hst4 := rocStore4_meets (w := w)
-    (hptM.get (n := "rocStore4") (b := fun _ => rocStore4) (by simp [rocPrepTreeTopMod]))
-  have hst5_50 := rocStore5_meets (w := w)
-    (hptM.get (n := "rocStore5") (b := fun _ => rocStore5) (by simp [rocPrepTreeTopMod]))
-  have hst5_45 := rocStore5_meets_45 (w := w)
-    (hptM.get (n := "rocStore5") (b := fun _ => rocStore5) (by simp [rocPrepTreeTopMod]))
-  have hst7_65 := rocStore7_meets (w := w)
-    (hptM.get (n := "rocStore7") (b := fun _ => rocStore7) (by simp [rocPrepTreeTopMod]))
-  have hst7_60 := rocStore7_meets_60 (w := w)
-    (hptM.get (n := "rocStore7") (b := fun _ => rocStore7) (by simp [rocPrepTreeTopMod]))
-  have hinit16 := rocInitHdr16_meets (w := w)
-    (hptM.get (n := "rocInitHdr16") (b := fun i => rocInitHdr16 (i "rocStore5") (i "rocStore7") (i "rocStore4")) (by simp [rocPrepTreeTopMod]))
-    hst5_50 hst7_65 hst4
-  have hclqW := rocClqEdgeWords_meets (w := w)
-    (hptM.get (n := "rocClqEdgeWords") (b := fun _ => rocClqEdgeWords) (by simp [rocPrepTreeTopMod]))
-  have hrunL := rocPrepRunLean_meets (w := w)
-    (hptM.get (n := "rocPrepRunLean") (b := fun i => rocPrepRunLean (i "rocClqEdgeWords") (i "rocAddClique") (i leanEntry)) (by simp [rocPrepTreeTopMod]))
-    hclqW haddClq hlean
-  have hunpOnly := rocPrepUnpackOnly_meets (w := w)
-    (hptM.get (n := "rocPrepUnpackOnly") (b := fun i => rocPrepUnpackOnly (i "rocUnpackDedupTD")) (by simp [rocPrepTreeTopMod]))
-    hunpack
-  have hrootHdr := rocPrepRootHdr_meets (w := w)
-    (hptM.get (n := "rocPrepRootHdr") (b := fun i => rocPrepRootHdr (i "rocFindRootBag") (i "rocInitHdr16")) (by simp [rocPrepTreeTopMod]))
-    hfindR hinit16
-  have hunpRoot := rocPrepUnpackRoot_meets (w := w)
-    (hptM.get (n := "rocPrepUnpackRoot") (b := fun i => rocPrepUnpackRoot (i "rocPrepUnpackOnly") (i "rocPrepRootHdr")) (by simp [rocPrepTreeTopMod]))
-    hunpOnly hrootHdr
-  have hs1 := rocPrepStage1_meets (w := w)
-    (hptM.get (n := "rocPrepStage1") (b := fun i => rocPrepStage1 (i "rocPrepRunLean") (i "rocPrepUnpackRoot")) (by simp [rocPrepTreeTopMod]))
-    hrunL hunpRoot
-  have hrootT := rocRootTree_meets (w := w)
-    (hptM.get (n := "rocRootTree") (b := fun i => rocRootTree (i "doubleEdges") (i "adjBuild") (i "bfs") (i "fill") (i "findParents") (i "findHighest")) (by simp [rocPrepTreeTopMod]))
-    hdbl hadj hbfs hfill14 hpar hhigh
-  have hpostCh := rocPrepPostCh_meets (w := w)
-    (hptM.get (n := "rocPrepPostCh") (b := fun i => rocPrepPostCh (i "rocBuildPostorder") (i "rocBuildChildren")) (by simp [rocPrepTreeTopMod]))
-    hpost hch
-  have hsepP := rocPrepSep_meets (w := w)
-    (hptM.get (n := "rocPrepSep") (b := fun i => rocPrepSep (i "rocBuildSeps")) (by simp [rocPrepTreeTopMod]))
-    hseps
-  have hoeP := rocPrepOe_meets (w := w)
-    (hptM.get (n := "rocPrepOe") (b := fun i => rocPrepOe (i "rocBuildOwnedEdges") (i "rocStore7")) (by simp [rocPrepTreeTopMod]))
-    hoe hst7_65
-  have hsepOe := rocPrepSepOe_meets (w := w)
-    (hptM.get (n := "rocPrepSepOe") (b := fun i => rocPrepSepOe (i "rocPrepSep") (i "rocPrepOe")) (by simp [rocPrepTreeTopMod]))
-    hsepP hoeP
-  have hcsrs := rocPrepCsrs_meets (w := w)
-    (hptM.get (n := "rocPrepCsrs") (b := fun i => rocPrepCsrs (i "rocPrepPostCh") (i "rocPrepSepOe")) (by simp [rocPrepTreeTopMod]))
-    hpostCh hsepOe
-  have hs2h := rocPrepStage2Hdr_meets (w := w)
-    (hptM.get (n := "rocPrepStage2Hdr") (b := fun i => rocPrepStage2Hdr (i "rocRootTree")) (by simp [rocPrepTreeTopMod]))
-    hrootT
-  have hs3w := rocPrepStage3Wrap_meets (w := w)
-    (hptM.get (n := "rocPrepStage3Wrap") (b := fun i => rocPrepStage3Wrap (i "rocPrepCsrs")) (by simp [rocPrepTreeTopMod]))
-    hcsrs
-  have hs23 := rocPrepStage23_meets (w := w)
-    (hptM.get (n := "rocPrepStage23") (b := fun i => rocPrepStage23 (i "rocPrepStage2Hdr") (i "rocPrepStage3Wrap")) (by simp [rocPrepTreeTopMod]))
-    hs2h hs3w
-  have hpt := rocPrepTree_meets (w := w)
-    (hptM.get (n := "rocPrepTree") (b := fun i => rocPrepTree (i "rocPrepStage1") (i "rocPrepStage23")) (by simp [rocPrepTreeTopMod]))
-    hs1 hs23
+  have hfill14 := Wram.arrayMod_fill_meets (w := w) harr
+  have hpre := Wram.arrayMod_prefixSums_meets (w := w) harr
+  have hcs := Wram.arrayMod_copySlice_meets (w := w) harr
+  have hadj := Wram.adjMod_adjBuild_meets hw1 harr hadjM
+  have hbfs := Wram.bfsMod_bfs_meets (w := w) hbfsM
+  have hsort := countSortRec_meets (w := w) (get_proc hcsM "countSortRec") hfill14
+    (csCount_meets (w := w) (get_proc hcsM "csCount")) hpre
+    (csFill_meets (w := w) (get_proc hcsM "csFill") hcs)
+  have hdbl := doubleEdges_meets (w := w) (get_proc hboM "doubleEdges")
+  have hpar := findParents_meets (w := w) (get_proc hboM "findParents")
+  have hhigh := findHighest_meets (w := w) (get_proc hboM "findHighest")
+    (findHighestBag_meets (w := w) (get_proc hboM "findHighestBag"))
+  have hemitClq := rocEmitCliqueFrom_meets (w := w) (get_proc hprepM "rocEmitCliqueFrom")
+  have haddClq := rocAddClique_meets (w := w) (get_proc hprepM "rocAddClique") hcs hemitClq
+  have hdedup := rocDedupBag_meets (w := w) (get_proc hprepM "rocDedupBag")
+  have hunpack := rocUnpackDedupTD_meets (w := w) (get_proc hprepM "rocUnpackDedupTD") hfill14 hdedup hcs
+  have hcntM := rocCountMarked_meets (w := w) (get_proc hprepM "rocCountMarked")
+  have hfindR := rocFindRootBag_meets (w := w) (get_proc hprepM "rocFindRootBag") hfill14 hcntM
+  have hpost := rocBuildPostorder_meets (w := w) (get_proc hprepM "rocBuildPostorder") hsort
+  have hch := rocBuildChildren_meets (w := w) (get_proc hprepM "rocBuildChildren") hadj
+  have hfiltA := rocFilterAdh_meets (w := w) (get_proc hprepM "rocFilterAdh")
+  have hseps := rocBuildSeps_meets (w := w) (get_proc hprepM "rocBuildSeps") hcs hfiltA
+  have hoe := rocBuildOwnedEdges_meets (w := w) (get_proc hprepM "rocBuildOwnedEdges") hadj
+  have hst4 := rocStore4_meets (w := w) (get_proc hptM "rocStore4")
+  have hst5_50 := rocStore5_meets (w := w) (get_proc hptM "rocStore5")
+  have hst5_45 := rocStore5_meets_45 (w := w) (get_proc hptM "rocStore5")
+  have hst7_65 := rocStore7_meets (w := w) (get_proc hptM "rocStore7")
+  have hst7_60 := rocStore7_meets_60 (w := w) (get_proc hptM "rocStore7")
+  have hinit16 := rocInitHdr16_meets (w := w) (get_proc hptM "rocInitHdr16") hst5_50 hst7_65 hst4
+  have hclqW := rocClqEdgeWords_meets (w := w) (get_proc hptM "rocClqEdgeWords")
+  have hrunL := rocPrepRunLean_meets (w := w) (get_proc hptM "rocPrepRunLean") hclqW haddClq hlean
+  have hunpOnly := rocPrepUnpackOnly_meets (w := w) (get_proc hptM "rocPrepUnpackOnly") hunpack
+  have hrootHdr := rocPrepRootHdr_meets (w := w) (get_proc hptM "rocPrepRootHdr") hfindR hinit16
+  have hunpRoot := rocPrepUnpackRoot_meets (w := w) (get_proc hptM "rocPrepUnpackRoot") hunpOnly hrootHdr
+  have hs1 := rocPrepStage1_meets (w := w) (get_proc hptM "rocPrepStage1") hrunL hunpRoot
+  have hrootT := rocRootTree_meets (w := w) (get_proc hptM "rocRootTree") hdbl hadj hbfs hfill14 hpar hhigh
+  have hpostCh := rocPrepPostCh_meets (w := w) (get_proc hptM "rocPrepPostCh") hpost hch
+  have hsepP := rocPrepSep_meets (w := w) (get_proc hptM "rocPrepSep") hseps
+  have hoeP := rocPrepOe_meets (w := w) (get_proc hptM "rocPrepOe") hoe hst7_65
+  have hsepOe := rocPrepSepOe_meets (w := w) (get_proc hptM "rocPrepSepOe") hsepP hoeP
+  have hcsrs := rocPrepCsrs_meets (w := w) (get_proc hptM "rocPrepCsrs") hpostCh hsepOe
+  have hs2h := rocPrepStage2Hdr_meets (w := w) (get_proc hptM "rocPrepStage2Hdr") hrootT
+  have hs3w := rocPrepStage3Wrap_meets (w := w) (get_proc hptM "rocPrepStage3Wrap") hcsrs
+  have hs23 := rocPrepStage23_meets (w := w) (get_proc hptM "rocPrepStage23") hs2h hs3w
+  have hpt := rocPrepTree_meets (w := w) (get_proc hptM "rocPrepTree") hs1 hs23
   exact ⟨hpt, hst5_45, hst7_60⟩
 
 private theorem rocPostorder_of_placed {w : ℕ} {prog : Program} {idx : String → ℕ}
@@ -421,100 +364,45 @@ private theorem rocPostorder_of_placed {w : ℕ} {prog : Program} {idx : String 
     Meets w prog (idx "rocPassVal")
       (rowsOrCliqueValSpec w (rocPassValBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q)) ∧
     Meets w prog (idx "rocScanLabelsDetail") (rocScanLabelsDetailSpec w) := by
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (s := copy) (by simp [arrayMod]))
-  have hcs := copySlice_meets (w := w) (arrayMod_get harr (n := "copySlice") (s := copySlice) (by simp [arrayMod]))
+  have hcopy := Wram.arrayMod_copy_meets (w := w) harr
+  have hcs := Wram.arrayMod_copySlice_meets (w := w) harr
   have hfill20 : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 20 * x.1.length + 20) :=
-    (fill_meets (w := w) (arrayMod_get harr (n := "fill") (s := fill) (by simp [arrayMod]))).withCost_mono
-      (fun _ _ => by wr_omega)
-  have hnadj := rocBuildNamedAdj_meets (w := w)
-    (hbhM.get (n := "rocBuildNamedAdj") (b := fun i => rocBuildNamedAdj (i "fill")) (by simp [rocBagHelpersMod]))
-    hfill20
-  have hcpOne := rocCopyOneRowSkipWit_meets (w := w)
-    (hbhM.get (n := "rocCopyOneRowSkipWit") (b := fun i => rocCopyOneRowSkipWit (i "copy") (i "rocSkipEncLists")) (by simp [rocBagHelpersMod]))
-    hcopy hskipLists
-  have hstrip := rocStripWitnesses_meets (w := w)
-    (hbhM.get (n := "rocStripWitnesses") (b := fun i => rocStripWitnesses (i "rocCopyOneRowSkipWit")) (by simp [rocBagHelpersMod]))
-    hcpOne
-  have hscan := rocScanLabelsDetail_meets (w := w)
-    (hbhM.get (n := "rocScanLabelsDetail") (b := fun _ => rocScanLabelsDetail) (by simp [rocBagHelpersMod]))
-  have hfiltOne := rocFilterOneValRow_meets (w := w)
-    (hbhM.get (n := "rocFilterOneValRow") (b := fun i => rocFilterOneValRow (i "rocScanLabelsDetail") (i "copy")) (by simp [rocBagHelpersMod]))
-    hscan hcopy
-  have hfilt := rocFilterValRows_meets (w := w)
-    (hbhM.get (n := "rocFilterValRows") (b := fun i => rocFilterValRows (i "rocFilterOneValRow")) (by simp [rocBagHelpersMod]))
-    hfiltOne
-  have hposI := rocPosInit_meets (w := w)
-    (hbaM.get (n := "rocPosInit") (b := fun _ => rocPosInit) (by simp [rocBagAssembleMod]))
-  have hposR := rocPosReset_meets (w := w)
-    (hbaM.get (n := "rocPosReset") (b := fun _ => rocPosReset) (by simp [rocBagAssembleMod]))
-  have hmapP := rocMapViaPos_meets (w := w)
-    (hbaM.get (n := "rocMapViaPos") (b := fun _ => rocMapViaPos) (by simp [rocBagAssembleMod]))
-  have hmapIn := rocMapViaPos_meets_inPlace (w := w)
-    (hbaM.get (n := "rocMapViaPos") (b := fun _ => rocMapViaPos) (by simp [rocBagAssembleMod]))
-  have hctxE := rocEmitCtxEdges_meets (w := w)
-    (hbaM.get (n := "rocEmitCtxEdges") (b := fun _ => rocEmitCtxEdges) (by simp [rocBagAssembleMod]))
-  have hemOne := rocEmitOneChild_meets (w := w)
-    (hbaM.get (n := "rocEmitOneChild") (b := fun _ => rocEmitOneChild) (by simp [rocBagAssembleMod]))
-  have hemAll := rocEmitAllChildren_meets (w := w)
-    (hbaM.get (n := "rocEmitAllChildren") (b := fun i => rocEmitAllChildren (i "rocEmitOneChild")) (by simp [rocBagAssembleMod]))
-    hemOne
-  have hcpCh := rocCopyChildSeps_meets (w := w)
-    (hbaM.get (n := "rocCopyChildSeps") (b := fun i => rocCopyChildSeps (i "copySlice")) (by simp [rocBagAssembleMod]))
-    hcs
-  have hchB := rocComputeChBases_meets (w := w)
-    (hbaM.get (n := "rocComputeChBases") (b := fun _ => rocComputeChBases) (by simp [rocBagAssembleMod]))
-  have hasm := rocAssembleBag_meets (w := w)
-    (hbaM.get (n := "rocAssembleBag") (b := fun i => rocAssembleBag (i "rocPosInit") (i "rocMapViaPos") (i "rocEmitCtxEdges") (i "rocEmitAllChildren") (i "rocPosReset")) (by simp [rocBagAssembleMod]))
-    hposI hmapP hmapIn hctxE hemAll hposR
-  have hst6 := rocStore6_meets (w := w)
-    (hpbM.get (n := "rocStore6") (b := fun _ => rocStore6) (by simp [rocPostorderBagTopMod]))
-  have hmax2 := rocMax2_meets (w := w)
-    (hpbM.get (n := "rocMax2") (b := fun _ => rocMax2) (by simp [rocPostorderBagTopMod]))
-  have hcp1 := rocComputeParams1_meets (w := w)
-    (hpbM.get (n := "rocComputeParams1") (b := fun i => rocComputeParams1 (i evalM) (i evalT) (i evalEMax)) (by simp [rocPostorderBagTopMod]))
-    heM heT heE
-  have hcp2 := rocComputeParams2_meets (w := w)
-    (hpbM.get (n := "rocComputeParams2") (b := fun i => rocComputeParams2 (i "rocMax2") (i agOrder)) (by simp [rocPostorderBagTopMod]))
-    hmax2 hagO
-  have hcp := rocComputeParams_meets (w := w)
-    (hpbM.get (n := "rocComputeParams") (b := fun i => rocComputeParams (i "rocMax2") (i "rocComputeParams1") (i "rocComputeParams2") (i "rocStore5")) (by simp [rocPostorderBagTopMod]))
-    hmax2 hcp1 hcp2 hst5_45
-  have hsumCh := rocSumChildSepLens_meets (w := w)
-    (hpbM.get (n := "rocSumChildSepLens") (b := fun _ => rocSumChildSepLens) (by simp [rocPostorderBagTopMod]))
-  have hallCh := rocBagAllocCh_meets (w := w)
-    (hpbM.get (n := "rocBagAllocCh") (b := fun i => rocBagAllocCh (i "rocSumChildSepLens") (i "rocCopyChildSeps") (i "rocComputeChBases")) (by simp [rocPostorderBagTopMod]))
-    hsumCh hcpCh hchB
-  have hasmP := rocBagAssemblePrep_meets (w := w)
-    (hpbM.get (n := "rocBagAssemblePrep") (b := fun i => rocBagAssemblePrep (i "rocBagAllocCh") (i "rocStore7")) (by simp [rocPostorderBagTopMod]))
-    hallCh hst7_60
-  have hasmS := rocBagAssembleStage_meets (w := w)
-    (hpbM.get (n := "rocBagAssembleStage") (b := fun i => rocBagAssembleStage (i "rocBagAssemblePrep") (i "rocAssembleBag")) (by simp [rocPostorderBagTopMod]))
-    hasmP hasm
-  have hupd := rocBagProcessUpdate_meets (w := w)
-    (hpbM.get (n := "rocBagProcessUpdate") (b := fun _ => rocBagProcessUpdate) (by simp [rocPostorderBagTopMod]))
-  have hcall := rocBagProcessCall_meets (w := w)
-    (hpbM.get (n := "rocBagProcessCall") (b := fun i => rocBagProcessCall (i procBag)) (by simp [rocPostorderBagTopMod]))
-    hprocB
-  have hprocS := rocBagProcessStage_meets (w := w)
-    (hpbM.get (n := "rocBagProcessStage") (b := fun i => rocBagProcessStage (i "rocBagProcessCall") (i "rocBagProcessUpdate")) (by simp [rocPostorderBagTopMod]))
-    hcall hupd
-  have hsu1 := rocBagSendUpMode1_meets (w := w)
-    (hpbM.get (n := "rocBagSendUpMode1") (b := fun i => rocBagSendUpMode1 (i "rocStripWitnesses") (i tableToGraph)) (by simp [rocPostorderBagTopMod]))
-    hstrip htg
-  have hsu0 := rocBagSendUpMode0_meets (w := w)
-    (hpbM.get (n := "rocBagSendUpMode0") (b := fun i => rocBagSendUpMode0 (i tableToGraph)) (by simp [rocPostorderBagTopMod]))
-    htg
-  have hsuS := rocBagSendUpStage_meets (w := w)
-    (hpbM.get (n := "rocBagSendUpStage") (b := fun i => rocBagSendUpStage (i "rocBuildNamedAdj") (i "rocBagSendUpMode1") (i "rocBagSendUpMode0")) (by simp [rocPostorderBagTopMod]))
-    hnadj hsu1 hsu0
+    (Wram.arrayMod_fill_meets (w := w) harr).withCost_mono (fun _ _ => by wr_omega)
+  have hnadj := rocBuildNamedAdj_meets (w := w) (get_proc hbhM "rocBuildNamedAdj") hfill20
+  have hcpOne := rocCopyOneRowSkipWit_meets (w := w) (get_proc hbhM "rocCopyOneRowSkipWit") hcopy hskipLists
+  have hstrip := rocStripWitnesses_meets (w := w) (get_proc hbhM "rocStripWitnesses") hcpOne
+  have hscan := rocScanLabelsDetail_meets (w := w) (get_proc hbhM "rocScanLabelsDetail")
+  have hfiltOne := rocFilterOneValRow_meets (w := w) (get_proc hbhM "rocFilterOneValRow") hscan hcopy
+  have hfilt := rocFilterValRows_meets (w := w) (get_proc hbhM "rocFilterValRows") hfiltOne
+  have hposI := rocPosInit_meets (w := w) (get_proc hbaM "rocPosInit")
+  have hposR := rocPosReset_meets (w := w) (get_proc hbaM "rocPosReset")
+  have hmapP := rocMapViaPos_meets (w := w) (get_proc hbaM "rocMapViaPos")
+  have hmapIn := rocMapViaPos_meets_inPlace (w := w) (get_proc hbaM "rocMapViaPos")
+  have hctxE := rocEmitCtxEdges_meets (w := w) (get_proc hbaM "rocEmitCtxEdges")
+  have hemOne := rocEmitOneChild_meets (w := w) (get_proc hbaM "rocEmitOneChild")
+  have hemAll := rocEmitAllChildren_meets (w := w) (get_proc hbaM "rocEmitAllChildren") hemOne
+  have hcpCh := rocCopyChildSeps_meets (w := w) (get_proc hbaM "rocCopyChildSeps") hcs
+  have hchB := rocComputeChBases_meets (w := w) (get_proc hbaM "rocComputeChBases")
+  have hasm := rocAssembleBag_meets (w := w) (get_proc hbaM "rocAssembleBag") hposI hmapP hmapIn hctxE hemAll hposR
+  have hst6 := rocStore6_meets (w := w) (get_proc hpbM "rocStore6")
+  have hmax2 := rocMax2_meets (w := w) (get_proc hpbM "rocMax2")
+  have hcp1 := rocComputeParams1_meets (w := w) (get_proc hpbM "rocComputeParams1") heM heT heE
+  have hcp2 := rocComputeParams2_meets (w := w) (get_proc hpbM "rocComputeParams2") hmax2 hagO
+  have hcp := rocComputeParams_meets (w := w) (get_proc hpbM "rocComputeParams") hmax2 hcp1 hcp2 hst5_45
+  have hsumCh := rocSumChildSepLens_meets (w := w) (get_proc hpbM "rocSumChildSepLens")
+  have hallCh := rocBagAllocCh_meets (w := w) (get_proc hpbM "rocBagAllocCh") hsumCh hcpCh hchB
+  have hasmP := rocBagAssemblePrep_meets (w := w) (get_proc hpbM "rocBagAssemblePrep") hallCh hst7_60
+  have hasmS := rocBagAssembleStage_meets (w := w) (get_proc hpbM "rocBagAssembleStage") hasmP hasm
+  have hupd := rocBagProcessUpdate_meets (w := w) (get_proc hpbM "rocBagProcessUpdate")
+  have hcall := rocBagProcessCall_meets (w := w) (get_proc hpbM "rocBagProcessCall") hprocB
+  have hprocS := rocBagProcessStage_meets (w := w) (get_proc hpbM "rocBagProcessStage") hcall hupd
+  have hsu1 := rocBagSendUpMode1_meets (w := w) (get_proc hpbM "rocBagSendUpMode1") hstrip htg
+  have hsu0 := rocBagSendUpMode0_meets (w := w) (get_proc hpbM "rocBagSendUpMode0") htg
+  have hsuS := rocBagSendUpStage_meets (w := w) (get_proc hpbM "rocBagSendUpStage") hnadj hsu1 hsu0
   have hloop := rocPostorderAlgoTopMod_meets (w := w) (C_lean := C_lean) (C'_lean := C'_lean)
     hpaM hcopy hst6 hasmS hprocS hsuS
-  have hcore := rocPostorderCore_meets (w := w)
-    (hppM.get (n := "rocPostorderCore") (b := fun i => rocPostorderCore (i "rocComputeParams") (i "rocPrepTree") (i "rocPostorderLoop")) (by simp [rocPostorderPassTopMod]))
-    hcp hprep hloop
-  have hval := rocPassVal_meets (w := w)
-    (hppM.get (n := "rocPassVal") (b := fun i => rocPassVal (i "rocPostorderCore") (i "rocFilterValRows")) (by simp [rocPostorderPassTopMod]))
-    hcore hfilt
+  have hcore := rocPostorderCore_meets (w := w) (get_proc hppM "rocPostorderCore") hcp hprep hloop
+  have hval := rocPassVal_meets (w := w) (get_proc hppM "rocPassVal") hcore hfilt
   exact ⟨hcore, hval, hscan⟩
 
 private theorem rocPassModel_of_placed {w : ℕ} {prog : Program} {idx : String → ℕ}
@@ -539,82 +427,38 @@ private theorem rocPassModel_of_placed {w : ℕ} {prog : Program} {idx : String 
     Meets w prog (idx "rocPassModel")
       (rocPassModelSpec w
         (rocPassModelBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q C_lift)) := by
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (s := copy) (by simp [arrayMod]))
-  have hfill14 := fill_meets (w := w) (arrayMod_get harr (n := "fill") (s := fill) (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
-  have hinc := Wram.incBuild_meets hw1
-    (hincM.get (n := "incBuild") (b := fun i => Wram.incBuild (i "incCount") (i "prefixSums") (i "incFill")) (by simp [Wram.incMod]))
-    (Wram.incCount_meets hw1 (hincM.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod])))
-    hpre
-    (Wram.incFill_meets hw1 (hincM.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod])))
-  have hbrBfs := rocRunBranchBfs_meets (w := w)
-    (hrpM.get (n := "rocRunBranchBfs") (b := fun i => rocRunBranchBfs (i "gfBranchBfsOne")) (by simp [rocRowPrepMod]))
-    (gfBranchBfsOne_meets (w := w) (hrpM.get (n := "gfBranchBfsOne") (b := fun _ => gfBranchBfsOne) (by simp [rocRowPrepMod])))
-  have hskipReq := rocSkipLiftReq_meets (w := w)
-    (hrthM.get (n := "rocSkipLiftReq") (b := fun i => rocSkipLiftReq (i "rocSkipEncLists")) (by simp [rocRootTraceHelpersMod]))
-    hskipLists
-  have happCtx := rocApplyLiftCtx_meets (w := w)
-    (hrthM.get (n := "rocApplyLiftCtx") (b := fun _ => rocApplyLiftCtx) (by simp [rocRootTraceHelpersMod]))
-  have hpushCh := rocPushLiftChildren_meets (w := w)
-    (hrthM.get (n := "rocPushLiftChildren") (b := fun i => rocPushLiftChildren (i "rocSkipLiftReq")) (by simp [rocRootTraceHelpersMod]))
-    hskipReq
-  have hbuildReq := rocBuildRootReq_meets (w := w)
-    (hrthM.get (n := "rocBuildRootReq") (b := fun i => rocBuildRootReq (i "copy")) (by simp [rocRootTraceHelpersMod]))
-    hcopy
-  have hemEnc := rocEmitEncLists_meets (w := w)
-    (hrthM.get (n := "rocEmitEncLists") (b := fun i => rocEmitEncLists (i "copy")) (by simp [rocRootTraceHelpersMod]))
-    hcopy
-  have hemWit := rocEmitOrigWitness_meets (w := w)
-    (hrthM.get (n := "rocEmitOrigWitness") (b := fun i => rocEmitOrigWitness (i "rocEmitEncLists") (i "copy")) (by simp [rocRootTraceHelpersMod]))
-    hemEnc hcopy
-  have hstLift := rocTraceStepLift_meets (w := w)
-    (hrtdM.get (n := "rocTraceStepLift") (b := fun i => rocTraceStepLift (i liftBag)) (by simp [rocRootTraceDfsMod]))
-    hlift
-  have hstApp := rocTraceStepApplyPush_meets (w := w)
-    (hrtdM.get (n := "rocTraceStepApplyPush") (b := fun i => rocTraceStepApplyPush (i "rocApplyLiftCtx") (i "rocPushLiftChildren")) (by simp [rocRootTraceDfsMod]))
-    happCtx hpushCh
+  have hcopy := Wram.arrayMod_copy_meets (w := w) harr
+  have hfill14 := Wram.arrayMod_fill_meets (w := w) harr
+  have hinc := Wram.incMod_incBuild_meets hw1 harr hincM
+  have hbrBfs := rocRunBranchBfs_meets (w := w) (get_proc hrpM "rocRunBranchBfs")
+    (gfBranchBfsOne_meets (w := w) (get_proc hrpM "gfBranchBfsOne"))
+  have hskipReq := rocSkipLiftReq_meets (w := w) (get_proc hrthM "rocSkipLiftReq") hskipLists
+  have happCtx := rocApplyLiftCtx_meets (w := w) (get_proc hrthM "rocApplyLiftCtx")
+  have hpushCh := rocPushLiftChildren_meets (w := w) (get_proc hrthM "rocPushLiftChildren") hskipReq
+  have hbuildReq := rocBuildRootReq_meets (w := w) (get_proc hrthM "rocBuildRootReq") hcopy
+  have hemEnc := rocEmitEncLists_meets (w := w) (get_proc hrthM "rocEmitEncLists") hcopy
+  have hemWit := rocEmitOrigWitness_meets (w := w) (get_proc hrthM "rocEmitOrigWitness") hemEnc hcopy
+  have hstLift := rocTraceStepLift_meets (w := w) (get_proc hrtdM "rocTraceStepLift") hlift
+  have hstApp := rocTraceStepApplyPush_meets (w := w) (get_proc hrtdM "rocTraceStepApplyPush") happCtx hpushCh
   have hst := rocTraceStep_meets (w := w) (C_lean := C_lean) (C'_lean := C'_lean)
-    (eBound := eBound) (C_tg := C_tg) (T_bag := T_bag)
-    (hrtdM.get (n := "rocTraceStep") (b := fun i => rocTraceStep (i "rocTraceStepLift") (i "rocTraceStepApplyPush")) (by simp [rocRootTraceDfsMod]))
-    hstLift hstApp
-  have htrRow := rocTraceOneRow_meets (w := w)
-    (hrtdM.get (n := "rocTraceOneRow") (b := fun i => rocTraceOneRow (i "rocTraceStep")) (by simp [rocRootTraceDfsMod]))
-    hst
-  have hskipW := rocSkipRootWitness_meets (w := w)
-    (hrtdM.get (n := "rocSkipRootWitness") (b := fun i => rocSkipRootWitness (i "rocSkipEncLists")) (by simp [rocRootTraceDfsMod]))
-    hskipLists
-  have hcntKept := rocCountKeptRootRows_meets (w := w)
-    (hrtdM.get (n := "rocCountKeptRootRows") (b := fun i => rocCountKeptRootRows (i "rocScanLabelsDetail") (i "rocSkipRootWitness")) (by simp [rocRootTraceDfsMod]))
-    hscan hskipW
-  have hprepArr := rocPrepRowArrays_meets (w := w)
-    (hrtrM.get (n := "rocPrepRowArrays") (b := fun i => rocPrepRowArrays (i "fill")) (by simp [rocRootTraceRowMod]))
-    hfill14
-  have hbfsEmit := rocBfsAndEmitWit_meets (w := w)
-    (hrtrM.get (n := "rocBfsAndEmitWit") (b := fun i => rocBfsAndEmitWit (i "rocRunBranchBfs") (i "rocEmitOrigWitness")) (by simp [rocRootTraceRowMod]))
-    hbrBfs hemWit
-  have hkeptRow := rocTraceKeptRow_meets (w := w)
-    (hrtrM.get (n := "rocTraceKeptRow") (b := fun i => rocTraceKeptRow (i "copy") (i "rocBuildRootReq") (i "rocPrepRowArrays") (i "rocTraceOneRow") (i "rocBfsAndEmitWit")) (by simp [rocRootTraceRowMod]))
+    (eBound := eBound) (C_tg := C_tg) (T_bag := T_bag) (get_proc hrtdM "rocTraceStep") hstLift hstApp
+  have htrRow := rocTraceOneRow_meets (w := w) (get_proc hrtdM "rocTraceOneRow") hst
+  have hskipW := rocSkipRootWitness_meets (w := w) (get_proc hrtdM "rocSkipRootWitness") hskipLists
+  have hcntKept := rocCountKeptRootRows_meets (w := w) (get_proc hrtdM "rocCountKeptRootRows") hscan hskipW
+  have hprepArr := rocPrepRowArrays_meets (w := w) (get_proc hrtrM "rocPrepRowArrays") hfill14
+  have hbfsEmit := rocBfsAndEmitWit_meets (w := w) (get_proc hrtrM "rocBfsAndEmitWit") hbrBfs hemWit
+  have hkeptRow := rocTraceKeptRow_meets (w := w) (get_proc hrtrM "rocTraceKeptRow")
     hcopy hbuildReq hprepArr htrRow hbfsEmit
-  have honeEnt := rocTraceOneRootEntry_meets (w := w)
-    (hrtrM.get (n := "rocTraceOneRootEntry") (b := fun i => rocTraceOneRootEntry (i "rocScanLabelsDetail") (i "rocSkipRootWitness") (i "rocTraceKeptRow")) (by simp [rocRootTraceRowMod]))
+  have honeEnt := rocTraceOneRootEntry_meets (w := w) (get_proc hrtrM "rocTraceOneRootEntry")
     hscan hskipW hkeptRow
-  have hwTr := rocInitWriteTrCtx_meets (w := w)
-    (hrttM.get (n := "rocInitWriteTrCtx") (b := fun _ => rocInitWriteTrCtx) (by simp [rocRootTraceTopMod]))
-  have hwRt := rocInitWriteRtCtx_meets (w := w)
-    (hrttM.get (n := "rocInitWriteRtCtx") (b := fun _ => rocInitWriteRtCtx) (by simp [rocRootTraceTopMod]))
-  have htail := rocInitTraceCtxTail_meets (w := w)
-    (hrttM.get (n := "rocInitTraceCtxTail") (b := fun i => rocInitTraceCtxTail (i "rocCountKeptRootRows") (i "rocInitWriteTrCtx") (i "rocInitWriteRtCtx")) (by simp [rocRootTraceTopMod]))
-    hcntKept hwTr hwRt
+  have hwTr := rocInitWriteTrCtx_meets (w := w) (get_proc hrttM "rocInitWriteTrCtx")
+  have hwRt := rocInitWriteRtCtx_meets (w := w) (get_proc hrttM "rocInitWriteRtCtx")
+  have htail := rocInitTraceCtxTail_meets (w := w) (get_proc hrttM "rocInitTraceCtxTail") hcntKept hwTr hwRt
   have hinit := rocInitTraceCtx_meets (w := w) (C_lean := C_lean) (C'_lean := C'_lean)
     (eBound := eBound) (C_tg := C_tg) (T_bag := T_bag) (C_lift := C_lift)
-    (hrttM.get (n := "rocInitTraceCtx") (b := fun i => rocInitTraceCtx (i "incBuild") (i "rocInitTraceCtxTail")) (by simp [rocRootTraceTopMod]))
-    hinc htail
-  have htbl := rocTraceRootTable_meets (w := w)
-    (hrttM.get (n := "rocTraceRootTable") (b := fun i => rocTraceRootTable (i "rocInitTraceCtx") (i "rocTraceOneRootEntry")) (by simp [rocRootTraceTopMod]))
-    hinit honeEnt
-  exact rocPassModel_meets (w := w)
-    (hrttM.get (n := "rocPassModel") (b := fun i => rocPassModel (i "rocPostorderCore") (i "rocTraceRootTable")) (by simp [rocRootTraceTopMod]))
-    hcore htbl
+    (get_proc hrttM "rocInitTraceCtx") hinc htail
+  have htbl := rocTraceRootTable_meets (w := w) (get_proc hrttM "rocTraceRootTable") hinit honeEnt
+  exact rocPassModel_meets (w := w) (get_proc hrttM "rocPassModel") hcore htbl
 
 private theorem rocEarlyClique_of_placed {w : ℕ} {prog : Program} {idx : String → ℕ}
     {T_p : ℕ × ℕ × ℕ → ℕ → ℕ}
@@ -626,49 +470,25 @@ private theorem rocEarlyClique_of_placed {w : ℕ} {prog : Program} {idx : Strin
     (hval : Meets w prog (idx "rocPassVal") (rowsOrCliqueValSpec w T_p))
     (hmod : Meets w prog (idx "rocPassModel") (rocPassModelSpec w T_p)) :
     Meets w prog (idx "rocRecoverEarlyClique") (rocRecoverEarlyCliqueSpec w T_p) := by
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (s := copy) (by simp [arrayMod]))
+  have hcopy := Wram.arrayMod_copy_meets (w := w) harr
   have hfill20 : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 20 * x.1.length + 20) :=
-    (fill_meets (w := w) (arrayMod_get harr (n := "fill") (s := fill) (by simp [arrayMod]))).withCost_mono
-      (fun _ _ => by wr_omega)
+    (Wram.arrayMod_fill_meets (w := w) harr).withCost_mono (fun _ _ => by wr_omega)
   have hind : 1 < 2 ^ w → Meets w prog (idx "inducedSubgraph")
       ((Wram.inducedSubgraphSpec w).withCost fun x _ => Wram.inducedSubgraphCost x.1.n x.1.m) :=
-    fun hw1 => Wram.inducedSubgraph_meets hw1
-      (hindM.get (n := "inducedSubgraph") (b := fun _ => Wram.inducedSubgraph) (by simp [Wram.inducedMod]))
-  have hpref := rocBuildPrefixGraph_meets (w := w)
-    (hesM.get (n := "rocBuildPrefixGraph") (b := fun i => rocBuildPrefixGraph (i "fill") (i "inducedSubgraph")) (by simp [rocEarlyScanMod]))
-    hfill20 hind
-  have hhas := rocHasKhRow_meets (w := w)
-    (hesM.get (n := "rocHasKhRow") (b := fun _ => rocHasKhRow) (by simp [rocEarlyScanMod]))
-  have hskipL := rocSkipEncLists_meets (w := w)
-    (hesM.get (n := "rocSkipEncLists") (b := fun _ => rocSkipEncLists) (by simp [rocEarlyScanMod]))
-  have hfillS := rocFillKhSlots_meets (w := w)
-    (hesM.get (n := "rocFillKhSlots") (b := fun _ => rocFillKhSlots) (by simp [rocEarlyScanMod]))
-  have hemE := rocEmitKhEdges_meets (w := w)
-    (hesM.get (n := "rocEmitKhEdges") (b := fun _ => rocEmitKhEdges) (by simp [rocEarlyScanMod]))
-  have hwrKh := rocWriteKhModel_meets (w := w)
-    (hesM.get (n := "rocWriteKhModel") (b := fun i => rocWriteKhModel (i "copy") (i "rocFillKhSlots") (i "rocEmitKhEdges")) (by simp [rocEarlyScanMod]))
-    hcopy hfillS hemE
-  have hskipE := rocSkipEntry_meets (w := w)
-    (hesM.get (n := "rocSkipEntry") (b := fun i => rocSkipEntry (i "rocSkipEncLists")) (by simp [rocEarlyScanMod]))
-    hskipL
-  have htryW := rocTryWriteKhEntry_meets (w := w)
-    (hesM.get (n := "rocTryWriteKhEntry") (b := fun i => rocTryWriteKhEntry (i "rocSkipEncLists") (i "rocWriteKhModel")) (by simp [rocEarlyScanMod]))
-    hskipL hwrKh
-  have hext := rocExtractKhModel_meets (w := w)
-    (hesM.get (n := "rocExtractKhModel") (b := fun i => rocExtractKhModel (i "rocSkipEntry") (i "rocTryWriteKhEntry")) (by simp [rocEarlyScanMod]))
-    hskipE htryW
-  have hdec := rocDecideKhPrefix_meets (w := w) hT_mono
-    (hecM.get (n := "rocDecideKhPrefix") (b := fun i => rocDecideKhPrefix (i "rocBuildPrefixGraph") (i "rocPassVal") (i "rocHasKhRow")) (by simp [rocEarlyCliqueMod]))
-    hpref hval hhas
-  have hrunF := rocRunFinalPass_meets (w := w) hT_mono
-    (hecM.get (n := "rocRunFinalPass") (b := fun i => rocRunFinalPass (i "rocBuildPrefixGraph") (i "rocPassModel")) (by simp [rocEarlyCliqueMod]))
-    hpref hmod
-  have hrecF := rocRecoverFinal_meets (w := w)
-    (hecM.get (n := "rocRecoverFinal") (b := fun i => rocRecoverFinal (i "rocRunFinalPass") (i "rocExtractKhModel")) (by simp [rocEarlyCliqueMod]))
-    hrunF hext
-  exact rocRecoverEarlyClique_meets (w := w)
-    (hecM.get (n := "rocRecoverEarlyClique") (b := fun i => rocRecoverEarlyClique (i "rocDecideKhPrefix") (i "rocRecoverFinal")) (by simp [rocEarlyCliqueMod]))
-    hdec hrecF
+    fun hw1 => Wram.inducedMod_inducedSubgraph_meets hw1 hindM
+  have hpref := rocBuildPrefixGraph_meets (w := w) (get_proc hesM "rocBuildPrefixGraph") hfill20 hind
+  have hhas := rocHasKhRow_meets (w := w) (get_proc hesM "rocHasKhRow")
+  have hskipL := rocSkipEncLists_meets (w := w) (get_proc hesM "rocSkipEncLists")
+  have hfillS := rocFillKhSlots_meets (w := w) (get_proc hesM "rocFillKhSlots")
+  have hemE := rocEmitKhEdges_meets (w := w) (get_proc hesM "rocEmitKhEdges")
+  have hwrKh := rocWriteKhModel_meets (w := w) (get_proc hesM "rocWriteKhModel") hcopy hfillS hemE
+  have hskipE := rocSkipEntry_meets (w := w) (get_proc hesM "rocSkipEntry") hskipL
+  have htryW := rocTryWriteKhEntry_meets (w := w) (get_proc hesM "rocTryWriteKhEntry") hskipL hwrKh
+  have hext := rocExtractKhModel_meets (w := w) (get_proc hesM "rocExtractKhModel") hskipE htryW
+  have hdec := rocDecideKhPrefix_meets (w := w) hT_mono (get_proc hecM "rocDecideKhPrefix") hpref hval hhas
+  have hrunF := rocRunFinalPass_meets (w := w) hT_mono (get_proc hecM "rocRunFinalPass") hpref hmod
+  have hrecF := rocRecoverFinal_meets (w := w) (get_proc hecM "rocRecoverFinal") hrunF hext
+  exact rocRecoverEarlyClique_meets (w := w) (get_proc hecM "rocRecoverEarlyClique") hdec hrecF
 
 /-! ## Section 4: `rowsOrCliqueContract_of_contracts` and `rowsOrCliqueContract_of_dyn` -/
 
@@ -716,29 +536,30 @@ theorem rowsOrCliqueContract_of_contracts
     partrecFits3_of_computable hθ₀_comp
   let baseM := rocBaseMod ("ln." ++ leanEntry) ("em." ++ emEntry) ("et." ++ etEntry)
     ("ee." ++ eeEntry) ("ag." ++ agOrder) ("pb." ++ pbEntry) ("to." ++ tgEntry) ("to." ++ liftEntry)
-  let mod : Module String := ⟨
-    (renameModule ("ln." ++ ·) leanMod).procs ++
-    (renameModule ("pb." ++ ·) pbMod).procs ++
-    (renameModule ("to." ++ ·) toMod).procs ++
-    (renameModule ("ag." ++ ·) agMod).procs ++
-    (renameModule ("em." ++ ·) emMod).procs ++
-    (renameModule ("et." ++ ·) etMod).procs ++
-    (renameModule ("ee." ++ ·) eeMod).procs ++
-    (renameModule ("ft." ++ ·) ftMod).procs ++
-    baseM.procs⟩
+  let modList : List (Module String) :=
+    [renameModule ("ln." ++ ·) leanMod,
+     renameModule ("pb." ++ ·) pbMod,
+     renameModule ("to." ++ ·) toMod,
+     renameModule ("ag." ++ ·) agMod,
+     renameModule ("em." ++ ·) emMod,
+     renameModule ("et." ++ ·) etMod,
+     renameModule ("ee." ++ ·) eeMod,
+     renameModule ("ft." ++ ·) ftMod,
+     baseM]
+  let mod : Module String := Wram.concatMods modList
   have hmodNR : mod.NoRand := by
-    intro q hq idx
-    simp only [mod, List.mem_append] at hq
-    rcases hq with (((((((h | h) | h) | h) | h) | h) | h) | h) | h
-    · exact renameModule_noRand ("ln." ++ ·) hleanNR q h idx
-    · exact renameModule_noRand ("pb." ++ ·) hpbNR q h idx
-    · exact renameModule_noRand ("to." ++ ·) htoNR q h idx
-    · exact renameModule_noRand ("ag." ++ ·) hagNR q h idx
-    · exact renameModule_noRand ("em." ++ ·) hemNR q h idx
-    · exact renameModule_noRand ("et." ++ ·) hetNR q h idx
-    · exact renameModule_noRand ("ee." ++ ·) heeNR q h idx
-    · exact renameModule_noRand ("ft." ++ ·) hftNR q h idx
-    · exact rocBaseMod_noRand _ _ _ _ _ _ _ _ q h idx
+    refine Wram.concatMods_noRand fun m hm => ?_
+    simp only [modList, List.mem_cons, List.not_mem_nil, or_false] at hm
+    rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    · exact renameModule_noRand ("ln." ++ ·) hleanNR
+    · exact renameModule_noRand ("pb." ++ ·) hpbNR
+    · exact renameModule_noRand ("to." ++ ·) htoNR
+    · exact renameModule_noRand ("ag." ++ ·) hagNR
+    · exact renameModule_noRand ("em." ++ ·) hemNR
+    · exact renameModule_noRand ("et." ++ ·) hetNR
+    · exact renameModule_noRand ("ee." ++ ·) heeNR
+    · exact renameModule_noRand ("ft." ++ ·) hftNR
+    · exact rocBaseMod_noRand _ _ _ _ _ _ _ _
   have hmodND : mod.names.Nodup := by
     have hnames : mod.names =
         (renameModule ("ln." ++ ·) leanMod).names ++
@@ -750,8 +571,8 @@ theorem rowsOrCliqueContract_of_contracts
         ((renameModule ("ee." ++ ·) eeMod).names ++
         ((renameModule ("ft." ++ ·) ftMod).names ++ rocBaseNames))))))) := by
       have hb : baseM.names = rocBaseNames := rocBaseMod_names_eq _ _ _ _ _ _ _ _
-      rw [← hb]
-      simp [mod, Module.names, List.append_assoc]
+      rw [show mod.names = modList.flatMap Module.names from Wram.concatMods_names modList]
+      simp only [modList, List.flatMap_cons, List.flatMap_nil, List.append_nil, hb]
     rw [hnames]
     have hdisj_p : ∀ {p₁ p₂ : String} (hp₁ : p₁.toList.length = 3) (hp₂ : p₂.toList.length = 3),
         p₁ ≠ p₂ → ∀ (m : Module String), ∀ s ∈ (renameModule (p₂ ++ ·) m).names,
@@ -815,79 +636,60 @@ theorem rowsOrCliqueContract_of_contracts
   refine ⟨T, θ, 3, 2, T_f, hT_al, hθ_comp, hTf_al,
     fun h a d N hN => hθ₀_bnd h a d N (le_trans (hθ_ge h a d) hN),
     mod, "rocMainModel", "rocPassVal", "ft." ++ ftEntry, hmodNR, hmodND, ?_, ?_, ?_, ?_⟩
-  · simp [mod, baseM, rocBaseMod, rocMainTopMod, Module.names]
-  · simp [mod, baseM, rocBaseMod, rocPostorderPassTopMod, Module.names]
-  · have hmem : "ft." ++ ftEntry ∈ (renameModule ("ft." ++ ·) ftMod).names := by
-      rw [renameModule_names]; exact List.mem_map_of_mem hftMem
-    have hnames_ft : (renameModule ("ft." ++ ·) ftMod).names =
-        (renameModule ("ft." ++ ·) ftMod).procs.map Prod.fst := rfl
-    simp only [mod, Module.names, List.map_append, List.mem_append]
-    left; right; exact hnames_ft ▸ hmem
+  · exact Wram.mem_concatMods_names_at 8 rfl
+      (Wram.mem_concatMods_names_at 0 rfl (by simp [rocMainTopMod, Module.names]))
+  · exact Wram.mem_concatMods_names_at 8 rfl
+      (Wram.mem_concatMods_names_at 7 rfl (by simp [rocPostorderPassTopMod, Module.names]))
+  · exact Wram.mem_concatMods_names_at 7 rfl
+      (by rw [renameModule_names]; exact List.mem_map_of_mem hftMem)
   · intro w prog idx hpl
     have hpl_ft : ftMod.Placed prog (idx ∘ ("ft." ++ ·)) :=
-      placed_of_renameModule (fun n b h => hpl n b (by simp [mod, h]))
+      placed_of_renameModule (Wram.placed_concatMods_at hpl 7 rfl)
     have hfits := hftMeets w prog (idx ∘ ("ft." ++ ·)) hpl_ft
-    have hpl_base : baseM.Placed prog idx := fun n b h => hpl n b (by simp [mod, h])
-    have hpl_main : rocMainTopMod.Placed prog idx := fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-    have hpl_pp : rocPostorderPassTopMod.Placed prog idx := fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
+    have hpl_base : baseM.Placed prog idx := Wram.placed_concatMods_at hpl 8 rfl
+    have hpl_main : rocMainTopMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 0 rfl
+    have hpl_pp : rocPostorderPassTopMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 7 rfl
     by_cases hw1 : 1 < 2 ^ w
     · have hpl_ln : leanMod.Placed prog (idx ∘ ("ln." ++ ·)) :=
-        placed_of_renameModule (fun n b h => hpl n b (by simp [mod, h]))
+        placed_of_renameModule (Wram.placed_concatMods_at hpl 0 rfl)
       have hpl_pb : pbMod.Placed prog (idx ∘ ("pb." ++ ·)) :=
-        placed_of_renameModule (fun n b h => hpl n b (by simp [mod, h]))
+        placed_of_renameModule (Wram.placed_concatMods_at hpl 1 rfl)
       have hpl_to : toMod.Placed prog (idx ∘ ("to." ++ ·)) :=
-        placed_of_renameModule (fun n b h => hpl n b (by simp [mod, h]))
+        placed_of_renameModule (Wram.placed_concatMods_at hpl 2 rfl)
       have hpl_ag : agMod.Placed prog (idx ∘ ("ag." ++ ·)) :=
-        placed_of_renameModule (fun n b h => hpl n b (by simp [mod, h]))
+        placed_of_renameModule (Wram.placed_concatMods_at hpl 3 rfl)
       have hpl_em : emMod.Placed prog (idx ∘ ("em." ++ ·)) :=
-        placed_of_renameModule (fun n b h => hpl n b (by simp [mod, h]))
+        placed_of_renameModule (Wram.placed_concatMods_at hpl 4 rfl)
       have hpl_et : etMod.Placed prog (idx ∘ ("et." ++ ·)) :=
-        placed_of_renameModule (fun n b h => hpl n b (by simp [mod, h]))
+        placed_of_renameModule (Wram.placed_concatMods_at hpl 5 rfl)
       have hpl_ee : eeMod.Placed prog (idx ∘ ("ee." ++ ·)) :=
-        placed_of_renameModule (fun n b h => hpl n b (by simp [mod, h]))
+        placed_of_renameModule (Wram.placed_concatMods_at hpl 6 rfl)
       have hpl_ec : (rocEarlyCliqueMod "rocPassVal" "rocPassModel").Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_es : rocEarlyScanMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_rtt : rocRootTraceTopMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_rtr : rocRootTraceRowMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
+        Wram.placed_concatMods_at hpl_base 1 rfl
+      have hpl_es : rocEarlyScanMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 2 rfl
+      have hpl_rtt : rocRootTraceTopMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 3 rfl
+      have hpl_rtr : rocRootTraceRowMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 4 rfl
       have hpl_rtd : (rocRootTraceDfsMod ("to." ++ liftEntry)).Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_rth : rocRootTraceHelpersMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_pa : rocPostorderAlgoTopMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
+        Wram.placed_concatMods_at hpl_base 5 rfl
+      have hpl_rth : rocRootTraceHelpersMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 6 rfl
+      have hpl_pa : rocPostorderAlgoTopMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 8 rfl
       have hpl_pbt : (rocPostorderBagTopMod ("em." ++ emEntry) ("et." ++ etEntry)
           ("ee." ++ eeEntry) ("ag." ++ agOrder) ("pb." ++ pbEntry) ("to." ++ tgEntry)).Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_ba : rocBagAssembleMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_bh : rocBagHelpersMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
+        Wram.placed_concatMods_at hpl_base 9 rfl
+      have hpl_ba : rocBagAssembleMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 10 rfl
+      have hpl_bh : rocBagHelpersMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 11 rfl
       have hpl_pt : (rocPrepTreeTopMod ("ln." ++ leanEntry)).Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_pr : rocPrepMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_rp : rocRowPrepMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_bo : bagOwnersSub1Mod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_cs : countSortMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_bfs : WordRAM.Std.bfsMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_adj : WordRAM.Std.adjMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_inc : Wram.incMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_ind : Wram.inducedMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hpl_arr : WordRAM.Std.arrayMod.Placed prog idx :=
-        fun n b h => hpl_base n b (by simp [baseM, rocBaseMod, h])
-      have hskipL := rocSkipEncLists_meets (w := w)
-        (hpl_es.get (n := "rocSkipEncLists") (b := fun _ => rocSkipEncLists) (by simp [rocEarlyScanMod]))
+        Wram.placed_concatMods_at hpl_base 12 rfl
+      have hpl_pr : rocPrepMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 13 rfl
+      have hpl_rp : rocRowPrepMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 14 rfl
+      have hpl_bo : bagOwnersSub1Mod.Placed prog idx := Wram.placed_concatMods_at hpl_base 15 rfl
+      have hpl_cs : countSortMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 16 rfl
+      have hpl_bfs : WordRAM.Std.bfsMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 17 rfl
+      have hpl_adj : WordRAM.Std.adjMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 18 rfl
+      have hpl_inc : Wram.incMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 19 rfl
+      have hpl_ind : Wram.inducedMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 20 rfl
+      have hpl_arr : WordRAM.Std.arrayMod.Placed prog idx := Wram.placed_concatMods_at hpl_base 21 rfl
+      have hskipL := rocSkipEncLists_meets (w := w) (get_proc hpl_es "rocSkipEncLists")
       have ⟨hprep, hst5_45, hst7_60⟩ := rocPrepTree_of_placed hw1
         hpl_arr hpl_adj hpl_bfs hpl_cs hpl_bo hpl_pr hpl_pt
         (hleanMeets w prog (idx ∘ ("ln." ++ ·)) hpl_ln).1
@@ -912,23 +714,13 @@ theorem rowsOrCliqueContract_of_contracts
             (le_rocMonoEnvelope (fun q N => T_val q N + T_mod q N) q N)) hmod0
       have hrec := rocEarlyClique_of_placed (fun q _ _ h => rocMonoEnvelope_mono _ q h)
         hpl_arr hpl_ind hpl_es hpl_ec hval_Tp hmod_Tp
-      have hmain := rocMainModel_meets (w := w)
-        (hpl_main.get (n := "rocMainModel")
-          (b := fun i => rocMainModel (i "rocPassModel") (i "rocRecoverEarlyClique"))
-          (by simp [rocMainTopMod]))
-        hmod_Tp hrec
+      have hmain := rocMainModel_meets (w := w) (get_proc hpl_main "rocMainModel") hmod_Tp hrec
       have hval_T : Meets w prog (idx "rocPassVal") (rowsOrCliqueValSpec w T) :=
         rowsOrCliqueValSpec_mono (fun q N => by unfold T rocMainModelBud; wr_omega) hval_Tp
       exact ⟨hmain, hval_T, hfits⟩
     · have hTge1 : ∀ q N, 1 ≤ T q N := fun q N => by unfold T rocMainModelBud; wr_omega
-      have h1 := (rocSpec_vacuous_of_le_one
-        (hpl_main.get (n := "rocMainModel")
-          (b := fun i => rocMainModel (i "rocPassModel") (i "rocRecoverEarlyClique"))
-          (by simp [rocMainTopMod])) hw1 hTge1).1
-      have h2 := (rocSpec_vacuous_of_le_one
-        (hpl_pp.get (n := "rocPassVal")
-          (b := fun i => rocPassVal (i "rocPostorderCore") (i "rocFilterValRows"))
-          (by simp [rocPostorderPassTopMod])) hw1 hTge1).2
+      have h1 := (rocSpec_vacuous_of_le_one (get_proc hpl_main "rocMainModel") hw1 hTge1).1
+      have h2 := (rocSpec_vacuous_of_le_one (get_proc hpl_pp "rocPassVal") hw1 hTge1).2
       exact ⟨h1, h2, hfits⟩
 
 /-- Corollary discharging `LeanContract`, `FolioApexContract`, `Mso.BagQueryContract`, and

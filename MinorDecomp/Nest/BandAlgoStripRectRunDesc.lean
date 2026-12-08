@@ -10,6 +10,7 @@ import MinorDecomp.Nest.BandAlgoStripRectRunMapFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Sep.Bridge
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The descriptor of the rectangle of a strip: `bandStripRectDesc`

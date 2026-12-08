@@ -2,6 +2,9 @@ module
 
 public import MinorDecomp.Surface.PasteMain
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The program of the paste into a cell
@@ -820,8 +823,8 @@ def cellPasteMod : Module String :=
 theorem cellPasteMod_noRand : cellPasteMod.NoRand := by
   unfold cellPasteMod; wram_no_rand
 
-theorem cellPasteMod_names_nodup : cellPasteMod.names.Nodup :=
-  nodup_of_check (by decide)
+theorem cellPasteMod_names_nodup : cellPasteMod.names.Nodup := by
+  fast_names_nodup
 
 /-- The preparation of one map (`pcPrepAt`) in a program that places `cellPasteMod`. -/
 theorem cellPasteMod_prepAt_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -829,34 +832,34 @@ theorem cellPasteMod_prepAt_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     Meets w p (idx "pc:prepAt") ((pcPrepAtSpec w).withCost fun x _ =>
       pcPrepCost x.1.F x.2.2.2.2.2.1.length + 100) := by
   have hKey := pcKey_meets (w := w)
-    (hpl.get (n := "pc:key") (b := fun _ => pcKey) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:key") (b := fun _ => pcKey) (by first | mem_step | simp [cellPasteMod]))
   have hStep := pcStep_meets (w := w)
-    (hpl.get (n := "pc:step") (b := fun _ => pcStep) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:step") (b := fun _ => pcStep) (by first | mem_step | simp [cellPasteMod]))
   have hChain := pcChain_meets (w := w)
-    (hpl.get (n := "pc:chain") (b := fun _ => pcChain) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:chain") (b := fun _ => pcChain) (by first | mem_step | simp [cellPasteMod]))
   have hScan := pcScan_meets (hpl.get (n := "pc:scan")
-    (b := fun i => pcScan (i "pc:key") (i "pc:step") (i "pc:chain")) (by simp [cellPasteMod]))
+    (b := fun i => pcScan (i "pc:key") (i "pc:step") (i "pc:chain")) (by first | mem_step | simp [cellPasteMod]))
     hKey hStep hChain
   have hPeriod := pcPeriod_meets (w := w)
-    (hpl.get (n := "pc:period") (b := fun _ => pcPeriod) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:period") (b := fun _ => pcPeriod) (by first | mem_step | simp [cellPasteMod]))
   have hCorners := pcCorners_meets (hpl.get (n := "pc:corners")
-    (b := fun i => pcCorners (i "pc:period") (i "pc:scan")) (by simp [cellPasteMod]))
+    (b := fun i => pcCorners (i "pc:period") (i "pc:scan")) (by first | mem_step | simp [cellPasteMod]))
     hPeriod hScan
   have hLoad := pcLoad_meets (w := w)
-    (hpl.get (n := "pc:load") (b := fun _ => pcLoad) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:load") (b := fun _ => pcLoad) (by first | mem_step | simp [cellPasteMod]))
   have hAdd := pcAddEdge_meets (w := w)
-    (hpl.get (n := "pc:addEdge") (b := fun _ => pcAddEdge) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:addEdge") (b := fun _ => pcAddEdge) (by first | mem_step | simp [cellPasteMod]))
   have hRim := pcRimFold_meets (hpl.get (n := "pc:rimfold")
-    (b := fun i => pcRimFold (i "pc:addEdge")) (by simp [cellPasteMod])) hAdd
+    (b := fun i => pcRimFold (i "pc:addEdge")) (by first | mem_step | simp [cellPasteMod])) hAdd
   have hMark := pcMark_meets (w := w)
-    (hpl.get (n := "pc:mark") (b := fun _ => pcMark) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:mark") (b := fun _ => pcMark) (by first | mem_step | simp [cellPasteMod]))
   have hRank := pcRank_meets (w := w)
-    (hpl.get (n := "pc:rank") (b := fun _ => pcRank) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:rank") (b := fun _ => pcRank) (by first | mem_step | simp [cellPasteMod]))
   have hPrep := pcPrep_meets (hpl.get (n := "pc:prep")
     (b := fun i => pcPrep (i "pc:load") (i "pc:corners") (i "pc:rimfold") (i "pc:mark")
-      (i "pc:rank")) (by simp [cellPasteMod])) hLoad hCorners hRim hMark hRank
+      (i "pc:rank")) (by first | mem_step | simp [cellPasteMod])) hLoad hCorners hRim hMark hRank
   exact pcPrepAt_meets (hpl.get (n := "pc:prepAt") (b := fun i => pcPrepAt (i "pc:prep"))
-    (by simp [cellPasteMod])) hPrep
+    (by first | mem_step | simp [cellPasteMod])) hPrep
 
 /-- The tail (`pcPasteTail`) in a program that places `cellPasteMod`. -/
 theorem cellPasteMod_tail_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -865,27 +868,27 @@ theorem cellPasteMod_tail_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       40 * (x.cells1.flatMap Cell.encode).length + 70 * x.cells1.length +
       40 * (x.cells2.flatMap Cell.encode).length + 300 * x.cells2.length + 500) := by
   have hA := pcEmitA_meets (w := w)
-    (hpl.get (n := "pc:emitA") (b := fun _ => pcEmitA) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:emitA") (b := fun _ => pcEmitA) (by first | mem_step | simp [cellPasteMod]))
   have hT := pcEmitT2_meets (w := w)
-    (hpl.get (n := "pc:emitT2") (b := fun _ => pcEmitT2) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:emitT2") (b := fun _ => pcEmitT2) (by first | mem_step | simp [cellPasteMod]))
   have hL := pcEmitL_meets (w := w)
-    (hpl.get (n := "pc:emitL") (b := fun _ => pcEmitL) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:emitL") (b := fun _ => pcEmitL) (by first | mem_step | simp [cellPasteMod]))
   have hEmit := pcEmitMap_meets (hpl.get (n := "pc:emitMap")
     (b := fun i => pcEmitMap (i "pc:emitA") (i "pc:emitT2") (i "pc:emitL"))
-    (by simp [cellPasteMod])) hA hT hL
+    (by first | mem_step | simp [cellPasteMod])) hA hT hL
   have hCopy := WordRAM.Std.copySlice_meets (w := w)
-    (hpl.get (n := "pc:copy") (b := fun _ => WordRAM.Std.copySlice) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:copy") (b := fun _ => WordRAM.Std.copySlice) (by first | mem_step | simp [cellPasteMod]))
   have hHost := pcHostCells_meets (hpl.get (n := "pc:hostCells")
-    (b := fun i => pcHostCells (i "pc:copy")) (by simp [cellPasteMod])) hCopy
+    (b := fun i => pcHostCells (i "pc:copy")) (by first | mem_step | simp [cellPasteMod])) hCopy
   have hMapCopy := pcMapCopy_meets (w := w)
-    (hpl.get (n := "pc:mapcopy") (b := fun _ => pcMapCopy) (by simp [cellPasteMod]))
+    (hpl.get (n := "pc:mapcopy") (b := fun _ => pcMapCopy) (by first | mem_step | simp [cellPasteMod]))
   have hEnc := pcEncMap_meets (hpl.get (n := "pc:encmap")
-    (b := fun i => pcEncMap (i "pc:mapcopy")) (by simp [cellPasteMod])) hMapCopy
+    (b := fun i => pcEncMap (i "pc:mapcopy")) (by first | mem_step | simp [cellPasteMod])) hMapCopy
   have hChild := pcChildCells_meets (hpl.get (n := "pc:childCells")
-    (b := fun i => pcChildCells (i "pc:encmap")) (by simp [cellPasteMod])) hEnc
+    (b := fun i => pcChildCells (i "pc:encmap")) (by first | mem_step | simp [cellPasteMod])) hEnc
   exact pcPasteTail_meets (hpl.get (n := "pc:tail")
     (b := fun i => pcPasteTail (i "pc:emitMap") (i "pc:hostCells") (i "pc:childCells"))
-    (by simp [cellPasteMod])) hEmit hHost hChild
+    (by first | mem_step | simp [cellPasteMod])) hEmit hHost hChild
 
 /-- **The program of the paste into a cell** (Lemma 10.1): the
 module `cellPasteMod` with the entry `"pc:paste"` meets `cellPasteSpec w 10000`, so it pastes in
@@ -894,13 +897,13 @@ theorem cellPasteContract : CellPasteContract := by
   refine ⟨10000, cellPasteMod, "pc:paste", cellPasteMod_noRand, cellPasteMod_names_nodup,
     by simp [cellPasteMod, Module.names], fun w p idx hpl => ?_⟩
   exact pcPaste_meets (hpl.get (n := "pc:paste")
-    (b := fun i => pcPaste (i "pc:locate") (i "pc:max") (i "pc:back")) (by simp [cellPasteMod]))
-    (pcLocate_meets (hpl.get (n := "pc:locate") (b := fun _ => pcLocate) (by simp [cellPasteMod])))
-    (pcMax_meets (hpl.get (n := "pc:max") (b := fun _ => pcMax) (by simp [cellPasteMod])))
+    (b := fun i => pcPaste (i "pc:locate") (i "pc:max") (i "pc:back")) (by first | mem_step | simp [cellPasteMod]))
+    (pcLocate_meets (hpl.get (n := "pc:locate") (b := fun _ => pcLocate) (by first | mem_step | simp [cellPasteMod])))
+    (pcMax_meets (hpl.get (n := "pc:max") (b := fun _ => pcMax) (by first | mem_step | simp [cellPasteMod])))
     (pcPasteBack_meets (hpl.get (n := "pc:back")
       (b := fun i => pcPasteBack (i "pc:dict") (i "pc:prepAt") (i "pc:tail"))
-      (by simp [cellPasteMod]))
-      (pcDict_meets (hpl.get (n := "pc:dict") (b := fun _ => pcDict) (by simp [cellPasteMod])))
+      (by first | mem_step | simp [cellPasteMod]))
+      (pcDict_meets (hpl.get (n := "pc:dict") (b := fun _ => pcDict) (by first | mem_step | simp [cellPasteMod])))
       (cellPasteMod_prepAt_meets hpl) (cellPasteMod_tail_meets hpl))
 
 end MinorDecomp

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoCropProcs
 public import MinorDecomp.Nest.BandAlgoGlueStrip
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereArcs
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 4g-i: Read-Only Copy Primitives (`lhRunCopyEncPart` & `lhRunCopyTxPath`)

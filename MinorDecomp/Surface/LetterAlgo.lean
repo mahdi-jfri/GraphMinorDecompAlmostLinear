@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.CropAlgo
 public import WordRAM.Std.Array
 public import MinorDecomp.Surface.Lemma101Contracts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The test of one letter on the machine

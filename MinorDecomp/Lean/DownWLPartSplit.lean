@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownWLPartMath
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Splitting a part by its flags (for Lemma 9.6)

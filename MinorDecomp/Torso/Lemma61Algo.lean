@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Torso.Lemma61VortexProcs
 public import MinorDecomp.Flow.ProgramDefs
 public import MinorDecomp.Wram.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM algorithm for Lemma 6.1 (An almost embedded supergraph of the torso)

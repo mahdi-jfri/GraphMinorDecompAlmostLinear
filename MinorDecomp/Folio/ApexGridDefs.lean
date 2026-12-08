@@ -15,6 +15,7 @@ public import WordRAM.Sep.Layouts
 public import WordRAM.Sep.Spec
 import Mathlib.Computability.Primrec.Basic
 import Mathlib.Computability.Primrec.List
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The apex-or-folio step of Lemma 14.1: statement, parameters, and contract

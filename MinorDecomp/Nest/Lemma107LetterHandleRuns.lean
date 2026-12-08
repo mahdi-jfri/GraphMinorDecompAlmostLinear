@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleCov
 public import MinorDecomp.Nest.Lemma107LetterCrossSides
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The runs of a level cycle of a handle across the seams

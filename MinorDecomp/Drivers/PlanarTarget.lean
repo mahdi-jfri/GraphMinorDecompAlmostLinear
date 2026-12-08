@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Planarity.Program
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Testing whether the target is planar

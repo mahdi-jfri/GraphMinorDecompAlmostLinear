@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterChildEntryUniq
 public import MinorDecomp.Nest.L107ChildCylCoreSpec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child cylinder entry of the letter programs (`letterChildCyl`)

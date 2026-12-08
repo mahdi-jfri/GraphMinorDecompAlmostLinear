@@ -12,6 +12,7 @@ import MinorDecomp.Nest.BandAlgoLetterHandleCertRectMask
 import MinorDecomp.Nest.BandAlgoGluePlanarSphere
 import MinorDecomp.Nest.BandAlgoLetterBuildProcs
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Facts and Encoding Helpers for Handle Stage (f) (`BandAlgoLetterHandleRunOutMath`)

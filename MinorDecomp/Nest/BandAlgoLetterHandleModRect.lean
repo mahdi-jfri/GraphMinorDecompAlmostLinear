@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunRect
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueStripRect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (b) Sub-Module for the Handle Letter Program (`lhRunRectMod`)

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresSt
 public import MinorDecomp.Nest.BandAlgoGluePlanar2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Tables of an Opening Sphere Fit in a Word

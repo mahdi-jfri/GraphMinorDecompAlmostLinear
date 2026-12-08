@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.L131CylMasksSpec
 import MinorDecomp.Wall.L131CylMasksStep
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verification of the Cycle-Mask Driver of Lemma 13.1 (`l131CylMasks_meets`)

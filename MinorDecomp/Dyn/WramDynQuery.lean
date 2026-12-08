@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramDynOpsRebuild
 
 import Mathlib.Tactic.Linarith
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Witness Query Operation (`dynQuery`)

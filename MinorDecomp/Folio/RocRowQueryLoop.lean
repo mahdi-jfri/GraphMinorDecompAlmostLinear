@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRowQueryOne
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Full canonical-row query loop (`RocRowQueryLoop`)

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGluePiece
 public import MinorDecomp.Nest.BandAlgoLetterCrossDet
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Two-Chord Cycle Builder (`BandAlgoLetterCrossRunHostCycle`)

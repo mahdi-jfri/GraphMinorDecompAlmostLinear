@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalSearchMarks
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Why trying every 3-way split of the boundary works (Korhonen, Lemma 7.1)

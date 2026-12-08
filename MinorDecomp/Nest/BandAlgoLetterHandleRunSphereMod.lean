@@ -8,6 +8,8 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereNeeds
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereSubMod
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereTop
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereWrap
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Module of the Handle Letter Program (`lhRunSphereMod`)
@@ -53,7 +55,7 @@ end
 public theorem lhRunSphereMod_names : lhRunSphereMod.names = lhRunSphereModNames := rfl
 
 public theorem lhRunSphereMod_names_nodup : lhRunSphereMod.names.Nodup := by
-  rw [lhRunSphereMod_names]; decide
+  rw [lhRunSphereMod_names]; fast_names_nodup
 
 public theorem lhRunSphereMod_noRand : lhRunSphereMod.NoRand :=
   Module.noRand_of_check fun _ => rfl

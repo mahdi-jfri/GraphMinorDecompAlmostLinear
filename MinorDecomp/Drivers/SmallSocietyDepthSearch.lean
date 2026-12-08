@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SmallSocietyDigits
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Finite enumeration for the vortex depth test

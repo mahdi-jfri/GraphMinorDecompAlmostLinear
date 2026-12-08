@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Lemma131Radials
 public import MinorDecomp.Nest.Claim10A
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 13.1: A wall cylinder with marked rows

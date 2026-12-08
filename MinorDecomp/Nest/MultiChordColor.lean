@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107Color
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Multi-Path Mod-2 Telescoping Colorings and Cyclic Run Decomposition (`MultiChordColor`)

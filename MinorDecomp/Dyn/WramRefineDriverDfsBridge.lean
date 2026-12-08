@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineDriverDfsInv
 public import MinorDecomp.Dyn.WramRefineDriverZeta
 public import MinorDecomp.Dyn.WramRefineDriverSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The read-only data of the blockage search of `refRefine`

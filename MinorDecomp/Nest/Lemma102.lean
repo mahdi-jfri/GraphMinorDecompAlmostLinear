@@ -6,6 +6,7 @@ import WordRAM.Entry
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.2 (Mathematics): Fill a disk with few disjoint crossing pairs (`lem:classify-disk`)

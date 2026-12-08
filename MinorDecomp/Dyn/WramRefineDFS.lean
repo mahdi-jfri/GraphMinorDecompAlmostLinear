@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramClosureTorso
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lazy Top-Down Profile Computation and Blockage DFS (`WramRefineDFS`, `[Dyn2023, Lemma 4.23]`)

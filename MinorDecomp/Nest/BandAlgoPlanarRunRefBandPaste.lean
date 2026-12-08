@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.BandAlgoGlueMap
 public import MinorDecomp.Nest.BandAlgoGlueCrop
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Stage (c) Double-Paste & Unpack (`BandAlgoPlanarRunRefBandPaste`)

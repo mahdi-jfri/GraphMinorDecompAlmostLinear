@@ -6,6 +6,8 @@ public import MinorDecomp.Dyn.WramDynOpsPath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uniform-Constant Closure Automaton, Witness, and Dynamic TD Verification (`WramDynOpsUnifCl2`)
@@ -395,31 +397,31 @@ theorem clEval_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
   have hext := htor.2.2.1
   have hins := htor.2.2.2
   have hfilt := clFilterSub_meets_const (ws := ws)
-    (hau "clFilterSub" (fun _ => clFilterSub) (by simp [clAutMod]))
+    (hau "clFilterSub" (fun _ => clFilterSub) (by first | mem_step | simp [clAutMod]))
   have hstep := clEnumStep_meets_const (ws := ws)
     (hau "clEnumStep" (fun i => clEnumStep (i "clSortedUnion2") (i "copy") (i "clFwAll")
-      (i "clExtractTorso") (i "clCandInsert")) (by simp [clAutMod]))
+      (i "clExtractTorso") (i "clCandInsert")) (by first | mem_step | simp [clAutMod]))
     hunion hcopy hfw hext hins
   have hiter := clEnumIter_meets_const (ws := ws)
     (hau "clEnumIter" (fun i => clEnumIter (i "clFilterSub") (i "clSortedUnion2") (i "clEnumStep"))
-      (by simp [clAutMod]))
+      (by first | mem_step | simp [clAutMod]))
     hfilt hunion hstep
   have henum := clEnumSubsets_meets_const (ws := ws)
     (hau "clEnumSubsets" (fun i => clEnumSubsets (i "fill") (i "clEnumIter") (i "odoNext"))
-      (by simp [clAutMod]))
+      (by first | mem_step | simp [clAutMod]))
     hfill hiter hodo
   have hzstep := clTransZStep_meets_const (ws := ws)
     (hau "clTransZStep" (fun i => clTransZStep (i "clSortedDiff") (i "clSortedUnion2")
-      (i "clFillCombAdj") (i "clEnumSubsets")) (by simp [clAutMod]))
+      (i "clFillCombAdj") (i "clEnumSubsets")) (by first | mem_step | simp [clAutMod]))
     hdiff hunion hcomb henum
   have hz := clTransZLoop_meets_const (ws := ws)
-    (hau "clTransZLoop" (fun i => clTransZLoop (i "clTransZStep")) (by simp [clAutMod]))
+    (hau "clTransZLoop" (fun i => clTransZLoop (i "clTransZStep")) (by first | mem_step | simp [clAutMod]))
     hzstep
   have htr := clTrans_meets_const (ws := ws)
-    (hau "clTrans" (fun i => clTrans (i "clSortedDiff") (i "clTransZLoop")) (by simp [clAutMod]))
+    (hau "clTrans" (fun i => clTrans (i "clSortedDiff") (i "clTransZLoop")) (by first | mem_step | simp [clAutMod]))
     hdiff hz
   exact clEval_meets_const (ws := ws)
-    (hau "clEval" (fun i => clEval (i "fill") (i "clTrans")) (by simp [clAutMod]))
+    (hau "clEval" (fun i => clEval (i "fill") (i "clTrans")) (by first | mem_step | simp [clAutMod]))
     hfill htr
 
 end ClAutUnif
@@ -445,13 +447,13 @@ theorem clAutEvalWrap_meets_unif {ws : ℕ} {prog : Program} {idx : String → �
   have hfill := fill_meets_unif (ws := ws) ha
   have hcl := clEval_meets_unif (ws := ws) ha ht hclC hclT hclA
   have hwid := clWidenAdj_meets
-    (hw "clWidenAdj" (fun i => clWidenAdj (i "fill") (i "copy")) (by simp [clAutWrapMod]))
+    (hw "clWidenAdj" (fun i => clWidenAdj (i "fill") (i "copy")) (by first | mem_step | simp [clAutWrapMod]))
     hfill hcopy
   have hpos := clAutEvalWrapPos_meets (c := c)
-    (hw "clAutEvalWrapPos" (fun i => clAutEvalWrapPos (i "clEval")) (by simp [clAutWrapMod])) hcl
+    (hw "clAutEvalWrapPos" (fun i => clAutEvalWrapPos (i "clEval")) (by first | mem_step | simp [clAutWrapMod])) hcl
   have hwrap := clAutEvalWrap_meets (c := c)
     (hw "clAutEvalWrap" (fun i => clAutEvalWrap (i "clWidenAdj") (i "clEval")
-      (i "clAutEvalWrapPos")) (by simp [clAutWrapMod]))
+      (i "clAutEvalWrapPos")) (by first | mem_step | simp [clAutWrapMod]))
     hwid hcl hpos
   refine hwrap.withCost_mono fun d _ => ?_
   have hM2_le : clMaxVerts c d.ell * clMaxVerts c d.ell + 1 ≤ clEvalCost c d.ell := by
@@ -464,85 +466,6 @@ theorem clAutEvalWrap_meets_unif {ws : ℕ} {prog : Program} {idx : String → �
   have hpos' : 1 ≤ clEvalCost c d.ell := by wr_omega
   dsimp only [kClAutWrap]
   wr_nlinarith
-
-/-- Uniform-constant verification of `"witEval"` in `witnessEvalMod` (constant `1`). -/
-theorem witEval_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
-    (ha : witnessAutMod.Placed prog idx) (he : witnessEvalMod.Placed prog idx)
-    (ℓ₀ numColors n : ℕ) (vcol : ℕ → Fin (2 ^ numColors))
-    (A : Mso.DTA (Fin (treeAlphabetSize ℓ₀ (2 ^ numColors) 1) × (Fin 1 → Bool))) :
-    Meets ws prog (idx "witEval")
-      ((tdAutEvalSpec ws (witAutFamily ℓ₀ numColors vcol A)
-        (witStateRepFamily ℓ₀ n A.numStates) (witCtxOk ℓ₀ n numColors vcol A)
-        (witExtraPre ℓ₀ n numColors A ws)).withCost fun _ _ =>
-        1 * witEvalCost ℓ₀ A.numStates) := by
-  have hrun := witRunChain_meets (ws := ws)
-    (ha "witRunChain" (fun _ => witRunChain) (by simp [witnessAutMod]))
-  have hmin := witMinUpdate_meets (ws := ws)
-    (ha "witMinUpdate" (fun _ => witMinUpdate) (by simp [witnessAutMod]))
-  have henc := witEncodeLocalCol_meets (ws := ws)
-    (ha "witEncodeLocalCol" (fun _ => witEncodeLocalCol) (by simp [witnessAutMod]))
-  have hdec := witDecodePi_meets (ws := ws)
-    (he "witDecodePi" (fun _ => witDecodePi) (by simp [witnessEvalMod]))
-  have hidx := witIdxInSorted_meets (ws := ws)
-    (he "witIdxInSorted" (fun _ => witIdxInSorted) (by simp [witnessEvalMod]))
-  have hclt := witChildLt_meets (ws := ws)
-    (he "witChildLt" (fun _ => witChildLt) (by simp [witnessEvalMod]))
-  have hext := witExtendCol_meets (ws := ws)
-    (he "witExtendCol" (fun i => witExtendCol (i "witIdxInSorted")) (by simp [witnessEvalMod])) hidx
-  have hrest := witRestrictEncode_meets (ws := ws)
-    (he "witRestrictEncode" (fun i => witRestrictEncode (i "witIdxInSorted")
-      (i "witEncodeLocalCol")) (by simp [witnessEvalMod]))
-    hidx henc
-  have hbag := witBagCode_meets (ws := ws)
-    (he "witBagCode" (fun _ => witBagCode) (by simp [witnessEvalMod]))
-  have hborn := witFillBorn_meets (ws := ws)
-    (he "witFillBorn" (fun _ => witFillBorn) (by simp [witnessEvalMod]))
-  have hedg := witFillEdges_meets (ws := ws)
-    (he "witFillEdges" (fun _ => witFillEdges) (by simp [witnessEvalMod]))
-  have hub := witUpdateBorn_meets (ws := ws)
-    (he "witUpdateBorn" (fun i => witUpdateBorn (i "witRunChain") (i "witMinUpdate"))
-      (by simp [witnessEvalMod]))
-    hrun hmin
-  have huc1 := witUpdateChild1_meets (ws := ws)
-    (he "witUpdateChild1" (fun i => witUpdateChild1 (i "witMinUpdate"))
-      (by simp [witnessEvalMod]))
-    hmin
-  have huc2 := witUpdateChild2_meets (ws := ws)
-    (he "witUpdateChild2" (fun i => witUpdateChild2 (i "witMinUpdate"))
-      (by simp [witnessEvalMod]))
-    hmin
-  have hfc := witFillConst_meets (ws := ws)
-    (he "witFillConst" (fun _ => witFillConst) (by simp [witnessEvalMod]))
-  have hprep := witPrepLocal_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witPrepLocal" (fun i => witPrepLocal (i "witDecodePi") (i "witExtendCol") (i "witBagCode")
-      (i "witFillBorn") (i "witFillEdges") (i "witRunChain")) (by simp [witnessEvalMod]))
-    hdec hext hbag hborn hedg hrun
-  have hpi0 := witEvalOnePi0_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalOnePi0" (fun i => witEvalOnePi0 (i "witUpdateBorn"))
-      (by simp [witnessEvalMod]))
-    hub
-  have hpi1 := witEvalOnePi1_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalOnePi1" (fun i => witEvalOnePi1 (i "witRestrictEncode") (i "witUpdateBorn")
-      (i "witUpdateChild1")) (by simp [witnessEvalMod]))
-    hrest hub huc1
-  have hpi2r := witEvalOnePi2Rows_meets (ws := ws)
-    (he "witEvalOnePi2Rows" (fun i => witEvalOnePi2Rows (i "witUpdateBorn")
-      (i "witUpdateChild1") (i "witUpdateChild2")) (by simp [witnessEvalMod]))
-    hub huc1 huc2
-  have hpi2 := witEvalOnePi2_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalOnePi2" (fun i => witEvalOnePi2 (i "witRestrictEncode") (i "witEvalOnePi2Rows"))
-      (by simp [witnessEvalMod]))
-    hrest hpi2r
-  have hone := witEvalOnePi_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalOnePi" (fun i => witEvalOnePi (i "witPrepLocal") (i "witFillConst")
-      (i "witEvalOnePi0") (i "witEvalOnePi1") (i "witEvalOnePi2")) (by simp [witnessEvalMod]))
-    hprep hfc hpi0 hpi1 hpi2
-  have hlp := witEvalLoop_meets (ws := ws) (ℓ := ℓ₀) (numColors := numColors)
-    (he "witEvalLoop" (fun i => witEvalLoop (i "witEvalOnePi")) (by simp [witnessEvalMod])) hone
-  have hev := witEval_meets (ws := ws) (ℓ₀ := ℓ₀) (numColors := numColors) (n := n) (vcol := vcol) A
-    (he "witEval" (fun i => witEval (i "witChildLt") (i "witEvalLoop")) (by simp [witnessEvalMod]))
-    hclt hlp
-  exact hev.withCost_mono fun _ _ => by simp
 
 /-- Uniform multiplicative constant for `tdAdhesion`. -/
 def kTdAdh : ℕ := 2 * 80 + 60
@@ -560,9 +483,9 @@ private theorem tdAdhesion_meets_unif {ws : ℕ} {evalName : String} {prog : Pro
   have hinter : Meets ws prog (idx "tdSortedInter")
       ((tdSortedInterSpec ws).withCost fun (as, bs, _) _ => 80 * (as.length + bs.length + 1)) :=
     (tdSortedInter_meets (hpd "tdSortedInter" (fun _ => tdSortedInter)
-      (by simp [prefixDataMod]))).withCost_mono fun (as, bs, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [prefixDataMod]))).withCost_mono fun (as, bs, _) _ => by dsimp only; wr_omega
   have hm := tdAdhesion_meets (Tinter := fun a b => 80 * (a + b + 1))
-    (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by simp [prefixDataMod]))
+    (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by first | mem_step | simp [prefixDataMod]))
     hinter (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by wr_omega))
   exact hm.withCost_mono fun (_, B, _, _, _, _, _, _) _ => by dsimp only [kTdAdh]; wr_omega
 
@@ -572,15 +495,15 @@ private theorem tdRecomputeStats_meets_unif {ws : ℕ} {evalName : String} {prog
       ((tdRecomputeStatsSpec ws).withCost fun d _ => kTdStats * (d.B + 1)) := by
   have hget : Meets ws prog (idx "tdGetOrZero") ((tdGetOrZeroSpec ws).withCost fun _ _ => 30 * 1) :=
     (tdGetOrZero_meets (hpd "tdGetOrZero" (fun _ => tdGetOrZero)
-      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
+      (by first | mem_step | simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
   have hwcmp : Meets ws prog (idx "tdWriteCmp") ((tdWriteCmpSpec ws).withCost fun _ _ => 20 * 1) :=
     (tdWriteCmp_meets (hpd "tdWriteCmp" (fun _ => tdWriteCmp)
-      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
+      (by first | mem_step | simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
   have hadh := tdAdhesion_meets_unif (ws := ws) hpd
   have hm := tdRecomputeStats_meets (Tget := 30 * 1) (Twcmp := 20 * 1)
     (Tadh := fun B => kTdAdh * (B + 1))
     (hpd "tdRecomputeStats" (fun i => tdRecomputeStats (i "tdGetOrZero") (i "tdAdhesion")
-      (i "tdWriteCmp")) (by simp [prefixDataMod]))
+      (i "tdWriteCmp")) (by first | mem_step | simp [prefixDataMod]))
     hget hadh hwcmp
   exact hm.withCost_mono fun d _ => by dsimp only [kTdStats, kTdAdh]; wr_omega
 
@@ -667,17 +590,17 @@ theorem clRebuildBottomUp_meets_unif {ws : ℕ} {prog : Program} {idx : String �
   have hwrap := clAutEvalWrap_meets_unif (ws := ws) ha ht hclC hclT hclA hclW c
   have hnode := tdRecomputeNode_meets_unif_aux (TevalCost := fun d => clEvalCost c d.ell)
     (hpd "tdRecomputeNode" (fun i => tdRecomputeNode (i "tdRecomputeStats") (i "tdEvalLeaf")
-      (i "tdEvalUnary") (i "tdEvalBinary")) (by simp [prefixDataMod]))
-    (hpd "tdEvalLeaf" (fun i => tdEvalLeaf (i "clAutEvalWrap")) (by simp [prefixDataMod]))
+      (i "tdEvalUnary") (i "tdEvalBinary")) (by first | mem_step | simp [prefixDataMod]))
+    (hpd "tdEvalLeaf" (fun i => tdEvalLeaf (i "clAutEvalWrap")) (by first | mem_step | simp [prefixDataMod]))
     (hpd "tdEvalUnary" (fun i => tdEvalUnary (i "tdAdhesion") (i "clAutEvalWrap"))
-      (by simp [prefixDataMod]))
+      (by first | mem_step | simp [prefixDataMod]))
     (hpd "tdEvalBinary" (fun i => tdEvalBinary (i "tdAdhesion") (i "clAutEvalWrap"))
-      (by simp [prefixDataMod]))
+      (by first | mem_step | simp [prefixDataMod]))
     hstats hadh hwrap
   exact tdRebuildBottomUp_meets_unif_aux (C := fun ell => clEvalCost c ell + ell + 2)
     (fun _ => by wr_omega)
     (hpr "tdRebuildBottomUp" (fun i => tdRebuildBottomUp (i "tdRecomputeNode"))
-      (by simp [prefixDriverMod]))
+      (by first | mem_step | simp [prefixDriverMod]))
     hnode
 
 /-- Uniform-constant verification of witness `"witTdRebuildBottomUp"`. -/
@@ -699,17 +622,17 @@ theorem witRebuildBottomUp_meets_unif {ws : ℕ} {evalName : String} {prog : Pro
   have heval := witEval_meets_unif (ws := ws) hwa hwe ℓ₀ numColors n vcol A
   have hnode := tdRecomputeNode_meets_unif_aux (TevalCost := fun _ => witEvalCost ℓ₀ A.numStates)
     (hwp "witRecomputeNode" (fun i => tdRecomputeNode (i "tdRecomputeStats")
-      (i "witEvalLeaf") (i "witEvalUnary") (i "witEvalBinary")) (by simp [witPrefixMod]))
-    (hwp "witEvalLeaf" (fun i => tdEvalLeaf (i "witEval")) (by simp [witPrefixMod]))
+      (i "witEvalLeaf") (i "witEvalUnary") (i "witEvalBinary")) (by first | mem_step | simp [witPrefixMod]))
+    (hwp "witEvalLeaf" (fun i => tdEvalLeaf (i "witEval")) (by first | mem_step | simp [witPrefixMod]))
     (hwp "witEvalUnary" (fun i => tdEvalUnary (i "tdAdhesion") (i "witEval"))
-      (by simp [witPrefixMod]))
+      (by first | mem_step | simp [witPrefixMod]))
     (hwp "witEvalBinary" (fun i => tdEvalBinary (i "tdAdhesion") (i "witEval"))
-      (by simp [witPrefixMod]))
+      (by first | mem_step | simp [witPrefixMod]))
     hstats hadh heval
   exact tdRebuildBottomUp_meets_unif_aux (C := fun ell => witEvalCost ℓ₀ A.numStates + ell + 2)
     (fun _ => by wr_omega)
     (hwp "witTdRebuildBottomUp" (fun i => tdRebuildBottomUp (i "witRecomputeNode"))
-      (by simp [witPrefixMod]))
+      (by first | mem_step | simp [witPrefixMod]))
     hnode
 
 end RebuildUnif
@@ -724,7 +647,7 @@ theorem witExtract_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
     Meets ws prog (idx "witExtract")
       ((witExtractSpec ws).withCost fun (_, _, accL) _ => 60 * (accL.length + 1)) :=
   (witExtract_meets (hwa "witExtract" (fun _ => witExtract)
-    (by simp [witnessAutMod]))).withCost_mono fun (_, _, accL) _ => by dsimp only; wr_omega
+    (by first | mem_step | simp [witnessAutMod]))).withCost_mono fun (_, _, accL) _ => by dsimp only; wr_omega
 
 /-- Uniform-constant verification of `"tdFlipVertexColor"` in `dynTDMod` (constant `30`). -/
 theorem tdFlipVertexColor_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
@@ -732,7 +655,7 @@ theorem tdFlipVertexColor_meets_unif {ws : ℕ} {prog : Program} {idx : String �
     Meets ws prog (idx "tdFlipVertexColor")
       ((tdFlipVertexColorSpec ws).withCost fun _ _ => 30) :=
   tdFlipVertexColor_meets (htd "tdFlipVertexColor" (fun _ => tdFlipVertexColor)
-    (by simp [dynTDMod]))
+    (by first | mem_step | simp [dynTDMod]))
 
 /-- Uniform-constant verification of `"tdPathToRootH"` (constant `70`). -/
 theorem tdPathToRootH_meets_unif {ws : ℕ} {prog : Program} {f : ℕ}
@@ -747,7 +670,7 @@ theorem dynClearEdgeH_meets_unif {ws : ℕ} {prog : Program} {f : ℕ} {idx : St
     Meets ws prog f ((dynClearEdgeHSpec ws).withCost fun d _ => 180 * (d.B + 1)) := by
   have hidx : Meets ws prog (idx "clIdxOf")
       ((clIdxOfSpec ws).withCost fun (xs, _) _ => 30 * (xs.length + 1)) :=
-    (clIdxOf_meets (hc "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
+    (clIdxOf_meets (hc "clIdxOf" (fun _ => clIdxOf) (by first | mem_step | simp [clCoreMod]))).withCost_mono
       fun (xs, _) _ => by dsimp only; wr_omega
   have hm := dynClearEdgeH_meets (Tidx := fun l => 30 * (l + 1)) hp hidx
     (fun _ _ h => Nat.mul_le_mul_left 30 (by wr_omega))

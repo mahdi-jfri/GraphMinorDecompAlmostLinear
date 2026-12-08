@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterLayers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The level cycles of a handle (`ABA^RB^R`, Lemma 10.7)

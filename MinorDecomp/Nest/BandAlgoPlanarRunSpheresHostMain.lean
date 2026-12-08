@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresCyl
 public import MinorDecomp.Nest.BandAlgoPlanarRunMainSpecs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) in the Form the Run Calls It (`lpRunSpheresHostMain`)

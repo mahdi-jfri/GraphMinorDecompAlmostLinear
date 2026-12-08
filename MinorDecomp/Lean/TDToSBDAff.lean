@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing an arithmetic pattern into an array

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Flow.ProgramDefs
 public import MinorDecomp.Nest.DiskSplitPrep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The side found by `disjointPaths` is the side closest to the sources

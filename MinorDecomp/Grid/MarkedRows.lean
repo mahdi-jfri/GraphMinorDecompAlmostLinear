@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Grid.NestedSpans
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Pigeonhole
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Marked rows of a rectangle (Lemma 9.3)

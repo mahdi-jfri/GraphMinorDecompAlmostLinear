@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.UnbrLeanSolve
 public import MinorDecomp.Lean.UnbrLeanLeaf
 public import MinorDecomp.Lean.UnbrLeanMain
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One leaf of Lemma 15.12, read out for Main Lemma 4.9

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalChipRec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Lemma 7.3 as a program

@@ -6,9 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoStripRectRunMath
 public import MinorDecomp.Nest.BandAlgoStripRectRim
-public import MinorDecomp.Nest.BandAlgoLetterCrossCertAux
+public import MinorDecomp.Nest.BandAlgoLetterKindLemmas
 public import MinorDecomp.Nest.BandAlgoGlueChordsPieceRun
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tracer of the program reads tables (`bandRect_trace_eq`)

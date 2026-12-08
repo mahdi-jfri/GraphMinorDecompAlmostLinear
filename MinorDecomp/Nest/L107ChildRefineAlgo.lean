@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildPeelLabN
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Strictly Linear 2-Terminal Boundary Cell Refinement (`L107ChildRefineAlgo`)

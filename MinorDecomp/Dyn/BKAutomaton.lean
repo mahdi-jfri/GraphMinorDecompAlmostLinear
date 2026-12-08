@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.BKTrunk
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bodlaender–Kloks treewidth automaton (`[BK96, §§3–5]`, `[Dyn2023, Lemma A.3]`)

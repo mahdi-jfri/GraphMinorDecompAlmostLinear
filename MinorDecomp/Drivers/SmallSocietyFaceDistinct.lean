@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SmallSocietyOrbits
 public import MinorDecomp.Statement.Society
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Distinct faces of a rendition

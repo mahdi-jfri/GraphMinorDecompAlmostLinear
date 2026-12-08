@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.Contracts
 public import MinorDecomp.Torso.Torso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contracts for the graph decomposition driver

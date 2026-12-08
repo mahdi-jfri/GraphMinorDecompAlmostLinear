@@ -4,6 +4,7 @@ public import MinorDecomp.Folio.StructureTheorem
 public import MinorDecomp.Bridge.GM16Explicit
 import MinorDecomp.Bridge.OutgrowthAlmostEmbedding
 import MinorDecomp.Maps.Surfaces
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Proof of the global structure theorem (`[KTW, Theorem 16.3]`) from `GraphMinor`

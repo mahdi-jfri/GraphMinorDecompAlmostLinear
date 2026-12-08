@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownWLPartState
 public import MinorDecomp.Lean.SBDSplitFamily
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # From the parts of Lemma 9.6 to a split family (Lemma 9.9, Case 3)

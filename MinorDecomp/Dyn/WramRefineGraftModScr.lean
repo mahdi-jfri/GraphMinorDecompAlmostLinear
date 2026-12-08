@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineGraftModStage2
 
 import WordRAM.Sep.Bridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The buffers of the scratch of the graft
@@ -61,239 +62,27 @@ theorem refGraftScrBufs_of_block (p L : ℕ) : ∀ n : ℕ,
       exact le_of_eq (congrArg (· * Assn.list (p + n * L) l)
         (refGraftScrBufs_congr (fun i hi => by simp [Nat.ne_of_lt hi])).symm)
 
-/-- The blocks of the buffers `0` to `n - 1` of `L` words each at `p`. -/
-def refGraftScrBlocks (p L : ℕ) : ℕ → Assn
+/-- Buffers `a` through `a + n - 1` of `L` words each at `p`, with contents `s i`. -/
+def refGraftScrSeg (p L : ℕ) (s : ℕ → List ℕ) (a : ℕ) : ℕ → Assn
   | 0 => 1
-  | n + 1 => refGraftScrBlocks p L n * Assn.block (p + n * L) L
+  | n + 1 => refGraftScrSeg p L s a n * Assn.list (p + (a + n) * L) (s (a + n))
 
-/-- **`n` blocks of buffers are a block.** -/
-theorem refGraftScrBlocks_eq (p L : ℕ) : ∀ n : ℕ,
-    refGraftScrBlocks p L n = Assn.block p (n * L)
-  | 0 => by rw [Nat.zero_mul, Assn.block_zero]; rfl
-  | n + 1 => by rw [refGraftScrBlocks, refGraftScrBlocks_eq p L n, Nat.succ_mul, Assn.block_add]
+/-- Splitting `refGraftScrBufs` at `a + b`. -/
+lemma refGraftScrBufs_split (p L : ℕ) (s : ℕ → List ℕ) (a : ℕ) :
+    ∀ b : ℕ, refGraftScrBufs p L s (a + b) = refGraftScrBufs p L s a * refGraftScrSeg p L s a b
+  | 0 => by simp [refGraftScrSeg]
+  | b + 1 => by
+    rw [← Nat.add_assoc, refGraftScrBufs, refGraftScrBufs_split p L s a b, refGraftScrSeg,
+      mul_assoc]
 
-/-- The `53` buffers of a run, written out. -/
-lemma refGraftScrBufs_53 (p L : ℕ) (s : ℕ → List ℕ) :
-    refGraftScrBufs p L s 53 =
-      Assn.list (p) (s 0) *
-      Assn.list (p + L) (s 1) *
-      Assn.list (p + 2 * L) (s 2) *
-      Assn.list (p + 3 * L) (s 3) *
-      Assn.list (p + 4 * L) (s 4) *
-      Assn.list (p + 5 * L) (s 5) *
-      Assn.list (p + 6 * L) (s 6) *
-      Assn.list (p + 7 * L) (s 7) *
-      Assn.list (p + 8 * L) (s 8) *
-      Assn.list (p + 9 * L) (s 9) *
-      Assn.list (p + 10 * L) (s 10) *
-      Assn.list (p + 11 * L) (s 11) *
-      Assn.list (p + 12 * L) (s 12) *
-      Assn.list (p + 13 * L) (s 13) *
-      Assn.list (p + 14 * L) (s 14) *
-      Assn.list (p + 15 * L) (s 15) *
-      Assn.list (p + 16 * L) (s 16) *
-      Assn.list (p + 17 * L) (s 17) *
-      Assn.list (p + 18 * L) (s 18) *
-      Assn.list (p + 19 * L) (s 19) *
-      Assn.list (p + 20 * L) (s 20) *
-      Assn.list (p + 21 * L) (s 21) *
-      Assn.list (p + 22 * L) (s 22) *
-      Assn.list (p + 23 * L) (s 23) *
-      Assn.list (p + 24 * L) (s 24) *
-      Assn.list (p + 25 * L) (s 25) *
-      Assn.list (p + 26 * L) (s 26) *
-      Assn.list (p + 27 * L) (s 27) *
-      Assn.list (p + 28 * L) (s 28) *
-      Assn.list (p + 29 * L) (s 29) *
-      Assn.list (p + 30 * L) (s 30) *
-      Assn.list (p + 31 * L) (s 31) *
-      Assn.list (p + 32 * L) (s 32) *
-      Assn.list (p + 33 * L) (s 33) *
-      Assn.list (p + 34 * L) (s 34) *
-      Assn.list (p + 35 * L) (s 35) *
-      Assn.list (p + 36 * L) (s 36) *
-      Assn.list (p + 37 * L) (s 37) *
-      Assn.list (p + 38 * L) (s 38) *
-      Assn.list (p + 39 * L) (s 39) *
-      Assn.list (p + 40 * L) (s 40) *
-      Assn.list (p + 41 * L) (s 41) *
-      Assn.list (p + 42 * L) (s 42) *
-      Assn.list (p + 43 * L) (s 43) *
-      Assn.list (p + 44 * L) (s 44) *
-      Assn.list (p + 45 * L) (s 45) *
-      Assn.list (p + 46 * L) (s 46) *
-      Assn.list (p + 47 * L) (s 47) *
-      Assn.list (p + 48 * L) (s 48) *
-      Assn.list (p + 49 * L) (s 49) *
-      Assn.list (p + 50 * L) (s 50) *
-      Assn.list (p + 51 * L) (s 51) *
-      Assn.list (p + 52 * L) (s 52) := by
-  have h : refGraftScrBufs p L s 53 =
-      1 * Assn.list (p + 0 * L) (s 0) *
-      Assn.list (p + 1 * L) (s 1) *
-      Assn.list (p + 2 * L) (s 2) *
-      Assn.list (p + 3 * L) (s 3) *
-      Assn.list (p + 4 * L) (s 4) *
-      Assn.list (p + 5 * L) (s 5) *
-      Assn.list (p + 6 * L) (s 6) *
-      Assn.list (p + 7 * L) (s 7) *
-      Assn.list (p + 8 * L) (s 8) *
-      Assn.list (p + 9 * L) (s 9) *
-      Assn.list (p + 10 * L) (s 10) *
-      Assn.list (p + 11 * L) (s 11) *
-      Assn.list (p + 12 * L) (s 12) *
-      Assn.list (p + 13 * L) (s 13) *
-      Assn.list (p + 14 * L) (s 14) *
-      Assn.list (p + 15 * L) (s 15) *
-      Assn.list (p + 16 * L) (s 16) *
-      Assn.list (p + 17 * L) (s 17) *
-      Assn.list (p + 18 * L) (s 18) *
-      Assn.list (p + 19 * L) (s 19) *
-      Assn.list (p + 20 * L) (s 20) *
-      Assn.list (p + 21 * L) (s 21) *
-      Assn.list (p + 22 * L) (s 22) *
-      Assn.list (p + 23 * L) (s 23) *
-      Assn.list (p + 24 * L) (s 24) *
-      Assn.list (p + 25 * L) (s 25) *
-      Assn.list (p + 26 * L) (s 26) *
-      Assn.list (p + 27 * L) (s 27) *
-      Assn.list (p + 28 * L) (s 28) *
-      Assn.list (p + 29 * L) (s 29) *
-      Assn.list (p + 30 * L) (s 30) *
-      Assn.list (p + 31 * L) (s 31) *
-      Assn.list (p + 32 * L) (s 32) *
-      Assn.list (p + 33 * L) (s 33) *
-      Assn.list (p + 34 * L) (s 34) *
-      Assn.list (p + 35 * L) (s 35) *
-      Assn.list (p + 36 * L) (s 36) *
-      Assn.list (p + 37 * L) (s 37) *
-      Assn.list (p + 38 * L) (s 38) *
-      Assn.list (p + 39 * L) (s 39) *
-      Assn.list (p + 40 * L) (s 40) *
-      Assn.list (p + 41 * L) (s 41) *
-      Assn.list (p + 42 * L) (s 42) *
-      Assn.list (p + 43 * L) (s 43) *
-      Assn.list (p + 44 * L) (s 44) *
-      Assn.list (p + 45 * L) (s 45) *
-      Assn.list (p + 46 * L) (s 46) *
-      Assn.list (p + 47 * L) (s 47) *
-      Assn.list (p + 48 * L) (s 48) *
-      Assn.list (p + 49 * L) (s 49) *
-      Assn.list (p + 50 * L) (s 50) *
-      Assn.list (p + 51 * L) (s 51) *
-      Assn.list (p + 52 * L) (s 52) := rfl
-  rw [h, Nat.zero_mul, Nat.add_zero, Nat.one_mul, one_mul]
-
-/-- The blocks of the `53` buffers of a run, written out, are one block. -/
-lemma refGraftScrBlocks_53 (p L : ℕ) :
-      Assn.block (p) L *
-      Assn.block (p + L) L *
-      Assn.block (p + 2 * L) L *
-      Assn.block (p + 3 * L) L *
-      Assn.block (p + 4 * L) L *
-      Assn.block (p + 5 * L) L *
-      Assn.block (p + 6 * L) L *
-      Assn.block (p + 7 * L) L *
-      Assn.block (p + 8 * L) L *
-      Assn.block (p + 9 * L) L *
-      Assn.block (p + 10 * L) L *
-      Assn.block (p + 11 * L) L *
-      Assn.block (p + 12 * L) L *
-      Assn.block (p + 13 * L) L *
-      Assn.block (p + 14 * L) L *
-      Assn.block (p + 15 * L) L *
-      Assn.block (p + 16 * L) L *
-      Assn.block (p + 17 * L) L *
-      Assn.block (p + 18 * L) L *
-      Assn.block (p + 19 * L) L *
-      Assn.block (p + 20 * L) L *
-      Assn.block (p + 21 * L) L *
-      Assn.block (p + 22 * L) L *
-      Assn.block (p + 23 * L) L *
-      Assn.block (p + 24 * L) L *
-      Assn.block (p + 25 * L) L *
-      Assn.block (p + 26 * L) L *
-      Assn.block (p + 27 * L) L *
-      Assn.block (p + 28 * L) L *
-      Assn.block (p + 29 * L) L *
-      Assn.block (p + 30 * L) L *
-      Assn.block (p + 31 * L) L *
-      Assn.block (p + 32 * L) L *
-      Assn.block (p + 33 * L) L *
-      Assn.block (p + 34 * L) L *
-      Assn.block (p + 35 * L) L *
-      Assn.block (p + 36 * L) L *
-      Assn.block (p + 37 * L) L *
-      Assn.block (p + 38 * L) L *
-      Assn.block (p + 39 * L) L *
-      Assn.block (p + 40 * L) L *
-      Assn.block (p + 41 * L) L *
-      Assn.block (p + 42 * L) L *
-      Assn.block (p + 43 * L) L *
-      Assn.block (p + 44 * L) L *
-      Assn.block (p + 45 * L) L *
-      Assn.block (p + 46 * L) L *
-      Assn.block (p + 47 * L) L *
-      Assn.block (p + 48 * L) L *
-      Assn.block (p + 49 * L) L *
-      Assn.block (p + 50 * L) L *
-      Assn.block (p + 51 * L) L *
-      Assn.block (p + 52 * L) L = Assn.block p (53 * L) := by
-  have h : refGraftScrBlocks p L 53 =
-      1 * Assn.block (p + 0 * L) L *
-      Assn.block (p + 1 * L) L *
-      Assn.block (p + 2 * L) L *
-      Assn.block (p + 3 * L) L *
-      Assn.block (p + 4 * L) L *
-      Assn.block (p + 5 * L) L *
-      Assn.block (p + 6 * L) L *
-      Assn.block (p + 7 * L) L *
-      Assn.block (p + 8 * L) L *
-      Assn.block (p + 9 * L) L *
-      Assn.block (p + 10 * L) L *
-      Assn.block (p + 11 * L) L *
-      Assn.block (p + 12 * L) L *
-      Assn.block (p + 13 * L) L *
-      Assn.block (p + 14 * L) L *
-      Assn.block (p + 15 * L) L *
-      Assn.block (p + 16 * L) L *
-      Assn.block (p + 17 * L) L *
-      Assn.block (p + 18 * L) L *
-      Assn.block (p + 19 * L) L *
-      Assn.block (p + 20 * L) L *
-      Assn.block (p + 21 * L) L *
-      Assn.block (p + 22 * L) L *
-      Assn.block (p + 23 * L) L *
-      Assn.block (p + 24 * L) L *
-      Assn.block (p + 25 * L) L *
-      Assn.block (p + 26 * L) L *
-      Assn.block (p + 27 * L) L *
-      Assn.block (p + 28 * L) L *
-      Assn.block (p + 29 * L) L *
-      Assn.block (p + 30 * L) L *
-      Assn.block (p + 31 * L) L *
-      Assn.block (p + 32 * L) L *
-      Assn.block (p + 33 * L) L *
-      Assn.block (p + 34 * L) L *
-      Assn.block (p + 35 * L) L *
-      Assn.block (p + 36 * L) L *
-      Assn.block (p + 37 * L) L *
-      Assn.block (p + 38 * L) L *
-      Assn.block (p + 39 * L) L *
-      Assn.block (p + 40 * L) L *
-      Assn.block (p + 41 * L) L *
-      Assn.block (p + 42 * L) L *
-      Assn.block (p + 43 * L) L *
-      Assn.block (p + 44 * L) L *
-      Assn.block (p + 45 * L) L *
-      Assn.block (p + 46 * L) L *
-      Assn.block (p + 47 * L) L *
-      Assn.block (p + 48 * L) L *
-      Assn.block (p + 49 * L) L *
-      Assn.block (p + 50 * L) L *
-      Assn.block (p + 51 * L) L *
-      Assn.block (p + 52 * L) L := rfl
-  rw [← refGraftScrBlocks_eq p L 53, h, Nat.zero_mul, Nat.add_zero, Nat.one_mul, one_mul]
+/-- Splitting a segment `refGraftScrSeg` at `b + c`. -/
+lemma refGraftScrSeg_split (p L : ℕ) (s : ℕ → List ℕ) (a b : ℕ) :
+    ∀ c : ℕ, refGraftScrSeg p L s a (b + c) =
+      refGraftScrSeg p L s a b * refGraftScrSeg p L s (a + b) c
+  | 0 => by simp [refGraftScrSeg]
+  | c + 1 => by
+    rw [← Nat.add_assoc, refGraftScrSeg, refGraftScrSeg_split p L s a b c, refGraftScrSeg,
+      mul_assoc, Nat.add_assoc]
 
 /-! ## From the spec of the graft to the spec on runs -/
 

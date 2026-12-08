@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterRingSep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The level traces separate and nest, from their crossings with the seams

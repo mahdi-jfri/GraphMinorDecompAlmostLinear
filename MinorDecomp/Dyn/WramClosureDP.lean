@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.ClosureQuery
 public import MinorDecomp.Dyn.WramBKEval
 public import MinorDecomp.Dyn.WramClosureTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Word-RAM `zetaDP` Table Operations (`[Dyn2023, Lemma 4.23, Step 1]`)

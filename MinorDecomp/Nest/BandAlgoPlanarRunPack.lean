@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunPackCore
 import all MinorDecomp.Nest.BandAlgoGluePlanarParts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verification of Stage (f) (`lpRunPack`)

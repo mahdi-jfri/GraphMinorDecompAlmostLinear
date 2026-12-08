@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Drivers.SmallDecompMinorCheck
 public import MinorDecomp.Drivers.SmallSocietyFirstAnswer
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bounded exhaustive H-minor search, Wagner planarity test, and small-input fallback
@@ -820,45 +822,45 @@ theorem smallMinorMod_placed_meets {w : ℕ} {P : Program} {idx : String → ℕ
     Meets w P (idx "sm:planarTest") (smallPlanarTestSpec w) ∧
     Meets w P (idx "sm:fallback") (smallMinorFallbackSpec w) := by
   have hfill : P.procs[idx "fill"]? = some WordRAM.Std.fill :=
-    arrayMod_get harr (by simp [arrayMod])
+    arrayMod_get harr (by first | mem_step | simp [arrayMod])
   have hchk : Meets w P (idx "sm:checkMinor") (checkTaggedMinorSpec w) :=
     smallMinorCheckMod_placed_meets hchk_mod harr
   have hadv : Meets w P (idx "sm:advanceDigit") (advanceDigitArraySpec w) :=
-    advanceDigitArray_meets (hpl "sm:advanceDigit" (fun _ => advanceDigitArray) (by simp [smallMinorMod]))
+    advanceDigitArray_meets (hpl "sm:advanceDigit" (fun _ => advanceDigitArray) (by first | mem_step | simp [smallMinorMod]))
   have hcand : Meets w P (idx "sm:checkCand") (depthCandidateSpec w (minorCandFrame (w := w))
       (fun d ws => IsDedupTaggedMinor d.H d.G ws)
       (fun d _ => checkMinorCandCost d.H.size d.G.size)) :=
     checkMinorCand_meets (hpl "sm:checkCand" (fun i => checkMinorCand (i "sm:checkMinor"))
-      (by simp [smallMinorMod])) hchk
+      (by first | mem_step | simp [smallMinorMod])) hchk
   have hdepth : Meets w P (idx "sm:scanDepth") (scanFirstCandidateSpec w (minorCandFrame (w := w))
       (fun d ws => IsDedupTaggedMinor d.H d.G ws)
       (fun d _ => checkMinorCandCost d.H.size d.G.size)) :=
     scanFirstCandidate_meets (hpl "sm:scanDepth"
       (fun i => scanDepthCandidates (i "sm:checkCand") (i "sm:advanceDigit"))
-      (by simp [smallMinorMod])) hcand hadv
+      (by first | mem_step | simp [smallMinorMod])) hcand hadv
   have hfirst : Meets w P (idx "sm:scanFirst") (scanFirstAnswerSpec w (minorCandFrame (w := w))
       (fun d ws => IsDedupTaggedMinor d.H d.G ws)
       (fun d => checkMinorCandCost d.H.size d.G.size)) :=
     scanFirstAnswer_meets (hpl "sm:scanFirst"
       (fun i => scanFirstAnswer (i "fill") (i "sm:scanDepth"))
-      (by simp [smallMinorMod])) hfill hdepth
+      (by first | mem_step | simp [smallMinorMod])) hfill hdepth
   have hminor : Meets w P (idx "sm:hasMinor") (hasMinorSearchSpec w) :=
     hasMinorSearch_meets (hpl "sm:hasMinor" (fun i => hasMinorSearch (i "sm:scanFirst"))
-      (by simp [smallMinorMod])) hfirst
+      (by first | mem_step | simp [smallMinorMod])) hfirst
   have hk5 : Meets w P (idx "sm:writeK5") (writeK5Spec w) :=
-    writeK5_meets (hpl "sm:writeK5" (fun _ => writeK5) (by simp [smallMinorMod]))
+    writeK5_meets (hpl "sm:writeK5" (fun _ => writeK5) (by first | mem_step | simp [smallMinorMod]))
   have hk33 : Meets w P (idx "sm:writeK33") (writeK33Spec w) :=
-    writeK33_meets (hpl "sm:writeK33" (fun _ => writeK33) (by simp [smallMinorMod]))
+    writeK33_meets (hpl "sm:writeK33" (fun _ => writeK33) (by first | mem_step | simp [smallMinorMod]))
   have htriv : Meets w P (idx "sm:writeTriv") (writeTrivialDecompSpec w) :=
     writeTrivialDecomp_meets (hpl "sm:writeTriv" (fun _ => writeTrivialDecomp)
-      (by simp [smallMinorMod]))
+      (by first | mem_step | simp [smallMinorMod]))
   exact ⟨
     smallPlanarTest_meets (hpl "sm:planarTest"
       (fun i => smallPlanarTest (i "sm:writeK5") (i "sm:writeK33") (i "sm:hasMinor"))
-      (by simp [smallMinorMod])) hk5 hk33 hminor,
+      (by first | mem_step | simp [smallMinorMod])) hk5 hk33 hminor,
     smallMinorFallback_meets (hpl "sm:fallback"
       (fun i => smallMinorFallback (i "sm:hasMinor") (i "sm:writeTriv"))
-      (by simp [smallMinorMod])) hminor htriv
+      (by first | mem_step | simp [smallMinorMod])) hminor htriv
   ⟩
 
 end MinorDecomp

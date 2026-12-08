@@ -5,6 +5,7 @@ public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-left subwall CSR and branch-table slicing for Lemma 13.1

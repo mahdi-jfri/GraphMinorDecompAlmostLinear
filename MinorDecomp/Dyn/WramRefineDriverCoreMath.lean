@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineDriverCoreSpec
 public import MinorDecomp.Dyn.WramRefineDriverGraftPre
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The facts between the stages of `refRefineCore`

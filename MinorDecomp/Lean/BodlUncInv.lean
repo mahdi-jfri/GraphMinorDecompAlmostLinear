@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlUncMath
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The preimages of the contraction map (Lemma 5.7)

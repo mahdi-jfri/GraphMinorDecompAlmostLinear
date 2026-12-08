@@ -5,6 +5,7 @@ public import MinorDecomp.Folio.RocRowPrep
 public import MinorDecomp.Folio.RowsOrCliqueDefs
 public import MinorDecomp.Mso.Contract
 public import MinorDecomp.Wram.Induced
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared definitions and pure bounds for the rows-or-clique runtime MSO₂ folio query

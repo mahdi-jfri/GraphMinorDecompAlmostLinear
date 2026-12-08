@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.OuterRingPreserve
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refined Planar Band with Mixed-Band Cycle Tracing (`AA^R`, Lemma 10.7)

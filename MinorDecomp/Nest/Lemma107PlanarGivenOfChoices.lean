@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107PlanarGivenStep
 public import MinorDecomp.Nest.Lemma107PlanarGivenBundle
 public import MinorDecomp.Nest.Lemma107PlanarData
 import all MinorDecomp.Nest.Lemma107PlanarData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Explicit `PlanarGiven` from Concrete Choices (`Lemma107PlanarGivenOfChoices`)
@@ -21,6 +22,140 @@ import all MinorDecomp.Nest.Lemma107PlanarData
 -/
 
 namespace MinorDecomp
+
+/-- Extend a choice `w : Fin m → ℕ` along a strictly monotone embedding `idx : Fin m → Fin g` into
+a full family `w_all : Fin g → ℕ` satisfying `P`, yielding `(List.ofFn w).Sublist L`. -/
+private lemma sublist_of_gap_embed {m g : ℕ} (idx : Fin m → Fin g) (hmono : StrictMono idx)
+    {P : Fin g → ℕ → Prop} {L : List ℕ}
+    (hex : ∀ j : Fin g, ∃ v, P j v)
+    (hord : ∀ w_all : Fin g → ℕ, (∀ j, P j (w_all j)) → (List.ofFn w_all).Sublist L)
+    (w : Fin m → ℕ) (hw : ∀ k, P (idx k) (w k)) :
+    (List.ofFn w).Sublist L := by
+  classical
+  let w_all : Fin g → ℕ := fun j =>
+    if h : ∃ k : Fin m, idx k = j then w h.choose else (hex j).choose
+  have hw_all : ∀ j, P j (w_all j) := fun j => by
+    dsimp only [w_all]; split_ifs with h
+    · exact Eq.mp (congrArg (fun x => P x (w h.choose)) h.choose_spec) (hw h.choose)
+    · exact (hex j).choose_spec
+  have heq : List.ofFn w = List.ofFn fun k : Fin m => w_all (idx k) := by
+    apply List.ext_getElem (by simp); intro k hk _
+    have hk' : k < m := by simpa using hk
+    simp only [List.getElem_ofFn, w_all]
+    have hexk : ∃ k' : Fin m, idx k' = idx ⟨k, hk'⟩ := ⟨⟨k, hk'⟩, rfl⟩
+    simp only [hexk, ↓reduceDIte]
+    exact congrArg w (Fin.ext (congrArg Fin.val (hmono.injective hexk.choose_spec).symm))
+  exact (heq ▸ sublist_ofFn_strictMono idx hmono w_all).trans (hord w_all hw_all)
+
+private lemma bRay_eq_of_last {P_a R : Path} {Ω : List ℕ} {bA bR : ℕ}
+    (hP : IsLastContact P_a Ω bA) (hR : bR + 1 < R.verts.length)
+    (hR_Ω : R.verts[bR]'(Nat.lt_of_succ_lt hR) ∈ Ω)
+    (hR_suf : ∀ k (hk : k < R.verts.length), bR < k → R.verts[k]'hk ∉ Ω)
+    (hrad : R = P_a) : bA = bR := by
+  obtain ⟨hb, hmem, hsuf⟩ := hP
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have hlt' := Nat.lt_of_succ_lt hR
+    exact hsuf bR (hrad ▸ hlt') hlt (path_verts_getElem_congr hrad hlt' (hrad ▸ hlt') ▸ hR_Ω)
+  · exact hR_suf bA (hrad.symm ▸ hb) hgt (path_verts_getElem_congr hrad.symm hb (hrad.symm ▸ hb) ▸ hmem)
+
+private lemma rad_getD_eq {P_a R : Path} {bA bR : ℕ}
+    (hb : bA < P_a.verts.length) (hR : bR < R.verts.length) (hrad : R = P_a) (hbi : bA = bR) :
+    P_a.verts.getD bA 0 = R.verts[bR]'hR := by
+  rw [List.getD_eq_getElem _ _ hb]
+  exact (path_verts_getElem_congr hrad.symm hb (hrad.symm ▸ hb)).trans (by congr 1)
+
+private lemma planar_rect_eq_transfer
+    {S : Society} {R : Rendition} {T : TracedMap S R} {hR : R.IsRendition S}
+    {arcChoice : Fin R.cells.length → Bool} {s n : ℕ} {C : Fin s → Cycle}
+    {hN : T.IsNest hR C} {g : Fin s} {h2 : 2 ≤ 8 * n} {h4 : 4 ≤ 8 * n}
+    {rc₁ rc₂ : RingCropData T hR arcChoice hN g}
+    {Z₁ Z₂ : Finset ℕ}
+    {st₁ : DrawnIsolatedStrip rc₁.S_g Z₁ (8 * n) h2}
+    {st₂ : DrawnIsolatedStrip rc₂.S_g Z₂ (8 * n) h2}
+    {rect₁ : RetainedRectData rc₁.S_g Z₁ (8 * n) h4 st₁}
+    {rect₂ : RetainedRectData rc₂.S_g Z₂ (8 * n) h4 st₂}
+    {inG1 inG2 : List ℕ} {shift : ℕ}
+    (hrc : rc₁ = rc₂) (hZ : Z₁ = Z₂) (hst : HEq st₁ st₂) (hrect : HEq rect₁ rect₂)
+    (hrot₁ : rc₁.Ω_g.rotate shift =
+      [rc₁.emb.vEmb rect₁.x1] ++ rect₁.inX.map rc₁.emb.vEmb ++ [rc₁.emb.vEmb rect₁.xR] ++ inG1 ++
+      [rc₁.emb.vEmb rect₁.yR] ++ rect₁.inY.map rc₁.emb.vEmb ++ [rc₁.emb.vEmb rect₁.y1] ++ inG2) :
+    rc₁.emb.vEmb '' rect₁.V_rect = rc₂.emb.vEmb '' rect₂.V_rect ∧
+    rc₁.emb.eEmb '' rect₁.E_rect = rc₂.emb.eEmb '' rect₂.E_rect ∧
+    rc₂.Ω_g.rotate shift =
+      [rc₂.emb.vEmb rect₂.x1] ++ rect₂.inX.map rc₂.emb.vEmb ++ [rc₂.emb.vEmb rect₂.xR] ++ inG1 ++
+      [rc₂.emb.vEmb rect₂.yR] ++ rect₂.inY.map rc₂.emb.vEmb ++ [rc₂.emb.vEmb rect₂.y1] ++ inG2 ∧
+    [rc₁.emb.vEmb rect₁.xR] ++ rect₁.inR.map rc₁.emb.vEmb ++ [rc₁.emb.vEmb rect₁.yR] ++ inG1.reverse =
+      [rc₂.emb.vEmb rect₂.xR] ++ rect₂.inR.map rc₂.emb.vEmb ++ [rc₂.emb.vEmb rect₂.yR] ++ inG1.reverse ∧
+    [rc₁.emb.vEmb rect₁.y1] ++ rect₁.inL.map rc₁.emb.vEmb ++ [rc₁.emb.vEmb rect₁.x1] ++ inG2.reverse =
+      [rc₂.emb.vEmb rect₂.y1] ++ rect₂.inL.map rc₂.emb.vEmb ++ [rc₂.emb.vEmb rect₂.x1] ++ inG2.reverse := by
+  cases hrc; cases hZ; cases hst; cases hrect
+  exact ⟨rfl, rfl, hrot₁, rfl, rfl⟩
+
+private lemma planar_rb_peels_transfer
+    {S : Society} {R : Rendition} {T : TracedMap S R} {hR : R.IsRendition S}
+    {arcChoice : Fin R.cells.length → Bool} {s n : ℕ} {C : Fin s → Cycle}
+    {hN : T.IsNest hR C} {g : Fin s} {h2 : 2 ≤ 8 * n} {h4 : 4 ≤ 8 * n}
+    {rc₁ rc₂ : RingCropData T hR arcChoice hN g}
+    {Z₁ Z₂ : Finset ℕ}
+    {st₁ : DrawnIsolatedStrip rc₁.S_g Z₁ (8 * n) h2}
+    {st₂ : DrawnIsolatedStrip rc₂.S_g Z₂ (8 * n) h2}
+    {rect₁ : RetainedRectData rc₁.S_g Z₁ (8 * n) h4 st₁}
+    {rect₂ : RetainedRectData rc₂.S_g Z₂ (8 * n) h4 st₂}
+    {inG1 inG2 : List ℕ}
+    {rb₁ : RefinedPlanarBand T hR arcChoice hN g rc₁ h4 rect₁ inG1 inG2}
+    {rb₂ : RefinedPlanarBand T hR arcChoice hN g rc₂ h4 rect₂ inG1 inG2}
+    (hrc : rc₁ = rc₂) (hZ : Z₁ = Z₂) (hst : HEq st₁ st₂) (hrect : HEq rect₁ rect₂)
+    (hrb : HEq rb₁ rb₂)
+    (Γ1 Γ2 : Fin (3 * n + 2) → List (Fin rb₁.M_ref.F))
+    (sph0 sph1 sph0' sph1' : BandSphere S.graph n)
+    (D1 D2 : Fin (3 * n + 2) → Cycle)
+    (host host' : Rendition) (hole0 hole1 hole0' hole1' : ℕ)
+    (hsph0 : sph0' = sph0) (hsph1 : sph1' = sph1)
+    (hD0 : sph0.D = D1) (hD1 : sph1.D = D2)
+    (hhost : host' = host)
+    (hhole0 : hole0' = hole0) (hhole1 : hole1' = hole1)
+    (hpieces : ∀ i, PieceChordMatch S.graph rb₁.M_ref rb₁.surfCells rb₁.surfRefs (D1 i) (Γ1 i) ∧
+      PieceChordMatch S.graph rb₁.M_ref rb₁.surfCells rb₁.surfRefs (D2 i) (Γ2 i))
+    (hΓ_props : ∀ i, rb₁.M_ref.IsCycle (Γ1 i) ∧ rb₁.M_ref.IsCycle (Γ2 i) ∧
+      (∀ f ∈ Γ1 i, (∃ v ∈ (D1 i).verts, rb₁.M_ref.lab f = some v) ∧
+        ∃ v ∈ (D1 i).verts, rb₁.M_ref.lab (rb₁.M_ref.t0 f) = some v) ∧
+      (∀ f ∈ Γ2 i, (∃ v ∈ (D2 i).verts, rb₁.M_ref.lab f = some v) ∧
+        ∃ v ∈ (D2 i).verts, rb₁.M_ref.lab (rb₁.M_ref.t0 f) = some v) ∧
+      (∀ v, (∃ f ∈ Γ1 i, rb₁.M_ref.lab f = some v) ↔ v ∈ (D1 i).verts ∧ rb₁.M_ref.IsNode v) ∧
+      (∀ v, (∃ f ∈ Γ2 i, rb₁.M_ref.lab f = some v) ↔ v ∈ (D2 i).verts ∧ rb₁.M_ref.IsNode v))
+    (peel0 : PlanarSpherePeelExplicit S.graph n rb₁.M_ref rb₁.f_open₁ rb₁.outer_ref
+      rb₁.surfCells rb₁.surfRefs Γ1 (Γ2 (BandSphere.top n)) sph0)
+    (peel1 : PlanarSpherePeelExplicit S.graph n rb₁.M_ref rb₁.f_open₂ rb₁.outer_ref
+      rb₁.surfCells rb₁.surfRefs Γ2 (Γ1 (BandSphere.top n)) sph1)
+    (peelHost : PlanarHostPeelExplicit rb₁.M_ref rb₁.outer_ref rb₁.surfCells rb₁.surfRefs
+      (Γ1 (BandSphere.top n)) (Γ2 (BandSphere.top n))
+      sph0.topList sph1.topList host hole0 hole1) :
+    ∃ (Γ1' Γ2' : Fin (3 * n + 2) → List (Fin rb₂.M_ref.F)),
+      (∀ i : Fin (3 * n + 2),
+        PieceChordMatch S.graph rb₂.M_ref rb₂.surfCells rb₂.surfRefs (sph0'.D i) (Γ1' i) ∧
+        PieceChordMatch S.graph rb₂.M_ref rb₂.surfCells rb₂.surfRefs (sph1'.D i) (Γ2' i) ∧
+        rb₂.M_ref.IsCycle (Γ1' i) ∧ rb₂.M_ref.IsCycle (Γ2' i) ∧
+        (∀ v, (∃ f ∈ Γ1' i, rb₂.M_ref.lab f = some v) ↔ v ∈ (sph0'.D i).verts ∧ rb₂.M_ref.IsNode v) ∧
+        (∀ v, (∃ f ∈ Γ2' i, rb₂.M_ref.lab f = some v) ↔ v ∈ (sph1'.D i).verts ∧ rb₂.M_ref.IsNode v) ∧
+        (∀ f ∈ Γ1' i, (∃ v ∈ (sph0'.D i).verts, rb₂.M_ref.lab f = some v) ∧
+          ∃ v ∈ (sph0'.D i).verts, rb₂.M_ref.lab (rb₂.M_ref.t0 f) = some v) ∧
+        (∀ f ∈ Γ2' i, (∃ v ∈ (sph1'.D i).verts, rb₂.M_ref.lab f = some v) ∧
+          ∃ v ∈ (sph1'.D i).verts, rb₂.M_ref.lab (rb₂.M_ref.t0 f) = some v)) ∧
+      Nonempty (PlanarSpherePeelExplicit S.graph n rb₂.M_ref rb₂.f_open₁ rb₂.outer_ref
+        rb₂.surfCells rb₂.surfRefs Γ1' (Γ2' (BandSphere.top n)) sph0') ∧
+      Nonempty (PlanarSpherePeelExplicit S.graph n rb₂.M_ref rb₂.f_open₂ rb₂.outer_ref
+        rb₂.surfCells rb₂.surfRefs Γ2' (Γ1' (BandSphere.top n)) sph1') ∧
+      Nonempty (PlanarHostPeelExplicit rb₂.M_ref rb₂.outer_ref rb₂.surfCells rb₂.surfRefs
+        (Γ1' (BandSphere.top n)) (Γ2' (BandSphere.top n))
+        sph0'.topList sph1'.topList host' hole0' hole1') := by
+  cases hrc; cases hZ; cases hst; cases hrect
+  cases eq_of_heq hrb; cases hsph0; cases hsph1; cases hhost
+  cases hhole0; cases hhole1
+  refine ⟨Γ1, Γ2, fun i => ?_, ⟨peel0⟩, ⟨peel1⟩, ⟨peelHost⟩⟩
+  rw [hD0, hD1]
+  have hp := hpieces i; have hg := hΓ_props i
+  exact ⟨hp.1, hp.2, hg.1, hg.2.1, hg.2.2.2.2.1, hg.2.2.2.2.2, hg.2.2.1, hg.2.2.2.1⟩
 
 /-- Assemble a `PlanarGiven` directly from a `PlanarBandSphereBundle` `b`, preserving `b.Vout`,
 `b.Eout`, `b.sph`, `b.host`, `b.hole`, `b.rev`, and `out.Z1`, `out.sel` verbatim. -/
@@ -381,141 +516,69 @@ private theorem planarGiven_of_bundle
     rev := b.rev, hole_ports := b.hole_ports, hole_verts := b.hole_verts, hole_edges := b.hole_edges
     top_order := fun o w hw => by
       let r_top : Fin s := ⟨g_val + top.1 + 1, by have := bandStep_g_room hn hc; dsimp [top, BandSphere.top]; wr_omega⟩
+      have hring_eq : (⟨g_val + 1 + top.1, planarMergeRingLt top.2 (bandStep_g_room hn hc)⟩ : Fin s) = r_top :=
+        Fin.ext (by dsimp [r_top]; wr_omega)
       rcases fin2_cases o with rfl | rfl
-      · have hex : ∀ j : Fin inp.g1, ∃ v, v ∈ ((inp.radG1 j).subpath 0 (out.fg1 j)).verts ∧
-            v ∈ (out.D1 top).verts ∧ out.rbm.rb.M_ref.IsNode v := fun j => by
-          obtain ⟨q, hqlt, hqC, hqN⟩ := radial_hits_ring_node T hR hCyl arcChoice hs hN (inp.hG1_orth j) r_top
-          have hring_eq : (⟨g_val + 1 + top.1, planarMergeRingLt top.2 (bandStep_g_room hn hc)⟩ : Fin s) = r_top := Fin.ext (by dsimp [r_top]; wr_omega)
-          have hmem := ((out.hG1_trim j).2.2.2.2 top).2.1 _ |>.mpr ⟨List.getElem_mem hqlt, hring_eq.symm ▸ hqC⟩
-          have hOg := (out.hG1_trim j).2.2.2.1.2.2.2.1 _ hmem.1
-          have hiff := b.hnode_Og_iff 0 _ hOg (b.hD0_eq.symm ▸ hmem.2)
-          exact ⟨_, hmem.1, hmem.2, hiff.2.mpr (hiff.1.mp hqN)⟩
-        let w_all : Fin inp.g1 → ℕ := fun j =>
-          if h : ∃ k : Fin (nG o0), idx0 k = j then w h.choose else (hex j).choose
-        have hw_all : ∀ j, w_all j ∈ ((inp.radG1 j).subpath 0 (out.fg1 j)).verts ∧
-            w_all j ∈ (out.D1 top).verts ∧ out.rbm.rb.M_ref.IsNode (w_all j) := fun j => by
-          dsimp only [w_all]; split_ifs with h
-          · have hwk := hw h.choose; have hkj : idx0 h.choose = j := h.choose_spec
-            have hsub : ((P (gap o0 h.choose)).subpath 0 (cut o0 h.choose)).verts =
-                ((inp.radG1 (idx0 h.choose)).subpath 0 (out.fg1 (idx0 h.choose))).verts := by rw [hrad0_eq h.choose]
-            have h1 : w h.choose ∈ ((inp.radG1 (idx0 h.choose)).subpath 0 (out.fg1 (idx0 h.choose))).verts := hsub ▸ hwk.1
-            have h2 : w h.choose ∈ (out.D1 top).verts := b.hD0_eq ▸ hwk.2.1
-            have hOg := (out.hG1_trim (idx0 h.choose)).2.2.2.1.2.2.2.1 _ h1
-            have h1j : w h.choose ∈ ((inp.radG1 j).subpath 0 (out.fg1 j)).verts :=
-              Eq.mp (congrArg (fun x => w h.choose ∈ ((inp.radG1 x).subpath 0 (out.fg1 x)).verts) hkj) h1
-            exact ⟨h1j, h2, (b.hnode_Og_iff 0 _ hOg hwk.2.1).2.mpr hwk.2.2⟩
-          · exact (hex j).choose_spec
-        have hsub1 : (List.ofFn w).Sublist (List.ofFn w_all) := by
-          have heq : List.ofFn w = List.ofFn fun k : Fin (nG o0) => w_all (idx0 k) := by
-            apply List.ext_getElem (by rw [List.length_ofFn, List.length_ofFn]; rfl); intro k hk _
-            have hk' : k < nG o0 := by rw [List.length_ofFn] at hk; exact hk
-            simp only [List.getElem_ofFn, w_all]
-            have hexk : ∃ k' : Fin (nG o0), idx0 k' = idx0 ⟨k, hk'⟩ := ⟨⟨k, hk'⟩, rfl⟩
-            simp only [hexk, ↓reduceDIte]
-            exact congrArg w (Fin.ext (congrArg Fin.val (hidx0_mono.injective hexk.choose_spec).symm))
-          rw [heq]; exact sublist_ofFn_strictMono idx0 hidx0_mono w_all
-        rw [b.hole_ports 0, b.hrev0, b.htopList0_eq]
-        simpa using hsub1.trans ((out.hG_ord top).1 w_all hw_all)
-      · have hex : ∀ j : Fin inp.g2, ∃ v, v ∈ ((inp.radG2 j).subpath 0 (out.fg2 j)).verts ∧
-            v ∈ (out.D2 top).verts ∧ out.rbm.rb.M_ref.IsNode v := fun j => by
-          obtain ⟨q, hqlt, hqC, hqN⟩ := radial_hits_ring_node T hR hCyl arcChoice hs hN (inp.hG2_orth j) r_top
-          have hring_eq : (⟨g_val + 1 + top.1, planarMergeRingLt top.2 (bandStep_g_room hn hc)⟩ : Fin s) = r_top := Fin.ext (by dsimp [r_top]; wr_omega)
-          have hmem := ((out.hG2_trim j).2.2.2.2 top).2.1 _ |>.mpr ⟨List.getElem_mem hqlt, hring_eq.symm ▸ hqC⟩
-          have hOg := (out.hG2_trim j).2.2.2.1.2.2.2.1 _ hmem.1
-          have hiff := b.hnode_Og_iff 1 _ hOg (b.hD1_eq.symm ▸ hmem.2)
-          exact ⟨_, hmem.1, hmem.2, hiff.2.mpr (hiff.1.mp hqN)⟩
-        let w_all : Fin inp.g2 → ℕ := fun j =>
-          if h : ∃ k : Fin (nG o1), idx1 k = j then w h.choose else (hex j).choose
-        have hw_all : ∀ j, w_all j ∈ ((inp.radG2 j).subpath 0 (out.fg2 j)).verts ∧
-            w_all j ∈ (out.D2 top).verts ∧ out.rbm.rb.M_ref.IsNode (w_all j) := fun j => by
-          dsimp only [w_all]; split_ifs with h
-          · have hwk := hw h.choose; have hkj : idx1 h.choose = j := h.choose_spec
-            have hsub : ((P (gap o1 h.choose)).subpath 0 (cut o1 h.choose)).verts =
-                ((inp.radG2 (idx1 h.choose)).subpath 0 (out.fg2 (idx1 h.choose))).verts := by rw [hrad1_eq h.choose]
-            have h1 : w h.choose ∈ ((inp.radG2 (idx1 h.choose)).subpath 0 (out.fg2 (idx1 h.choose))).verts := hsub ▸ hwk.1
-            have h2 : w h.choose ∈ (out.D2 top).verts := b.hD1_eq ▸ hwk.2.1
-            have hOg := (out.hG2_trim (idx1 h.choose)).2.2.2.1.2.2.2.1 _ h1
-            have h1j : w h.choose ∈ ((inp.radG2 j).subpath 0 (out.fg2 j)).verts :=
-              Eq.mp (congrArg (fun x => w h.choose ∈ ((inp.radG2 x).subpath 0 (out.fg2 x)).verts) hkj) h1
-            exact ⟨h1j, h2, (b.hnode_Og_iff 1 _ hOg hwk.2.1).2.mpr hwk.2.2⟩
-          · exact (hex j).choose_spec
-        have hsub1 : (List.ofFn w).Sublist (List.ofFn w_all) := by
-          have heq : List.ofFn w = List.ofFn fun k : Fin (nG o1) => w_all (idx1 k) := by
-            apply List.ext_getElem (by rw [List.length_ofFn, List.length_ofFn]; rfl); intro k hk _
-            have hk' : k < nG o1 := by rw [List.length_ofFn] at hk; exact hk
-            simp only [List.getElem_ofFn, w_all]
-            have hexk : ∃ k' : Fin (nG o1), idx1 k' = idx1 ⟨k, hk'⟩ := ⟨⟨k, hk'⟩, rfl⟩
-            simp only [hexk, ↓reduceDIte]
-            exact congrArg w (Fin.ext (congrArg Fin.val (hidx1_mono.injective hexk.choose_spec).symm))
-          rw [heq]; exact sublist_ofFn_strictMono idx1 hidx1_mono w_all
-        have hsub2 : (List.ofFn w_all).Sublist (((out.Γ2 top).map fun c => (out.rbm.rb.M_ref.lab c).getD 0).reverse) := by
-          simpa using List.reverse_sublist.mpr ((out.hG_ord top).2 w_all hw_all)
-        rw [b.hole_ports 1, b.hrev1, b.htopList1_eq]
-        simpa using hsub1.trans hsub2 }
+      · rw [b.hole_ports 0, b.hrev0, b.htopList0_eq]
+        refine sublist_of_gap_embed idx0 hidx0_mono
+          (P := fun j v => v ∈ ((inp.radG1 j).subpath 0 (out.fg1 j)).verts ∧
+            v ∈ (out.D1 top).verts ∧ out.rbm.rb.M_ref.IsNode v)
+          (fun j => by
+            obtain ⟨q, hqlt, hqC, hqN⟩ := radial_hits_ring_node T hR hCyl arcChoice hs hN (inp.hG1_orth j) r_top
+            have hmem := ((out.hG1_trim j).2.2.2.2 top).2.1 _ |>.mpr ⟨List.getElem_mem hqlt, hring_eq.symm ▸ hqC⟩
+            have hOg := (out.hG1_trim j).2.2.2.1.2.2.2.1 _ hmem.1
+            have hiff := b.hnode_Og_iff 0 _ hOg (b.hD0_eq.symm ▸ hmem.2)
+            exact ⟨_, hmem.1, hmem.2, hiff.2.mpr (hiff.1.mp hqN)⟩)
+          (fun w_all hw_all => by simpa using (out.hG_ord top).1 w_all hw_all) w (fun k => by
+            have hwk := hw k
+            have h1 : w k ∈ ((inp.radG1 (idx0 k)).subpath 0 (out.fg1 (idx0 k))).verts :=
+              (congrArg (fun p => (p.subpath 0 (out.fg1 (idx0 k))).verts) (hrad0_eq k)).symm ▸ hwk.1
+            have hOg := (out.hG1_trim (idx0 k)).2.2.2.1.2.2.2.1 _ h1
+            exact ⟨h1, b.hD0_eq ▸ hwk.2.1, (b.hnode_Og_iff 0 _ hOg hwk.2.1).2.mpr hwk.2.2⟩)
+      · rw [b.hole_ports 1, b.hrev1, b.htopList1_eq]
+        refine sublist_of_gap_embed idx1 hidx1_mono
+          (P := fun j v => v ∈ ((inp.radG2 j).subpath 0 (out.fg2 j)).verts ∧
+            v ∈ (out.D2 top).verts ∧ out.rbm.rb.M_ref.IsNode v)
+          (fun j => by
+            obtain ⟨q, hqlt, hqC, hqN⟩ := radial_hits_ring_node T hR hCyl arcChoice hs hN (inp.hG2_orth j) r_top
+            have hmem := ((out.hG2_trim j).2.2.2.2 top).2.1 _ |>.mpr ⟨List.getElem_mem hqlt, hring_eq.symm ▸ hqC⟩
+            have hOg := (out.hG2_trim j).2.2.2.1.2.2.2.1 _ hmem.1
+            have hiff := b.hnode_Og_iff 1 _ hOg (b.hD1_eq.symm ▸ hmem.2)
+            exact ⟨_, hmem.1, hmem.2, hiff.2.mpr (hiff.1.mp hqN)⟩)
+          (fun w_all hw_all => by simpa using List.reverse_sublist.mpr ((out.hG_ord top).2 w_all hw_all)) w (fun k => by
+            have hwk := hw k
+            have h1 : w k ∈ ((inp.radG2 (idx1 k)).subpath 0 (out.fg2 (idx1 k))).verts :=
+              (congrArg (fun p => (p.subpath 0 (out.fg2 (idx1 k))).verts) (hrad1_eq k)).symm ▸ hwk.1
+            have hOg := (out.hG2_trim (idx1 k)).2.2.2.1.2.2.2.1 _ h1
+            exact ⟨h1, b.hD1_eq ▸ hwk.2.1, (b.hnode_Og_iff 1 _ hOg hwk.2.1).2.mpr hwk.2.2⟩) }
   refine ⟨PlanarGiven.ofBandSphereData d, rfl, rfl, rfl, rfl, fun _ => rfl, rfl, fun _ => rfl,
     fun _ => rfl, fun _ _ => rfl, fun _ => rfl, fun o w hw => ?_⟩
   let r_top : Fin s := ⟨g_val + top.1 + 1, by have := bandStep_g_room hn hc; dsimp [top, BandSphere.top]; wr_omega⟩
+  have hring_eq : (⟨g_val + 1 + top.1, planarMergeRingLt top.2 (bandStep_g_room hn hc)⟩ : Fin s) = r_top :=
+    Fin.ext (by dsimp [r_top]; wr_omega)
   rcases fin2_cases o with rfl | rfl
-  · have hex : ∀ j : Fin inp.g1, ∃ v, v ∈ ((inp.radG1 j).subpath 0 (out.fg1 j)).verts ∧ v ∈ (out.D1 top).verts := fun j => by
-      obtain ⟨q, hqlt, hqC, _⟩ := radial_hits_ring_node T hR hCyl arcChoice hs hN (inp.hG1_orth j) r_top
-      have hring_eq : (⟨g_val + 1 + top.1, planarMergeRingLt top.2 (bandStep_g_room hn hc)⟩ : Fin s) = r_top := Fin.ext (by dsimp [r_top]; wr_omega)
-      have hmem := ((out.hG1_trim j).2.2.2.2 top).2.1 _ |>.mpr ⟨List.getElem_mem hqlt, hring_eq.symm ▸ hqC⟩
-      exact ⟨_, hmem.1, hmem.2⟩
-    let w_all : Fin inp.g1 → ℕ := fun j =>
-      if h : ∃ k : Fin (nG o0), idx0 k = j then w h.choose else (hex j).choose
-    have hw_all : ∀ j, w_all j ∈ ((inp.radG1 j).subpath 0 (out.fg1 j)).verts ∧ w_all j ∈ (out.D1 top).verts := fun j => by
-      dsimp only [w_all]; split_ifs with h
-      · have hwk := hw h.choose; have hkj : idx0 h.choose = j := h.choose_spec
-        have hsub : ((P (gap o0 h.choose)).subpath 0 (cut o0 h.choose)).verts =
-            ((inp.radG1 (idx0 h.choose)).subpath 0 (out.fg1 (idx0 h.choose))).verts := by rw [hrad0_eq h.choose]
-        have h1 : w h.choose ∈ ((inp.radG1 (idx0 h.choose)).subpath 0 (out.fg1 (idx0 h.choose))).verts := hsub ▸ hwk.1
-        have h2 : w h.choose ∈ (out.D1 top).verts := b.hD0_eq ▸ hwk.2
-        have h1j : w h.choose ∈ ((inp.radG1 j).subpath 0 (out.fg1 j)).verts :=
-          Eq.mp (congrArg (fun x => w h.choose ∈ ((inp.radG1 x).subpath 0 (out.fg1 x)).verts) hkj) h1
-        exact ⟨h1j, h2⟩
-      · exact (hex j).choose_spec
-    have hsub1 : (List.ofFn w).Sublist (List.ofFn w_all) := by
-      have heq : List.ofFn w = List.ofFn fun k : Fin (nG o0) => w_all (idx0 k) := by
-        apply List.ext_getElem (by rw [List.length_ofFn, List.length_ofFn]; rfl); intro k hk _
-        have hk' : k < nG o0 := by rw [List.length_ofFn] at hk; exact hk
-        simp only [List.getElem_ofFn, w_all]
-        have hexk : ∃ k' : Fin (nG o0), idx0 k' = idx0 ⟨k, hk'⟩ := ⟨⟨k, hk'⟩, rfl⟩
-        simp only [hexk, ↓reduceDIte]
-        exact congrArg w (Fin.ext (congrArg Fin.val (hidx0_mono.injective hexk.choose_spec).symm))
-      rw [heq]; exact sublist_ofFn_strictMono idx0 hidx0_mono w_all
-    change (List.ofFn w).Sublist ((b.sph 0).D top).verts
+  · change (List.ofFn w).Sublist ((b.sph 0).D top).verts
     rw [b.hD0_eq]
-    exact hsub1.trans (hgap_D_sub.1 w_all hw_all)
-  · have hex : ∀ j : Fin inp.g2, ∃ v, v ∈ ((inp.radG2 j).subpath 0 (out.fg2 j)).verts ∧ v ∈ (out.D2 top).verts := fun j => by
-      obtain ⟨q, hqlt, hqC, _⟩ := radial_hits_ring_node T hR hCyl arcChoice hs hN (inp.hG2_orth j) r_top
-      have hring_eq : (⟨g_val + 1 + top.1, planarMergeRingLt top.2 (bandStep_g_room hn hc)⟩ : Fin s) = r_top := Fin.ext (by dsimp [r_top]; wr_omega)
-      have hmem := ((out.hG2_trim j).2.2.2.2 top).2.1 _ |>.mpr ⟨List.getElem_mem hqlt, hring_eq.symm ▸ hqC⟩
-      exact ⟨_, hmem.1, hmem.2⟩
-    let w_all : Fin inp.g2 → ℕ := fun j =>
-      if h : ∃ k : Fin (nG o1), idx1 k = j then w h.choose else (hex j).choose
-    have hw_all : ∀ j, w_all j ∈ ((inp.radG2 j).subpath 0 (out.fg2 j)).verts ∧ w_all j ∈ (out.D2 top).verts := fun j => by
-      dsimp only [w_all]; split_ifs with h
-      · have hwk := hw h.choose; have hkj : idx1 h.choose = j := h.choose_spec
-        have hsub : ((P (gap o1 h.choose)).subpath 0 (cut o1 h.choose)).verts =
-            ((inp.radG2 (idx1 h.choose)).subpath 0 (out.fg2 (idx1 h.choose))).verts := by rw [hrad1_eq h.choose]
-        have h1 : w h.choose ∈ ((inp.radG2 (idx1 h.choose)).subpath 0 (out.fg2 (idx1 h.choose))).verts := hsub ▸ hwk.1
-        have h2 : w h.choose ∈ (out.D2 top).verts := b.hD1_eq ▸ hwk.2
-        have h1j : w h.choose ∈ ((inp.radG2 j).subpath 0 (out.fg2 j)).verts :=
-          Eq.mp (congrArg (fun x => w h.choose ∈ ((inp.radG2 x).subpath 0 (out.fg2 x)).verts) hkj) h1
-        exact ⟨h1j, h2⟩
-      · exact (hex j).choose_spec
-    have hsub1 : (List.ofFn w).Sublist (List.ofFn w_all) := by
-      have heq : List.ofFn w = List.ofFn fun k : Fin (nG o1) => w_all (idx1 k) := by
-        apply List.ext_getElem (by rw [List.length_ofFn, List.length_ofFn]; rfl); intro k hk _
-        have hk' : k < nG o1 := by rw [List.length_ofFn] at hk; exact hk
-        simp only [List.getElem_ofFn, w_all]
-        have hexk : ∃ k' : Fin (nG o1), idx1 k' = idx1 ⟨k, hk'⟩ := ⟨⟨k, hk'⟩, rfl⟩
-        simp only [hexk, ↓reduceDIte]
-        exact congrArg w (Fin.ext (congrArg Fin.val (hidx1_mono.injective hexk.choose_spec).symm))
-      rw [heq]; exact sublist_ofFn_strictMono idx1 hidx1_mono w_all
-    change (List.ofFn w).Sublist ((b.sph 1).D top).verts
+    exact sublist_of_gap_embed idx0 hidx0_mono
+      (P := fun j v => v ∈ ((inp.radG1 j).subpath 0 (out.fg1 j)).verts ∧ v ∈ (out.D1 top).verts)
+      (fun j => by
+        obtain ⟨q, hqlt, hqC, _⟩ := radial_hits_ring_node T hR hCyl arcChoice hs hN (inp.hG1_orth j) r_top
+        have hmem := ((out.hG1_trim j).2.2.2.2 top).2.1 _ |>.mpr ⟨List.getElem_mem hqlt, hring_eq.symm ▸ hqC⟩
+        exact ⟨_, hmem.1, hmem.2⟩)
+      hgap_D_sub.1 w (fun k => ⟨by
+        have h1 : w k ∈ ((P (gap o0 k)).subpath 0 (out.fg1 (idx0 k))).verts := (hw k).1
+        rwa [hrad0_eq k], b.hD0_eq ▸ (hw k).2⟩)
+  · change (List.ofFn w).Sublist ((b.sph 1).D top).verts
     rw [b.hD1_eq]
-    exact hsub1.trans (hgap_D_sub.2 w_all hw_all)
+    exact sublist_of_gap_embed idx1 hidx1_mono
+      (P := fun j v => v ∈ ((inp.radG2 j).subpath 0 (out.fg2 j)).verts ∧ v ∈ (out.D2 top).verts)
+      (fun j => by
+        obtain ⟨q, hqlt, hqC, _⟩ := radial_hits_ring_node T hR hCyl arcChoice hs hN (inp.hG2_orth j) r_top
+        have hmem := ((out.hG2_trim j).2.2.2.2 top).2.1 _ |>.mpr ⟨List.getElem_mem hqlt, hring_eq.symm ▸ hqC⟩
+        exact ⟨_, hmem.1, hmem.2⟩)
+      hgap_D_sub.2 w (fun k => ⟨by
+        have h1 : w k ∈ ((P (gap o1 k)).subpath 0 (out.fg2 (idx1 k))).verts := (hw k).1
+        rwa [hrad1_eq k], b.hD1_eq ▸ (hw k).2⟩)
 
 public section
 
@@ -680,78 +743,38 @@ theorem PlanarGiven.ofChoices_detSkel
     exact pre.bR_eq_of_last j (hja.symm ▸ hb)
       (path_verts_getElem_congr hja (hja.symm ▸ hb) hb ▸ hmem)
       (fun k hk hlt => path_verts_getElem_congr hja hk (hja ▸ hk) ▸ hsuf k (hja ▸ hk) hlt)
-  have hbX0_eq : ∀ i : Fin r, bRay (blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩) = pre.bX0 i := by
-    intro i; obtain ⟨hb, hmem, hsuf⟩ := hbRay (blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩)
-    have hrad := inp.hradX₀_eq i
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have hlt' := Nat.lt_of_succ_lt (pre.hbX0 i)
-      exact hsuf (pre.bX0 i) (hrad ▸ hlt') hlt (path_verts_getElem_congr hrad hlt' (hrad ▸ hlt') ▸ pre.hbX0_Ω i)
-    · exact pre.hbX0_suf i _ (hrad.symm ▸ hb) hgt (path_verts_getElem_congr hrad.symm hb (hrad.symm ▸ hb) ▸ hmem)
-  have hbY0_eq : ∀ i : Fin r, bRay (blk ⟨2 * r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩) = pre.bY0 i := by
-    intro i; obtain ⟨hb, hmem, hsuf⟩ := hbRay (blk ⟨2 * r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩)
-    have hrad := inp.hradY₀_eq i
-    by_contra hne
-    rcases lt_or_gt_of_ne hne with hlt | hgt
-    · have hlt' := Nat.lt_of_succ_lt (pre.hbY0 i)
-      exact hsuf (pre.bY0 i) (hrad ▸ hlt') hlt (path_verts_getElem_congr hrad hlt' (hrad ▸ hlt') ▸ pre.hbY0_Ω i)
-    · exact pre.hbY0_suf i _ (hrad.symm ▸ hb) hgt (path_verts_getElem_congr hrad.symm hb (hrad.symm ▸ hb) ▸ hmem)
+  have hbX0_eq : ∀ i : Fin r, bRay (blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩) = pre.bX0 i :=
+    fun i => bRay_eq_of_last (hbRay _) (pre.hbX0 i) (pre.hbX0_Ω i) (pre.hbX0_suf i) (inp.hradX₀_eq i)
+  have hbY0_eq : ∀ i : Fin r, bRay (blk ⟨2 * r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩) = pre.bY0 i :=
+    fun i => bRay_eq_of_last (hbRay _) (pre.hbY0 i) (pre.hbY0_Ω i) (pre.hbY0_suf i) (inp.hradY₀_eq i)
+  have hx0_eq : (P (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
+      (bRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)) 0 = pre.x0_v := by
+    rw [pre.hx0_v]
+    exact rad_getD_eq (hbRay _).1 (Nat.lt_of_succ_lt (pre.hbX0 ⟨0, hr_pos⟩))
+      (inp.hradX₀_eq ⟨0, hr_pos⟩) (hbX0_eq ⟨0, hr_pos⟩)
   have hX_eq : planarCropBankX hr_pos P blk rc.Ω_g bRay = pre.X_g := by
-    have hx0 : (P (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
-        (bRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)) 0 = pre.x0_v := by
-      rw [pre.hx0_v]; have hb0 := (hbRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).1
-      rw [List.getD_eq_getElem _ _ hb0]
-      have hrad := inp.hradX₀_eq ⟨0, hr_pos⟩; have hbi := hbX0_eq ⟨0, hr_pos⟩
-      calc (P (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).verts[bRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)]'hb0
-          = (inp.radX₀ ⟨0, hr_pos⟩).verts[bRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)]'(hrad.symm ▸ hb0) :=
-            path_verts_getElem_congr hrad.symm hb0 (hrad.symm ▸ hb0)
-        _ = (inp.radX₀ ⟨0, hr_pos⟩).verts[pre.bX0 ⟨0, hr_pos⟩]'(Nat.lt_of_succ_lt (pre.hbX0 ⟨0, hr_pos⟩)) := by congr 1
-    have hxM : (P (blk ⟨r - 1, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
-        (bRay (blk ⟨r - 1, by simp [BandKind.blocks]; wr_omega⟩)) 0 =
-        (inp.radX₀ ⟨r - 1, by wr_omega⟩).verts[pre.bX0 ⟨r - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt (pre.hbX0 ⟨r - 1, by wr_omega⟩)) := by
-      have hbM := (hbRay (blk ⟨r - 1, by simp [BandKind.blocks]; wr_omega⟩)).1
-      rw [List.getD_eq_getElem _ _ hbM]
-      have hrad := inp.hradX₀_eq ⟨r - 1, by wr_omega⟩; have hbi := hbX0_eq ⟨r - 1, by wr_omega⟩
-      calc (P (blk ⟨r - 1, by simp [BandKind.blocks]; wr_omega⟩)).verts[bRay (blk ⟨r - 1, by simp [BandKind.blocks]; wr_omega⟩)]'hbM
-          = (inp.radX₀ ⟨r - 1, by wr_omega⟩).verts[bRay (blk ⟨r - 1, by simp [BandKind.blocks]; wr_omega⟩)]'(hrad.symm ▸ hbM) :=
-            path_verts_getElem_congr hrad.symm hbM (hrad.symm ▸ hbM)
-        _ = (inp.radX₀ ⟨r - 1, by wr_omega⟩).verts[pre.bX0 ⟨r - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt (pre.hbX0 ⟨r - 1, by wr_omega⟩)) := by congr 1
-    rw [pre.hXg_eq]; unfold planarCropBankX; dsimp only; rw [hx0, hxM]
+    have hxM := rad_getD_eq (hbRay (blk ⟨r - 1, by simp [BandKind.blocks]; wr_omega⟩)).1
+      (Nat.lt_of_succ_lt (pre.hbX0 ⟨r - 1, by wr_omega⟩))
+      (inp.hradX₀_eq ⟨r - 1, by wr_omega⟩) (hbX0_eq ⟨r - 1, by wr_omega⟩)
+    rw [pre.hXg_eq]; unfold planarCropBankX; dsimp only; rw [hx0_eq, hxM]
   have hY_eq : planarCropBankY hr_pos P blk rc.Ω_g bRay = pre.Y_g := by
-    have hx0 : (P (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
-        (bRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)) 0 = pre.x0_v := by
-      rw [pre.hx0_v]; have hb0 := (hbRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).1
-      rw [List.getD_eq_getElem _ _ hb0]
-      have hrad := inp.hradX₀_eq ⟨0, hr_pos⟩; have hbi := hbX0_eq ⟨0, hr_pos⟩
-      calc (P (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).verts[bRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)]'hb0
-          = (inp.radX₀ ⟨0, hr_pos⟩).verts[bRay (blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)]'(hrad.symm ▸ hb0) :=
-            path_verts_getElem_congr hrad.symm hb0 (hrad.symm ▸ hb0)
-        _ = (inp.radX₀ ⟨0, hr_pos⟩).verts[pre.bX0 ⟨0, hr_pos⟩]'(Nat.lt_of_succ_lt (pre.hbX0 ⟨0, hr_pos⟩)) := by congr 1
+    have hidxM : (⟨r, by simp [BandKind.blocks]; wr_omega⟩ : Fin (BandKind.planar.blocks * r)) =
+        ⟨2 * r - 1 - (r - 1), by simp [BandKind.blocks]; wr_omega⟩ := Fin.ext (by dsimp; wr_omega)
     have hyM : (P (blk ⟨r, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
         (bRay (blk ⟨r, by simp [BandKind.blocks]; wr_omega⟩)) 0 =
         (inp.radY₀ ⟨r - 1, by wr_omega⟩).verts[pre.bY0 ⟨r - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt (pre.hbY0 ⟨r - 1, by wr_omega⟩)) := by
-      have hidx : (⟨r, by simp [BandKind.blocks]; wr_omega⟩ : Fin (BandKind.planar.blocks * r)) =
-          ⟨2 * r - 1 - (r - 1), by simp [BandKind.blocks]; wr_omega⟩ := Fin.ext (by dsimp; wr_omega)
-      rw [hidx]; have hbM := (hbRay (blk ⟨2 * r - 1 - (r - 1), by simp [BandKind.blocks]; wr_omega⟩)).1
-      rw [List.getD_eq_getElem _ _ hbM]
-      have hrad := inp.hradY₀_eq ⟨r - 1, by wr_omega⟩; have hbi := hbY0_eq ⟨r - 1, by wr_omega⟩
-      calc (P (blk ⟨2 * r - 1 - (r - 1), by simp [BandKind.blocks]; wr_omega⟩)).verts[bRay (blk ⟨2 * r - 1 - (r - 1), by simp [BandKind.blocks]; wr_omega⟩)]'hbM
-          = (inp.radY₀ ⟨r - 1, by wr_omega⟩).verts[bRay (blk ⟨2 * r - 1 - (r - 1), by simp [BandKind.blocks]; wr_omega⟩)]'(hrad.symm ▸ hbM) :=
-            path_verts_getElem_congr hrad.symm hbM (hrad.symm ▸ hbM)
-        _ = (inp.radY₀ ⟨r - 1, by wr_omega⟩).verts[pre.bY0 ⟨r - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt (pre.hbY0 ⟨r - 1, by wr_omega⟩)) := by congr 1
+      rw [hidxM]
+      exact rad_getD_eq (hbRay _).1 (Nat.lt_of_succ_lt (pre.hbY0 ⟨r - 1, by wr_omega⟩))
+        (inp.hradY₀_eq ⟨r - 1, by wr_omega⟩) (hbY0_eq ⟨r - 1, by wr_omega⟩)
+    have hidx0 : (⟨2 * r - 1, by simp [BandKind.blocks]; wr_omega⟩ : Fin (BandKind.planar.blocks * r)) =
+        ⟨2 * r - 1 - 0, by simp [BandKind.blocks]; wr_omega⟩ := Fin.ext rfl
     have hy0 : (P (blk ⟨2 * r - 1, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
         (bRay (blk ⟨2 * r - 1, by simp [BandKind.blocks]; wr_omega⟩)) 0 =
         (inp.radY₀ ⟨0, hr_pos⟩).verts[pre.bY0 ⟨0, hr_pos⟩]'(Nat.lt_of_succ_lt (pre.hbY0 ⟨0, hr_pos⟩)) := by
-      have hidx : (⟨2 * r - 1, by simp [BandKind.blocks]; wr_omega⟩ : Fin (BandKind.planar.blocks * r)) =
-          ⟨2 * r - 1 - 0, by simp [BandKind.blocks]; wr_omega⟩ := Fin.ext rfl
-      rw [hidx]; have hb0 := (hbRay (blk ⟨2 * r - 1 - 0, by simp [BandKind.blocks]; wr_omega⟩)).1
-      rw [List.getD_eq_getElem _ _ hb0]
-      have hrad := inp.hradY₀_eq ⟨0, hr_pos⟩; have hbi := hbY0_eq ⟨0, hr_pos⟩
-      calc (P (blk ⟨2 * r - 1 - 0, by simp [BandKind.blocks]; wr_omega⟩)).verts[bRay (blk ⟨2 * r - 1 - 0, by simp [BandKind.blocks]; wr_omega⟩)]'hb0
-          = (inp.radY₀ ⟨0, hr_pos⟩).verts[bRay (blk ⟨2 * r - 1 - 0, by simp [BandKind.blocks]; wr_omega⟩)]'(hrad.symm ▸ hb0) :=
-            path_verts_getElem_congr hrad.symm hb0 (hrad.symm ▸ hb0)
-        _ = (inp.radY₀ ⟨0, hr_pos⟩).verts[pre.bY0 ⟨0, hr_pos⟩]'(Nat.lt_of_succ_lt (pre.hbY0 ⟨0, hr_pos⟩)) := by congr 1
-    rw [pre.hYg_eq]; unfold planarCropBankY; dsimp only; rw [hx0, hyM, hy0]
+      rw [hidx0]
+      exact rad_getD_eq (hbRay _).1 (Nat.lt_of_succ_lt (pre.hbY0 ⟨0, hr_pos⟩))
+        (inp.hradY₀_eq ⟨0, hr_pos⟩) (hbY0_eq ⟨0, hr_pos⟩)
+    rw [pre.hYg_eq]; unfold planarCropBankY; dsimp only; rw [hx0_eq, hyM, hy0]
   have hst_orig' : ∀ k : Fin (8 * n),
       let P_sub_k := pullPath rc.vInv rc.eInv
         ((inp.P_paths (sel k)).subpath (pre.bX0 (sel k)) ((inp.P_paths (sel k)).verts.length - 1 - pre.bY0 (sel k)))
@@ -787,85 +810,54 @@ theorem PlanarGiven.ofChoices_detSkel
     inp.P_paths inp.radX₀ inp.radY₀ inp.radG1 inp.radG2 inp.R_crop Gd rc pre
     Z_g sel st hZg_card hZg_props hsel_mono hst_paths hst_orig'
     (hX_eq ▸ hX'_sub_X) (hY_eq ▸ hY'_sub_Y) hguards_miss'
-  obtain ⟨out, ⟨extra⟩, hrc_eq, hZg_eq, hsel_eq, hst_eq, hrect_eq, _, _, hrails1, hrails2, hD_det,
-      skel, hskel_B, hskel_0, hskel_2, hskel_16, hskel_20, rb', hrb_heq, ⟨refExp⟩⟩ :=
-    runPlanarBandStep_of_choices_detSkel T hS hR hCyl arcChoice hn hs hN hc
+  rcases runPlanarBandStep_of_choices_detSkel T hS hR hCyl arcChoice hn hs hN hc
       inp.P_paths inp.radX₀ inp.radY₀ inp.radG1 inp.radG2
       inp.hRadX₀_orth inp.hRadY₀_orth inp.hG1_orth inp.hG2_orth inp.hAll_disj inp.hAll_cyc
       (L ++ Gd) inp.R_crop inp.hL_path inp.hR_orth inp.hP_in_crop inp.hP_disj
       Gd inp.hguards_miss_P (fun q hq => (inp.hguards_in_crop q hq).1)
-      ext hM_out_node_iff hrings rect ms_out_sfs ms_r
-  obtain ⟨b, ⟨peel0⟩, ⟨peel1⟩, ⟨peelHost⟩⟩ :=
-    planarBandSphereBundle_explicit T hR hCyl arcChoice hn hs hN hc
-      inp.P_paths inp.radX₀ inp.radY₀ inp.radG1 inp.radG2 inp.R_crop Gd out extra
-  have hgap_D_top := hD_det (BandSphere.top n)
+      ext hM_out_node_iff hrings rect ms_out_sfs ms_r with
+    ⟨out, ⟨extra⟩, hOut⟩
+  rcases hOut.2.2.2.2.2.2.2.2.2.2 with ⟨skel, hSkel⟩
+  rcases hSkel.2.2.2.2.2 with ⟨rb', hRb⟩
+  rcases planarBandSphereBundle_explicit T hR hCyl arcChoice hn hs hN hc
+      inp.P_paths inp.radX₀ inp.radY₀ inp.radG1 inp.radG2 inp.R_crop Gd out extra with
+    ⟨b, hB⟩
+  have hgap_D_top := hOut.2.2.2.2.2.2.2.2.2.1 (BandSphere.top n)
   dsimp only at hgap_D_top
-  obtain ⟨G, hGZ, hGg, hGVout, hGEout, hGsph, hGhost, hGhole, hGrev, hGenter, hGsel, hgap_sub⟩ :=
-    planarGiven_of_bundle hn T hR hCyl arcChoice hs hN P hP c hc r blk L Gd gpairs
-      hout nG gap hgap hin inp out extra b ⟨hgap_D_top.2.2.1, hgap_D_top.2.2.2⟩
-  have hrc' : out.rc = rc := hrc_eq
-  have hZg' : out.Z_g = Z_g := hZg_eq
-  have hsel' : out.sel = sel := hsel_eq
+  rcases planarGiven_of_bundle hn T hR hCyl arcChoice hs hN P hP c hc r blk L Gd gpairs
+      hout nG gap hgap hin inp out extra b ⟨hgap_D_top.2.2.1, hgap_D_top.2.2.2⟩ with
+    ⟨G, hG⟩
+  have hrc' : out.rc = rc := hOut.1
+  have hZg' : out.Z_g = Z_g := hOut.2.1
+  have hsel' : out.sel = sel := hOut.2.2.1
   have hZ1_eq : out.Z1 = Z_g.image rc.emb.vEmb := by rw [out.hZ1_eq, hZg', hrc']
   have hΓ_eq : out.rc.Γ_g = rc.Γ_g := congrArg RingCropData.Γ_g hrc'
-  have hrect_V : out.rc.emb.vEmb '' out.rect.V_rect = rc.emb.vEmb '' rect.V_rect := by
-    cases hrc'; cases hZg'; cases hst_eq; cases hrect_eq; rfl
-  have hrect_E : out.rc.emb.eEmb '' out.rect.E_rect = rc.emb.eEmb '' rect.E_rect := by
-    cases hrc'; cases hZg'; cases hst_eq; cases hrect_eq; rfl
-  have hrot' : rc.Ω_g.rotate out.shift =
-      [rc.emb.vEmb rect.x1] ++ rect.inX.map rc.emb.vEmb ++ [rc.emb.vEmb rect.xR] ++ out.inG1 ++
-      [rc.emb.vEmb rect.yR] ++ rect.inY.map rc.emb.vEmb ++ [rc.emb.vEmb rect.y1] ++ out.inG2 := by
-    have hr' := out.hrot; cases hrc'; cases hZg'; cases hst_eq; cases hrect_eq; exact hr'
-  have hGsph0 : G.sph ⟨0, by decide⟩ = b.sph 0 := hGsph ⟨0, by decide⟩
-  have hGsph1 : G.sph ⟨1, by decide⟩ = b.sph 1 := hGsph ⟨1, by decide⟩
-  have hGhole0 : (G.H.hole ⟨0, by decide⟩).1 = (b.hole 0).1 := hGhole ⟨0, by decide⟩
-  have hGhole1 : (G.H.hole ⟨1, by decide⟩).1 = (b.hole 1).1 := hGhole ⟨1, by decide⟩
+  have hRT := planar_rect_eq_transfer hrc' hZg' hOut.2.2.2.1 hOut.2.2.2.2.1 out.hrot
+  have hGsph0 : G.sph ⟨0, by decide⟩ = b.sph 0 := hG.2.2.2.2.1 ⟨0, by decide⟩
+  have hGsph1 : G.sph ⟨1, by decide⟩ = b.sph 1 := hG.2.2.2.2.1 ⟨1, by decide⟩
+  have hGhole0 : (G.H.hole ⟨0, by decide⟩).1 = (b.hole 0).1 := hG.2.2.2.2.2.2.1 ⟨0, by decide⟩
+  have hGhole1 : (G.H.hole ⟨1, by decide⟩).1 = (b.hole 1).1 := hG.2.2.2.2.2.2.1 ⟨1, by decide⟩
   have hports0' : (G.sph ⟨0, by decide⟩).ports =
-      [rc.emb.vEmb rect.xR] ++ rect.inR.map rc.emb.vEmb ++ [rc.emb.vEmb rect.yR] ++ out.inG1.reverse := by
-    rw [hGsph0, b.hports0_eq]; cases hrc'; cases hZg'; cases hst_eq; cases hrect_eq; rfl
+      [rc.emb.vEmb rect.xR] ++ rect.inR.map rc.emb.vEmb ++ [rc.emb.vEmb rect.yR] ++ out.inG1.reverse :=
+    (hGsph0 ▸ b.hports0_eq).trans hRT.2.2.2.1
   have hports1' : (G.sph ⟨1, by decide⟩).ports =
-      [rc.emb.vEmb rect.y1] ++ rect.inL.map rc.emb.vEmb ++ [rc.emb.vEmb rect.x1] ++ out.inG2.reverse := by
-    rw [hGsph1, b.hports1_eq]; cases hrc'; cases hZg'; cases hst_eq; cases hrect_eq; rfl
-  have hrb_cast_all : HEq out.rbm.rb rb' := hrb_heq
-  have hres :
-      ∃ (Γ1 Γ2 : Fin (3 * n + 2) → List (Fin rb'.M_ref.F)),
-        (∀ i : Fin (3 * n + 2),
-          PieceChordMatch S.graph rb'.M_ref rb'.surfCells rb'.surfRefs ((G.sph ⟨0, by decide⟩).D i) (Γ1 i) ∧
-          PieceChordMatch S.graph rb'.M_ref rb'.surfCells rb'.surfRefs ((G.sph ⟨1, by decide⟩).D i) (Γ2 i) ∧
-          rb'.M_ref.IsCycle (Γ1 i) ∧ rb'.M_ref.IsCycle (Γ2 i) ∧
-          (∀ v, (∃ f ∈ Γ1 i, rb'.M_ref.lab f = some v) ↔ v ∈ ((G.sph ⟨0, by decide⟩).D i).verts ∧ rb'.M_ref.IsNode v) ∧
-          (∀ v, (∃ f ∈ Γ2 i, rb'.M_ref.lab f = some v) ↔ v ∈ ((G.sph ⟨1, by decide⟩).D i).verts ∧ rb'.M_ref.IsNode v) ∧
-          (∀ f ∈ Γ1 i, (∃ v ∈ ((G.sph ⟨0, by decide⟩).D i).verts, rb'.M_ref.lab f = some v) ∧
-            ∃ v ∈ ((G.sph ⟨0, by decide⟩).D i).verts, rb'.M_ref.lab (rb'.M_ref.t0 f) = some v) ∧
-          (∀ f ∈ Γ2 i, (∃ v ∈ ((G.sph ⟨1, by decide⟩).D i).verts, rb'.M_ref.lab f = some v) ∧
-            ∃ v ∈ ((G.sph ⟨1, by decide⟩).D i).verts, rb'.M_ref.lab (rb'.M_ref.t0 f) = some v)) ∧
-        Nonempty (PlanarSpherePeelExplicit S.graph n rb'.M_ref rb'.f_open₁ rb'.outer_ref
-          rb'.surfCells rb'.surfRefs Γ1 (Γ2 (BandSphere.top n)) (G.sph ⟨0, by decide⟩)) ∧
-        Nonempty (PlanarSpherePeelExplicit S.graph n rb'.M_ref rb'.f_open₂ rb'.outer_ref
-          rb'.surfCells rb'.surfRefs Γ2 (Γ1 (BandSphere.top n)) (G.sph ⟨1, by decide⟩)) ∧
-        Nonempty (PlanarHostPeelExplicit rb'.M_ref rb'.outer_ref rb'.surfCells rb'.surfRefs
-          (Γ1 (BandSphere.top n)) (Γ2 (BandSphere.top n))
-          (G.sph ⟨0, by decide⟩).topList (G.sph ⟨1, by decide⟩).topList
-          G.H.host (G.H.hole ⟨0, by decide⟩).1 (G.H.hole ⟨1, by decide⟩).1) := by
-    cases hrc'; cases hZg'; cases hst_eq; cases hrect_eq
-    have hrb_eq : out.rbm.rb = rb' := eq_of_heq hrb_cast_all
-    cases hrb_eq
-    refine ⟨out.Γ1, out.Γ2, fun i => ?_, ⟨?_⟩, ⟨?_⟩, ⟨?_⟩⟩
-    · rw [hGsph0, hGsph1, b.hD0_eq, b.hD1_eq]
-      exact ⟨(out.hpieces i).1, (out.hpieces i).2, (out.hΓ_props i).1, (out.hΓ_props i).2.1,
-        (out.hΓ_props i).2.2.2.2.2.2.1, (out.hΓ_props i).2.2.2.2.2.2.2,
-        (out.hΓ_props i).2.2.2.2.1, (out.hΓ_props i).2.2.2.2.2.1⟩
-    · rw [hGsph0]; exact peel0
-    · rw [hGsph1]; exact peel1
-    · rw [hGsph0, hGsph1, hGhole0, hGhole1, hGhost]; exact peelHost
-  obtain ⟨Γ1, Γ2, hΓ_all, hpeel0, hpeel1, hpeelH⟩ := hres
+      [rc.emb.vEmb rect.y1] ++ rect.inL.map rc.emb.vEmb ++ [rc.emb.vEmb rect.x1] ++ out.inG2.reverse :=
+    (hGsph1 ▸ b.hports1_eq).trans hRT.2.2.2.2
+  rcases planar_rb_peels_transfer hrc' hZg' hOut.2.2.2.1 hOut.2.2.2.2.1 hRb.1
+      out.Γ1 out.Γ2 (b.sph 0) (b.sph 1) (G.sph ⟨0, by decide⟩) (G.sph ⟨1, by decide⟩)
+      out.D1 out.D2 b.host G.H.host (b.hole 0).1 (b.hole 1).1
+      (G.H.hole ⟨0, by decide⟩).1 (G.H.hole ⟨1, by decide⟩).1
+      hGsph0 hGsph1 b.hD0_eq b.hD1_eq hG.2.2.2.2.2.1 hGhole0 hGhole1 out.hpieces
+      (fun i => let hg := out.hΓ_props i; ⟨hg.1, hg.2.1, hg.2.2.2.2.1, hg.2.2.2.2.2.1, hg.2.2.2.2.2.2.1, hg.2.2.2.2.2.2.2⟩)
+      hB.1.some hB.2.1.some hB.2.2.some with
+    ⟨Γ1, Γ2, hPeels⟩
   refine ⟨G, out.inG1, out.inG2, out.shift, skel, rb', Γ1, Γ2,
-    hGZ.trans hZ1_eq, hGg, ?_, ?_,
-    fun t => by rw [hGsel t, hsel'], hGenter, fun o => by
-      rw [hGrev o]; rcases fin2_cases o with rfl | rfl; exact b.hrev0; exact b.hrev1,
-    hrot', hports0', hports1',
-    fun i v hv => by rw [hGsph0, b.hD0_eq]; exact hrails1 i v hv,
-    fun i v hv => by rw [hGsph1, b.hD1_eq]; exact hrails2 i v hv,
+    hG.1.trans hZ1_eq, hG.2.1, ?_, ?_,
+    fun t => by rw [hG.2.2.2.2.2.2.2.2.2.1 t, hsel'], hG.2.2.2.2.2.2.2.2.1, fun o => by
+      rw [hG.2.2.2.2.2.2.2.1 o]; rcases fin2_cases o with rfl | rfl; exact b.hrev0; exact b.hrev1,
+    hRT.2.2.1, hports0', hports1',
+    fun i v hv => by rw [hGsph0, b.hD0_eq]; exact hOut.2.2.2.2.2.2.2.1 i v hv,
+    fun i v hv => by rw [hGsph1, b.hD1_eq]; exact hOut.2.2.2.2.2.2.2.2.1 i v hv,
     fun i v hv => by
       rw [hGsph0, b.hD0_eq] at hv
       rcases (out.hD_parts i).1 v hv with hC | hP1
@@ -877,19 +869,20 @@ theorem PlanarGiven.ofChoices_detSkel
       · exact Or.inl hC
       · exact Or.inr (by rw [← inp.hP_paths_eq, ← hsel']; exact hP2),
     fun i => by
-      have hd_all := hD_det i
+      have hd_all := hOut.2.2.2.2.2.2.2.2.2.1 i
       dsimp only [ext, planarStripExtract_of_strip] at hd_all ⊢
       have hd := And.intro hd_all.1 hd_all.2.1
       rw [hGsph0, hGsph1, b.hD0_eq, b.hD1_eq]
       rw [inp.hradX₀_eq, inp.hradY₀_eq, inp.hradX₀_eq, inp.hradY₀_eq,
         ← hbX0_eq, ← hbY0_eq, ← hbX0_eq, ← hbY0_eq] at hd
       exact hd,
-    hgap_sub,
-    hΓ_all, hskel_B, hskel_0, hskel_2, hskel_16, hskel_20, ⟨refExp⟩, hpeel0, hpeel1, hpeelH⟩
-  · rw [hGVout, b.hVout_def]; ext v
-    simp only [Set.mem_union, Set.mem_ofPred_eq, hΓ_eq, hZ1_eq, hrect_V, hGsph0, hGsph1]
-  · rw [hGEout, b.hEout_def]; ext e
-    simp only [Set.mem_ofPred_eq, hΓ_eq, hZ1_eq, hrect_E]
+    hG.2.2.2.2.2.2.2.2.2.2,
+    hPeels.1, hSkel.1, hSkel.2.1, hSkel.2.2.1, hSkel.2.2.2.1, hSkel.2.2.2.2.1,
+    hRb.2, hPeels.2.1, hPeels.2.2.1, hPeels.2.2.2⟩
+  · rw [hG.2.2.1, b.hVout_def]; ext v
+    simp only [Set.mem_union, Set.mem_ofPred_eq, hΓ_eq, hZ1_eq, hRT.1, hGsph0, hGsph1]
+  · rw [hG.2.2.2.1, b.hEout_def]; ext e
+    simp only [Set.mem_ofPred_eq, hΓ_eq, hZ1_eq, hRT.2.1]
 
 end
 

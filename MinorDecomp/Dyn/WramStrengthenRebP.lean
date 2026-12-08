@@ -5,6 +5,8 @@ public import MinorDecomp.Dyn.WramStrengthenGeomP
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Bottom-Up Automaton Rebuild Stage for `dynStrengthen` (`WramStrengthenRebP`, `[Dyn2023, §7.1]`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanRfOrd
 import MinorDecomp.Lean.TreeBranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The distances in the refinement (Lemma 15.13)

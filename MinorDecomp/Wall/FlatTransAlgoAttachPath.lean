@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoPathKids
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Recording a Gallai forest extension path
@@ -103,9 +105,9 @@ theorem flatAttachPathMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       ((flatAttachPathSpec w).withCost fun x _ => 120 * x.1.length + 40) := by
   apply flatAttachPath_meets
   · exact hp.get (n := "flat_attach_path")
-      (b := fun idx => flatAttachPath (idx "flat_forest_attach")) (by simp [flatAttachPathMod])
+      (b := fun idx => flatAttachPath (idx "flat_forest_attach")) (by first | mem_step | simp [flatAttachPathMod])
   · exact flatForestAttach_meets (hp.get (n := "flat_forest_attach")
-      (b := fun _ => flatForestAttach) (by simp [flatAttachPathMod]))
+      (b := fun _ => flatForestAttach) (by first | mem_step | simp [flatAttachPathMod]))
 
 /-- Path recording has no random instructions and its procedure names are distinct. -/
 theorem flatAttachPathMod_deterministic :

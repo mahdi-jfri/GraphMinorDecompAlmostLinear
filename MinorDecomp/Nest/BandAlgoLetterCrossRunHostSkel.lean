@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts2
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Crosscap Host Skeleton Builder (`BandAlgoLetterCrossRunHostSkel`)

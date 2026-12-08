@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueHandle2Prims
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Single-Family Boundary and Lambda Builder (`lhRunSphChordBanksOne`)

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostBridgeE
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Top-Level Entry Verification (`BandAlgoLetterHandleRunHost`)

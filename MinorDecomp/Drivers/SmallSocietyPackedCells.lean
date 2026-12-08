@@ -1,9 +1,10 @@
 module
 
 public import MinorDecomp.Drivers.SmallSocietyPackedCell
-public import MinorDecomp.Drivers.SmallSocietyOwnershipCount
+public import MinorDecomp.Drivers.SmallSocietyOwnershipScan
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking all packed cells of a rendition

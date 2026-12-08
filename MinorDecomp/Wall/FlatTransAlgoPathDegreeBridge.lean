@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoPathShift
 public import MinorDecomp.Wall.FlatTransAlgoDegreeUpdate
 public import MinorDecomp.Wall.FlatTransAlgoGrowForest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Agreement of recorded path degrees with the forest graph

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalSearchTry
 public import MinorDecomp.Lean.LocalSearchOdo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The loop over all splits (for Korhonen, Lemma 7.1)

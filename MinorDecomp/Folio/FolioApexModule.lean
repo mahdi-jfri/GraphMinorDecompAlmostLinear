@@ -18,6 +18,10 @@ public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Data.Nat.Size
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.PartrecEval
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Verified Word-RAM Module for the apex-or-folio step of Lemma 14.1
@@ -50,7 +54,7 @@ namespace MinorDecomp
 
 open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Wram
 open MinorDecomp.Dyn MinorDecomp.Mso
-open MinorDecomp.FolioApexMso MinorDecomp.FolioApexCodeEval MinorDecomp.FolioApexComputable
+open MinorDecomp.FolioApexMso MinorDecomp.FolioApexComputable
 open MinorDecomp.FolioApexOrder MinorDecomp.FolioApexSweep MinorDecomp.FolioApexExit
 open MinorDecomp.FolioApexExpand MinorDecomp.FolioApexGlue MinorDecomp.FolioApexCompBuild MinorDecomp.FolioApexFits
 
@@ -77,24 +81,6 @@ private lemma block_merge_len_m {a b k : ℕ} (hab : a ≤ b) :
   have h := Assn.block_add a (b - a) k
   rw [Nat.add_sub_of_le hab] at h
   rw [← h]; congr 1; wr_omega
-
-private lemma folioApexMinBase_bounds_m :
-    2000 ≤ folioApexMinBase ∧
-    (codeArr folioApexWidthCode).length + (codeArr folioApexDynLenCode).length + (codeArr folioApexDynWordCode).length +
-      (codeArr folioApexBagLenCode).length + (codeArr folioApexBagWordCode).length + 10 ≤ folioApexMinBase ∧
-    (∀ v ∈ codeArr folioApexWidthCode, v ≤ folioApexMinBase) ∧
-    (∀ v ∈ codeArr folioApexDynLenCode, v ≤ folioApexMinBase) ∧
-    (∀ v ∈ codeArr folioApexDynWordCode, v ≤ folioApexMinBase) ∧
-    (∀ v ∈ codeArr folioApexBagLenCode, v ≤ folioApexMinBase) ∧
-    (∀ v ∈ codeArr folioApexBagWordCode, v ≤ folioApexMinBase) := by
-  unfold folioApexMinBase
-  refine ⟨le_max_left _ _,
-    le_trans (le_max_left _ _) (le_max_right _ _),
-    fun v hv => le_trans (mem_le_listMax hv) (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))),
-    fun v hv => le_trans (mem_le_listMax hv) (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))),
-    fun v hv => le_trans (mem_le_listMax hv) (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))),
-    fun v hv => le_trans (mem_le_listMax hv) (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))))),
-    fun v hv => le_trans (mem_le_listMax hv) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))))⟩
 
 /-- Pull `Assn.free a n` out of an arbitrary conjunction of heap atoms (used to build `Assn.tank`
 for `incBuild`). -/
@@ -751,283 +737,34 @@ private lemma folioApexSuffixComp_bounds {G : Graph} {X : List ℕ} (gd : FolioA
           dsimp only [sweepTot]; wr_omega
   exact ⟨hsp, hct, hwt_sum⟩
 
-/-! ## Section 2: Parameter & formula emission (`folioApexEmitListDoubling`,
-`folioApexEmitAllParams`) -/
-
-/-- Doubling-cap list emitter returning the exact runtime scratch end pointer: repeatedly invokes
-`emitCodeListCapped` with `cap = 1, 2, 4, …` until it succeeds, writes `(outBuf, L)` at `(h, h+1)`,
-and returns `outBuf + cap + 3 + 5 * cap`. -/
-wram_def folioApexEmitListDoubling (emitCapP : ℕ) (lenProgPtr, wordProgPtr, x, h) {
-  cap := 1
-  done := 0
-  outBuf := h + 2
-  L := 0
-  while done == 0 {
-    buf := outBuf + cap
-    res := emitCapP(lenProgPtr, wordProgPtr, x, cap, outBuf, buf)
-    if res {
-      L := res - 1
-      done := 1
-    } else {
-      cap := 2 * cap
-    }
-  }
-  mem[h] := outBuf
-  mem[h + 1] := L
-  return outBuf + cap + 3 + 5 * cap
-}
-
-/-- Workspace (in words) of `folioApexEmitListDoubling`. -/
-noncomputable def folioApexEmitListDoublingSpace
-    (cLen cWord : Nat.Partrec.Code) {fList : ℕ → List ℕ}
-    (hLen : ∀ x, cLen.eval x = Part.some (fList x).length)
-    (hWord : ∀ z, cWord.eval z = Part.some ((fList z.unpair.1).getD z.unpair.2 0))
-    (x : ℕ) : ℕ :=
-  5 + 12 * max 1 (minListCap cLen cWord hLen hWord x)
-
-/-- Specification of `folioApexEmitListDoubling`. -/
-noncomputable def folioApexEmitListDoublingSpec (w : ℕ)
-    (cLen cWord : Nat.Partrec.Code) {fList : ℕ → List ℕ}
-    (hLen : ∀ x, cLen.eval x = Part.some (fList x).length)
-    (hWord : ∀ z, cWord.eval z = Part.some ((fList z.unpair.1).getD z.unpair.2 0)) :
-    Spec (ℕ × ℕ) where
-  pre := fun (x, r) args => ⨆ (lenPtr : ℕ) (wordPtr : ℕ) (h : ℕ),
-    let sp := folioApexEmitListDoublingSpace cLen cWord hLen hWord x
-    ⌜args = [lenPtr, wordPtr, x, h] ∧
-      lenPtr + (codeArr cLen).length < 2 ^ w ∧
-      wordPtr + (codeArr cWord).length < 2 ^ w ∧
-      h + sp + r < 2 ^ w ∧
-      x < 2 ^ w ∧ 8 < 2 ^ w⌝ *
-    Assn.list lenPtr (codeArr cLen) *
-    Assn.list wordPtr (codeArr cWord) *
-    Assn.free h (sp + r) *
-    $ (emitCodeListDoublingCost cLen cWord hLen hWord x : ℤ)
-  post := fun (x, r) args ret => ⨆ (lenPtr : ℕ) (wordPtr : ℕ) (h : ℕ),
-    let sp := folioApexEmitListDoublingSpace cLen cWord hLen hWord x
-    let L := (fList x).length
-    ⌜args = [lenPtr, wordPtr, x, h] ∧
-      h + 2 + L ≤ ret ∧ ret ≤ h + sp⌝ *
-    Assn.list lenPtr (codeArr cLen) *
-    Assn.list wordPtr (codeArr cWord) *
-    (h ↦ h + 2) * (h + 1 ↦ L) *
-    Assn.list (h + 2) (fList x) *
-    Assn.block (h + 2 + L) (ret - (h + 2 + L)) *
-    Assn.free ret r
-
-private lemma evalStepCost_mono_m {a b : ℕ} (h : a ≤ b) : evalStepCost a ≤ evalStepCost b := by
-  unfold evalStepCost
-  have := Nat.size_le_size h; wr_omega
-
-private lemma evalStepCost_ge_360 {K : ℕ} (hK : 2 ≤ K) : 360 ≤ evalStepCost K := by
-  unfold evalStepCost
-  have hs : 2 ≤ Nat.size K := by
-    by_contra hlt; push Not at hlt
-    have h1 : K < 2 ^ Nat.size K := Nat.lt_size_self K
-    have h2 : 2 ^ Nat.size K ≤ 2 ^ 1 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
-    wr_omega
-  wr_omega
-
-set_option maxHeartbeats 800000 in
-theorem folioApexEmitListDoubling_meets {w : ℕ} {prog : Program} {f emitCapP : ℕ}
-    (cLen cWord : Nat.Partrec.Code) {fList : ℕ → List ℕ}
-    (hLen : ∀ x, cLen.eval x = Part.some (fList x).length)
-    (hWord : ∀ z, cWord.eval z = Part.some ((fList z.unpair.1).getD z.unpair.2 0))
-    (hp : prog.procs[f]? = some (folioApexEmitListDoubling emitCapP))
-    (hEmit : Meets w prog emitCapP (emitCodeListCappedSpec w cLen cWord hLen hWord)) :
-    Meets w prog f (folioApexEmitListDoublingSpec w cLen cWord hLen hWord) := by
-  sep_enter ⟨x, r⟩ with hlenP hwordP hhP hxP hw8
-  wr_set mcap := minListCap cLen cWord hLen hWord x
-  wr_set K := 2 * max 1 mcap
-  wr_set sp := folioApexEmitListDoublingSpace cLen cWord hLen hWord x
-  wr_set L := (fList x).length
-  have hK2 : 2 ≤ K := by dsimp [K]; wr_omega
-  have hsp_eq : sp = 5 + 6 * K := by dsimp [sp, folioApexEmitListDoublingSpace, K]; wr_omega
-  have hK_fit : K + 1 < 2 ^ w := by wr_omega
-  have hL_le_mcap : L ≤ mcap := le_trans (le_max_right _ _) (le_max_left _ _)
-  have hES_ge : 360 ≤ evalStepCost K := evalStepCost_ge_360 hK2
-  have hcost_def : emitCodeListDoublingCost cLen cWord hLen hWord x =
-      (L + 1) * (4 * K * (evalStepCost K + 120) + 520) + 120 := by
-    unfold emitCodeListDoublingCost evalCodeDoublingCost; dsimp only [K, L, mcap]
-  have hinit_cred :
-      (1 - ((0 : ℕ) : ℤ)) * ((L : ℤ) + 1) * (2 * (2 * (K : ℤ) - (1 : ℕ)) * ((evalStepCost K : ℤ) + 120) + 200) + 80 + 40 ≤
-      (emitCodeListDoublingCost cLen cWord hLen hWord x : ℤ) := by
-    have hnat : (L + 1) * (2 * (2 * K - 1) * (evalStepCost K + 120) + 200) + 120 ≤
-        (L + 1) * (4 * K * (evalStepCost K + 120) + 520) + 120 := by
-      apply Nat.add_le_add_right
-      apply Nat.mul_le_mul_left (L + 1)
-      have h1 : 2 * (2 * K - 1) ≤ 4 * K := by wr_omega
-      have h2 := Nat.mul_le_mul_right (evalStepCost K + 120) h1
-      wr_omega
-    have hz1 : 2 * (2 * (K : ℤ) - (1 : ℕ)) = ((2 * (2 * K - 1) : ℕ) : ℤ) := by wr_omega
-    rw [hcost_def]; simp only [Nat.cast_zero, sub_zero, one_mul]
-    rw [hz1]
-    have hz : (((L + 1) * (2 * (2 * K - 1) * (evalStepCost K + 120) + 200) + 120 : ℕ) : ℤ) ≤
-        (((L + 1) * (4 * K * (evalStepCost K + 120) + 520) + 120 : ℕ) : ℤ) := by exact_mod_cast hnat
-    push_cast at hz ⊢; wr_linarith
-  have hsplit0 : sp + r = 2 + (9 + (sp - 11 + r)) := by wr_omega
-  rw [hsplit0]
-  sep_apply Assn.free_add' h 2 (9 + (sp - 11 + r))
-  sep_apply Assn.free_add' (h + 2) 9 (sp - 11 + r)
-  sep_apply free_le_block_m (h + 2) 9
-  sep_step; sep_step; sep_step; sep_step -- cap, done, outBuf, L
-  sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ =>
-    (⟨[lenPtr, wordPtr, x, h, st.1, st.2.1, h + 2, st.2.2.1, st.2.2.2.1, st.2.2.2.2],
-      1 ≤ st.1 ∧ st.1 ≤ K ∧ (st.2.1 = 0 ∨ st.2.1 = 1) ∧
-        (st.2.1 = 1 → st.2.2.1 = L ∧ L ≤ st.1),
-      (1 - (st.2.1 : ℤ)) * ((L : ℤ) + 1) *
-        (2 * (2 * (K : ℤ) - (st.1 : ℤ)) * ((evalStepCost K : ℤ) + 120) + 200) + 80,
-      [Assn.list lenPtr (codeArr cLen),
-       Assn.list wordPtr (codeArr cWord),
-       Assn.free h 2,
-       if st.2.1 = 1 then
-         Assn.list (h + 2) (fList x) * Assn.block (h + 2 + L) (6 * st.1 + 3 - L)
-       else
-         Assn.block (h + 2) (6 * st.1 + 3),
-       Assn.free (h + 5 + 6 * st.1) (sp - (5 + 6 * st.1) + r)]⟩ : SInv))
-    (fun st => (1 - st.2.1) * (K + 1 - st.1) + (1 - st.2.1))
-    from (1, 0, 0, 0, 0) with ⟨cap, done, Lv, buf_t, res_t⟩
-  · have hdone0 : done = 0 := by wr_omega
-    have hite0 : (if done = 1 then
-        Assn.list (h + 2) (fList x) * Assn.block (h + 2 + L) (6 * cap + 3 - L)
-      else Assn.block (h + 2) (6 * cap + 3)) = Assn.block (h + 2) (6 * cap + 3) :=
-      ite_eq_right (by wr_omega)
-    sep_apply hite0
-    have hsp_cap : Assn.block (h + 2) (6 * cap + 3) =
-        Assn.block (h + 2) cap * Assn.block (h + 2 + cap) (3 + 5 * cap) := by
-      rw [← Assn.block_add]; congr 1; wr_omega
-    sep_apply hsp_cap
-    have hcap_fit : cap + 1 < 2 ^ w := by wr_omega
-    have hbuf_fit : (h + 2 + cap) + 3 + 5 * cap < 2 ^ w := by wr_omega
-    have hout_fit : h + 2 + cap < 2 ^ w := by wr_omega
-    sep_step -- buf := outBuf + cap
-    subst hbuf
-    have hcost_step : emitCodeListCappedCost L cap + 80 ≤ (L + 1) * (2 * cap * (evalStepCost K + 120)) := by
-      unfold emitCodeListCappedCost evalCodeCappedCost
-      have h1 := evalStepCost_mono_m hinv_1
-      have h2 : cap * (evalStepCost cap + 75) + 120 + 160 ≤ cap * (evalStepCost K + 75) + 280 := by
-        have := Nat.mul_le_mul_left cap (by wr_omega : evalStepCost cap + 75 ≤ evalStepCost K + 75); wr_omega
-      have h3 : 200 ≤ (L + 1) * 200 := Nat.le_mul_of_pos_left 200 (by wr_omega)
-      have h4 : (L + 1) * (cap * (evalStepCost K + 75) + 280) + 200 ≤
-          (L + 1) * (cap * (evalStepCost K + 75) + 480) := by wr_nlinarith
-      have h5 : cap * (evalStepCost K + 75) + 480 ≤ 2 * cap * (evalStepCost K + 120) := by wr_nlinarith
-      have h6 : (L + 1) * (cap * (evalStepCost K + 75) + 480) ≤
-          (L + 1) * (2 * cap * (evalStepCost K + 120)) := Nat.mul_le_mul_left (L + 1) h5
-      have h7 : (L + 1) * (cap * (evalStepCost cap + 75) + 120 + 160) ≤
-          (L + 1) * (cap * (evalStepCost K + 75) + 280) := Nat.mul_le_mul_left (L + 1) h2
-      wr_linarith only [h4, h6, h7]
-    sep_step from (x, cap) -- res := emitCapP(...)
-    sep_step -- if res
-    · have hok : mcap ≤ cap := by
-        by_contra hlt; rw [ite_eq_right hlt] at hres; exact hcond_1 hres
-      have hres_eq : res = L + 1 := hres.trans (ite_eq_left hok)
-      have hite_ok : (if mcap ≤ cap then
-          Assn.list (h + 2) (fList x) * Assn.block (h + 2 + L) (cap - L)
-        else Assn.block (h + 2) cap) =
-          Assn.list (h + 2) (fList x) * Assn.block (h + 2 + L) (cap - L) :=
-        ite_eq_left hok
-      sep_apply hite_ok
-      have hL_le_cap : L ≤ cap := hL_le_mcap.trans hok
-      have hmerge_ok : Assn.block (h + 2 + L) (cap - L) * Assn.block (h + 2 + cap) (3 + 5 * cap) =
-          Assn.block (h + 2 + L) (6 * cap + 3 - L) := by
-        have h1 := Assn.block_add (h + 2 + L) (cap - L) (3 + 5 * cap)
-        rw [show h + 2 + L + (cap - L) = h + 2 + cap by wr_omega] at h1
-        rw [← h1]; congr 1; wr_omega
-      sep_apply hmerge_ok
-      sep_step -- L := res - 1
-      rw [hres_eq, Nat.add_sub_cancel]
-      sep_step -- done := 1
-      · rw [hdone0]
-        simp only [Nat.cast_zero, Nat.cast_one, sub_zero, sub_self, one_mul, zero_mul, ↓reduceIte]
-        have h1 : 2 * cap ≤ 2 * (2 * K - cap) := by wr_omega
-        have h2 : (L + 1) * (2 * cap * (evalStepCost K + 120)) ≤
-            (L + 1) * (2 * (2 * K - cap) * (evalStepCost K + 120) + 200) := by
-          apply Nat.mul_le_mul_left (L + 1)
-          have := Nat.mul_le_mul_right (evalStepCost K + 120) h1; wr_omega
-        have hz : (((L + 1) * (2 * (2 * K - cap) * (evalStepCost K + 120) + 200) : ℕ) : ℤ) =
-            ((L : ℤ) + 1) * (2 * (2 * (K : ℤ) - (cap : ℤ)) * ((evalStepCost K : ℤ) + 120) + 200) := by
-          have hsub : ((2 * K - cap : ℕ) : ℤ) = 2 * (K : ℤ) - (cap : ℤ) := by wr_omega
-          push_cast; rw [hsub]
-        have h3 : (emitCodeListCappedCost L cap : ℤ) + 80 ≤
-            (((L + 1) * (2 * (2 * K - cap) * (evalStepCost K + 120) + 200) : ℕ) : ℤ) := by
-          exact_mod_cast hcost_step.trans h2
-        try sep_entail
-        dsimp only [L] at hz h3 ⊢; wr_linarith only [hz, h3]
-    · have hnot : ¬ mcap ≤ cap := by
-        intro hle; rw [ite_eq_left hle] at hres; wr_omega
-      have hite_fail : (if mcap ≤ cap then
-          Assn.list (h + 2) (fList x) * Assn.block (h + 2 + L) (cap - L)
-        else Assn.block (h + 2) cap) = Assn.block (h + 2) cap := ite_eq_right hnot
-      sep_apply hite_fail
-      sep_apply hsp_cap.symm
-      have h2cap_le : 2 * cap ≤ K := by dsimp [K]; wr_omega
-      have hgrow : sp - (5 + 6 * cap) + r = 6 * cap + (sp - (5 + 6 * (2 * cap)) + r) := by wr_omega
-      rw [hgrow]
-      sep_apply Assn.free_add' (h + 5 + 6 * cap) (6 * cap) (sp - (5 + 6 * (2 * cap)) + r)
-      sep_apply free_le_block_m (h + 5 + 6 * cap) (6 * cap)
-      have hcomb : Assn.block (h + 2) (6 * cap + 3) * Assn.block (h + 5 + 6 * cap) (6 * cap) =
-          Assn.block (h + 2) (6 * (2 * cap) + 3) := by
-        rw [show h + 5 + 6 * cap = (h + 2) + (6 * cap + 3) by wr_omega, ← Assn.block_add]
-        congr 1; wr_omega
-      sep_apply hcomb
-      sep_step -- cap := 2 * cap
-      · rw [hdone0]
-        simp only [Nat.cast_zero, sub_zero, one_mul, Nat.cast_mul, Nat.cast_ofNat,
-          show (0 : ℕ) ≠ 1 by decide, ↓reduceIte]
-        have hdiff : ((L : ℤ) + 1) * (2 * (2 * (K : ℤ) - (cap : ℤ)) * ((evalStepCost K : ℤ) + 120) + 200) -
-            ((L : ℤ) + 1) * (2 * (2 * (K : ℤ) - (2 * (cap : ℤ))) * ((evalStepCost K : ℤ) + 120) + 200) =
-            (((L + 1) * (2 * cap * (evalStepCost K + 120)) : ℕ) : ℤ) := by
-          push_cast; ring
-        have h3 : (emitCodeListCappedCost L cap : ℤ) + 80 ≤
-            (((L + 1) * (2 * cap * (evalStepCost K + 120)) : ℕ) : ℤ) := by exact_mod_cast hcost_step
-        try sep_entail
-        dsimp only [L] at hdiff h3 ⊢; wr_linarith only [hdiff, h3]
-  · have hdone1 : done = 1 := by wr_omega
-    obtain ⟨hLv, hLcap⟩ := hinv_3 hdone1
-    subst hLv
-    have hite1 : (if done = 1 then
-        Assn.list (h + 2) (fList x) * Assn.block (h + 2 + L) (6 * cap + 3 - L)
-      else Assn.block (h + 2) (6 * cap + 3)) =
-        Assn.list (h + 2) (fList x) * Assn.block (h + 2 + L) (6 * cap + 3 - L) :=
-      ite_eq_left hdone1
-    sep_apply hite1
-    have h2sp : Assn.free h 2 = (h ↦ 0) * (h + 1 ↦ 0) := by simp [Assn.free, Assn.list]
-    sep_apply h2sp
-    rw [show sp - (5 + 6 * cap) + r = r + (sp - (5 + 6 * cap)) by wr_omega]
-    sep_apply Assn.free_add' (h + 5 + 6 * cap) r (sp - (5 + 6 * cap))
-    have hret_eq : h + 2 + cap + 3 + 5 * cap = h + 5 + 6 * cap := by wr_omega
-    have hblk_eq : 6 * cap + 3 - L = (h + 5 + 6 * cap) - (h + 2 + L) := by wr_omega
-    sep_step; sep_step -- mem[h], mem[h + 1]
-    rw [hblk_eq]
-    sep_run
-  · simp only [show (0 : ℕ) ≠ 1 by decide, ↓reduceIte, show (6 : ℕ) + 3 = 9 by rfl]
-    rw [mul_comm]
-    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_linarith only [hinit_cred]))
+/-! ## Section 2: Parameter & formula emission (`folioApexEmitAllParams`) -/
 
 /-- Top-level runtime parameter & MSO₂-formula emitter of the apex-or-folio step of Lemma 14.1:
 computes `kDyn = folioApexWidth p a d`, emits `(folioApexFormula p a d).encode` and
 `(apexGridBagFormula p).encode`, writes the 5-word header `(kDyn, phiDynAddr, phiDynLen,
 phiBagAddr, phiBagLen)` at `h .. h + 4`, and returns the end pointer. -/
 wram_def folioApexEmitAllParams
-    (pPair pLoadW pEvalDbl pLoadDL pLoadDW pLoadBL pLoadBW pEmitDbl : ℕ)
+    (pPair pLoadW pEvalDbl pLoadDL pLoadDW pLoadBL pLoadBW pEmitDbl
+     lenW lenDL lenDW lenBL lenBW : ℕ)
     (p, a, d, h) {
   ad := pPair(a, d)
   pad := pPair(p, ad)
   progW := h + 5
-  lenW := pLoadW(progW)
+  zW := pLoadW(progW)
   resW := progW + lenW
   endW := pEvalDbl(progW, pad, resW)
   kDyn := mem[resW]
   progDL := endW
-  lenDL := pLoadDL(progDL)
+  zDL := pLoadDL(progDL)
   progDW := progDL + lenDL
-  lenDW := pLoadDW(progDW)
+  zDW := pLoadDW(progDW)
   endD := pEmitDbl(progDL, progDW, pad, progDW + lenDW)
   phiDynAddr := mem[progDW + lenDW]
   phiDynLen := mem[progDW + lenDW + 1]
   progBL := endD
-  lenBL := pLoadBL(progBL)
+  zBL := pLoadBL(progBL)
   progBW := progBL + lenBL
-  lenBW := pLoadBW(progBW)
+  zBW := pLoadBW(progBW)
   endB := pEmitDbl(progBL, progBW, p, progBW + lenBW)
   phiBagAddr := mem[progBW + lenBW]
   phiBagLen := mem[progBW + lenBW + 1]
@@ -1111,58 +848,52 @@ private lemma folioApexEmitAllParams_post_le_block {p a d h phiDynAddr phiBagAdd
   rw [m1, block_merge_len_m (by wr_omega), block_merge_m (by wr_omega) h2,
     block_merge_len_m (by wr_omega), block_merge_m (by wr_omega) h3]
 
-private lemma emitListSpace_le_sp_ct
-    (cLen cWord : Nat.Partrec.Code) {fList : ℕ → List ℕ}
-    (hLen : ∀ x, cLen.eval x = Part.some (fList x).length)
-    (hWord : ∀ z, cWord.eval z = Part.some ((fList z.unpair.1).getD z.unpair.2 0)) (x : ℕ) :
-    folioApexEmitListDoublingSpace cLen cWord hLen hWord x ≤
-      emitCodeListDoublingSpace cLen cWord hLen hWord x +
-      emitCodeListDoublingCost cLen cWord hLen hWord x := by
-  unfold folioApexEmitListDoublingSpace emitCodeListDoublingSpace emitCodeListDoublingCost
-    evalCodeDoublingSpace evalCodeDoublingCost
-  wr_set m := max 1 (minListCap cLen cWord hLen hWord x)
-  have hm1 : 1 ≤ m := le_max_left _ _
-  have h1 : 1 ≤ (fList x).length + 1 := by wr_omega
-  have h2 : 4 * (2 * m) * 120 + 400 ≤ 4 * (2 * m) * (evalStepCost (2 * m) + 120) + 400 := by
-    have := Nat.mul_le_mul_left (4 * (2 * m)) (by wr_omega : 120 ≤ evalStepCost (2 * m) + 120)
-    wr_omega
-  have h3 : 4 * (2 * m) * 120 + 400 ≤
-      ((fList x).length + 1) * (4 * (2 * m) * (evalStepCost (2 * m) + 120) + 400 + 120) + 120 := by
-    have := Nat.le_mul_of_pos_left (4 * (2 * m) * (evalStepCost (2 * m) + 120) + 400 + 120) h1
-    wr_omega
-  wr_omega
-
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1200000 in
 theorem folioApexEmitAllParams_meets {w : ℕ} {prog : Program}
     {f pPair pLoadW pEvalDbl pLoadDL pLoadDW pLoadBL pLoadBW pEmitDbl : ℕ}
-    (hp : prog.procs[f]? = some (folioApexEmitAllParams pPair pLoadW pEvalDbl pLoadDL pLoadDW pLoadBL pLoadBW pEmitDbl))
+    (hp : prog.procs[f]? = some (folioApexEmitAllParams pPair pLoadW pEvalDbl pLoadDL pLoadDW pLoadBL pLoadBW pEmitDbl
+      (compileCode folioApexWidthCode).length
+      (compileCode folioApexDynLenCode).length
+      (compileCode folioApexDynWordCode).length
+      (compileCode folioApexBagLenCode).length
+      (compileCode folioApexBagWordCode).length))
     (hPair : Meets w prog pPair (wramPairSpec w))
-    (hLoadW : Meets w prog pLoadW (writeConstListSpec w (codeArr folioApexWidthCode)))
-    (hEvalDbl : Meets w prog pEvalDbl (evalCodeDoublingSpec w folioApexWidthCode folioApexWidthCode_eval))
-    (hLoadDL : Meets w prog pLoadDL (writeConstListSpec w (codeArr folioApexDynLenCode)))
-    (hLoadDW : Meets w prog pLoadDW (writeConstListSpec w (codeArr folioApexDynWordCode)))
-    (hLoadBL : Meets w prog pLoadBL (writeConstListSpec w (codeArr folioApexBagLenCode)))
-    (hLoadBW : Meets w prog pLoadBW (writeConstListSpec w (codeArr folioApexBagWordCode)))
+    (hLoadW : Meets w prog pLoadW
+      ((partrecEmitConstSpec w (compileCode folioApexWidthCode)).withCost fun _ _ => 6 * (compileCode folioApexWidthCode).length + 10))
+    (hEvalDbl : Meets w prog pEvalDbl
+      ((prRunDoublingSpec w folioApexWidthCode folioApexWidthCode_eval).withCost fun x _ =>
+        prDoublingCost (codeCap folioApexWidthCode (fun n => ⟨folioApexWidthFn n, by rw [folioApexWidthCode_eval]; exact Part.mem_some _⟩) x.1)))
+    (hLoadDL : Meets w prog pLoadDL
+      ((partrecEmitConstSpec w (compileCode folioApexDynLenCode)).withCost fun _ _ => 6 * (compileCode folioApexDynLenCode).length + 10))
+    (hLoadDW : Meets w prog pLoadDW
+      ((partrecEmitConstSpec w (compileCode folioApexDynWordCode)).withCost fun _ _ => 6 * (compileCode folioApexDynWordCode).length + 10))
+    (hLoadBL : Meets w prog pLoadBL
+      ((partrecEmitConstSpec w (compileCode folioApexBagLenCode)).withCost fun _ _ => 6 * (compileCode folioApexBagLenCode).length + 10))
+    (hLoadBW : Meets w prog pLoadBW
+      ((partrecEmitConstSpec w (compileCode folioApexBagWordCode)).withCost fun _ _ => 6 * (compileCode folioApexBagWordCode).length + 10))
     (hEmitDyn : Meets w prog pEmitDbl
-      (folioApexEmitListDoublingSpec w folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval))
+      (prEmitListDoublingSpec w folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval))
     (hEmitBag : Meets w prog pEmitDbl
-      (folioApexEmitListDoublingSpec w folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval)) :
+      (prEmitListDoublingSpec w folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval)) :
     Meets w prog f (folioApexEmitAllParamsSpec w) := by
   sep_enter ⟨p, a, d, rem⟩ with hhF
-  have hmb := folioApexMinBase_bounds_m
+  have hmb := folioApexMinBase_bounds
   wr_set pad := encodeTriple p a d
   wr_set mW := folioApexWidthMinCap p a d
-  wr_set spW := evalCodeDoublingSpace mW
-  wr_set spD := folioApexEmitListDoublingSpace folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval pad
-  wr_set spB := folioApexEmitListDoublingSpace folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p
-  wr_set cW := codeArr folioApexWidthCode
-  wr_set cDL := codeArr folioApexDynLenCode
-  wr_set cDW := codeArr folioApexDynWordCode
-  wr_set cBL := codeArr folioApexBagLenCode
-  wr_set cBW := codeArr folioApexBagWordCode
+  wr_set spW := prDoublingSpace mW
+  wr_set spD := prEmitListDoublingSpace folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval pad
+  wr_set spB := prEmitListDoublingSpace folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p
+  wr_set cW := compileCode folioApexWidthCode
+  wr_set cDL := compileCode folioApexDynLenCode
+  wr_set cDW := compileCode folioApexDynWordCode
+  wr_set cBL := compileCode folioApexBagLenCode
+  wr_set cBW := compileCode folioApexBagWordCode
   wr_set ov := folioApexParamOverhead (p, a, d)
-  have hspD_le := emitListSpace_le_sp_ct folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval pad
-  have hspB_le := emitListSpace_le_sp_ct folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p
+  have hlenW : (compileCode folioApexWidthCode).length = cW.length := rfl
+  have hlenDL : (compileCode folioApexDynLenCode).length = cDL.length := rfl
+  have hlenDW : (compileCode folioApexDynWordCode).length = cDW.length := rfl
+  have hlenBL : (compileCode folioApexBagLenCode).length = cBL.length := rfl
+  have hlenBW : (compileCode folioApexBagWordCode).length = cBW.length := rfl
   have hsp_tot : 5 + cW.length + spW + cDL.length + cDW.length + spD + cBL.length + cBW.length + spB ≤ ov := by
     unfold ov folioApexParamOverhead; dsimp only [pad, mW, spW, spD, spB, cW, cDL, cDW, cBL, cBW] at *
     wr_omega
@@ -1176,6 +907,22 @@ theorem folioApexEmitAllParams_meets {w : ℕ} {prog : Program}
   have hcDW_w : ∀ v ∈ cDW, v < 2 ^ w := fun v hv => by have := hmb.2.2.2.2.1 v hv; dsimp only [ov, folioApexParamOverhead] at hhF; wr_omega
   have hcBL_w : ∀ v ∈ cBL, v < 2 ^ w := fun v hv => by have := hmb.2.2.2.2.2.1 v hv; dsimp only [ov, folioApexParamOverhead] at hhF; wr_omega
   have hcBW_w : ∀ v ∈ cBW, v < 2 ^ w := fun v hv => by have := hmb.2.2.2.2.2.2 v hv; dsimp only [ov, folioApexParamOverhead] at hhF; wr_omega
+  have h6mW : 6 * mW + 10 < 2 ^ w := by
+    have : 6 + 8 * mW = spW := rfl; wr_omega
+  have h6mD : 6 * prListCap folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval pad + 10 < 2 ^ w := by
+    have h1 : prDoublingSpace (prListCap folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval pad) ≤ spD := by
+      dsimp only [spD, prEmitListDoublingSpace]
+      have := Nat.le_mul_of_pos_left (prDoublingSpace (prListCap folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval pad))
+        (by wr_omega : 0 < (folioApexDynCodeFn pad).length + 1)
+      wr_omega
+    unfold prDoublingSpace at h1; wr_omega
+  have h6mB : 6 * prListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p + 10 < 2 ^ w := by
+    have h1 : prDoublingSpace (prListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p) ≤ spB := by
+      dsimp only [spB, prEmitListDoublingSpace]
+      have := Nat.le_mul_of_pos_left (prDoublingSpace (prListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p))
+        (by wr_omega : 0 < (folioApexBagCodeFn p).length + 1)
+      wr_omega
+    unfold prDoublingSpace at h1; wr_omega
   have hfnW : folioApexWidthFn pad = folioApexWidth p a d := by simp [folioApexWidthFn, pad, decodeTriple_encodeTriple]
   have hfnD : folioApexDynCodeFn pad = (folioApexFormula p a d).encode := by
     unfold folioApexDynCodeFn; dsimp only [pad]; rw [decodeTriple_encodeTriple]
@@ -1189,9 +936,10 @@ theorem folioApexEmitAllParams_meets {w : ℕ} {prog : Program}
   sep_step from (a, d)
   sep_step from (p, Nat.pair a d)
   sep_step -- progW := h + 5
-  sep_step from (h + 5) -- lenW := pLoadW(progW)
+  sep_step from () -- zW := pLoadW(progW)
   sep_step -- resW := progW + lenW
-  have hspW_def : spW = evalCodeDoublingSpace (minCodeCap folioApexWidthCode folioApexWidthCode_eval pad) := rfl
+  have hmW_def : codeCap folioApexWidthCode (fun n => ⟨folioApexWidthFn n, by rw [folioApexWidthCode_eval]; exact Part.mem_some _⟩) pad = mW := rfl
+  have hspW_def : spW = prDoublingSpace (codeCap folioApexWidthCode (fun n => ⟨folioApexWidthFn n, by rw [folioApexWidthCode_eval]; exact Part.mem_some _⟩) pad) := rfl
   rw [hspW_def]
   sep_step from (pad, tail1) -- endW := pEvalDbl(progW, pad, resW)
   sep_step -- kDyn := mem[resW]
@@ -1203,13 +951,13 @@ theorem folioApexEmitAllParams_meets {w : ℕ} {prog : Program}
   sep_apply Assn.free_add' endW cDL.length (cDW.length + (spD + tail2))
   sep_apply Assn.free_add' (endW + cDL.length) cDW.length (spD + tail2)
   sep_step -- progDL := endW
-  sep_step from endW -- lenDL := pLoadDL(progDL)
+  sep_step from () -- zDL := pLoadDL(progDL)
   sep_step -- progDW := progDL + lenDL
   subst hprogDW
-  sep_step from (endW + cDL.length) -- lenDW := pLoadDW(progDW)
+  sep_step from () -- zDW := pLoadDW(progDW)
   -- Hide `hEmitBag` during the first `pEmitDbl` call so `sep_step` unambiguously picks `hEmitDyn`:
   have hBagBox : Unit → Meets w prog pEmitDbl
-      (folioApexEmitListDoublingSpec w folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval) :=
+      (prEmitListDoublingSpec w folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval) :=
     fun () => hEmitBag
   clear hEmitBag
   sep_step from (pad, tail2) -- endD := pEmitDbl(progDL, progDW, pad, progDW + lenDW)
@@ -1217,8 +965,7 @@ theorem folioApexEmitAllParams_meets {w : ℕ} {prog : Program}
   have hEmitBag := hBagBox ()
   sep_step -- phiDynAddr
   sep_step -- phiDynLen
-  rw [hfnD] at hphiDynLen ⊢
-  subst hphiDynAddr hphiDynLen
+  rw [hfnD] at *
   -- Split `cBL.length`, `cBW.length`, `spB + tail3` from `Assn.free endD tail2`:
   wr_set tail3 :=
     (ov - (5 + cW.length + spW + cDL.length + cDW.length + spD + cBL.length + cBW.length + spB)) + rem
@@ -1226,15 +973,14 @@ theorem folioApexEmitAllParams_meets {w : ℕ} {prog : Program}
   sep_apply Assn.free_add' endD cBL.length (cBW.length + (spB + tail3))
   sep_apply Assn.free_add' (endD + cBL.length) cBW.length (spB + tail3)
   sep_step -- progBL := endD
-  sep_step from endD -- lenBL := pLoadBL(progBL)
+  sep_step from () -- zBL := pLoadBL(progBL)
   sep_step -- progBW := progBL + lenBL
   subst hprogBW
-  sep_step from (endD + cBL.length) -- lenBW := pLoadBW(progBW)
+  sep_step from () -- zBW := pLoadBW(progBW)
   sep_step from (p, tail3) -- endB := pEmitDbl(progBL, progBW, p, progBW + lenBW)
   sep_step -- phiBagAddr
   sep_step -- phiBagLen
-  rw [hfnB] at hphiBagLen ⊢
-  subst hphiBagAddr hphiBagLen
+  rw [hfnB] at *
   -- Write the 5 header cells at `h .. h + 4`:
   have h5sp : Assn.free h 5 = (h ↦ 0) * (h + 1 ↦ 0) * (h + 2 ↦ 0) * (h + 3 ↦ 0) * (h + 4 ↦ 0) := by
     simp [Assn.free, Assn.list, mul_assoc]
@@ -1247,24 +993,23 @@ theorem folioApexEmitAllParams_meets {w : ℕ} {prog : Program}
   -- Fold all intermediate bytecode arrays and headers into the 3 contiguous gap blocks:
   wr_set φD := (folioApexFormula p a d).encode
   wr_set φB := (apexGridBagFormula p).encode
-  wr_set pD := endW + cDL.length + cDW.length + 2
-  wr_set pB := endD + cBL.length + cBW.length + 2
   sep_apply Assn.list_le_block (a := h + 5) (l := cW) rfl
   sep_apply pt_le_block1_m (h + 5 + cW.length) (folioApexWidth p a d)
   sep_apply Assn.list_le_block (a := endW) (l := cDL) rfl
   sep_apply Assn.list_le_block (a := endW + cDL.length) (l := cDW) rfl
-  sep_apply pt_le_block1_m (endW + cDL.length + cDW.length) pD
+  sep_apply pt_le_block1_m (endW + cDL.length + cDW.length) outBuf
   sep_apply pt_le_block1_m (endW + cDL.length + cDW.length + 1) φD.length
   sep_apply Assn.list_le_block (a := endD) (l := cBL) rfl
   sep_apply Assn.list_le_block (a := endD + cBL.length) (l := cBW) rfl
-  sep_apply pt_le_block1_m (endD + cBL.length + cBW.length) pB
+  sep_apply pt_le_block1_m (endD + cBL.length + cBW.length) outBuf_1
   sep_apply pt_le_block1_m (endD + cBL.length + cBW.length + 1) φB.length
   have hg1 : Assn.block (h + 5) cW.length * Assn.block (h + 5 + cW.length) 1 *
       Assn.block (h + 5 + cW.length + 1) (endW - (h + 5 + cW.length + 1)) *
       Assn.block endW cDL.length * Assn.block (endW + cDL.length) cDW.length *
       Assn.block (endW + cDL.length + cDW.length) 1 *
-      Assn.block (endW + cDL.length + cDW.length + 1) 1 =
-      Assn.block (h + 5) (pD - (h + 5)) := by
+      Assn.block (endW + cDL.length + cDW.length + 1) 1 *
+      Assn.block (endW + cDL.length + cDW.length + 2) (outBuf - (endW + cDL.length + cDW.length + 2)) =
+      Assn.block (h + 5) (outBuf - (h + 5)) := by
     have m1 : Assn.block (h + 5) cW.length * Assn.block (h + 5 + cW.length) 1 =
         Assn.block (h + 5) (h + 5 + cW.length + 1 - (h + 5)) := by rw [← Assn.block_add]; congr 1; wr_omega
     rw [m1, block_merge_m (by wr_omega) (by wr_omega),
@@ -1272,26 +1017,28 @@ theorem folioApexEmitAllParams_meets {w : ℕ} {prog : Program}
       show endW + cDL.length - (h + 5) = (endW + cDL.length) - (h + 5) from rfl,
       block_merge_len_m (by wr_omega),
       block_merge_len_m (by wr_omega),
-      block_merge_len_m (by wr_omega)]
-  have hfnD_len : (folioApexDynCodeFn pad).length = φD.length := by rw [hfnD]
-  have hg2 : Assn.block (pD + φD.length) (endD - (pD + φD.length)) *
+      block_merge_len_m (by wr_omega),
+      block_merge_m (by wr_omega) (by wr_omega)]
+  have hg2 : Assn.block (outBuf + φD.length) (endD - (outBuf + φD.length)) *
       Assn.block endD cBL.length * Assn.block (endD + cBL.length) cBW.length *
       Assn.block (endD + cBL.length + cBW.length) 1 *
-      Assn.block (endD + cBL.length + cBW.length + 1) 1 =
-      Assn.block (pD + φD.length) (pB - (pD + φD.length)) := by
-    rw [block_merge_len_m (by dsimp only [pD]; wr_omega),
-      block_merge_len_m (by dsimp only [pD]; wr_omega),
-      block_merge_len_m (by dsimp only [pD]; wr_omega),
-      block_merge_len_m (by dsimp only [pD]; wr_omega)]
+      Assn.block (endD + cBL.length + cBW.length + 1) 1 *
+      Assn.block (endD + cBL.length + cBW.length + 2) (outBuf_1 - (endD + cBL.length + cBW.length + 2)) =
+      Assn.block (outBuf + φD.length) (outBuf_1 - (outBuf + φD.length)) := by
+    rw [block_merge_len_m (by wr_omega),
+      block_merge_len_m (by wr_omega),
+      block_merge_len_m (by wr_omega),
+      block_merge_len_m (by wr_omega),
+      block_merge_m (by wr_omega) (by wr_omega)]
   sep_apply hg1
   sep_apply hg2
-  have hpD_le_pB : pD + (folioApexFormula p a d).encode.length ≤ pB := by dsimp only [pD, pB, φD] at *; wr_omega
-  have hfnB_len : (folioApexBagCodeFn p).length = (apexGridBagFormula p).encode.length := by rw [hfnB]
-  have hpB_le_endB : pB + (apexGridBagFormula p).encode.length ≤ endB := by dsimp only [pB] at *; wr_omega
+  have hpD_le_pB : outBuf + (folioApexFormula p a d).encode.length ≤ outBuf_1 := by dsimp only [φD] at *; wr_omega
+  have hpB_le_endB : outBuf_1 + (apexGridBagFormula p).encode.length ≤ endB := by dsimp only [φB] at *; wr_omega
   sep_step -- return endB
   all_goals
-    try dsimp only [ov, folioApexParamOverhead, folioApexWidthMinCap, encodeTriple, pad, mW, spW, spD, spB, cW, cDL, cDW, cBL, cBW] at *
-    try wr_omega
+    try rw [hmW_def]
+    dsimp only [ov, folioApexParamOverhead, folioApexWidthMinCap, encodeTriple, pad, mW, spW, spD, spB, cW, cDL, cDW, cBL, cBW] at *
+    wr_omega
 
 /-! ## Section 3: Single-component execution (`folioApexRunOneComp`) -/
 
@@ -1492,174 +1239,254 @@ noncomputable def folioApexRunOneCompSpec (w : ℕ) (c_dyn : ℕ × ℕ × List 
         Assn.free ret (markSp + arg.rem) *
         $ (markCt : ℤ))
 
-/-- Standalone folding lemma for `folioApexBuildCompGraph`'s workspace block. -/
-private lemma folioApexFoldBuild_m (h n0 m0 a mCap sp : ℕ) (origV inX xLoc enc : List ℕ)
-    (horig : origV.length = n0) (hinX : inX.length = n0) (hxLoc : xLoc.length = a)
-    (henc : enc.length = 2 + 2 * m0) (hm : m0 ≤ mCap)
-    (hsp : sp = 6 + n0 + n0 + a + (2 + 2 * mCap)) :
+private lemma folioApexParamRO_post_le_block {p a d h phiDynAddr phiBagAddr ret : ℕ}
+    (h1 : h + 5 ≤ phiDynAddr)
+    (h2 : phiDynAddr + (folioApexFormula p a d).encode.length ≤ phiBagAddr)
+    (h3 : phiBagAddr + (apexGridBagFormula p).encode.length ≤ ret) :
+    folioApexParamRO p a d h phiDynAddr phiBagAddr *
+    Assn.block (h + 5) (phiDynAddr - (h + 5)) *
+    Assn.block (phiDynAddr + (folioApexFormula p a d).encode.length)
+      (phiBagAddr - (phiDynAddr + (folioApexFormula p a d).encode.length)) *
+    Assn.block (phiBagAddr + (apexGridBagFormula p).encode.length)
+      (ret - (phiBagAddr + (apexGridBagFormula p).encode.length)) ≤
+    Assn.block h (ret - h) := by
+  have heq :
+      folioApexParamRO p a d h phiDynAddr phiBagAddr *
+      Assn.block (h + 5) (phiDynAddr - (h + 5)) *
+      Assn.block (phiDynAddr + (folioApexFormula p a d).encode.length)
+        (phiBagAddr - (phiDynAddr + (folioApexFormula p a d).encode.length)) *
+      Assn.block (phiBagAddr + (apexGridBagFormula p).encode.length)
+        (ret - (phiBagAddr + (apexGridBagFormula p).encode.length)) =
+      (h ↦ folioApexWidth p a d) * (h + 1 ↦ phiDynAddr) *
+      (h + 2 ↦ (folioApexFormula p a d).encode.length) *
+      (h + 3 ↦ phiBagAddr) * (h + 4 ↦ (apexGridBagFormula p).encode.length) *
+      Assn.block (h + 5) (phiDynAddr - (h + 5)) *
+      Assn.list phiDynAddr (folioApexFormula p a d).encode *
+      Assn.block (phiDynAddr + (folioApexFormula p a d).encode.length)
+        (phiBagAddr - (phiDynAddr + (folioApexFormula p a d).encode.length)) *
+      Assn.list phiBagAddr (apexGridBagFormula p).encode *
+      Assn.block (phiBagAddr + (apexGridBagFormula p).encode.length)
+        (ret - (phiBagAddr + (apexGridBagFormula p).encode.length)) := by
+    unfold folioApexParamRO; ac_rfl
+  rw [heq]; exact folioApexEmitAllParams_post_le_block h1 h2 h3
+
+private lemma folioApexGlobalRO_post_le_block {G : Graph} {X : List ℕ} (gd : FolioApexGlobalData G X)
+    {h inXP xIdxP oSG nbSG xEdgesP compOffP compVP locIdP ret : ℕ}
+    (ho : h + 10 ≤ oSG) (hnb : nbSG = oSG + G.n + 1)
+    (hin : nbSG + start (incNbrList gd.G_simp) G.n ≤ inXP)
+    (hxi : xIdxP = inXP + G.n) (hxe : xEdgesP = xIdxP + G.n)
+    (hco : xEdgesP + 2 * gd.xEdges.length ≤ compOffP)
+    (hcv : compVP = compOffP + G.n + 1) (hloc : locIdP = compVP + G.n)
+    (hret : ret = locIdP + G.n) :
+    folioApexGlobalRO gd h inXP xIdxP oSG nbSG xEdgesP compVP locIdP *
+    (h + 6 ↦ compOffP) * (h + 8 ↦ gd.comps.length) *
+    Assn.block (h + 10) (oSG - (h + 10)) *
+    Assn.block (nbSG + start (incNbrList gd.G_simp) G.n) (inXP - (nbSG + start (incNbrList gd.G_simp) G.n)) *
+    Assn.block (xEdgesP + 2 * gd.xEdges.length) (compOffP - (xEdgesP + 2 * gd.xEdges.length)) *
+    Assn.list compOffP (padList (G.n + 1) (compOffList gd.comps)) ≤
+    Assn.block h (ret - h) := by
+  have heq :
+      folioApexGlobalRO gd h inXP xIdxP oSG nbSG xEdgesP compVP locIdP *
+      (h + 6 ↦ compOffP) * (h + 8 ↦ gd.comps.length) *
+      Assn.block (h + 10) (oSG - (h + 10)) *
+      Assn.block (nbSG + start (incNbrList gd.G_simp) G.n) (inXP - (nbSG + start (incNbrList gd.G_simp) G.n)) *
+      Assn.block (xEdgesP + 2 * gd.xEdges.length) (compOffP - (xEdgesP + 2 * gd.xEdges.length)) *
+      Assn.list compOffP (padList (G.n + 1) (compOffList gd.comps)) =
+      (h ↦ inXP) * (h + 1 ↦ xIdxP) * (h + 2 ↦ oSG) * (h + 3 ↦ nbSG) *
+      (h + 4 ↦ xEdgesP) * (h + 5 ↦ gd.xEdges.length) *
+      (h + 6 ↦ compOffP) * (h + 7 ↦ compVP) * (h + 8 ↦ gd.comps.length) * (h + 9 ↦ locIdP) *
+      Assn.block (h + 10) (oSG - (h + 10)) *
+      Assn.adj oSG nbSG G.n (incNbrList gd.G_simp) *
+      Assn.block (nbSG + start (incNbrList gd.G_simp) G.n) (inXP - (nbSG + start (incNbrList gd.G_simp) G.n)) *
+      Assn.list inXP gd.inX_G * Assn.list xIdxP gd.xIdx *
+      Assn.list xEdgesP (edgeCells gd.xEdges) *
+      Assn.block (xEdgesP + 2 * gd.xEdges.length) (compOffP - (xEdgesP + 2 * gd.xEdges.length)) *
+      Assn.list compOffP (padList (G.n + 1) (compOffList gd.comps)) *
+      Assn.list compVP (padList G.n (compVertsList gd.comps)) *
+      Assn.block locIdP G.n := by
+    unfold folioApexGlobalRO; ac_rfl
+  rw [heq]; exact folioApexPrepGlobal_post_le_block gd ho hnb hin hxi hxe hco hcv hloc hret
+
+private def runOneParamHdr (p a d pp phiDynAddr phiBagAddr : ℕ) : Assn :=
+  (pp ↦ folioApexWidth p a d) * (pp + 1 ↦ phiDynAddr) *
+  (pp + 2 ↦ (folioApexFormula p a d).encode.length) *
+  (pp + 3 ↦ phiBagAddr) * (pp + 4 ↦ (apexGridBagFormula p).encode.length)
+
+private def runOneParamNoBag (p a d pp phiDynAddr phiBagAddr : ℕ) : Assn :=
+  runOneParamHdr p a d pp phiDynAddr phiBagAddr *
+  Assn.list phiDynAddr (folioApexFormula p a d).encode
+
+private def runOneGlobalHdr {G : Graph} {X : List ℕ} (gd : FolioApexGlobalData G X)
+    (gp inXP xIdxP oSG nbSG xEdgesP compVP locIdP : ℕ) : Assn :=
+  (gp ↦ inXP) * (gp + 1 ↦ xIdxP) * (gp + 2 ↦ oSG) * (gp + 3 ↦ nbSG) *
+  (gp + 4 ↦ xEdgesP) * (gp + 5 ↦ gd.xEdges.length) *
+  (gp + 7 ↦ compVP) * (gp + 9 ↦ locIdP)
+
+private def runOneDeadMid (h4 spB sInc hp2 n0 m0 a mCap hp4 : ℕ) : Assn :=
+  Assn.block h4 6 *
+  Assn.block (h4 + 6 + n0 + n0) (a + (2 + 2 * mCap)) *
+  Assn.block (h4 + spB + n0 + 1 + (m0 + m0)) (m0 + m0) *
+  Assn.block hp2 (2 * n0) *
+  Assn.block (hp2 + 3 * n0) (2 * n0) *
+  Assn.block (hp2 + 5 * n0) 2 *
+  Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0))
+
+private lemma folioApexFoldBuildHdr_m (h n0 m0 a : ℕ) :
     (h ↦ n0) * (h + 1 ↦ m0) * (h + 2 ↦ h + 6) *
     (h + 3 ↦ h + 6 + n0) * (h + 4 ↦ h + 6 + n0 + n0) *
-    (h + 5 ↦ h + 6 + n0 + n0 + a) *
-    Assn.list (h + 6) origV *
-    Assn.list (h + 6 + n0) inX *
-    Assn.list (h + 6 + n0 + n0) xLoc *
-    Assn.list (h + 6 + n0 + n0 + a) enc *
-    Assn.block (h + 6 + n0 + n0 + a + enc.length) (2 + 2 * mCap - enc.length) ≤
-    Assn.block h sp := by
-  have h6 : (h ↦ n0) * (h + 1 ↦ m0) * (h + 2 ↦ h + 6) *
-      (h + 3 ↦ h + 6 + n0) * (h + 4 ↦ h + 6 + n0 + n0) *
-      (h + 5 ↦ h + 6 + n0 + n0 + a) ≤ Assn.block h 6 := by
-    have hL : Assn.list h [n0, m0, h + 6, h + 6 + n0, h + 6 + n0 + n0, h + 6 + n0 + n0 + a] =
-        (h ↦ n0) * (h + 1 ↦ m0) * (h + 2 ↦ h + 6) *
-        (h + 3 ↦ h + 6 + n0) * (h + 4 ↦ h + 6 + n0 + n0) *
-        (h + 5 ↦ h + 6 + n0 + n0 + a) := by simp [Assn.list, mul_assoc]
-    rw [← hL]; exact Assn.list_le_block rfl
-  have hstep :
+    (h + 5 ↦ h + 6 + n0 + n0 + a) ≤ Assn.block h 6 := by
+  have hL : Assn.list h [n0, m0, h + 6, h + 6 + n0, h + 6 + n0 + n0, h + 6 + n0 + n0 + a] =
       (h ↦ n0) * (h + 1 ↦ m0) * (h + 2 ↦ h + 6) *
       (h + 3 ↦ h + 6 + n0) * (h + 4 ↦ h + 6 + n0 + n0) *
-      (h + 5 ↦ h + 6 + n0 + n0 + a) *
-      Assn.list (h + 6) origV *
-      Assn.list (h + 6 + n0) inX *
-      Assn.list (h + 6 + n0 + n0) xLoc *
-      Assn.list (h + 6 + n0 + n0 + a) enc *
-      Assn.block (h + 6 + n0 + n0 + a + enc.length) (2 + 2 * mCap - enc.length) ≤
-      Assn.block h 6 * Assn.block (h + 6) n0 *
-      Assn.block (h + 6 + n0) n0 *
-      Assn.block (h + 6 + n0 + n0) a *
-      Assn.block (h + 6 + n0 + n0 + a) enc.length *
-      Assn.block (h + 6 + n0 + n0 + a + enc.length) (2 + 2 * mCap - enc.length) :=
-    Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h6
-        (Assn.list_le_block horig)) (Assn.list_le_block hinX))
-      (Assn.list_le_block hxLoc)) (Assn.list_le_block rfl)) le_rfl
-  refine hstep.trans (le_of_eq ?_)
-  rw [← Assn.block_add,
-    show h + 6 + n0 = h + (6 + n0) by wr_omega, ← Assn.block_add,
-    show h + (6 + n0) + n0 = h + (6 + n0 + n0) by wr_omega, ← Assn.block_add,
-    show h + (6 + n0 + n0) + a = h + (6 + n0 + n0 + a) by wr_omega, ← Assn.block_add,
-    show h + (6 + n0 + n0 + a) + enc.length = h + (6 + n0 + n0 + a + enc.length) by wr_omega,
-    ← Assn.block_add]
-  congr 1; wr_omega
+      (h + 5 ↦ h + 6 + n0 + n0 + a) := by simp [Assn.list, mul_assoc]
+  rw [← hL]; exact Assn.list_le_block rfl
 
-/-- Standalone folding lemma for `folioApexPrepareSweep`'s five `n₀`-word blocks. -/
-private lemma folioApexFoldOrd_m (hp2 n0 : ℕ) :
-    Assn.block hp2 n0 * Assn.block (hp2 + n0) n0 *
-    Assn.block (hp2 + 2 * n0) n0 * Assn.block (hp2 + 3 * n0) n0 *
-    Assn.block (hp2 + 4 * n0) n0 = Assn.block hp2 (5 * n0) := by
-  rw [← Assn.block_add,
-    show hp2 + 2 * n0 = hp2 + (n0 + n0) by wr_omega, ← Assn.block_add,
-    show hp2 + 3 * n0 = hp2 + (n0 + n0 + n0) by wr_omega, ← Assn.block_add,
-    show hp2 + 4 * n0 = hp2 + (n0 + n0 + n0 + n0) by wr_omega, ← Assn.block_add]
-  congr 1; wr_omega
+private lemma folioApexFoldEnc_m (p m0 mCap : ℕ) (enc : List ℕ)
+    (henc : enc.length = 2 + 2 * m0) (hm : m0 ≤ mCap) :
+    Assn.list p enc * Assn.block (p + enc.length) (2 + 2 * mCap - enc.length) ≤
+    Assn.block p (2 + 2 * mCap) := by
+  refine (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl).trans (le_of_eq ?_)
+  rw [← Assn.block_add]; congr 1; wr_omega
 
-/-- Standalone folding lemma for the marker-hit branch of `folioApexRunOneComp`. -/
-private lemma folioApexFoldAll_hit_m (h spB sInc hp2 n0 hp4 outPtr v0 v1 : ℕ)
-    (hhp2 : hp2 = h + spB + sInc)
-    (hhp4 : hp2 + 5 * n0 + 2 + 3 * n0 ≤ hp4)
-    (hout : hp4 + 2 ≤ outPtr) :
-    Assn.block h spB * Assn.block (h + spB) sInc *
-    Assn.block hp2 (5 * n0) *
-    Assn.block (hp2 + 5 * n0) 1 * Assn.block (hp2 + 5 * n0 + 1) 1 *
-    Assn.block (hp2 + 5 * n0 + 2) n0 *
-    Assn.block (hp2 + 5 * n0 + 2 + n0) n0 *
-    Assn.block (hp2 + 5 * n0 + 2 + 2 * n0) n0 *
-    Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) *
-    (hp4 ↦ v0) * (hp4 + 1 ↦ v1) *
-    Assn.block (hp4 + 2) (outPtr - (hp4 + 2)) ≤
-    Assn.block h (outPtr - h) := by
-  have hle :
-      Assn.block h spB * Assn.block (h + spB) sInc *
-      Assn.block hp2 (5 * n0) *
-      Assn.block (hp2 + 5 * n0) 1 * Assn.block (hp2 + 5 * n0 + 1) 1 *
-      Assn.block (hp2 + 5 * n0 + 2) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + n0) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + 2 * n0) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) *
-      (hp4 ↦ v0) * (hp4 + 1 ↦ v1) *
-      Assn.block (hp4 + 2) (outPtr - (hp4 + 2)) ≤
-      Assn.block h spB * Assn.block (h + spB) sInc *
-      Assn.block hp2 (5 * n0) *
-      Assn.block (hp2 + 5 * n0) 1 * Assn.block (hp2 + 5 * n0 + 1) 1 *
-      Assn.block (hp2 + 5 * n0 + 2) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + n0) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + 2 * n0) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) *
-      Assn.block hp4 1 * Assn.block (hp4 + 1) 1 *
-      Assn.block (hp4 + 2) (outPtr - (hp4 + 2)) :=
-    Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
-      (pt_le_block1_m hp4 v0)) (pt_le_block1_m (hp4 + 1) v1)) le_rfl
-  refine hle.trans (le_of_eq ?_)
-  have m0 : Assn.block h spB * Assn.block (h + spB) sInc = Assn.block h (hp2 - h) := by
+private lemma runOnePackDeadMid_m {h4 spB sInc hp2 n0 m0 a mCap hp4 hitY t : ℕ}
+    {xLoc disc expPos ln : List ℕ}
+    (hxLoc : xLoc.length = a) (hdisc : disc.length = n0)
+    (hexpPos : expPos.length = n0) (hln : ln.length = n0) :
+    Assn.block h4 6 *
+    Assn.list (h4 + 6 + n0 + n0) xLoc *
+    Assn.block (h4 + 6 + n0 + n0 + a) (2 + 2 * mCap) *
+    Assn.block (h4 + spB + n0 + 1 + (m0 + m0)) (m0 + m0) *
+    Assn.block hp2 n0 *
+    Assn.list (hp2 + n0) disc *
+    Assn.list (hp2 + 3 * n0) expPos *
+    Assn.list (hp2 + 4 * n0) ln *
+    (hp2 + 5 * n0 ↦ hitY) *
+    (hp2 + 5 * n0 + 1 ↦ t) *
+    Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) ≤
+    runOneDeadMid h4 spB sInc hp2 n0 m0 a mCap hp4 := by
+  unfold runOneDeadMid
+  have h1 : Assn.list (h4 + 6 + n0 + n0) xLoc * Assn.block (h4 + 6 + n0 + n0 + a) (2 + 2 * mCap) ≤
+      Assn.block (h4 + 6 + n0 + n0) (a + (2 + 2 * mCap)) := by
+    refine (Assn.mul_le_mul_of_le (Assn.list_le_block hxLoc) le_rfl).trans (le_of_eq ?_)
+    rw [← Assn.block_add]
+  have h2 : Assn.block hp2 n0 * Assn.list (hp2 + n0) disc ≤ Assn.block hp2 (2 * n0) := by
+    refine (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block hdisc)).trans (le_of_eq ?_)
     rw [← Assn.block_add]; congr 1; wr_omega
-  rw [m0, block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    show hp2 + 5 * n0 + 1 + 1 = hp2 + 5 * n0 + 2 by wr_omega,
-    block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    show hp2 + 5 * n0 + 2 + n0 + n0 = hp2 + 5 * n0 + 2 + 2 * n0 by wr_omega,
-    block_merge_len_m (by wr_omega),
-    show hp2 + 5 * n0 + 2 + 2 * n0 + n0 = hp2 + 5 * n0 + 2 + 3 * n0 by wr_omega,
-    block_merge_m (by wr_omega) (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    show hp4 + 1 + 1 = hp4 + 2 by wr_omega,
-    block_merge_m (by wr_omega) (by wr_omega)]
+  have h3 : Assn.list (hp2 + 3 * n0) expPos * Assn.list (hp2 + 4 * n0) ln ≤
+      Assn.block (hp2 + 3 * n0) (2 * n0) := by
+    refine (Assn.mul_le_mul_of_le (Assn.list_le_block hexpPos) (Assn.list_le_block hln)).trans (le_of_eq ?_)
+    rw [show hp2 + 4 * n0 = hp2 + 3 * n0 + n0 by wr_omega, ← Assn.block_add]; congr 1; wr_omega
+  have h4' : (hp2 + 5 * n0 ↦ hitY) * (hp2 + 5 * n0 + 1 ↦ t) ≤ Assn.block (hp2 + 5 * n0) 2 := by
+    refine (Assn.mul_le_mul_of_le (pt_le_block1_m _ _) (pt_le_block1_m _ _)).trans (le_of_eq ?_)
+    rw [← Assn.block_add]
+  have hre :
+      Assn.block h4 6 * Assn.list (h4 + 6 + n0 + n0) xLoc *
+      Assn.block (h4 + 6 + n0 + n0 + a) (2 + 2 * mCap) *
+      Assn.block (h4 + spB + n0 + 1 + (m0 + m0)) (m0 + m0) *
+      Assn.block hp2 n0 * Assn.list (hp2 + n0) disc *
+      Assn.list (hp2 + 3 * n0) expPos * Assn.list (hp2 + 4 * n0) ln *
+      (hp2 + 5 * n0 ↦ hitY) * (hp2 + 5 * n0 + 1 ↦ t) *
+      Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) =
+      Assn.block h4 6 *
+      (Assn.list (h4 + 6 + n0 + n0) xLoc * Assn.block (h4 + 6 + n0 + n0 + a) (2 + 2 * mCap)) *
+      Assn.block (h4 + spB + n0 + 1 + (m0 + m0)) (m0 + m0) *
+      (Assn.block hp2 n0 * Assn.list (hp2 + n0) disc) *
+      (Assn.list (hp2 + 3 * n0) expPos * Assn.list (hp2 + 4 * n0) ln) *
+      ((hp2 + 5 * n0 ↦ hitY) * (hp2 + 5 * n0 + 1 ↦ t)) *
+      Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) := by ac_rfl
+  rw [hre]
+  exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+    (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl h1) le_rfl) h2) h3) h4') le_rfl
 
-/-- Standalone folding lemma for the completion branch of `folioApexRunOneComp`. -/
-private lemma folioApexFoldAll_fin_m (h spB sInc hp2 n0 hp4 tdOut v0 v1 v2 : ℕ)
-    (hhp2 : hp2 = h + spB + sInc)
-    (hhp4 : hp2 + 5 * n0 + 2 + 3 * n0 ≤ hp4)
-    (htd : hp4 + 3 ≤ tdOut) :
-    Assn.block h spB * Assn.block (h + spB) sInc *
-    Assn.block hp2 (5 * n0) *
-    Assn.block (hp2 + 5 * n0) 1 * Assn.block (hp2 + 5 * n0 + 1) 1 *
-    Assn.block (hp2 + 5 * n0 + 2) n0 *
-    Assn.block (hp2 + 5 * n0 + 2 + n0) n0 *
-    Assn.block (hp2 + 5 * n0 + 2 + 2 * n0) n0 *
-    Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) *
-    (hp4 ↦ v0) * (hp4 + 1 ↦ v1) * (hp4 + 2 ↦ v2) *
-    Assn.block (hp4 + 3) (tdOut - (hp4 + 3)) ≤
-    Assn.block h (tdOut - h) := by
-  have hle :
-      Assn.block h spB * Assn.block (h + spB) sInc *
-      Assn.block hp2 (5 * n0) *
-      Assn.block (hp2 + 5 * n0) 1 * Assn.block (hp2 + 5 * n0 + 1) 1 *
-      Assn.block (hp2 + 5 * n0 + 2) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + n0) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + 2 * n0) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) *
-      (hp4 ↦ v0) * (hp4 + 1 ↦ v1) * (hp4 + 2 ↦ v2) *
+private lemma runOneFoldCore_m {h4 spB sInc hp2 n0 m0 a mCap hp4 : ℕ}
+    {origV inX expOrd alive exposed hasY : List ℕ} {f : ℕ → List ℕ}
+    (horig : origV.length = n0) (hinX : inX.length = n0) (hspB : spB = 6 + n0 + n0 + a + (2 + 2 * mCap))
+    (hstart : start f n0 = m0 + m0) (hsInc : sInc = n0 + 1 + (m0 + m0) + (m0 + m0))
+    (hhp2 : hp2 = h4 + spB + sInc) (hexpO : expOrd.length = n0)
+    (halive : alive.length = n0) (hexp : exposed.length = n0) (hhasY : hasY.length = n0)
+    (hhp4 : hp2 + 5 * n0 + 2 + 3 * n0 ≤ hp4) :
+    runOneDeadMid h4 spB sInc hp2 n0 m0 a mCap hp4 *
+    Assn.list (h4 + 6) origV * Assn.list (h4 + 6 + n0) inX *
+    Assn.adj (h4 + spB) (h4 + spB + n0 + 1) n0 f *
+    Assn.list (hp2 + 2 * n0) expOrd *
+    Assn.list (hp2 + 5 * n0 + 2) alive *
+    Assn.list (hp2 + 5 * n0 + 2 + n0) exposed *
+    Assn.list (hp2 + 5 * n0 + 2 + 2 * n0) hasY ≤
+    Assn.block h4 (hp4 - h4) := by
+  have hbB :
+      Assn.block h4 6 * Assn.list (h4 + 6) origV * Assn.list (h4 + 6 + n0) inX *
+      Assn.block (h4 + 6 + n0 + n0) (a + (2 + 2 * mCap)) ≤ Assn.block h4 spB := by
+    refine (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
+      (Assn.list_le_block horig)) (Assn.list_le_block hinX)) le_rfl).trans (le_of_eq ?_)
+    rw [← Assn.block_add, show h4 + 6 + n0 = h4 + (6 + n0) by wr_omega, ← Assn.block_add,
+      show h4 + (6 + n0) + n0 = h4 + (6 + n0 + n0) by wr_omega, ← Assn.block_add]
+    congr 1; wr_omega
+  have hbI :
+      Assn.adj (h4 + spB) (h4 + spB + n0 + 1) n0 f *
+      Assn.block (h4 + spB + n0 + 1 + (m0 + m0)) (m0 + m0) ≤ Assn.block (h4 + spB) sInc := by
+    refine (Assn.mul_le_mul_of_le (adj_le_block_m rfl) le_rfl).trans (le_of_eq ?_)
+    rw [hstart, show h4 + spB + n0 + 1 + (m0 + m0) = (h4 + spB) + (n0 + 1 + (m0 + m0)) by wr_omega,
+      ← Assn.block_add]; congr 1; wr_omega
+  have hbO :
+      Assn.block hp2 (2 * n0) * Assn.list (hp2 + 2 * n0) expOrd * Assn.block (hp2 + 3 * n0) (2 * n0) ≤
+      Assn.block hp2 (5 * n0) := by
+    refine (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block hexpO)) le_rfl).trans (le_of_eq ?_)
+    rw [← Assn.block_add, show hp2 + 3 * n0 = hp2 + (2 * n0 + n0) by wr_omega, ← Assn.block_add]
+    congr 1; wr_omega
+  have hbS :
+      Assn.block (hp2 + 5 * n0) 2 * Assn.list (hp2 + 5 * n0 + 2) alive *
+      Assn.list (hp2 + 5 * n0 + 2 + n0) exposed * Assn.list (hp2 + 5 * n0 + 2 + 2 * n0) hasY *
+      Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) ≤
+      Assn.block (hp2 + 5 * n0) (hp4 - (hp2 + 5 * n0)) := by
+    refine (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+      (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block halive)) (Assn.list_le_block hexp))
+      (Assn.list_le_block hhasY)) le_rfl).trans (le_of_eq ?_)
+    rw [← Assn.block_add, show hp2 + 5 * n0 + 2 + n0 = hp2 + 5 * n0 + (2 + n0) by wr_omega,
+      ← Assn.block_add, show hp2 + 5 * n0 + 2 + 2 * n0 = hp2 + 5 * n0 + (2 + n0 + n0) by wr_omega,
+      ← Assn.block_add, show hp2 + 5 * n0 + 2 + 3 * n0 = hp2 + 5 * n0 + (2 + n0 + n0 + n0) by wr_omega,
+      ← Assn.block_add]
+    congr 1; wr_omega
+  have hre :
+      runOneDeadMid h4 spB sInc hp2 n0 m0 a mCap hp4 *
+      Assn.list (h4 + 6) origV * Assn.list (h4 + 6 + n0) inX *
+      Assn.adj (h4 + spB) (h4 + spB + n0 + 1) n0 f *
+      Assn.list (hp2 + 2 * n0) expOrd *
+      Assn.list (hp2 + 5 * n0 + 2) alive *
+      Assn.list (hp2 + 5 * n0 + 2 + n0) exposed *
+      Assn.list (hp2 + 5 * n0 + 2 + 2 * n0) hasY =
+      (Assn.block h4 6 * Assn.list (h4 + 6) origV * Assn.list (h4 + 6 + n0) inX *
+        Assn.block (h4 + 6 + n0 + n0) (a + (2 + 2 * mCap))) *
+      (Assn.adj (h4 + spB) (h4 + spB + n0 + 1) n0 f *
+        Assn.block (h4 + spB + n0 + 1 + (m0 + m0)) (m0 + m0)) *
+      (Assn.block hp2 (2 * n0) * Assn.list (hp2 + 2 * n0) expOrd * Assn.block (hp2 + 3 * n0) (2 * n0)) *
+      (Assn.block (hp2 + 5 * n0) 2 * Assn.list (hp2 + 5 * n0 + 2) alive *
+        Assn.list (hp2 + 5 * n0 + 2 + n0) exposed * Assn.list (hp2 + 5 * n0 + 2 + 2 * n0) hasY *
+        Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0))) := by
+    unfold runOneDeadMid; ac_rfl
+  rw [hre]
+  refine (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hbB hbI) hbO) hbS).trans (le_of_eq ?_)
+  have m0 : Assn.block h4 spB * Assn.block (h4 + spB) sInc = Assn.block h4 (hp2 - h4) := by
+    rw [← Assn.block_add]; congr 1; wr_omega
+  rw [m0, block_merge_len_m (by wr_omega), block_merge_m (by wr_omega) (by wr_omega)]
+
+private lemma runOneFoldTail2_m {h4 hp4 outPtr v0 v1 : ℕ}
+    (hh4 : h4 ≤ hp4) (hout : hp4 + 2 ≤ outPtr) :
+    Assn.block h4 (hp4 - h4) * (hp4 ↦ v0) * (hp4 + 1 ↦ v1) * Assn.block (hp4 + 2) (outPtr - (hp4 + 2)) ≤
+    Assn.block h4 (outPtr - h4) := by
+  refine (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
+    (pt_le_block1_m _ _)) (pt_le_block1_m _ _)) le_rfl).trans (le_of_eq ?_)
+  rw [block_merge_len_m hh4, block_merge_len_m (by wr_omega),
+    show hp4 + 1 + 1 = hp4 + 2 by wr_omega, block_merge_m (by wr_omega) hout]
+
+private lemma runOneFoldTail3_m {h4 hp4 tdOut v0 v1 v2 : ℕ}
+    (hh4 : h4 ≤ hp4) (htd : hp4 + 3 ≤ tdOut) :
+    Assn.block h4 (hp4 - h4) * (hp4 ↦ v0) * (hp4 + 1 ↦ v1) * (hp4 + 2 ↦ v2) *
       Assn.block (hp4 + 3) (tdOut - (hp4 + 3)) ≤
-      Assn.block h spB * Assn.block (h + spB) sInc *
-      Assn.block hp2 (5 * n0) *
-      Assn.block (hp2 + 5 * n0) 1 * Assn.block (hp2 + 5 * n0 + 1) 1 *
-      Assn.block (hp2 + 5 * n0 + 2) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + n0) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + 2 * n0) n0 *
-      Assn.block (hp2 + 5 * n0 + 2 + 3 * n0) (hp4 - (hp2 + 5 * n0 + 2 + 3 * n0)) *
-      Assn.block hp4 1 * Assn.block (hp4 + 1) 1 * Assn.block (hp4 + 2) 1 *
-      Assn.block (hp4 + 3) (tdOut - (hp4 + 3)) :=
-    Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
-      (pt_le_block1_m hp4 v0)) (pt_le_block1_m (hp4 + 1) v1)) (pt_le_block1_m (hp4 + 2) v2)) le_rfl
-  refine hle.trans (le_of_eq ?_)
-  have m0 : Assn.block h spB * Assn.block (h + spB) sInc = Assn.block h (hp2 - h) := by
-    rw [← Assn.block_add]; congr 1; wr_omega
-  rw [m0, block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    show hp2 + 5 * n0 + 1 + 1 = hp2 + 5 * n0 + 2 by wr_omega,
-    block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    show hp2 + 5 * n0 + 2 + n0 + n0 = hp2 + 5 * n0 + 2 + 2 * n0 by wr_omega,
-    block_merge_len_m (by wr_omega),
-    show hp2 + 5 * n0 + 2 + 2 * n0 + n0 = hp2 + 5 * n0 + 2 + 3 * n0 by wr_omega,
-    block_merge_m (by wr_omega) (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    block_merge_len_m (by wr_omega),
-    show hp4 + 1 + 1 + 1 = hp4 + 3 by wr_omega,
-    block_merge_m (by wr_omega) (by wr_omega)]
+    Assn.block h4 (tdOut - h4) := by
+  refine (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
+    (pt_le_block1_m _ _)) (pt_le_block1_m _ _)) (pt_le_block1_m _ _)) le_rfl).trans (le_of_eq ?_)
+  rw [block_merge_len_m hh4, block_merge_len_m (by wr_omega), block_merge_len_m (by wr_omega),
+    show hp4 + 1 + 1 + 1 = hp4 + 3 by wr_omega, block_merge_m (by wr_omega) htd]
 
 set_option maxHeartbeats 6000000 in
 theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → ℕ}
@@ -1731,6 +1558,15 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
       Assn.block locIdP G.n from rfl)
   sep_step; sep_step; sep_step; sep_step; sep_step -- pp headers
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step -- gp headers
+  -- Pack `pp` and `gp` headers immediately to reduce `SE` heap atoms across the rest of the proof:
+  sep_apply (show (pp ↦ kDyn) * (pp + 1 ↦ phiDynAddr) *
+      (pp + 2 ↦ (folioApexFormula arg.p X.length arg.d).encode.length) *
+      (pp + 3 ↦ phiBagAddr) * (pp + 4 ↦ (apexGridBagFormula arg.p).encode.length) =
+      runOneParamHdr arg.p X.length arg.d pp phiDynAddr phiBagAddr from rfl)
+  sep_apply (show (gp ↦ inXP) * (gp + 1 ↦ xIdxP) * (gp + 2 ↦ oSG) * (gp + 3 ↦ nbSG) *
+      (gp + 4 ↦ xEdgesP) * (gp + 5 ↦ gd.xEdges.length) *
+      (gp + 7 ↦ compVP) * (gp + 9 ↦ locIdP) =
+      runOneGlobalHdr gd gp inXP xIdxP oSG nbSG xEdgesP compVP locIdP from rfl)
   -- Split `4 + spB` from `finSp + markSp + arg.rem`:
   wr_set rem1 := finSp - (4 + spB) + markSp + arg.rem
   have hsp_ge1 : 4 + spB ≤ finSp := by dsimp only [finSp, folioApexCompFinSpace, spB]; wr_omega
@@ -1741,6 +1577,15 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
       (compDegSum gd.G_simp (gd.comps.getD arg.i [])) + rem1 < 2 ^ w := by
     dsimp only [rem1, spB, C, degSum] at hsp_ge1 ⊢; wr_omega
   sep_step from ⟨G, X, gd, arg.i, arg.hi, rem1⟩
+  -- Repack `folioApexGlobalRO` immediately (never touched again in this procedure!):
+  sep_apply (show runOneGlobalHdr gd gp inXP xIdxP oSG nbSG xEdgesP compVP locIdP *
+      Assn.adj oSG nbSG G.n (incNbrList gd.G_simp) *
+      Assn.list inXP gd.inX_G * Assn.list xIdxP gd.xIdx *
+      Assn.list xEdgesP (edgeCells gd.xEdges) *
+      Assn.list compVP (padList G.n (compVertsList gd.comps)) *
+      Assn.block locIdP G.n =
+      folioApexGlobalRO gd gp inXP xIdxP oSG nbSG xEdgesP compVP locIdP by
+    unfold folioApexGlobalRO runOneGlobalHdr; rfl)
   wr_set loc := setLocIds X.length C loc0 C.length
   wr_set H := folioApexCompGraph gd.G_simp X.length gd.inX_G gd.xIdx loc gd.xEdges C
   wr_set origV := X ++ C
@@ -1755,6 +1600,7 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
   have hhp1_eq : hp1 = h + 4 + spB := by assumption
   subst hhp1_eq
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step -- read build header
+  sep_apply folioApexFoldBuildHdr_m (h + 4) H.n H.m X.length
   try subst horigVP
   try subst hinXiP
   try subst hxLocP
@@ -1775,6 +1621,8 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
   sep_step from (H, 0) -- hp2 := pInc(hAddr, hp1)
   sep_apply tank_zero_eq_one_m (h + 4 + spB + sInc)
   sep_apply incAssn_le_adj_block_m (h := h + 4 + spB) hHVal
+  sep_apply folioApexFoldEnc_m (h + 4 + 6 + H.n + H.n + X.length) H.m mCap H.encode
+    (graph_encode_length H) hHm_cap
   sep_step; sep_step -- oS, nbS
   subst hoS hnbS
   -- 3. Call `folioApexPrepareSweep` on `(H, inX_i, X.length)`:
@@ -1853,6 +1701,32 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
     rw [hswSp_ctx] at h1
     wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step -- hitY, t, aliveP, expP, hasYP
+  -- Pack `runOneParamNoBag` and fold all dead build/inc/ord/sweep atoms BEFORE the `hitY` branch!
+  sep_apply (show runOneParamHdr ctx.p ctx.a ctx.d pp phiDynAddr phiBagAddr *
+      Assn.list phiDynAddr (folioApexFormula ctx.p ctx.a ctx.d).encode =
+      runOneParamNoBag ctx.p ctx.a ctx.d pp phiDynAddr phiBagAddr from rfl)
+  have horigL : origV.length = ctx.n₀ := by simp [origV, hctx_n0, hHn, n₀]
+  have hxlocL : ctx.xLocal.length = ctx.a := by rw [hctxXLoc, hctxA]; simp
+  have hspB_eq : spB = 6 + ctx.n₀ + ctx.n₀ + ctx.a + (2 + 2 * (gd.xEdges.length + degSum)) := by
+    rw [hctx_n0, hctxA, hHn]; dsimp only [spB, folioApexBuildCompSpace, n₀, X, C, degSum]; wr_omega
+  have hstart_ctx : start (incNbrList ctx.H) ctx.n₀ = ctx.m₀ + ctx.m₀ := by
+    rw [hctxH, hctx_n0, hctx_m0, hstartH]; wr_omega
+  have hsInc_ctx : sInc = ctx.n₀ + 1 + (ctx.m₀ + ctx.m₀) + (ctx.m₀ + ctx.m₀) := by
+    dsimp only [sInc]; rw [hctx_n0, hctx_m0]
+  have hdiscL : (padList ctx.n₀ ctx.disc).length = ctx.n₀ :=
+    length_padList (by exact length_le_of_nodup ctx.hBfs.nodup (fun v hv => (ctx.hBfs.mem_valid v hv).1))
+  have hexpOL : (padList ctx.n₀ (mkExpOrd ctx.disc)).length = ctx.n₀ :=
+    length_padList (by simp [mkExpOrd]; exact length_le_of_nodup ctx.hBfs.nodup (fun v hv => (ctx.hBfs.mem_valid v hv).1))
+  have hlnL : (lastNbr1Table ctx.H ctx.expPos ctx.c).length = ctx.n₀ := by simp [lastNbr1Table, FolioApexCompCtx.n₀]
+  sep_apply runOnePackDeadMid_m (h4 := h + 4) (spB := spB) (sInc := sInc) (hp2 := hp2)
+    (n0 := ctx.n₀) (m0 := ctx.m₀) (a := ctx.a) (mCap := gd.xEdges.length + degSum) (hp4 := hp4)
+    (hitY := hitY) (t := t) hxlocL hdiscL ctx.hExpPos.1 hlnL
+  have hincCt_ctx : incBuildCost ctx.n₀ ctx.m₀ ≤ incBuildCost n₀ mCap := by
+    rw [hctx_n0, hctx_m0, hHn]; unfold incBuildCost; wr_omega
+  have hs_inc_H : start (incNbrList ctx.H) ctx.n₀ = 2 * H.m := by rw [hctxH, hctx_n0, hstartH]
+  have hbc_ctx : folioApexBuildCompCost ctx.a (gd.comps.getD arg.i []).length gd.xEdges.length
+      (compDegSum gd.G_simp (gd.comps.getD arg.i [])) =
+      folioApexBuildCompCost X.length C.length gd.xEdges.length degSum := by rw [hctxA]
   -- Branch on `hitY == 1`:
   sep_step -- if hitY == 1
   · -- Marker-hit branch: call `folioApexMarkerExit`
@@ -1882,70 +1756,17 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
       sep_apply h4sp
       sep_step; sep_step; sep_step; sep_step -- write header (1, outPtr, outLen, 0)
       sep_apply Assn.free_add' endM arg.rem (rem4 - (mkSp + arg.rem))
-      -- Repack `folioApexParamRO` and `folioApexGlobalRO` first to keep `own` small and avoid formula `isDefEq`!
-      sep_apply (show (pp ↦ ctx.kDyn) * (pp + 1 ↦ phiDynAddr) *
-          (pp + 2 ↦ (folioApexFormula ctx.p ctx.a ctx.d).encode.length) *
-          (pp + 3 ↦ phiBagAddr) * (pp + 4 ↦ (apexGridBagFormula ctx.p).encode.length) *
-          Assn.list phiDynAddr (folioApexFormula ctx.p ctx.a ctx.d).encode *
+      sep_apply (show runOneParamNoBag ctx.p ctx.a ctx.d pp phiDynAddr phiBagAddr *
           Assn.list phiBagAddr (apexGridBagFormula ctx.p).encode =
           folioApexParamRO arg.p arg.X.length arg.d pp phiDynAddr phiBagAddr by
-        rw [hctx_kDyn, hctxP, hctxA, hctxD]; rfl)
-      sep_apply (show (gp ↦ inXP) * (gp + 1 ↦ xIdxP) * (gp + 2 ↦ oSG) * (gp + 3 ↦ nbSG) *
-          (gp + 4 ↦ xEdgesP) * (gp + 5 ↦ gd.xEdges.length) *
-          (gp + 7 ↦ compVP) * (gp + 9 ↦ locIdP) *
-          Assn.adj oSG nbSG G.n (incNbrList gd.G_simp) *
-          Assn.list inXP gd.inX_G * Assn.list xIdxP gd.xIdx *
-          Assn.list xEdgesP (edgeCells gd.xEdges) *
-          Assn.list compVP (padList G.n (compVertsList gd.comps)) *
-          Assn.block locIdP G.n =
-          folioApexGlobalRO gd gp inXP xIdxP oSG nbSG xEdgesP compVP locIdP from rfl)
-      -- Fold all internal component arrays between `h + 4` and `outPtr`:
-      have horigL : origV.length = ctx.n₀ := by simp [origV, hctx_n0, hHn, n₀]
-      have hxlocL : ctx.xLocal.length = ctx.a := by rw [hctxXLoc, hctxA]; simp
-      have hspB_eq : spB = 6 + ctx.n₀ + ctx.n₀ + ctx.a + (2 + 2 * (gd.xEdges.length + degSum)) := by
-        rw [hctx_n0, hctxA, hHn]; dsimp only [spB, folioApexBuildCompSpace, n₀, X, C, degSum]; wr_omega
-      have hctx_mCap : ctx.m₀ ≤ gd.xEdges.length + degSum := by
-        rw [hctx_m0]; exact hHm_cap
-      sep_apply folioApexFoldBuild_m (h + 4) ctx.n₀ ctx.m₀ ctx.a (gd.xEdges.length + degSum) spB
-        origV ctx.inX ctx.xLocal ctx.H.encode horigL ctx.hInX_len hxlocL (graph_encode_length ctx.H)
-        hctx_mCap hspB_eq
-      sep_apply adj_le_block_m (o := h + 4 + spB) (nb := h + 4 + spB + ctx.n₀ + 1) (n := ctx.n₀) (f := incNbrList ctx.H) rfl
-      have hfold_inc :
-          Assn.block (h + 4 + spB) (ctx.n₀ + 1 + start (incNbrList ctx.H) ctx.n₀) *
-          Assn.block (h + 4 + spB + ctx.n₀ + 1 + (ctx.m₀ + ctx.m₀)) (ctx.m₀ + ctx.m₀) =
-          Assn.block (h + 4 + spB) sInc := by
-        have hs : start (incNbrList ctx.H) ctx.n₀ = ctx.m₀ + ctx.m₀ := by
-          rw [hctxH, hctx_n0, hctx_m0, hstartH]; wr_omega
-        rw [hs, show h + 4 + spB + ctx.n₀ + 1 + (ctx.m₀ + ctx.m₀) =
-            (h + 4 + spB) + (ctx.n₀ + 1 + (ctx.m₀ + ctx.m₀)) by wr_omega, ← Assn.block_add]
-        congr 1; dsimp only [sInc]; wr_omega
-      sep_apply hfold_inc
-      have hdiscL : (padList ctx.n₀ ctx.disc).length = ctx.n₀ :=
-        length_padList (by exact length_le_of_nodup ctx.hBfs.nodup (fun v hv => (ctx.hBfs.mem_valid v hv).1))
-      have hexpOL : (padList ctx.n₀ (mkExpOrd ctx.disc)).length = ctx.n₀ :=
-        length_padList (by simp [mkExpOrd]; exact length_le_of_nodup ctx.hBfs.nodup (fun v hv => (ctx.hBfs.mem_valid v hv).1))
-      have hlnL : (lastNbr1Table ctx.H ctx.expPos ctx.c).length = ctx.n₀ := by simp [lastNbr1Table, FolioApexCompCtx.n₀]
-      sep_apply Assn.list_le_block (a := hp2 + ctx.n₀) hdiscL
-      sep_apply Assn.list_le_block (a := hp2 + 2 * ctx.n₀) hexpOL
-      sep_apply Assn.list_le_block (a := hp2 + 3 * ctx.n₀) (show ctx.expPos.length = ctx.n₀ from ctx.hExpPos.1)
-      sep_apply Assn.list_le_block (a := hp2 + 4 * ctx.n₀) hlnL
-      sep_apply folioApexFoldOrd_m hp2 ctx.n₀
-      sep_apply pt_le_block1_m (hp2 + 5 * ctx.n₀) 1
-      sep_apply pt_le_block1_m (hp2 + 5 * ctx.n₀ + 1) t
-      sep_apply Assn.list_le_block (a := hp2 + 5 * ctx.n₀ + 2) hsw_inv.alive_len
-      sep_apply Assn.list_le_block (a := hp2 + 5 * ctx.n₀ + 2 + ctx.n₀) hsw_inv.exposed_len
-      sep_apply Assn.list_le_block (a := hp2 + 5 * ctx.n₀ + 2 + 2 * ctx.n₀) hsw_inv.hasY_len
-      sep_apply folioApexFoldAll_hit_m (h + 4) spB sInc hp2 ctx.n₀ hp4 outPtr outPtr (1 :: M.encode).length
-        hhp2_eq (by wr_omega) (by assumption)
+        rw [hctxP, hctxA, hctxD]; unfold folioApexParamRO runOneParamNoBag runOneParamHdr; rfl)
+      sep_apply runOneFoldCore_m horigL ctx.hInX_len hspB_eq hstart_ctx hsInc_ctx hhp2_eq hexpOL
+        hsw_inv.alive_len hsw_inv.exposed_len hsw_inv.hasY_len (by wr_omega)
+      sep_apply runOneFoldTail2_m (h4 := h + 4) (hp4 := hp4) (outPtr := outPtr)
+        (v0 := outPtr) (v1 := (1 :: M.encode).length) (by wr_omega) (by assumption)
       have hMod_arg : M.IsModel (apexGrid arg.p) arg.G := by rw [← hctxP]; assumption
       have hDisj_arg : ∀ x < (apexGrid arg.p).n, Disjoint (M.branchSet x) (arg.X.toFinset : Set ℕ) := by
         rw [← hctxP]; assumption
-      have hincCt_ctx : incBuildCost ctx.n₀ ctx.m₀ ≤ incBuildCost n₀ mCap := by
-        rw [hctx_n0, hctx_m0, hHn]; unfold incBuildCost; wr_omega
-      have hs_inc_H : start (incNbrList ctx.H) ctx.n₀ = 2 * H.m := by rw [hctxH, hctx_n0, hstartH]
-      have hbc_ctx : folioApexBuildCompCost ctx.a (gd.comps.getD arg.i []).length gd.xEdges.length
-          (compDegSum gd.G_simp (gd.comps.getD arg.i [])) =
-          folioApexBuildCompCost X.length C.length gd.xEdges.length degSum := by rw [hctxA]
       have hendM_le : endM ≤ h + finSp + markSp := by
         dsimp only [rem4, mkSp] at hrem4_ge hmkSp_le ⊢; wr_omega
       clear hPrepSw hMarkEx hCompFin hBuildC' hInc' hSweepCtx
@@ -1964,6 +1785,10 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
     rcases hsw_disj with ⟨h1, _⟩ | ⟨_, ht_last⟩
     · exact absurd h1 hcond
     · subst ht_last
+      sep_apply (show runOneParamNoBag ctx.p ctx.a ctx.d pp phiDynAddr phiBagAddr *
+          Assn.list phiBagAddr (apexGridBagFormula ctx.p).encode =
+          folioApexParamRO arg.p arg.X.length arg.d pp phiDynAddr phiBagAddr by
+        rw [hctxP, hctxA, hctxD]; unfold folioApexParamRO runOneParamNoBag runOneParamHdr; rfl)
       wr_set cfSp := folioApexCompFinishSpace C_wt ctx.n₀ ctx.m₀ ctx.kDyn
       have hcfSp_le : cfSp ≤ folioApexCompFinishSpace C_wt n₀ mCap kDyn := by
         dsimp only [cfSp]; rw [hctx_n0, hctx_m0, hctx_kDyn, hHn]
@@ -1997,23 +1822,6 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
       sep_apply h4sp
       sep_step; sep_step; sep_step; sep_step -- write header (0, uLen, tdOut, tdLen)
       sep_apply Assn.free_add' endF (markSp + arg.rem) _
-      -- Repack `folioApexParamRO` and `folioApexGlobalRO` first to keep `own` small and avoid formula `isDefEq`!
-      sep_apply (show (pp ↦ ctx.kDyn) * (pp + 1 ↦ phiDynAddr) *
-          (pp + 2 ↦ (folioApexFormula ctx.p ctx.a ctx.d).encode.length) *
-          (pp + 3 ↦ phiBagAddr) * (pp + 4 ↦ (apexGridBagFormula ctx.p).encode.length) *
-          Assn.list phiDynAddr (folioApexFormula ctx.p ctx.a ctx.d).encode *
-          Assn.list phiBagAddr (apexGridBagFormula ctx.p).encode =
-          folioApexParamRO arg.p arg.X.length arg.d pp phiDynAddr phiBagAddr by
-        rw [hctx_kDyn, hctxP, hctxA, hctxD]; rfl)
-      sep_apply (show (gp ↦ inXP) * (gp + 1 ↦ xIdxP) * (gp + 2 ↦ oSG) * (gp + 3 ↦ nbSG) *
-          (gp + 4 ↦ xEdgesP) * (gp + 5 ↦ gd.xEdges.length) *
-          (gp + 7 ↦ compVP) * (gp + 9 ↦ locIdP) *
-          Assn.adj oSG nbSG G.n (incNbrList gd.G_simp) *
-          Assn.list inXP gd.inX_G * Assn.list xIdxP gd.xIdx *
-          Assn.list xEdgesP (edgeCells gd.xEdges) *
-          Assn.list compVP (padList G.n (compVertsList gd.comps)) *
-          Assn.block locIdP G.n =
-          folioApexGlobalRO gd gp inXP xIdxP oSG nbSG xEdgesP compVP locIdP from rfl)
       -- Certify `U_i ≠ []` and `∀ v ∈ U_i, v ∈ C`:
       wr_set U_i := folioApexCompU origV ctx alive
       have hUi_ne : U_i ≠ [] := by
@@ -2037,44 +1845,10 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
       have hfol_C : folioOn G (X.toFinset ∪ U_i.toFinset) X.toFinset arg.d =
           folioOn G (X.toFinset ∪ C.toFinset) X.toFinset arg.d := by
         rw [← hDiscC, ← hctxD]; exact hfol_disc
-      -- Fold all internal arrays between `h + 4` and `tdOut`:
-      have horigL : origV.length = ctx.n₀ := by simp [origV, hctx_n0, hHn, n₀]
-      have hxlocL : ctx.xLocal.length = ctx.a := by rw [hctxXLoc, hctxA]; simp
-      have hspB_eq : spB = 6 + ctx.n₀ + ctx.n₀ + ctx.a + (2 + 2 * (gd.xEdges.length + degSum)) := by
-        rw [hctx_n0, hctxA, hHn]; dsimp only [spB, folioApexBuildCompSpace, n₀, X, C, degSum]; wr_omega
-      have hctx_mCap : ctx.m₀ ≤ gd.xEdges.length + degSum := by
-        rw [hctx_m0]; exact hHm_cap
-      sep_apply folioApexFoldBuild_m (h + 4) ctx.n₀ ctx.m₀ ctx.a (gd.xEdges.length + degSum) spB
-        origV ctx.inX ctx.xLocal ctx.H.encode horigL ctx.hInX_len hxlocL (graph_encode_length ctx.H)
-        hctx_mCap hspB_eq
-      sep_apply adj_le_block_m (o := h + 4 + spB) (nb := h + 4 + spB + ctx.n₀ + 1) (n := ctx.n₀) (f := incNbrList ctx.H) rfl
-      have hfold_inc :
-          Assn.block (h + 4 + spB) (ctx.n₀ + 1 + start (incNbrList ctx.H) ctx.n₀) *
-          Assn.block (h + 4 + spB + ctx.n₀ + 1 + (ctx.m₀ + ctx.m₀)) (ctx.m₀ + ctx.m₀) =
-          Assn.block (h + 4 + spB) sInc := by
-        have hs : start (incNbrList ctx.H) ctx.n₀ = ctx.m₀ + ctx.m₀ := by
-          rw [hctxH, hctx_n0, hctx_m0, hstartH]; wr_omega
-        rw [hs, show h + 4 + spB + ctx.n₀ + 1 + (ctx.m₀ + ctx.m₀) =
-            (h + 4 + spB) + (ctx.n₀ + 1 + (ctx.m₀ + ctx.m₀)) by wr_omega, ← Assn.block_add]
-        congr 1; dsimp only [sInc]; wr_omega
-      sep_apply hfold_inc
-      have hdiscL : (padList ctx.n₀ ctx.disc).length = ctx.n₀ :=
-        length_padList (by exact length_le_of_nodup ctx.hBfs.nodup (fun v hv => (ctx.hBfs.mem_valid v hv).1))
-      have hexpOL : (padList ctx.n₀ (mkExpOrd ctx.disc)).length = ctx.n₀ :=
-        length_padList (by simp [mkExpOrd]; exact length_le_of_nodup ctx.hBfs.nodup (fun v hv => (ctx.hBfs.mem_valid v hv).1))
-      have hlnL : (lastNbr1Table ctx.H ctx.expPos ctx.c).length = ctx.n₀ := by simp [lastNbr1Table, FolioApexCompCtx.n₀]
-      sep_apply Assn.list_le_block (a := hp2 + ctx.n₀) hdiscL
-      sep_apply Assn.list_le_block (a := hp2 + 2 * ctx.n₀) hexpOL
-      sep_apply Assn.list_le_block (a := hp2 + 3 * ctx.n₀) (show ctx.expPos.length = ctx.n₀ from ctx.hExpPos.1)
-      sep_apply Assn.list_le_block (a := hp2 + 4 * ctx.n₀) hlnL
-      sep_apply folioApexFoldOrd_m hp2 ctx.n₀
-      sep_apply pt_le_block1_m (hp2 + 5 * ctx.n₀) 0
-      sep_apply pt_le_block1_m (hp2 + 5 * ctx.n₀ + 1) (ctx.c - 1)
-      sep_apply Assn.list_le_block (a := hp2 + 5 * ctx.n₀ + 2) hsw_inv.alive_len
-      sep_apply Assn.list_le_block (a := hp2 + 5 * ctx.n₀ + 2 + ctx.n₀) hsw_inv.exposed_len
-      sep_apply Assn.list_le_block (a := hp2 + 5 * ctx.n₀ + 2 + 2 * ctx.n₀) hsw_inv.hasY_len
-      sep_apply folioApexFoldAll_fin_m (h + 4) spB sInc hp2 ctx.n₀ hp4 tdOut U_i.length tdOut D_i.encode.length
-        hhp2_eq (by wr_omega) (by assumption)
+      sep_apply runOneFoldCore_m horigL ctx.hInX_len hspB_eq hstart_ctx hsInc_ctx hhp2_eq hexpOL
+        hsw_inv.alive_len hsw_inv.exposed_len hsw_inv.hasY_len (by wr_omega)
+      sep_apply runOneFoldTail3_m (h4 := h + 4) (hp4 := hp4) (tdOut := tdOut)
+        (v0 := U_i.length) (v1 := tdOut) (v2 := D_i.encode.length) (by wr_omega) (by assumption)
       have hwt_mono : C_wt kDyn * (ctx.n₀ + ctx.m₀ + 1) ≤ C_wt kDyn * (n₀ + mCap + 1) :=
         Nat.mul_le_mul_left _ (by wr_omega)
       have hDi_enc_cap : D_i.encode.length ≤ C_wt kDyn * (n₀ + mCap + 1) := by
@@ -2085,12 +1859,6 @@ theorem folioApexRunOneComp_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → 
       have hUi_len_C : U_i.length ≤ C.length := by
         have h1 : U_i.length ≤ ctx.c := by assumption
         wr_omega
-      have hincCt_ctx : incBuildCost ctx.n₀ ctx.m₀ ≤ incBuildCost n₀ mCap := by
-        rw [hctx_n0, hctx_m0, hHn]; unfold incBuildCost; wr_omega
-      have hs_inc_H : start (incNbrList ctx.H) ctx.n₀ = 2 * H.m := by rw [hctxH, hctx_n0, hstartH]
-      have hbc_ctx : folioApexBuildCompCost ctx.a (gd.comps.getD arg.i []).length gd.xEdges.length
-          (compDegSum gd.G_simp (gd.comps.getD arg.i [])) =
-          folioApexBuildCompCost X.length C.length gd.xEdges.length degSum := by rw [hctxA]
       have hendF_le : endF ≤ h + finSp := by
         dsimp only [rem4, cfSp] at hfin_rem hcfSp_le ⊢; wr_omega
       clear hPrepSw hMarkEx hCompFin hBuildC' hInc' hSweepCtx
@@ -3076,7 +2844,7 @@ theorem folioApexMainEntry_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → �
     (hGlue : Meets w prog pGlue (folioApexGlueAnswerSpec w)) :
     Meets w prog f (folioApexSpec w folioApexWidthBound (folioApexBudget c_dyn C_wt C_bq)) := by
   sep_enter ⟨G, X, d, p, rem⟩ with hp2 hG hX_nd hX_lt hgF hxF hhpF
-  have hmb := folioApexMinBase_bounds_m
+  have hmb := folioApexMinBase_bounds
   wr_set a := X.length
   wr_set N := G.size
   wr_set kDyn := folioApexWidth p a d
@@ -3125,6 +2893,13 @@ theorem folioApexMainEntry_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → �
   rw [show T + rem = 2 + (ov + rem1) by dsimp only [rem1]; wr_omega]
   sep_apply Assn.free_add' hp_1 2 (ov + rem1)
   sep_step from (p, a, d, rem1) -- gp := pEmitAll(p, a, d, pp)
+  -- Pack `folioApexParamRO` immediately (6 fewer atoms across `pPrepG` and pointer arithmetic!):
+  sep_apply (show (hp_1 + 2 ↦ kDyn) * (hp_1 + 2 + 1 ↦ phiDynAddr) *
+      (hp_1 + 2 + 2 ↦ (folioApexFormula p a d).encode.length) *
+      (hp_1 + 2 + 3 ↦ phiBagAddr) * (hp_1 + 2 + 4 ↦ (apexGridBagFormula p).encode.length) *
+      Assn.list phiDynAddr (folioApexFormula p a d).encode *
+      Assn.list phiBagAddr (apexGridBagFormula p).encode =
+      folioApexParamRO p a d (hp_1 + 2) phiDynAddr phiBagAddr from rfl)
   -- 2. Call `folioApexPrepGlobal(g, xPtr, a, gp)`:
   wr_set spPrep := folioApexPrepGlobalSpace G.n G.m
   have hspPrep_le : spPrep ≤ 13 * N + 16 := by dsimp only [spPrep, folioApexPrepGlobalSpace]; wr_omega
@@ -3158,13 +2933,7 @@ theorem folioApexMainEntry_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → �
   sep_apply Assn.free_add' (arrBase + 3 + (r + 1) + G.n + r) r _
   sep_apply Assn.free_add' (arrBase + 3 + (r + 1) + G.n + r + r) (r + 1) (totSp + markSp + rem3)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step -- resHdr .. loopStart
-  -- Pack `folioApexParamRO` and `folioApexGlobalRO`:
-  sep_apply (show (hp_1 + 2 ↦ kDyn) * (hp_1 + 2 + 1 ↦ phiDynAddr) *
-      (hp_1 + 2 + 2 ↦ (folioApexFormula p a d).encode.length) *
-      (hp_1 + 2 + 3 ↦ phiBagAddr) * (hp_1 + 2 + 4 ↦ (apexGridBagFormula p).encode.length) *
-      Assn.list phiDynAddr (folioApexFormula p a d).encode *
-      Assn.list phiBagAddr (apexGridBagFormula p).encode =
-      folioApexParamRO p a d (hp_1 + 2) phiDynAddr phiBagAddr from rfl)
+  -- Pack `folioApexGlobalRO`:
   sep_apply (show (gp ↦ inXP) * (gp + 1 ↦ xIdxP) * (gp + 2 ↦ oSG) * (gp + 3 ↦ nbSG) *
       (gp + 4 ↦ xEdgesP) * (gp + 5 ↦ gd.xEdges.length) *
       (gp + 7 ↦ compVP) * (gp + 9 ↦ locIdP) *
@@ -3194,27 +2963,10 @@ theorem folioApexMainEntry_meets {w : ℕ} {c_dyn : ℕ × ℕ × List ℕ → �
   have hloopF_w : loopStart + totSp + markSp + rem3 < 2 ^ w := by
     dsimp only [rem3]; wr_omega
   sep_step from ⟨G, X, gd, p, d, phiDynAddr, phiBagAddr, inXP, xIdxP, oSG, nbSG, xEdgesP, compVP, locIdP, rem3⟩
-  -- Unpack `folioApexParamRO` and `folioApexGlobalRO` back so we can fold everything into
-  -- `Assn.block (hp + 2) ...`:
-  sep_apply (show folioApexParamRO p a d (hp_1 + 2) phiDynAddr phiBagAddr =
-      (hp_1 + 2 ↦ kDyn) * (hp_1 + 2 + 1 ↦ phiDynAddr) *
-      (hp_1 + 2 + 2 ↦ (folioApexFormula p a d).encode.length) *
-      (hp_1 + 2 + 3 ↦ phiBagAddr) * (hp_1 + 2 + 4 ↦ (apexGridBagFormula p).encode.length) *
-      Assn.list phiDynAddr (folioApexFormula p a d).encode *
-      Assn.list phiBagAddr (apexGridBagFormula p).encode from rfl)
-  sep_apply (show folioApexGlobalRO gd gp inXP xIdxP oSG nbSG xEdgesP compVP locIdP =
-      (gp ↦ inXP) * (gp + 1 ↦ xIdxP) * (gp + 2 ↦ oSG) * (gp + 3 ↦ nbSG) *
-      (gp + 4 ↦ xEdgesP) * (gp + 5 ↦ gd.xEdges.length) *
-      (gp + 7 ↦ compVP) * (gp + 9 ↦ locIdP) *
-      Assn.adj oSG nbSG G.n (incNbrList gd.G_simp) *
-      Assn.list inXP gd.inX_G * Assn.list xIdxP gd.xIdx *
-      Assn.list xEdgesP (edgeCells gd.xEdges) *
-      Assn.list compVP (padList G.n (compVertsList gd.comps)) *
-      Assn.block locIdP G.n from rfl)
-  -- Fold `folioApexEmitAllParams` and `folioApexPrepGlobal` immediately into
-  -- `Assn.block (hp_1 + 2) (arrBase - (hp_1 + 2))`!
-  sep_apply folioApexEmitAllParams_post_le_block (h := hp_1 + 2) (ret := gp) (by wr_omega) (by wr_omega) (by wr_omega)
-  sep_apply folioApexPrepGlobal_post_le_block gd (h := gp) (ret := arrBase)
+  -- Fold `folioApexParamRO` and `folioApexGlobalRO` directly into `Assn.block (hp_1 + 2) (arrBase - (hp_1 + 2))`
+  -- without unpacking 21 atoms into the `SE` heap!
+  sep_apply folioApexParamRO_post_le_block (h := hp_1 + 2) (ret := gp) (by wr_omega) (by wr_omega) (by wr_omega)
+  sep_apply folioApexGlobalRO_post_le_block gd (h := gp) (ret := arrBase)
     (by wr_omega) (by assumption) (by wr_omega) (by assumption) (by assumption)
     (by wr_omega) (by assumption) (by assumption) (by assumption)
   sep_apply block_merge_m (a := hp_1 + 2) (b := gp) (c := arrBase) (by wr_omega) (by wr_omega)
@@ -3533,12 +3285,17 @@ private theorem folioApexStdMod_names_nodup : folioApexStdMod.names.Nodup := by
   decide
 
 /-- Driver sub-module exporting `"folioApexMainEntry"` and its five internal helpers. -/
-def folioApexDriverMod : Module String :=
-  ⟨[("folioApexEmitListDoubling", fun idx => folioApexEmitListDoubling (idx "em:folioApexEmitCodeListCapped")),
+noncomputable def folioApexDriverMod : Module String :=
+  ⟨[("folioApexEmitListDoubling", fun idx => prEmitListDoubling (idx "em:folioApexWramPair") (idx "em:prRunDoubling")),
     ("folioApexEmitAllParams", fun idx =>
-      folioApexEmitAllParams (idx "em:folioApexWramPair") (idx "em:folioApexLoadWidthCode") (idx "em:folioApexEvalCodeDoubling")
+      folioApexEmitAllParams (idx "em:folioApexWramPair") (idx "em:folioApexLoadWidthCode") (idx "em:prRunDoubling")
         (idx "em:folioApexLoadDynLenCode") (idx "em:folioApexLoadDynWordCode")
-        (idx "em:folioApexLoadBagLenCode") (idx "em:folioApexLoadBagWordCode") (idx "folioApexEmitListDoubling")),
+        (idx "em:folioApexLoadBagLenCode") (idx "em:folioApexLoadBagWordCode") (idx "folioApexEmitListDoubling")
+        (compileCode folioApexWidthCode).length
+        (compileCode folioApexDynLenCode).length
+        (compileCode folioApexDynWordCode).length
+        (compileCode folioApexBagLenCode).length
+        (compileCode folioApexBagWordCode).length),
     ("folioApexRunOneComp", fun idx =>
       folioApexRunOneComp (idx "folioApexBuildCompGraph") (idx "st:incBuild") (idx "or:folioApexPrepareSweep")
         (idx "folioApexSweepLoop") (idx "folioApexMarkerExit") (idx "folioApexCompFinish")),
@@ -3549,7 +3306,7 @@ def folioApexDriverMod : Module String :=
         (idx "folioApexCompLoop") (idx "folioApexPackTds") (idx "gl:folioApexGlueAnswer"))]⟩
 
 private theorem folioApexDriverMod_noRand : folioApexDriverMod.NoRand := by
-  unfold folioApexDriverMod; wram_no_rand
+  unfold folioApexDriverMod prEmitListDoubling; wram_no_rand
 
 /-- Complete linked deterministic Word-RAM module of **the apex-or-folio step of Lemma 14.1**,
 parameterized by the implementations of `DynMSO2Contract`, `WidthTestContract`, and
@@ -3559,10 +3316,7 @@ noncomputable def folioApexMod
     (m_wt : Module String) (wtEntry wtFits : String)
     (m_bq : Module String) (bqEntry bqFits : String) : Module String :=
   ⟨folioApexDriverMod.procs ++
-    (folioApexFitsMod "em:folioApexWramPair" "em:folioApexWramPairCapped" "em:folioApexLoadWidthCode"
-      "em:folioApexLoadDynLenCode" "em:folioApexLoadDynWordCode" "em:folioApexLoadBagLenCode" "em:folioApexLoadBagWordCode"
-      "em:folioApexEvalCodeCapped" "em:folioApexEvalCodeDoubling" "em:folioApexEmitCodeListCapped"
-      ("dyn:" ++ dynFits) ("wt:" ++ wtFits) ("bq:" ++ bqFits)).procs ++
+    (folioApexFitsMod "em:folioApexWramPair" "em:folioApexLoadWidthCode" "em:prRunDoubling" dynFits).procs ++
     (folioApexSweepMod ("dyn:" ++ dynInit) ("dyn:" ++ dynAdd) ("dyn:" ++ dynDel)
       ("dyn:" ++ dynFlip) ("dyn:" ++ dynQuery)).procs ++
     (folioApexExitMod ("wt:" ++ wtEntry) ("bq:" ++ bqEntry) "ex:folioApexExpandApexModel").procs ++
@@ -3586,7 +3340,7 @@ private theorem folioApexMod_noRand
   simp only [folioApexMod, List.mem_append] at hq
   rcases hq with (((((((((((hq | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq) | hq
   · exact folioApexDriverMod_noRand q hq idx
-  · exact folioApexFitsMod_noRand _ _ _ _ _ _ _ _ _ _ _ _ _ q hq idx
+  · exact folioApexFitsMod_noRand _ _ _ _ q hq idx
   · exact folioApexSweepMod_noRand _ _ _ _ _ q hq idx
   · exact folioApexExitMod_noRand _ _ _ q hq idx
   · exact folioApexCompBuildMod_noRand _ _ q hq idx
@@ -3756,62 +3510,122 @@ public theorem folioApexContract_of_contracts :
     m_wt, wtEntry, wtFits, hnr_wt, hnd_wt, _, _, hmeets_wt⟩ := hWtC
   obtain ⟨C_bq, θ_bq, e_bq, d_bq, _, T_bq, hC_bq, hθ_bq, hT_bq, _, hbd_bq,
     m_bq, bqEntry, bqFits, hnr_bq, hnd_bq, _, _, hmeets_bq⟩ := hBqC
+  obtain ⟨θ_fits, T_fits, m_fits, fiEntry, hθ_fits_c, hT_fits_al, hθ_fits_ge,
+    hnr_fits, hnd_fits, _, hmeets_fits⟩ :=
+    partrecFits3_of_computable (folioApexThreshold_computable hθ_dyn hθ_wt hθ_bq)
+  let baseMod := FolioApexModule.folioApexMod m_dyn dynInit dynAdd dynDel dynFlip dynQuery ("fi:" ++ fiEntry)
+    m_wt wtEntry wtFits m_bq bqEntry bqFits
+  let fullMod : Module String := ⟨baseMod.procs ++ (renameModule ("fi:" ++ ·) m_fits).procs⟩
+  have hfull_nr : fullMod.NoRand := by
+    intro q hq idx
+    simp only [fullMod, List.mem_append] at hq
+    rcases hq with hq | hq
+    · exact FolioApexModule.folioApexMod_noRand hnr_dyn hnr_wt hnr_bq
+        dynInit dynAdd dynDel dynFlip dynQuery ("fi:" ++ fiEntry) wtEntry wtFits bqEntry bqFits q hq idx
+    · exact renameModule_noRand _ hnr_fits q hq idx
+  have hfull_nd : fullMod.names.Nodup := by
+    have hnames : fullMod.names = baseMod.names ++ (renameModule ("fi:" ++ ·) m_fits).names := by
+      simp [fullMod, Module.names]
+    rw [hnames, List.nodup_append]
+    refine ⟨FolioApexModule.folioApexMod_names_nodup hnd_dyn hnd_wt hnd_bq
+        dynInit dynAdd dynDel dynFlip dynQuery ("fi:" ++ fiEntry) wtEntry wtFits bqEntry bqFits,
+      by rw [renameModule_names]; exact hnd_fits.map (by
+        intro a b h
+        have hl := congrArg String.toList h
+        rw [String.toList_append, String.toList_append] at hl
+        exact String.toList_injective (List.append_cancel_left hl)),
+      fun x hx y hy hxy => ?_⟩
+    subst hxy
+    rw [renameModule_names] at hy
+    obtain ⟨b, _, rfl⟩ := List.mem_map.mp hy
+    have hneq_pfx : ∀ (p1 : String), p1.toList.take 2 ≠ "fi:".toList.take 2 →
+        2 ≤ p1.toList.length → ∀ a, p1 ++ a ≠ "fi:" ++ b := fun p1 hne hlen a heq => by
+      have hl := congrArg (fun s => s.toList.take 2) heq
+      rw [String.toList_append, String.toList_append,
+        List.take_append_of_le_length hlen, List.take_append_of_le_length (by decide)] at hl
+      exact hne hl
+    have htop_nc : ∀ s : String, ':' ∉ s.toList → s ≠ "fi:" ++ b := fun s hnc heq =>
+      hnc (by rw [heq, String.toList_append]; exact List.mem_append_left _ (by decide))
+    simp only [baseMod, FolioApexModule.folioApexMod, Module.names, List.map_append, List.mem_append,
+      FolioApexModule.folioApexDriverMod, folioApexFitsMod, folioApexSweepMod, folioApexExitMod,
+      folioApexCompBuildMod, List.map_cons, List.map_nil, List.mem_cons, List.not_mem_nil, or_false] at hx
+    rcases hx with (((((((((((hx | hx) | hx) | hx) | hx) | hx) | hx) | hx) | hx) | hx) | hx) | hx) | hx
+    · rcases hx with h | h | h | h | h | h <;> exact htop_nc _ (by decide) h.symm
+    · rcases hx with h | h <;> exact htop_nc _ (by decide) h.symm
+    · rcases hx with h | h | h | h | h <;> exact htop_nc _ (by decide) h.symm
+    · rcases hx with h | h | h | h | h | h | h | h | h | h | h <;> exact htop_nc _ (by decide) h.symm
+    · rcases hx with h | h | h | h | h | h | h | h | h <;> exact htop_nc _ (by decide) h.symm
+    · rw [← Module.names, renameModule_names] at hx; obtain ⟨a, _, ha⟩ := List.mem_map.mp hx
+      exact hneq_pfx "dyn:" (by decide) (by decide) a ha
+    · rw [← Module.names, renameModule_names] at hx; obtain ⟨a, _, ha⟩ := List.mem_map.mp hx
+      exact hneq_pfx "wt:" (by decide) (by decide) a ha
+    · rw [← Module.names, renameModule_names] at hx; obtain ⟨a, _, ha⟩ := List.mem_map.mp hx
+      exact hneq_pfx "bq:" (by decide) (by decide) a ha
+    · rw [← Module.names, renameModule_names] at hx; obtain ⟨a, _, ha⟩ := List.mem_map.mp hx
+      exact hneq_pfx "st:" (by decide) (by decide) a ha
+    · rw [← Module.names, renameModule_names] at hx; obtain ⟨a, _, ha⟩ := List.mem_map.mp hx
+      exact hneq_pfx "em:" (by decide) (by decide) a ha
+    · rw [← Module.names, renameModule_names] at hx; obtain ⟨a, _, ha⟩ := List.mem_map.mp hx
+      exact hneq_pfx "or:" (by decide) (by decide) a ha
+    · rw [← Module.names, renameModule_names] at hx; obtain ⟨a, _, ha⟩ := List.mem_map.mp hx
+      exact hneq_pfx "ex:" (by decide) (by decide) a ha
+    · rw [← Module.names, renameModule_names] at hx; obtain ⟨a, _, ha⟩ := List.mem_map.mp hx
+      exact hneq_pfx "gl:" (by decide) (by decide) a ha
   refine ⟨folioApexBudget c_dyn C_wt C_bq,
     folioApexWidthBound,
     folioApexBoundTime,
-    folioApexThreshold θ_dyn θ_wt θ_bq,
+    θ_fits,
     folioApexBudgetExp e_dyn e_wt e_bq,
-    folioApexFitsDegree d_dyn d_wt d_bq,
-    folioApexFitsCost T_dyn T_wt T_bq,
+    2,
+    fun q N => T_fits q N + 30,
     folioApexBudget_almostLinear hc_dyn hC_wt hC_bq,
     folioApexWidthBound_computable,
     folioApexBoundTime_computable,
-    folioApexThreshold_computable hθ_dyn hθ_wt hθ_bq,
-    folioApexFitsCost_almostLinear hT_dyn hT_wt hT_bq,
-    folioApexBudget_le_pow hbd_dyn hbd_wt hbd_bq,
-    FolioApexModule.folioApexMod m_dyn dynInit dynAdd dynDel dynFlip dynQuery dynFits
-      m_wt wtEntry wtFits m_bq bqEntry bqFits,
+    hθ_fits_c,
+    hT_fits_al.add (AlmostLinear.const 30),
+    fun p a d N hN => folioApexBudget_le_pow hbd_dyn hbd_wt hbd_bq p a d N (le_trans (hθ_fits_ge p a d) hN),
+    fullMod,
     "folioApexMainEntry", "folioApexBoundEntry", "folioApexFitsEntry",
-    FolioApexModule.folioApexMod_noRand hnr_dyn hnr_wt hnr_bq
-      dynInit dynAdd dynDel dynFlip dynQuery dynFits wtEntry wtFits bqEntry bqFits,
-    FolioApexModule.folioApexMod_names_nodup hnd_dyn hnd_wt hnd_bq
-      dynInit dynAdd dynDel dynFlip dynQuery dynFits wtEntry wtFits bqEntry bqFits,
+    hfull_nr,
+    hfull_nd,
     ?_, ?_, ?_, ?_⟩
-  · simp [FolioApexModule.folioApexMod, FolioApexModule.folioApexDriverMod, Module.names]
-  · simp [FolioApexModule.folioApexMod, folioApexFitsMod, Module.names]
-  · simp [FolioApexModule.folioApexMod, folioApexFitsMod, Module.names]
+  · simp [fullMod, baseMod, FolioApexModule.folioApexMod, FolioApexModule.folioApexDriverMod, Module.names]
+  · simp [fullMod, baseMod, FolioApexModule.folioApexMod, folioApexFitsMod, Module.names]
+  · simp [fullMod, baseMod, FolioApexModule.folioApexMod, folioApexFitsMod, Module.names]
   · intro w P idx hPl
+    have hPl_base : baseMod.Placed P idx :=
+      fun n b hb => hPl n b (by simp [fullMod, hb])
+    have hPl_fi : m_fits.Placed P (idx ∘ ("fi:" ++ ·)) :=
+      placed_of_renameModule (fun n b hb => hPl n b (by simp [fullMod, hb]))
     -- Extract `Placed` for every constituent module
     have hPl_drv : FolioApexModule.folioApexDriverMod.Placed P idx :=
-      fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb])
-    have hPl_fits : (folioApexFitsMod "em:folioApexWramPair" "em:folioApexWramPairCapped" "em:folioApexLoadWidthCode"
-        "em:folioApexLoadDynLenCode" "em:folioApexLoadDynWordCode" "em:folioApexLoadBagLenCode" "em:folioApexLoadBagWordCode"
-        "em:folioApexEvalCodeCapped" "em:folioApexEvalCodeDoubling" "em:folioApexEmitCodeListCapped"
-        ("dyn:" ++ dynFits) ("wt:" ++ wtFits) ("bq:" ++ bqFits)).Placed P idx :=
-      fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb])
+      fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb])
+    have hPl_fits : (folioApexFitsMod "em:folioApexWramPair" "em:folioApexLoadWidthCode" "em:prRunDoubling"
+        ("fi:" ++ fiEntry)).Placed P idx :=
+      fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb])
     have hPl_sw : (folioApexSweepMod ("dyn:" ++ dynInit) ("dyn:" ++ dynAdd) ("dyn:" ++ dynDel)
         ("dyn:" ++ dynFlip) ("dyn:" ++ dynQuery)).Placed P idx :=
-      fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb])
+      fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb])
     have hPl_xt : (folioApexExitMod ("wt:" ++ wtEntry) ("bq:" ++ bqEntry) "ex:folioApexExpandApexModel").Placed P idx :=
-      fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb])
+      fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb])
     have hPl_cb : (folioApexCompBuildMod "st:incBuild" "st:simpleShadow").Placed P idx :=
-      fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb])
+      fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb])
     have hPl_dyn : m_dyn.Placed P (idx ∘ ("dyn:" ++ ·)) :=
-      placed_of_renameModule (fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb]))
+      placed_of_renameModule (fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb]))
     have hPl_wt : m_wt.Placed P (idx ∘ ("wt:" ++ ·)) :=
-      placed_of_renameModule (fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb]))
+      placed_of_renameModule (fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb]))
     have hPl_bq : m_bq.Placed P (idx ∘ ("bq:" ++ ·)) :=
-      placed_of_renameModule (fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb]))
+      placed_of_renameModule (fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb]))
     have hPl_st : FolioApexModule.folioApexStdMod.Placed P (idx ∘ ("st:" ++ ·)) :=
-      placed_of_renameModule (fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb]))
+      placed_of_renameModule (fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb]))
     have hPl_em : folioApexParamEmitMod.Placed P (idx ∘ ("em:" ++ ·)) :=
-      placed_of_renameModule (fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb]))
+      placed_of_renameModule (fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb]))
     have hPl_or : folioApexOrderMod.Placed P (idx ∘ ("or:" ++ ·)) :=
-      placed_of_renameModule (fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb]))
+      placed_of_renameModule (fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb]))
     have hPl_ex : folioApexExpandMod.Placed P (idx ∘ ("ex:" ++ ·)) :=
-      placed_of_renameModule (fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb]))
+      placed_of_renameModule (fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb]))
     have hPl_gl : folioApexGlueMod.Placed P (idx ∘ ("gl:" ++ ·)) :=
-      placed_of_renameModule (fun n b hb => hPl n b (by simp [FolioApexModule.folioApexMod, hb]))
+      placed_of_renameModule (fun n b hb => hPl_base n b (by simp [baseMod, FolioApexModule.folioApexMod, hb]))
     -- Unpack contract specs
     obtain ⟨hDyn_ops, hDyn_fits⟩ := hmeets_dyn w P (idx ∘ ("dyn:" ++ ·)) hPl_dyn
     obtain ⟨hWt_entry, hWt_fits⟩ := hmeets_wt w P (idx ∘ ("wt:" ++ ·)) hPl_wt
@@ -3825,26 +3639,16 @@ public theorem folioApexContract_of_contracts :
       fun n b hb => hPl_st n b (by simp [FolioApexModule.folioApexStdMod, hb])
     have hInc : 1 < 2 ^ w → Meets w P (idx "st:incBuild")
         ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m) := fun hw =>
-      incBuild_meets hw
-        (hPl_inc.get (n := "incBuild") (b := fun j => incBuild (j "incCount") (j "prefixSums") (j "incFill"))
-          (by simp [incMod]))
-        (incCount_meets hw (hPl_inc.get (n := "incCount") (b := fun _ => incCount) (by simp [incMod])))
-        (prefixSums_meets (arrayMod_get hPl_arr (by simp [arrayMod])))
-        (incFill_meets hw (hPl_inc.get (n := "incFill") (b := fun _ => incFill) (by simp [incMod])))
+      incMod_incBuild_meets hw hPl_arr hPl_inc
     have hShad : 1 < 2 ^ w → Meets w P (idx "st:simpleShadow")
         ((simpleShadowSpec w).withCost fun x _ => simpleShadowCost x.1.n x.1.m) := fun hw =>
-      simpleShadow_meets hw
-        (hPl_sh.get (n := "simpleShadow") (b := fun j => simpleShadow (j "shadowScan"))
-          (by simp [simpleShadowMod]))
-        (shadowScan_meets hw (hPl_sh.get (n := "shadowScan") (b := fun _ => shadowScan)
-          (by simp [simpleShadowMod])))
-    obtain ⟨hPairCap, hPair, hEvalCap, hLoadW, hLoadDL, hLoadDW, hLoadBL, hLoadBW,
-        hEvalDblW, _, hEmitCapD, hEmitCapB, _, _⟩ := folioApexParamEmitMod_meets (w := w) hPl_em
+      simpleShadowMod_simpleShadow_meets hw hPl_sh
+    obtain ⟨hPair, hLoadW, hLoadDL, hLoadDW, hLoadBL, hLoadBW,
+        hEvalDblW, hDblDL, hDblDW, hDblBL, hDblBW⟩ := folioApexParamEmitMod_meets (w := w) hPl_em
     have hPrepSw := folioApexOrderMod_meets (w := w) hPl_or
     have hExp := folioApexExpandMod_meets (w := w) hPl_ex
     have hGlue := folioApexGlueMod_meets (w := w) hPl_gl
-    have hCopy := folioApexCopyWords_meets (w := w)
-      (hPl_gl.get (n := "folioApexCopyWords") (b := fun _ => folioApexCopyWords) (by simp [folioApexGlueMod]))
+    have hCopy := folioApexCopyWords_meets (w := w) (get_proc hPl_gl "folioApexCopyWords")
     obtain ⟨hMarkEx, hCompFin⟩ := folioApexExitMod_meets (w := w) hPl_xt hWt_entry
       (fun p => hBq_entry _ _ _ _ (apexGridBagFormula p)) hExp
     have hSweep : ∀ ctx : FolioApexCompCtx,
@@ -3860,55 +3664,32 @@ public theorem folioApexContract_of_contracts :
     have hBuildC : 1 < 2 ^ w → Meets w P (idx "folioApexBuildCompGraph") (folioApexBuildCompGraphSpec w) := fun hw1 =>
       (folioApexCompBuildMod_meets hPl_cb (hInc hw1) (hShad hw1)).2
     -- Assemble the 6 driver procedures:
-    have hEmitListD := FolioApexModule.folioApexEmitListDoubling_meets (w := w)
+    have hEmitListD := prEmitListDoubling_meets (w := w)
       folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval
-      (hPl_drv.get (n := "folioApexEmitListDoubling") (b := fun j => FolioApexModule.folioApexEmitListDoubling (j "em:folioApexEmitCodeListCapped"))
-        (by simp [FolioApexModule.folioApexDriverMod])) hEmitCapD
-    have hEmitListB := FolioApexModule.folioApexEmitListDoubling_meets (w := w)
+      (get_proc hPl_drv "folioApexEmitListDoubling") hPair hDblDL hDblDW
+    have hEmitListB := prEmitListDoubling_meets (w := w)
       folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval
-      (hPl_drv.get (n := "folioApexEmitListDoubling") (b := fun j => FolioApexModule.folioApexEmitListDoubling (j "em:folioApexEmitCodeListCapped"))
-        (by simp [FolioApexModule.folioApexDriverMod])) hEmitCapB
+      (get_proc hPl_drv "folioApexEmitListDoubling") hPair hDblBL hDblBW
     have hEmitAll := FolioApexModule.folioApexEmitAllParams_meets (w := w)
-      (hPl_drv.get (n := "folioApexEmitAllParams") (b := fun j =>
-        FolioApexModule.folioApexEmitAllParams (j "em:folioApexWramPair") (j "em:folioApexLoadWidthCode") (j "em:folioApexEvalCodeDoubling")
-          (j "em:folioApexLoadDynLenCode") (j "em:folioApexLoadDynWordCode")
-          (j "em:folioApexLoadBagLenCode") (j "em:folioApexLoadBagWordCode") (j "folioApexEmitListDoubling"))
-        (by simp [FolioApexModule.folioApexDriverMod]))
+      (get_proc hPl_drv "folioApexEmitAllParams")
       hPair hLoadW hEvalDblW hLoadDL hLoadDW hLoadBL hLoadBW hEmitListD hEmitListB
     have hRunOne := FolioApexModule.folioApexRunOneComp_meets (w := w)
-      (hPl_drv.get (n := "folioApexRunOneComp") (b := fun j =>
-        FolioApexModule.folioApexRunOneComp (j "folioApexBuildCompGraph") (j "st:incBuild") (j "or:folioApexPrepareSweep")
-          (j "folioApexSweepLoop") (j "folioApexMarkerExit") (j "folioApexCompFinish"))
-        (by simp [FolioApexModule.folioApexDriverMod]))
+      (get_proc hPl_drv "folioApexRunOneComp")
       hBuildC hInc hPrepSw hSweep hMarkEx hCompFin
     have hCompLoop := FolioApexModule.folioApexCompLoop_meets (w := w)
-      (hPl_drv.get (n := "folioApexCompLoop") (b := fun j => FolioApexModule.folioApexCompLoop (j "folioApexRunOneComp"))
-        (by simp [FolioApexModule.folioApexDriverMod])) hRunOne
+      (get_proc hPl_drv "folioApexCompLoop") hRunOne
     have hPackTds := FolioApexModule.folioApexPackTds_meets (w := w)
-      (hPl_drv.get (n := "folioApexPackTds") (b := fun j => FolioApexModule.folioApexPackTds (j "gl:folioApexCopyWords"))
-        (by simp [FolioApexModule.folioApexDriverMod])) hCopy
+      (get_proc hPl_drv "folioApexPackTds") hCopy
     have hMain := FolioApexModule.folioApexMainEntry_meets (w := w)
-      (hPl_drv.get (n := "folioApexMainEntry") (b := fun j =>
-        FolioApexModule.folioApexMainEntry (j "folioApexEmitAllParams") (j "folioApexPrepGlobal")
-          (j "folioApexCompLoop") (j "folioApexPackTds") (j "gl:folioApexGlueAnswer"))
-        (by simp [FolioApexModule.folioApexDriverMod]))
+      (get_proc hPl_drv "folioApexMainEntry")
       hEmitAll hPrepG hCompLoop hPackTds hGlue
     -- Assemble `folioApexBoundEntry` and `folioApexFitsEntry`:
     have hBound := folioApexBoundEntry_meets (w := w)
-      (hPl_fits.get (n := "folioApexBoundEntry") (b := fun j =>
-        folioApexBoundEntry (j "em:folioApexWramPair") (j "em:folioApexLoadWidthCode") (j "em:folioApexEvalCodeDoubling"))
-        (by simp [folioApexFitsMod]))
+      (get_proc hPl_fits "folioApexBoundEntry")
       hPair hLoadW hEvalDblW
     have hFits := folioApexFitsEntry_meets (w := w)
-      (hPl_fits.get (n := "folioApexFitsEntry") (b := fun j =>
-        folioApexFitsEntry (j "em:folioApexWramPairCapped") (j "em:folioApexLoadWidthCode")
-          (j "em:folioApexLoadDynLenCode") (j "em:folioApexLoadDynWordCode")
-          (j "em:folioApexLoadBagLenCode") (j "em:folioApexLoadBagWordCode")
-          (j "em:folioApexEvalCodeCapped") (j "em:folioApexEmitCodeListCapped")
-          (j ("dyn:" ++ dynFits)) (j ("wt:" ++ wtFits)) (j ("bq:" ++ bqFits)) folioApexMinBase)
-        (by simp [folioApexFitsMod]))
-      hPairCap hLoadW hLoadDL hLoadDW hLoadBL hLoadBW hEvalCap hEmitCapD hEmitCapB
-      hDyn_fits hWt_fits hBq_fits
+      (get_proc hPl_fits "folioApexFitsEntry")
+      (hmeets_fits w P (idx ∘ ("fi:" ++ ·)) hPl_fi)
     exact ⟨hMain, hBound, hFits⟩
 
 end

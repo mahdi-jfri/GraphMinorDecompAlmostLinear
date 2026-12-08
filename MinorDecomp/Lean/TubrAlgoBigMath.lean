@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TubrAlgoSmallMath
 public import MinorDecomp.Lean.SBDSplitFinish
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure hypergraph and SBD-step mathematics for Korhonen, Lemma 13.11 (`lem:tubrtoubralgremovebigchipsalg`)

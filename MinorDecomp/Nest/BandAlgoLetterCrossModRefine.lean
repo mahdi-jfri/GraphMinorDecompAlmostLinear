@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunRefine
 public import MinorDecomp.Nest.BandAlgoLayersMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (c) Sub-Module for the Crosscap Letter Program (`lcRunRefineMod`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoParentEdge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Collecting the full torso before local initialization

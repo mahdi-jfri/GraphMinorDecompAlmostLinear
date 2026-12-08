@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108Draw
 public import MinorDecomp.Nest.Lemma108Graph
 public import MinorDecomp.Nest.Lemma108Region
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The network of the separation step of Lemma 10.8

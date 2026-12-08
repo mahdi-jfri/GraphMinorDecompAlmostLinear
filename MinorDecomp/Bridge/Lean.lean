@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Bridge.Menger
 public import MinorDecomp.Lean.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Disjoint paths inside a lean bag

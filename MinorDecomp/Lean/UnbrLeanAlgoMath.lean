@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanStar
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The mathematics of Korhonen, Lemmas 15.18 and 15.12

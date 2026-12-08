@@ -6,6 +6,7 @@ public import MinorDecomp.Drivers.DecomposeContracts
 public import MinorDecomp.Wram.Incidence
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Post-sweep residual extraction, tree-decomposition extension, and MSO₂ query setup

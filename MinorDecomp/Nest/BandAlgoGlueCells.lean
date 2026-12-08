@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueMap
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: the cells of a rendition

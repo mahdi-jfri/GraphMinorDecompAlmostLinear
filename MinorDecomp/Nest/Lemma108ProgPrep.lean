@@ -5,6 +5,7 @@ public import MinorDecomp.Surface.LetterAlgo
 public import MinorDecomp.Nest.Lemma107Layers
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The entry `prepEntry` of the program of Lemma 10.8

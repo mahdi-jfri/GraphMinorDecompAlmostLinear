@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalSearchFlags
 public import MinorDecomp.Lean.LocalSearchLoop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # From the separator to the side flags (for Korhonen, Lemma 7.1)

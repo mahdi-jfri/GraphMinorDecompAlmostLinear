@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.SBDMath
 public import WordRAM.Std.Array
 public import WordRAM.Sep.CostSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Dynamic Word-RAM hypergraph store (Korhonen, Section 3.6, Lemma 3.9 parts 1–2)

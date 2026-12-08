@@ -7,6 +7,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.5 (Disjoint crossing pairs on a cycle)

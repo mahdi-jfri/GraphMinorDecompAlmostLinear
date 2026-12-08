@@ -6,6 +6,7 @@ public import MinorDecomp.Wram.Module
 public import MinorDecomp.Drivers.SplitSmallBag
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time centroid bag extractor for Lemma 5.1 (`SplitCentroidAlgo`)

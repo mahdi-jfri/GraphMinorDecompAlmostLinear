@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Claim13AEscapeAlgo
 public import MinorDecomp.Wall.GallaiJumps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading an escape-path result as a graph walk

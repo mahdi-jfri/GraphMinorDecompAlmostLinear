@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.BandSurface
 public import MinorDecomp.Nest.Lemma107LetterChord
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lifts of flags into a pasted map (Lemma 10.7 for one letter)

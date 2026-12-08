@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylMasksMath
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Helper Procedures for the Cycle-Mask Program of Lemma 13.1 (`l131RingStarts`, `l131MaskRowP`)

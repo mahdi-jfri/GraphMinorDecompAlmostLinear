@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131Parts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lifting, path-trimming, and row-interval helpers for Lemma 13.1

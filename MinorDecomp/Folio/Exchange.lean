@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.Gluing
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 14.2: Replacement along an attachment set

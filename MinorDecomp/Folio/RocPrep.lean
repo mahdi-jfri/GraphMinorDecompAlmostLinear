@@ -4,6 +4,7 @@ public import MinorDecomp.TreeDecomp.BagOwnershipAlgo
 public import MinorDecomp.Folio.RowsOrCliqueApex
 public import MinorDecomp.Folio.RowsOrCliqueDefs
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rows-or-clique preprocessing: clique addition, lean-TD unpacking, rooting, postorder, and

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Statement.Society
 public import WordRAM.Std.Array
 public import WordRAM.Sep.Layouts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading path-array addresses from the shared encoding

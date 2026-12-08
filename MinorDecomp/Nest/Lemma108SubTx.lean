@@ -4,6 +4,7 @@ public import MinorDecomp.Crooked.SegAlgo
 public import WordRAM.Std.Array
 public import WordRAM.Std.ListFacts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A part of a transaction as words (a step of `splitEntry`)

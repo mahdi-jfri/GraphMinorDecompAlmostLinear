@@ -2,6 +2,7 @@ module
 
 public import WordRAM.Sep.Bridge
 public import WordRAM.Sep.Layouts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Taking back a work area after a run

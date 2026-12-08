@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.MainLemmaSpecs
 public import MinorDecomp.Lean.Thm12Collect
 public import MinorDecomp.Lean.LocalSearchMath
 public import MinorDecomp.Wram.SimpleShadow
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The primal graphs of the torsos (for Theorem 1.2)

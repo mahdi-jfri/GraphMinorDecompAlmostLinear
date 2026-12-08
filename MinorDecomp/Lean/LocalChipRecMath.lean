@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalChipAppend
 public import MinorDecomp.Lean.LocalChipViol
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The facts behind the recursion of Korhonen's Lemma 7.3

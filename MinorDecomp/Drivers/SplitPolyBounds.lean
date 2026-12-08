@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.SplitMain
 public import MinorDecomp.Drivers.SplitFits
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Polynomial capacity bounds for Lemma 5.1 (`SplitPolyBounds`)

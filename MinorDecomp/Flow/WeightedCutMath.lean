@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Defs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Minimum vertex-weighted separators by blowing up vertices

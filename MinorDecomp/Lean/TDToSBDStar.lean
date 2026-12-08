@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The star that the program of Main Lemma 4.2 starts from

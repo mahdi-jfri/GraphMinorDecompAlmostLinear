@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107BandPic
 public import MinorDecomp.Surface.CylEncode
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The drawing of a band written as words

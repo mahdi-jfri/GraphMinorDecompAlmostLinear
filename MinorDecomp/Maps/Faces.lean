@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Maps.Basic
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Faces, corners, vertex orbits, and cyclic order around faces

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunOutPart1
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (f) Preparation Part 2: Gap Cuts/Joins, Aux Descriptor, and Hole Lists (`lhRunOutPart2`)

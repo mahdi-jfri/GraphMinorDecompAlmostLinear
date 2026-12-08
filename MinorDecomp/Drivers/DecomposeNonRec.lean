@@ -6,6 +6,7 @@ import MinorDecomp.Wram.DerecDet
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 2.1 from module contracts (without recursion)

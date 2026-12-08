@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoLetterBuildProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Stage (f) Procedure for the Handle Letter Program (`lhRunOut`)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineGraftBridge3a
 
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rest of the copy of `D_X` (`refGraftDedupRight`, `refGraftCopyDXBags`)

@@ -6,8 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropS2
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropPeel
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Assembly Part 3A1: Peel Band (`BandAlgoLetterHandleRunCropS3A1`)
@@ -553,10 +555,11 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   have hn_le := hdims.2.1
   have hm_le := hdims.2.2.1
   have hFT_le := hdims.2.2.2.1
-  have hCg_le := hdims.2.2.2.2.2.2.1
-  have hls_le := hdims.2.2.2.2.2.2.2.2.1
-  have hls_eq := hdims.2.2.2.2.2.2.2.2.2.2
-  clear hdims
+  have hdims6 := hdims.2.2.2.2.2.2
+  have hCg_le := hdims6.1
+  have hls_le := hdims6.2.2.1
+  have hls_eq := hdims6.2.2.2.2
+  clear hdims hdims6
   have hpT0 := hS1Fits.2.1
   have hpT1 := hS1Fits.2.2.1
   have hpT2 := hS1Fits.2.2.2.1
@@ -564,15 +567,20 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   have hpPts := hS2Fits.2.2.1
   have hpGamG := hS2Fits.2.2.2.1
   have hpOmG := hS2Fits.2.2.2.2.1
-  have hpVM := hS2Fits.2.2.2.2.2.1
-  have hpEM := hS2Fits.2.2.2.2.2.2.1
-  have hpMCI0O := hS2Fits.2.2.2.2.2.2.2
+  have hS2_5 := hS2Fits.2.2.2.2.2
+  have hpVM := hS2_5.1
+  have hpEM := hS2_5.2.1
+  have hpMCI0O := hS2_5.2.2
+  clear hS2_5
   have hGenc_len : idx.S.graph.encode.length = 2 + 2 * idx.S.graph.m :=
     lhRun_s3a_graph_encode_len idx.S.graph
-  have hrc_Ω := hf.hCrop.2.2.2.2.2.1
-  have hrc_Sg := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_kE := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_mCI0 := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have hcr5 := hf.hCrop.2.2.2.2.2
+  have hrc_Ω := hcr5.1
+  have hcr14 := hcr5.2.2.2.2.2.2.2.2.2
+  have hrc_Sg := hcr14.1
+  have hrc_kE := hcr14.2.2.1
+  have hrc_mCI0 := hcr14.2.2.2.2.2.2.1
+  clear hcr5 hcr14
   generalize hcr_def : letterHandleCropDet idx = cr at *
   generalize hrc_def : cr.ring = rc at *
   have hgLen_le : rc.Ω_g.length ≤ idx.cylEnc.length := by
@@ -639,7 +647,11 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   let used := 10 * FT + 3 * n + 4 * m + 5 * gLen + 10
   have hSpFit' : q0 + (15 * cylLen + 32) + rem < 2 ^ w := by wr_omega
   have hused_le : used ≤ 15 * cylLen + 32 := by dsimp only [used, FT, n, m, gLen]; wr_omega
-  -- Read 5 hdr + 4 s1 + 7 s2 fields
+  -- Abstract giant postcondition across all 50+ steps, and hide untouched atoms during loads/bumps.
+  refine se_abstract_post fun Q' hQ => ?_
+  -- Read 5 hdr + 4 s1 + 7 s2 fields over 4 atoms (4-bool short mask).
+  refine se_hide_mask [false, true, true, true] fun H0 hH0 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH0 ⊢
   sep_step; rw [hH3]
   sep_step; rw [hH4]
   sep_step; rw [hH5]
@@ -659,12 +671,16 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   sep_step; rw [hB7]
   sep_step; rw [hB8]
   clear hB0 hB3 hB4 hB5 hB6 hB7 hB8
+  refine se_unpack_idx 3 rfl hH0 ?_; clear hH0
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   -- Pre-prove all fit bounds BEFORE pointer arithmetic
   have hw10 : 10 < 2 ^ w := by wr_omega
   obtain ⟨hfG, hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf11, hf12, hf13, hf14,
     hf15, hf16, hf17, hf18, hf19, hf20, hf21, hf22, hf2g⟩ :=
     lhRun_s3a1_fits hpCyl hst1_le hused_le hSpFit'
-  -- Pointer arithmetic (depth 0!)
+  -- Pointer arithmetic over 1 atom (all memory hidden!).
+  refine se_hide_mask [] fun H1 hH1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH1 ⊢
   sep_step -- pOnC3 := q0
   sep_step; subst pTank3
   sep_step; rw [show q0 + FT + 2 * FT = q0 + 3 * FT by dsimp only [FT]; wr_omega] at hpCycA3; subst pCycA3
@@ -687,6 +703,8 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 3 * gLen + gLen = q1 + 2 * n + 4 * m + 2 + 4 * gLen by dsimp only [gLen]; wr_omega] at hpLensA; subst pLensA
   sep_step; rw [show q1 + 2 * n + 4 * m + 2 + 4 * gLen + 2 = q1 + 2 * n + 4 * m + 4 + 4 * gLen by wr_omega] at hpMCI0; subst pMCI0
   sep_step; rw [show q1 + 2 * n + 4 * m + 4 + 4 * gLen + n = q1 + 3 * n + 4 * m + 4 + 4 * gLen by dsimp only [n]; wr_omega] at hpMeta; subst pMeta
+  refine se_unpack_idx 0 rfl hH1 ?_; clear hH1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   -- Open S3AS2Tabs and split free space into Region A + Region B
   have hS2Open : lhRunCropS3AS2Tabs idx s2 =
       Assn.list s2.pPts ((List.range (4 * idx.r)).map fun k => (lhRay idx k).verts.getD (rc.b0.getD k 0) 0) *
@@ -865,6 +883,7 @@ public theorem lhRunCropStage3A1_meets {w : ℕ} {p : Program}
   sep_apply hpackM123
   sep_apply hpackJA
   sep_apply hpackJB
+  rw [hQ]
   refine SE.ret (EvalsTo.reg _) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD,
     s3a, lhRunCropS3APtrsAt, used, q1, FT, n, m, gLen, Expr.size]

@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.BodlMatchCount
 public import MinorDecomp.Lean.UnbrLeanSolveAdj
 public import MinorDecomp.Lean.BodlSmallLift
 public import MinorDecomp.Lean.BodlMatchGreedy
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1: the two smaller graphs

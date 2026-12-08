@@ -13,6 +13,7 @@ public import MinorDecomp.Dyn.WramDynAddEdgeMath
 public import MinorDecomp.Dyn.WramPlaceEdgeH
 public import MinorDecomp.Dyn.WramDynDelEdge
 public import MinorDecomp.Dyn.WramDynFlipColor
+import MinorDecomp.Wram.FastNames
 public import MinorDecomp.Dyn.WramDynQuery
 public import MinorDecomp.Dyn.WramStrengthenDriver
 public import MinorDecomp.Dyn.WramShrinkDriver
@@ -27,6 +28,7 @@ public import MinorDecomp.Dyn.WramRefineDFS4
 public import MinorDecomp.Dyn.WramRefineDriverMod
 public import MinorDecomp.Dyn.WramImproveHeightMod
 public import MinorDecomp.Dyn.WramRefineGraftMod
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linked Operations Module Definition and Structural Facts (`WramDynOpsModDefs`)
@@ -241,11 +243,6 @@ private def dynOpsNamesG6 : List String :=
   (strengthenDriverMod "refRefine").names ++ (dynInitHelperMod "").names ++
   (dynOpsEntryMod "").names
 
-private def dynOpsNameGroups : List (List String) :=
-  [dynOpsNamesG5, dynOpsNamesG1, dynOpsNamesG2, dynOpsNamesG3, dynOpsNamesG4,
-   dynOpsNamesG7, dynOpsNamesG8, dynOpsNamesG9, dynOpsNamesG10, dynOpsNamesG11, dynOpsNamesG12,
-   dynOpsNamesG6]
-
 private theorem dynOpsMod_names_eq (leanName evalName : String) :
     (dynOpsMod leanName evalName).names =
       dynOpsNamesG1 ++ dynOpsNamesG2 ++ dynOpsNamesG3 ++ dynOpsNamesG4 ++
@@ -301,182 +298,25 @@ theorem dynOpsMod_query_mem (leanName evalName : String) :
     unfold dynOpsNamesG6
     exact List.mem_append_right _ (by rw [dynOpsEntryMod_names]; decide))
 
-private theorem nodup_flatten {gs : List (List String)}
-    (h1 : ∀ g ∈ gs, g.Nodup)
-    (h2 : gs.Pairwise fun g₁ g₂ => ∀ x ∈ g₁, ∀ y ∈ g₂, x ≠ y) :
-    gs.flatten.Nodup := by
-  induction gs with
-  | nil => simp
-  | cons g gs ih =>
-    simp only [List.flatten_cons, List.nodup_append]
-    simp only [List.pairwise_cons] at h2
-    refine ⟨h1 g List.mem_cons_self, ih (fun g' hg' => h1 g' (List.mem_cons_of_mem _ hg')) h2.2, ?_⟩
-    intro x hx y hy
-    obtain ⟨g', hg', hy'⟩ := List.mem_flatten.mp hy
-    exact h2.1 g' hg' x hx y hy'
+private def dynOpsAllNames : List String :=
+  dynOpsNamesG1 ++ dynOpsNamesG2 ++ dynOpsNamesG3 ++ dynOpsNamesG4 ++
+  dynOpsNamesG5 ++ dynOpsNamesG7 ++ dynOpsNamesG8 ++ dynOpsNamesG9 ++
+  dynOpsNamesG10 ++ dynOpsNamesG11 ++ dynOpsNamesG12 ++ dynOpsNamesG6
 
 set_option maxRecDepth 4096 in
-private theorem disj_g5 :
-    ∀ g ∈ [dynOpsNamesG1, dynOpsNamesG2, dynOpsNamesG3, dynOpsNamesG4, dynOpsNamesG7, dynOpsNamesG8,
-      dynOpsNamesG9, dynOpsNamesG10, dynOpsNamesG11, dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG5, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g1 :
-    ∀ g ∈ [dynOpsNamesG2, dynOpsNamesG3, dynOpsNamesG4, dynOpsNamesG7, dynOpsNamesG8, dynOpsNamesG9,
-      dynOpsNamesG10, dynOpsNamesG11, dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG1, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g2 :
-    ∀ g ∈ [dynOpsNamesG3, dynOpsNamesG4, dynOpsNamesG7, dynOpsNamesG8, dynOpsNamesG9,
-      dynOpsNamesG10, dynOpsNamesG11, dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG2, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g3 :
-    ∀ g ∈ [dynOpsNamesG4, dynOpsNamesG7, dynOpsNamesG8, dynOpsNamesG9, dynOpsNamesG10,
-      dynOpsNamesG11, dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG3, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g4 :
-    ∀ g ∈ [dynOpsNamesG7, dynOpsNamesG8, dynOpsNamesG9, dynOpsNamesG10, dynOpsNamesG11,
-      dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG4, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g7 :
-    ∀ g ∈ [dynOpsNamesG8, dynOpsNamesG9, dynOpsNamesG10, dynOpsNamesG11, dynOpsNamesG12,
-      dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG7, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g8 :
-    ∀ g ∈ [dynOpsNamesG9, dynOpsNamesG10, dynOpsNamesG11, dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG8, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g9 :
-    ∀ g ∈ [dynOpsNamesG10, dynOpsNamesG11, dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG9, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g10 :
-    ∀ g ∈ [dynOpsNamesG11, dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG10, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g11 :
-    ∀ g ∈ [dynOpsNamesG12, dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG11, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl | rfl <;> decide
-
-set_option maxRecDepth 4096 in
-private theorem disj_g12 :
-    ∀ g ∈ [dynOpsNamesG6],
-      ∀ x ∈ dynOpsNamesG12, ∀ y ∈ g, x ≠ y := by
-  intro g hg
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
-  rcases hg with rfl; decide
-
-private theorem nodup_groups : dynOpsNameGroups.flatten.Nodup := by
-  have h5 : dynOpsNamesG5.Nodup := dtaCompileCoreMod_names_nodup
-  have h1 : dynOpsNamesG1.Nodup := by decide
-  have h2 : dynOpsNamesG2.Nodup := by decide
-  have h3 : dynOpsNamesG3.Nodup := by decide
-  have h4 : dynOpsNamesG4.Nodup := by decide
-  have h7 : dynOpsNamesG7.Nodup := by decide
-  have h8 : dynOpsNamesG8.Nodup := by decide
-  have h9 : dynOpsNamesG9.Nodup := by decide
-  have h10 : dynOpsNamesG10.Nodup := by decide
-  have h11 : dynOpsNamesG11.Nodup := by decide
-  have h12 : dynOpsNamesG12.Nodup := refineGraftMod_names_nodup
-  have h6 : dynOpsNamesG6.Nodup := by decide
-  refine nodup_flatten ?_ ?_
-  · intro g hg
-    simp only [dynOpsNameGroups, List.mem_cons, List.not_mem_nil, or_false] at hg
-    rcases hg with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    exacts [h5, h1, h2, h3, h4, h7, h8, h9, h10, h11, h12, h6]
-  · simp only [dynOpsNameGroups, List.pairwise_cons, List.Pairwise.nil, and_true]
-    exact ⟨disj_g5, disj_g1, disj_g2, disj_g3, disj_g4, disj_g7, disj_g8, disj_g9, disj_g10,
-      disj_g11, disj_g12, fun _ h => False.elim (List.not_mem_nil h)⟩
-
 theorem dynOpsMod_names_nodup (leanName evalName : String) :
     (dynOpsMod leanName evalName).names.Nodup := by
   rw [dynOpsMod_names_eq]
-  have hperm : (dynOpsNamesG1 ++ dynOpsNamesG2 ++ dynOpsNamesG3 ++ dynOpsNamesG4 ++
-      dynOpsNamesG5 ++ dynOpsNamesG7 ++ dynOpsNamesG8 ++ dynOpsNamesG9 ++
-      dynOpsNamesG10 ++ dynOpsNamesG11 ++ dynOpsNamesG12 ++ dynOpsNamesG6).Perm
-        dynOpsNameGroups.flatten := by
-    simp only [dynOpsNameGroups, List.flatten_cons, List.flatten_nil, List.append_nil,
-      List.append_assoc]
-    have hp := List.perm_append_comm (l₁ := dynOpsNamesG1 ++ (dynOpsNamesG2 ++
-      (dynOpsNamesG3 ++ dynOpsNamesG4))) (l₂ := dynOpsNamesG5)
-    have h1 := hp.append_right (dynOpsNamesG7 ++ (dynOpsNamesG8 ++
-      (dynOpsNamesG9 ++ (dynOpsNamesG10 ++ (dynOpsNamesG11 ++ (dynOpsNamesG12 ++
-        dynOpsNamesG6))))))
-    simpa only [List.append_assoc] using h1
-  exact hperm.nodup_iff.mpr nodup_groups
+  fast_names_nodup
 
+set_option maxRecDepth 4096 in
 theorem dynOpsMod_nameFree (leanName evalName x : String)
     (hx : x ∈ (dynOpsMod leanName evalName).names) : DynMSO2NameFree x := by
-  have f1 : ∀ y ∈ dynOpsNamesG1, DynMSO2NameFree y := by decide
-  have f2 : ∀ y ∈ dynOpsNamesG2, DynMSO2NameFree y := by decide
-  have f3 : ∀ y ∈ dynOpsNamesG3, DynMSO2NameFree y := by decide
-  have f4 : ∀ y ∈ dynOpsNamesG4, DynMSO2NameFree y := by decide
-  have f5 : ∀ y ∈ dynOpsNamesG5, DynMSO2NameFree y := by decide
-  have f7 : ∀ y ∈ dynOpsNamesG7, DynMSO2NameFree y := by decide
-  have f8 : ∀ y ∈ dynOpsNamesG8, DynMSO2NameFree y := by decide
-  have f9 : ∀ y ∈ dynOpsNamesG9, DynMSO2NameFree y := by decide
-  have f10 : ∀ y ∈ dynOpsNamesG10, DynMSO2NameFree y := by decide
-  have f11 : ∀ y ∈ dynOpsNamesG11, DynMSO2NameFree y := by decide
-  have f12 : ∀ y ∈ dynOpsNamesG12, DynMSO2NameFree y := by decide
-  have f6 : ∀ y ∈ dynOpsNamesG6, DynMSO2NameFree y := by decide
   rw [dynOpsMod_names_eq] at hx
-  simp only [List.mem_append] at hx
-  rcases hx with ((((((((((h | h) | h) | h) | h) | h) | h) | h) | h) | h) | h) | h
-  · exact f1 x h
-  · exact f2 x h
-  · exact f3 x h
-  · exact f4 x h
-  · exact f5 x h
-  · exact f7 x h
-  · exact f8 x h
-  · exact f9 x h
-  · exact f10 x h
-  · exact f11 x h
-  · exact f12 x h
-  · exact f6 x h
+  have hall : ∀ y ∈ dynOpsAllNames,
+      ¬ "lean_".toList <+: y.toList ∧ ¬ "pr_".toList <+: y.toList ∧ ¬ "fits_".toList <+: y.toList := by
+    fast_names_avoids
+  exact hall x hx
 
 private theorem arrayMod_noRand_local : arrayMod.NoRand := by
   unfold arrayMod; wram_no_rand

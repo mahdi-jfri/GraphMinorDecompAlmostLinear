@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallAdhesionStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The torsos of the other nodes across a contraction or a split

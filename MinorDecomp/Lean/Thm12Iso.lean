@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Thm12Restrict
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the list of the vertices without edges, as a program

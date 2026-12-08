@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.ML45Bridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.5 in the form of a stage

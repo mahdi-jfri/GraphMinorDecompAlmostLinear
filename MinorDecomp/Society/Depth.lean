@@ -6,6 +6,7 @@ import MinorDecomp.Bridge.Menger
 import MinorDecomp.Crooked.CyclicOrder
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Depth of a society and Lemma 8.5 (Depth by interval separators)

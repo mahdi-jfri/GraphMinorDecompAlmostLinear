@@ -6,6 +6,7 @@ public import MinorDecomp.Wram.Incidence
 public import MinorDecomp.Drivers.Contracts
 public import MinorDecomp.Folio.Contract
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Helpers, Thresholds, and Budget Bounds for Lemma 12.1
@@ -491,7 +492,7 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
   have hq_le : q ≤ Q := by wr_omega
   have hqN : q * N ≤ Q * N := Nat.mul_le_mul_right N hq_le
   have hN_le : N ≤ Q * N := Nat.le_mul_of_pos_left N hQ1
-  have hQN_exp : Q * (N + 1) = Q * N + Q := by ring
+  have hQN_exp : Q * (N + 1) = Q * N + Q := by first | (clear_value *; ring1) | ring
   have h1QN : 1 ≤ Q * (N + 1) := Nat.mul_pos hQ1 (Nat.succ_pos N)
   have hms_le : cpMaxSegs q N ≤ 49 * Q ^ 2 * (N + 1) := by
     unfold cpMaxSegs
@@ -512,9 +513,9 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
     wr_nlinarith
   have haug_le : 2 * cpAugSpace q N + cpAugCost q N ≤ 1000 * Q * (N + 1) + 2000 * Q := by
     unfold cpAugSpace cpAugCost
-    have h12 : 12 * q * N = 12 * (q * N) := by ring
-    have h4q : 4 * q * (100 * N + 340) = 400 * (q * N) + 1360 * q := by ring
-    have h1000 : 1000 * Q * (N + 1) = 1000 * (Q * N) + 1000 * Q := by ring
+    have h12 : 12 * q * N = 12 * (q * N) := by first | (clear_value *; ring1) | ring
+    have h4q : 4 * q * (100 * N + 340) = 400 * (q * N) + 1360 * q := by first | (clear_value *; ring1) | ring
+    have h1000 : 1000 * Q * (N + 1) = 1000 * (Q * N) + 1000 * Q := by first | (clear_value *; ring1) | ring
     wr_linarith
   have hgen_le : 2 * genRotCrookedSpace (2 * q - 2) + genRotCrookedMatchingsCost (2 * q - 2) ≤
       2000 * Q ^ 2 * F + 1000 * Q := by
@@ -536,11 +537,11 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
         1480 * Q ^ 2 * F + 140 * Q + 150 := by
       unfold encodeMatchingRowsCost
       have h := Nat.mul_le_mul (show 130 * (4 * q - 4) + 220 ≤ 740 * Q by wr_omega) hK_le
-      have hr : 740 * Q * (2 * Q * F) = 1480 * Q ^ 2 * F := by ring
+      have hr : 740 * Q * (2 * Q * F) = 1480 * Q ^ 2 * F := by first | (clear_value *; ring1) | ring
       wr_linarith
     have hgCap_le : 12 * q * N + 8 * q ≤ 12 * Q * (N + 1) := by
-      have h12 : 12 * q * N = 12 * (q * N) := by ring
-      have hQ12 : 12 * Q * (N + 1) = 12 * (Q * N) + 12 * Q := by ring
+      have h12 : 12 * q * N = 12 * (q * N) := by first | (clear_value *; ring1) | ring
+      have hQ12 : 12 * Q * (N + 1) = 12 * (Q * N) + 12 * Q := by first | (clear_value *; ring1) | ring
       wr_linarith
     have htw_le : trimWorkSpace (4 * q - 4) (12 * q * N + 8 * q) (12 * q * N + 8 * q) ≤
         600 * Q ^ 2 * (N + 1) := by
@@ -549,7 +550,7 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
         wr_linarith
       calc (4 * q - 4) * (6 * (12 * q * N + 8 * q + (12 * q * N + 8 * q)) + 3)
           ≤ (4 * Q) * (150 * Q * (N + 1)) := Nat.mul_le_mul hm_le h1
-        _ = 600 * Q ^ 2 * (N + 1) := by ring
+        _ = 600 * Q ^ 2 * (N + 1) := by first | (clear_value *; ring1) | ring
     have hto_le : trimOutSpace (4 * q - 4) (12 * q * N + 8 * q) ≤
         120 * Q ^ 2 * (N + 1) + 1 := by
       unfold trimOutSpace
@@ -557,7 +558,7 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
       have h2 : (4 * q - 4) * (2 * (12 * q * N + 8 * q) + 3) ≤ 120 * Q ^ 2 * (N + 1) :=
         calc (4 * q - 4) * (2 * (12 * q * N + 8 * q) + 3)
             ≤ (4 * Q) * (30 * Q * (N + 1)) := Nat.mul_le_mul hm_le h1
-          _ = 120 * Q ^ 2 * (N + 1) := by ring
+          _ = 120 * Q ^ 2 * (N + 1) := by first | (clear_value *; ring1) | ring
       wr_omega
     have htc_le : trimWitnessToPathsCost (4 * q - 4) (12 * q * N + 8 * q) (12 * q * N + 8 * q) ≤
         33000 * Q ^ 2 * (N + 1) + 300 := by
@@ -568,7 +569,7 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
           33000 * Q ^ 2 * (N + 1) :=
         calc (4 * q - 4) * (210 * (12 * q * N + 8 * q) + 400 * (12 * q * N + 8 * q) + 700)
             ≤ (4 * Q) * (8250 * Q * (N + 1)) := Nat.mul_le_mul hm_le h1
-          _ = 33000 * Q ^ 2 * (N + 1) := by ring
+          _ = 33000 * Q ^ 2 * (N + 1) := by first | (clear_value *; ring1) | ring
       exact Nat.add_le_add_right h2 300
     have hQ2_F0 : Q ^ 2 ≤ Q ^ 2 * F := Nat.le_mul_of_pos_right (Q ^ 2) hF1
     have hQ2_F : Q ^ 2 * (N + 1) ≤ Q ^ 2 * F * (N + 1) := Nat.mul_le_mul_right (N + 1) hQ2_F0
@@ -587,7 +588,7 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
     unfold findCrookedSplitCost
     have hsq : (2 * q - 2) * (2 * q - 2) ≤ 4 * Q ^ 2 :=
       calc (2 * q - 2) * (2 * q - 2) ≤ (2 * Q) * (2 * Q) := Nat.mul_le_mul hu_le hu_le
-        _ = 4 * Q ^ 2 := by ring
+        _ = 4 * Q ^ 2 := by first | (clear_value *; ring1) | ring
     wr_linarith
   have htry_le : trySingleCropCost (2 * q - 2) ≤ 3500 * Q ^ 2 := by
     unfold trySingleCropCost; wr_linarith
@@ -596,7 +597,7 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
     have h1 : (2 * q - 2) * (findCrookedSplitCost (2 * q - 2) + 120) ≤ 7040 * Q ^ 3 :=
       calc (2 * q - 2) * (findCrookedSplitCost (2 * q - 2) + 120)
           ≤ (2 * Q) * (3520 * Q ^ 2) := Nat.mul_le_mul hu_le (by wr_linarith)
-        _ = 7040 * Q ^ 3 := by ring
+        _ = 7040 * Q ^ 3 := by first | (clear_value *; ring1) | ring
     wr_linarith
   have hcapStep_le : cropCapStepCost (2 * q - 2) ≤ 15000 * Q ^ 3 := by
     unfold cropCapStepCost findActiveSliceCost; wr_linarith
@@ -609,12 +610,12 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
         737695 * Q ^ 5 * (N + 1) :=
       calc cpMaxSegs q N * (cropCapStepCost (2 * q - 2) + 55)
           ≤ (49 * Q ^ 2 * (N + 1)) * (15055 * Q ^ 3) := Nat.mul_le_mul hms_le (by wr_linarith)
-        _ = 737695 * Q ^ 5 * (N + 1) := by ring
+        _ = 737695 * Q ^ 5 * (N + 1) := by first | (clear_value *; ring1) | ring
     have h2 : cpMaxSegs q N * (cropVisitStepCost (2 * q - 2) + (120 * (2 * q - 2) + 80) + 50) ≤
         1244600 * Q ^ 5 * (N + 1) :=
       calc cpMaxSegs q N * (cropVisitStepCost (2 * q - 2) + (120 * (2 * q - 2) + 80) + 50)
           ≤ (49 * Q ^ 2 * (N + 1)) * (25400 * Q ^ 3) := Nat.mul_le_mul hms_le (by wr_linarith)
-        _ = 1244600 * Q ^ 5 * (N + 1) := by ring
+        _ = 1244600 * Q ^ 5 * (N + 1) := by first | (clear_value *; ring1) | ring
     have hQ5_ge_Q3 : Q ^ 3 ≤ Q ^ 5 * (N + 1) :=
       le_trans (le_trans hQ4 hQ5) (Nat.le_mul_of_pos_right _ (Nat.succ_pos N))
     have hQ5_ge_Q2N : Q ^ 2 * (N + 1) ≤ Q ^ 5 * (N + 1) :=
@@ -648,17 +649,17 @@ theorem crookedPathsNonRM_le_baseThresh (q N : ℕ) :
       have h3 : 3 ≤ Q := by wr_omega
       have h9 : 9 ≤ Q * Q := Nat.mul_le_mul h3 h3
       have h27 : 27 ≤ Q * Q * Q := Nat.mul_le_mul h9 h3
-      have hr : Q * Q * Q = Q ^ 3 := by ring
+      have hr : Q * Q * Q = Q ^ 3 := by first | (clear_value *; ring1) | ring
       wr_omega
     have hQ5_8 : 27 * Q ^ 5 ≤ Q ^ 8 := by
       calc 27 * Q ^ 5 ≤ Q ^ 3 * Q ^ 5 := Nat.mul_le_mul_right (Q ^ 5) hQ3_ge
-        _ = Q ^ 8 := by ring
+        _ = Q ^ 8 := by first | (clear_value *; ring1) | ring
     have hQ2_8 : Q ^ 2 ≤ Q ^ 8 := le_trans hQ3 (le_trans hQ4 (le_trans hQ5 (le_trans hQ6 (le_trans hQ7 hQ8))))
     have hQ1_8 : Q ≤ Q ^ 8 := le_trans hQ2 hQ2_8
     have hQ5F : 27 * (Q ^ 5 * (N + 1)) ≤ Q ^ 8 * F * (N + 1) := by
       have h1 : 27 * Q ^ 5 ≤ Q ^ 8 * F := le_trans hQ5_8 hP
       have h2 := Nat.mul_le_mul_right (N + 1) h1
-      have hr : 27 * Q ^ 5 * (N + 1) = 27 * (Q ^ 5 * (N + 1)) := by ring
+      have hr : 27 * Q ^ 5 * (N + 1) = 27 * (Q ^ 5 * (N + 1)) := by first | (clear_value *; ring1) | ring
       wr_omega
     have hQ2F : Q ^ 2 * F * (N + 1) ≤ Q ^ 8 * F * (N + 1) :=
       Nat.mul_le_mul_right (N + 1) (Nat.mul_le_mul_right F hQ2_8)

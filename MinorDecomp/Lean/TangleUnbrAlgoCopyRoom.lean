@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.HGraphStore
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Headroom for repeated local contractions in Lemma 11.4

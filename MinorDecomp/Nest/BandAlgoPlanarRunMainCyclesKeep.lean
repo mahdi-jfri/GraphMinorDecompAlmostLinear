@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunCycles
 import all MinorDecomp.Nest.BandAlgoPlanarRunCycles
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pointer- and Chord-Preserving Spec for Planar Stage (d) (`BandAlgoPlanarRunMainCyclesKeep`)

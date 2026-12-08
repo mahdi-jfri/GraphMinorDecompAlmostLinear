@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunMainSpecs
 public import MinorDecomp.Nest.Lemma107PlanarContractAsm
 public import MinorDecomp.Nest.L107ChildCylCoreMod
 public import MinorDecomp.Nest.Lemma107ContractClose
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closing `Lemma107PlanarContract` from Stage Modules

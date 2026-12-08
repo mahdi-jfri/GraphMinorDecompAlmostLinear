@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Society.DiskSuppliedPieces
 public import MinorDecomp.Society.DiskSuppliedTest
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.3 (`Disk`, supplied `B`) — Stage 1 combined preparation

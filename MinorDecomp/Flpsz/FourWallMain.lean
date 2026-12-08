@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Flpsz.FourWallStrip
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # 4-Wall Chord-Cutting Induction and Concentric Cycles (`FourWallMain.lean`)
@@ -228,6 +229,423 @@ private theorem walk_hits_col_between {Γ : PlaneGraph} {q : ℕ} (W : Workspace
 
 /-! ## Step 2: Single-loop 4-wall chord-cutting induction (`exists_fourWall_cycle`) -/
 
+/-! ## Shared low-level helpers -/
+
+private lemma chord_edge_of_strictInner {Γ : PlaneGraph}
+    {L : List ℕ} {C : List (Fin Γ.map.F)}
+    (hL : Γ.IsVertexCycle L) (hC : Γ.IsRealCycle C)
+    (hOn : ∀ v, Γ.OnCycleVert C v ↔ v ∈ L)
+    {e : Sym2 ℕ} {u' v' : ℕ} (huv_eq : e = s(u', v')) (hu'_in : Γ.InStrictInner C u') :
+    ¬ PlaneGraph.vCycleHasEdge L e ∧
+      ∀ z : Fin Γ.map.F, Γ.flagOfEdge e z → Γ.InsideFlag C z := by
+  constructor
+  · rintro ⟨i, hi, heL⟩
+    have heq := huv_eq.symm.trans heL
+    rw [Sym2.eq_iff] at heq
+    rcases heq with ⟨rfl, _⟩ | ⟨rfl, _⟩
+    · exact hu'_in.2.1 ((hOn _).mpr (List.getElem_mem hi))
+    · exact hu'_in.2.1 ((hOn _).mpr
+        (List.getElem_mem (Nat.mod_lt (i + 1) (Nat.lt_of_lt_of_le (by decide : 0 < 3) hL.1))))
+  · rintro z ⟨hreal_z, a, b, ha, hb, hab⟩
+    have heq := huv_eq.symm.trans hab
+    rw [Sym2.eq_iff] at heq
+    have hdisj : (Γ.map.lab z = some u' ∧ Γ.map.lab (Γ.map.t0 z) = some v') ∨
+        (Γ.map.lab z = some v' ∧ Γ.map.lab (Γ.map.t0 z) = some u') := by
+      rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact Or.inl ⟨ha, hb⟩
+      · exact Or.inr ⟨ha, hb⟩
+    exact (Γ.insideFlag_of_endpoint_inStrictInner hC.1 hu'_in hreal_z hdisj).2
+
+private lemma chord_walk_edges_of_int_strictInner {Γ : PlaneGraph}
+    {L : List ℕ} {C : List (Fin Γ.map.F)}
+    (hL : Γ.IsVertexCycle L) (hC : Γ.IsRealCycle C)
+    (hOn : ∀ v, Γ.OnCycleVert C v ↔ v ∈ L)
+    {u w : ℕ} (R : Γ.adj.Walk u w) (hR_len : 2 ≤ R.length)
+    (hR_int : ∀ k (hk : k ≤ R.length), 0 < k → k < R.length →
+      Γ.InStrictInner C (R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)))
+    {e : Sym2 ℕ} (he : e ∈ R.edges) :
+    ¬ PlaneGraph.vCycleHasEdge L e ∧
+      ∀ z : Fin Γ.map.F, Γ.flagOfEdge e z → Γ.InsideFlag C z := by
+  obtain ⟨k, hk, rfl⟩ := walk_edge_to_idx R he
+  by_cases hk0 : 0 < k
+  · exact chord_edge_of_strictInner hL hC hOn rfl (hR_int k (by omega) hk0 hk)
+  · exact chord_edge_of_strictInner hL hC hOn Sym2.eq_swap
+      (hR_int (k + 1) (by omega) (by omega) (by omega))
+
+private lemma not_inClosedInner_subcycle_of_onOuter {Γ : PlaneGraph}
+    {D Sub : List (Fin Γ.map.F)} (hD : Γ.IsRealCycle D) (hSub : Γ.IsRealCycle Sub)
+    (hsub_flag : ∀ x, Γ.InsideFlag Sub x → Γ.InsideFlag D x)
+    {v : ℕ} (hOnD : Γ.OnCycleVert D v) (hNotOnSub : ¬ Γ.OnCycleVert Sub v) :
+    ¬ Γ.InClosedInner Sub v := by
+  rintro (hon | ⟨_, _, x, hlabx, hinx⟩)
+  · exact hNotOnSub hon
+  · obtain ⟨c0, hc0, hlc0⟩ := hOnD
+    have htwo := Map.cycle_two_sides Γ.map_valid.1.1 Γ.map_sphere hD.1
+    have hstr : Γ.InStrictInner Sub v := ⟨⟨x, hlabx⟩, hNotOnSub, x, hlabx, hinx⟩
+    rcases htwo.2.2 c0 hc0 Γ.outerFace with hout | hout
+    · exact hsub_flag c0 (Γ.inStrictInner_forall hSub.1 hstr hlc0) hout
+    · exact hsub_flag (Γ.map.t2 c0)
+        (Γ.inStrictInner_forall hSub.1 hstr ((Γ.map_valid.1.2.1 c0).2.trans hlc0)) hout
+
+private lemma cycle_excludes_ambient_outer {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q)
+    (hq : 3 ≤ q) {r_lo r_hi : ℕ} (hr_lo : 0 < r_lo) (hr_hi : r_hi + 1 < q)
+    {L : List ℕ} {H H₀ : List (Fin Γ.map.F)}
+    (hH : Γ.IsRealCycle H) (hHon : ∀ v, Γ.OnCycleVert H v ↔ v ∈ L)
+    (hH_in₀ : ∀ x, Γ.InsideFlag H x → Γ.InsideFlag H₀ x)
+    (hL_rows : ∀ v ∈ L, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c)
+    (hv00_out : ∃ v₀ ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner H₀ v₀) :
+    ∀ p : Fin (q + 4) × Fin (q + 4),
+      (p.1.1 < 3 ∨ q < p.1.1 ∨ p.2.1 < 2 ∨ q + 1 < p.2.1) →
+      ∀ v ∈ W.ambient.cell p.1 p.2, ¬ Γ.InClosedInner H v := by
+  have hH_box : ∀ v, Γ.OnCycleVert H v →
+      ∃ p : Fin (q + 4) × Fin (q + 4),
+        3 ≤ p.1.1 ∧ p.1.1 ≤ q ∧ 2 ≤ p.2.1 ∧ p.2.1 ≤ q + 1 ∧ v ∈ W.ambient.cell p.1 p.2 := by
+    intro v hv
+    obtain ⟨r, c, hr1, hr2, hvc⟩ := hL_rows v ((hHon v).mp hv)
+    exact ⟨(⟨r.1 + 2, by omega⟩, ⟨c.1 + 2, by omega⟩), by dsimp only; omega,
+      by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, hvc⟩
+  have hv0_out_H : ∃ v₀ ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner H v₀ := by
+    obtain ⟨v₀, hv₀_c, hv₀_o⟩ := hv00_out
+    refine ⟨v₀, hv₀_c, ?_⟩
+    rintro (hon | ⟨_, _, x, hlabx, hinx⟩)
+    · obtain ⟨p, h1, _, _, _, hvp⟩ := hH_box v₀ hon
+      exact Finset.disjoint_left.mp (W.ambient.cell_disj _ _ _ _
+        (by intro h; have := congrArg (fun p => p.1.1) h; dsimp only at this; omega)) hv₀_c hvp
+    · exact Γ.not_insideFlag_of_not_inClosedInner hv₀_o hlabx (hH_in₀ x hinx)
+  exact W.not_inClosedInner_outside_ambient_rect hH (ar_lo := 3) (ar_hi := q) (ac_lo := 2)
+    (ac_hi := q + 1) (by omega) (by omega) (by omega) (by omega) hH_box hv0_out_H
+
+private lemma lift_sameFaceSide {Γ : PlaneGraph} {H C' : List (Fin Γ.map.F)}
+    (hno : ∀ z, ¬ Γ.map.toMap.OnCycle H z → Γ.InsideFlag H z → ¬ Γ.map.toMap.OnCycle C' z)
+    {a b : Fin Γ.map.F} (hab : Γ.map.toMap.SameFaceSide H a b) (ha : Γ.InsideFlag H a) :
+    Γ.map.toMap.SameFaceSide C' a b := by
+  induction hab with
+  | refl _ => exact .refl _
+  | symm u v huv ih' => exact (ih' (fun h => ha (.trans _ _ _ h huv))).symm
+  | trans u v t huv _ ih1 ih2 =>
+    exact .trans _ _ _ (ih1 ha) (ih2 (fun h => ha (.trans _ _ _ h huv.symm)))
+  | rel u v huv =>
+    rcases huv with hf | ⟨rfl, hnotu⟩
+    · exact .rel _ _ (Or.inl hf)
+    · exact .rel _ _ (Or.inr ⟨rfl, hno u hnotu ha⟩)
+
+/-! ## Modularized `exists_fourWall_cycle` -/
+
+private structure FourWallStepOut (Γ : PlaneGraph) where
+  L' : List ℕ
+  H' : List (Fin Γ.map.F)
+
+private structure FourWallStepProps {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q)
+    (r_lo r_hi v_star : ℕ) (L : List ℕ) (H : List (Fin Γ.map.F))
+    {uP vP : ℕ} (P : Γ.adj.Walk uP vP) (out : FourWallStepOut Γ) : Prop where
+  vcyc : Γ.IsVertexCycle out.L'
+  rcyc : Γ.IsRealCycle out.H'
+  hlen : out.H'.length = out.L'.length
+  hlab : ∀ (i : ℕ) (hi : i < out.L'.length),
+    Γ.map.lab (out.H'[i]'(hlen.symm ▸ hi)) = some (out.L'[i]'hi)
+  hon : ∀ v, Γ.OnCycleVert out.H' v ↔ v ∈ out.L'
+  vin : Γ.InStrictInner out.H' v_star
+  sub_in : ∀ x, Γ.InsideFlag out.H' x → Γ.InsideFlag H x
+  strict_flag : ∃ f, Γ.InsideFlag H f ∧ ¬ Γ.InsideFlag out.H' f
+  vert_sub : ∀ v ∈ out.L', v ∈ L ∨ v ∈ P.support
+  rows : ∀ v ∈ out.L', ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c
+
+private lemma fourWall_pick_side {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q)
+    {r_lo r_hi v_star : ℕ} {L : List ℕ} {H : List (Fin Γ.map.F)}
+    {uP vP : ℕ} {P : Γ.adj.Walk uP vP}
+    (hL_rows : ∀ v ∈ L, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c)
+    {L_s : List ℕ} {C_s C_o : List (Fin Γ.map.F)}
+    (hLs : Γ.IsVertexCycle L_s) (hCs : Γ.IsRealCycle C_s)
+    (hsl : ∃ hlen : C_s.length = L_s.length, ∀ (i : ℕ) (hi : i < L_s.length),
+      Γ.map.lab (C_s[i]'(hlen.symm ▸ hi)) = some (L_s[i]'hi))
+    (hCson : ∀ v, Γ.OnCycleVert C_s v ↔ v ∈ L_s)
+    (hsub_s : ∀ x, Γ.InsideFlag C_s x → Γ.InsideFlag H x)
+    (hsub_o : ∀ x, Γ.InsideFlag C_o x → Γ.InsideFlag H x)
+    (hdisj : ∀ x, ¬ (Γ.InsideFlag C_s x ∧ Γ.InsideFlag C_o x))
+    (hne_o : ∃ f, Γ.InsideFlag C_o f)
+    {γ_supp : Set ℕ}
+    (hLsm : ∀ v, v ∈ L_s → v ∈ L ∨ v ∈ γ_supp)
+    (hγ_sub_P : ∀ v ∈ γ_supp, v ∈ P.support)
+    (hγ_rows : ∀ v ∈ γ_supp, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c)
+    (hv_node : Γ.map.IsNode v_star) (hvs_not_s : ¬ Γ.OnCycleVert C_s v_star)
+    {x_v : Fin Γ.map.F} (hlab_v : Γ.map.lab x_v = some v_star) (hx_s : Γ.InsideFlag C_s x_v) :
+    ∃ out : FourWallStepOut Γ, FourWallStepProps W r_lo r_hi v_star L H P out := by
+  classical
+  obtain ⟨hlen, hlab⟩ := hsl
+  refine ⟨⟨L_s, C_s⟩, ⟨hLs, hCs, hlen, hlab, hCson, ⟨hv_node, hvs_not_s, x_v, hlab_v, hx_s⟩,
+    hsub_s, ?_, ?_, ?_⟩⟩
+  · obtain ⟨f, hf⟩ := hne_o
+    exact ⟨f, hsub_o f hf, fun h => hdisj f ⟨h, hf⟩⟩
+  · intro v hv
+    rcases hLsm v hv with hL' | hγ'
+    · exact Or.inl hL'
+    · exact Or.inr (hγ_sub_P v hγ')
+  · intro v hv
+    rcases hLsm v hv with hL' | hγ'
+    · exact hL_rows v hL'
+    · exact hγ_rows v hγ'
+
+private lemma fourWall_step_cut {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q) (hq : 3 ≤ q)
+    {r_lo r_hi : ℕ} (hr_lo : 0 < r_lo) (hr_hi : r_hi + 1 < q)
+    {v_star : ℕ} {r_s c_s : Fin q} (hv_cell : v_star ∈ W.cell r_s c_s)
+    {H₀ : List (Fin Γ.map.F)}
+    (hv00_out : ∃ v₀ ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner H₀ v₀)
+    {L : List ℕ} {H : List (Fin Γ.map.F)}
+    (hL : Γ.IsVertexCycle L) (hH : Γ.IsRealCycle H)
+    (hHlen : H.length = L.length)
+    (hHlab : ∀ (i : ℕ) (hi : i < L.length), Γ.map.lab (H[i]'(hHlen.symm ▸ hi)) = some (L[i]'hi))
+    (hHon : ∀ v, Γ.OnCycleVert H v ↔ v ∈ L)
+    (hv_in : Γ.InStrictInner H v_star)
+    (hH_in₀ : ∀ x, Γ.InsideFlag H x → Γ.InsideFlag H₀ x)
+    (hL_rows : ∀ v ∈ L, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c)
+    {c_P : Fin q} (hcP_ne : c_P.1 ≠ c_s.1)
+    {uP vP : ℕ} (P : Γ.adj.Walk uP vP) (hP : W.IsOrientedColumn (by omega) c_P P)
+    (m : ℕ) (hm : m < P.length) (z : Fin Γ.map.F)
+    (hfz : Γ.flagOfEdge (s(P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega),
+                           P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega))) z)
+    (hnot_on : ¬ Γ.map.toMap.OnCycle H z) (hin_z : Γ.InsideFlag H z) :
+    ∃ out : FourWallStepOut Γ, FourWallStepProps W r_lo r_hi v_star L H P out := by
+  classical
+  have hOuter := cycle_excludes_ambient_outer W hq hr_lo hr_hi hH hHon hH_in₀ hL_rows hv00_out
+  have hP0_out : ¬ Γ.InClosedInner H (P.support[0]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+    rw [walk_support_zero]
+    exact hOuter (⟨2, by omega⟩, ⟨c_P.1 + 2, by omega⟩) (Or.inl (by dsimp only; omega)) uP hP.2.1
+  have hPL_out : ¬ Γ.InClosedInner H (P.support[P.length]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+    rw [walk_support_last]
+    have hcell : vP ∈ W.ambient.cell ⟨q + 1, by omega⟩ ⟨c_P.1 + 2, by omega⟩ := by
+      have h := hP.2.2; dsimp only [Workspace.cell] at h; convert h using 2; exact Fin.ext (by dsimp only; omega)
+    exact hOuter (⟨q + 1, by omega⟩, ⟨c_P.1 + 2, by omega⟩) (Or.inr (Or.inl (by dsimp only; omega))) vP hcell
+  have hm_in : Γ.InClosedInner H (P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega)) ∧
+      Γ.InClosedInner H (P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+    rcases hfz with ⟨_, a, b, ha, hb, heq⟩
+    have ht0_in : Γ.InsideFlag H (Γ.map.t0 z) := fun hout =>
+      hin_z (Relation.EqvGen.trans _ _ _ hout
+        (Relation.EqvGen.symm _ _ (Relation.EqvGen.rel z (Γ.map.t0 z) (Or.inl (Or.inl rfl)))))
+    have ha_in : Γ.InClosedInner H a := by
+      by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno ha hin_z
+    have hb_in : Γ.InClosedInner H b := by
+      by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno hb ht0_in
+    rw [Sym2.eq_iff] at heq
+    rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact ⟨ha_in, hb_in⟩
+    · exact ⟨hb_in, ha_in⟩
+  obtain ⟨k_a0, _, _, hk_a0_le, hk_a0_on⟩ := exists_onCycle_fwd hH.1 P 0 m (Nat.zero_le _) (by omega) hP0_out hm_in.1
+  obtain ⟨k_b0, _, hk_b0_ge, _, hk_b0_on⟩ := exists_onCycle_bwd hH.1 P (m + 1) P.length (by omega) le_rfl hm_in.2 hPL_out
+  let Aset : Finset ℕ := (Finset.Icc 0 m).filter fun k =>
+    ∃ hk : k ≤ P.length, Γ.OnCycleVert H (P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega))
+  let Bset : Finset ℕ := (Finset.Icc (m + 1) P.length).filter fun k =>
+    ∃ hk : k ≤ P.length, Γ.OnCycleVert H (P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega))
+  have hAne : Aset.Nonempty := ⟨k_a0, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.zero_le _, hk_a0_le⟩, ⟨by omega, hk_a0_on⟩⟩⟩
+  have hBne : Bset.Nonempty := ⟨k_b0, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hk_b0_ge, by omega⟩, ⟨by omega, hk_b0_on⟩⟩⟩
+  let a := Aset.max' hAne
+  let b := Bset.min' hBne
+  have ha_mem := Finset.mem_filter.mp (Finset.max'_mem Aset hAne)
+  have hb_mem := Finset.mem_filter.mp (Finset.min'_mem Bset hBne)
+  have ha_le_m : a ≤ m := (Finset.mem_Icc.mp ha_mem.1).2
+  have hm1_le_b : m + 1 ≤ b := (Finset.mem_Icc.mp hb_mem.1).1
+  have hb_le_P : b ≤ P.length := (Finset.mem_Icc.mp hb_mem.1).2
+  have ha_on : Γ.OnCycleVert H (P.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega)) := ha_mem.2.2
+  have hb_on : Γ.OnCycleVert H (P.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega)) := hb_mem.2.2
+  have hab_not_on : ∀ (k : ℕ) (hk : k ≤ P.length), a < k → k < b →
+      ¬ Γ.OnCycleVert H (P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+    intro k hk h1 h2 hon
+    by_cases hkm : k ≤ m
+    · have hkA : k ∈ Aset := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.zero_le _, hkm⟩, ⟨hk, hon⟩⟩
+      have := Finset.le_max' Aset k hkA; omega
+    · have hkB : k ∈ Bset := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hk⟩, ⟨hk, hon⟩⟩
+      have := Finset.min'_le Bset k hkB; omega
+  have hab_str : ∀ (k : ℕ) (hk : k ≤ P.length), a < k → k < b →
+      Γ.InStrictInner H (P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+    intro k hk h1 h2
+    by_cases hkm : k ≤ m
+    · have hm_str : Γ.InStrictInner H (P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega)) :=
+        hm_in.1.resolve_left (hab_not_on m (by omega) (by omega) (by omega))
+      set sl_km := walkSlice P k m hkm (by omega)
+      have hav : ∀ x ∈ sl_km.2.2.support, ¬ Γ.OnCycleVert H x := fun x hx => by
+        obtain ⟨j, hj, hj1, hj2, rfl⟩ := (mem_walkSlice_support_iff P k m hkm (by omega) x).mp hx
+        exact hab_not_on j hj (by omega) (by omega)
+      have hiff := Γ.inStrictInner_iff_of_walk_avoiding hH.1 sl_km.2.2 hav
+      dsimp only [sl_km] at hiff; rw [walkSlice_snd, walkSlice_fst] at hiff
+      exact hiff.mpr hm_str
+    · have hm1_str : Γ.InStrictInner H (P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) :=
+        hm_in.2.resolve_left (hab_not_on (m + 1) (by omega) (by omega) (by omega))
+      set sl_mk := walkSlice P (m + 1) k (by omega) hk
+      have hav : ∀ x ∈ sl_mk.2.2.support, ¬ Γ.OnCycleVert H x := fun x hx => by
+        obtain ⟨j, hj, hj1, hj2, rfl⟩ := (mem_walkSlice_support_iff P (m + 1) k (by omega) hk x).mp hx
+        exact hab_not_on j hj (by omega) (by omega)
+      have hiff := Γ.inStrictInner_iff_of_walk_avoiding hH.1 sl_mk.2.2 hav
+      dsimp only [sl_mk] at hiff; rw [walkSlice_snd, walkSlice_fst] at hiff
+      exact hiff.mp hm1_str
+  set sl := walkSlice P a b (by omega) hb_le_P
+  let va := P.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega)
+  let vb := P.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega)
+  let γ : Γ.adj.Walk va vb := sl.2.2.copy (walkSlice_fst P a b (by omega) hb_le_P) (walkSlice_snd P a b (by omega) hb_le_P)
+  have hγ_path : γ.IsPath := SimpleGraph.Walk.IsPath.mk'
+    (by simpa [γ, SimpleGraph.Walk.support_copy] using (walkSlice_isPath P a b (by omega) hb_le_P hP.1.1).support_nodup)
+  have hγ_supp_iff : ∀ x, x ∈ γ.support ↔ ∃ (k : ℕ) (hk : k ≤ P.length), a ≤ k ∧ k ≤ b ∧
+      P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x := fun x => by
+    simp only [γ, SimpleGraph.Walk.support_copy, sl, mem_walkSlice_support_iff]
+  have hγ_sub_P : ∀ x ∈ γ.support, x ∈ P.support := fun x hx => by
+    obtain ⟨k, _, _, _, rfl⟩ := (hγ_supp_iff x).mp hx; exact List.getElem_mem _
+  have hγ_rows : ∀ x ∈ γ.support, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ x ∈ W.cell r c := by
+    obtain ⟨ra, ca, hra1, hra2, hva_c⟩ := hL_rows va ((hHon va).mp ha_on)
+    obtain ⟨rb, cb, hrb1, hrb2, hvb_c⟩ := hL_rows vb ((hHon vb).mp hb_on)
+    obtain ⟨_, hva_P⟩ := hP.1.2.1 va (List.getElem_mem _)
+    obtain ⟨_, hvb_P⟩ := hP.1.2.1 vb (List.getElem_mem _)
+    have hca : ca = c_P := by
+      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (fun h => hne (congrArg Prod.snd h))) hva_c hva_P
+    have hcb : cb = c_P := by
+      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (fun h => hne (congrArg Prod.snd h))) hvb_c hvb_P
+    intro x hx
+    obtain ⟨k, _, hak, hkb, rfl⟩ := (hγ_supp_iff x).mp hx
+    obtain ⟨rk, hrk1, hrk2, hrk_c⟩ := hP.subpath_rows_between W (by omega) c_P (by omega) hb_le_P
+      (hca ▸ hva_c) (hcb ▸ hvb_c) hra1 hrb2 hak hkb
+    exact ⟨rk, c_P, hrk1, hrk2, hrk_c⟩
+  have hγ_int : ∀ x ∈ γ.support.tail.dropLast, x ∉ L := by
+    intro x hx hxL
+    obtain ⟨hxγ, hne1, hne2⟩ := (walk_mem_tail_dropLast_iff_ne γ hγ_path).mp hx
+    obtain ⟨k, hk, hak, hkb, rfl⟩ := (hγ_supp_iff x).mp hxγ
+    exact hab_not_on k hk (Nat.lt_of_le_of_ne hak (fun h => hne1 (by subst h; rfl)))
+      (Nat.lt_of_le_of_ne hkb (fun h => hne2 (by subst h; rfl))) ((hHon _).mpr hxL)
+  have hγ_edges : ∀ e ∈ γ.edges, ¬ PlaneGraph.vCycleHasEdge L e ∧
+      ∀ z' : Fin Γ.map.F, Γ.flagOfEdge e z' → Γ.InsideFlag H z' := by
+    intro e he
+    have he_sl : e ∈ sl.2.2.edges := by simpa [γ, SimpleGraph.Walk.edges_copy] using he
+    have hsup_sl : sl.2.2.support = (P.support.drop a).take (b - a + 1) :=
+      walkSlice_support P a b (by omega) hb_le_P
+    have hsl_len : sl.2.2.length = b - a := by
+      have h1 := congrArg List.length hsup_sl
+      rw [SimpleGraph.Walk.length_support, List.length_take, List.length_drop,
+        SimpleGraph.Walk.length_support, Nat.min_eq_left (by omega)] at h1; omega
+    obtain ⟨j, hj, rfl⟩ := walk_edge_to_idx sl.2.2 he_sl
+    have hsl_get : ∀ i (hi : i ≤ sl.2.2.length),
+        sl.2.2.support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+          P.support[a + i]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
+      intro i hi
+      have hlt : i < ((P.support.drop a).take (b - a + 1)).length := by
+        rw [← hsup_sl, SimpleGraph.Walk.length_support]; omega
+      trans ((P.support.drop a).take (b - a + 1))[i]'hlt
+      · congr 1
+      · simp [List.getElem_take, List.getElem_drop]
+    rw [hsl_get j (by omega), hsl_get (j + 1) (by omega)]
+    have hja_eq : a + (j + 1) = (a + j) + 1 := by omega
+    simp only [hja_eq]
+    by_cases hjm : a + j = m
+    · have he_eq : s(P.support[a + j]'(by rw [SimpleGraph.Walk.length_support]; omega),
+          P.support[a + j + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
+          s(P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega),
+          P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+        congr 1; · congr 1
+        · congr 1; omega
+      rw [he_eq]
+      exact insideFlag_edge_of_not_onCycle hH hHlen hHlab hfz hnot_on hin_z
+    · by_cases hj0 : 0 < j
+      · exact chord_edge_of_strictInner hL hH hHon rfl (hab_str (a + j) (by omega) (by omega) (by omega))
+      · exact chord_edge_of_strictInner hL hH hHon Sym2.eq_swap (hab_str (a + j + 1) (by omega) (by omega) (by omega))
+  obtain ⟨ia, hia, hva_eq⟩ := List.mem_iff_getElem.mp ((hHon va).mp ha_on)
+  obtain ⟨ib, hib, hvb_eq⟩ := List.mem_iff_getElem.mp ((hHon vb).mp hb_on)
+  have hne_ab : va ≠ vb := by
+    intro h
+    have hnd := List.nodup_iff_injective_getElem.mp hP.1.1.support_nodup
+    have := Fin.mk.inj (hnd (a₁ := ⟨a, by rw [SimpleGraph.Walk.length_support]; omega⟩)
+      (a₂ := ⟨b, by rw [SimpleGraph.Walk.length_support]; omega⟩) h); omega
+  have hi_ne : ia ≠ ib := fun h => hne_ab (hva_eq.symm.trans ((by congr 1 : L[ia]'hia = L[ib]'hib).trans hvb_eq))
+  have hfinish : ∀ {idx₁ idx₂ : ℕ} (h12 : idx₁ < idx₂) (h2 : idx₂ < L.length)
+      (γ' : Γ.adj.Walk (L[idx₁]'(by omega)) (L[idx₂]'h2)),
+      γ'.IsPath → (∀ x, x ∈ γ'.support ↔ x ∈ γ.support) → (∀ e, e ∈ γ'.edges ↔ e ∈ γ.edges) →
+      (∀ x ∈ γ'.support.tail.dropLast, x ∉ L) →
+      ∃ out : FourWallStepOut Γ, FourWallStepProps W r_lo r_hi v_star L H P out := by
+    intro idx₁ idx₂ h12 h2 γ' hγ'p hγ's hγ'e hγ'int
+    obtain ⟨L₁, L₂, C₁, C₂, hL₁, hL₂, hC₁, hC₂, h1l, h2l, hL₁m, hL₂m, hC₁on, hC₂on,
+        hsub1, hsub2, hcov, hdisj, hne1, hne2, _, _, _, _⟩ :=
+      Γ.split_realCycle_by_chord hL hH hHlen hHlab h12 h2 γ' hγ'p hγ'int
+        (fun e he => (hγ_edges e ((hγ'e e).mp he)).1)
+        (fun e he z' hz' => (hγ_edges e ((hγ'e e).mp he)).2 z' hz')
+    have hvs_notP : v_star ∉ P.support := fun h => by
+      obtain ⟨r', hr'⟩ := hP.1.2.1 v_star h
+      exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
+        (fun he => hcP_ne (congrArg (fun p => p.2.1) he).symm)) hv_cell hr'
+    have hvs_notL : v_star ∉ L := fun h => hv_in.2.1 ((hHon v_star).mpr h)
+    have hL1_sub : ∀ v, v ∈ L₁ → v ∈ L ∨ v ∈ {x | x ∈ γ.support} := fun v hv => by
+      rcases (hL₁m v).mp hv with ⟨k, _, _, rfl⟩ | hvγ
+      · exact Or.inl (List.getElem_mem _)
+      · exact Or.inr ((hγ's v).mp hvγ)
+    have hL2_sub : ∀ v, v ∈ L₂ → v ∈ L ∨ v ∈ {x | x ∈ γ.support} := fun v hv => by
+      rcases (hL₂m v).mp hv with ⟨k, hk, _, rfl⟩ | hvγ
+      · exact Or.inl (List.getElem_mem hk)
+      · exact Or.inr ((hγ's v).mp hvγ)
+    rcases hv_in with ⟨hv_node, _, x_v, hlab_v, hin_v⟩
+    rcases hcov x_v hin_v with h1 | h2
+    · exact fourWall_pick_side W hL_rows hL₁ hC₁ h1l hC₁on hsub1 hsub2 hdisj hne2
+        hL1_sub hγ_sub_P hγ_rows hv_node
+        (fun h => (hL1_sub v_star ((hC₁on v_star).mp h)).elim hvs_notL (fun h' => hvs_notP (hγ_sub_P v_star h')))
+        hlab_v h1
+    · exact fourWall_pick_side W hL_rows hL₂ hC₂ h2l hC₂on hsub2 hsub1
+        (fun x ⟨hx2, hx1⟩ => hdisj x ⟨hx1, hx2⟩) hne1
+        hL2_sub hγ_sub_P hγ_rows hv_node
+        (fun h => (hL2_sub v_star ((hC₂on v_star).mp h)).elim hvs_notL (fun h' => hvs_notP (hγ_sub_P v_star h')))
+        hlab_v h2
+  rcases lt_or_gt_of_ne hi_ne with hlt | hgt
+  · let γ' : Γ.adj.Walk (L[ia]'hia) (L[ib]'hib) := γ.copy hva_eq.symm hvb_eq.symm
+    exact hfinish hlt hib γ'
+      (SimpleGraph.Walk.IsPath.mk' (by simpa [γ', SimpleGraph.Walk.support_copy] using hγ_path.support_nodup))
+      (fun x => by simp [γ', SimpleGraph.Walk.support_copy])
+      (fun e => by simp [γ', SimpleGraph.Walk.edges_copy])
+      (fun x hx => by rw [SimpleGraph.Walk.support_copy] at hx; exact hγ_int x hx)
+  · let γ' : Γ.adj.Walk (L[ib]'hib) (L[ia]'hia) := γ.reverse.copy hvb_eq.symm hva_eq.symm
+    have hrev_int : ∀ x ∈ γ.reverse.support.tail.dropLast, x ∉ L := by
+      intro x hx
+      have hrev : γ.reverse.support.tail.dropLast = γ.support.tail.dropLast.reverse := by
+        rw [SimpleGraph.Walk.support_reverse]
+        cases hs : γ.support with
+        | nil => simp
+        | cons a l =>
+          cases l using List.reverseRecOn with
+          | nil => simp
+          | append_singleton m b => simp [List.reverse_append]
+      rw [hrev, List.mem_reverse] at hx; exact hγ_int x hx
+    exact hfinish hgt hia γ'
+      (SimpleGraph.Walk.IsPath.mk' (by simpa [γ', SimpleGraph.Walk.support_copy] using hγ_path.reverse.support_nodup))
+      (fun x => by simp [γ', SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse])
+      (fun e => by simp [γ', SimpleGraph.Walk.edges_copy, SimpleGraph.Walk.edges_reverse])
+      (fun x hx => by rw [SimpleGraph.Walk.support_copy] at hx; exact hrev_int x hx)
+
+private lemma fourWall_col_bound {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q) (hq : 3 ≤ q)
+    {r_lo r_hi : ℕ} (hr_lo : 0 < r_lo) (hr_hi : r_hi + 1 < q)
+    {L : List ℕ} {H H₀ SideC : List (Fin Γ.map.F)}
+    (hH : Γ.IsRealCycle H) (hHon : ∀ v, Γ.OnCycleVert H v ↔ v ∈ L)
+    (hH_in₀ : ∀ x, Γ.InsideFlag H x → Γ.InsideFlag H₀ x)
+    (hL_rows : ∀ v ∈ L, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c)
+    (hv00_out : ∃ v₀ ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner H₀ v₀)
+    {uP vP : ℕ} (P : Γ.adj.Walk uP vP)
+    (hSide_real : Γ.IsRealCycle SideC)
+    (hSide_edges : ∀ z, Γ.map.toMap.OnCycle SideC z →
+      (∃ e ∈ P.edges, Γ.flagOfEdge e z) ∨
+      ∃ u, Γ.map.lab z = some u ∧ ∃ p : Fin (q + 4) × Fin (q + 4),
+        (p.1.1 < 3 ∨ q < p.1.1 ∨ p.2.1 < 2 ∨ q + 1 < p.2.1) ∧ u ∈ W.ambient.cell p.1 p.2)
+    (hno_cut : ¬ ∃ (m : ℕ) (hm : m < P.length) (z : Fin Γ.map.F),
+      Γ.flagOfEdge (s(P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega),
+                      P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega))) z ∧
+      ¬ Γ.map.toMap.OnCycle H z ∧ Γ.InsideFlag H z)
+    {v_star w : ℕ} (hv_in : Γ.InStrictInner H v_star) (hw : w ∈ L)
+    (hvs_out_side : ¬ Γ.InClosedInner SideC v_star) :
+    ¬ Γ.InStrictInner SideC w := by
+  intro hw_in_side
+  have hOuter := cycle_excludes_ambient_outer W hq hr_lo hr_hi hH hHon hH_in₀ hL_rows hv00_out
+  have hno_Side : ∀ z, ¬ Γ.map.toMap.OnCycle H z → Γ.InsideFlag H z → ¬ Γ.map.toMap.OnCycle SideC z := by
+    intro z hnot hinz hzS
+    rcases hSide_edges z hzS with ⟨e, heP, hfz⟩ | ⟨u, hlabu, p, hpout, hup⟩
+    · obtain ⟨m, hm, rfl⟩ := walk_edge_to_idx P heP
+      exact hno_cut ⟨m, hm, z, hfz, hnot, hinz⟩
+    · exact Γ.not_insideFlag_of_not_inClosedInner (hOuter p hpout u hup) hlabu hinz
+  obtain ⟨x_w, hlab_w, hxw_in⟩ := Γ.exists_insideFlag_of_onCycleVert hH ((hHon w).mpr hw)
+  rcases hv_in with ⟨_, _, x_v, hlab_v, hxv_in⟩
+  have hsf_S := lift_sameFaceSide hno_Side (Γ.sameFaceSide_of_insideFlags hH hxw_in hxv_in) hxw_in
+  have hxv_out : Γ.map.toMap.SameFaceSide SideC Γ.outerFace x_v := by
+    by_contra hin
+    exact Γ.not_insideFlag_of_not_inClosedInner hvs_out_side hlab_v hin
+  exact Γ.inStrictInner_forall hSide_real.1 hw_in_side hlab_w (.trans _ _ _ hxv_out hsf_S.symm)
+
 /-- **Single-loop 4-wall chord-cutting induction**: given a real cycle `H₀` (vertex list `L₀`)
 enclosing `v_star ∈ W.cell r_s c_s` (`c_L < c_s < c_R`), supported in rows `[r_lo, r_hi]`
 (`0 < r_lo ≤ r_hi < q - 1`), and excluding `W.ambient.cell 0 0`:
@@ -262,320 +680,10 @@ public theorem exists_fourWall_cycle {Γ : PlaneGraph} {q : ℕ} (W : Workspace 
       (∀ v ∈ L, v ∈ L₀ ∨ v ∈ P_L.support ∨ v ∈ P_R.support) ∧
       (∀ v ∈ L, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ c_L.1 ≤ c.1 ∧ c.1 ≤ c_R.1 ∧ v ∈ W.cell r c) := by
   classical
-  -- Obtain `LeftC` (for `P_L`) and `RightC` (for `P_R`) once for the termination branch.
   obtain ⟨_, _, LeftC, _, _, _, hLC_real, _, _, _, _, _, hLC_left, hLC_right, hLC_edges, _⟩ :=
     W.exists_column_chord_split hq c_L hcL0 (by omega) P_L hPL
   obtain ⟨_, _, _, RightC, _, _, _, hRC_real, _, _, _, _, hRC_left, hRC_right, _, hRC_edges⟩ :=
     W.exists_column_chord_split hq c_R (by omega) hcR1 P_R hPR
-  -- Single-step chord-cutting helper for any oriented column `P` at `c_P ≠ c_s`.
-  have hstep_cut : ∀ {L : List ℕ} {H : List (Fin Γ.map.F)}
-      (_hL : Γ.IsVertexCycle L) (_hH : Γ.IsRealCycle H)
-      (hHlen : H.length = L.length)
-      (_hHlab : ∀ (i : ℕ) (hi : i < L.length), Γ.map.lab (H[i]'(hHlen.symm ▸ hi)) = some (L[i]'hi))
-      (_hHon : ∀ v, Γ.OnCycleVert H v ↔ v ∈ L)
-      (_hv_in : Γ.InStrictInner H v_star)
-      (_hH_in₀ : ∀ x, Γ.InsideFlag H x → Γ.InsideFlag H₀ x)
-      (_hL_rows : ∀ v ∈ L, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c)
-      {c_P : Fin q} (_hcP_ne : c_P.1 ≠ c_s.1)
-      {uP vP : ℕ} (P : Γ.adj.Walk uP vP) (_hP : W.IsOrientedColumn (by omega) c_P P)
-      (m : ℕ) (hm : m < P.length) (z : Fin Γ.map.F)
-      (_hfz : Γ.flagOfEdge (s(P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega),
-                               P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega))) z)
-      (_hnot_on : ¬ Γ.map.toMap.OnCycle H z) (_hin_z : Γ.InsideFlag H z),
-      ∃ (L' : List ℕ) (H' : List (Fin Γ.map.F)),
-        Γ.IsVertexCycle L' ∧ Γ.IsRealCycle H' ∧
-        (∃ hlen' : H'.length = L'.length, ∀ (i : ℕ) (hi : i < L'.length),
-          Γ.map.lab (H'[i]'(hlen'.symm ▸ hi)) = some (L'[i]'hi)) ∧
-        (∀ v, Γ.OnCycleVert H' v ↔ v ∈ L') ∧
-        Γ.InStrictInner H' v_star ∧
-        (∀ x, Γ.InsideFlag H' x → Γ.InsideFlag H x) ∧
-        (Finset.univ.filter (Γ.InsideFlag H')).card < (Finset.univ.filter (Γ.InsideFlag H)).card ∧
-        (∀ v ∈ L', v ∈ L ∨ v ∈ P.support) ∧
-        (∀ v ∈ L', ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c) := by
-    intro L H hL hH hHlen hHlab hHon hv_in hH_in₀ hL_rows c_P hcP_ne uP vP P hP m hm z hfz hnot_on hin_z
-    -- First show `H` excludes ambient outer collar (including `P[0]` and `P[P.length]`).
-    have hH_box : ∀ v, Γ.OnCycleVert H v →
-        ∃ p : Fin (q + 4) × Fin (q + 4),
-          3 ≤ p.1.1 ∧ p.1.1 ≤ q ∧ 2 ≤ p.2.1 ∧ p.2.1 ≤ q + 1 ∧ v ∈ W.ambient.cell p.1 p.2 := by
-      intro v hv
-      obtain ⟨r, c, hr1, hr2, hvc⟩ := hL_rows v ((hHon v).mp hv)
-      exact ⟨(⟨r.1 + 2, by omega⟩, ⟨c.1 + 2, by omega⟩), by dsimp only; omega,
-        by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, hvc⟩
-    have hv0_out_H : ∃ v₀ ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner H v₀ := by
-      obtain ⟨v₀, hv₀_c, hv₀_o⟩ := hv00_out
-      refine ⟨v₀, hv₀_c, ?_⟩
-      rintro (hon | ⟨_, _, x, hlabx, hinx⟩)
-      · obtain ⟨p, h1, _, _, _, hvp⟩ := hH_box v₀ hon
-        exact Finset.disjoint_left.mp (W.ambient.cell_disj _ _ _ _
-          (by intro h; have := congrArg (fun p => p.1.1) h; dsimp only at this; omega)) hv₀_c hvp
-      · exact Γ.not_insideFlag_of_not_inClosedInner hv₀_o hlabx (hH_in₀ x hinx)
-    have hOuter := W.not_inClosedInner_outside_ambient_rect hH (ar_lo := 3) (ar_hi := q) (ac_lo := 2) (ac_hi := q + 1)
-      (by omega) (by omega) (by omega) (by omega) hH_box hv0_out_H
-    have hP0_out : ¬ Γ.InClosedInner H (P.support[0]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-      rw [walk_support_zero]
-      exact hOuter (⟨2, by omega⟩, ⟨c_P.1 + 2, by omega⟩) (Or.inl (by dsimp only; omega)) uP hP.2.1
-    have hPL_out : ¬ Γ.InClosedInner H (P.support[P.length]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-      rw [walk_support_last]
-      have hcell : vP ∈ W.ambient.cell ⟨q + 1, by omega⟩ ⟨c_P.1 + 2, by omega⟩ := by
-        have h := hP.2.2; dsimp only [Workspace.cell] at h; convert h using 2; exact Fin.ext (by dsimp only; omega)
-      exact hOuter (⟨q + 1, by omega⟩, ⟨c_P.1 + 2, by omega⟩) (Or.inr (Or.inl (by dsimp only; omega))) vP hcell
-    -- Both endpoints `P[m]` and `P[m+1]` lie in `InClosedInner H`!
-    have hm_in : Γ.InClosedInner H (P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega)) ∧
-        Γ.InClosedInner H (P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-      rcases hfz with ⟨_, a, b, ha, hb, heq⟩
-      have ht0_in : Γ.InsideFlag H (Γ.map.t0 z) := fun hout =>
-        hin_z (Relation.EqvGen.trans _ _ _ hout
-          (Relation.EqvGen.symm _ _ (Relation.EqvGen.rel z (Γ.map.t0 z) (Or.inl (Or.inl rfl)))))
-      have ha_in : Γ.InClosedInner H a := by
-        by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno ha hin_z
-      have hb_in : Γ.InClosedInner H b := by
-        by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno hb ht0_in
-      rw [Sym2.eq_iff] at heq
-      rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact ⟨ha_in, hb_in⟩
-      · exact ⟨hb_in, ha_in⟩
-    -- Find `a = max { k ≤ m | P[k] ∈ L }` and `b = min { k ≥ m + 1 | P[k] ∈ L }`.
-    obtain ⟨k_a0, _, _, hk_a0_le, hk_a0_on⟩ := exists_onCycle_fwd hH.1 P 0 m (Nat.zero_le _) (by omega) hP0_out hm_in.1
-    obtain ⟨k_b0, _, hk_b0_ge, _, hk_b0_on⟩ := exists_onCycle_bwd hH.1 P (m + 1) P.length (by omega) le_rfl hm_in.2 hPL_out
-    let Aset : Finset ℕ := (Finset.Icc 0 m).filter fun k =>
-      ∃ hk : k ≤ P.length, Γ.OnCycleVert H (P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega))
-    let Bset : Finset ℕ := (Finset.Icc (m + 1) P.length).filter fun k =>
-      ∃ hk : k ≤ P.length, Γ.OnCycleVert H (P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega))
-    have hAne : Aset.Nonempty := ⟨k_a0, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.zero_le _, hk_a0_le⟩, ⟨by omega, hk_a0_on⟩⟩⟩
-    have hBne : Bset.Nonempty := ⟨k_b0, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hk_b0_ge, by omega⟩, ⟨by omega, hk_b0_on⟩⟩⟩
-    let a := Aset.max' hAne
-    let b := Bset.min' hBne
-    have ha_mem := Finset.mem_filter.mp (Finset.max'_mem Aset hAne)
-    have hb_mem := Finset.mem_filter.mp (Finset.min'_mem Bset hBne)
-    have ha_le_m : a ≤ m := (Finset.mem_Icc.mp ha_mem.1).2
-    have hm1_le_b : m + 1 ≤ b := (Finset.mem_Icc.mp hb_mem.1).1
-    have hb_le_P : b ≤ P.length := (Finset.mem_Icc.mp hb_mem.1).2
-    have ha_on : Γ.OnCycleVert H (P.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega)) := ha_mem.2.2
-    have hb_on : Γ.OnCycleVert H (P.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega)) := hb_mem.2.2
-    have hab_not_on : ∀ (k : ℕ) (hk : k ≤ P.length), a < k → k < b →
-        ¬ Γ.OnCycleVert H (P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-      intro k hk h1 h2 hon
-      by_cases hkm : k ≤ m
-      · have hkA : k ∈ Aset := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨Nat.zero_le _, hkm⟩, ⟨hk, hon⟩⟩
-        have := Finset.le_max' Aset k hkA; omega
-      · have hkB : k ∈ Bset := Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hk⟩, ⟨hk, hon⟩⟩
-        have := Finset.min'_le Bset k hkB; omega
-    -- Every `k` with `a < k < b` lies in `InStrictInner H`!
-    have hab_str : ∀ (k : ℕ) (hk : k ≤ P.length), a < k → k < b →
-        Γ.InStrictInner H (P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-      intro k hk h1 h2
-      by_cases hkm : k ≤ m
-      · have hm_str : Γ.InStrictInner H (P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega)) :=
-          hm_in.1.resolve_left (hab_not_on m (by omega) (by omega) (by omega))
-        set sl_km := walkSlice P k m hkm (by omega)
-        have hav : ∀ x ∈ sl_km.2.2.support, ¬ Γ.OnCycleVert H x := fun x hx => by
-          obtain ⟨j, hj, hj1, hj2, rfl⟩ := (mem_walkSlice_support_iff P k m hkm (by omega) x).mp hx
-          exact hab_not_on j hj (by omega) (by omega)
-        have hiff := Γ.inStrictInner_iff_of_walk_avoiding hH.1 sl_km.2.2 hav
-        dsimp only [sl_km] at hiff
-        rw [walkSlice_snd, walkSlice_fst] at hiff
-        exact hiff.mpr hm_str
-      · have hm1_str : Γ.InStrictInner H (P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) :=
-          hm_in.2.resolve_left (hab_not_on (m + 1) (by omega) (by omega) (by omega))
-        set sl_mk := walkSlice P (m + 1) k (by omega) hk
-        have hav : ∀ x ∈ sl_mk.2.2.support, ¬ Γ.OnCycleVert H x := fun x hx => by
-          obtain ⟨j, hj, hj1, hj2, rfl⟩ := (mem_walkSlice_support_iff P (m + 1) k (by omega) hk x).mp hx
-          exact hab_not_on j hj (by omega) (by omega)
-        have hiff := Γ.inStrictInner_iff_of_walk_avoiding hH.1 sl_mk.2.2 hav
-        dsimp only [sl_mk] at hiff
-        rw [walkSlice_snd, walkSlice_fst] at hiff
-        exact hiff.mp hm1_str
-    -- Build the chord `γ := walkSlice P a b`!
-    set sl := walkSlice P a b (by omega) hb_le_P
-    let va := P.support[a]'(by rw [SimpleGraph.Walk.length_support]; omega)
-    let vb := P.support[b]'(by rw [SimpleGraph.Walk.length_support]; omega)
-    have hsl_fst : sl.1 = va := walkSlice_fst P a b (by omega) hb_le_P
-    have hsl_snd : sl.2.1 = vb := walkSlice_snd P a b (by omega) hb_le_P
-    let γ : Γ.adj.Walk va vb := sl.2.2.copy hsl_fst hsl_snd
-    have hγ_path : γ.IsPath :=
-      SimpleGraph.Walk.IsPath.mk' (by simpa [γ, SimpleGraph.Walk.support_copy] using
-        (walkSlice_isPath P a b (by omega) hb_le_P hP.1.1).support_nodup)
-    have hγ_supp_iff : ∀ x, x ∈ γ.support ↔ ∃ (k : ℕ) (hk : k ≤ P.length), a ≤ k ∧ k ≤ b ∧
-        P.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = x := by
-      intro x; simp only [γ, SimpleGraph.Walk.support_copy, sl, mem_walkSlice_support_iff]
-    have hγ_sub_P : ∀ x ∈ γ.support, x ∈ P.support := fun x hx => by
-      obtain ⟨k, _, _, _, rfl⟩ := (hγ_supp_iff x).mp hx; exact List.getElem_mem _
-    have hγ_rows : ∀ x ∈ γ.support, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ x ∈ W.cell r c := by
-      obtain ⟨ra, ca, hra1, hra2, hva_c⟩ := hL_rows va ((hHon va).mp ha_on)
-      obtain ⟨rb, cb, hrb1, hrb2, hvb_c⟩ := hL_rows vb ((hHon vb).mp hb_on)
-      obtain ⟨ra', hva_P⟩ := hP.1.2.1 va (List.getElem_mem _)
-      obtain ⟨rb', hvb_P⟩ := hP.1.2.1 vb (List.getElem_mem _)
-      have hca : ca = c_P := by
-        by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-          (by intro h; exact hne (congrArg Prod.snd h))) hva_c hva_P
-      have hcb : cb = c_P := by
-        by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-          (by intro h; exact hne (congrArg Prod.snd h))) hvb_c hvb_P
-      intro x hx
-      obtain ⟨k, _, hak, hkb, rfl⟩ := (hγ_supp_iff x).mp hx
-      obtain ⟨rk, hrk1, hrk2, hrk_c⟩ := hP.subpath_rows_between W (by omega) c_P (by omega) hb_le_P
-        (hca ▸ hva_c) (hcb ▸ hvb_c) hra1 hrb2 hak hkb
-      exact ⟨rk, c_P, hrk1, hrk2, hrk_c⟩
-    have hγ_int : ∀ x ∈ γ.support.tail.dropLast, x ∉ L := by
-      intro x hx hxL
-      obtain ⟨hxγ, hne1, hne2⟩ := (walk_mem_tail_dropLast_iff_ne γ hγ_path).mp hx
-      obtain ⟨k, hk, hak, hkb, rfl⟩ := (hγ_supp_iff x).mp hxγ
-      have hka : a < k := Nat.lt_of_le_of_ne hak (fun h => hne1 (by subst h; rfl))
-      have hkb' : k < b := Nat.lt_of_le_of_ne hkb (fun h => hne2 (by subst h; rfl))
-      exact hab_not_on k hk hka hkb' ((hHon _).mpr hxL)
-    have hγ_edges : ∀ e ∈ γ.edges, ¬ PlaneGraph.vCycleHasEdge L e ∧
-        ∀ z' : Fin Γ.map.F, Γ.flagOfEdge e z' → Γ.InsideFlag H z' := by
-      intro e he
-      have he_sl : e ∈ sl.2.2.edges := by simpa [γ, SimpleGraph.Walk.edges_copy] using he
-      have hsup_sl : sl.2.2.support = (P.support.drop a).take (b - a + 1) :=
-        walkSlice_support P a b (by omega) hb_le_P
-      have hsl_len : sl.2.2.length = b - a := by
-        have h1 := congrArg List.length hsup_sl
-        rw [SimpleGraph.Walk.length_support, List.length_take, List.length_drop,
-          SimpleGraph.Walk.length_support, Nat.min_eq_left (by omega)] at h1; omega
-      obtain ⟨j, hj, rfl⟩ := walk_edge_to_idx sl.2.2 he_sl
-      have hsl_get : ∀ i (hi : i ≤ sl.2.2.length),
-          sl.2.2.support[i]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-            P.support[a + i]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
-        intro i hi
-        have hlt : i < ((P.support.drop a).take (b - a + 1)).length := by
-          rw [← hsup_sl, SimpleGraph.Walk.length_support]; omega
-        trans ((P.support.drop a).take (b - a + 1))[i]'hlt
-        · congr 1
-        · simp [List.getElem_take, List.getElem_drop]
-      rw [hsl_get j (by omega), hsl_get (j + 1) (by omega)]
-      have hja_eq : a + (j + 1) = (a + j) + 1 := by omega
-      simp only [hja_eq]
-      by_cases hjm : a + j = m
-      · have he_eq : s(P.support[a + j]'(by rw [SimpleGraph.Walk.length_support]; omega),
-            P.support[a + j + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) =
-            s(P.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega),
-            P.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-          congr 1; · congr 1
-          · congr 1; omega
-        rw [he_eq]
-        exact insideFlag_edge_of_not_onCycle hH hHlen hHlab hfz hnot_on hin_z
-      · have hin_pt : ∃ u' v', s(P.support[a + j]'(by rw [SimpleGraph.Walk.length_support]; omega),
-            P.support[a + j + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) = s(u', v') ∧
-            Γ.InStrictInner H u' := by
-          by_cases hj0 : 0 < j
-          · exact ⟨_, _, rfl, hab_str (a + j) (by omega) (by omega) (by omega)⟩
-          · exact ⟨_, _, Sym2.eq_swap, hab_str (a + j + 1) (by omega) (by omega) (by omega)⟩
-        obtain ⟨u', v', huv_eq, hu'_in⟩ := hin_pt
-        constructor
-        · rintro ⟨i, hi, heL⟩
-          have heq := huv_eq.symm.trans heL
-          rw [Sym2.eq_iff] at heq
-          rcases heq with ⟨rfl, _⟩ | ⟨rfl, _⟩
-          · exact hu'_in.2.1 ((hHon _).mpr (List.getElem_mem hi))
-          · exact hu'_in.2.1 ((hHon _).mpr (List.getElem_mem (Nat.mod_lt (i + 1) (Nat.lt_of_lt_of_le (by decide : 0 < 3) hL.1))))
-        · rintro z' ⟨hreal_z', x1, x2, hx1, hx2, hx12⟩
-          have heq := huv_eq.symm.trans hx12
-          rw [Sym2.eq_iff] at heq
-          have hdisj_ab : (Γ.map.lab z' = some u' ∧ Γ.map.lab (Γ.map.t0 z') = some v') ∨
-              (Γ.map.lab z' = some v' ∧ Γ.map.lab (Γ.map.t0 z') = some u') := by
-            rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · exact Or.inl ⟨hx1, hx2⟩
-            · exact Or.inr ⟨hx1, hx2⟩
-          exact (Γ.insideFlag_of_endpoint_inStrictInner hH.1 hu'_in hreal_z' hdisj_ab).2
-    -- Apply `split_realCycle_by_chord` to `(L, H)` and `γ` (oriented from smaller to larger index in `L`).
-    obtain ⟨ia, hia, hva_eq⟩ := List.mem_iff_getElem.mp ((hHon va).mp ha_on)
-    obtain ⟨ib, hib, hvb_eq⟩ := List.mem_iff_getElem.mp ((hHon vb).mp hb_on)
-    have hne_ab : va ≠ vb := by
-      intro h
-      have hnd := List.nodup_iff_injective_getElem.mp hP.1.1.support_nodup
-      have := Fin.mk.inj (hnd (a₁ := ⟨a, by rw [SimpleGraph.Walk.length_support]; omega⟩)
-        (a₂ := ⟨b, by rw [SimpleGraph.Walk.length_support]; omega⟩) h); omega
-    have hi_ne : ia ≠ ib := fun h => hne_ab (hva_eq.symm.trans ((by congr 1 : L[ia]'hia = L[ib]'hib).trans hvb_eq))
-    have hfinish : ∀ {idx₁ idx₂ : ℕ} (h12 : idx₁ < idx₂) (h2 : idx₂ < L.length)
-        (γ' : Γ.adj.Walk (L[idx₁]'(by omega)) (L[idx₂]'h2)),
-        γ'.IsPath → (∀ x, x ∈ γ'.support ↔ x ∈ γ.support) → (∀ e, e ∈ γ'.edges ↔ e ∈ γ.edges) →
-        (∀ x ∈ γ'.support.tail.dropLast, x ∉ L) →
-        ∃ (L' : List ℕ) (H' : List (Fin Γ.map.F)),
-          Γ.IsVertexCycle L' ∧ Γ.IsRealCycle H' ∧
-          (∃ hlen' : H'.length = L'.length, ∀ (i : ℕ) (hi : i < L'.length),
-            Γ.map.lab (H'[i]'(hlen'.symm ▸ hi)) = some (L'[i]'hi)) ∧
-          (∀ v, Γ.OnCycleVert H' v ↔ v ∈ L') ∧
-          Γ.InStrictInner H' v_star ∧
-          (∀ x, Γ.InsideFlag H' x → Γ.InsideFlag H x) ∧
-          (Finset.univ.filter (Γ.InsideFlag H')).card < (Finset.univ.filter (Γ.InsideFlag H)).card ∧
-          (∀ v ∈ L', v ∈ L ∨ v ∈ P.support) ∧
-          (∀ v ∈ L', ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ v ∈ W.cell r c) := by
-      intro idx₁ idx₂ h12 h2 γ' hγ'p hγ's hγ'e hγ'int
-      obtain ⟨L₁, L₂, C₁, C₂, hL₁, hL₂, hC₁, hC₂, h1l, h2l, hL₁m, hL₂m, hC₁on, hC₂on,
-          hsub1, hsub2, hcov, hdisj, hne1, hne2, _, _, _, _⟩ :=
-        Γ.split_realCycle_by_chord hL hH hHlen hHlab h12 h2 γ' hγ'p hγ'int
-          (fun e he => (hγ_edges e ((hγ'e e).mp he)).1)
-          (fun e he z' hz' => (hγ_edges e ((hγ'e e).mp he)).2 z' hz')
-      have hvs_notP : v_star ∉ P.support := fun h => by
-        obtain ⟨r', hr'⟩ := hP.1.2.1 v_star h
-        exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-          (by intro he; exact hcP_ne (congrArg (fun p => p.2.1) he).symm)) hv_cell hr'
-      have hvs_notL : v_star ∉ L := fun h => hv_in.2.1 ((hHon v_star).mpr h)
-      have hvs_not1 : ¬ Γ.OnCycleVert C₁ v_star := fun h => by
-        rcases (hL₁m v_star).mp ((hC₁on v_star).mp h) with ⟨k, _, _, rfl⟩ | hvγ
-        · exact hvs_notL (List.getElem_mem _)
-        · exact hvs_notP (hγ_sub_P v_star ((hγ's v_star).mp hvγ))
-      have hvs_not2 : ¬ Γ.OnCycleVert C₂ v_star := fun h => by
-        rcases (hL₂m v_star).mp ((hC₂on v_star).mp h) with ⟨k, hk, _, rfl⟩ | hvγ
-        · exact hvs_notL (List.getElem_mem hk)
-        · exact hvs_notP (hγ_sub_P v_star ((hγ's v_star).mp hvγ))
-      rcases hv_in with ⟨hv_node, _, x_v, hlab_v, hin_v⟩
-      rcases hcov x_v hin_v with h1 | h2
-      · refine ⟨L₁, C₁, hL₁, hC₁, h1l, hC₁on, ⟨hv_node, hvs_not1, x_v, hlab_v, h1⟩, hsub1, ?_, ?_, ?_⟩
-        · apply Finset.card_lt_card
-          rw [Finset.ssubset_iff_of_subset (fun f hf => Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsub1 f (Finset.mem_filter.mp hf).2⟩)]
-          obtain ⟨f2, hf2⟩ := hne2
-          exact ⟨f2, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsub2 f2 hf2⟩,
-            fun h => hdisj f2 ⟨(Finset.mem_filter.mp h).2, hf2⟩⟩
-        · intro v hv
-          rcases (hL₁m v).mp hv with ⟨k, _, _, rfl⟩ | hvγ
-          · exact Or.inl (List.getElem_mem _)
-          · exact Or.inr (hγ_sub_P v ((hγ's v).mp hvγ))
-        · intro v hv
-          rcases (hL₁m v).mp hv with ⟨k, _, _, rfl⟩ | hvγ
-          · exact hL_rows _ (List.getElem_mem _)
-          · exact hγ_rows v ((hγ's v).mp hvγ)
-      · refine ⟨L₂, C₂, hL₂, hC₂, h2l, hC₂on, ⟨hv_node, hvs_not2, x_v, hlab_v, h2⟩, hsub2, ?_, ?_, ?_⟩
-        · apply Finset.card_lt_card
-          rw [Finset.ssubset_iff_of_subset (fun f hf => Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsub2 f (Finset.mem_filter.mp hf).2⟩)]
-          obtain ⟨f1, hf1⟩ := hne1
-          exact ⟨f1, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsub1 f1 hf1⟩,
-            fun h => hdisj f1 ⟨hf1, (Finset.mem_filter.mp h).2⟩⟩
-        · intro v hv
-          rcases (hL₂m v).mp hv with ⟨k, hk, _, rfl⟩ | hvγ
-          · exact Or.inl (List.getElem_mem hk)
-          · exact Or.inr (hγ_sub_P v ((hγ's v).mp hvγ))
-        · intro v hv
-          rcases (hL₂m v).mp hv with ⟨k, hk, _, rfl⟩ | hvγ
-          · exact hL_rows _ (List.getElem_mem hk)
-          · exact hγ_rows v ((hγ's v).mp hvγ)
-    rcases lt_or_gt_of_ne hi_ne with hlt | hgt
-    · let γ' : Γ.adj.Walk (L[ia]'hia) (L[ib]'hib) := γ.copy hva_eq.symm hvb_eq.symm
-      exact hfinish hlt hib γ'
-        (SimpleGraph.Walk.IsPath.mk' (by simpa [γ', SimpleGraph.Walk.support_copy] using hγ_path.support_nodup))
-        (fun x => by simp [γ', SimpleGraph.Walk.support_copy])
-        (fun e => by simp [γ', SimpleGraph.Walk.edges_copy])
-        (fun x hx => by rw [SimpleGraph.Walk.support_copy] at hx; exact hγ_int x hx)
-    · let γ' : Γ.adj.Walk (L[ib]'hib) (L[ia]'hia) := γ.reverse.copy hvb_eq.symm hva_eq.symm
-      have hrev_int : ∀ x ∈ γ.reverse.support.tail.dropLast, x ∉ L := by
-        intro x hx
-        have hrev : γ.reverse.support.tail.dropLast = γ.support.tail.dropLast.reverse := by
-          rw [SimpleGraph.Walk.support_reverse]
-          cases hs : γ.support with
-          | nil => simp
-          | cons a l =>
-            cases l using List.reverseRecOn with
-            | nil => simp
-            | append_singleton m b => simp [List.reverse_append]
-        rw [hrev, List.mem_reverse] at hx
-        exact hγ_int x hx
-      exact hfinish hgt hia γ'
-        (SimpleGraph.Walk.IsPath.mk' (by simpa [γ', SimpleGraph.Walk.support_copy] using hγ_path.reverse.support_nodup))
-        (fun x => by simp [γ', SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse])
-        (fun e => by simp [γ', SimpleGraph.Walk.edges_copy, SimpleGraph.Walk.edges_reverse])
-        (fun x hx => by rw [SimpleGraph.Walk.support_copy] at hx; exact hrev_int x hx)
-  -- Strong induction on `N = (Finset.univ.filter (Γ.InsideFlag H)).card`.
   suffices hind : ∀ (N : ℕ) (L : List ℕ) (H : List (Fin Γ.map.F)),
       (Finset.univ.filter (Γ.InsideFlag H)).card = N →
       Γ.IsVertexCycle L → Γ.IsRealCycle H →
@@ -598,102 +706,54 @@ public theorem exists_fourWall_cycle {Γ : PlaneGraph} {q : ℕ} (W : Workspace 
   induction N using Nat.strong_induction_on with
   | ind N ih =>
     intro L H hcard hL hH ⟨hHlen, hHlab⟩ hHon hv_in hH_in₀ hL_sub hL_rows
-    -- Branch 1: an edge of `P_L` lies in `InsideFlag H \ OnCycle H`.
     by_cases hcutL : ∃ (m : ℕ) (hm : m < P_L.length) (z : Fin Γ.map.F),
         Γ.flagOfEdge (s(P_L.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega),
                         P_L.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega))) z ∧
         ¬ Γ.map.toMap.OnCycle H z ∧ Γ.InsideFlag H z
     · obtain ⟨m, hm, z, hfz, hnot, hinz⟩ := hcutL
-      obtain ⟨L', H', hL', hH', hl', hon', hvin', hinH, hlt, hsub', hrows'⟩ :=
-        hstep_cut hL hH hHlen hHlab hHon hv_in hH_in₀ hL_rows (by omega) P_L hPL m hm z hfz hnot hinz
-      exact ih _ (hcard ▸ hlt) L' H' rfl hL' hH' hl' hon' hvin'
-        (fun x hx => hH_in₀ x (hinH x hx))
-        (fun v hv => (hsub' v hv).elim (hL_sub v) (fun h => Or.inr (Or.inl h))) hrows'
-    -- Branch 2: an edge of `P_R` lies in `InsideFlag H \ OnCycle H`.
+      obtain ⟨out, hp⟩ := fourWall_step_cut W hq hr_lo hr_hi hv_cell hv00_out hL hH hHlen hHlab
+        hHon hv_in hH_in₀ hL_rows (by omega) P_L hPL m hm z hfz hnot hinz
+      have hcard_lt : (Finset.univ.filter (Γ.InsideFlag out.H')).card < N := by
+        rw [← hcard]; apply Finset.card_lt_card
+        rw [Finset.ssubset_iff_of_subset fun f hf =>
+          Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp.sub_in f (Finset.mem_filter.mp hf).2⟩]
+        obtain ⟨f, hfH, hfnot⟩ := hp.strict_flag
+        exact ⟨f, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hfH⟩, fun h => hfnot (Finset.mem_filter.mp h).2⟩
+      exact ih _ hcard_lt out.L' out.H' rfl hp.vcyc hp.rcyc ⟨hp.hlen, hp.hlab⟩ hp.hon
+        hp.vin (fun x hx => hH_in₀ x (hp.sub_in x hx))
+        (fun v hv => (hp.vert_sub v hv).elim (hL_sub v) (fun h => Or.inr (Or.inl h))) hp.rows
     · by_cases hcutR : ∃ (m : ℕ) (hm : m < P_R.length) (z : Fin Γ.map.F),
           Γ.flagOfEdge (s(P_R.support[m]'(by rw [SimpleGraph.Walk.length_support]; omega),
                           P_R.support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega))) z ∧
           ¬ Γ.map.toMap.OnCycle H z ∧ Γ.InsideFlag H z
       · obtain ⟨m, hm, z, hfz, hnot, hinz⟩ := hcutR
-        obtain ⟨L', H', hL', hH', hl', hon', hvin', hinH, hlt, hsub', hrows'⟩ :=
-          hstep_cut hL hH hHlen hHlab hHon hv_in hH_in₀ hL_rows (by omega) P_R hPR m hm z hfz hnot hinz
-        exact ih _ (hcard ▸ hlt) L' H' rfl hL' hH' hl' hon' hvin'
-          (fun x hx => hH_in₀ x (hinH x hx))
-          (fun v hv => (hsub' v hv).elim (hL_sub v) (fun h => Or.inr (Or.inr h))) hrows'
-      -- Branch 3 (termination): no edge of `P_L` or `P_R` lies in `InsideFlag H \ OnCycle H`!
+        obtain ⟨out, hp⟩ := fourWall_step_cut W hq hr_lo hr_hi hv_cell hv00_out hL hH hHlen hHlab
+          hHon hv_in hH_in₀ hL_rows (by omega) P_R hPR m hm z hfz hnot hinz
+        have hcard_lt : (Finset.univ.filter (Γ.InsideFlag out.H')).card < N := by
+          rw [← hcard]; apply Finset.card_lt_card
+          rw [Finset.ssubset_iff_of_subset fun f hf =>
+            Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp.sub_in f (Finset.mem_filter.mp hf).2⟩]
+          obtain ⟨f, hfH, hfnot⟩ := hp.strict_flag
+          exact ⟨f, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hfH⟩, fun h => hfnot (Finset.mem_filter.mp h).2⟩
+        exact ih _ hcard_lt out.L' out.H' rfl hp.vcyc hp.rcyc ⟨hp.hlen, hp.hlab⟩ hp.hon
+          hp.vin (fun x hx => hH_in₀ x (hp.sub_in x hx))
+          (fun v hv => (hp.vert_sub v hv).elim (hL_sub v) (fun h => Or.inr (Or.inr h))) hp.rows
       · refine ⟨L, H, hL, hH, hHon, hv_in, hH_in₀, hL_sub, fun w hw => ?_⟩
         obtain ⟨r_w, c_w, hrw1, hrw2, hwc⟩ := hL_rows w hw
-        -- `H` excludes the ambient outer collar.
-        have hH_box : ∀ v, Γ.OnCycleVert H v →
-            ∃ p : Fin (q + 4) × Fin (q + 4),
-              3 ≤ p.1.1 ∧ p.1.1 ≤ q ∧ 2 ≤ p.2.1 ∧ p.2.1 ≤ q + 1 ∧ v ∈ W.ambient.cell p.1 p.2 := by
-          intro v hv; obtain ⟨r, c, hr1, hr2, hvc⟩ := hL_rows v ((hHon v).mp hv)
-          exact ⟨(⟨r.1 + 2, by omega⟩, ⟨c.1 + 2, by omega⟩), by dsimp only; omega,
-            by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, hvc⟩
-        have hv0_out_H : ∃ v₀ ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner H v₀ := by
-          obtain ⟨v₀, hv₀_c, hv₀_o⟩ := hv00_out
-          refine ⟨v₀, hv₀_c, ?_⟩
-          rintro (hon | ⟨_, _, x, hlabx, hinx⟩)
-          · obtain ⟨p, h1, _, _, _, hvp⟩ := hH_box v₀ hon
-            exact Finset.disjoint_left.mp (W.ambient.cell_disj _ _ _ _
-              (by intro h; have := congrArg (fun p => p.1.1) h; dsimp only at this; omega)) hv₀_c hvp
-          · exact Γ.not_insideFlag_of_not_inClosedInner hv₀_o hlabx (hH_in₀ x hinx)
-        have hOuter := W.not_inClosedInner_outside_ambient_rect hH (ar_lo := 3) (ar_hi := q) (ac_lo := 2) (ac_hi := q + 1)
-          (by omega) (by omega) (by omega) (by omega) hH_box hv0_out_H
-        -- Generic lifting of `SameFaceSide H a b` (with `InsideFlag H a`) to `SameFaceSide C' a b`
-        -- whenever no flag `z` with `¬ OnCycle H z ∧ InsideFlag H z` lies on `C'`.
-        have hlift_sf : ∀ (C' : List (Fin Γ.map.F)),
-            (∀ z, ¬ Γ.map.toMap.OnCycle H z → Γ.InsideFlag H z → ¬ Γ.map.toMap.OnCycle C' z) →
-            ∀ a b, Γ.map.toMap.SameFaceSide H a b → Γ.InsideFlag H a →
-              Γ.map.toMap.SameFaceSide C' a b := by
-          intro C' hno a b hab
-          induction hab with
-          | refl _ => intro _; exact .refl _
-          | symm u v huv ih' => intro hv; exact (ih' (fun h => hv (.trans _ _ _ h huv))).symm
-          | trans u v t huv _ ih1 ih2 =>
-            intro hu; exact .trans _ _ _ (ih1 hu) (ih2 (fun h => hu (.trans _ _ _ h huv.symm)))
-          | rel u v huv =>
-            intro hu
-            rcases huv with hf | ⟨rfl, hnotu⟩
-            · exact .rel _ _ (Or.inl hf)
-            · exact .rel _ _ (Or.inr ⟨rfl, hno u hnotu hu⟩)
-        obtain ⟨x_w, hlab_w, hxw_in⟩ := Γ.exists_insideFlag_of_onCycleVert hH ((hHon w).mpr hw)
-        rcases hv_in with ⟨_, _, x_v, hlab_v, hxv_in⟩
-        have hsf_H : Γ.map.toMap.SameFaceSide H x_w x_v := Γ.sameFaceSide_of_insideFlags hH hxw_in hxv_in
-        -- No flag in `InsideFlag H \ OnCycle H` lies on `LeftC`.
-        have hno_LC : ∀ z, ¬ Γ.map.toMap.OnCycle H z → Γ.InsideFlag H z → ¬ Γ.map.toMap.OnCycle LeftC z := by
-          intro z hnot hinz hzLC
-          rcases hLC_edges z hzLC with ⟨e, heP, hfz⟩ | ⟨u, hlabu, p, hpout, hup⟩
-          · obtain ⟨m, hm, rfl⟩ := walk_edge_to_idx P_L heP
-            exact hcutL ⟨m, hm, z, hfz, hnot, hinz⟩
-          · exact Γ.not_insideFlag_of_not_inClosedInner (hOuter p (by omega) u hup) hlabu hinz
-        have hno_RC : ∀ z, ¬ Γ.map.toMap.OnCycle H z → Γ.InsideFlag H z → ¬ Γ.map.toMap.OnCycle RightC z := by
-          intro z hnot hinz hzRC
-          rcases hRC_edges z hzRC with ⟨e, heP, hfz⟩ | ⟨u, hlabu, p, hpout, hup⟩
-          · obtain ⟨m, hm, rfl⟩ := walk_edge_to_idx P_R heP
-            exact hcutR ⟨m, hm, z, hfz, hnot, hinz⟩
-          · exact Γ.not_insideFlag_of_not_inClosedInner (hOuter p (by omega) u hup) hlabu hinz
         have hcw_ge : c_L.1 ≤ c_w.1 := by
           by_contra hlt
-          have hsf_L := hlift_sf LeftC hno_LC x_w x_v hsf_H hxw_in
-          have hxv_out : Γ.map.toMap.SameFaceSide LeftC Γ.outerFace x_v := by
-            by_contra hin
-            exact Γ.not_insideFlag_of_not_inClosedInner 
-              (hLC_right r_s c_s hr_s1 hr_s2 hc_s1 v_star hv_cell).2 hlab_v hin
-          have hxw_in_L : Γ.InsideFlag LeftC x_w :=
-            Γ.inStrictInner_forall hLC_real.1 (hLC_left r_w c_w (by omega) (by omega) (by omega) w hwc).1 hlab_w
-          exact hxw_in_L (.trans _ _ _ hxv_out hsf_L.symm)
+          exact fourWall_col_bound W hq hr_lo hr_hi hH hHon hH_in₀ hL_rows hv00_out P_L hLC_real
+            (fun z hz => (hLC_edges z hz).imp id fun ⟨u, hu, p, hp, hup⟩ => ⟨u, hu, p, by omega, hup⟩)
+            hcutL hv_in hw (hLC_right r_s c_s hr_s1 hr_s2 hc_s1 v_star hv_cell).2
+            (hLC_left r_w c_w (by omega) (by omega) (by omega) w hwc).1
         have hcw_le : c_w.1 ≤ c_R.1 := by
           by_contra hgt
-          have hsf_R := hlift_sf RightC hno_RC x_w x_v hsf_H hxw_in
-          have hxv_out : Γ.map.toMap.SameFaceSide RightC Γ.outerFace x_v := by
-            by_contra hin
-            exact Γ.not_insideFlag_of_not_inClosedInner 
-              (hRC_left r_s c_s hr_s1 hr_s2 hc_s2 v_star hv_cell).2 hlab_v hin
-          have hxw_in_R : Γ.InsideFlag RightC x_w :=
-            Γ.inStrictInner_forall hRC_real.1 (hRC_right r_w c_w (by omega) (by omega) (by omega) w hwc).1 hlab_w
-          exact hxw_in_R (.trans _ _ _ hxv_out hsf_R.symm)
+          exact fourWall_col_bound W hq hr_lo hr_hi hH hHon hH_in₀ hL_rows hv00_out P_R hRC_real
+            (fun z hz => (hRC_edges z hz).imp id fun ⟨u, hu, p, hp, hup⟩ => ⟨u, hu, p, by omega, hup⟩)
+            hcutR hv_in hw (hRC_left r_s c_s hr_s1 hr_s2 hc_s2 v_star hv_cell).2
+            (hRC_right r_w c_w (by omega) (by omega) (by omega) w hwc).1
         exact ⟨r_w, c_w, hrw1, hrw2, hcw_ge, hcw_le, hwc⟩
+
 
 /-! ## Step 3: Direct 4-wall concentric-cycle theorem (`exists_concentric_cycles_of_crossing_paths`) -/
 
@@ -862,6 +922,602 @@ private theorem chord_split_path_side {Γ : PlaneGraph}
       ⟨hall2 k hk hk0 hkL, hdisj_in C₂ C₁ hC₂ (fun x ⟨a, b⟩ => hdisj x ⟨b, a⟩) _
         (hall2 k hk hk0 hkL) (hS_int_av k hk hk0 hkL).1⟩⟩
 
+/-! ## Modularized `exists_concentric_cycles_of_crossing_paths` -/
+
+private lemma gap_mono {q n : ℕ} (j : Fin n → Fin q)
+    (hj_gap : ∀ (m : ℕ) (hm : m + 1 < n), (j ⟨m, by omega⟩).1 + 1 < (j ⟨m + 1, hm⟩).1) :
+    ∀ (m₁ m₂ : Fin n), m₁.1 < m₂.1 → (j m₁).1 + 1 < (j m₂).1 := by
+  intro m₁ m₂ hlt
+  suffices h : ∀ (d : ℕ) (a : ℕ) (ha : a + d < n), 0 < d →
+      (j ⟨a, by omega⟩).1 + 1 < (j ⟨a + d, ha⟩).1 by
+    have h1 : (⟨m₁.1, by omega⟩ : Fin n) = m₁ := Fin.ext rfl
+    have h2 : (⟨m₁.1 + (m₂.1 - m₁.1), by omega⟩ : Fin n) = m₂ := Fin.ext (by dsimp only; omega)
+    have hres := h (m₂.1 - m₁.1) m₁.1 (by omega) (by omega)
+    rwa [h1, h2] at hres
+  intro d
+  induction d with
+  | zero => intro _ _ h0; omega
+  | succ d ih =>
+    intro a ha _
+    by_cases hd0 : d = 0
+    · subst hd0; exact hj_gap a ha
+    · have h1 := ih a (by omega) (by omega)
+      have h2 := hj_gap (a + d) (by omega)
+      have h3 : (⟨a + (d + 1), ha⟩ : Fin n) = ⟨a + d + 1, by omega⟩ := Fin.ext (by dsimp only; omega)
+      rw [h3]; omega
+
+private lemma rank_strictMono_perm {n : ℕ} (f : Fin n → ℕ) (hf : Function.Injective f) :
+    ∃ ord : Fin n → Fin n, Function.Injective ord ∧
+      ∀ s₁ s₂ : Fin n, s₁.1 < s₂.1 → f (ord s₁) < f (ord s₂) := by
+  classical
+  let rank0 (a : Fin n) : ℕ := ((Finset.univ : Finset (Fin n)).filter fun b => f b < f a).card
+  have hrank0_lt : ∀ a b, f a < f b → rank0 a < rank0 b := by
+    intro a b hlt
+    apply Finset.card_lt_card
+    rw [Finset.ssubset_iff_of_subset]
+    · exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩,
+        fun h => by have := (Finset.mem_filter.mp h).2; omega⟩
+    · intro x hx
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, lt_trans (Finset.mem_filter.mp hx).2 hlt⟩
+  have hrank0_le : ∀ a, rank0 a < n := by
+    intro a
+    have hss : ((Finset.univ : Finset (Fin n)).filter fun b => f b < f a) ⊂ Finset.univ := by
+      rw [Finset.ssubset_iff_of_subset (Finset.filter_subset _ _)]
+      exact ⟨a, Finset.mem_univ _, fun h => by have := (Finset.mem_filter.mp h).2; omega⟩
+    simpa using Finset.card_lt_card hss
+  let rankFin (a : Fin n) : Fin n := ⟨rank0 a, hrank0_le a⟩
+  have hrank_inj : Function.Injective rankFin := by
+    intro a b h; by_contra hne
+    have hv : rank0 a = rank0 b := Fin.mk.inj h
+    rcases lt_or_gt_of_ne (fun he => hne (hf he)) with hlt | hgt
+    · exact absurd hv (ne_of_lt (hrank0_lt a b hlt))
+    · exact absurd hv (ne_of_gt (hrank0_lt b a hgt))
+  let ordEquiv :=
+    (Equiv.ofBijective rankFin ((Fintype.bijective_iff_injective_and_card rankFin).mpr ⟨hrank_inj, rfl⟩)).symm
+  refine ⟨ordEquiv, ordEquiv.injective, fun s₁ s₂ hlt => ?_⟩
+  have hr1 : rank0 (ordEquiv s₁) = s₁.1 := congrArg Fin.val (ordEquiv.symm.apply_symm_apply s₁)
+  have hr2 : rank0 (ordEquiv s₂) = s₂.1 := congrArg Fin.val (ordEquiv.symm.apply_symm_apply s₂)
+  by_contra hge
+  have hne : ordEquiv s₁ ≠ ordEquiv s₂ := fun h => by
+    have := congrArg Fin.val (ordEquiv.injective h); omega
+  have hgt : f (ordEquiv s₂) < f (ordEquiv s₁) :=
+    lt_of_le_of_ne (by omega) (fun h => hne (hf h.symm))
+  have := hrank0_lt _ _ hgt; omega
+
+private lemma strip_chord_len_ge2 {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q)
+    {c0 cL ru rw : Fin q} (h0L : c0.1 + 1 < cL.1)
+    {u w : ℕ} (R : Γ.adj.Walk u w) (hru : u ∈ W.cell ru c0) (hrw : w ∈ W.cell rw cL) :
+    2 ≤ R.length := by
+  by_contra hlt
+  have hle1 : R.length ≤ 1 := by omega
+  rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle1 with h0 | h1
+  · have huw : u = w :=
+      (walk_support_zero R).symm.trans
+        ((by congr 1; exact h0.symm :
+          R.support[0]'(by rw [SimpleGraph.Walk.length_support]; omega) =
+          R.support[R.length]'(by rw [SimpleGraph.Walk.length_support]; omega)).trans
+          (walk_support_last R))
+    exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
+      (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hru (huw ▸ hrw)
+  · have hadj : Γ.adj.Adj u w := by
+      have := walk_step_adj R 0 (by omega)
+      rw [walk_support_zero] at this
+      have h1' : R.support[1]'(by rw [SimpleGraph.Walk.length_support]; omega) = w := by
+        simpa only [h1] using walk_support_last R
+      rwa [h1'] at this
+    rcases W.observation_10_1 ru c0 hru hadj with ⟨r', c', h', _, hdj⟩ | ⟨_, hnot⟩
+    · have heq : (r', c') = (rw, cL) := by
+        by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) h' hrw
+      rcases Prod.mk.inj heq with ⟨_, rfl⟩
+      rcases Int.natAbs_eq ((c0.1 : ℤ) - c'.1) with hp | hn <;> omega
+    · exact absurd (W.cell_sub_verts _ _ hrw) hnot
+
+private lemma strip_chord_int_in_D {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q)
+    {r_lo r_hi : ℕ} (hr_lo : 0 < r_lo) (hr_hi : r_hi + 1 < q)
+    {c0 cL ru rw : Fin q} (h0L : c0.1 + 1 < cL.1)
+    {L_D : List ℕ} {D : List (Fin Γ.map.F)} (hD_real : Γ.IsRealCycle D)
+    (hD_on : ∀ v, Γ.OnCycleVert D v ↔ v ∈ L_D)
+    (hD_in_strip : ∀ (r c : Fin q), 0 < r.1 → r.1 + 1 < q → c0.1 < c.1 → c.1 < cL.1 →
+      ∀ v ∈ W.cell r c, Γ.InStrictInner D v)
+    {uP0 vP0 uPL vPL : ℕ} {P0 : Γ.adj.Walk uP0 vP0} {PL : Γ.adj.Walk uPL vPL}
+    (hLD_int_row : ∀ v ∈ L_D, ∀ r c : Fin q, 0 < r.1 → r.1 + 1 < q → v ∈ W.cell r c →
+      (c = c0 ∧ v ∈ P0.support) ∨ (c = cL ∧ v ∈ PL.support))
+    {u w : ℕ} (R : Γ.adj.Walk u w) (hru : u ∈ W.cell ru c0) (hrw : w ∈ W.cell rw cL)
+    (hR_rows : ∀ x ∈ R.support, ∃ r c : Fin q, r_lo ≤ r.1 ∧ r.1 ≤ r_hi ∧ x ∈ W.cell r c)
+    (hR_int_notP : ∀ k (hk : k ≤ R.length), 0 < k → k < R.length →
+      R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ P0.support ∧
+      R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ PL.support)
+    (k : ℕ) (hk : k ≤ R.length) (hk0 : 0 < k) (hkL : k < R.length) :
+    Γ.InStrictInner D (R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+  have hR_W : ∀ x ∈ R.support, ∃ r c : Fin q, x ∈ W.cell r c := fun x hx => by
+    obtain ⟨r', c', _, _, hc⟩ := hR_rows x hx; exact ⟨r', c', hc⟩
+  obtain ⟨z, rz, hzR, hzc⟩ := walk_hits_col_between W R hR_W hru hrw ⟨c0.1 + 1, by omega⟩
+    (by dsimp only; omega) (by dsimp only; omega)
+  obtain ⟨rz', cz', hrz1, hrz2, hzc'⟩ := hR_rows z hzR
+  have hreq : (rz, ⟨c0.1 + 1, by omega⟩) = (rz', cz') := by
+    by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hzc hzc'
+  rcases Prod.mk.inj hreq with ⟨rfl, _⟩
+  have hz_in : Γ.InStrictInner D z :=
+    hD_in_strip rz ⟨c0.1 + 1, by omega⟩ (by omega) (by omega) (by dsimp only; omega) (by dsimp only; omega) z hzc
+  obtain ⟨kz, hkz, hz_eq⟩ := List.mem_iff_getElem.mp hzR
+  have hkz_le : kz ≤ R.length := by rw [SimpleGraph.Walk.length_support] at hkz; omega
+  have hkz0 : 0 < kz := Nat.pos_of_ne_zero fun h => by
+    subst h
+    have hz_u : z = u := hz_eq.symm.trans (walk_support_zero R)
+    exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
+      (by intro h'; have := congrArg (fun p => p.2.1) h'; dsimp only at this; omega)) hzc (hz_u ▸ hru)
+  have hkzL : kz < R.length := Nat.lt_of_le_of_ne hkz_le fun h => by
+    subst h
+    have hz_w : z = w := hz_eq.symm.trans (walk_support_last R)
+    exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
+      (by intro h'; have := congrArg (fun p => p.2.1) h'; dsimp only at this; omega)) hzc (hz_w ▸ hrw)
+  let lo := min k kz; let hi := max k kz
+  set sl := walkSlice R lo hi min_le_max (max_le hk hkz_le)
+  have hsl_av : ∀ x ∈ sl.2.2.support, ¬ Γ.OnCycleVert D x := by
+    intro x hx hxD
+    obtain ⟨m, hm, hm1, hm2, rfl⟩ := (mem_walkSlice_support_iff R lo hi min_le_max (max_le hk hkz_le) x).mp hx
+    obtain ⟨rm, cm, hrm1, hrm2, hmc⟩ := hR_rows _ (List.getElem_mem _)
+    have hnotP := hR_int_notP m hm (by omega) (by omega)
+    rcases hLD_int_row _ ((hD_on _).mp hxD) rm cm (by omega) (by omega) hmc with ⟨_, hP0m⟩ | ⟨_, hPLm⟩
+    · exact hnotP.1 hP0m
+    · exact hnotP.2 hPLm
+  have hiff := Γ.inStrictInner_iff_of_walk_avoiding hD_real.1 sl.2.2 hsl_av
+  dsimp only [sl] at hiff; rw [walkSlice_snd, walkSlice_fst] at hiff
+  by_cases hle : k ≤ kz
+  · have hlo : lo = k := Nat.min_eq_left hle
+    have hhi : hi = kz := Nat.max_eq_right hle
+    have hiff' : Γ.InStrictInner D (R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) ↔
+        Γ.InStrictInner D (R.support[kz]'hkz) := by simpa only [hlo, hhi] using hiff
+    exact hiff'.mpr (hz_eq.symm ▸ hz_in)
+  · have hlo : lo = kz := Nat.min_eq_right (by omega)
+    have hhi : hi = k := Nat.max_eq_left (by omega)
+    have hiff' : Γ.InStrictInner D (R.support[kz]'hkz) ↔
+        Γ.InStrictInner D (R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+      simpa only [hlo, hhi] using hiff
+    exact hiff'.mp (hz_eq.symm ▸ hz_in)
+
+private structure ChordSplitD (Γ : PlaneGraph) where
+  L₁ : List ℕ
+  L₂ : List ℕ
+  C₁ : List (Fin Γ.map.F)
+  C₂ : List (Fin Γ.map.F)
+
+private structure ChordSplitDProps {Γ : PlaneGraph}
+    (L_D : List ℕ) (D : List (Fin Γ.map.F)) (iD jD : ℕ) (hjD_lt : jD < L_D.length)
+    {u w : ℕ} (R : Γ.adj.Walk u w) (sp : ChordSplitD Γ) : Prop where
+  vcyc1 : Γ.IsVertexCycle sp.L₁
+  vcyc2 : Γ.IsVertexCycle sp.L₂
+  rcyc1 : Γ.IsRealCycle sp.C₁
+  rcyc2 : Γ.IsRealCycle sp.C₂
+  len2 : sp.C₂.length = sp.L₂.length
+  lab2 : ∀ (i : ℕ) (hi : i < sp.L₂.length),
+    Γ.map.lab (sp.C₂[i]'(len2.symm ▸ hi)) = some (sp.L₂[i]'hi)
+  mem1 : ∀ v, v ∈ sp.L₁ ↔
+    (∃ (k : ℕ) (_ : k ≤ jD), iD ≤ k ∧ v = L_D[k]'(by omega)) ∨ v ∈ R.support
+  mem2 : ∀ v, v ∈ sp.L₂ ↔
+    (∃ (k : ℕ) (hk : k < L_D.length), (k ≤ iD ∨ jD ≤ k) ∧ v = L_D[k]'hk) ∨ v ∈ R.support
+  on1 : ∀ v, Γ.OnCycleVert sp.C₁ v ↔ v ∈ sp.L₁
+  on2 : ∀ v, Γ.OnCycleVert sp.C₂ v ↔ v ∈ sp.L₂
+  sub1 : ∀ x, Γ.InsideFlag sp.C₁ x → Γ.InsideFlag D x
+  sub2 : ∀ x, Γ.InsideFlag sp.C₂ x → Γ.InsideFlag D x
+  cov : ∀ x, Γ.InsideFlag D x → Γ.InsideFlag sp.C₁ x ∨ Γ.InsideFlag sp.C₂ x
+  disj : ∀ x, ¬ (Γ.InsideFlag sp.C₁ x ∧ Γ.InsideFlag sp.C₂ x)
+  L2_len : sp.L₂.length = (L_D.length - (jD - iD)) + R.length
+  L2_get1 : ∀ (i : ℕ) (hi : i < L_D.length - (jD - iD)),
+    sp.L₂[i]'(by omega) = L_D[(jD + i) % L_D.length]'(Nat.mod_lt _ (by omega))
+  L2_get2 : ∀ (i : ℕ) (hi : i < R.length),
+    sp.L₂[(L_D.length - (jD - iD)) + i]'(by omega) =
+      R.support[i]'(by rw [SimpleGraph.Walk.length_support]; omega)
+
+private lemma concentric_cut_D {Γ : PlaneGraph}
+    {L_D : List ℕ} {D : List (Fin Γ.map.F)}
+    (hLD_cyc : Γ.IsVertexCycle L_D) (hD_real : Γ.IsRealCycle D)
+    (hD_len : D.length = L_D.length)
+    (hD_lab : ∀ (i : ℕ) (hi : i < L_D.length), Γ.map.lab (D[i]'(hD_len.symm ▸ hi)) = some (L_D[i]'hi))
+    (hD_on : ∀ v, Γ.OnCycleVert D v ↔ v ∈ L_D)
+    {iD jD : ℕ} (h12 : iD < jD) (hjD_lt : jD < L_D.length)
+    {u w : ℕ} (R : Γ.adj.Walk u w) (hRp : R.IsPath) (hR_len : 2 ≤ R.length)
+    (hiD_eq : L_D[iD]'(by omega) = u) (hjD_eq : L_D[jD]'hjD_lt = w)
+    (hR_int : ∀ k (hk : k ≤ R.length), 0 < k → k < R.length →
+      Γ.InStrictInner D (R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega))) :
+    ∃ sp : ChordSplitD Γ, ChordSplitDProps L_D D iD jD hjD_lt R sp := by
+  let γ := R.copy hiD_eq.symm hjD_eq.symm
+  have hγp : γ.IsPath := SimpleGraph.Walk.IsPath.mk'
+    (by simpa [γ, SimpleGraph.Walk.support_copy] using hRp.support_nodup)
+  have hγ_int : ∀ x ∈ γ.support.tail.dropLast, x ∉ L_D := by
+    intro x hx hxL
+    rw [SimpleGraph.Walk.support_copy] at hx
+    obtain ⟨hxR, hne1, hne2⟩ := (walk_mem_tail_dropLast_iff_ne R hRp).mp hx
+    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hxR
+    have hk_le : k ≤ R.length := by rw [SimpleGraph.Walk.length_support] at hk; omega
+    have hk0 : 0 < k := Nat.pos_of_ne_zero fun h => by subst h; exact hne1 (walk_support_zero _)
+    have hkL : k < R.length := Nat.lt_of_le_of_ne hk_le fun h => by subst h; exact hne2 (walk_support_last _)
+    exact (hR_int k hk_le hk0 hkL).2.1 ((hD_on _).mpr hxL)
+  have hγ_edges : ∀ e ∈ γ.edges, ¬ PlaneGraph.vCycleHasEdge L_D e ∧
+      ∀ z : Fin Γ.map.F, Γ.flagOfEdge e z → Γ.InsideFlag D z := fun e he =>
+    chord_walk_edges_of_int_strictInner hLD_cyc hD_real hD_on R hR_len hR_int
+      (by simpa [γ, SimpleGraph.Walk.edges_copy] using he)
+  obtain ⟨L₁, L₂, C₁, C₂, hL₁, hL₂, hC₁, hC₂, _, ⟨h2len, h2lab⟩, hL₁m, hL₂m, hC₁on, hC₂on,
+      hsub₁, hsub₂, hcov, hdisj, _, _, _, _, _, ⟨hL2len, hL2g1, hL2g2⟩⟩ :=
+    Γ.split_realCycle_by_chord hLD_cyc hD_real hD_len hD_lab h12 hjD_lt γ hγp hγ_int
+      (fun e he => (hγ_edges e he).1) (fun e he z hz => (hγ_edges e he).2 z hz)
+  have hγs : ∀ v, v ∈ γ.support ↔ v ∈ R.support := fun v => by simp [γ, SimpleGraph.Walk.support_copy]
+  have hγlen : γ.length = R.length := SimpleGraph.Walk.length_copy _ _ _
+  refine ⟨⟨L₁, L₂, C₁, C₂⟩, ⟨hL₁, hL₂, hC₁, hC₂, h2len, h2lab,
+    fun v => by simpa only [hγs] using hL₁m v, fun v => by simpa only [hγs] using hL₂m v,
+    hC₁on, hC₂on, hsub₁, hsub₂, hcov, hdisj, hγlen ▸ hL2len, hL2g1, fun i hi => ?_⟩⟩
+  simpa only [γ, SimpleGraph.Walk.support_copy] using hL2g2 i (hγlen.symm ▸ hi)
+
+private structure ConcentricShell (Γ : PlaneGraph) where
+  C_k : List (Fin Γ.map.F)
+  Mid_k : List (Fin Γ.map.F)
+
+private structure ConcentricShellProps {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q)
+    (hq : 3 ≤ q) (r r_lo r_hi v_star : ℕ)
+    (j : Fin (2 * r + 4) → Fin q)
+    {uP vP : Fin (2 * r + 4) → ℕ} (P : ∀ m, Γ.adj.Walk (uP m) (vP m))
+    {uR wR : Fin (2 * r + 3) → ℕ} (R : ∀ a, Γ.adj.Walk (uR a) (wR a))
+    (ord : Fin (2 * r + 3) → Fin (2 * r + 3))
+    (k : Fin (r + 1)) (sh : ConcentricShell Γ) : Prop where
+  rcyc_C : Γ.IsRealCycle sh.C_k
+  rcyc_Mid : Γ.IsRealCycle sh.Mid_k
+  vs_in : Γ.InStrictInner sh.C_k v_star
+  C_in_Mid : ∀ v, Γ.OnCycleVert sh.C_k v → Γ.InClosedInner sh.Mid_k v
+  C_verts : ∀ v, Γ.OnCycleVert sh.C_k v →
+    v ∈ (R (ord ⟨r - k.1, by omega⟩)).support ∨
+    v ∈ (R (ord ⟨r + 2 + k.1, by omega⟩)).support ∨
+    v ∈ (P ⟨r + 1 - k.1, by omega⟩).support ∨
+    v ∈ (P ⟨r + 2 + k.1, by omega⟩).support
+  C_box : ∀ v, Γ.OnCycleVert sh.C_k v →
+    ∃ rw cl : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧
+      (j ⟨r + 1 - k.1, by omega⟩).1 ≤ cl.1 ∧ cl.1 ≤ (j ⟨r + 2 + k.1, by omega⟩).1 ∧
+      v ∈ W.cell rw cl
+  excl_Mid : ∀ s' : Fin (2 * r + 3), (s'.1 < r - k.1 ∨ r + 2 + k.1 < s'.1) →
+    ∀ v ∈ (R (ord s')).support, ¬ Γ.InClosedInner sh.Mid_k v
+  v00_out : ∀ v ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner sh.C_k v
+
+private lemma concentric_build_shell {Γ : PlaneGraph} {q : ℕ} (W : Workspace Γ q) (hq : 3 ≤ q)
+    (r : ℕ) {r_lo r_hi : ℕ} (hr_lo : 0 < r_lo) (hr_le : r_lo ≤ r_hi) (hr_hi : r_hi + 1 < q)
+    (j : Fin (2 * r + 4) → Fin q)
+    (hj_mono : ∀ m₁ m₂ : Fin (2 * r + 4), m₁.1 < m₂.1 → (j m₁).1 + 1 < (j m₂).1)
+    (hj0 : 0 < (j ⟨0, by omega⟩).1) (hj_last : (j ⟨2 * r + 3, by omega⟩).1 + 1 < q)
+    {uP vP : Fin (2 * r + 4) → ℕ} (P : ∀ m, Γ.adj.Walk (uP m) (vP m))
+    (hP : ∀ m, W.IsOrientedColumn (by omega) (j m) (P m))
+    {uR wR : Fin (2 * r + 3) → ℕ} (R : ∀ a, Γ.adj.Walk (uR a) (wR a))
+    (hR_path : ∀ a, (R a).IsPath) (hR_len : ∀ a, 2 ≤ (R a).length)
+    (hR_disj : ∀ a b, a ≠ b → ∀ x ∈ (R a).support, x ∉ (R b).support)
+    (hR_rows : ∀ a, ∀ x ∈ (R a).support, ∃ rw cl : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ x ∈ W.cell rw cl)
+    (hR_end0 : ∀ a, uR a ∈ (P ⟨0, by omega⟩).support)
+    (hR_endL : ∀ a, wR a ∈ (P ⟨2 * r + 3, by omega⟩).support)
+    (ord : Fin (2 * r + 3) → Fin (2 * r + 3)) (hord_inj : Function.Injective ord)
+    {L_D : List ℕ} {D : List (Fin Γ.map.F)} {M : ℕ}
+    (hLD_cyc : Γ.IsVertexCycle L_D) (hD_real : Γ.IsRealCycle D)
+    (hD_len : D.length = L_D.length)
+    (hD_lab : ∀ (i : ℕ) (hi : i < L_D.length), Γ.map.lab (D[i]'(hD_len.symm ▸ hi)) = some (L_D[i]'hi))
+    (hD_on : ∀ v, Γ.OnCycleVert D v ↔ v ∈ L_D)
+    (hv00_out_D : ∀ v ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner D v)
+    (iD jD : Fin (2 * r + 3) → ℕ)
+    (hiD_lt : ∀ s, iD s < M) (hiD_len : ∀ s, iD s < L_D.length)
+    (hiD_eq : ∀ s, L_D[iD s]'(hiD_len s) = uR (ord s))
+    (hjD_lt : ∀ s, jD s < L_D.length) (hjD_ge : ∀ s, M ≤ jD s)
+    (hjD_eq : ∀ s, L_D[jD s]'(hjD_lt s) = wR (ord s))
+    (hR_int_in_D : ∀ a (k : ℕ) (hk : k ≤ (R a).length), 0 < k → k < (R a).length →
+      Γ.InStrictInner D ((R a).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)))
+    (hiD_anti : ∀ s₁ s₂ : Fin (2 * r + 3), s₁.1 < s₂.1 →
+      iD s₂ < iD s₁ ∧
+      ∀ (idx : ℕ) (hidx : idx < L_D.length), iD s₂ ≤ idx → idx ≤ iD s₁ →
+        L_D[idx]'hidx ∈ (P ⟨0, by omega⟩).support ∧
+        ∃ rw : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ L_D[idx]'hidx ∈ W.cell rw (j ⟨0, by omega⟩))
+    (hjD_mono : ∀ s₁ s₂ : Fin (2 * r + 3), s₁.1 < s₂.1 →
+      jD s₁ < jD s₂ ∧
+      ∀ (idx : ℕ) (hidx : idx < L_D.length), jD s₁ ≤ idx → idx ≤ jD s₂ →
+        L_D[idx]'hidx ∈ (P ⟨2 * r + 3, by omega⟩).support ∧
+        ∃ rw : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ L_D[idx]'hidx ∈ W.cell rw (j ⟨2 * r + 3, by omega⟩))
+    {v_star : ℕ} {r_s c_s : Fin q}
+    (hcs_def : c_s.1 = (j ⟨r + 1, by omega⟩).1 + 1)
+    (hvs_Rmid : v_star ∈ (R (ord ⟨r + 1, by omega⟩)).support)
+    (hvs_cell : v_star ∈ W.cell r_s c_s) (hvs_r1 : r_lo ≤ r_s.1) (hvs_r2 : r_s.1 ≤ r_hi)
+    (hvs_notP : ∀ m : Fin (2 * r + 4), v_star ∉ (P m).support)
+    (k : Fin (r + 1)) :
+    ∃ sh : ConcentricShell Γ,
+      ConcentricShellProps W hq r r_lo r_hi v_star j P R ord k sh := by
+  let s_top : Fin (2 * r + 3) := ⟨r - k.1, by omega⟩
+  let s_bot : Fin (2 * r + 3) := ⟨r + 2 + k.1, by omega⟩
+  let s_mid : Fin (2 * r + 3) := ⟨r + 1, by omega⟩
+  have hdisj_ord : ∀ s₁ s₂, s₁ ≠ s₂ → ∀ x ∈ (R (ord s₁)).support, x ∉ (R (ord s₂)).support :=
+    fun s₁ s₂ hne => hR_disj _ _ (fun h => hne (hord_inj h))
+  -- Cut 1: cut `D` by `R (ord s_top)` → `(Top_k, Bot_k)`.
+  obtain ⟨sp1, hsp1⟩ := concentric_cut_D hLD_cyc hD_real hD_len hD_lab hD_on
+    (lt_of_lt_of_le (hiD_lt s_top) (hjD_ge s_top)) (hjD_lt s_top)
+    (R (ord s_top)) (hR_path _) (hR_len _) (hiD_eq s_top) (hjD_eq s_top) (hR_int_in_D _)
+  have hside1 : ∀ s' : Fin (2 * r + 3), s' ≠ s_top →
+      ((iD s_top < iD s' ∧ iD s' < jD s_top) →
+        (iD s_top < jD s' ∧ jD s' < jD s_top) ∧
+        ∀ m (hm : m ≤ (R (ord s')).length), 0 < m → m < (R (ord s')).length →
+          Γ.InStrictInner sp1.C₁ ((R (ord s')).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega)) ∧
+          ¬ Γ.InClosedInner sp1.C₂ ((R (ord s')).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega))) ∧
+      ((iD s' < iD s_top ∨ jD s_top < iD s') →
+        (jD s' < iD s_top ∨ jD s_top < jD s') ∧
+        ∀ m (hm : m ≤ (R (ord s')).length), 0 < m → m < (R (ord s')).length →
+          Γ.InStrictInner sp1.C₂ ((R (ord s')).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega)) ∧
+          ¬ Γ.InClosedInner sp1.C₁ ((R (ord s')).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega))) :=
+    fun s' hne => chord_split_path_side hLD_cyc hD_real hsp1.rcyc1 hsp1.rcyc2 hD_on hsp1.on1 hsp1.on2
+      (lt_of_lt_of_le (hiD_lt s_top) (hjD_ge s_top)) (hjD_lt s_top)
+      ((hiD_eq s_top).symm ▸ SimpleGraph.Walk.start_mem_support _)
+      ((hjD_eq s_top).symm ▸ SimpleGraph.Walk.end_mem_support _)
+      hsp1.mem1 hsp1.mem2 hsp1.sub1 hsp1.sub2 hsp1.cov hsp1.disj
+      (R (ord s')) (hR_len _) (hdisj_ord s' s_top hne) (hR_int_in_D _)
+      (hiD_len s') (hjD_lt s') (hiD_eq s') (hjD_eq s')
+  have hbelow_top : ∀ (s' : Fin (2 * r + 3)), s_top.1 < s'.1 →
+      ∀ (m : ℕ) (hm : m ≤ (R (ord s')).length), 0 < m → m < (R (ord s')).length →
+        Γ.InStrictInner sp1.C₂ ((R (ord s')).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
+    intro s' hs' m hm hm0 hmL
+    exact ((hside1 s' (fun h => by subst h; omega)).2 (Or.inl (hiD_anti s_top s' hs').1)).2 m hm hm0 hmL |>.1
+  have habove_top : ∀ (s' : Fin (2 * r + 3)), s'.1 < s_top.1 →
+      ∀ v ∈ (R (ord s')).support, ¬ Γ.InClosedInner sp1.C₂ v := by
+    intro s' hs' v hv
+    have hi' := (hiD_anti s' s_top hs').1
+    have hj' := (hjD_mono s' s_top hs').1
+    have hne : s' ≠ s_top := fun h => by subst h; omega
+    obtain ⟨m, hm, rfl⟩ := List.mem_iff_getElem.mp hv
+    have hm_le : m ≤ (R (ord s')).length := by rw [SimpleGraph.Walk.length_support] at hm; omega
+    by_cases hm0 : m = 0
+    · subst hm0; rw [walk_support_zero]
+      have hnot_Lb : uR (ord s') ∉ sp1.L₂ := by
+        intro h
+        rcases (hsp1.mem2 _).mp h with ⟨idx, hidx, hrng, heq⟩ | hRtop
+        · have hnd := List.nodup_iff_injective_getElem.mp hLD_cyc.2.1
+          have := Fin.mk.inj (hnd (a₁ := ⟨iD s', hiD_len s'⟩) (a₂ := ⟨idx, hidx⟩) ((hiD_eq s').trans heq))
+          have := hiD_lt s'; have := hjD_ge s_top; omega
+        · exact hdisj_ord s' s_top hne _ (SimpleGraph.Walk.start_mem_support _) hRtop
+      exact not_inClosedInner_subcycle_of_onOuter hD_real hsp1.rcyc2 hsp1.sub2
+        ((hD_on _).mpr ((hiD_eq s') ▸ List.getElem_mem _)) (fun h => hnot_Lb ((hsp1.on2 _).mp h))
+    · by_cases hmL : m = (R (ord s')).length
+      · subst hmL; rw [walk_support_last]
+        have hnot_Lb : wR (ord s') ∉ sp1.L₂ := by
+          intro h
+          rcases (hsp1.mem2 _).mp h with ⟨idx, hidx, hrng, heq⟩ | hRtop
+          · have hnd := List.nodup_iff_injective_getElem.mp hLD_cyc.2.1
+            have := Fin.mk.inj (hnd (a₁ := ⟨jD s', hjD_lt s'⟩) (a₂ := ⟨idx, hidx⟩) ((hjD_eq s').trans heq))
+            have := hiD_lt s_top; have := hjD_ge s'; omega
+          · exact hdisj_ord s' s_top hne _ (SimpleGraph.Walk.end_mem_support _) hRtop
+        exact not_inClosedInner_subcycle_of_onOuter hD_real hsp1.rcyc2 hsp1.sub2
+          ((hD_on _).mpr ((hjD_eq s') ▸ List.getElem_mem _)) (fun h => hnot_Lb ((hsp1.on2 _).mp h))
+      · exact ((hside1 s' hne).1 ⟨hi', lt_of_lt_of_le (hiD_lt s') (hjD_ge s_top)⟩).2 m hm_le (by omega) (by omega) |>.2
+  -- Index helper on `sp1.L₂` for any `s'` with `s_top < s'`.
+  have hLb_u : ∀ (s' : Fin (2 * r + 3)), s_top.1 < s'.1 →
+      ∃ hi : (L_D.length - jD s_top) + iD s' < sp1.L₂.length,
+        sp1.L₂[(L_D.length - jD s_top) + iD s']'hi = uR (ord s') := by
+    intro s' hs'
+    have hi_lt' := (hiD_anti s_top s' hs').1
+    have hlt_D : (L_D.length - jD s_top) + iD s' < L_D.length - (jD s_top - iD s_top) := by
+      have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; omega
+    have hi_len : (L_D.length - jD s_top) + iD s' < sp1.L₂.length := by
+      have := hsp1.L2_len; have := hR_len (ord s_top); omega
+    refine ⟨hi_len, ?_⟩
+    have h1 := hsp1.L2_get1 ((L_D.length - jD s_top) + iD s') hlt_D
+    have hmod : (jD s_top + ((L_D.length - jD s_top) + iD s')) % L_D.length = iD s' := by
+      have := hjD_lt s_top
+      rw [show jD s_top + ((L_D.length - jD s_top) + iD s') = iD s' + L_D.length by omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (hiD_len s')]
+    rw [h1]; simpa only [hmod] using hiD_eq s'
+  have hLb_w : ∀ (s' : Fin (2 * r + 3)), s_top.1 < s'.1 →
+      ∃ hj : jD s' - jD s_top < sp1.L₂.length,
+        sp1.L₂[jD s' - jD s_top]'hj = wR (ord s') := by
+    intro s' hs'
+    have hj_lt' := (hjD_mono s_top s' hs').1
+    have hlt_D : jD s' - jD s_top < L_D.length - (jD s_top - iD s_top) := by
+      have := hjD_lt s'; have := hiD_lt s_top; have := hjD_ge s_top; omega
+    have hj_len : jD s' - jD s_top < sp1.L₂.length := by
+      have := hsp1.L2_len; have := hR_len (ord s_top); omega
+    refine ⟨hj_len, ?_⟩
+    have h1 := hsp1.L2_get1 (jD s' - jD s_top) hlt_D
+    have hmod : (jD s_top + (jD s' - jD s_top)) % L_D.length = jD s' := by
+      rw [show jD s_top + (jD s' - jD s_top) = jD s' by omega, Nat.mod_eq_of_lt (hjD_lt s')]
+    rw [h1]; simpa only [hmod] using hjD_eq s'
+  -- Cut 2: cut `sp1.C₂` (`Bot_k`) by `(R (ord s_bot)).reverse` → `(Low_k, Mid_k)`.
+  have htb_lt : s_top.1 < s_bot.1 := by dsimp only [s_top, s_bot]; omega
+  have hi_tb : iD s_bot < iD s_top := (hiD_anti s_top s_bot htb_lt).1
+  have hj_tb : jD s_top < jD s_bot := (hjD_mono s_top s_bot htb_lt).1
+  let idx_w := jD s_bot - jD s_top
+  let idx_u := (L_D.length - jD s_top) + iD s_bot
+  have hidx_wu : idx_w < idx_u := by have := hjD_lt s_bot; omega
+  obtain ⟨hidx_w_lt, hw_Lb⟩ := hLb_w s_bot htb_lt
+  obtain ⟨hidx_u_lt, hu_Lb⟩ := hLb_u s_bot htb_lt
+  let γ_bot := (R (ord s_bot)).reverse.copy hw_Lb.symm hu_Lb.symm
+  have hγb_path : γ_bot.IsPath := SimpleGraph.Walk.IsPath.mk'
+    (by simpa [γ_bot, SimpleGraph.Walk.support_copy] using (hR_path (ord s_bot)).reverse.support_nodup)
+  have hγb_supp : ∀ x, x ∈ γ_bot.support ↔ x ∈ (R (ord s_bot)).support := fun x => by
+    simp [γ_bot, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse]
+  have hγb_int : ∀ x ∈ γ_bot.support.tail.dropLast, x ∉ sp1.L₂ := by
+    intro x hx hxL
+    rw [SimpleGraph.Walk.support_copy] at hx
+    obtain ⟨hxR, hne1, hne2⟩ := (walk_mem_tail_dropLast_iff_ne (R (ord s_bot)).reverse (hR_path _).reverse).mp hx
+    rw [SimpleGraph.Walk.support_reverse, List.mem_reverse] at hxR
+    obtain ⟨m, hm, rfl⟩ := List.mem_iff_getElem.mp hxR
+    have hm_le : m ≤ (R (ord s_bot)).length := by rw [SimpleGraph.Walk.length_support] at hm; omega
+    have hm0 : 0 < m := Nat.pos_of_ne_zero fun h => by subst h; exact hne2 (walk_support_zero _)
+    have hmL : m < (R (ord s_bot)).length := Nat.lt_of_le_of_ne hm_le fun h => by subst h; exact hne1 (walk_support_last _)
+    exact (hbelow_top s_bot htb_lt m hm_le hm0 hmL).2.1 ((hsp1.on2 _).mpr hxL)
+  have hγb_edges : ∀ e ∈ γ_bot.edges, ¬ PlaneGraph.vCycleHasEdge sp1.L₂ e ∧
+      ∀ z : Fin Γ.map.F, Γ.flagOfEdge e z → Γ.InsideFlag sp1.C₂ z := fun e he =>
+    chord_walk_edges_of_int_strictInner hsp1.vcyc2 hsp1.rcyc2 hsp1.on2 (R (ord s_bot)) (hR_len _)
+      (hbelow_top s_bot htb_lt) (by simpa [γ_bot, SimpleGraph.Walk.edges_copy, SimpleGraph.Walk.edges_reverse] using he)
+  obtain ⟨L_low, L_mid, Low_k, Mid_k, _, hLm_cyc, hLow_real, hMid_real, _, ⟨hMid_len, hMid_lab⟩,
+      hLlow_mem, hLmid_mem, hLow_on, hMid_on, hsub_low, hsub_mid, hcov_2, hdisj_2, _, _, _, _, _, _⟩ :=
+    Γ.split_realCycle_by_chord hsp1.vcyc2 hsp1.rcyc2 hsp1.len2 hsp1.lab2 hidx_wu hidx_u_lt γ_bot hγb_path hγb_int
+      (fun e he => (hγb_edges e he).1) (fun e he z hz => (hγb_edges e he).2 z hz)
+  -- Vertex info for `L_mid`.
+  have hLmid_info : ∀ v ∈ L_mid,
+      (v ∈ (P ⟨0, by omega⟩).support ∨ v ∈ (P ⟨2 * r + 3, by omega⟩).support ∨
+       v ∈ (R (ord s_top)).support ∨ v ∈ (R (ord s_bot)).support) ∧
+      (∃ rw cl : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ v ∈ W.cell rw cl) := by
+    intro v hv
+    rcases (hLmid_mem v).mp hv with ⟨idx, hidx, hrng, rfl⟩ | hvγ
+    · by_cases hlt1 : idx ≤ idx_w
+      · have hget := hsp1.L2_get1 idx (by have := hjD_lt s_bot; have := hiD_lt s_top; have := hjD_ge s_top; omega)
+        have hmod : (jD s_top + idx) % L_D.length = jD s_top + idx := Nat.mod_eq_of_lt (by have := hjD_lt s_bot; omega)
+        rw [hget]
+        have heq : L_D[(jD s_top + idx) % L_D.length]'(Nat.mod_lt _ (by have := hLD_cyc.1; omega)) =
+            L_D[jD s_top + idx]'(by have := hjD_lt s_bot; omega) := by congr 1
+        rw [heq]
+        obtain ⟨hPLm, rw, hr1, hr2, hrc⟩ := (hjD_mono s_top s_bot htb_lt).2 (jD s_top + idx)
+          (by have := hjD_lt s_bot; omega) (by omega) (by omega)
+        exact ⟨Or.inr (Or.inl hPLm), rw, j ⟨2 * r + 3, by omega⟩, hr1, hr2, hrc⟩
+      · by_cases hlt2 : idx < L_D.length - (jD s_top - iD s_top)
+        · have hget := hsp1.L2_get1 idx hlt2
+          have hge_idx : idx_u ≤ idx := by omega
+          have hmod : (jD s_top + idx) % L_D.length = idx - (L_D.length - jD s_top) := by
+            have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top
+            rw [show jD s_top + idx = (idx - (L_D.length - jD s_top)) + L_D.length by omega,
+              Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+          rw [hget]
+          have heq : L_D[(jD s_top + idx) % L_D.length]'(Nat.mod_lt _ (by have := hLD_cyc.1; omega)) =
+              L_D[idx - (L_D.length - jD s_top)]'(by have := hiD_lt s_top; have := hjD_ge s_top; omega) := by congr 1
+          rw [heq]
+          obtain ⟨hP0m, rw, hr1, hr2, hrc⟩ := (hiD_anti s_top s_bot htb_lt).2 (idx - (L_D.length - jD s_top))
+            (by have := hiD_lt s_top; have := hjD_ge s_top; omega) (by omega) (by omega)
+          exact ⟨Or.inl hP0m, rw, j ⟨0, by omega⟩, hr1, hr2, hrc⟩
+        · let t := idx - (L_D.length - (jD s_top - iD s_top))
+          have ht : t < (R (ord s_top)).length := by have := hsp1.L2_len; omega
+          have hget := hsp1.L2_get2 t ht
+          have heq_idx : (L_D.length - (jD s_top - iD s_top)) + t = idx := by omega
+          have hv_eq : sp1.L₂[idx]'hidx = (R (ord s_top)).support[t]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
+            simpa only [heq_idx] using hget
+          rw [hv_eq]
+          exact ⟨Or.inr (Or.inr (Or.inl (List.getElem_mem _))), hR_rows (ord s_top) _ (List.getElem_mem _)⟩
+    · have hvR := (hγb_supp v).mp hvγ
+      exact ⟨Or.inr (Or.inr (Or.inr hvR)), hR_rows (ord s_bot) v hvR⟩
+  -- `v_star ∈ InStrictInner Mid_k`.
+  have hvs_in_Mid : Γ.InStrictInner Mid_k v_star := by
+    have hs_top_mid : s_top.1 < s_mid.1 := by dsimp only [s_top, s_mid]; omega
+    have hs_mid_bot : s_mid.1 < s_bot.1 := by dsimp only [s_mid, s_bot]; omega
+    have hi_mb : iD s_bot < iD s_mid := (hiD_anti s_mid s_bot hs_mid_bot).1
+    obtain ⟨hi_mid_lt, hi_mid_eq⟩ := hLb_u s_mid hs_top_mid
+    obtain ⟨hj_mid_lt, hj_mid_eq⟩ := hLb_w s_mid hs_top_mid
+    have hdisj_mb : ∀ x ∈ (R (ord s_mid)).support, x ∉ γ_bot.support := fun x hx1 hx2 =>
+      hdisj_ord s_mid s_bot (fun h => by have := congrArg Fin.val h; dsimp only [s_mid, s_bot] at this; omega)
+        x hx1 ((hγb_supp x).mp hx2)
+    have hside := chord_split_path_side hsp1.vcyc2 hsp1.rcyc2 hLow_real hMid_real hsp1.on2 hLow_on hMid_on
+      hidx_wu hidx_u_lt (SimpleGraph.Walk.start_mem_support γ_bot) (SimpleGraph.Walk.end_mem_support γ_bot)
+      hLlow_mem hLmid_mem hsub_low hsub_mid hcov_2 hdisj_2
+      (R (ord s_mid)) (hR_len _) hdisj_mb (hbelow_top s_mid hs_top_mid)
+      hi_mid_lt hj_mid_lt hi_mid_eq hj_mid_eq
+    obtain ⟨mv, hmv, hv_eq⟩ := List.mem_iff_getElem.mp hvs_Rmid
+    have hmv_le : mv ≤ (R (ord s_mid)).length := by
+      rw [SimpleGraph.Walk.length_support] at hmv; dsimp only [s_mid]; omega
+    have hmv0 : 0 < mv := Nat.pos_of_ne_zero fun h => by
+      subst h; exact hvs_notP ⟨0, by omega⟩ ((hv_eq.symm.trans (walk_support_zero _)) ▸ hR_end0 _)
+    have hmvL : mv < (R (ord s_mid)).length := Nat.lt_of_le_of_ne hmv_le fun h => by
+      subst h; exact hvs_notP ⟨2 * r + 3, by omega⟩ ((hv_eq.symm.trans (walk_support_last _)) ▸ hR_endL _)
+    exact hv_eq ▸ ((hside.2 (Or.inr (by dsimp only [idx_u]; omega))).2 mv hmv_le hmv0 hmvL).1
+  -- Exclusion of `R (ord s')` for `s' < s_top ∨ s_bot < s'`.
+  have hexcl_Mid : ∀ s' : Fin (2 * r + 3), (s'.1 < r - k.1 ∨ r + 2 + k.1 < s'.1) →
+      ∀ v ∈ (R (ord s')).support, ¬ Γ.InClosedInner Mid_k v := by
+    intro s' hs' v hv hcl
+    have hcl_Bot : Γ.InClosedInner sp1.C₂ v := by
+      rcases hcl with hon | ⟨_, _, x, hlabx, hinx⟩
+      · obtain ⟨x, hlabx, hinx⟩ := Γ.exists_insideFlag_of_onCycleVert hMid_real hon
+        by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno hlabx (hsub_mid x hinx)
+      · by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno hlabx (hsub_mid x hinx)
+    rcases hs' with hlt_top | hgt_bot
+    · exact habove_top s' hlt_top v hv hcl_Bot
+    · have hs_ts' : s_top.1 < s'.1 := lt_trans htb_lt hgt_bot
+      have hi_bs' : iD s' < iD s_bot := (hiD_anti s_bot s' hgt_bot).1
+      have hj_bs' : jD s_bot < jD s' := (hjD_mono s_bot s' hgt_bot).1
+      obtain ⟨hi_s'_lt, hi_s'_eq⟩ := hLb_u s' hs_ts'
+      obtain ⟨hj_s'_lt, hj_s'_eq⟩ := hLb_w s' hs_ts'
+      have hdisj_bs' : ∀ x ∈ (R (ord s')).support, x ∉ γ_bot.support := fun x hx1 hx2 =>
+        hdisj_ord s' s_bot (fun h => by have := congrArg Fin.val h; dsimp only [s_bot] at this; omega)
+          x hx1 ((hγb_supp x).mp hx2)
+      have hside := chord_split_path_side hsp1.vcyc2 hsp1.rcyc2 hLow_real hMid_real hsp1.on2 hLow_on hMid_on
+        hidx_wu hidx_u_lt (SimpleGraph.Walk.start_mem_support γ_bot) (SimpleGraph.Walk.end_mem_support γ_bot)
+        hLlow_mem hLmid_mem hsub_low hsub_mid hcov_2 hdisj_2
+        (R (ord s')) (hR_len _) hdisj_bs' (hbelow_top s' hs_ts')
+        hi_s'_lt hj_s'_lt hi_s'_eq hj_s'_eq
+      have hnot_Mid_end : ∀ idx_e (hidx_e : idx_e < sp1.L₂.length), idx_w < idx_e → idx_e < idx_u →
+          sp1.L₂[idx_e]'hidx_e ∉ γ_bot.support → ¬ Γ.InClosedInner Mid_k (sp1.L₂[idx_e]'hidx_e) := by
+        intro idx_e hidx_e he1 he2 hnotg
+        have hnot_Lm : sp1.L₂[idx_e]'hidx_e ∉ L_mid := by
+          intro hm'
+          rcases (hLmid_mem _).mp hm' with ⟨j', hj', hjrng, heq⟩ | hgm
+          · have hnd := List.nodup_iff_injective_getElem.mp hsp1.vcyc2.2.1
+            have := Fin.mk.inj (hnd (a₁ := ⟨idx_e, hidx_e⟩) (a₂ := ⟨j', hj'⟩) heq); omega
+          · exact hnotg hgm
+        exact not_inClosedInner_subcycle_of_onOuter hsp1.rcyc2 hMid_real hsub_mid
+          ((hsp1.on2 _).mpr (List.getElem_mem hidx_e)) (fun h => hnot_Lm ((hMid_on _).mp h))
+      obtain ⟨m, hm, rfl⟩ := List.mem_iff_getElem.mp hv
+      have hm_le : m ≤ (R (ord s')).length := by rw [SimpleGraph.Walk.length_support] at hm; omega
+      by_cases hm0 : m = 0
+      · subst hm0; rw [walk_support_zero] at hcl
+        exact hnot_Mid_end ((L_D.length - jD s_top) + iD s') hi_s'_lt
+          (by have := hjD_lt s_bot; dsimp only [idx_w]; omega) (by dsimp only [idx_u]; omega)
+          (hi_s'_eq.symm ▸ hdisj_bs' _ (SimpleGraph.Walk.start_mem_support _)) (hi_s'_eq.symm ▸ hcl)
+      · by_cases hmL : m = (R (ord s')).length
+        · subst hmL; rw [walk_support_last] at hcl
+          exact hnot_Mid_end (jD s' - jD s_top) hj_s'_lt
+            (by dsimp only [idx_w]; omega) (by have := hjD_lt s'; dsimp only [idx_u]; omega)
+            (hj_s'_eq.symm ▸ hdisj_bs' _ (SimpleGraph.Walk.end_mem_support _)) (hj_s'_eq.symm ▸ hcl)
+        · exact ((hside.1 ⟨by have := hjD_lt s_bot; dsimp only [idx_w]; omega,
+            by dsimp only [idx_u]; omega⟩).2 m hm_le (by omega) (by omega)).2 hcl
+  -- Apply `exists_fourWall_cycle` to `Mid_k` with `P (r + 1 - k)` and `P (r + 2 + k)`.
+  let cLk := j ⟨r + 1 - k.1, by omega⟩
+  let cRk := j ⟨r + 2 + k.1, by omega⟩
+  have hv00_Mid : ∃ v₀ ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner Mid_k v₀ := by
+    obtain ⟨v₀, hv₀⟩ := W.ambient.cell_nonempty ⟨0, by omega⟩ ⟨0, by omega⟩
+    refine ⟨v₀, hv₀, ?_⟩
+    rintro (hon | ⟨_, _, x, hlabx, hinx⟩)
+    · obtain ⟨rw, cl, _, _, hvc⟩ := (hLmid_info v₀ ((hMid_on v₀).mp hon)).2
+      exact Finset.disjoint_left.mp (W.ambient.cell_disj _ _ _ _
+        (by intro h; have := congrArg (fun p => p.1.1) h; dsimp only at this; omega)) hv₀ hvc
+    · exact Γ.not_insideFlag_of_not_inClosedInner (hv00_out_D v₀ hv₀) hlabx (hsp1.sub2 x (hsub_mid x hinx))
+  have hcLk_gt0 : 0 < cLk.1 := by have := hj_mono ⟨0, by omega⟩ ⟨r + 1 - k.1, by omega⟩ (by dsimp only; omega); omega
+  have hcLk_cs : cLk.1 < c_s.1 := by
+    by_cases hk0 : k.1 = 0
+    · have heq : (⟨r + 1 - k.1, by omega⟩ : Fin (2 * r + 4)) = ⟨r + 1, by omega⟩ := Fin.ext (by dsimp only; omega)
+      dsimp only [cLk]; rw [heq]; omega
+    · have := hj_mono ⟨r + 1 - k.1, by omega⟩ ⟨r + 1, by omega⟩ (by dsimp only; omega); dsimp only [cLk]; omega
+  have hcs_cRk : c_s.1 < cRk.1 := by
+    have := hj_mono ⟨r + 1, by omega⟩ ⟨r + 2 + k.1, by omega⟩ (by dsimp only; omega); dsimp only [cRk]; omega
+  have hcRk_ltq : cRk.1 + 1 < q := by
+    have := hj_mono ⟨r + 2 + k.1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega); omega
+  obtain ⟨L_k, C_k, _, hCk_real, hCk_on, hCk_vs, hCk_inMid, hCk_sub, hCk_box⟩ :=
+    exists_fourWall_cycle W hq hr_lo hr_le hr_hi hcLk_gt0 (by omega) hcRk_ltq
+      (P ⟨r + 1 - k.1, by omega⟩) (hP ⟨r + 1 - k.1, by omega⟩)
+      (P ⟨r + 2 + k.1, by omega⟩) (hP ⟨r + 2 + k.1, by omega⟩)
+      (by omega) (by omega) hcLk_cs hcs_cRk hvs_cell
+      hLm_cyc hMid_real hMid_len hMid_lab hMid_on hvs_in_Mid
+      (fun v hv => (hLmid_info v hv).2) hv00_Mid
+  refine ⟨⟨C_k, Mid_k⟩, ⟨hCk_real, hMid_real, hCk_vs, ?_, ?_, fun v hv => hCk_box v ((hCk_on v).mp hv), hexcl_Mid, ?_⟩⟩
+  · intro v hv
+    obtain ⟨x, hlabx, hinx⟩ := Γ.exists_insideFlag_of_onCycleVert hCk_real hv
+    by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno hlabx (hCk_inMid x hinx)
+  · intro v hv
+    have hvL := (hCk_on v).mp hv
+    obtain ⟨rw, cl, _, _, hcl1, hcl2, hvc⟩ := hCk_box v hvL
+    rcases hCk_sub v hvL with hvMid | hPLk | hPRk
+    · rcases (hLmid_info v hvMid).1 with hP0v | hPLv | hRtop | hRbot
+      · exfalso
+        obtain ⟨r', hr'⟩ := (hP ⟨0, by omega⟩).1.2.1 v hP0v
+        have h0L := hj_mono ⟨0, by omega⟩ ⟨r + 1 - k.1, by omega⟩ (by dsimp only; omega)
+        exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
+          (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hvc hr'
+      · exfalso
+        obtain ⟨r', hr'⟩ := (hP ⟨2 * r + 3, by omega⟩).1.2.1 v hPLv
+        have hRL := hj_mono ⟨r + 2 + k.1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega)
+        exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
+          (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hvc hr'
+      · exact Or.inl hRtop
+      · exact Or.inr (Or.inl hRbot)
+    · exact Or.inr (Or.inr (Or.inl hPLk))
+    · exact Or.inr (Or.inr (Or.inr hPRk))
+  · intro v hv0 hcl
+    rcases hcl with hon | ⟨_, _, x, hlabx, hinx⟩
+    · obtain ⟨rw, cl, _, _, _, _, hvc⟩ := hCk_box v ((hCk_on v).mp hon)
+      exact Finset.disjoint_left.mp (W.ambient.cell_disj _ _ _ _
+        (by intro h; have := congrArg (fun p => p.1.1) h; dsimp only at this; omega)) hv0 hvc
+    · exact Γ.not_insideFlag_of_not_inClosedInner (hv00_out_D v hv0) hlabx (hsp1.sub2 x (hsub_mid x (hCk_inMid x hinx)))
+
 /-- **Direct 4-wall concentric-cycle theorem**: from `2 * r + 3` pairwise vertex-disjoint simple
 paths `Q 0, …, Q (2 * r + 2)` staying in rows `[r_lo, r_hi]` (`0 < r_lo ≤ r_hi < q - 1`) and
 `2 * r + 4` alternate oriented columns `P 0, …, P (2 * r + 3)` (strictly increasing with gap ≥ 2),
@@ -905,216 +1561,76 @@ public theorem exists_concentric_cycles_of_crossing_paths {Γ : PlaneGraph} {q :
       (∀ k : Fin (r + 1), ∀ v ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩,
         ¬ Γ.InClosedInner (C k) v) := by
   classical
-  -- Monotonicity of `j`: for `m₁ < m₂`, `(j m₁).1 + 1 < (j m₂).1`!
-  have hj_mono : ∀ (m₁ m₂ : Fin (2 * r + 4)), m₁.1 < m₂.1 → (j m₁).1 + 1 < (j m₂).1 := by
-    intro m₁ m₂ hlt
-    suffices h : ∀ (d : ℕ) (a : ℕ) (ha : a + d < 2 * r + 4), 0 < d →
-        (j ⟨a, by omega⟩).1 + 1 < (j ⟨a + d, ha⟩).1 by
-      have h1 : (⟨m₁.1, by omega⟩ : Fin (2 * r + 4)) = m₁ := Fin.ext rfl
-      have h2 : (⟨m₁.1 + (m₂.1 - m₁.1), by omega⟩ : Fin (2 * r + 4)) = m₂ := Fin.ext (by dsimp only; omega)
-      have hres := h (m₂.1 - m₁.1) m₁.1 (by omega) (by omega)
-      rwa [h1, h2] at hres
-    intro d
-    induction d with
-    | zero => intro _ _ h0; omega
-    | succ d ih =>
-      intro a ha _
-      by_cases hd0 : d = 0
-      · subst hd0; exact hj_gap a ha
-      · have h1 := ih a (by omega) (by omega)
-        have h2 := hj_gap (a + d) (by omega)
-        have h3 : (⟨a + (d + 1), ha⟩ : Fin (2 * r + 4)) = ⟨a + d + 1, by omega⟩ := Fin.ext (by dsimp only; omega)
-        rw [h3]; omega
+  have hj_mono := gap_mono j hj_gap
   let c0 := j ⟨0, by omega⟩
   let cL := j ⟨2 * r + 3, by omega⟩
   let P0 := P ⟨0, by omega⟩
   let PL := P ⟨2 * r + 3, by omega⟩
   have h0L_gap : c0.1 + 1 < cL.1 := hj_mono ⟨0, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega)
-  -- Build the outer strip cycle `(L_D, D)` between `P0` and `PL`!
   obtain ⟨L_D, D, M, hLD_cyc, hD_real, ⟨hD_len, hD_lab⟩, hD_on, hM_lt, hv00_out_D, hD_in_strip,
       hLD_int_row, hPL_in_D, hPL_ord_D, hPR_in_D, hPR_ord_D⟩ :=
     W.exists_column_strip_cycle hq c0 cL hj0 h0L_gap hj_last P0 (hP ⟨0, by omega⟩) PL (hP ⟨2 * r + 3, by omega⟩)
-  -- Trim each `Q a` to a minimal subpath `R_raw a` connecting `P0` to `PL`!
   have hdisj_P0_PL : Disjoint {v | v ∈ P0.support} {v | v ∈ PL.support} := by
     rw [Set.disjoint_left]; intro v h1 h2
-    obtain ⟨r1, hr1⟩ := (hP ⟨0, by omega⟩).1.2.1 v h1
-    obtain ⟨r2, hr2⟩ := (hP ⟨2 * r + 3, by omega⟩).1.2.1 v h2
+    obtain ⟨_, hr1⟩ := (hP ⟨0, by omega⟩).1.2.1 v h1
+    obtain ⟨_, hr2⟩ := (hP ⟨2 * r + 3, by omega⟩).1.2.1 v h2
     exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
       (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hr1 hr2
-  have hex_R : ∀ a : Fin (2 * r + 3),
-      ∃ (u w : ℕ) (R : Γ.adj.Walk u w),
-        u ∈ P0.support ∧ w ∈ PL.support ∧ R.IsPath ∧
-        (∀ x ∈ R.support, x ∈ (Q a).support) ∧
-        (∀ k (hk : k ≤ R.length), 0 < k → k < R.length →
-          R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ P0.support ∧
-          R.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ PL.support) := fun a =>
+  have hex_R := fun a : Fin (2 * r + 3) =>
     exists_minimal_connecting_subpath (Q a) (hQ_path a) {v | v ∈ P0.support} {v | v ∈ PL.support}
       hdisj_P0_PL (hQ_hit0 a) (hQ_hitLast a)
-  obtain ⟨uR, wR, R, hR_spec⟩ :
-      ∃ (uR wR : Fin (2 * r + 3) → ℕ) (R : ∀ a : Fin (2 * r + 3), Γ.adj.Walk (uR a) (wR a)),
-        ∀ a : Fin (2 * r + 3),
-          uR a ∈ P0.support ∧ wR a ∈ PL.support ∧ (R a).IsPath ∧
-          (∀ x ∈ (R a).support, x ∈ (Q a).support) ∧
-          (∀ k (hk : k ≤ (R a).length), 0 < k → k < (R a).length →
-            (R a).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ P0.support ∧
-            (R a).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) ∉ PL.support) :=
-    ⟨fun a => (hex_R a).choose, fun a => (hex_R a).choose_spec.choose,
-      fun a => (hex_R a).choose_spec.choose_spec.choose,
-      fun a => (hex_R a).choose_spec.choose_spec.choose_spec⟩
-  -- Extract positions `pos0 a` on `P0` and `posL a` on `PL`, plus `iD a < M ≤ jD a` on `L_D`.
+  let uR (a : Fin (2 * r + 3)) := (hex_R a).choose
+  let wR (a : Fin (2 * r + 3)) := (hex_R a).choose_spec.choose
+  let R (a : Fin (2 * r + 3)) : Γ.adj.Walk (uR a) (wR a) := (hex_R a).choose_spec.choose_spec.choose
+  have hR_spec (a : Fin (2 * r + 3)) := (hex_R a).choose_spec.choose_spec.choose_spec
+  have hR_disj : ∀ a b, a ≠ b → ∀ x ∈ (R a).support, x ∉ (R b).support := fun a b hne x hx1 hx2 =>
+    hQ_disj a b hne x ((hR_spec a).2.2.2.1 x hx1) ((hR_spec b).2.2.2.1 x hx2)
+  have hR_rows : ∀ a, ∀ x ∈ (R a).support, ∃ rw cl : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ x ∈ W.cell rw cl :=
+    fun a x hx => hQ_rows a x ((hR_spec a).2.2.2.1 x hx)
   have hR_pos0 : ∀ a, ∃ (k : ℕ) (hk : k ≤ P0.length) (rw : Fin q),
       r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ uR a ∈ W.cell rw c0 ∧
       P0.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = uR a := by
     intro a
     obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (hR_spec a).1
-    obtain ⟨rw, cl, hr1, hr2, hcell⟩ := hQ_rows a (uR a) ((hR_spec a).2.2.2.1 _ (SimpleGraph.Walk.start_mem_support _))
-    obtain ⟨rw', hcell'⟩ := (hP ⟨0, by omega⟩).1.2.1 (uR a) (hR_spec a).1
+    obtain ⟨rw, cl, hr1, hr2, hcell⟩ := hR_rows a (uR a) (SimpleGraph.Walk.start_mem_support _)
+    obtain ⟨_, hcell'⟩ := (hP ⟨0, by omega⟩).1.2.1 (uR a) (hR_spec a).1
     have hcl : cl = c0 := by
-      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (by intro h; exact hne (congrArg Prod.snd h))) hcell hcell'
+      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (fun h => hne (congrArg Prod.snd h))) hcell hcell'
     exact ⟨k, by rw [SimpleGraph.Walk.length_support] at hk; omega, rw, hr1, hr2, hcl ▸ hcell, hkeq⟩
   have hR_posL : ∀ a, ∃ (k : ℕ) (hk : k ≤ PL.length) (rw : Fin q),
       r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ wR a ∈ W.cell rw cL ∧
       PL.support[k]'(by rw [SimpleGraph.Walk.length_support]; omega) = wR a := by
     intro a
     obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (hR_spec a).2.1
-    obtain ⟨rw, cl, hr1, hr2, hcell⟩ := hQ_rows a (wR a) ((hR_spec a).2.2.2.1 _ (SimpleGraph.Walk.end_mem_support _))
-    obtain ⟨rw', hcell'⟩ := (hP ⟨2 * r + 3, by omega⟩).1.2.1 (wR a) (hR_spec a).2.1
+    obtain ⟨rw, cl, hr1, hr2, hcell⟩ := hR_rows a (wR a) (SimpleGraph.Walk.end_mem_support _)
+    obtain ⟨_, hcell'⟩ := (hP ⟨2 * r + 3, by omega⟩).1.2.1 (wR a) (hR_spec a).2.1
     have hcl : cl = cL := by
-      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (by intro h; exact hne (congrArg Prod.snd h))) hcell hcell'
+      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ (fun h => hne (congrArg Prod.snd h))) hcell hcell'
     exact ⟨k, by rw [SimpleGraph.Walk.length_support] at hk; omega, rw, hr1, hr2, hcl ▸ hcell, hkeq⟩
-  -- For every `a`, `2 ≤ (R a).length`, every internal vertex lies in `InStrictInner D`, and `R a` is a valid chord of `D`!
-  have hR_len_ge2 : ∀ a, 2 ≤ (R a).length := by
-    intro a
+  have hR_len_ge2 : ∀ a, 2 ≤ (R a).length := fun a => by
     obtain ⟨_, _, ru, _, _, hru, _⟩ := hR_pos0 a
     obtain ⟨_, _, rw, _, _, hrw, _⟩ := hR_posL a
-    by_contra hlt
-    have hle1 : (R a).length ≤ 1 := by omega
-    rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hle1 with h0 | h1
-    · have huw : uR a = wR a :=
-        (walk_support_zero (R a)).symm.trans
-          ((by congr 1; exact h0.symm :
-            (R a).support[0]'(by rw [SimpleGraph.Walk.length_support]; omega) =
-            (R a).support[(R a).length]'(by rw [SimpleGraph.Walk.length_support]; omega)).trans
-            (walk_support_last (R a)))
-      exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-        (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hru (huw ▸ hrw)
-    · have hadj : Γ.adj.Adj (uR a) (wR a) := by
-        have := walk_step_adj (R a) 0 (by omega)
-        rw [walk_support_zero] at this
-        have h1' : (R a).support[1]'(by rw [SimpleGraph.Walk.length_support]; omega) = wR a := by
-          simpa only [h1] using walk_support_last (R a)
-        rwa [h1'] at this
-      rcases W.observation_10_1 ru c0 hru hadj with ⟨r', c', h', _, hdj⟩ | ⟨_, hnot⟩
-      · have heq : (r', c') = (rw, cL) := by
-          by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) h' hrw
-        rcases Prod.mk.inj heq with ⟨_, rfl⟩
-        rcases Int.natAbs_eq ((c0.1 : ℤ) - cL.1) with hp | hn <;> omega
-      · exact absurd (W.cell_sub_verts _ _ hrw) hnot
+    exact strip_chord_len_ge2 W h0L_gap (R a) hru hrw
   have hR_int_in_D : ∀ a (k : ℕ) (hk : k ≤ (R a).length), 0 < k → k < (R a).length →
-      Γ.InStrictInner D ((R a).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-    intro a k hk hk0 hkL
+      Γ.InStrictInner D ((R a).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := fun a => by
     obtain ⟨_, _, ru, _, _, hru, _⟩ := hR_pos0 a
     obtain ⟨_, _, rw, _, _, hrw, _⟩ := hR_posL a
-    have hR_W : ∀ x ∈ (R a).support, ∃ rw cl : Fin q, x ∈ W.cell rw cl := fun x hx => by
-      obtain ⟨rw', cl', _, _, hc⟩ := hQ_rows a x ((hR_spec a).2.2.2.1 x hx); exact ⟨rw', cl', hc⟩
-    -- Hit column `c0 + 1` strictly between `c0` and `cL`!
-    obtain ⟨z, rz, hzR, hzc⟩ := walk_hits_col_between W (R a) hR_W hru hrw ⟨c0.1 + 1, by omega⟩
-      (by dsimp only; omega) (by dsimp only; omega)
-    obtain ⟨rz', cz', hrz1, hrz2, hzc'⟩ := hQ_rows a z ((hR_spec a).2.2.2.1 z hzR)
-    have hreq : (rz, ⟨c0.1 + 1, by omega⟩) = (rz', cz') := by
-      by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hzc hzc'
-    rcases Prod.mk.inj hreq with ⟨rfl, _⟩
-    have hz_in : Γ.InStrictInner D z :=
-      hD_in_strip rz ⟨c0.1 + 1, by omega⟩ (by omega) (by omega) (by dsimp only; omega) (by dsimp only; omega) z hzc
-    obtain ⟨kz, hkz, hz_eq⟩ := List.mem_iff_getElem.mp hzR
-    have hkz_le : kz ≤ (R a).length := by rw [SimpleGraph.Walk.length_support] at hkz; omega
-    have hkz0 : 0 < kz := Nat.pos_of_ne_zero fun h => by
-      subst h
-      have hz_u : z = uR a := hz_eq.symm.trans (walk_support_zero (R a))
-      exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-        (by intro h'; have := congrArg (fun p => p.2.1) h'; dsimp only at this; omega)) hzc (hz_u ▸ hru)
-    have hkzL : kz < (R a).length := Nat.lt_of_le_of_ne hkz_le fun h => by
-      subst h
-      have hz_w : z = wR a := hz_eq.symm.trans (walk_support_last (R a))
-      exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-        (by intro h'; have := congrArg (fun p => p.2.1) h'; dsimp only at this; omega)) hzc (hz_w ▸ hrw)
-    let lo := min k kz; let hi := max k kz
-    set sl := walkSlice (R a) lo hi min_le_max (max_le hk hkz_le)
-    have hsl_av : ∀ x ∈ sl.2.2.support, ¬ Γ.OnCycleVert D x := by
-      intro x hx hxD
-      obtain ⟨m, hm, hm1, hm2, rfl⟩ := (mem_walkSlice_support_iff (R a) lo hi min_le_max (max_le hk hkz_le) x).mp hx
-      obtain ⟨rm, cm, hrm1, hrm2, hmc⟩ := hQ_rows a _ ((hR_spec a).2.2.2.1 _ (List.getElem_mem _))
-      have hnotP := (hR_spec a).2.2.2.2 m hm (by omega) (by omega)
-      rcases hLD_int_row _ ((hD_on _).mp hxD) rm cm (by omega) (by omega) hmc with ⟨_, hP0m⟩ | ⟨_, hPLm⟩
-      · exact hnotP.1 hP0m
-      · exact hnotP.2 hPLm
-    have hiff := Γ.inStrictInner_iff_of_walk_avoiding hD_real.1 sl.2.2 hsl_av
-    dsimp only [sl] at hiff
-    rw [walkSlice_snd, walkSlice_fst] at hiff
-    by_cases hle : k ≤ kz
-    · have hlo : lo = k := Nat.min_eq_left hle
-      have hhi : hi = kz := Nat.max_eq_right hle
-      have hiff' : Γ.InStrictInner D ((R a).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) ↔
-          Γ.InStrictInner D ((R a).support[kz]'hkz) := by simpa only [hlo, hhi] using hiff
-      exact hiff'.mpr (hz_eq.symm ▸ hz_in)
-    · have hlo : lo = kz := Nat.min_eq_right (by omega)
-      have hhi : hi = k := Nat.max_eq_left (by omega)
-      have hiff' : Γ.InStrictInner D ((R a).support[kz]'hkz) ↔
-          Γ.InStrictInner D ((R a).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-        simpa only [hlo, hhi] using hiff
-      exact hiff'.mp (hz_eq.symm ▸ hz_in)
-  -- Sort the `2 * r + 3` paths `R a` by their index `pos0 a` along `P0`!
+    exact strip_chord_int_in_D W hr_lo hr_hi h0L_gap hD_real hD_on hD_in_strip hLD_int_row
+      (R a) hru hrw (hR_rows a) (hR_spec a).2.2.2.2
   let pos0 (a : Fin (2 * r + 3)) : ℕ := (hR_pos0 a).choose
   have hpos0_inj : Function.Injective pos0 := by
-    intro a b heq
-    by_contra hne
+    intro a b heq; by_contra hne
     have ha_eq := (hR_pos0 a).choose_spec.choose_spec.choose_spec.2.2.2
     have hb_eq := (hR_pos0 b).choose_spec.choose_spec.choose_spec.2.2.2
-    have hu_eq : uR a = uR b := by
-      rw [← ha_eq, ← hb_eq]; congr 1
-    exact hQ_disj a b hne (uR a) ((hR_spec a).2.2.2.1 _ (SimpleGraph.Walk.start_mem_support _))
-      (hu_eq ▸ (hR_spec b).2.2.2.1 _ (SimpleGraph.Walk.start_mem_support _))
-  -- Rank `a` by `#{b | pos0 b < pos0 a}` to get a bijection `ord : Fin (2 * r + 3) → Fin (2 * r + 3)` with `pos0 (ord s)` strictly increasing!
-  let rank0 (a : Fin (2 * r + 3)) : ℕ :=
-    ((Finset.univ : Finset (Fin (2 * r + 3))).filter fun b => pos0 b < pos0 a).card
-  have hrank0_lt : ∀ a b, pos0 a < pos0 b → rank0 a < rank0 b := by
-    intro a b hlt
-    apply Finset.card_lt_card
-    rw [Finset.ssubset_iff_of_subset]
-    · exact ⟨a, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt⟩, fun h => by have := (Finset.mem_filter.mp h).2; omega⟩
-    · intro x hx; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, lt_trans (Finset.mem_filter.mp hx).2 hlt⟩
-  have hrank0_le : ∀ a, rank0 a < 2 * r + 3 := by
-    intro a
-    have hss : ((Finset.univ : Finset (Fin (2 * r + 3))).filter fun b => pos0 b < pos0 a) ⊂ Finset.univ := by
-      rw [Finset.ssubset_iff_of_subset (Finset.filter_subset _ _)]
-      exact ⟨a, Finset.mem_univ _, fun h => by have := (Finset.mem_filter.mp h).2; omega⟩
-    simpa using Finset.card_lt_card hss
-  let rankFin (a : Fin (2 * r + 3)) : Fin (2 * r + 3) := ⟨rank0 a, hrank0_le a⟩
-  have hrank_inj : Function.Injective rankFin := by
-    intro a b h; by_contra hne
-    have hv : rank0 a = rank0 b := Fin.mk.inj h
-    rcases lt_or_gt_of_ne (fun he => hne (hpos0_inj he)) with hlt | hgt
-    · exact absurd hv (ne_of_lt (hrank0_lt a b hlt))
-    · exact absurd hv (ne_of_gt (hrank0_lt b a hgt))
-  let ordEquiv := (Equiv.ofBijective rankFin ((Fintype.bijective_iff_injective_and_card rankFin).mpr ⟨hrank_inj, rfl⟩)).symm
-  let ord : Fin (2 * r + 3) → Fin (2 * r + 3) := ordEquiv
-  have hord_inj : Function.Injective ord := ordEquiv.injective
-  have hord_mono : ∀ s₁ s₂ : Fin (2 * r + 3), s₁.1 < s₂.1 → pos0 (ord s₁) < pos0 (ord s₂) := by
-    intro s₁ s₂ hlt
-    have hr1 : rank0 (ord s₁) = s₁.1 := congrArg Fin.val (ordEquiv.symm.apply_symm_apply s₁)
-    have hr2 : rank0 (ord s₂) = s₂.1 := congrArg Fin.val (ordEquiv.symm.apply_symm_apply s₂)
-    by_contra hge
-    have hne : ord s₁ ≠ ord s₂ := fun h => by have := congrArg Fin.val (hord_inj h); omega
-    have hgt : pos0 (ord s₂) < pos0 (ord s₁) := lt_of_le_of_ne (by omega) (fun h => hne (hpos0_inj h.symm))
-    have := hrank0_lt _ _ hgt; omega
-  -- Indices `iD s < M ≤ jD s` on `L_D` of `uR (ord s)` and `wR (ord s)`.
-  have hex_iD : ∀ s : Fin (2 * r + 3), ∃ (i : ℕ) (_ : i < M), L_D[i]'(by omega) = uR (ord s) := by
-    intro s
+    have hu_eq : uR a = uR b := by rw [← ha_eq, ← hb_eq]; congr 1
+    exact hR_disj a b hne (uR a) (SimpleGraph.Walk.start_mem_support (R a))
+      (hu_eq.symm ▸ SimpleGraph.Walk.start_mem_support (R b))
+  obtain ⟨ord, hord_inj, hord_mono⟩ := rank_strictMono_perm pos0 hpos0_inj
+  have hex_iD : ∀ s : Fin (2 * r + 3), ∃ (i : ℕ) (_ : i < M), L_D[i]'(by omega) = uR (ord s) := fun s => by
     obtain ⟨k, hk, rw, hr1, hr2, hcell, hkeq⟩ := hR_pos0 (ord s)
     obtain ⟨i, _, hiM, higet⟩ := hPL_in_D k hk rw (by omega) (by omega) (hkeq.symm ▸ hcell)
     exact ⟨i, hiM, higet.trans hkeq⟩
-  have hex_jD : ∀ s : Fin (2 * r + 3), ∃ (j' : ℕ) (_ : j' < L_D.length), M ≤ j' ∧ L_D[j']'‹_› = wR (ord s) := by
-    intro s
+  have hex_jD : ∀ s : Fin (2 * r + 3), ∃ (j' : ℕ) (_ : j' < L_D.length), M ≤ j' ∧ L_D[j']'‹_› = wR (ord s) := fun s => by
     obtain ⟨k, hk, rw, hr1, hr2, hcell, hkeq⟩ := hR_posL (ord s)
     obtain ⟨j', hj', hMj, hjget⟩ := hPR_in_D k hk rw (by omega) (by omega) (hkeq.symm ▸ hcell)
     exact ⟨j', hj', hMj, hjget.trans hkeq⟩
@@ -1126,121 +1642,42 @@ public theorem exists_concentric_cycles_of_crossing_paths {Γ : PlaneGraph} {q :
   have hjD_lt (s : Fin (2 * r + 3)) : jD s < L_D.length := (hex_jD s).choose_spec.choose
   have hjD_ge (s : Fin (2 * r + 3)) : M ≤ jD s := (hex_jD s).choose_spec.choose_spec.1
   have hjD_eq (s : Fin (2 * r + 3)) : L_D[jD s]'(hjD_lt s) = wR (ord s) := (hex_jD s).choose_spec.choose_spec.2
-  -- Monotonicity on `L_D`: for `s₁ < s₂`, `iD s₂ < iD s₁ < M` (from `hPL_ord_D`)!
   have hiD_anti : ∀ s₁ s₂ : Fin (2 * r + 3), s₁.1 < s₂.1 →
       iD s₂ < iD s₁ ∧
       ∀ (idx : ℕ) (hidx : idx < L_D.length), iD s₂ ≤ idx → idx ≤ iD s₁ →
         L_D[idx]'hidx ∈ P0.support ∧
         ∃ rw : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ L_D[idx]'hidx ∈ W.cell rw c0 := by
     intro s₁ s₂ hlt
-    have hp12 := hord_mono s₁ s₂ hlt
     have hs1 := (hR_pos0 (ord s₁)).choose_spec
     have hs2 := (hR_pos0 (ord s₂)).choose_spec
     obtain ⟨rw1, hrw1a, hrw1b, hcell1, h1eq⟩ := hs1.choose_spec
     obtain ⟨rw2, hrw2a, hrw2b, hcell2, h2eq⟩ := hs2.choose_spec
     obtain ⟨hanti, _, hbet⟩ := hPL_ord_D (pos0 (ord s₁)) (pos0 (ord s₂)) hs1.choose hs2.choose
-      rw1 rw2 hp12 (by omega) (by omega) (by omega) (by omega)
+      rw1 rw2 (hord_mono s₁ s₂ hlt) (by omega) (by omega) (by omega) (by omega)
       (by rw [h1eq]; exact hcell1) (by rw [h2eq]; exact hcell2)
       (iD s₁) (iD s₂) (hiD_len s₁) (hiD_len s₂)
       ((hiD_eq s₁).trans h1eq.symm) ((hiD_eq s₂).trans h2eq.symm)
-    refine ⟨hanti, fun idx hidx h1 h2 => ?_⟩
-    obtain ⟨hP, rw, hr1, hr2, hrc⟩ := hbet idx hidx h1 h2
-    exact ⟨hP, rw, by omega, by omega, hrc⟩
-  -- Helper: cutting `D` by `R (ord s)` gives `(Top_s, Bot_s)` (`C₁, C₂`), AND proves `jD` is strictly increasing!
-  have hcut_D : ∀ s : Fin (2 * r + 3),
-      ∃ (L₁ L₂ : List ℕ) (C₁ C₂ : List (Fin Γ.map.F)),
-        Γ.IsVertexCycle L₁ ∧ Γ.IsVertexCycle L₂ ∧
-        Γ.IsRealCycle C₁ ∧ Γ.IsRealCycle C₂ ∧
-        (∃ h1 : C₁.length = L₁.length, ∀ (i : ℕ) (hi : i < L₁.length),
-          Γ.map.lab (C₁[i]'(h1.symm ▸ hi)) = some (L₁[i]'hi)) ∧
-        (∃ h2 : C₂.length = L₂.length, ∀ (i : ℕ) (hi : i < L₂.length),
-          Γ.map.lab (C₂[i]'(h2.symm ▸ hi)) = some (L₂[i]'hi)) ∧
-        (∀ v, v ∈ L₁ ↔ (∃ (k : ℕ) (_ : k ≤ jD s), iD s ≤ k ∧ v = L_D[k]'(by have := hjD_lt s; omega)) ∨ v ∈ (R (ord s)).support) ∧
-        (∀ v, v ∈ L₂ ↔ (∃ (k : ℕ) (hk : k < L_D.length), (k ≤ iD s ∨ jD s ≤ k) ∧ v = L_D[k]'hk) ∨ v ∈ (R (ord s)).support) ∧
-        (∀ v, Γ.OnCycleVert C₁ v ↔ v ∈ L₁) ∧
-        (∀ v, Γ.OnCycleVert C₂ v ↔ v ∈ L₂) ∧
-        (∀ x, Γ.InsideFlag C₁ x → Γ.InsideFlag D x) ∧
-        (∀ x, Γ.InsideFlag C₂ x → Γ.InsideFlag D x) ∧
-        (∀ x, Γ.InsideFlag D x → Γ.InsideFlag C₁ x ∨ Γ.InsideFlag C₂ x) ∧
-        (∀ x, ¬ (Γ.InsideFlag C₁ x ∧ Γ.InsideFlag C₂ x)) ∧
-        (∃ hL2 : L₂.length = (L_D.length - (jD s - iD s)) + (R (ord s)).length,
-          (∀ (i : ℕ) (hi : i < L_D.length - (jD s - iD s)),
-            L₂[i]'(by omega) = L_D[(jD s + i) % L_D.length]'(Nat.mod_lt _ (by have := hLD_cyc.1; omega))) ∧
-          (∀ (i : ℕ) (hi : i < (R (ord s)).length),
-            L₂[(L_D.length - (jD s - iD s)) + i]'(by omega) =
-              (R (ord s)).support[i]'(by rw [SimpleGraph.Walk.length_support]; omega))) := by
-    intro s
-    have h12 : iD s < jD s := lt_of_lt_of_le (hiD_lt s) (hjD_ge s)
-    let γ := (R (ord s)).copy (hiD_eq s).symm (hjD_eq s).symm
-    have hγp : γ.IsPath := SimpleGraph.Walk.IsPath.mk' (by simpa [γ, SimpleGraph.Walk.support_copy] using (hR_spec (ord s)).2.2.1.support_nodup)
-    have hγ_int : ∀ x ∈ γ.support.tail.dropLast, x ∉ L_D := by
-      intro x hx hxL
-      rw [SimpleGraph.Walk.support_copy] at hx
-      obtain ⟨hxR, hne1, hne2⟩ := (walk_mem_tail_dropLast_iff_ne (R (ord s)) (hR_spec (ord s)).2.2.1).mp hx
-      obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hxR
-      have hk_le : k ≤ (R (ord s)).length := by rw [SimpleGraph.Walk.length_support] at hk; omega
-      have hk0 : 0 < k := Nat.pos_of_ne_zero fun h => by subst h; exact hne1 (walk_support_zero _)
-      have hkL : k < (R (ord s)).length := Nat.lt_of_le_of_ne hk_le fun h => by subst h; exact hne2 (walk_support_last _)
-      exact (hR_int_in_D (ord s) k hk_le hk0 hkL).2.1 ((hD_on _).mpr hxL)
-    have hγ_edges : ∀ e ∈ γ.edges, ¬ PlaneGraph.vCycleHasEdge L_D e ∧
-        ∀ z : Fin Γ.map.F, Γ.flagOfEdge e z → Γ.InsideFlag D z := by
-      intro e he
-      have he' : e ∈ (R (ord s)).edges := by simpa [γ, SimpleGraph.Walk.edges_copy] using he
-      obtain ⟨k, hk, rfl⟩ := walk_edge_to_idx (R (ord s)) he'
-      have hlen2 := hR_len_ge2 (ord s)
-      have hin_pt : ∃ u' v', s((R (ord s)).support[k]'(by rw [SimpleGraph.Walk.length_support]; omega),
-          (R (ord s)).support[k + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) = s(u', v') ∧
-          Γ.InStrictInner D u' := by
-        by_cases hk0 : 0 < k
-        · exact ⟨_, _, rfl, hR_int_in_D (ord s) k (by omega) hk0 hk⟩
-        · exact ⟨_, _, Sym2.eq_swap, hR_int_in_D (ord s) (k + 1) (by omega) (by omega) (by omega)⟩
-      obtain ⟨u', v', huv_eq, hu'_in⟩ := hin_pt
-      constructor
-      · rintro ⟨i, hi, heL⟩
-        have heq := huv_eq.symm.trans heL; rw [Sym2.eq_iff] at heq
-        rcases heq with ⟨rfl, _⟩ | ⟨rfl, _⟩
-        · exact hu'_in.2.1 ((hD_on _).mpr (List.getElem_mem hi))
-        · exact hu'_in.2.1 ((hD_on _).mpr (List.getElem_mem (Nat.mod_lt (i + 1) (Nat.lt_of_lt_of_le (by decide : 0 < 3) hLD_cyc.1))))
-      · rintro z ⟨hreal_z, a, b, ha, hb, hab⟩
-        have heq := huv_eq.symm.trans hab; rw [Sym2.eq_iff] at heq
-        have hdisj : (Γ.map.lab z = some u' ∧ Γ.map.lab (Γ.map.t0 z) = some v') ∨
-            (Γ.map.lab z = some v' ∧ Γ.map.lab (Γ.map.t0 z) = some u') := by
-          rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact Or.inl ⟨ha, hb⟩
-          · exact Or.inr ⟨ha, hb⟩
-        exact (Γ.insideFlag_of_endpoint_inStrictInner hD_real.1 hu'_in hreal_z hdisj).2
-    obtain ⟨L₁, L₂, C₁, C₂, hL₁, hL₂, hC₁, hC₂, h1l, h2l, hL₁m, hL₂m, hC₁on, hC₂on,
-        hsub₁, hsub₂, hcov, hdisj, _, _, _, _, _, ⟨hL2len, hL2g1, hL2g2⟩⟩ :=
-      Γ.split_realCycle_by_chord hLD_cyc hD_real hD_len hD_lab h12 (hjD_lt s) γ hγp hγ_int
-        (fun e he => (hγ_edges e he).1) (fun e he z hz => (hγ_edges e he).2 z hz)
-    have hγs : ∀ v, v ∈ γ.support ↔ v ∈ (R (ord s)).support := fun v => by simp [γ, SimpleGraph.Walk.support_copy]
-    have hγlen : γ.length = (R (ord s)).length := SimpleGraph.Walk.length_copy _ _ _
-    refine ⟨L₁, L₂, C₁, C₂, hL₁, hL₂, hC₁, hC₂, h1l, h2l,
-      fun v => by simpa only [hγs] using hL₁m v, fun v => by simpa only [hγs] using hL₂m v,
-      hC₁on, hC₂on, hsub₁, hsub₂, hcov, hdisj, hγlen ▸ hL2len, hL2g1, fun i hi => ?_⟩
-    simpa only [γ, SimpleGraph.Walk.support_copy] using hL2g2 i (hγlen.symm ▸ hi)
-  -- Deduce `jD s₁ < jD s₂` (and `betweenness` on `PL`!) for `s₁ < s₂`!
+    exact ⟨hanti, fun idx hidx h1 h2 => by
+      obtain ⟨hP, rw, _, _, hrc⟩ := hbet idx hidx h1 h2; exact ⟨hP, rw, by omega, by omega, hrc⟩⟩
   have hjD_mono : ∀ s₁ s₂ : Fin (2 * r + 3), s₁.1 < s₂.1 →
       jD s₁ < jD s₂ ∧
       ∀ (idx : ℕ) (hidx : idx < L_D.length), jD s₁ ≤ idx → idx ≤ jD s₂ →
         L_D[idx]'hidx ∈ PL.support ∧
         ∃ rw : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ L_D[idx]'hidx ∈ W.cell rw cL := by
     intro s₁ s₂ hlt
-    obtain ⟨L₁, L₂, C₁, C₂, _, _, hC₁, hC₂, _, _, hL₁m, hL₂m, hC₁on, hC₂on, hsub₁, hsub₂, hcov, hdisj, _⟩ := hcut_D s₁
-    have hi_anti := (hiD_anti s₁ s₂ hlt).1
+    obtain ⟨sp, hsp⟩ := concentric_cut_D hLD_cyc hD_real hD_len hD_lab hD_on
+      (lt_of_lt_of_le (hiD_lt s₁) (hjD_ge s₁)) (hjD_lt s₁)
+      (R (ord s₁)) (hR_spec _).2.2.1 (hR_len_ge2 _) (hiD_eq s₁) (hjD_eq s₁) (hR_int_in_D _)
     have hne : ord s₂ ≠ ord s₁ := fun h => by have := congrArg Fin.val (hord_inj h); omega
-    have hdisj_R : ∀ x ∈ (R (ord s₂)).support, x ∉ (R (ord s₁)).support := fun x hx1 hx2 =>
-      hQ_disj _ _ hne x ((hR_spec (ord s₂)).2.2.2.1 x hx1) ((hR_spec (ord s₁)).2.2.2.1 x hx2)
-    have hside := chord_split_path_side hLD_cyc hD_real hC₁ hC₂ hD_on hC₁on hC₂on
+    have hside := chord_split_path_side hLD_cyc hD_real hsp.rcyc1 hsp.rcyc2 hD_on hsp.on1 hsp.on2
       (lt_of_lt_of_le (hiD_lt s₁) (hjD_ge s₁)) (hjD_lt s₁)
       ((hiD_eq s₁).symm ▸ SimpleGraph.Walk.start_mem_support _)
       ((hjD_eq s₁).symm ▸ SimpleGraph.Walk.end_mem_support _)
-      hL₁m hL₂m hsub₁ hsub₂ hcov hdisj
-      (R (ord s₂)) (hR_len_ge2 (ord s₂)) hdisj_R (hR_int_in_D (ord s₂))
+      hsp.mem1 hsp.mem2 hsp.sub1 hsp.sub2 hsp.cov hsp.disj
+      (R (ord s₂)) (hR_len_ge2 _) (hR_disj _ _ hne) (hR_int_in_D _)
       (hiD_len s₂) (hjD_lt s₂) (hiD_eq s₂) (hjD_eq s₂)
-    have hj_out : jD s₂ < iD s₁ ∨ jD s₁ < jD s₂ := (hside.2 (Or.inl hi_anti)).1
-    have hj_lt : jD s₁ < jD s₂ := hj_out.resolve_left (by have := hiD_lt s₁; have := hjD_ge s₂; omega)
-    -- Now get `betweenness` from `hPR_ord_D`!
+    have hj_lt : jD s₁ < jD s₂ :=
+      ((hside.2 (Or.inl (hiD_anti s₁ s₂ hlt).1)).1).resolve_left (by have := hiD_lt s₁; have := hjD_ge s₂; omega)
     obtain ⟨k₁, hk1, rw1, hr1a, hr1b, hcell1, hk1eq⟩ := hR_posL (ord s₁)
     obtain ⟨k₂, hk2, rw2, hr2a, hr2b, hcell2, hk2eq⟩ := hR_posL (ord s₂)
     have hk12 : k₁ < k₂ := by
@@ -1251,441 +1688,61 @@ public theorem exists_concentric_cycles_of_crossing_paths {Γ : PlaneGraph} {q :
           ((hjD_eq s₂).trans hk2eq.symm) ((hjD_eq s₁).trans hk1eq.symm)).2.1
         omega
       · subst heq
-        have hw_eq : wR (ord s₂) = wR (ord s₁) := hk2eq.symm.trans hk1eq
-        exact hdisj_R (wR (ord s₂)) (SimpleGraph.Walk.end_mem_support _)
-          (hw_eq.symm ▸ SimpleGraph.Walk.end_mem_support (R (ord s₁)))
+        exact hR_disj _ _ hne (wR (ord s₂)) (SimpleGraph.Walk.end_mem_support _)
+          ((hk2eq.symm.trans hk1eq).symm ▸ SimpleGraph.Walk.end_mem_support _)
     obtain ⟨_, _, hbet⟩ := hPR_ord_D k₁ k₂ hk1 hk2 rw1 rw2 hk12 (by omega) (by omega) (by omega) (by omega)
       (hk1eq.symm ▸ hcell1) (hk2eq.symm ▸ hcell2) (jD s₁) (jD s₂) (hjD_lt s₁) (hjD_lt s₂)
       ((hjD_eq s₁).trans hk1eq.symm) ((hjD_eq s₂).trans hk2eq.symm)
-    refine ⟨hj_lt, fun idx hidx h1 h2 => ?_⟩
-    obtain ⟨hPLm, rw, hrw1, hrw2, hrc⟩ := hbet idx hidx h1 h2
-    exact ⟨hPLm, rw, by omega, by omega, hrc⟩
-  -- Pick `v_star` on `R (ord (r + 1))` in column `(j (r + 1)).1 + 1`!
+    exact ⟨hj_lt, fun idx hidx h1 h2 => by
+      obtain ⟨hPLm, rw, _, _, hrc⟩ := hbet idx hidx h1 h2; exact ⟨hPLm, rw, by omega, by omega, hrc⟩⟩
   let s_mid : Fin (2 * r + 3) := ⟨r + 1, by omega⟩
+  let c_s : Fin q := ⟨(j ⟨r + 1, by omega⟩).1 + 1, by
+    have := hj_mono ⟨r + 1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega); omega⟩
   have hvs_ex : ∃ (v_star : ℕ) (r_s : Fin q),
-      v_star ∈ (R (ord s_mid)).support ∧
-      v_star ∈ W.cell r_s ⟨(j ⟨r + 1, by omega⟩).1 + 1, by
-        have := hj_mono ⟨r + 1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega); omega⟩ ∧
-      r_lo ≤ r_s.1 ∧ r_s.1 ≤ r_hi := by
+      v_star ∈ (R (ord s_mid)).support ∧ v_star ∈ W.cell r_s c_s ∧ r_lo ≤ r_s.1 ∧ r_s.1 ≤ r_hi := by
     obtain ⟨_, _, ru, _, _, hru, _⟩ := hR_pos0 (ord s_mid)
     obtain ⟨_, _, rw, _, _, hrw, _⟩ := hR_posL (ord s_mid)
-    have hR_W : ∀ x ∈ (R (ord s_mid)).support, ∃ rw cl : Fin q, x ∈ W.cell rw cl := fun x hx => by
-      obtain ⟨rw', cl', _, _, hc⟩ := hQ_rows (ord s_mid) x ((hR_spec (ord s_mid)).2.2.2.1 x hx); exact ⟨rw', cl', hc⟩
     have h1 := hj_mono ⟨0, by omega⟩ ⟨r + 1, by omega⟩ (by dsimp only; omega)
     have h2 := hj_mono ⟨r + 1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega)
-    obtain ⟨v_star, r_s, hvsR, hvsc⟩ := walk_hits_col_between W (R (ord s_mid)) hR_W hru hrw
-      ⟨(j ⟨r + 1, by omega⟩).1 + 1, by omega⟩ (by dsimp only; omega) (by dsimp only; omega)
-    obtain ⟨r_s', c_s', hr1, hr2, hvsc'⟩ := hQ_rows (ord s_mid) v_star ((hR_spec (ord s_mid)).2.2.2.1 v_star hvsR)
-    have heq : (r_s, ⟨(j ⟨r + 1, by omega⟩).1 + 1, by omega⟩) = (r_s', c_s') := by
+    obtain ⟨v_star, r_s, hvsR, hvsc⟩ := walk_hits_col_between W (R (ord s_mid))
+      (fun x hx => by obtain ⟨r', c', _, _, hc⟩ := hR_rows _ x hx; exact ⟨r', c', hc⟩)
+      hru hrw c_s (by dsimp only [c_s, c0]; omega) (by dsimp only [c_s, cL]; omega)
+    obtain ⟨r_s', c_s', hr1, hr2, hvsc'⟩ := hR_rows (ord s_mid) v_star hvsR
+    have heq : (r_s, c_s) = (r_s', c_s') := by
       by_contra hne; exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _ hne) hvsc hvsc'
     rcases Prod.mk.inj heq with ⟨rfl, _⟩
     exact ⟨v_star, r_s, hvsR, hvsc, hr1, hr2⟩
   obtain ⟨v_star, r_s, hvs_Rmid, hvs_cell, hvs_r1, hvs_r2⟩ := hvs_ex
-  let c_s : Fin q := ⟨(j ⟨r + 1, by omega⟩).1 + 1, by
-    have := hj_mono ⟨r + 1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega); omega⟩
   have hvs_notP : ∀ m : Fin (2 * r + 4), v_star ∉ (P m).support := by
     intro m hm
-    obtain ⟨rm, hrm⟩ := (hP m).1.2.1 v_star hm
+    obtain ⟨_, hrm⟩ := (hP m).1.2.1 v_star hm
     have hne_c : c_s.1 ≠ (j m).1 := by
       rcases lt_trichotomy m.1 (r + 1) with hlt | heq | hgt
       · have := hj_mono m ⟨r + 1, by omega⟩ hlt; dsimp only [c_s]; omega
       · have hm_eq : m = ⟨r + 1, by omega⟩ := Fin.ext heq; rw [hm_eq]; dsimp only [c_s]; omega
       · have := hj_mono ⟨r + 1, by omega⟩ m hgt; dsimp only [c_s]; omega
     exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-      (by intro h; exact hne_c (congrArg (fun p => p.2.1) h))) hvs_cell hrm
-  -- For each `k : Fin (r + 1)`, build `Mid_k` and cut by `P (r + 1 - k)` and `P (r + 2 + k)`!
-  have hbuild_k : ∀ k : Fin (r + 1),
-      ∃ (C_k : List (Fin Γ.map.F)) (Mid_k : List (Fin Γ.map.F)),
-        Γ.IsRealCycle C_k ∧ Γ.IsRealCycle Mid_k ∧
-        Γ.InStrictInner C_k v_star ∧
-        (∀ v, Γ.OnCycleVert C_k v → Γ.InClosedInner Mid_k v) ∧
-        (∀ v, Γ.OnCycleVert C_k v →
-          v ∈ (R (ord ⟨r - k.1, by omega⟩)).support ∨
-          v ∈ (R (ord ⟨r + 2 + k.1, by omega⟩)).support ∨
-          v ∈ (P ⟨r + 1 - k.1, by omega⟩).support ∨
-          v ∈ (P ⟨r + 2 + k.1, by omega⟩).support) ∧
-        (∀ v, Γ.OnCycleVert C_k v →
-          ∃ rw cl : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧
-            (j ⟨r + 1 - k.1, by omega⟩).1 ≤ cl.1 ∧ cl.1 ≤ (j ⟨r + 2 + k.1, by omega⟩).1 ∧
-            v ∈ W.cell rw cl) ∧
-        (∀ s' : Fin (2 * r + 3), (s'.1 < r - k.1 ∨ r + 2 + k.1 < s'.1) →
-          ∀ v ∈ (R (ord s')).support, ¬ Γ.InClosedInner Mid_k v) ∧
-        (∀ v ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner C_k v) := by
-    intro k
-    let s_top : Fin (2 * r + 3) := ⟨r - k.1, by omega⟩
-    let s_bot : Fin (2 * r + 3) := ⟨r + 2 + k.1, by omega⟩
-    -- Cut 1: cut `D` by `R (ord s_top)` → `(Top_k, Bot_k)`.
-    obtain ⟨L_top, L_bot, Top_k, Bot_k, hLt_cyc, hLb_cyc, hTop_real, hBot_real, _, ⟨hBot_len, hBot_lab⟩,
-        hLt_mem, hLb_mem, hTop_on, hBot_on, hsub_top, hsub_bot, hcov_1, hdisj_1,
-        ⟨hLb_len, hLb_get1, hLb_get2⟩⟩ := hcut_D s_top
-    -- Every `R (ord s')` with `s_top < s'` has all internal vertices in `InStrictInner Bot_k`!
-    have hbelow_top : ∀ (s' : Fin (2 * r + 3)), s_top.1 < s'.1 →
-        ∀ (m : ℕ) (hm : m ≤ (R (ord s')).length), 0 < m → m < (R (ord s')).length →
-          Γ.InStrictInner Bot_k ((R (ord s')).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega)) := by
-      intro s' hs' m hm hm0 hmL
-      have hi' := (hiD_anti s_top s' hs').1
-      have hne : ord s' ≠ ord s_top := fun h => by have := congrArg Fin.val (hord_inj h); omega
-      have hdisj' : ∀ x ∈ (R (ord s')).support, x ∉ (R (ord s_top)).support := fun x hx1 hx2 =>
-        hQ_disj _ _ hne x ((hR_spec (ord s')).2.2.2.1 x hx1) ((hR_spec (ord s_top)).2.2.2.1 x hx2)
-      have hside := chord_split_path_side hLD_cyc hD_real hTop_real hBot_real hD_on hTop_on hBot_on
-        (lt_of_lt_of_le (hiD_lt s_top) (hjD_ge s_top)) (hjD_lt s_top)
-        ((hiD_eq s_top).symm ▸ SimpleGraph.Walk.start_mem_support _)
-        ((hjD_eq s_top).symm ▸ SimpleGraph.Walk.end_mem_support _)
-        hLt_mem hLb_mem hsub_top hsub_bot hcov_1 hdisj_1
-        (R (ord s')) (hR_len_ge2 (ord s')) hdisj' (hR_int_in_D (ord s'))
-        (hiD_len s') (hjD_lt s') (hiD_eq s') (hjD_eq s')
-      exact ((hside.2 (Or.inl hi')).2 m hm hm0 hmL).1
-    -- Every `R (ord s')` with `s' < s_top` is COMPLETELY outside `InClosedInner Bot_k`!
-    have habove_top : ∀ (s' : Fin (2 * r + 3)), s'.1 < s_top.1 →
-        ∀ v ∈ (R (ord s')).support, ¬ Γ.InClosedInner Bot_k v := by
-      intro s' hs' v hv
-      have hi' := (hiD_anti s' s_top hs').1
-      have hj' := (hjD_mono s' s_top hs').1
-      have hne : ord s' ≠ ord s_top := fun h => by have := congrArg Fin.val (hord_inj h); omega
-      have hdisj' : ∀ x ∈ (R (ord s')).support, x ∉ (R (ord s_top)).support := fun x hx1 hx2 =>
-        hQ_disj _ _ hne x ((hR_spec (ord s')).2.2.2.1 x hx1) ((hR_spec (ord s_top)).2.2.2.1 x hx2)
-      have hside := chord_split_path_side hLD_cyc hD_real hTop_real hBot_real hD_on hTop_on hBot_on
-        (lt_of_lt_of_le (hiD_lt s_top) (hjD_ge s_top)) (hjD_lt s_top)
-        ((hiD_eq s_top).symm ▸ SimpleGraph.Walk.start_mem_support _)
-        ((hjD_eq s_top).symm ▸ SimpleGraph.Walk.end_mem_support _)
-        hLt_mem hLb_mem hsub_top hsub_bot hcov_1 hdisj_1
-        (R (ord s')) (hR_len_ge2 (ord s')) hdisj' (hR_int_in_D (ord s'))
-        (hiD_len s') (hjD_lt s') (hiD_eq s') (hjD_eq s')
-      obtain ⟨m, hm, rfl⟩ := List.mem_iff_getElem.mp hv
-      have hm_le : m ≤ (R (ord s')).length := by rw [SimpleGraph.Walk.length_support] at hm; omega
-      by_cases hm0 : m = 0
-      · subst hm0; rw [walk_support_zero]
-        have hnot_Lb : uR (ord s') ∉ L_bot := by
-          intro h
-          rcases (hLb_mem _).mp h with ⟨idx, hidx, hrng, heq⟩ | hRtop
-          · have hnd := List.nodup_iff_injective_getElem.mp hLD_cyc.2.1
-            have := Fin.mk.inj (hnd (a₁ := ⟨iD s', hiD_len s'⟩) (a₂ := ⟨idx, hidx⟩) ((hiD_eq s').trans heq))
-            have := hiD_lt s'; have := hjD_ge s_top; omega
-          · exact hdisj' _ (SimpleGraph.Walk.start_mem_support _) hRtop
-        rintro (hon | ⟨_, _, x, hlabx, hinx⟩)
-        · exact hnot_Lb ((hBot_on _).mp hon)
-        · -- `uR (ord s') ∈ OnCycleVert D` cannot lie in `InStrictInner Bot_k`!
-          have ⟨c0, hc0, hlc0⟩ : Γ.OnCycleVert D (uR (ord s')) := (hD_on _).mpr ((hiD_eq s') ▸ List.getElem_mem _)
-          have htwo := Map.cycle_two_sides Γ.map_valid.1.1 Γ.map_sphere hD_real.1
-          rcases htwo.2.2 c0 hc0 Γ.outerFace with hout | hout
-          · exact hsub_bot c0 (Γ.inStrictInner_forall hBot_real.1 ⟨⟨x, hlabx⟩, fun h => hnot_Lb ((hBot_on _).mp h), x, hlabx, hinx⟩ hlc0) hout
-          · exact hsub_bot (Γ.map.t2 c0) (Γ.inStrictInner_forall hBot_real.1 ⟨⟨x, hlabx⟩, fun h => hnot_Lb ((hBot_on _).mp h), x, hlabx, hinx⟩ ((Γ.map_valid.1.2.1 c0).2.trans hlc0)) hout
-      · by_cases hmL : m = (R (ord s')).length
-        · subst hmL; rw [walk_support_last]
-          have hnot_Lb : wR (ord s') ∉ L_bot := by
-            intro h
-            rcases (hLb_mem _).mp h with ⟨idx, hidx, hrng, heq⟩ | hRtop
-            · have hnd := List.nodup_iff_injective_getElem.mp hLD_cyc.2.1
-              have := Fin.mk.inj (hnd (a₁ := ⟨jD s', hjD_lt s'⟩) (a₂ := ⟨idx, hidx⟩) ((hjD_eq s').trans heq))
-              have := hiD_lt s_top; have := hjD_ge s'; omega
-            · exact hdisj' _ (SimpleGraph.Walk.end_mem_support _) hRtop
-          rintro (hon | ⟨_, _, x, hlabx, hinx⟩)
-          · exact hnot_Lb ((hBot_on _).mp hon)
-          · have ⟨c0, hc0, hlc0⟩ : Γ.OnCycleVert D (wR (ord s')) := (hD_on _).mpr ((hjD_eq s') ▸ List.getElem_mem _)
-            have htwo := Map.cycle_two_sides Γ.map_valid.1.1 Γ.map_sphere hD_real.1
-            rcases htwo.2.2 c0 hc0 Γ.outerFace with hout | hout
-            · exact hsub_bot c0 (Γ.inStrictInner_forall hBot_real.1 ⟨⟨x, hlabx⟩, fun h => hnot_Lb ((hBot_on _).mp h), x, hlabx, hinx⟩ hlc0) hout
-            · exact hsub_bot (Γ.map.t2 c0) (Γ.inStrictInner_forall hBot_real.1 ⟨⟨x, hlabx⟩, fun h => hnot_Lb ((hBot_on _).mp h), x, hlabx, hinx⟩ ((Γ.map_valid.1.2.1 c0).2.trans hlc0)) hout
-        · exact ((hside.1 ⟨hi', lt_of_lt_of_le (hiD_lt s') (hjD_ge s_top)⟩).2 m hm_le (by omega) (by omega)).2
-    -- Cut 2: cut `Bot_k` by `(R (ord s_bot)).reverse` between `idx_w := jD s_bot - jD s_top` and
-    -- `idx_u := (L_D.length - jD s_top) + iD s_bot` to get `Mid_k := C₂`!
-    have htb_lt : s_top.1 < s_bot.1 := by dsimp only [s_top, s_bot]; omega
-    have hi_tb : iD s_bot < iD s_top := (hiD_anti s_top s_bot htb_lt).1
-    have hj_tb : jD s_top < jD s_bot := (hjD_mono s_top s_bot htb_lt).1
-    let idx_w := jD s_bot - jD s_top
-    let idx_u := (L_D.length - jD s_top) + iD s_bot
-    have hidx_wu : idx_w < idx_u := by have := hjD_lt s_bot; omega
-    have hidx_u_lt : idx_u < L_bot.length := by
-      have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega
-    have hw_Lb : L_bot[idx_w]'(by omega) = wR (ord s_bot) := by
-      have h1 := hLb_get1 idx_w (by have := hjD_lt s_bot; have := hiD_lt s_top; have := hjD_ge s_top; omega)
-      have hmod : (jD s_top + idx_w) % L_D.length = jD s_bot := by
-        rw [show jD s_top + idx_w = jD s_bot by omega, Nat.mod_eq_of_lt (hjD_lt s_bot)]
-      rw [h1]; simpa only [hmod] using hjD_eq s_bot
-    have hu_Lb : L_bot[idx_u]'hidx_u_lt = uR (ord s_bot) := by
-      have h1 := hLb_get1 idx_u (by have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; omega)
-      have hmod : (jD s_top + idx_u) % L_D.length = iD s_bot := by
-        have := hjD_lt s_top
-        rw [show jD s_top + idx_u = iD s_bot + L_D.length by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (hiD_len s_bot)]
-      rw [h1]; simpa only [hmod] using hiD_eq s_bot
-    let γ_bot := (R (ord s_bot)).reverse.copy hw_Lb.symm hu_Lb.symm
-    have hγb_path : γ_bot.IsPath := SimpleGraph.Walk.IsPath.mk'
-      (by simpa [γ_bot, SimpleGraph.Walk.support_copy] using (hR_spec (ord s_bot)).2.2.1.reverse.support_nodup)
-    have hγb_supp : ∀ x, x ∈ γ_bot.support ↔ x ∈ (R (ord s_bot)).support := fun x => by
-      simp [γ_bot, SimpleGraph.Walk.support_copy, SimpleGraph.Walk.support_reverse]
-    have hγb_int : ∀ x ∈ γ_bot.support.tail.dropLast, x ∉ L_bot := by
-      intro x hx hxL
-      rw [SimpleGraph.Walk.support_copy] at hx
-      obtain ⟨hxR, hne1, hne2⟩ := (walk_mem_tail_dropLast_iff_ne (R (ord s_bot)).reverse (hR_spec (ord s_bot)).2.2.1.reverse).mp hx
-      rw [SimpleGraph.Walk.support_reverse, List.mem_reverse] at hxR
-      obtain ⟨m, hm, rfl⟩ := List.mem_iff_getElem.mp hxR
-      have hm_le : m ≤ (R (ord s_bot)).length := by rw [SimpleGraph.Walk.length_support] at hm; omega
-      have hm0 : 0 < m := Nat.pos_of_ne_zero fun h => by subst h; exact hne2 (walk_support_zero _)
-      have hmL : m < (R (ord s_bot)).length := Nat.lt_of_le_of_ne hm_le fun h => by subst h; exact hne1 (walk_support_last _)
-      exact (hbelow_top s_bot htb_lt m hm_le hm0 hmL).2.1 ((hBot_on _).mpr hxL)
-    have hγb_edges : ∀ e ∈ γ_bot.edges, ¬ PlaneGraph.vCycleHasEdge L_bot e ∧
-        ∀ z : Fin Γ.map.F, Γ.flagOfEdge e z → Γ.InsideFlag Bot_k z := by
-      intro e he
-      have he' : e ∈ (R (ord s_bot)).edges := by simpa [γ_bot, SimpleGraph.Walk.edges_copy, SimpleGraph.Walk.edges_reverse] using he
-      obtain ⟨m, hm, rfl⟩ := walk_edge_to_idx (R (ord s_bot)) he'
-      have hlen2 := hR_len_ge2 (ord s_bot)
-      have hin_pt : ∃ u' v', s((R (ord s_bot)).support[m]'(by rw [SimpleGraph.Walk.length_support]; omega),
-          (R (ord s_bot)).support[m + 1]'(by rw [SimpleGraph.Walk.length_support]; omega)) = s(u', v') ∧
-          Γ.InStrictInner Bot_k u' := by
-        by_cases hm0 : 0 < m
-        · exact ⟨_, _, rfl, hbelow_top s_bot htb_lt m (by omega) hm0 hm⟩
-        · exact ⟨_, _, Sym2.eq_swap, hbelow_top s_bot htb_lt (m + 1) (by omega) (by omega) (by omega)⟩
-      obtain ⟨u', v', huv_eq, hu'_in⟩ := hin_pt
-      constructor
-      · rintro ⟨i, hi, heL⟩
-        have heq := huv_eq.symm.trans heL; rw [Sym2.eq_iff] at heq
-        rcases heq with ⟨rfl, _⟩ | ⟨rfl, _⟩
-        · exact hu'_in.2.1 ((hBot_on _).mpr (List.getElem_mem hi))
-        · exact hu'_in.2.1 ((hBot_on _).mpr (List.getElem_mem (Nat.mod_lt (i + 1) (Nat.lt_of_lt_of_le (by decide : 0 < 3) hLb_cyc.1))))
-      · rintro z ⟨hreal_z, a, b, ha, hb, hab⟩
-        have heq := huv_eq.symm.trans hab; rw [Sym2.eq_iff] at heq
-        have hdisj : (Γ.map.lab z = some u' ∧ Γ.map.lab (Γ.map.t0 z) = some v') ∨
-            (Γ.map.lab z = some v' ∧ Γ.map.lab (Γ.map.t0 z) = some u') := by
-          rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-          · exact Or.inl ⟨ha, hb⟩
-          · exact Or.inr ⟨ha, hb⟩
-        exact (Γ.insideFlag_of_endpoint_inStrictInner hBot_real.1 hu'_in hreal_z hdisj).2
-    obtain ⟨L_low, L_mid, Low_k, Mid_k, _, hLm_cyc, hLow_real, hMid_real, _, ⟨hMid_len, hMid_lab⟩,
-        hLlow_mem, hLmid_mem, hLow_on, hMid_on, hsub_low, hsub_mid, hcov_2, hdisj_2, _, _, _, _, _, _⟩ :=
-      Γ.split_realCycle_by_chord hLb_cyc hBot_real hBot_len hBot_lab hidx_wu hidx_u_lt γ_bot hγb_path hγb_int
-        (fun e he => (hγb_edges e he).1) (fun e he z hz => (hγb_edges e he).2 z hz)
-    -- Every vertex of `L_mid` lies in `P0 ∪ PL ∪ R s_top ∪ R s_bot` AND in rows `[r_lo, r_hi]`!
-    have hLmid_info : ∀ v ∈ L_mid,
-        (v ∈ P0.support ∨ v ∈ PL.support ∨ v ∈ (R (ord s_top)).support ∨ v ∈ (R (ord s_bot)).support) ∧
-        (∃ rw cl : Fin q, r_lo ≤ rw.1 ∧ rw.1 ≤ r_hi ∧ v ∈ W.cell rw cl) := by
-      intro v hv
-      rcases (hLmid_mem v).mp hv with ⟨idx, hidx, hrng, rfl⟩ | hvγ
-      · by_cases hlt1 : idx ≤ idx_w
-        · -- `L_bot[idx] = L_D[jD s_top + idx]`, with `jD s_top ≤ jD s_top + idx ≤ jD s_bot` → on `PL`!
-          have hget := hLb_get1 idx (by have := hjD_lt s_bot; have := hiD_lt s_top; have := hjD_ge s_top; omega)
-          have hmod : (jD s_top + idx) % L_D.length = jD s_top + idx := Nat.mod_eq_of_lt (by have := hjD_lt s_bot; omega)
-          rw [hget]
-          have heq : L_D[(jD s_top + idx) % L_D.length]'(Nat.mod_lt _ (by have := hLD_cyc.1; omega)) =
-              L_D[jD s_top + idx]'(by have := hjD_lt s_bot; omega) := by congr 1
-          rw [heq]
-          obtain ⟨hPLm, rw, hr1, hr2, hrc⟩ := (hjD_mono s_top s_bot htb_lt).2 (jD s_top + idx) (by have := hjD_lt s_bot; omega) (by omega) (by omega)
-          exact ⟨Or.inr (Or.inl hPLm), rw, cL, hr1, hr2, hrc⟩
-        · by_cases hlt2 : idx < L_D.length - (jD s_top - iD s_top)
-          · -- `idx_u ≤ idx < L_D.length - (jD s_top - iD s_top)`: `L_bot[idx] = L_D[idx - (L_D.length - jD s_top)]`,
-            -- with `iD s_bot ≤ idx - (L_D.length - jD s_top) ≤ iD s_top` → on `P0`!
-            have hget := hLb_get1 idx hlt2
-            have hmod : (jD s_top + idx) % L_D.length = idx - (L_D.length - jD s_top) := by
-              have hge_idx : idx_u ≤ idx := by omega
-              have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top
-              rw [show jD s_top + idx = (idx - (L_D.length - jD s_top)) + L_D.length by omega,
-                Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-            rw [hget]
-            have heq : L_D[(jD s_top + idx) % L_D.length]'(Nat.mod_lt _ (by have := hLD_cyc.1; omega)) =
-                L_D[idx - (L_D.length - jD s_top)]'(by have := hiD_lt s_top; have := hjD_ge s_top; omega) := by congr 1
-            rw [heq]
-            have hge_idx : idx_u ≤ idx := by omega
-            obtain ⟨hP0m, rw, hr1, hr2, hrc⟩ := (hiD_anti s_top s_bot htb_lt).2 (idx - (L_D.length - jD s_top))
-              (by have := hiD_lt s_top; have := hjD_ge s_top; omega) (by omega) (by omega)
-            exact ⟨Or.inl hP0m, rw, c0, hr1, hr2, hrc⟩
-          · -- `L_bot[idx]` lies on `R (ord s_top)`!
-            let t := idx - (L_D.length - (jD s_top - iD s_top))
-            have ht : t < (R (ord s_top)).length := by omega
-            have hget := hLb_get2 t ht
-            have heq_idx : (L_D.length - (jD s_top - iD s_top)) + t = idx := by omega
-            have hv_eq : L_bot[idx]'hidx = (R (ord s_top)).support[t]'(by rw [SimpleGraph.Walk.length_support]; omega) := by
-              simpa only [heq_idx] using hget
-            rw [hv_eq]
-            exact ⟨Or.inr (Or.inr (Or.inl (List.getElem_mem _))),
-              hQ_rows (ord s_top) _ ((hR_spec (ord s_top)).2.2.2.1 _ (List.getElem_mem _))⟩
-      · have hvR := (hγb_supp v).mp hvγ
-        exact ⟨Or.inr (Or.inr (Or.inr hvR)), hQ_rows (ord s_bot) v ((hR_spec (ord s_bot)).2.2.2.1 v hvR)⟩
-    -- Check `v_star ∈ InStrictInner Mid_k`!
-    have hvs_in_Mid : Γ.InStrictInner Mid_k v_star := by
-      have hs_top_mid : s_top.1 < s_mid.1 := by dsimp only [s_top, s_mid]; omega
-      have hs_mid_bot : s_mid.1 < s_bot.1 := by dsimp only [s_mid, s_bot]; omega
-      have hi_tm : iD s_mid < iD s_top := (hiD_anti s_top s_mid hs_top_mid).1
-      have hi_mb : iD s_bot < iD s_mid := (hiD_anti s_mid s_bot hs_mid_bot).1
-      have hj_tm : jD s_top < jD s_mid := (hjD_mono s_top s_mid hs_top_mid).1
-      have hj_mb : jD s_mid < jD s_bot := (hjD_mono s_mid s_bot hs_mid_bot).1
-      let i_mid_Lb := (L_D.length - jD s_top) + iD s_mid
-      let j_mid_Lb := jD s_mid - jD s_top
-      have hi_mid_eq : L_bot[i_mid_Lb]'(by have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega) = uR (ord s_mid) := by
-        have h1 := hLb_get1 i_mid_Lb (by have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; omega)
-        have hmod : (jD s_top + i_mid_Lb) % L_D.length = iD s_mid := by
-          have := hjD_lt s_top
-          rw [show jD s_top + i_mid_Lb = iD s_mid + L_D.length by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (hiD_len s_mid)]
-        rw [h1]; simpa only [hmod] using hiD_eq s_mid
-      have hj_mid_eq : L_bot[j_mid_Lb]'(by have := hjD_lt s_mid; have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega) = wR (ord s_mid) := by
-        have h1 := hLb_get1 j_mid_Lb (by have := hjD_lt s_mid; have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; omega)
-        have hmod : (jD s_top + j_mid_Lb) % L_D.length = jD s_mid := by
-          rw [show jD s_top + j_mid_Lb = jD s_mid by omega, Nat.mod_eq_of_lt (hjD_lt s_mid)]
-        rw [h1]; simpa only [hmod] using hjD_eq s_mid
-      have hne_mb : ord s_mid ≠ ord s_bot := fun h => by have := congrArg Fin.val (hord_inj h); omega
-      have hdisj_mb : ∀ x ∈ (R (ord s_mid)).support, x ∉ γ_bot.support := fun x hx1 hx2 =>
-        hQ_disj _ _ hne_mb x ((hR_spec (ord s_mid)).2.2.2.1 x hx1) ((hR_spec (ord s_bot)).2.2.2.1 x ((hγb_supp x).mp hx2))
-      have hside := chord_split_path_side hLb_cyc hBot_real hLow_real hMid_real hBot_on hLow_on hMid_on
-        hidx_wu hidx_u_lt
-        (SimpleGraph.Walk.start_mem_support γ_bot) (SimpleGraph.Walk.end_mem_support γ_bot)
-        hLlow_mem hLmid_mem hsub_low hsub_mid hcov_2 hdisj_2
-        (R (ord s_mid)) (hR_len_ge2 (ord s_mid)) hdisj_mb (hbelow_top s_mid hs_top_mid)
-        (by have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega)
-        (by have := hjD_lt s_mid; have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega)
-        hi_mid_eq hj_mid_eq
-      obtain ⟨mv, hmv, hv_eq⟩ := List.mem_iff_getElem.mp hvs_Rmid
-      have hmv_le : mv ≤ (R (ord s_mid)).length := by rw [SimpleGraph.Walk.length_support] at hmv; omega
-      have hmv0 : 0 < mv := Nat.pos_of_ne_zero fun h => by
-        subst h; exact hvs_notP ⟨0, by omega⟩ ((hv_eq.symm.trans (walk_support_zero _)) ▸ (hR_spec (ord s_mid)).1)
-      have hmvL : mv < (R (ord s_mid)).length := Nat.lt_of_le_of_ne hmv_le fun h => by
-        subst h; exact hvs_notP ⟨2 * r + 3, by omega⟩ ((hv_eq.symm.trans (walk_support_last _)) ▸ (hR_spec (ord s_mid)).2.1)
-      exact hv_eq ▸ ((hside.2 (Or.inr (by dsimp only [i_mid_Lb, idx_u]; omega))).2 mv hmv_le hmv0 hmvL).1
-    -- Check every `R (ord s')` with `s' < s_top ∨ s_bot < s'` is COMPLETELY outside `InClosedInner Mid_k`!
-    have hexcl_Mid : ∀ s' : Fin (2 * r + 3), (s'.1 < r - k.1 ∨ r + 2 + k.1 < s'.1) →
-        ∀ v ∈ (R (ord s')).support, ¬ Γ.InClosedInner Mid_k v := by
-      intro s' hs' v hv hcl
-      have hcl_Bot : Γ.InClosedInner Bot_k v := by
-        rcases hcl with hon | ⟨_, _, x, hlabx, hinx⟩
-        · obtain ⟨x, hlabx, hinx⟩ := Γ.exists_insideFlag_of_onCycleVert hMid_real hon
-          by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno hlabx (hsub_mid x hinx)
-        · by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno hlabx (hsub_mid x hinx)
-      rcases hs' with hlt_top | hgt_bot
-      · exact habove_top s' hlt_top v hv hcl_Bot
-      · -- `s_bot < s'`: `R (ord s')` has `idx_w < j_s'_Lb < i_s'_Lb < idx_u`, so it lies strictly inside `Low_k`!
-        have hs_ts' : s_top.1 < s'.1 := lt_trans htb_lt hgt_bot
-        have hi_bs' : iD s' < iD s_bot := (hiD_anti s_bot s' hgt_bot).1
-        have hj_bs' : jD s_bot < jD s' := (hjD_mono s_bot s' hgt_bot).1
-        let i_s'_Lb := (L_D.length - jD s_top) + iD s'
-        let j_s'_Lb := jD s' - jD s_top
-        have hi_s'_eq : L_bot[i_s'_Lb]'(by have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega) = uR (ord s') := by
-          have h1 := hLb_get1 i_s'_Lb (by have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; omega)
-          have hmod : (jD s_top + i_s'_Lb) % L_D.length = iD s' := by
-            have := hjD_lt s_top
-            rw [show jD s_top + i_s'_Lb = iD s' + L_D.length by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (hiD_len s')]
-          rw [h1]; simpa only [hmod] using hiD_eq s'
-        have hj_s'_eq : L_bot[j_s'_Lb]'(by have := hjD_lt s'; have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega) = wR (ord s') := by
-          have h1 := hLb_get1 j_s'_Lb (by have := hjD_lt s'; have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; omega)
-          have hmod : (jD s_top + j_s'_Lb) % L_D.length = jD s' := by
-            rw [show jD s_top + j_s'_Lb = jD s' by omega, Nat.mod_eq_of_lt (hjD_lt s')]
-          rw [h1]; simpa only [hmod] using hjD_eq s'
-        have hne_bs' : ord s' ≠ ord s_bot := fun h => by
-          have := congrArg Fin.val (hord_inj h); dsimp only [s_bot] at this; omega
-        have hdisj_bs' : ∀ x ∈ (R (ord s')).support, x ∉ γ_bot.support := fun x hx1 hx2 =>
-          hQ_disj _ _ hne_bs' x ((hR_spec (ord s')).2.2.2.1 x hx1) ((hR_spec (ord s_bot)).2.2.2.1 x ((hγb_supp x).mp hx2))
-        have hside := chord_split_path_side hLb_cyc hBot_real hLow_real hMid_real hBot_on hLow_on hMid_on
-          hidx_wu hidx_u_lt
-          (SimpleGraph.Walk.start_mem_support γ_bot) (SimpleGraph.Walk.end_mem_support γ_bot)
-          hLlow_mem hLmid_mem hsub_low hsub_mid hcov_2 hdisj_2
-          (R (ord s')) (hR_len_ge2 (ord s')) hdisj_bs' (hbelow_top s' hs_ts')
-          (by have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega)
-          (by have := hjD_lt s'; have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega)
-          hi_s'_eq hj_s'_eq
-        obtain ⟨m, hm, rfl⟩ := List.mem_iff_getElem.mp hv
-        have hm_le : m ≤ (R (ord s')).length := by rw [SimpleGraph.Walk.length_support] at hm; omega
-        have hnot_Mid_end : ∀ idx_e (hidx_e : idx_e < L_bot.length), idx_w < idx_e → idx_e < idx_u →
-            L_bot[idx_e]'hidx_e ∉ γ_bot.support → ¬ Γ.InClosedInner Mid_k (L_bot[idx_e]'hidx_e) := by
-          intro idx_e hidx_e he1 he2 hnotg hcl_e
-          have hnot_Lm : L_bot[idx_e]'hidx_e ∉ L_mid := by
-            intro hm'
-            rcases (hLmid_mem _).mp hm' with ⟨j', hj', hjrng, heq⟩ | hgm
-            · have hnd := List.nodup_iff_injective_getElem.mp hLb_cyc.2.1
-              have := Fin.mk.inj (hnd (a₁ := ⟨idx_e, hidx_e⟩) (a₂ := ⟨j', hj'⟩) heq); omega
-            · exact hnotg hgm
-          rcases hcl_e with hon | ⟨_, _, x, hlabx, hinx⟩
-          · exact hnot_Lm ((hMid_on _).mp hon)
-          · have ⟨c0, hc0, hlc0⟩ : Γ.OnCycleVert Bot_k (L_bot[idx_e]'hidx_e) := (hBot_on _).mpr (List.getElem_mem hidx_e)
-            have htwo := Map.cycle_two_sides Γ.map_valid.1.1 Γ.map_sphere hBot_real.1
-            rcases htwo.2.2 c0 hc0 Γ.outerFace with hout | hout
-            · exact hsub_mid c0 (Γ.inStrictInner_forall hMid_real.1 ⟨⟨x, hlabx⟩, fun h => hnot_Lm ((hMid_on _).mp h), x, hlabx, hinx⟩ hlc0) hout
-            · exact hsub_mid (Γ.map.t2 c0) (Γ.inStrictInner_forall hMid_real.1 ⟨⟨x, hlabx⟩, fun h => hnot_Lm ((hMid_on _).mp h), x, hlabx, hinx⟩ ((Γ.map_valid.1.2.1 c0).2.trans hlc0)) hout
-        by_cases hm0 : m = 0
-        · subst hm0; rw [walk_support_zero] at hcl
-          exact hnot_Mid_end i_s'_Lb (by have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega)
-            (by have := hjD_lt s_bot; dsimp only [i_s'_Lb, idx_w]; omega)
-            (by dsimp only [i_s'_Lb, idx_u]; omega)
-            (hi_s'_eq.symm ▸ hdisj_bs' _ (SimpleGraph.Walk.start_mem_support _)) (hi_s'_eq.symm ▸ hcl)
-        · by_cases hmL : m = (R (ord s')).length
-          · subst hmL; rw [walk_support_last] at hcl
-            exact hnot_Mid_end j_s'_Lb (by have := hjD_lt s'; have := hjD_lt s_top; have := hiD_lt s_top; have := hjD_ge s_top; have := hR_len_ge2 (ord s_top); omega)
-              (by dsimp only [j_s'_Lb, idx_w]; omega)
-              (by have := hjD_lt s'; dsimp only [j_s'_Lb, idx_u]; omega)
-              (hj_s'_eq.symm ▸ hdisj_bs' _ (SimpleGraph.Walk.end_mem_support _)) (hj_s'_eq.symm ▸ hcl)
-          · exact ((hside.1 ⟨by have := hjD_lt s_bot; dsimp only [i_s'_Lb, idx_w]; omega,
-              by dsimp only [i_s'_Lb, idx_u]; omega⟩).2 m hm_le (by omega) (by omega)).2 hcl
-    -- Now apply `exists_fourWall_cycle` to `Mid_k` with `P_L := P (r + 1 - k)` and `P_R := P (r + 2 + k)`!
-    let cLk := j ⟨r + 1 - k.1, by omega⟩
-    let cRk := j ⟨r + 2 + k.1, by omega⟩
-    have hv00_Mid : ∃ v₀ ∈ W.ambient.cell ⟨0, by omega⟩ ⟨0, by omega⟩, ¬ Γ.InClosedInner Mid_k v₀ := by
-      obtain ⟨v₀, hv₀⟩ := W.ambient.cell_nonempty ⟨0, by omega⟩ ⟨0, by omega⟩
-      refine ⟨v₀, hv₀, ?_⟩
-      rintro (hon | ⟨_, _, x, hlabx, hinx⟩)
-      · obtain ⟨rw, cl, _, _, hvc⟩ := (hLmid_info v₀ ((hMid_on v₀).mp hon)).2
-        exact Finset.disjoint_left.mp (W.ambient.cell_disj _ _ _ _
-          (by intro h; have := congrArg (fun p => p.1.1) h; dsimp only at this; omega)) hv₀ hvc
-      · exact Γ.not_insideFlag_of_not_inClosedInner (hv00_out_D v₀ hv₀) hlabx (hsub_bot x (hsub_mid x hinx))
-    have hcLk_gt0 : 0 < cLk.1 := by have := hj_mono ⟨0, by omega⟩ ⟨r + 1 - k.1, by omega⟩ (by dsimp only; omega); omega
-    have hcLk_cs : cLk.1 < c_s.1 := by
-      by_cases hk0 : k.1 = 0
-      · have heq : (⟨r + 1 - k.1, by omega⟩ : Fin (2 * r + 4)) = ⟨r + 1, by omega⟩ := Fin.ext (by dsimp only; omega)
-        dsimp only [cLk, c_s]; rw [heq]; omega
-      · have := hj_mono ⟨r + 1 - k.1, by omega⟩ ⟨r + 1, by omega⟩ (by dsimp only; omega); dsimp only [cLk, c_s]; omega
-    have hcs_cRk : c_s.1 < cRk.1 := by
-      have := hj_mono ⟨r + 1, by omega⟩ ⟨r + 2 + k.1, by omega⟩ (by dsimp only; omega); dsimp only [cRk, c_s]; omega
-    have hcRk_ltq : cRk.1 + 1 < q := by
-      have := hj_mono ⟨r + 2 + k.1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega); omega
-    obtain ⟨L_k, C_k, _, hCk_real, hCk_on, hCk_vs, hCk_inMid, hCk_sub, hCk_box⟩ :=
-      W.exists_fourWall_cycle hq hr_lo hr_le hr_hi hcLk_gt0 (by omega) hcRk_ltq
-        (P ⟨r + 1 - k.1, by omega⟩) (hP ⟨r + 1 - k.1, by omega⟩)
-        (P ⟨r + 2 + k.1, by omega⟩) (hP ⟨r + 2 + k.1, by omega⟩)
-        (by omega) (by omega) hcLk_cs hcs_cRk hvs_cell
-        hLm_cyc hMid_real hMid_len hMid_lab hMid_on hvs_in_Mid
-        (fun v hv => (hLmid_info v hv).2) hv00_Mid
-    refine ⟨C_k, Mid_k, hCk_real, hMid_real, hCk_vs, ?_, ?_, ?_, hexcl_Mid, ?_⟩
-    · intro v hv
-      obtain ⟨x, hlabx, hinx⟩ := Γ.exists_insideFlag_of_onCycleVert hCk_real hv
-      by_contra hno; exact Γ.not_insideFlag_of_not_inClosedInner hno hlabx (hCk_inMid x hinx)
-    · intro v hv
-      have hvL := (hCk_on v).mp hv
-      obtain ⟨rw, cl, _, _, hcl1, hcl2, hvc⟩ := hCk_box v hvL
-      rcases hCk_sub v hvL with hvMid | hPLk | hPRk
-      · rcases (hLmid_info v hvMid).1 with hP0v | hPLv | hRtop | hRbot
-        · exfalso
-          obtain ⟨r', hr'⟩ := (hP ⟨0, by omega⟩).1.2.1 v hP0v
-          have h0L := hj_mono ⟨0, by omega⟩ ⟨r + 1 - k.1, by omega⟩ (by dsimp only; omega)
-          exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-            (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hvc hr'
-        · exfalso
-          obtain ⟨r', hr'⟩ := (hP ⟨2 * r + 3, by omega⟩).1.2.1 v hPLv
-          have hRL := hj_mono ⟨r + 2 + k.1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega)
-          exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
-            (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hvc hr'
-        · exact Or.inl hRtop
-        · exact Or.inr (Or.inl hRbot)
-      · exact Or.inr (Or.inr (Or.inl hPLk))
-      · exact Or.inr (Or.inr (Or.inr hPRk))
-    · intro v hv; exact hCk_box v ((hCk_on v).mp hv)
-    · intro v hv0 hcl
-      rcases hcl with hon | ⟨_, _, x, hlabx, hinx⟩
-      · obtain ⟨rw, cl, _, _, _, _, hvc⟩ := hCk_box v ((hCk_on v).mp hon)
-        exact Finset.disjoint_left.mp (W.ambient.cell_disj _ _ _ _
-          (by intro h; have := congrArg (fun p => p.1.1) h; dsimp only at this; omega)) hv0 hvc
-      · exact Γ.not_insideFlag_of_not_inClosedInner (hv00_out_D v hv0) hlabx (hsub_bot x (hsub_mid x (hCk_inMid x hinx)))
-  -- Collect `Craw k` and prove pairwise vertex-disjointness in 15 lines!
-  let Craw (k : Fin (r + 1)) : List (Fin Γ.map.F) := (hbuild_k k).choose
-  have hCraw_spec (k : Fin (r + 1)) := (hbuild_k k).choose_spec
+      (fun h => hne_c (congrArg (fun p => p.2.1) h))) hvs_cell hrm
+  have hsh := fun k : Fin (r + 1) => concentric_build_shell W hq r hr_lo hr_le hr_hi j hj_mono hj0 hj_last
+    P hP R (fun a => (hR_spec a).2.2.1) hR_len_ge2 hR_disj hR_rows (fun a => (hR_spec a).1) (fun a => (hR_spec a).2.1)
+    ord hord_inj hLD_cyc hD_real hD_len hD_lab hD_on hv00_out_D iD jD hiD_lt hiD_len hiD_eq hjD_lt hjD_ge hjD_eq
+    hR_int_in_D hiD_anti hjD_mono rfl hvs_Rmid hvs_cell hvs_r1 hvs_r2 hvs_notP k
+  let sh (k : Fin (r + 1)) := (hsh k).choose
+  have hshp (k : Fin (r + 1)) := (hsh k).choose_spec
+  let Craw (k : Fin (r + 1)) := (sh k).C_k
   have hCraw_disj : ∀ k₁ k₂ : Fin (r + 1), k₁ ≠ k₂ → ∀ v, ¬ (Γ.OnCycleVert (Craw k₁) v ∧ Γ.OnCycleVert (Craw k₂) v) := by
     have hlt_disj : ∀ k₁ k₂ : Fin (r + 1), k₁.1 < k₂.1 → ∀ v, ¬ (Γ.OnCycleVert (Craw k₁) v ∧ Γ.OnCycleVert (Craw k₂) v) := by
       intro k₁ k₂ hlt v ⟨hv1, hv2⟩
-      obtain ⟨Mid₁, _, _, _, hC1_inM1, _, hC1_box, hexcl₁, _⟩ := hCraw_spec k₁
-      obtain ⟨_, _, _, _, _, hC2_sub, _, _, _⟩ := hCraw_spec k₂
-      have hv_M1 := hC1_inM1 v hv1
-      obtain ⟨rw, cl, _, _, hcl1, hcl2, hvc⟩ := hC1_box v hv1
-      rcases hC2_sub v hv2 with hRt | hRb | hPL2 | hPR2
-      · exact hexcl₁ ⟨r - k₂.1, by omega⟩ (Or.inl (by dsimp only; omega)) v hRt hv_M1
-      · exact hexcl₁ ⟨r + 2 + k₂.1, by omega⟩ (Or.inr (by dsimp only; omega)) v hRb hv_M1
-      · obtain ⟨r', hr'⟩ := (hP ⟨r + 1 - k₂.1, by omega⟩).1.2.1 v hPL2
+      have hv_M1 := (hshp k₁).C_in_Mid v hv1
+      obtain ⟨rw, cl, _, _, hcl1, hcl2, hvc⟩ := (hshp k₁).C_box v hv1
+      rcases (hshp k₂).C_verts v hv2 with hRt | hRb | hPL2 | hPR2
+      · exact (hshp k₁).excl_Mid ⟨r - k₂.1, by omega⟩ (Or.inl (by dsimp only; omega)) v hRt hv_M1
+      · exact (hshp k₁).excl_Mid ⟨r + 2 + k₂.1, by omega⟩ (Or.inr (by dsimp only; omega)) v hRb hv_M1
+      · obtain ⟨_, hr'⟩ := (hP ⟨r + 1 - k₂.1, by omega⟩).1.2.1 v hPL2
         have hgap := hj_mono ⟨r + 1 - k₂.1, by omega⟩ ⟨r + 1 - k₁.1, by omega⟩ (by dsimp only; omega)
         exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
           (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hvc hr'
-      · obtain ⟨r', hr'⟩ := (hP ⟨r + 2 + k₂.1, by omega⟩).1.2.1 v hPR2
+      · obtain ⟨_, hr'⟩ := (hP ⟨r + 2 + k₂.1, by omega⟩).1.2.1 v hPR2
         have hgap := hj_mono ⟨r + 2 + k₁.1, by omega⟩ ⟨r + 2 + k₂.1, by omega⟩ (by dsimp only; omega)
         exact Finset.disjoint_left.mp (W.cell_disj _ _ _ _
           (by intro h; have := congrArg (fun p => p.2.1) h; dsimp only at this; omega)) hvc hr'
@@ -1693,9 +1750,8 @@ public theorem exists_concentric_cycles_of_crossing_paths {Γ : PlaneGraph} {q :
     rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with hlt | hgt
     · exact hlt_disj k₁ k₂ hlt v hv
     · exact hlt_disj k₂ k₁ hgt v ⟨hv.2, hv.1⟩
-  -- Sort `Craw` into a `Γ.IsConcentric r` sequence!
   obtain ⟨π, _, hconc, hvs_C0⟩ := Γ.exists_concentric_of_disjoint_enclosing r Craw
-    (fun k => (hCraw_spec k).choose_spec.1) hCraw_disj (fun k => (hCraw_spec k).choose_spec.2.2.1)
+    (fun k => (hshp k).rcyc_C) hCraw_disj (fun k => (hshp k).vs_in)
   refine ⟨v_star, fun k => Craw (π k),
     ⟨ord s_mid, (hR_spec (ord s_mid)).2.2.2.1 v_star hvs_Rmid⟩,
     hvs_notP,
@@ -1703,19 +1759,18 @@ public theorem exists_concentric_cycles_of_crossing_paths {Γ : PlaneGraph} {q :
       by have := hj_mono ⟨0, by omega⟩ ⟨r + 1, by omega⟩ (by dsimp only; omega); dsimp only [c_s]; omega,
       by have := hj_mono ⟨r + 1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega); dsimp only [c_s]; omega,
       hvs_cell⟩,
-    hconc, hvs_C0, ?_, ?_, ?_⟩
+    hconc, hvs_C0, ?_, ?_, fun k => (hshp (π k)).v00_out⟩
   · intro k v hv
-    rcases (hCraw_spec (π k)).choose_spec.2.2.2.2.1 v hv with h1 | h2 | h3 | h4
+    rcases (hshp (π k)).C_verts v hv with h1 | h2 | h3 | h4
     · exact Or.inl ⟨ord ⟨r - (π k).1, by omega⟩, (hR_spec _).2.2.2.1 v h1⟩
     · exact Or.inl ⟨ord ⟨r + 2 + (π k).1, by omega⟩, (hR_spec _).2.2.2.1 v h2⟩
     · exact Or.inr ⟨⟨r + 1 - (π k).1, by omega⟩, h3⟩
     · exact Or.inr ⟨⟨r + 2 + (π k).1, by omega⟩, h4⟩
   · intro k v hv
-    obtain ⟨rw, cl, hr1, hr2, hc1, hc2, hvc⟩ := (hCraw_spec (π k)).choose_spec.2.2.2.2.2.1 v hv
+    obtain ⟨rw, cl, hr1, hr2, hc1, hc2, hvc⟩ := (hshp (π k)).C_box v hv
     have h0L := hj_mono ⟨0, by omega⟩ ⟨r + 1 - (π k).1, by omega⟩ (by dsimp only; omega)
     have hRL := hj_mono ⟨r + 2 + (π k).1, by omega⟩ ⟨2 * r + 3, by omega⟩ (by dsimp only; omega)
     exact ⟨rw, cl, hr1, hr2, by omega, by omega, hvc⟩
-  · intro k; exact (hCraw_spec (π k)).choose_spec.2.2.2.2.2.2.2
 
 end Workspace
 

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.Defs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Basic properties of rows, folios and terminal partitions

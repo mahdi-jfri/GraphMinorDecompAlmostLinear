@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereTopLemmas
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d): Views of the Tables for the Calls of `lhRunSphereBack`

@@ -7,6 +7,8 @@ public import MinorDecomp.Dyn.WramRefineDriverClear
 
 import Mathlib.Tactic.Linarith
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # The back of `refRefine`: graft, rebuild and clearing
@@ -213,7 +215,13 @@ def refBackCost (Kg K₁ K₂ : ℕ) (d : RefBackIn) : ℕ :=
       (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates + dynEllAut d.g.k + 2) + 1) +
     40 * d.xToV.length + 500
 
-set_option maxHeartbeats 2000000 in
+private lemma bk_se_hide_Q {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Q' : Outcome → Regs → Assn, (Q' = Q ∧ True) → SE w p names l c Hs s Q') :
+    SE w p names l c Hs s Q :=
+  h Q ⟨rfl, trivial⟩
+
+set_option maxHeartbeats 1000000 in
 /-- `refRefineBack` meets `refRefineBackSpec`. The closure rebuild and the witness rebuild run
 with automata that depend on the input, so their hypotheses have one constant for all of them
 (`witPrefixMod_meetsO`). -/
@@ -243,6 +251,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hstL⟩ := hv.clRep.wellSized
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hwL⟩ := hv.witRep.wellSized
   obtain ⟨hxPL, hxLL, hxRL, hxBL, hxGL, hxSL, -⟩ := hp.ds_exp
+  apply bk_se_hide_Q; intro Qpost hQpost
   unfold refCoreArrays
   rw [hk]
   sep_apply (show Assn.list d.g.h.pEdges d.g.a.edges * Assn.list d.g.h.pClState d.g.a.clState *
@@ -362,10 +371,9 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
     hreb (hcl (leanSmallClosureC d.g.k))
     (hwit (dynEllAut d.g.k) d.numColors d.s.n d.s.colorMask
       (witnessDTA (dynEllAut d.g.k) d.numColors d.φ))
-  sep_apply (show Assn.block d.g.hpX (3 * (d.g.h.ell_aut + 1) +
-      max (clAutWrapScrWords (leanSmallClosureC d.g.k) (dynEllAut d.g.k))
-        (witEvalScrWords (dynEllAut d.g.k))) =
-    Assn.block d.g.hpX (RefRebuildIn.scrSize (⟨⟨d.g.h.cap, d.g.h.ell_aut, d.g.h.Scl,
+  let rbIn : RefRebuildIn ClosureState (WitnessStateOf (dynEllAut d.g.k)
+      (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates) :=
+    ⟨⟨d.g.h.cap, d.g.h.ell_aut, d.g.h.Scl,
         clAutWrapScrWords (leanSmallClosureC d.g.k) (dynEllAut d.g.k), ord, a'.par, a'.left,
         a'.right, a'.bagLen, a'.bag, a'.edges, ⟨a'.height, d.g.a.size, d.g.a.cmp, d.g.a.clState⟩,
         refHbOf D' nid', refQOf nid' (refClRun d.g.k hAT' hbin') ∅,
@@ -374,21 +382,12 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
       refQOf nid' (refWitRun d.g.k d.s.colorMask d.φ hAT' hbin')
         (refWitQ0 (dynEllAut d.g.k) d.numColors d.φ),
       witCtxList (dynEllAut d.g.k) d.s.n d.numColors d.s.colorMask
-        (witnessDTA (dynEllAut d.g.k) d.numColors d.φ)⟩ :
-      RefRebuildIn ClosureState (WitnessStateOf (dynEllAut d.g.k)
-        (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates))) from rfl)
-  sep_step from (⟨⟨d.g.h.cap, d.g.h.ell_aut, d.g.h.Scl,
-      clAutWrapScrWords (leanSmallClosureC d.g.k) (dynEllAut d.g.k), ord, a'.par, a'.left,
-      a'.right, a'.bagLen, a'.bag, a'.edges, ⟨a'.height, d.g.a.size, d.g.a.cmp, d.g.a.clState⟩,
-      refHbOf D' nid', refQOf nid' (refClRun d.g.k hAT' hbin') ∅,
-      [leanSmallClosureC d.g.k, dynEllAut d.g.k]⟩,
-    d.g.h.Swit, witEvalScrWords (dynEllAut d.g.k), d.g.a.witState,
-    refQOf nid' (refWitRun d.g.k d.s.colorMask d.φ hAT' hbin')
-      (refWitQ0 (dynEllAut d.g.k) d.numColors d.φ),
-    witCtxList (dynEllAut d.g.k) d.s.n d.numColors d.s.colorMask
-      (witnessDTA (dynEllAut d.g.k) d.numColors d.φ)⟩ :
-    RefRebuildIn ClosureState (WitnessStateOf (dynEllAut d.g.k)
-      (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates)) with hdone
+        (witnessDTA (dynEllAut d.g.k) d.numColors d.φ)⟩
+  sep_apply (show Assn.block d.g.hpX (3 * (d.g.h.ell_aut + 1) +
+      max (clAutWrapScrWords (leanSmallClosureC d.g.k) (dynEllAut d.g.k))
+        (witEvalScrWords (dynEllAut d.g.k))) =
+    Assn.block d.g.hpX (RefRebuildIn.scrSize rbIn) from rfl)
+  sep_step from rbIn with hdone
   rotate_left
   · exact hpreR.1
   · exact hpreR.2
@@ -402,18 +401,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
   sep_step from ((d.xToV, d.g.inX, 0) : List ℕ × List ℕ × ℕ)
   rw [markSetRep_setMarks_zero hmark]
   -- The memory of the post.
-  sep_apply (show Assn.block d.g.hpX (RefRebuildIn.scrSize (⟨⟨d.g.h.cap, d.g.h.ell_aut, d.g.h.Scl,
-        clAutWrapScrWords (leanSmallClosureC d.g.k) (dynEllAut d.g.k), ord, a'.par, a'.left,
-        a'.right, a'.bagLen, a'.bag, a'.edges, ⟨a'.height, d.g.a.size, d.g.a.cmp, d.g.a.clState⟩,
-        refHbOf D' nid', refQOf nid' (refClRun d.g.k hAT' hbin') ∅,
-        [leanSmallClosureC d.g.k, dynEllAut d.g.k]⟩,
-      d.g.h.Swit, witEvalScrWords (dynEllAut d.g.k), d.g.a.witState,
-      refQOf nid' (refWitRun d.g.k d.s.colorMask d.φ hAT' hbin')
-        (refWitQ0 (dynEllAut d.g.k) d.numColors d.φ),
-      witCtxList (dynEllAut d.g.k) d.s.n d.numColors d.s.colorMask
-        (witnessDTA (dynEllAut d.g.k) d.numColors d.φ)⟩ :
-      RefRebuildIn ClosureState (WitnessStateOf (dynEllAut d.g.k)
-        (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates))) =
+  sep_apply (show Assn.block d.g.hpX (RefRebuildIn.scrSize rbIn) =
     Assn.block d.g.hpX (3 * (d.g.h.ell_aut + 1) +
       max (clAutWrapScrWords (leanSmallClosureC d.g.k) (dynEllAut d.g.k))
         (witEvalScrWords (dynEllAut d.g.k))) from rfl)
@@ -460,6 +448,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
         (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates + dynEllAut d.g.k + 2) + 1) := by
     rw [hell]
     exact Nat.mul_le_mul_left _ (Nat.add_le_add_right (Nat.mul_le_mul_right _ hlen) 1)
+  rw [hQpost.1]; clear hQpost
   sep_step -- return
   unfold refCoreArrays
   rw [hk]
@@ -467,6 +456,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
     (⟨a'.par, a'.left, a'.right, a'.bagLen, a'.bag, a'.edges, a'.dep, hL, sL, cL, a'.top, stCl,
       stWit, a'.freeStack⟩ : DynTDArrays), m', D', nid'
   unfold refBackCost
+  dsimp only [rbIn]
   wr_omega
 
 end RefBack

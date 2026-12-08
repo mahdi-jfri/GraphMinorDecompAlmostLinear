@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107LetterHandleRect
 public import MinorDecomp.Nest.Lemma107LetterHandleCyc
 public import MinorDecomp.Nest.Lemma107LetterCrossSetup
 import all MinorDecomp.Nest.Lemma107PlanarTop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The pieces of a handle band exist

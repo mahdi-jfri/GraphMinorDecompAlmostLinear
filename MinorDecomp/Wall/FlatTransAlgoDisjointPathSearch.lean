@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoDisjointSearch
 public import MinorDecomp.Wall.FlatTransAlgoPairEscape
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Realizing a selected disjoint extension path
@@ -142,9 +144,9 @@ theorem flatDisjointPathMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   · exact hp.get (n := "flat_find_disjoint_path")
       (b := fun idx => flatFindDisjointPath (idx "flat_pair_fill")
         (idx "flat_search_disjoint") (idx "flat_find_pair_escape"))
-      (by simp [flatDisjointPathMod])
+      (by first | mem_step | simp [flatDisjointPathMod])
   · exact flatFillBlock_meets (he.get (n := "flat_pair_fill")
-      (b := fun _ => fill) (by simp [flatPairEscapeMod]))
+      (b := fun _ => fill) (by first | mem_step | simp [flatPairEscapeMod]))
   · exact flatDisjointSearchMod_meets hw hs
   · exact flatPairEscapeMod_meets he
 

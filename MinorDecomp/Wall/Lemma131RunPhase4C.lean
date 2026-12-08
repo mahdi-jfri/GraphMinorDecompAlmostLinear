@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131RunPhase4B
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-4C Glue Coordinators (Cycles, Radial paths, Marked Rows, and Output Header) for

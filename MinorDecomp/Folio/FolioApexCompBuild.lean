@@ -10,6 +10,8 @@ public import MinorDecomp.Folio.FolioApexExitMath
 public import WordRAM.Module
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Global Preprocessing and Per-Component Subgraph Builder for the apex-or-folio step of Lemma 14.1
@@ -3633,27 +3635,27 @@ public theorem folioApexCompBuildMod_meets {w : ℕ} {prog : Program} {idx : Str
     Meets w prog (idx "folioApexPrepGlobal") (folioApexPrepGlobalSpec w) ∧
     Meets w prog (idx "folioApexBuildCompGraph") (folioApexBuildCompGraphSpec w) := by
   have hBX := folioApexBuildInX_meets (w := w)
-    (h "folioApexBuildInX" (fun _ => folioApexBuildInX) (by simp [folioApexCompBuildMod]))
+    (h "folioApexBuildInX" (fun _ => folioApexBuildInX) (by first | mem_step | simp [folioApexCompBuildMod]))
   have hEX := folioApexExtractXEdges_meets (w := w)
-    (h "folioApexExtractXEdges" (fun _ => folioApexExtractXEdges) (by simp [folioApexCompBuildMod]))
+    (h "folioApexExtractXEdges" (fun _ => folioApexExtractXEdges) (by first | mem_step | simp [folioApexCompBuildMod]))
   have hBS := folioApexCompBfsScan_meets (w := w)
-    (h "folioApexCompBfsScan" (fun _ => folioApexCompBfsScan) (by simp [folioApexCompBuildMod]))
+    (h "folioApexCompBfsScan" (fun _ => folioApexCompBfsScan) (by first | mem_step | simp [folioApexCompBuildMod]))
   have hBR := folioApexCompBfsRun_meets (w := w)
-    (h "folioApexCompBfsRun" (fun i => folioApexCompBfsRun (i "folioApexCompBfsScan")) (by simp [folioApexCompBuildMod])) hBS
+    (h "folioApexCompBfsRun" (fun i => folioApexCompBfsRun (i "folioApexCompBfsScan")) (by first | mem_step | simp [folioApexCompBuildMod])) hBS
   have hFC := folioApexFindComps_meets (w := w)
-    (h "folioApexFindComps" (fun i => folioApexFindComps (i "folioApexCompBfsRun")) (by simp [folioApexCompBuildMod])) hBR
+    (h "folioApexFindComps" (fun i => folioApexFindComps (i "folioApexCompBfsRun")) (by first | mem_step | simp [folioApexCompBuildMod])) hBR
   have hPG := folioApexPrepGlobal_meets (w := w)
     (h "folioApexPrepGlobal" (fun i =>
       folioApexPrepGlobal (i incName) (i shadowName) (i "folioApexBuildInX") (i "folioApexExtractXEdges") (i "folioApexFindComps"))
-      (by simp [folioApexCompBuildMod])) hInc hShadow hBX hEX hFC
+      (by first | mem_step | simp [folioApexCompBuildMod])) hInc hShadow hBX hEX hFC
   have hDS := folioApexCompDegSum_meets (w := w)
-    (h "folioApexCompDegSum" (fun _ => folioApexCompDegSum) (by simp [folioApexCompBuildMod]))
+    (h "folioApexCompDegSum" (fun _ => folioApexCompDegSum) (by first | mem_step | simp [folioApexCompBuildMod]))
   have hAV := folioApexCompAddVertEdges_meets (w := w)
-    (h "folioApexCompAddVertEdges" (fun _ => folioApexCompAddVertEdges) (by simp [folioApexCompBuildMod]))
+    (h "folioApexCompAddVertEdges" (fun _ => folioApexCompAddVertEdges) (by first | mem_step | simp [folioApexCompBuildMod]))
   have hBC := folioApexBuildCompGraph_meets (w := w)
     (h "folioApexBuildCompGraph" (fun i =>
       folioApexBuildCompGraph (i "folioApexCompDegSum") (i "folioApexCompAddVertEdges"))
-      (by simp [folioApexCompBuildMod])) hDS hAV
+      (by first | mem_step | simp [folioApexCompBuildMod])) hDS hAV
   exact ⟨hPG, hBC⟩
 
 end FolioApexCompBuild

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.CombineAlgoPhase3
 import MinorDecomp.Lean.SBDMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.8: linear-time stitching of torso `k`-lean tree decompositions
@@ -385,26 +386,48 @@ def combineMainSpec (w : ℕ) : Spec CombineMainIn where
     Assn.adj outBagOffP outBagDataP D'.k (cliqBags D') *
     Assn.list outEdgeP (edgeCells D'.treeEdges)
 
-private lemma combine_list_five (h a0 a1 a2 a3 a4 : ℕ) :
-    Assn.list h [a0, a1, a2, a3, a4] =
-      (h ↦ a0) * (h + 1 ↦ a1) * (h + 2 ↦ a2) * (h + 3 ↦ a3) * (h + 4 ↦ a4) := by
-  simp only [Assn.list, mul_one, mul_assoc, Nat.add_assoc]
+@[irreducible] private def cmHold (A : Assn) : Assn := A
+private lemma cmHold_eq (A : Assn) : cmHold A = A := by unfold cmHold; rfl
 
-private lemma combine_list_23 (L : SBDLayout) :
-    Assn.list L.descP L.descList =
-      (L.descP ↦ L.hdrP) * (L.descP + 1 ↦ L.hgL.descP) *
-      (L.descP + 2 ↦ L.nActiveP) * (L.descP + 3 ↦ L.nIsLeafP) *
-      (L.descP + 4 ↦ L.nLeafEdgeP) * (L.descP + 5 ↦ L.nDegP) *
-      (L.descP + 6 ↦ L.nSizeP) * (L.descP + 7 ↦ L.nParEdgeP) *
-      (L.descP + 8 ↦ L.nEdgeHeadP) * (L.descP + 9 ↦ L.teActiveP) *
-      (L.descP + 10 ↦ L.teAdhHeadP) * (L.descP + 11 ↦ L.teAdhLenP) *
-      (L.descP + 12 ↦ L.hNodeP) * (L.descP + 13 ↦ L.hOppP) *
-      (L.descP + 14 ↦ L.hEdgeP) * (L.descP + 15 ↦ L.hPrevP) *
-      (L.descP + 16 ↦ L.hNextP) * (L.descP + 17 ↦ L.hTorsoEP) *
-      (L.descP + 18 ↦ L.aVertP) * (L.descP + 19 ↦ L.aNextP) *
-      (L.descP + 20 ↦ L.vGlobP) * (L.descP + 21 ↦ L.eToHP) *
-      (L.descP + 22 ↦ L.gMarkP) := by
-  simp only [SBDLayout.descList, Assn.list, mul_one, mul_assoc, Nat.add_assoc]
+private lemma SE.cm_repack {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs Hs' : List Assn} (heq : Hs.prod = Hs'.prod) {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : SE w p names l c Hs' s Q) : SE w p names l c Hs s Q := by
+  unfold SE at h ⊢; rwa [heq]
+
+private lemma cm_sbd_hdr (L : SBDLayout) (S : SBDState) :
+    sbdAssn L S = Assn.list L.descP L.descList *
+      Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
+      cmHold (sbdNodeAssn L S * sbdEdgeAssn L S * sbdAdhAssn L S * sbdArenaAssn L S) := by
+  rw [sbdAssn_unfold, cmHold_eq]; ac_rfl
+
+private lemma cm_sbd_work (L : SBDLayout) (S : SBDState) :
+    sbdAssn L S =
+      Assn.list L.nActiveP S.nActive * Assn.list L.nIsLeafP S.nIsLeaf *
+      Assn.list L.nEdgeHeadP S.nEdgeHead * Assn.list L.teActiveP S.teActive *
+      Assn.list L.teAdhHeadP S.teAdhHead * Assn.list L.hNodeP S.hNode *
+      Assn.list L.hOppP S.hOpp * Assn.list L.hEdgeP S.hEdge *
+      Assn.list L.hNextP S.hNext * Assn.list L.aVertP S.aVert *
+      Assn.list L.aNextP S.aNext * Assn.list L.gMarkP S.gMark *
+      cmHold (Assn.list L.descP L.descList *
+        Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
+        Assn.list L.nLeafEdgeP S.nLeafEdge * Assn.list L.nDegP S.nDeg *
+        Assn.list L.nSizeP S.nSize * Assn.list L.nParEdgeP S.nParEdge *
+        Assn.list L.teAdhLenP S.teAdhLen * Assn.list L.hPrevP S.hPrev *
+        Assn.list L.hTorsoEP S.hTorsoE * hgAssn L.hgL S.hg *
+        Assn.list L.vGlobP S.vGlob * Assn.list L.eToHP S.eToH) := by
+  rw [sbdAssn_unfold, sbdNodeAssn_unfold, sbdEdgeAssn_unfold, sbdAdhAssn_unfold,
+    sbdArenaAssn_unfold, cmHold_eq]
+  ac_rfl
+
+private lemma cm_desc_len (L : SBDLayout) : L.descList.length = 23 := rfl
+private lemma cm_hdr_len (a0 a1 a2 a3 a4 : ℕ) : [a0, a1, a2, a3, a4].length = 5 := rfl
+
+local macro "cm_load " v:ident ", " val:term : tactic =>
+  `(tactic| (
+    sep_step
+    rename_i hEq
+    change $v = $val at hEq
+    subst hEq))
 
 set_option maxHeartbeats 800000 in
 /-- The words of the bags of a tree decomposition: the sum of the sizes of its bags. -/
@@ -447,18 +470,39 @@ theorem combineMain_meets {w : ℕ} {p : Program}
   have hSV := hV.toStructValid
   have hOffW : combineOffAt x.S x.tds x.S.nodeNext < 2 ^ w := by
     unfold combineOutNodes at hOutW; wr_omega
-  sep_apply sbdAssn_unfold x.L x.S
-  sep_apply sbdNodeAssn_unfold x.L x.S
-  sep_apply sbdEdgeAssn_unfold x.L x.S
-  sep_apply sbdAdhAssn_unfold x.L x.S
-  sep_apply sbdArenaAssn_unfold x.L x.S
-  sep_apply combine_list_23 x.L
-  sep_apply combine_list_five x.L.hdrP x.S.nodeNext x.S.teNext x.S.adhNext x.S.vNext x.S.root
-  -- Load 13 pointers from `L.descP` and 2 counts from `L.hdrP`
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  subst_vars
+  have hDL : x.L.descList.length = 23 := cm_desc_len x.L
+  have hHL : [x.S.nodeNext, x.S.teNext, x.S.adhNext, x.S.vNext, x.S.root].length = 5 :=
+    cm_hdr_len _ _ _ _ _
+  have hD23 := hSBDAd.descP
+  have hH5 := hSBDAd.hdrP
+  -- Pack the 9 non-SBD atoms + split `sbdAssn` to read 13 descriptor fields + 2 header counts (`Hs` = 4 atoms!)
+  apply SE.cm_repack (Hs' :=
+    [sbdAssn x.L x.S,
+     cmHold (Assn.list tdDescP (combineTDDescList x.S x.tds) *
+       (torsoTDPrefixAssn x.S x.tds x.S.nodeNext *
+       (Assn.list nodeOffP x.nodeOff0 * (Assn.list adhBufP x.adhBuf0 *
+       (Assn.list attHalfP x.attHalf0 *
+       (Assn.tank tankP (combineCliqTankNeed x.S x.tds x.S.nodeNext + x.tankRem) *
+       (Assn.list outBagOffP x.outBagOff0 * (Assn.list outBagDataP x.outBagData0 *
+       Assn.list outEdgeP x.outEdge0))))))))])
+    (by simp only [List.prod_cons, List.prod_nil, mul_one, cmHold_eq])
+  sep_apply cm_sbd_hdr x.L x.S
+  cm_load hdrP, x.L.hdrP; cm_load nActiveP, x.L.nActiveP; cm_load nIsLeafP, x.L.nIsLeafP
+  cm_load nEdgeHeadP, x.L.nEdgeHeadP; cm_load teActiveP, x.L.teActiveP
+  cm_load teAdhHeadP, x.L.teAdhHeadP; cm_load hNodeP, x.L.hNodeP; cm_load hOppP, x.L.hOppP
+  cm_load hEdgeP, x.L.hEdgeP; cm_load hNextP, x.L.hNextP; cm_load aVertP, x.L.aVertP
+  cm_load aNextP, x.L.aNextP; cm_load gMarkP, x.L.gMarkP
+  cm_load nodeNext, x.S.nodeNext; cm_load teNext, x.S.teNext
+  sep_apply (cm_sbd_hdr x.L x.S).symm
+  apply SE.cm_repack (Hs' :=
+    [sbdAssn x.L x.S, Assn.list tdDescP (combineTDDescList x.S x.tds),
+     torsoTDPrefixAssn x.S x.tds x.S.nodeNext, Assn.list nodeOffP x.nodeOff0,
+     Assn.list adhBufP x.adhBuf0, Assn.list attHalfP x.attHalf0,
+     Assn.tank tankP (combineCliqTankNeed x.S x.tds x.S.nodeNext + x.tankRem),
+     Assn.list outBagOffP x.outBagOff0, Assn.list outBagDataP x.outBagData0,
+     Assn.list outEdgeP x.outEdge0])
+    (by simp only [List.prod_cons, List.prod_nil, mul_one, cmHold_eq])
+  sep_apply cm_sbd_work x.L x.S
   -- Phase 1: `combineComputeOff`
   have hActP := hSBDAd.nActiveP
   have hLeafP := hSBDAd.nIsLeafP
@@ -540,13 +584,7 @@ theorem combineMain_meets {w : ℕ} {p : Program}
   have hOutE := combineOutTD_edges_length x.S x.tds attHalf'
   have hOutB := combineOutTD_bagWords hV x.tds attHalf'
   -- Re-fold `sbdAssn x.L x.S` and conclude `D'.IsLean x.PG x.k` via `combineOutTD_isLean`!
-  sep_apply (combine_list_five x.L.hdrP x.S.nodeNext x.S.teNext x.S.adhNext x.S.vNext x.S.root).symm
-  sep_apply (combine_list_23 x.L).symm
-  sep_apply (sbdArenaAssn_unfold x.L x.S).symm
-  sep_apply (sbdAdhAssn_unfold x.L x.S).symm
-  sep_apply (sbdEdgeAssn_unfold x.L x.S).symm
-  sep_apply (sbdNodeAssn_unfold x.L x.S).symm
-  sep_apply (sbdAssn_unfold x.L x.S).symm
+  sep_apply (cm_sbd_work x.L x.S).symm
   sep_run
   simp only [combineMainCost, combineAttachLoopCost, combineEmitTorsoBagsLoopCost,
     combineEmitTorsoEdgesLoopCost, combineEmitAdhLoopCost]

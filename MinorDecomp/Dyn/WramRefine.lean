@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.RefinePotential
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Deterministic Word-RAM Refinement Primitives

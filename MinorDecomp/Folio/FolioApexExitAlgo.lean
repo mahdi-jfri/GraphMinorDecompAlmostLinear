@@ -7,6 +7,8 @@ module
 public import MinorDecomp.Folio.FolioApexExitHelpers
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Post-Sweep Exit Module (`folioApexExitMod`) for the apex-or-folio step of Lemma 14.1
@@ -1188,38 +1190,38 @@ public theorem folioApexExitMod_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ
     Meets w prog (idx "folioApexMarkerExit") (folioApexMarkerExitSpec w C_wt C_bq) ∧
     Meets w prog (idx "folioApexCompFinish") (folioApexCompFinishSpec w C_wt) := by
   have hEQV := folioApexExtractQuotVert_meets (w := w)
-    (h "folioApexExtractQuotVert" (fun _ => folioApexExtractQuotVert) (by simp [folioApexExitMod]))
+    (h "folioApexExtractQuotVert" (fun _ => folioApexExtractQuotVert) (by first | mem_step | simp [folioApexExitMod]))
   have hEQ : ∀ (ctx : FolioApexCompCtx) (t : ℕ) (alive exposed hasY origV : List ℕ) (s : ColoredGraph (ctx.a + 1)),
       Meets w prog (idx "folioApexExtractQuotient") (folioApexExtractQuotientSpec w ctx t alive exposed hasY origV s) :=
     fun ctx t alive exposed hasY origV s =>
       folioApexExtractQuotient_meets (w := w)
-        (h "folioApexExtractQuotient" (fun i => folioApexExtractQuotient (i "folioApexExtractQuotVert")) (by simp [folioApexExitMod])) hEQV
+        (h "folioApexExtractQuotient" (fun i => folioApexExtractQuotient (i "folioApexExtractQuotVert")) (by first | mem_step | simp [folioApexExitMod])) hEQV
   have hUT := folioApexUnpackTd_meets (w := w)
-    (h "folioApexUnpackTd" (fun _ => folioApexUnpackTd) (by simp [folioApexExitMod]))
+    (h "folioApexUnpackTd" (fun _ => folioApexUnpackTd) (by first | mem_step | simp [folioApexExitMod]))
   have hUW := folioApexUnpackWitness_meets (w := w)
-    (h "folioApexUnpackWitness" (fun _ => folioApexUnpackWitness) (by simp [folioApexExitMod]))
+    (h "folioApexUnpackWitness" (fun _ => folioApexUnpackWitness) (by first | mem_step | simp [folioApexExitMod]))
   have hSU := folioApexBuildSuffixU_meets (w := w)
-    (h "folioApexBuildSuffixU" (fun _ => folioApexBuildSuffixU) (by simp [folioApexExitMod]))
+    (h "folioApexBuildSuffixU" (fun _ => folioApexBuildSuffixU) (by first | mem_step | simp [folioApexExitMod]))
   have hMQQ := folioApexMarkerQuotQuery_meets (w := w)
     (h "folioApexMarkerQuotQuery" (fun i => folioApexMarkerQuotQuery (i "folioApexExtractQuotient") (i wtName) (i "folioApexUnpackTd")
-      (i bqName)) (by simp [folioApexExitMod]))
+      (i bqName)) (by first | mem_step | simp [folioApexExitMod]))
     hEQ hWt hUT hBq
   have hME := folioApexMarkerExit_meets (w := w)
     (h "folioApexMarkerExit" (fun i => folioApexMarkerExit (i "folioApexMarkerQuotQuery")
-      (i "folioApexUnpackWitness") (i "folioApexBuildSuffixU") (i expName)) (by simp [folioApexExitMod]))
+      (i "folioApexUnpackWitness") (i "folioApexBuildSuffixU") (i expName)) (by first | mem_step | simp [folioApexExitMod]))
     hMQQ hUW hSU hExp
   have hECV := folioApexExtractCompVert_meets (w := w)
-    (h "folioApexExtractCompVert" (fun _ => folioApexExtractCompVert) (by simp [folioApexExitMod]))
+    (h "folioApexExtractCompVert" (fun _ => folioApexExtractCompVert) (by first | mem_step | simp [folioApexExitMod]))
   have hEC : ∀ (ctx : FolioApexCompCtx) (alive exposed hasY origV : List ℕ) (s : ColoredGraph (ctx.a + 1)),
       Meets w prog (idx "folioApexExtractCompRes") (folioApexExtractCompResSpec w ctx alive exposed hasY origV s) :=
     fun ctx alive exposed hasY origV s =>
       folioApexExtractCompRes_meets (w := w)
-        (h "folioApexExtractCompRes" (fun i => folioApexExtractCompRes (i "folioApexExtractCompVert")) (by simp [folioApexExitMod])) hECV
+        (h "folioApexExtractCompRes" (fun i => folioApexExtractCompRes (i "folioApexExtractCompVert")) (by first | mem_step | simp [folioApexExitMod])) hECV
   have hMT := folioApexMapTdBags_meets (w := w)
-    (h "folioApexMapTdBags" (fun _ => folioApexMapTdBags) (by simp [folioApexExitMod]))
+    (h "folioApexMapTdBags" (fun _ => folioApexMapTdBags) (by first | mem_step | simp [folioApexExitMod]))
   have hCF := folioApexCompFinish_meets (w := w)
     (h "folioApexCompFinish" (fun i => folioApexCompFinish (i "folioApexExtractCompRes") (i wtName) (i "folioApexMapTdBags"))
-      (by simp [folioApexExitMod]))
+      (by first | mem_step | simp [folioApexExitMod]))
     hEC hWt hMT
   exact ⟨hME, hCF⟩
 

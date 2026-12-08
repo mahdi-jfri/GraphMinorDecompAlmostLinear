@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlSmallLeaves
 public import MinorDecomp.Lean.BodlSmallMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing the decomposition of Lemma 5.4

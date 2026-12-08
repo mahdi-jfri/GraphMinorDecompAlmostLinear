@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Folio.FolioApexFormulaWall
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Soundness of the apex-or-folio step's Irrelevant-Vertex MSO₂ Formula (`irrelevantSiteFormula`)

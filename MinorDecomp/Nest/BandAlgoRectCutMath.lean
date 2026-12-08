@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.BandAlgoRectRefineMath
 public import MinorDecomp.Nest.BandAlgoCropMath
 public import MinorDecomp.Surface.PasteMaps
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Deterministic Boundary Cycle, Path Trace, and Rectangle Cut (P2 Math)

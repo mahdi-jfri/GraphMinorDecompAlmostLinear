@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineDriverTopPre
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `refRefineCore`: the stages of the refinement step

@@ -2,11 +2,10 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoStepDefs
 import MinorDecomp.Lean.TangleUnbrAlgoParentLabels
-import MinorDecomp.Lean.TangleUnbrAlgoChildLabels
 import MinorDecomp.Lean.TangleUnbrAlgoSplitKeep
-import MinorDecomp.Lean.TangleUnbrAlgoSplitEdges
 import MinorDecomp.Lean.TangleUnbrAlgoCopyRoom
-import MinorDecomp.Lean.TangleUnbrAlgoLocalTorso
+import MinorDecomp.Lean.TangleUnbrAlgoCopyTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Post-split invariant preservation for Korhonen's Lemma 11.4

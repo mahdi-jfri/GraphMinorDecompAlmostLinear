@@ -6,6 +6,9 @@ public import MinorDecomp.Nest.Lemma108SepMask
 public import WordRAM.Std.Array
 public import WordRAM.Module
 public import Mathlib.Computability.Partrec
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of the children step of Lemma 10.7 for the planar kind
@@ -69,8 +72,8 @@ theorem l107ChildCostConst_computable : Computable l107ChildCostConst :=
 theorem l107ChildMod_noRand : l107ChildMod.NoRand := by
   unfold l107ChildMod; wram_no_rand
 
-theorem l107ChildMod_names_nodup : l107ChildMod.names.Nodup :=
-  nodup_of_check (by decide)
+theorem l107ChildMod_names_nodup : l107ChildMod.names.Nodup := by
+  fast_names_nodup
 
 theorem l107ChildMod_mem : "l107ChildMain" ∈ l107ChildMod.names := by
   simp [l107ChildMod, Module.names]
@@ -84,78 +87,78 @@ theorem l107ChildMod_meets {D : ℕ → ℕ} :
       Meets w p (idx "l107ChildMain") (planarChildrenSpec w D l107ChildCostConst) := by
   intro w p idx hpl hcore
   have hcs := WordRAM.Std.copySlice_meets (w := w)
-    (hpl.get (n := "l107ch:copySlice") (b := fun _ => copySlice) (by simp [l107ChildMod]))
+    (hpl.get (n := "l107ch:copySlice") (b := fun _ => copySlice) (by first | mem_step | simp [l107ChildMod]))
   have hcp := WordRAM.Std.copy_meets (w := w)
-    (hpl.get (n := "l107ch:copy") (b := fun _ => copy) (by simp [l107ChildMod]))
+    (hpl.get (n := "l107ch:copy") (b := fun _ => copy) (by first | mem_step | simp [l107ChildMod]))
   have hor := l108Or3_meets (w := w)
-    (hpl.get (n := "l107ch:or3") (b := fun _ => l108Or3) (by simp [l107ChildMod]))
+    (hpl.get (n := "l107ch:or3") (b := fun _ => l108Or3) (by first | mem_step | simp [l107ChildMod]))
   have hpor := l108PartsOr3_meets (w := w)
     (hpl.get (n := "l107ch:partsOr3") (b := fun i => l108PartsOr3 (i "l107ch:or3"))
-      (by simp [l107ChildMod])) hor
+      (by first | mem_step | simp [l107ChildMod])) hor
   have hmk := l107MarkSlice_meets (w := w)
-    (hpl.get (n := "l107ch:markSlice") (b := fun _ => l107MarkSlice) (by simp [l107ChildMod]))
+    (hpl.get (n := "l107ch:markSlice") (b := fun _ => l107MarkSlice) (by first | mem_step | simp [l107ChildMod]))
   have hmasks := l107ChildMasks_meets (w := w) (D := D)
     (hpl.get (n := "l107ch:masks")
       (b := fun i => l107ChildMasks (i "l107ch:partsOr3") (i "l107ch:markSlice"))
-      (by simp [l107ChildMod])) hpor hmk
+      (by first | mem_step | simp [l107ChildMod])) hpor hmk
   have hwrap := l107ChildCylWords_meets (w := w)
     (hpl.get (n := "l107ch:cylWords") (b := fun i => l107ChildCylWords (i "l107ChildCylCore"))
-      (by simp [l107ChildMod])) hcore
+      (by first | mem_step | simp [l107ChildMod])) hcore
   have hopen := l107ChildOpen_meets (w := w) (D := D)
     (hpl.get (n := "l107ch:open")
       (b := fun i => l107ChildOpen (i "l107ch:masks") (i "l107ch:copySlice") (i "l107ch:cylWords"))
-      (by simp [l107ChildMod])) hmasks hcs hwrap
+      (by first | mem_step | simp [l107ChildMod])) hmasks hcs hwrap
   have hchk := l107CheckHole_meets (w := w)
-    (hpl.get (n := "l107ch:checkHole") (b := fun _ => l107CheckHole) (by simp [l107ChildMod]))
+    (hpl.get (n := "l107ch:checkHole") (b := fun _ => l107CheckHole) (by first | mem_step | simp [l107ChildMod]))
   have hfix := l107FixupInv_meets (w := w)
-    (hpl.get (n := "l107ch:fixupInv") (b := fun _ => l107FixupInv) (by simp [l107ChildMod]))
+    (hpl.get (n := "l107ch:fixupInv") (b := fun _ => l107FixupInv) (by first | mem_step | simp [l107ChildMod]))
   have hhv := l107BuildHoleV_meets (w := w)
     (hpl.get (n := "l107ch:holeV")
       (b := fun i => l107BuildHoleV (i "l107ch:checkHole") (i "l107ch:fixupInv"))
-      (by simp [l107ChildMod])) hchk hfix
+      (by first | mem_step | simp [l107ChildMod])) hchk hfix
   have hhe := l107BuildHoleE_meets (w := w)
     (hpl.get (n := "l107ch:holeE")
       (b := fun i => l107BuildHoleE (i "l107ch:checkHole") (i "l107ch:fixupInv"))
-      (by simp [l107ChildMod])) hchk hfix
+      (by first | mem_step | simp [l107ChildMod])) hchk hfix
   have hfree := l107ChildFree_meets (w := w) (D := D)
     (hpl.get (n := "l107ch:free")
       (b := fun i => l107ChildFree (i "l107ch:masks") (i "l107ch:copySlice") (i "l107ch:holeV")
         (i "l107ch:holeE"))
-      (by simp [l107ChildMod])) hmasks hcs hhv hhe
+      (by first | mem_step | simp [l107ChildMod])) hmasks hcs hhv hhe
   have hhm := l107HostBuildHoleMap_meets (w := w)
-    (hpl.get (n := "l107ch:holeMap") (b := fun _ => l107HostBuildHoleMap) (by simp [l107ChildMod]))
+    (hpl.get (n := "l107ch:holeMap") (b := fun _ => l107HostBuildHoleMap) (by first | mem_step | simp [l107ChildMod]))
   have hem := l107HostEmitMapAndHdr_meets (w := w)
     (hpl.get (n := "l107ch:emitMap") (b := fun i => l107HostEmitMapAndHdr (i "l107ch:copy"))
-      (by simp [l107ChildMod])) hcp
+      (by first | mem_step | simp [l107ChildMod])) hcp
   have hec := l107HostEmitOneCell_meets (w := w)
     (hpl.get (n := "l107ch:emitCell") (b := fun i => l107HostEmitOneCell (i "l107ch:copy"))
-      (by simp [l107ChildMod])) hcp
+      (by first | mem_step | simp [l107ChildMod])) hcp
   have hfill := l107ChildHostFill_meets (w := w)
     (hpl.get (n := "l107ch:hostFill")
       (b := fun i => l107ChildHostFillWords (i "l107ch:copy") (i "l107ch:holeMap")
         (i "l107ch:emitMap") (i "l107ch:emitCell"))
-      (by simp [l107ChildMod])) hcp hhm hem hec
+      (by first | mem_step | simp [l107ChildMod])) hcp hhm hem hec
   have hhost := l107ChildHost_meets (w := w) (D := D)
     (hpl.get (n := "l107ch:host")
       (b := fun i => l107ChildHost (i "l107ch:copySlice") (i "l107ch:hostFill"))
-      (by simp [l107ChildMod])) hcs hfill
+      (by first | mem_step | simp [l107ChildMod])) hcs hfill
   have hpa := l107ChildPackA_meets (w := w) (D := D)
     (hpl.get (n := "l107ch:packA") (b := fun i => l107ChildPackA (i "l107ch:copySlice"))
-      (by simp [l107ChildMod])) hcs
+      (by first | mem_step | simp [l107ChildMod])) hcs
   have hpb := l107ChildPackB_meets (w := w) (D := D)
     (hpl.get (n := "l107ch:packB") (b := fun i => l107ChildPackB (i "l107ch:copySlice"))
-      (by simp [l107ChildMod])) hcs
+      (by first | mem_step | simp [l107ChildMod])) hcs
   have hph := l107ChildPackHdr_meets (w := w) (D := D)
-    (hpl.get (n := "l107ch:packHdr") (b := fun _ => l107ChildPackHdr) (by simp [l107ChildMod]))
+    (hpl.get (n := "l107ch:packHdr") (b := fun _ => l107ChildPackHdr) (by first | mem_step | simp [l107ChildMod]))
   have hpack := l107ChildPack_meets (w := w) (D := D)
     (hpl.get (n := "l107ch:pack")
       (b := fun i => l107ChildPack (i "l107ch:host") (i "l107ch:packA") (i "l107ch:packB")
         (i "l107ch:packHdr"))
-      (by simp [l107ChildMod])) hhost hpa hpb hph
+      (by first | mem_step | simp [l107ChildMod])) hhost hpa hpb hph
   exact l107ChildMain_meets
     (hpl.get (n := "l107ChildMain")
       (b := fun i => l107ChildMain (i "l107ch:open") (i "l107ch:free") (i "l107ch:pack"))
-      (by simp [l107ChildMod])) hopen hfree hpack
+      (by first | mem_step | simp [l107ChildMod])) hopen hfree hpack
 
 end
 

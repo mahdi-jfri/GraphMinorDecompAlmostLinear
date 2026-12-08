@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.CombineAlgoDefs
 import MinorDecomp.Lean.HGraphStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1 and low-level helpers for Main Lemma 4.8

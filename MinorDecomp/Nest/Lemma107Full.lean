@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Surface.Lemma101Hyps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.7 as the paper states it

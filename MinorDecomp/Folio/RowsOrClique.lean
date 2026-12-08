@@ -7,6 +7,7 @@ public import MinorDecomp.Lean.Existence
 public import MinorDecomp.Bridge.Lean
 import MinorDecomp.Lean.Bodlaender
 import Mathlib.Data.Fintype.Powerset
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Transfer lemmas for the rows-or-clique step of Lemma 14.1

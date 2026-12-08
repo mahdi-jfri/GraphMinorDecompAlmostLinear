@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereSpecs
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts6
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereChordOk
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Pure Main Facts, Input Constructors, and Space/Cost Bounds (`BandAlgoLetterCrossRunSphereMainFacts`)

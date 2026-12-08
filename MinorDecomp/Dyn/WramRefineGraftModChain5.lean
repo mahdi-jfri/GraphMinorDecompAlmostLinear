@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.WramStrengthenMath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The pre of the two installations, and the post of the graft (`WramRefineGraftModChain5`)

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarCertBand
 public import MinorDecomp.Nest.BandAlgoLetterKindLemmas
 import all MinorDecomp.Nest.BandAlgoLayersTraceMath
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 4 Certification for Planar Lemma 10.7 (`BandAlgoPlanarCertCycles`)

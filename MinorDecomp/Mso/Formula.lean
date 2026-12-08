@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Statement.Graph
 public import Mathlib.Data.Fin.Tuple.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # MSO₂ logic on labelled graphs

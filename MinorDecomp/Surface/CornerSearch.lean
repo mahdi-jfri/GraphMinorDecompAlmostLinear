@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Surface.PasteOne
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Finding the terminals around a face

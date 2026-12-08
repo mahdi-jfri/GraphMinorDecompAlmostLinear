@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresBandAt
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresFits
 public import MinorDecomp.Nest.BandAlgoPlanarRunHost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Tables of Stage (e) as Values of the Planar Picture

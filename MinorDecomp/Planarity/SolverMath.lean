@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Planarity.LRDef
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical model and correctness of the Brandes constraint solver

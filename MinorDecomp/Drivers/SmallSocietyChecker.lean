@@ -5,6 +5,7 @@ public import WordRAM.Syntax
 public import WordRAM.Std.Adjacency
 import WordRAM.Sep.Tactic
 public import WordRAM.Std.Search
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking small society answers

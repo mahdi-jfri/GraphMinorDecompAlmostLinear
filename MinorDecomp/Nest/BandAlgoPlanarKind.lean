@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterGivenIso
 public import MinorDecomp.Nest.SphereSplitHost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Kind-Independent `BandSphere` Combinators (`BandAlgoPlanarKind`)

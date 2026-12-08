@@ -5,9 +5,10 @@ public import MinorDecomp.Lean.TangleUnbrAlgoPrepareStar
 public import MinorDecomp.Lean.TangleUnbrAlgoSeedCost
 import MinorDecomp.Lean.TangleUnbrAlgoCopyBudget
 import MinorDecomp.Lean.TangleUnbrAlgoPrepareStarData
-import MinorDecomp.Lean.TangleUnbrAlgoStarResult
+import MinorDecomp.Lean.TangleUnbrAlgoStarValid
 import MinorDecomp.Lean.TangleUnbrAlgoStarRoom
 import MinorDecomp.Lean.SBDReplaceMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Complete Word-RAM algorithm for Korhonen, Lemma 11.4 (`lem:algfromunbrtotangunbr`)

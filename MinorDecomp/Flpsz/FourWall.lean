@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Flpsz.CrossingGrid
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Direct 4-Wall Concentric-Cycle Engine (`FourWall.lean`)

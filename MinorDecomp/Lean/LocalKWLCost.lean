@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalKWLLoop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cost of Korhonen's Lemma 7.4

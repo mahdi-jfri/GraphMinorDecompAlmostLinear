@@ -3,6 +3,7 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Finset.Max
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rooted binary trees, prefixes, appendices, and LCA-closures (`[Dyn2023, Section 3]`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Planarity.Spec
 public import MinorDecomp.Maps.Rotation
 import Mathlib.Data.Fintype.Card
 import Mathlib.GroupTheory.Perm.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere Embeddings from Non-Crossing Chords on an Euler Tour

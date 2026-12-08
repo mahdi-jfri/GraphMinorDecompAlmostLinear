@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.WramRefineExpandMath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3a Pure Semantic Bridge (Part 1): `D_X` Copy & `mapV` Clear/Mark Helpers (`WramRefineGraftBridge3a`)

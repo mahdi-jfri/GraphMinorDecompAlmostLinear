@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Thm12Par
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the sizes are linear in the input

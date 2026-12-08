@@ -8,9 +8,10 @@ public import MinorDecomp.Nest.BandAlgoGlueHandle2Far
 public import MinorDecomp.Nest.BandAlgoGluePiece
 public import MinorDecomp.Nest.BandAlgoPasteProcs
 import MinorDecomp.Nest.BandAlgoGlueMap
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
+import MinorDecomp.Nest.BandAlgoLetterRunHostPeel
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Far-Side Peel (`BandAlgoLetterHandleRunHostPeelFar`)
@@ -149,53 +150,6 @@ def lhRunHostPeelFarSpec (w : ℕ) : Spec LhRunHostPeelFarIn where
 
 end
 
-private lemma peelFar_F_le (M : NodeMap) (C : List (Fin M.F)) (f : Fin M.F) :
-    (lcPeelDet M C f).1.F ≤ M.F := by
-  unfold lcPeelDet; dsimp only [concretePeelMap, keptFlagsBySide]
-  calc ((List.finRange M.F).filter _).length ≤ (List.finRange M.F).length :=
-        List.length_filter_le _ _
-    _ = M.F := List.length_finRange
-
-private lemma peelFar_kept_len (M : NodeMap) (C : List (Fin M.F)) (f : Fin M.F) :
-    ((keptFlagsBySide M.toMap (lcPeelDet M C f).2.1).map Fin.val).length =
-      (lcPeelDet M C f).1.F := by
-  simp [lcPeelDet, concretePeelMap]
-
-private lemma peelFar_scr_split (p F capCyc cl : ℕ) (hcl : cl ≤ capCyc) :
-    Assn.free p (lhRunHostPeelFarScrSize F capCyc) =
-    Assn.free p 2 * Assn.free (p + 2) capCyc *
-    Assn.free (p + 2 + capCyc) cl * Assn.free (p + 2 + capCyc + cl) (capCyc - cl) *
-    Assn.free (p + 2 + capCyc + capCyc) F *
-    Assn.free (p + 2 + capCyc + capCyc + F) F *
-    Assn.free (p + 2 + capCyc + capCyc + F + F) F *
-    Assn.free (p + 2 + capCyc + capCyc + F + F + F) F := by
-  have h1 : lhRunHostPeelFarScrSize F capCyc =
-      2 + (capCyc + (cl + ((capCyc - cl) + (F + (F + (F + F)))))) := by
-    unfold lhRunHostPeelFarScrSize; wr_omega
-  rw [h1, lhRunSph_free_peel p 2,
-    lhRunSph_free_peel (p + 2) capCyc,
-    lhRunSph_free_peel (p + 2 + capCyc) cl,
-    lhRunSph_free_peel (p + 2 + capCyc + cl) (capCyc - cl),
-    show p + 2 + capCyc + cl + (capCyc - cl) = p + 2 + capCyc + capCyc by wr_omega,
-    lhRunSph_free_peel (p + 2 + capCyc + capCyc) F,
-    lhRunSph_free_peel (p + 2 + capCyc + capCyc + F) F,
-    lhRunSph_free_peel (p + 2 + capCyc + capCyc + F + F) F]
-  ac_rfl
-
-private lemma peelFar_scr_merge (p F capCyc cl : ℕ) (hcl : cl ≤ capCyc) :
-    Assn.block p 2 * Assn.block (p + 2) capCyc *
-    Assn.block (p + 2 + capCyc) cl * Assn.block (p + 2 + capCyc + cl) (capCyc - cl) *
-    Assn.block (p + 2 + capCyc + capCyc) F *
-    Assn.block (p + 2 + capCyc + capCyc + F) F *
-    Assn.block (p + 2 + capCyc + capCyc + F + F) F *
-    Assn.block (p + 2 + capCyc + capCyc + F + F + F) F =
-    Assn.block p (lhRunHostPeelFarScrSize F capCyc) := by
-  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by wr_omega),
-    lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
-    lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
-    lhRunSph_block_add_eq (by wr_omega)]
-  congr 1; unfold lhRunHostPeelFarScrSize; wr_omega
-
 private lemma peelFar_scr_bounds {p F capCyc cl pEnc plF w : ℕ}
     (hcl : cl ≤ capCyc) (hplF : plF ≤ F)
     (hpScr : p + lhRunHostPeelFarScrSize F capCyc < 2 ^ w)
@@ -213,16 +167,6 @@ private lemma peelFar_scr_bounds {p F capCyc cl pEnc plF w : ℕ}
     pEnc + 1 + 4 * plF < 2 ^ w ∧
     plF + 4 < 2 ^ w := by
   unfold lhRunHostPeelFarScrSize at hpScr; wr_omega
-
-private lemma peelFar_pad_le_block {a : ℕ} {l : List ℕ} {cap : ℕ} (h : l.length ≤ cap) :
-    Assn.list a l * Assn.list (a + l.length) (List.replicate (cap - l.length) 0) ≤
-    Assn.block a cap := by
-  rw [← Assn.list_append]
-  exact Assn.list_le_block (by rw [List.length_append, List.length_replicate]; wr_omega)
-
-private lemma peelFar_pair_block {a n F : ℕ} (hle : n ≤ F) :
-    Assn.block a n * Assn.block (a + n) (F - n) = Assn.block a F := by
-  rw [← Assn.block_add]; congr 1; wr_omega
 
 attribute [local irreducible] lhFarCycleDet lcPeelDet
 
@@ -245,9 +189,8 @@ theorem lhRunHostPeelFar_meets {w : ℕ} {p : Program}
   wr_set F := x.M.F
   wr_set tc := lhFarCycleDet x.M x.f x.len x.chs
   wr_set pl := lcPeelDet x.M tc.1 tc.2
-  have hplF : pl.1.F ≤ F := peelFar_F_le x.M tc.1 tc.2
-  have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := by
-    simp [NodeMap.encode, Map.encode]; wr_omega
+  have hplF : pl.1.F ≤ F := letterRunHost_peel_F_le x.M tc.1 tc.2
+  have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := letterRunHost_peel_enc_len pl.1
   obtain ⟨hp2, hp1, hpCyc, hpCl, hpCycACl, hpOnC, hpKept, hpNT2, hpNLab, hpEnd,
     hpNT2p, hpNLabp, hpEnp, hplFw⟩ :=
     peelFar_scr_bounds hcl hplF hpScr hpEn hFw
@@ -255,68 +198,58 @@ theorem lhRunHostPeelFar_meets {w : ℕ} {p : Program}
   have hpN1p : x.pNT1 + pl.1.F < 2 ^ w := by wr_omega
   have hSi0 : x.pSide + (F + F + 0) < 2 ^ w := by wr_omega
   dsimp only [lhRunHostPeelFarCost]
-  sep_apply peelFar_scr_split x.pScr F x.capCyc tc.1.length hcl
-  sep_apply (show Assn.free x.pSide (F + F) = Assn.tank x.pSide (F + F + 0) * $ (-((F + F : ℕ) : ℤ)) by
-    rw [Nat.add_zero, Assn.tank, mul_assoc, Assn.credits_mul_credits_neg, mul_one])
-  sep_apply lhRunSph_free_peel_le x.pEnc (1 + 4 * pl.1.F) (1 + 4 * F) (by wr_omega)
-  sep_apply (show Assn.list x.pT0 (mapT0Table x.M.toMap) = Assn.list x.pT0 (tab F x.M.t0N) by
-    rw [mapT0Table_eq_tab])
-  sep_apply (show Assn.list x.pT1 (mapT1Table x.M.toMap) = Assn.list x.pT1 (tab F x.M.t1N) by
-    rw [mapT1Table_eq_tab])
-  sep_apply (show Assn.list x.pT2 (mapT2Table x.M.toMap) = Assn.list x.pT2 (tab F x.M.t2N) by
-    rw [mapT2Table_eq_tab])
+  sep_apply (show Assn.free x.pScr (lhRunHostPeelFarScrSize F x.capCyc) =
+      Assn.free x.pScr 2 * Assn.free (x.pScr + 2) x.capCyc *
+      Assn.free (x.pScr + 2 + x.capCyc) x.capCyc *
+      Assn.free (x.pScr + 2 + x.capCyc + x.capCyc) (4 * F) by
+    rw [show lhRunHostPeelFarScrSize F x.capCyc = 2 + x.capCyc + x.capCyc + 4 * F by
+      unfold lhRunHostPeelFarScrSize; wr_omega, Assn.free_add', Assn.free_add', Assn.free_add']
+    simp only [Nat.add_assoc])
+  sep_apply letterRunHost_free_split_le (x.pScr + 2 + x.capCyc) tc.1.length x.capCyc hcl
+  sep_apply letterRunHost_peel4F_split (x.pScr + 2 + x.capCyc + x.capCyc) F
+  sep_apply letterRunHost_free_to_tank x.pSide F
+  sep_apply letterRunHost_free_split_le x.pEnc (1 + 4 * pl.1.F) (1 + 4 * F) (by wr_omega)
+  have hT0 := mapT0Table_eq_tab x.M.toMap
+  have hT1 := mapT1Table_eq_tab x.M.toMap
+  have hT2 := mapT2Table_eq_tab x.M.toMap
+  sep_apply (show Assn.list x.pT0 (mapT0Table x.M.toMap) = Assn.list x.pT0 (tab F x.M.t0N) by rw [hT0])
+  sep_apply (show Assn.list x.pT1 (mapT1Table x.M.toMap) = Assn.list x.pT1 (tab F x.M.t1N) by rw [hT1])
+  sep_apply (show Assn.list x.pT2 (mapT2Table x.M.toMap) = Assn.list x.pT2 (tab F x.M.t2N) by rw [hT2])
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   subst pCyc pCycA pOnC pKept pNT2 pNLab
   sep_step from (⟨x.M, F, x.f, x.len, x.chs, x.capCyc⟩ : FarCycleInput)
   sep_step
   subst cycLen fSide
-  sep_apply (show Assn.list x.pT0 (tab F x.M.t0N) = Assn.list x.pT0 (mapT0Table x.M.toMap) by
-    rw [mapT0Table_eq_tab])
-  sep_apply (show Assn.list x.pT1 (tab F x.M.t1N) = Assn.list x.pT1 (mapT1Table x.M.toMap) by
-    rw [mapT1Table_eq_tab])
-  sep_apply (show Assn.list x.pT2 (tab F x.M.t2N) = Assn.list x.pT2 (mapT2Table x.M.toMap) by
-    rw [mapT2Table_eq_tab])
+  sep_apply (show Assn.list x.pT0 (tab F x.M.t0N) = Assn.list x.pT0 (mapT0Table x.M.toMap) by rw [hT0])
+  sep_apply (show Assn.list x.pT1 (tab F x.M.t1N) = Assn.list x.pT1 (mapT1Table x.M.toMap) by rw [hT1])
+  sep_apply (show Assn.list x.pT2 (tab F x.M.t2N) = Assn.list x.pT2 (mapT2Table x.M.toMap) by rw [hT2])
   sep_apply Assn.list_append (a := x.pScr + 2) (l₁ := tc.1.map Fin.val)
     (l₂ := List.replicate (x.capCyc - tc.1.length) 0)
   sep_step from (⟨x.M, tc.1, tc.2, 0⟩ : PeelMapInput)
-  sep_apply (show Assn.tank (x.pSide + (F + F)) 0 = 1 by simp [Assn.tank, Assn.free])
-  sep_apply (show Assn.list x.pNT0 (mapT0Table pl.1.toMap) = Assn.list x.pNT0 (tab pl.1.F pl.1.t0N) by
-    rw [mapT0Table_eq_tab])
-  sep_apply (show Assn.list x.pNT1 (mapT1Table pl.1.toMap) = Assn.list x.pNT1 (tab pl.1.F pl.1.t1N) by
-    rw [mapT1Table_eq_tab])
-  sep_apply (show Assn.list (x.pScr + 2 + x.capCyc + x.capCyc + F + F) (mapT2Table pl.1.toMap) =
-      Assn.list (x.pScr + 2 + x.capCyc + x.capCyc + F + F) (tab pl.1.F pl.1.t2N) by
-    rw [mapT2Table_eq_tab])
-  sep_apply (show Assn.list (x.pScr + 2 + x.capCyc + x.capCyc + F + F + F) (nodeMapLabEnc pl.1) =
-      Assn.list (x.pScr + 2 + x.capCyc + x.capCyc + F + F + F) (tab pl.1.F pl.1.labN) from rfl)
+  sep_apply letterRunHost_tank_zero (x.pSide + (F + F))
+  sep_apply letterRunHost_peel_tabs_to_tab x.pNT0 x.pNT1
+    (x.pScr + 2 + x.capCyc + x.capCyc + F + F) (x.pScr + 2 + x.capCyc + x.capCyc + F + F + F) pl.1
   sep_step from (pl.1, pl.1.F)
-  sep_apply lhRunSph_free_le_block (x.pNT0 + pl.1.F) (F - pl.1.F)
-  sep_apply lhRunSph_free_le_block (x.pNT1 + pl.1.F) (F - pl.1.F)
-  sep_apply (show Assn.free (x.pEnc + (1 + 4 * pl.1.F)) (1 + 4 * F - (1 + 4 * pl.1.F)) ≤
-      Assn.block (x.pEnc + pl.1.encode.length) (1 + 4 * F - pl.1.encode.length) by
-    rw [hEncL]; exact lhRunSph_free_le_block _ _)
+  sep_apply letterRunHost_free_le_block (x.pNT0 + pl.1.F) (F - pl.1.F)
+  sep_apply letterRunHost_free_le_block (x.pNT1 + pl.1.F) (F - pl.1.F)
+  sep_apply letterRunHost_enc_tail_le_block (p := x.pEnc) (F := F) hEncL
   sep_apply (Assn.list_le_block (a := x.pScr) (l := [tc.1.length, tc.2.1]) (n := 2) rfl)
-  sep_apply peelFar_pad_le_block (a := x.pScr + 2) (l := tc.1.map Fin.val) (cap := x.capCyc)
+  sep_apply letterRunHost_pad_le_block (a := x.pScr + 2) (l := tc.1.map Fin.val) (cap := x.capCyc)
     (by simp [hcl])
   sep_apply (Assn.list_le_block (a := x.pScr + 2 + x.capCyc)
     (l := (alignCycleBySideDet x.M.toMap tc.1 pl.2.1).map Fin.val) (n := tc.1.length)
     (by simp [alignCycleBySideDet]))
-  sep_apply lhRunSph_free_le_block (x.pScr + 2 + x.capCyc + tc.1.length) (x.capCyc - tc.1.length)
-  sep_apply (Assn.list_le_block (a := x.pScr + 2 + x.capCyc + x.capCyc)
-    (l := cycleMarkArray x.M.toMap tc.1) (n := F) (by simp [cycleMarkArray, F]))
-  sep_apply (Assn.list_le_block (a := x.pScr + 2 + x.capCyc + x.capCyc + F)
-    (l := (keptFlagsBySide x.M.toMap pl.2.1).map Fin.val) (n := pl.1.F) (peelFar_kept_len _ _ _))
-  sep_apply lhRunSph_free_le_block (x.pScr + 2 + x.capCyc + x.capCyc + F + pl.1.F) (F - pl.1.F)
-  sep_apply (Assn.list_le_block (a := x.pScr + 2 + x.capCyc + x.capCyc + F + F)
-    (l := tab pl.1.F pl.1.t2N) (n := pl.1.F) (surf_length_tab _ _))
-  sep_apply lhRunSph_free_le_block (x.pScr + 2 + x.capCyc + x.capCyc + F + F + pl.1.F) (F - pl.1.F)
-  sep_apply (Assn.list_le_block (a := x.pScr + 2 + x.capCyc + x.capCyc + F + F + F)
-    (l := tab pl.1.F pl.1.labN) (n := pl.1.F) (surf_length_tab _ _))
-  sep_apply lhRunSph_free_le_block (x.pScr + 2 + x.capCyc + x.capCyc + F + F + F + pl.1.F) (F - pl.1.F)
-  sep_apply peelFar_pair_block (a := x.pScr + 2 + x.capCyc + x.capCyc + F) hplF
-  sep_apply peelFar_pair_block (a := x.pScr + 2 + x.capCyc + x.capCyc + F + F) hplF
-  sep_apply peelFar_pair_block (a := x.pScr + 2 + x.capCyc + x.capCyc + F + F + F) hplF
-  sep_apply peelFar_scr_merge x.pScr F x.capCyc tc.1.length hcl
+  sep_apply letterRunHost_free_le_block (x.pScr + 2 + x.capCyc + tc.1.length) (x.capCyc - tc.1.length)
+  sep_apply letterRunHost_pair_block (a := x.pScr + 2 + x.capCyc) hcl
+  sep_apply letterRunHost_peel4F_fold (p := x.pScr + 2 + x.capCyc + x.capCyc) x.M tc.1 tc.2
+  sep_apply (show Assn.block x.pScr 2 * Assn.block (x.pScr + 2) x.capCyc *
+      Assn.block (x.pScr + 2 + x.capCyc) x.capCyc *
+      Assn.block (x.pScr + 2 + x.capCyc + x.capCyc) (4 * F) =
+      Assn.block x.pScr (lhRunHostPeelFarScrSize F x.capCyc) by
+    rw [letterRunHost_block_merge x.pScr 2 x.capCyc rfl,
+      letterRunHost_block_merge x.pScr (2 + x.capCyc) x.capCyc (by wr_omega),
+      letterRunHost_block_merge x.pScr (2 + x.capCyc + x.capCyc) (4 * F) (by wr_omega)]
+    congr 1; unfold lhRunHostPeelFarScrSize; wr_omega)
   dsimp only [lhRunHostPeelFarSpec, LhRunHostPeelFarIn.peel, Spec.withCost]
   sep_run
   dsimp only [F, tc] at hplF ⊢; wr_omega

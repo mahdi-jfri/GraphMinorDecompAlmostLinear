@@ -4,6 +4,7 @@ public import MinorDecomp.Flow.Defs
 public import MinorDecomp.Wram.Incidence
 public import WordRAM.Std.Adjacency
 public import WordRAM.Sep.CostSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Specification of disjoint paths by augmentation

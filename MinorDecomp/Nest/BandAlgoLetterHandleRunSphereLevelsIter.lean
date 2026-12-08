@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelsFacts
 public import WordRAM.Sep.Exec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d): one turn of the level loop (statement)

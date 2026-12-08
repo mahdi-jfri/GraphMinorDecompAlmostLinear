@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108Draw
 public import MinorDecomp.Nest.Lemma108Contract
 public import MinorDecomp.Nest.Lemma108ChoiceMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of Lemma 10.7 in the split (a step of `splitEntry`, the mathematics)

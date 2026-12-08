@@ -1,6 +1,9 @@
 module
 
 public import MinorDecomp.Lean.ML44Wrap
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.4 as a module
@@ -56,12 +59,12 @@ theorem ml44Module_noRand : ml44Module.NoRand := by
   exact h q hqm idx
 
 set_option maxRecDepth 20000 in
-theorem ml44Module_names_nodup : ml44Module.names.Nodup :=
-  nodup_of_check (by decide)
+theorem ml44Module_names_nodup : ml44Module.names.Nodup := by
+  fast_names_nodup
 
 set_option maxRecDepth 20000 in
 theorem ml44_mem_names : "ml44" ∈ ml44Module.names := by
-  decide
+  fast_names_mem
 
 /-- **Main Lemma 4.4** (`the:highlevel:upwlalgo`) as a module, for the
 input of Main Lemma 4.3, with the constant `300`. -/
@@ -71,15 +74,15 @@ theorem mainLemma44 : MainLemma44 dwBound := by
   intro w p idx hP
   have hpl : ∀ m ∈ ml44Mods, m.Placed p idx :=
     fun m hm n b hq => hP n b (List.mem_flatMap.mpr ⟨m, hm, hq⟩)
-  have harr := hpl arrayMod (by simp [ml44Mods])
-  have hstk := hpl stackMod (by simp [ml44Mods])
-  have hg := hpl Wram.wramGraphMod (by simp [ml44Mods])
-  have hfl := hpl Flow.flowMod (by simp [ml44Mods])
-  have hhg := hpl hgOpsMod (by simp [ml44Mods])
-  have hseed := hpl connChipSeedMod (by simp [ml44Mods])
-  have hdec := hpl connChipDecompMod (by simp [ml44Mods])
-  have hup := hpl upMod (by simp [ml44Mods])
-  have hwr := hpl ml44WrapMod (by simp [ml44Mods])
+  have harr := hpl arrayMod (by first | mem_step | simp [ml44Mods])
+  have hstk := hpl stackMod (by first | mem_step | simp [ml44Mods])
+  have hg := hpl Wram.wramGraphMod (by first | mem_step | simp [ml44Mods])
+  have hfl := hpl Flow.flowMod (by first | mem_step | simp [ml44Mods])
+  have hhg := hpl hgOpsMod (by first | mem_step | simp [ml44Mods])
+  have hseed := hpl connChipSeedMod (by first | mem_step | simp [ml44Mods])
+  have hdec := hpl connChipDecompMod (by first | mem_step | simp [ml44Mods])
+  have hup := hpl upMod (by first | mem_step | simp [ml44Mods])
+  have hwr := hpl ml44WrapMod (by first | mem_step | simp [ml44Mods])
   have hlay := ml44Lay_meets (w := w)
     (hwr.get (n := "ml44Lay") (by unfold ml44WrapMod; wram_module_mem))
     (lcPow_meets (hseed.get (n := "lcPow") (by unfold connChipSeedMod; wram_module_mem)))

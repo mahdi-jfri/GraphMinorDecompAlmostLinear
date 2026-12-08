@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma108ChoiceProg
 public import WordRAM.Std.Array
 public import WordRAM.Std.ListFacts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The parts of the input of Lemma 10.7 as programs (a step of `splitEntry`)

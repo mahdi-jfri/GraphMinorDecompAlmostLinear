@@ -6,6 +6,7 @@ public import MinorDecomp.Wall.FlatTransAlgoSubregionNoLinkage
 public import MinorDecomp.Wall.FlatTransAlgoCutColumns
 public import MinorDecomp.Wall.FlatTransAlgoForestLoop
 public import MinorDecomp.Wram.ComponentsOff
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical verification of the two-pass Word-RAM jump elimination (`[GSW, Lemma 6.6]`)
@@ -451,217 +452,223 @@ private lemma path_minus_Z_const (compOf : ℕ → ℕ) (Z : Finset ℕ) :
       · exact (hconst_t u hut b (List.mem_cons_self ..)).trans hab.symm
       · exact hconst_t u hut v hvt
 
-/-! ## Component-count bound for `D.innerHVerts i \ Z` -/
+/-! ## Unified `OrthFullView` inner-column sets, negative-linkage, and component-count bound -/
 
-private lemma cycle_adj_rot_local {G : Graph} {C : Cycle} (hC : C.IsCycleIn G)
-    (hL2 : 2 ≤ C.verts.length) (rot k : ℕ) :
-    let L := C.verts.length
-    G.adj.Adj ((C.verts.rotate rot)[k % L]'(by rw [List.length_rotate]; exact Nat.mod_lt _ hC.1))
-      ((C.verts.rotate rot)[(k + 1) % L]'(by rw [List.length_rotate]; exact Nat.mod_lt _ hC.1)) := by
-  intro L
-  have hL : 0 < L := hC.1
-  have hmod1 : (k % L + rot) % L = (k + rot) % L := by rw [Nat.mod_add_mod]
-  have hmod2 : ((k + 1) % L + rot) % L = ((k + rot) % L + 1) % L := by
-    rw [Nat.mod_add_mod, Nat.mod_add_mod]; congr 1; wr_omega
-  rw [List.getElem_rotate, List.getElem_rotate]
-  have hge1 : C.verts[(k % L + rot) % L]'(Nat.mod_lt _ hL) = C.verts[(k + rot) % L]'(Nat.mod_lt _ hL) := by congr 1
-  have hge2 : C.verts[((k + 1) % L + rot) % L]'(Nat.mod_lt _ hL) =
-      C.verts[((k + rot) % L + 1) % L]'(Nat.mod_lt _ hL) := by congr 1
-  rw [hge1, hge2]
-  let idx : Fin C.edges.length := ⟨(k + rot) % L, by rw [hC.2.1]; exact Nat.mod_lt _ hL⟩
-  have hlt := hC.edge_lt idx
-  have hjoin := hC.edge_joins idx
-  have hne : C.verts[(k + rot) % L]'(Nat.mod_lt _ hL) ≠ C.verts[((k + rot) % L + 1) % L]'(Nat.mod_lt _ hL) := by
-    intro heq
-    have hidx := (hC.2.2.1.getElem_inj_iff).mp heq
-    have hm := Nat.mod_lt (k + rot) hL
-    by_cases hlast : (k + rot) % L + 1 < L
-    · rw [Nat.mod_eq_of_lt hlast] at hidx; wr_omega
-    · have : (k + rot) % L + 1 = L := by wr_omega
-      rw [this, Nat.mod_self] at hidx; wr_omega
-  exact ⟨hne, G.edge ⟨C.edges[idx], hlt⟩, List.getElem_mem hlt, hjoin⟩
-
-private lemma path_adj_step_local {G : Graph} {V E : Set ℕ} {P : Path}
-    (hP : P.IsPathIn G V E) (k : ℕ) (hk : k + 1 < P.verts.length) :
-    G.adj.Adj (P.verts[k]'(by wr_omega)) (P.verts[k + 1]'hk) := by
-  have he : k < P.edges.length := by have := hP.2.2.1; wr_omega
-  obtain ⟨hm, _, hj⟩ := hP.2.2.2.2 ⟨k, he⟩
-  rw [List.getD_eq_getElem _ _ (by wr_omega : k < P.verts.length),
-      List.getD_eq_getElem _ _ hk] at hj
-  have hne : P.verts[k]'(by wr_omega) ≠ P.verts[k + 1]'hk := fun h => by
-    have := (hP.2.1.getElem_inj_iff).mp h; wr_omega
-  exact ⟨hne, G.edge ⟨P.edges[k]'he, hm⟩, List.getElem_mem hm, hj⟩
-
-/-- Removing `Z` splits one column `D.innerHVerts i` into at most
-`1 + 3 * |(D.flatInnerColumnVerts i) ∩ Z|` values of any component map `compOf` that is constant
-across `S.graph`-edges inside `D.innerHVerts i \ Z`. -/
-theorem innerHVerts_minus_Z_comp_bound
+/-- The finite vertex set of an inner column of an `OrthFullView`. -/
+noncomputable def OrthFullView.innerColumnVerts
     {S : Society} {R : Rendition} {T : TracedMap S R}
     {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
-    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
-    {P : Transaction} {X Y : List ℕ} {w : ℕ}
-    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY) (i : Fin w) : Finset ℕ := by
+  classical
+  exact (Finset.range S.graph.n).filter (fun v => v ∈ D.innerHVerts i)
+
+theorem OrthFullView.mem_innerColumnVerts
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY) (i : Fin w) (v : ℕ) :
+    v ∈ D.innerColumnVerts i ↔ v < S.graph.n ∧ v ∈ D.innerHVerts i := by
+  classical
+  simp only [OrthFullView.innerColumnVerts, Finset.mem_filter, Finset.mem_range]
+
+theorem OrthFullView.innerColumnVerts_disjoint
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY) (i j : Fin w) (hne : i ≠ j) :
+    Disjoint (D.innerColumnVerts i) (D.innerColumnVerts j) := by
+  classical
+  refine Finset.disjoint_left.mpr fun v hi hj =>
+    (D.innerHVerts_disj_col i j hne v ((D.mem_innerColumnVerts i v).mp hi).2).2
+      ((D.mem_innerColumnVerts j v).mp hj).2
+
+theorem OrthFullView.innerColumnVerts_nonempty
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY) (i : Fin w) :
+    (D.innerColumnVerts i).Nonempty := by
+  let r0 : Fin s := ⟨0, hs⟩
+  have hord := D.hxy_ord i r0
+  have hlt : D.xLo i r0 < (D.pO i).verts.length := by wr_omega
+  refine ⟨(D.pO i).verts[D.xLo i r0], (D.mem_innerColumnVerts i _).mpr ⟨?_, ?_⟩⟩
+  · exact (D.hpO_path i).1.2.2.2.1 _ (List.getElem_mem hlt)
+  · exact Or.inl ((pathSlice_verts_mem _ _ _).mpr
+      ⟨D.xLo i r0, le_rfl, by change D.xLo i r0 ≤ D.yHi i r0; wr_omega, hlt, rfl⟩)
+
+theorem OrthFullView.native_no_family_linkage
+    {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
+    {p : ℕ} (hp : 5 ≤ p) (hps : p < s)
+    (hnoKp : ¬ (completeGraph p).HasMinor S.graph) (marks : List ℕ) :
+    let r0 : Fin s := ⟨0, hs⟩
+    let U := (T.closedInnerSubgraph arcChoice
+      (T.fullTrace hR (hN.grounded r0) (hN.avoids_center r0)) (C r0)).verts
+    ∀ (_hmarks : ∀ v, v < S.graph.n → (marks.getD v 0 ≠ 0 ↔ v ∈ U)),
+    let H := Wram.inducedGraph S.graph marks
+    ∀ (𝒢 : Fin w → FinSubgraph H.adj),
+      (∀ i, (𝒢 i).verts = flatNativeColumnVerts S.graph marks (D.innerHVerts i)) →
+      ∀ {w_sub : ℕ} (f : Fin w_sub → Fin w), StrictMono f →
+      ∀ (hw_sub : 2 ≤ w_sub),
+      ¬ ∃ ℛ : Finset (List ℕ),
+        IsFamilyLinkage H.adj (flatConsecutiveFamily hw_sub (fun k => 𝒢 (f k))) ℛ ∧
+          ℛ.card = p ^ 3 := by
+  classical
+  intro r0 U hmarks H 𝒢 hverts w_sub f hf hw_sub
+  let e := flatNativeInducedGraphIso hS.1 marks U hmarks
+  obtain ⟨v, hv⟩ := D.innerColumnVerts_nonempty ⟨0, D.hw_pos⟩
+  obtain ⟨hvbound, hvcol⟩ := (D.mem_innerColumnVerts _ v).mp hv
+  let d : {v : Fin S.graph.n // v.1 ∈ U} := ⟨⟨v, hvbound⟩, (D.innerHVerts_sub_CI0 _ v hvcol).1⟩
+  let cols : Fin w → FinSubgraph (flatFiniteInducedGraph S.graph U) := fun i =>
+    { verts := flatFiniteColumnVerts S.graph U (D.innerHVerts i), adj := ⊥, le := bot_le, mem_of_adj := False.elim }
+  have hcols : ∀ i u, u ∈ (cols i).verts ↔ u.1.1 ∈ D.innerHVerts i := fun i u => by
+    simp only [cols, flatFiniteColumnVerts, Finset.mem_filter, Finset.mem_univ, true_and]
+  have hdisj : ∀ i j : Fin w_sub, i ≠ j → Disjoint (cols (f i)).verts (cols (f j)).verts := fun i j hne =>
+    Finset.disjoint_left.mpr fun x hx hy =>
+      (D.innerHVerts_disj_col (f i) (f j) (hf.injective.ne hne) x.1.1 ((hcols _ x).mp hx)).2 ((hcols _ x).mp hy)
+  have hno : ¬ ∃ ℛ : Finset (List {v : Fin S.graph.n // v.1 ∈ U}),
+      IsFamilyLinkage (flatFiniteInducedGraph S.graph U)
+        (flatConsecutiveFamily hw_sub (fun k => cols (f k))) ℛ ∧ ℛ.card = p ^ 3 := by
+    rintro ⟨ℛ, hℛ, hcard⟩
+    obtain ⟨hjumps, hpaths, hind⟩ := flatConsecutiveFamily_linkage_jumps hw_sub (fun k => cols (f k)) hdisj hℛ
+    exact D.no_jump_packing hCyl hp hps hnoKp cols hcols f hf ℛ hcard hjumps hpaths hind
+  have himage : ∀ i, ((𝒢 i).verts).image (flatGraphIsoOnMap e d) = (cols i).verts := fun i => by
+    rw [hverts i]; exact flatNativeColumnVerts_image hS.1 marks U (D.innerHVerts i) hmarks d
+  have hfamily := flatConsecutiveFamily_image hw_sub (fun k => 𝒢 (f k))
+    (fun k => cols (f k)) (flatGraphIsoOnMap e d) (fun k => himage (f k))
+  have hbound : ∀ A ∈ flatConsecutiveFamily hw_sub (fun k => 𝒢 (f k)), ∀ x ∈ A, x < H.n := by
+    intro A hA x hx; obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hA
+    rcases Finset.mem_union.mp hx with hx | hx <;>
+      (rw [hverts] at hx; exact flatNativeColumnVerts_bounded S.graph marks _ hx)
+  apply flatNoFamilyLinkage_native_iso (Wram.inducedGraph_isValid hS.1 marks) e d hbound
+  rw [hfamily]; exact hno
+
+theorem OrthFullView.nativeSubregion_no_family_linkage
+    {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
+    {p : ℕ} (hp : 5 ≤ p) (hps : p < s)
+    (hnoKp : ¬ (completeGraph p).HasMinor S.graph) (marks : List ℕ) :
+    let r0 : Fin s := ⟨0, hs⟩
+    let U := (T.closedInnerSubgraph arcChoice
+      (T.fullTrace hR (hN.grounded r0) (hN.avoids_center r0)) (C r0)).verts
+    ∀ (_hsub : ∀ v, v < S.graph.n → marks.getD v 0 ≠ 0 → v ∈ U),
+    let H := Wram.inducedGraph S.graph marks
+    ∀ (𝒢 : Fin w → FinSubgraph H.adj),
+      (∀ i, (𝒢 i).verts = flatNativeColumnVerts S.graph marks (D.innerHVerts i)) →
+      ∀ {w_sub : ℕ} (f : Fin w_sub → Fin w), StrictMono f →
+      (∀ k v, v < S.graph.n → v ∈ D.innerHVerts (f k) → marks.getD v 0 ≠ 0) →
+      ∀ (hw_sub : 2 ≤ w_sub),
+      ¬ ∃ ℛ : Finset (List ℕ),
+        IsFamilyLinkage H.adj (flatConsecutiveFamily hw_sub (fun k => 𝒢 (f k))) ℛ ∧
+          ℛ.card = p ^ 3 := by
+  classical
+  intro r0 U hsub H 𝒢 hverts w_sub f hf hkeep hw_sub
+  obtain ⟨v, hv⟩ := D.innerColumnVerts_nonempty ⟨0, D.hw_pos⟩
+  obtain ⟨hvbound, hvcol⟩ := (D.mem_innerColumnVerts _ v).mp hv
+  let d : {v : Fin S.graph.n // v.1 ∈ U} := ⟨⟨v, hvbound⟩, (D.innerHVerts_sub_CI0 _ v hvcol).1⟩
+  let cols : Fin w → FinSubgraph (flatFiniteInducedGraph S.graph U) := fun i =>
+    { verts := flatFiniteColumnVerts S.graph U (D.innerHVerts i), adj := ⊥, le := bot_le, mem_of_adj := False.elim }
+  have hcols : ∀ i u, u ∈ (cols i).verts ↔ u.1.1 ∈ D.innerHVerts i := fun i u => by
+    simp only [cols, flatFiniteColumnVerts, Finset.mem_filter, Finset.mem_univ, true_and]
+  have hdisj : ∀ i j : Fin w_sub, i ≠ j → Disjoint (cols (f i)).verts (cols (f j)).verts := fun i j hne =>
+    Finset.disjoint_left.mpr fun x hx hy =>
+      (D.innerHVerts_disj_col (f i) (f j) (hf.injective.ne hne) x.1.1 ((hcols _ x).mp hx)).2 ((hcols _ x).mp hy)
+  let vertexMap := flatNativeRegionMap S.graph marks U hsub d
+  have hinj := flatNativeRegionMap_injOn S.graph marks U hsub d
+  have himage : ∀ k, ((𝒢 (f k)).verts).image vertexMap = (cols (f k)).verts := fun k => by
+    rw [hverts]; exact flatNativeRegionMap_column S.graph marks U (D.innerHVerts (f k)) hsub d (hkeep k)
+  have hfamily := flatConsecutiveFamily_image hw_sub (fun k => 𝒢 (f k)) (fun k => cols (f k)) vertexMap himage
+  have hbound : ∀ A ∈ flatConsecutiveFamily hw_sub (fun k => 𝒢 (f k)), ∀ x ∈ A, x < H.n := by
+    intro A hA x hx; obtain ⟨k, _, rfl⟩ := Finset.mem_image.mp hA
+    rcases Finset.mem_union.mp hx with hx | hx <;>
+      (rw [hverts] at hx; exact flatNativeColumnVerts_bounded S.graph marks _ hx)
+  rintro ⟨ℛ, hℛ, hcard⟩
+  have hpaths := flatFamilyLinkage_native_bounded (Wram.inducedGraph_isValid hS.1 marks) hℛ
+  have hmap := flatFamilyLinkage_map_on hinj
+    (fun hi hj h => flatNativeRegionMap_adj hS.1 marks U hsub d hi hj h) hbound hℛ hpaths
+  rw [hfamily] at hmap
+  obtain ⟨hjumps, hpaths', hind⟩ := flatConsecutiveFamily_linkage_jumps hw_sub (fun k => cols (f k)) hdisj hmap
+  exact D.no_jump_packing hCyl hp hps hnoKp cols hcols f hf
+    (ℛ.image (List.map vertexMap)) ((flatPathFamily_map_card_on hinj ℛ hpaths).trans hcard) hjumps hpaths' hind
+
+theorem ov_innerHVerts_minus_Z_comp_bound
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
     (i : Fin w) (Z : Finset ℕ) (compOf : ℕ → ℕ)
     (hcomp : ∀ u v, u ∈ D.innerHVerts i → v ∈ D.innerHVerts i →
       u ∉ Z → v ∉ Z → S.graph.adj.Adj u v → compOf u = compOf v) :
-    ((D.flatInnerColumnVerts i \ Z).image compOf).card ≤
-      1 + 3 * (D.flatInnerColumnVerts i ∩ Z).card := by
+    ((D.innerColumnVerts i \ Z).image compOf).card ≤
+      1 + 3 * (D.innerColumnVerts i ∩ Z).card := by
   classical
   let r0 : Fin s := ⟨0, hs⟩
   let ov := (D.ringCyc r0).verts.rotate (D.rot r0)
   let P1 := (pathSlice (D.pO i) (D.xLo i r0) (D.yHi i r0)
     (by have := D.hxy_ord i r0; wr_omega) (D.hxy_ord i r0).2.2.2.2).verts
   let qX : Fin (2 * w) := ⟨i.1, by wr_omega⟩
-  let qY : Fin (2 * w) := ⟨2 * w - 1 - i.1, by wr_omega⟩
+  let qY : Fin (2 * w) := orthYSlot revY w i
   let P2 := D.ring0Arc qX
   let P3 := D.ring0Arc qY
   have hP1_sub : ∀ v ∈ P1, v ∈ D.innerHVerts i := fun v hv => Or.inl hv
   have hP2_sub : ∀ v ∈ P2, v ∈ D.innerHVerts i := fun v hv => Or.inr (Or.inl hv)
   have hP3_sub : ∀ v ∈ P3, v ∈ D.innerHVerts i := fun v hv => Or.inr (Or.inr hv)
-  have hS_eq : D.flatInnerColumnVerts i = P1.toFinset ∪ P2.toFinset ∪ P3.toFinset := by
+  have hS_eq : D.innerColumnVerts i = P1.toFinset ∪ P2.toFinset ∪ P3.toFinset := by
     ext v
-    simp only [D.mem_flatInnerColumnVerts, Finset.mem_union, List.mem_toFinset]
+    simp only [D.mem_innerColumnVerts, Finset.mem_union, List.mem_toFinset]
     constructor
     · rintro ⟨_, h1 | h2 | h3⟩
       · exact Or.inl (Or.inl h1)
       · exact Or.inl (Or.inr h2)
       · exact Or.inr h3
     · rintro ((h1 | h2) | h3)
-      · have hlt : v < S.graph.n := by
-          rcases (pathSlice_verts_mem _ _ _).mp h1 with ⟨k, _, _, hk, rfl⟩
-          exact (D.hpO_path i).1.2.2.2.1 _ (List.getElem_mem hk)
-        exact ⟨hlt, Or.inl h1⟩
-      · have hlt : v < S.graph.n := by
-          rcases List.mem_ofFn.mp h2 with ⟨d, rfl⟩
-          exact (hN.grounded r0).1.2.2.2.2.1 _
-            ((D.hringCyc_verts r0 _).mp (List.mem_rotate.mp (List.getElem_mem _)))
-        exact ⟨hlt, Or.inr (Or.inl h2)⟩
-      · have hlt : v < S.graph.n := by
-          rcases List.mem_ofFn.mp h3 with ⟨d, rfl⟩
-          exact (hN.grounded r0).1.2.2.2.2.1 _
-            ((D.hringCyc_verts r0 _).mp (List.mem_rotate.mp (List.getElem_mem _)))
-        exact ⟨hlt, Or.inr (Or.inr h3)⟩
-  have hP1_nd : P1.Nodup := by
-    have hnd := (D.hpO_path i).1.2.1
-    rw [List.nodup_iff_injective_getElem]
-    intro a b hab
-    have h1 := pathSlice_getElem (P := D.pO i) (lo := D.xLo i r0) (hi := D.yHi i r0)
-      (by have := D.hxy_ord i r0; wr_omega) (D.hxy_ord i r0).2.2.2.2 a.1 a.2
-    have h2 := pathSlice_getElem (P := D.pO i) (lo := D.xLo i r0) (hi := D.yHi i r0)
-      (by have := D.hxy_ord i r0; wr_omega) (D.hxy_ord i r0).2.2.2.2 b.1 b.2
-    change P1[a.1]'a.2 = P1[b.1]'b.2 at hab
-    rw [h1, h2] at hab
-    have := (hnd.getElem_inj_iff).mp hab
-    exact Fin.ext (by wr_omega)
-  have hov_nd : ov.Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r0).2.2.1
-  have hring_nd : ∀ q : Fin (2 * w), (D.ring0Arc q).Nodup := by
-    intro q; unfold OrthTransData.ring0Arc
-    rw [List.nodup_ofFn]; intro a b hab
-    have := (hov_nd.getElem_inj_iff).mp hab
-    exact Fin.ext (by wr_omega)
-  have hP2_nd : P2.Nodup := hring_nd qX
-  have hP3_nd : P3.Nodup := hring_nd qY
-  have hL2 : 2 ≤ (D.ringCyc r0).verts.length := by
-    have hw := D.hw_pos
-    have hst := D.hc_strict r0 (show (⟨0, by wr_omega⟩ : Fin (2 * w)) < ⟨1, by wr_omega⟩ from
-      Fin.mk_lt_mk.mpr (by wr_omega))
-    have hb := D.hc_bounds r0 ⟨1, by wr_omega⟩
-    wr_omega
+      · exact ⟨(D.innerHVerts_sub_CI0 i v (Or.inl h1)).2, Or.inl h1⟩
+      · exact ⟨(D.innerHVerts_sub_CI0 i v (Or.inr (Or.inl h2))).2, Or.inr (Or.inl h2)⟩
+      · exact ⟨(D.innerHVerts_sub_CI0 i v (Or.inr (Or.inr h3))).2, Or.inr (Or.inr h3)⟩
+  have hP1_sp : IsSimplePath S.graph.adj P1 := by
+    have hp := pathSlice_isPathIn (D.hpO_path i).1 (show D.xLo i r0 ≤ D.yHi i r0 by have := D.hxy_ord i r0; wr_omega) (D.hxy_ord i r0).2.2.2.2
+    exact ⟨hp.1, hp.2.1, fun k hk => ov_path_adj_step hp k hk⟩
+  have hP2_sp : IsSimplePath S.graph.adj P2 := D.ring0Arc_isSimplePath qX
+  have hP3_sp : IsSimplePath S.graph.adj P3 := D.ring0Arc_isSimplePath qY
+  have hP1_nd : P1.Nodup := hP1_sp.2.1
+  have hP2_nd : P2.Nodup := hP2_sp.2.1
+  have hP3_nd : P3.Nodup := hP3_sp.2.1
   have hP1_consec : ∀ k (hk : k + 1 < P1.length), P1[k]'(by wr_omega) ∉ Z → P1[k + 1]'hk ∉ Z →
-      compOf (P1[k]'(by wr_omega)) = compOf (P1[k + 1]'hk) := by
-    intro k hk h1 h2
-    have hlen : P1.length = D.yHi i r0 - D.xLo i r0 + 1 := pathSlice_length ..
-    have he1 := pathSlice_getElem (P := D.pO i) (lo := D.xLo i r0) (hi := D.yHi i r0)
-      (by have := D.hxy_ord i r0; wr_omega) (D.hxy_ord i r0).2.2.2.2 k (by wr_omega : k < P1.length)
-    have he2 := pathSlice_getElem (P := D.pO i) (lo := D.xLo i r0) (hi := D.yHi i r0)
-      (by have := D.hxy_ord i r0; wr_omega) (D.hxy_ord i r0).2.2.2.2 (k + 1) hk
-    have hadj : S.graph.adj.Adj (P1[k]'(by wr_omega)) (P1[k + 1]'hk) := by
-      rw [he1, he2]
-      have hidx : D.xLo i r0 + k + 1 < (D.pO i).verts.length := by
-        have := (D.hxy_ord i r0).2.2.2.2; wr_omega
-      have hstep := path_adj_step_local (D.hpO_path i).1 (D.xLo i r0 + k) hidx
-      simpa only [Nat.add_assoc] using hstep
-    exact hcomp _ _ (hP1_sub _ (List.getElem_mem _)) (hP1_sub _ (List.getElem_mem _)) h1 h2 hadj
-  have hring_consec : ∀ q : Fin (2 * w), (∀ v ∈ D.ring0Arc q, v ∈ D.innerHVerts i) →
-      ∀ k (hk : k + 1 < (D.ring0Arc q).length),
-        (D.ring0Arc q)[k]'(by wr_omega) ∉ Z → (D.ring0Arc q)[k + 1]'hk ∉ Z →
-        compOf ((D.ring0Arc q)[k]'(by wr_omega)) = compOf ((D.ring0Arc q)[k + 1]'hk) := by
-    intro q hsub k hk h1 h2
-    have hlt_len : D.cLo r0 q + k + 1 < (D.ringCyc r0).verts.length := by
-      unfold OrthTransData.ring0Arc at hk; simp only [List.length_ofFn] at hk
-      have hb := D.hc_bounds r0 q
-      split_ifs at hk with hq1
-      · have hs' := D.hc_strict r0 (show q < ⟨q.1 + 1, hq1⟩ from Fin.mk_lt_mk.mpr (by wr_omega))
-        have hb2 := D.hc_bounds r0 ⟨q.1 + 1, hq1⟩; dsimp only [r0] at *; wr_omega
-      · dsimp only [r0] at *; wr_omega
-    have hadj_rot := cycle_adj_rot_local (D.hringCyc_isCycle r0) hL2 (D.rot r0) (D.cLo r0 q + k)
-    simp only [Nat.mod_eq_of_lt (by wr_omega : D.cLo r0 q + k < (D.ringCyc r0).verts.length),
-      Nat.mod_eq_of_lt hlt_len] at hadj_rot
-    have hget1 : (D.ring0Arc q)[k]'(by wr_omega) = ov[D.cLo r0 q + k]'(by rw [List.length_rotate]; wr_omega) := by
-      simp only [OrthTransData.ring0Arc, List.getElem_ofFn]; rfl
-    have hget2 : (D.ring0Arc q)[k + 1]'hk = ov[D.cLo r0 q + k + 1]'(by rw [List.length_rotate]; wr_omega) := by
-      simp only [OrthTransData.ring0Arc, List.getElem_ofFn]; congr 1
-    have hadj : S.graph.adj.Adj ((D.ring0Arc q)[k]'(by wr_omega)) ((D.ring0Arc q)[k + 1]'hk) := by
-      rw [hget1, hget2]; exact hadj_rot
-    exact hcomp _ _ (hsub _ (List.getElem_mem _)) (hsub _ (List.getElem_mem _)) h1 h2 hadj
-  have hP2_consec := hring_consec qX hP2_sub
-  have hP3_consec := hring_consec qY hP3_sub
-  -- `P2` and `P3` are disjoint
-  have hP23_disj : Disjoint P2.toFinset P3.toFinset := by
-    refine Finset.disjoint_left.mpr fun v hv2 hv3 => ?_
-    rw [List.mem_toFinset] at hv2 hv3
-    dsimp only [P2, P3] at hv2 hv3
-    unfold OrthTransData.ring0Arc at hv2 hv3
-    rcases List.mem_ofFn.mp hv2 with ⟨d2, rfl⟩
-    rcases List.mem_ofFn.mp hv3 with ⟨d3, h3⟩
-    have hidx := (hov_nd.getElem_inj_iff).mp h3
-    have hqX1 : qX.1 + 1 < 2 * w := by dsimp only [qX]; wr_omega
-    have hd2 := d2.2
-    split_ifs at hd2
-    have hle : D.cLo r0 ⟨qX.1 + 1, hqX1⟩ ≤ D.cLo r0 qY := by
-      by_cases he : qX.1 + 1 = qY.1
-      · have : (⟨qX.1 + 1, hqX1⟩ : Fin (2 * w)) = qY := Fin.ext he; rw [this]
-      · have hlt_q : (⟨qX.1 + 1, hqX1⟩ : Fin (2 * w)) < qY := by
-          apply Fin.lt_def.mpr
-          have h1 : qX.1 = i.1 := rfl
-          have h2 : qY.1 = 2 * w - 1 - i.1 := rfl
-          have hi := i.2
-          change qX.1 + 1 < qY.1
-          wr_omega
-        have hs' := D.hc_strict r0 hlt_q
-        have hb := D.hc_bounds r0 ⟨qX.1 + 1, hqX1⟩; wr_omega
-    have hs0 := D.hc_strict r0 (show qX < ⟨qX.1 + 1, hqX1⟩ from Fin.lt_def.mpr (by dsimp only [qX]; wr_omega))
-    have hb0 := D.hc_bounds r0 qX
-    dsimp only [r0] at *
-    wr_omega
-  -- Common junction vertices `vx ∈ P1 ∩ P2` and `vy ∈ P1 ∩ P3` with `vx ≠ vy`
-  have hvx_lt : D.cLo r0 qX < ov.length := by
-    rw [List.length_rotate]; have := D.hc_bounds r0 qX; wr_omega
-  have hvy_lt : D.cLo r0 qY < ov.length := by
-    rw [List.length_rotate]; have := D.hc_bounds r0 qY; wr_omega
+      compOf (P1[k]'(by wr_omega)) = compOf (P1[k + 1]'hk) := fun k hk h1 h2 =>
+    hcomp _ _ (hP1_sub _ (List.getElem_mem _)) (hP1_sub _ (List.getElem_mem _)) h1 h2 (hP1_sp.2.2 k hk)
+  have hP2_consec : ∀ k (hk : k + 1 < P2.length), P2[k]'(by wr_omega) ∉ Z → P2[k + 1]'hk ∉ Z →
+      compOf (P2[k]'(by wr_omega)) = compOf (P2[k + 1]'hk) := fun k hk h1 h2 =>
+    hcomp _ _ (hP2_sub _ (List.getElem_mem _)) (hP2_sub _ (List.getElem_mem _)) h1 h2 (hP2_sp.2.2 k hk)
+  have hP3_consec : ∀ k (hk : k + 1 < P3.length), P3[k]'(by wr_omega) ∉ Z → P3[k + 1]'hk ∉ Z →
+      compOf (P3[k]'(by wr_omega)) = compOf (P3[k + 1]'hk) := fun k hk h1 h2 =>
+    hcomp _ _ (hP3_sub _ (List.getElem_mem _)) (hP3_sub _ (List.getElem_mem _)) h1 h2 (hP3_sp.2.2 k hk)
+  have hP23_disj : Disjoint P2.toFinset P3.toFinset :=
+    Finset.disjoint_left.mpr fun v hv2 hv3 =>
+      D.ring0Arc_disj qX qY (orthYSlot_ne_X revY w i i) v (List.mem_toFinset.mp hv2) (List.mem_toFinset.mp hv3)
+  have hvx_lt : D.cLo r0 qX < ov.length := by rw [List.length_rotate]; have := D.hc_bounds r0 qX; wr_omega
+  have hvy_lt : D.cLo r0 qY < ov.length := by rw [List.length_rotate]; have := D.hc_bounds r0 qY; wr_omega
   let vx := ov[D.cLo r0 qX]'hvx_lt
   let vy := ov[D.cLo r0 qY]'hvy_lt
   have hvx_P2 : vx ∈ P2 := by
-    unfold P2 OrthTransData.ring0Arc; rw [List.mem_ofFn]
-    exact ⟨⟨0, by wr_omega⟩, by simp [vx, ov, r0]⟩
+    unfold P2 OrthFullView.ring0Arc; rw [List.mem_ofFn]; exact ⟨⟨0, by wr_omega⟩, by simp [vx, ov, r0]⟩
   have hvy_P3 : vy ∈ P3 := by
-    unfold P3 OrthTransData.ring0Arc; rw [List.mem_ofFn]
-    exact ⟨⟨0, by wr_omega⟩, by simp [vy, ov, r0]⟩
+    unfold P3 OrthFullView.ring0Arc; rw [List.mem_ofFn]; exact ⟨⟨0, by wr_omega⟩, by simp [vy, ov, r0]⟩
   have hvx_P1 : vx ∈ P1 := by
-    obtain ⟨k, hk1, hk2, hklt, heq⟩ := (D.hc_mem_X r0 i vx).mpr
-      ⟨D.cLo r0 qX, le_rfl, (D.hc_bounds r0 qX).1, hvx_lt, rfl⟩
-    have ho := D.hxy_ord i r0
-    exact (pathSlice_verts_mem _ _ _).mpr ⟨k, hk1, by wr_omega, hklt, heq⟩
+    obtain ⟨k, hk1, hk2, hklt, heq⟩ := (D.hc_mem_X r0 i vx).mpr ⟨D.cLo r0 qX, le_rfl, (D.hc_bounds r0 qX).1, hvx_lt, rfl⟩
+    have ho := D.hxy_ord i r0; exact (pathSlice_verts_mem _ _ _).mpr ⟨k, hk1, by wr_omega, hklt, heq⟩
   have hvy_P1 : vy ∈ P1 := by
-    obtain ⟨k, hk1, hk2, hklt, heq⟩ := (D.hc_mem_Y r0 i vy).mpr
-      ⟨D.cLo r0 qY, le_rfl, (D.hc_bounds r0 qY).1, hvy_lt, rfl⟩
-    have ho := D.hxy_ord i r0
-    exact (pathSlice_verts_mem _ _ _).mpr ⟨k, by wr_omega, hk2, hklt, heq⟩
+    obtain ⟨k, hk1, hk2, hklt, heq⟩ := (D.hc_mem_Y r0 i vy).mpr ⟨D.cLo r0 qY, le_rfl, (D.hc_bounds r0 qY).1, hvy_lt, rfl⟩
+    have ho := D.hxy_ord i r0; exact (pathSlice_verts_mem _ _ _).mpr ⟨k, by wr_omega, hk2, hklt, heq⟩
   have hvx_ne_vy : vx ≠ vy := fun h =>
-    Finset.disjoint_left.mp hP23_disj (List.mem_toFinset.mpr hvx_P2)
-      (List.mem_toFinset.mpr (h ▸ hvy_P3))
-  -- Cardinality sum `k1 + k2 + k3 ≤ 2 * k`
-  let k := (D.flatInnerColumnVerts i ∩ Z).card
+    Finset.disjoint_left.mp hP23_disj (List.mem_toFinset.mpr hvx_P2) (List.mem_toFinset.mpr (h ▸ hvy_P3))
+  let k := (D.innerColumnVerts i ∩ Z).card
   let k1 := (P1.toFinset ∩ Z).card
   let k2 := (P2.toFinset ∩ Z).card
   let k3 := (P3.toFinset ∩ Z).card
@@ -678,36 +685,28 @@ theorem innerHVerts_minus_Z_comp_bound
     rcases Finset.mem_union.mp hx with h | h <;> rw [Finset.mem_inter] at h ⊢
     · exact ⟨Finset.mem_union_left _ (Finset.mem_union_right _ h.1), h.2⟩
     · exact ⟨Finset.mem_union_right _ h.1, h.2⟩
-  -- Case split on `k = 0`, `k = 1`, `2 ≤ k`
   by_cases hk0 : k = 0
-  · have hnoZ : ∀ v ∈ D.flatInnerColumnVerts i, v ∉ Z := fun v hv hvZ => by
-      have hpos : 0 < k := Finset.card_pos.mpr ⟨v, Finset.mem_inter.mpr ⟨hv, hvZ⟩⟩
-      wr_omega
+  · have hnoZ : ∀ v ∈ D.innerColumnVerts i, v ∉ Z := fun v hv hvZ => by
+      have hpos : 0 < k := Finset.card_pos.mpr ⟨v, Finset.mem_inter.mpr ⟨hv, hvZ⟩⟩; wr_omega
     have h1 := path_minus_Z_const compOf Z P1 (fun v hv => hnoZ v (by rw [hS_eq]; simp [hv])) hP1_consec
     have h2 := path_minus_Z_const compOf Z P2 (fun v hv => hnoZ v (by rw [hS_eq]; simp [hv])) hP2_consec
     have h3 := path_minus_Z_const compOf Z P3 (fun v hv => hnoZ v (by rw [hS_eq]; simp [hv])) hP3_consec
-    have hsub : (D.flatInnerColumnVerts i \ Z).image compOf ⊆ {compOf vx} := by
-      intro c hc
-      rcases Finset.mem_image.mp hc with ⟨v, hv, rfl⟩
-      have hvS := (Finset.mem_sdiff.mp hv).1
-      rw [hS_eq] at hvS
-      rw [Finset.mem_singleton]
+    have hsub : (D.innerColumnVerts i \ Z).image compOf ⊆ {compOf vx} := by
+      intro c hc; rcases Finset.mem_image.mp hc with ⟨v, hv, rfl⟩
+      have hvS := (Finset.mem_sdiff.mp hv).1; rw [hS_eq] at hvS; rw [Finset.mem_singleton]
       rcases Finset.mem_union.mp hvS with h12 | hv3
       · rcases Finset.mem_union.mp h12 with hv1 | hv2
         · exact h1 v (List.mem_toFinset.mp hv1) vx hvx_P1
         · exact h2 v (List.mem_toFinset.mp hv2) vx hvx_P2
       · exact (h3 v (List.mem_toFinset.mp hv3) vy hvy_P3).trans (h1 vy hvy_P1 vx hvx_P1)
-    have hle := Finset.card_le_card hsub
-    simp only [Finset.card_singleton] at hle
+    have hle := Finset.card_le_card hsub; simp only [Finset.card_singleton] at hle
     change _ ≤ 1 + 3 * k; wr_omega
   · obtain ⟨C1, hC1_card, hC1_mem⟩ := path_minus_Z_pieces compOf Z hP1_nd hP1_consec
     obtain ⟨C2, hC2_card, hC2_mem⟩ := path_minus_Z_pieces compOf Z hP2_nd hP2_consec
     obtain ⟨C3, hC3_card, hC3_mem⟩ := path_minus_Z_pieces compOf Z hP3_nd hP3_consec
-    have hsub : (D.flatInnerColumnVerts i \ Z).image compOf ⊆ C1 ∪ C2 ∪ C3 := by
-      intro c hc
-      rcases Finset.mem_image.mp hc with ⟨v, hv, rfl⟩
-      obtain ⟨hvS, hvZ⟩ := Finset.mem_sdiff.mp hv
-      rw [hS_eq] at hvS
+    have hsub : (D.innerColumnVerts i \ Z).image compOf ⊆ C1 ∪ C2 ∪ C3 := by
+      intro c hc; rcases Finset.mem_image.mp hc with ⟨v, hv, rfl⟩
+      obtain ⟨hvS, hvZ⟩ := Finset.mem_sdiff.mp hv; rw [hS_eq] at hvS
       rcases Finset.mem_union.mp hvS with h12 | hv3
       · rcases Finset.mem_union.mp h12 with hv1 | hv2
         · exact Finset.mem_union_left _ (Finset.mem_union_left _ (hC1_mem v (List.mem_toFinset.mp hv1) hvZ))
@@ -717,13 +716,12 @@ theorem innerHVerts_minus_Z_comp_bound
     by_cases hk1 : k = 1
     · have hnotboth : vx ∉ Z ∨ vy ∉ Z := by
         by_contra hboth; push Not at hboth
-        have h2sub : ({vx, vy} : Finset ℕ) ⊆ D.flatInnerColumnVerts i ∩ Z := by
+        have h2sub : ({vx, vy} : Finset ℕ) ⊆ D.innerColumnVerts i ∩ Z := by
           intro x hx; rw [Finset.mem_insert, Finset.mem_singleton] at hx
           rcases hx with rfl | rfl
           · exact Finset.mem_inter.mpr ⟨by rw [hS_eq]; simp [hvx_P1], hboth.1⟩
           · exact Finset.mem_inter.mpr ⟨by rw [hS_eq]; simp [hvy_P1], hboth.2⟩
-        have hcard2 := Finset.card_le_card h2sub
-        rw [Finset.card_pair hvx_ne_vy] at hcard2
+        have hcard2 := Finset.card_le_card h2sub; rw [Finset.card_pair hvx_ne_vy] at hcard2
         change 2 ≤ k at hcard2; wr_omega
       rcases hnotboth with hvxZ | hvyZ
       · have hinter_pos : 1 ≤ (C1 ∩ C2).card :=
@@ -743,10 +741,50 @@ theorem innerHVerts_minus_Z_comp_bound
       have hu123 := Finset.card_union_le (C1 ∪ C2) C3
       change _ ≤ 1 + 3 * k; wr_omega
 
-/-! ## Pass 1 and Pass 2 preconditions -/
+/-- Removing `Z` splits one column `D.innerHVerts i` into at most
+`1 + 3 * |(D.flatInnerColumnVerts i) ∩ Z|` values of any component map `compOf`. -/
+theorem innerHVerts_minus_Z_comp_bound
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    (i : Fin w) (Z : Finset ℕ) (compOf : ℕ → ℕ)
+    (hcomp : ∀ u v, u ∈ D.innerHVerts i → v ∈ D.innerHVerts i →
+      u ∉ Z → v ∉ Z → S.graph.adj.Adj u v → compOf u = compOf v) :
+    ((D.flatInnerColumnVerts i \ Z).image compOf).card ≤
+      1 + 3 * (D.flatInnerColumnVerts i ∩ Z).card :=
+  ov_innerHVerts_minus_Z_comp_bound D.toFullView i Z compOf hcomp
 
-/-- The `w` native inner columns in `H₁ = inducedGraph S.graph M_CI0` are nonempty and pairwise
-disjoint, so `w ≤ H₁.n`. -/
+/-! ## Pass 1 and Pass 2 preconditions (unified + planar wrappers) -/
+
+theorem ov_flatNativeInnerColumns_count_le
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
+    (M_CI0 : List ℕ)
+    (hM_CI0 : ∀ v < S.graph.n, M_CI0.getD v 0 ≠ 0 ↔
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts) :
+    w ≤ (inducedGraph S.graph M_CI0).n := by
+  classical
+  let H₁ := inducedGraph S.graph M_CI0
+  have hne : ∀ i : Fin w, ∃ u < H₁.n, (inducedOrigV S.graph M_CI0).getD u 0 ∈ D.innerHVerts i := by
+    intro i
+    obtain ⟨v, hv⟩ := D.innerColumnVerts_nonempty i
+    obtain ⟨hvlt, hvcol⟩ := (D.mem_innerColumnVerts i v).mp hv
+    have hm : markPred M_CI0 v = true := by
+      simp only [markPred, decide_eq_true_eq]
+      exact (hM_CI0 v hvlt).mpr (D.innerHVerts_sub_CI0 i v hvcol).1
+    refine ⟨subNewId (markPred M_CI0) v, subNewId_lt hvlt hm, ?_⟩
+    rw [inducedOrigV, subOrigV_getD_subNewId hvlt hm]; exact hvcol
+  choose f hf_lt hf_col using hne
+  have hinj : Function.Injective (fun i : Fin w => (⟨f i, hf_lt i⟩ : Fin H₁.n)) := by
+    intro i j heq; have hfij : f i = f j := congrArg Fin.val heq
+    by_contra hne_ij; exact (D.innerHVerts_disj_col i j hne_ij _ (hf_col i)).2 (hfij ▸ hf_col j)
+  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ hinj
+
 theorem flatNativeInnerColumns_count_le
     {S : Society} {R : Rendition} {T : TracedMap S R}
     {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
@@ -757,32 +795,34 @@ theorem flatNativeInnerColumns_count_le
     (hM_CI0 : ∀ v < S.graph.n, M_CI0.getD v 0 ≠ 0 ↔
       v ∈ (T.closedInnerSubgraph arcChoice
         (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts) :
-    w ≤ (inducedGraph S.graph M_CI0).n := by
+    w ≤ (inducedGraph S.graph M_CI0).n :=
+  ov_flatNativeInnerColumns_count_le D.toFullView M_CI0 hM_CI0
+
+theorem ov_flatNativeSubColumns_count_le
+    {S : Society} {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
+    (M_sub : List ℕ) {w_sub : ℕ} (f₁ : Fin w_sub → Fin w) (hf₁ : StrictMono f₁)
+    (hkeep : ∀ k v, v < S.graph.n → v ∈ D.innerHVerts (f₁ k) → M_sub.getD v 0 ≠ 0) :
+    w_sub ≤ (inducedGraph S.graph M_sub).n := by
   classical
-  let H₁ := inducedGraph S.graph M_CI0
-  have hne : ∀ i : Fin w, ∃ u < H₁.n, (inducedOrigV S.graph M_CI0).getD u 0 ∈ D.innerHVerts i := by
-    intro i
-    obtain ⟨v, hv⟩ := D.flatInnerColumnVerts_nonempty i
-    obtain ⟨hvlt, hvcol⟩ := (D.mem_flatInnerColumnVerts i v).mp hv
-    have hvCI0 : v ∈ (T.closedInnerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts :=
-      ft_innerHVerts_sub_CI0 D i v hvcol
-    have hm : markPred M_CI0 v = true := by
-      simp only [markPred, decide_eq_true_eq]
-      exact (hM_CI0 v hvlt).mpr hvCI0
-    refine ⟨subNewId (markPred M_CI0) v, subNewId_lt hvlt hm, ?_⟩
-    rw [inducedOrigV, subOrigV_getD_subNewId hvlt hm]
-    exact hvcol
-  choose f hf_lt hf_col using hne
-  have hinj : Function.Injective (fun i : Fin w => (⟨f i, hf_lt i⟩ : Fin H₁.n)) := by
-    intro i j heq
-    have hfij : f i = f j := congrArg Fin.val heq
-    by_contra hne_ij
-    exact (ft_innerHVerts_disj_col D i j hne_ij _ (hf_col i)).2 (hfij ▸ hf_col j)
+  let H₂ := inducedGraph S.graph M_sub
+  have hne : ∀ k : Fin w_sub, ∃ u < H₂.n, (inducedOrigV S.graph M_sub).getD u 0 ∈ D.innerHVerts (f₁ k) := by
+    intro k
+    obtain ⟨v, hv⟩ := D.innerColumnVerts_nonempty (f₁ k)
+    obtain ⟨hvlt, hvcol⟩ := (D.mem_innerColumnVerts (f₁ k) v).mp hv
+    have hm : markPred M_sub v = true := by
+      simp only [markPred, decide_eq_true_eq]; exact hkeep k v hvlt hvcol
+    refine ⟨subNewId (markPred M_sub) v, subNewId_lt hvlt hm, ?_⟩
+    rw [inducedOrigV, subOrigV_getD_subNewId hvlt hm]; exact hvcol
+  choose g hg_lt hg_col using hne
+  have hinj : Function.Injective (fun k : Fin w_sub => (⟨g k, hg_lt k⟩ : Fin H₂.n)) := by
+    intro a b heq; have hgab : g a = g b := congrArg Fin.val heq
+    by_contra hne_ab
+    exact (D.innerHVerts_disj_col (f₁ a) (f₁ b) (hf₁.injective.ne hne_ab) _ (hg_col a)).2 (hgab ▸ hg_col b)
   simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ hinj
 
-/-- Same column-count bound for Pass 2: if every column `f₁ k` (`k : Fin w_sub`) survives `M_sub`
-in full, then `w_sub ≤ (inducedGraph S.graph M_sub).n`. -/
 theorem flatNativeSubColumns_count_le
     {S : Society} {R : Rendition} {T : TracedMap S R}
     {hR : R.IsRendition S} {arcChoice : Fin R.cells.length → Bool}
@@ -791,27 +831,8 @@ theorem flatNativeSubColumns_count_le
     (D : OrthTransData T hR arcChoice hs hN P X Y w)
     (M_sub : List ℕ) {w_sub : ℕ} (f₁ : Fin w_sub → Fin w) (hf₁ : StrictMono f₁)
     (hkeep : ∀ k v, v < S.graph.n → v ∈ D.innerHVerts (f₁ k) → M_sub.getD v 0 ≠ 0) :
-    w_sub ≤ (inducedGraph S.graph M_sub).n := by
-  classical
-  let H₂ := inducedGraph S.graph M_sub
-  have hne : ∀ k : Fin w_sub, ∃ u < H₂.n, (inducedOrigV S.graph M_sub).getD u 0 ∈ D.innerHVerts (f₁ k) := by
-    intro k
-    obtain ⟨v, hv⟩ := D.flatInnerColumnVerts_nonempty (f₁ k)
-    obtain ⟨hvlt, hvcol⟩ := (D.mem_flatInnerColumnVerts (f₁ k) v).mp hv
-    have hm : markPred M_sub v = true := by
-      simp only [markPred, decide_eq_true_eq]
-      exact hkeep k v hvlt hvcol
-    refine ⟨subNewId (markPred M_sub) v, subNewId_lt hvlt hm, ?_⟩
-    rw [inducedOrigV, subOrigV_getD_subNewId hvlt hm]
-    exact hvcol
-  choose g hg_lt hg_col using hne
-  have hinj : Function.Injective (fun k : Fin w_sub => (⟨g k, hg_lt k⟩ : Fin H₂.n)) := by
-    intro a b heq
-    have hgab : g a = g b := congrArg Fin.val heq
-    by_contra hne_ab
-    have hne_f : f₁ a ≠ f₁ b := fun h => hne_ab (hf₁.injective h)
-    exact (ft_innerHVerts_disj_col D (f₁ a) (f₁ b) hne_f _ (hg_col a)).2 (hgab ▸ hg_col b)
-  simpa only [Fintype.card_fin] using Fintype.card_le_of_injective _ hinj
+    w_sub ≤ (inducedGraph S.graph M_sub).n :=
+  ov_flatNativeSubColumns_count_le D.toFullView M_sub f₁ hf₁ hkeep
 
 /-- Helper building the empty-edge `FinSubgraph` on a native column vertex set for `flatConsecutiveFamily`. -/
 noncomputable def flatNativeColSubgraph (G : Graph) (marks : List ℕ) (K : Set ℕ) :
@@ -821,8 +842,64 @@ noncomputable def flatNativeColSubgraph (G : Graph) (marks : List ℕ) (K : Set 
   le := bot_le
   mem_of_adj := fun h => False.elim h
 
-/-- All graph/family/label preconditions of `flatForestSearchSpec` for Pass 1 on
-`H₁ = inducedGraph S.graph M_CI0`. -/
+theorem ov_flatPass1_pre
+    {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
+    (colLab : List ℕ)
+    (hcolLab_le : ∀ {v}, v < S.graph.n → colLab.getD v 0 ≤ w)
+    (hcolLab_eq : ∀ (i : Fin w) {v}, v < S.graph.n → (colLab.getD v 0 = i.1 + 1 ↔ v ∈ D.innerHVerts i))
+    {p : ℕ} (hp : 5 ≤ p) (hps : p < s) (hw2 : 2 ≤ w)
+    (hnoKp : ¬ (completeGraph p).HasMinor S.graph)
+    (M_CI0 labels₁ : List ℕ)
+    (hM_CI0 : ∀ v < S.graph.n, M_CI0.getD v 0 ≠ 0 ↔
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts)
+    (hlab_len : labels₁.length = (inducedGraph S.graph M_CI0).n)
+    (hlab_val : ∀ u < (inducedGraph S.graph M_CI0).n,
+      labels₁.getD u 0 = colLab.getD ((inducedOrigV S.graph M_CI0).getD u 0) 0) :
+    let H₁ := inducedGraph S.graph M_CI0
+    let parts₁ : Fin w → Finset ℕ := fun i => flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i)
+    let 𝒜₁ := flatConsecutiveFamily hw2 (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i))
+    H₁.IsValid ∧ 0 < w ∧ labels₁.length = H₁.n ∧
+    (∀ u < H₁.n, labels₁.getD u 0 ≤ w) ∧
+    (∀ u < H₁.n, ∀ i : Fin w, u ∈ parts₁ i ↔ labels₁.getD u 0 = i.1 + 1) ∧
+    (∀ i j : Fin w, i ≠ j → Disjoint (parts₁ i) (parts₁ j)) ∧
+    (∀ X ∈ 𝒜₁, ∃ k : Fin (w - 1), X = parts₁ ⟨k.1, by wr_omega⟩ ∪ parts₁ ⟨k.1 + 1, by wr_omega⟩) ∧
+    (∀ u < H₁.n, labels₁.getD u 0 ≠ 0 ↔ u ∈ unionFamily 𝒜₁) ∧
+    (¬ ∃ ℛ : Finset (List ℕ), IsFamilyLinkage H₁.adj 𝒜₁ ℛ ∧ ℛ.card = p ^ 3) ∧
+    w ≤ H₁.n := by
+  classical
+  intro H₁ parts₁ 𝒜₁
+  have hpart_iff : ∀ u < H₁.n, ∀ i : Fin w, u ∈ parts₁ i ↔ labels₁.getD u 0 = i.1 + 1 := by
+    intro u hu i
+    have horig_lt : (inducedOrigV S.graph M_CI0).getD u 0 < S.graph.n := (subOrigV_getD_lt_and_pred hu).1
+    rw [hlab_val u hu, hcolLab_eq i horig_lt]
+    simp only [parts₁, flatNativeColumnVerts, Finset.mem_filter, Finset.mem_range]
+    exact ⟨fun h => h.2, fun h => ⟨hu, h⟩⟩
+  refine ⟨inducedGraph_isValid hS.1 M_CI0, D.hw_pos, hlab_len, ?_, hpart_iff, ?_, ?_, ?_, ?_,
+    ov_flatNativeInnerColumns_count_le D M_CI0 hM_CI0⟩
+  · intro u hu; rw [hlab_val u hu]; exact hcolLab_le (subOrigV_getD_lt_and_pred hu).1
+  · intro i j hne
+    refine Finset.disjoint_left.mpr fun u hui huj => ?_
+    have hu : u < H₁.n := flatNativeColumnVerts_bounded S.graph M_CI0 _ hui
+    have h1 := (hpart_iff u hu i).mp hui; have h2 := (hpart_iff u hu j).mp huj
+    exact hne (Fin.ext (by wr_omega))
+  · intro X hX; rcases Finset.mem_image.mp hX with ⟨k, _, rfl⟩; exact ⟨k, rfl⟩
+  · intro u hu
+    rw [flatConsecutiveFamily_union]
+    simp only [seqVerts, Finset.mem_biUnion, Finset.mem_univ, true_and, flatNativeColSubgraph]
+    constructor
+    · intro hne
+      have hle : labels₁.getD u 0 ≤ w := by rw [hlab_val u hu]; exact hcolLab_le (subOrigV_getD_lt_and_pred hu).1
+      exact ⟨⟨labels₁.getD u 0 - 1, by wr_omega⟩, (hpart_iff u hu _).mpr (by dsimp; wr_omega)⟩
+    · rintro ⟨i, hui⟩; have heq := (hpart_iff u hu i).mp hui; wr_omega
+  · exact D.native_no_family_linkage hS hCyl hp hps hnoKp M_CI0 hM_CI0
+      (fun i => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i)) (fun _ => rfl)
+      id strictMono_id hw2
+
 theorem flatPass1_pre
     {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
     {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
@@ -849,48 +926,96 @@ theorem flatPass1_pre
     (∀ X ∈ 𝒜₁, ∃ k : Fin (w - 1), X = parts₁ ⟨k.1, by wr_omega⟩ ∪ parts₁ ⟨k.1 + 1, by wr_omega⟩) ∧
     (∀ u < H₁.n, labels₁.getD u 0 ≠ 0 ↔ u ∈ unionFamily 𝒜₁) ∧
     (¬ ∃ ℛ : Finset (List ℕ), IsFamilyLinkage H₁.adj 𝒜₁ ℛ ∧ ℛ.card = p ^ 3) ∧
-    w ≤ H₁.n := by
+    w ≤ H₁.n :=
+  ov_flatPass1_pre hS hCyl D.toFullView D.flatInnerColumnLabels
+    (fun {_} h => D.flatInnerColumnLabels_le h) (fun i {_} h => D.flatInnerColumnLabels_eq_iff i h)
+    hp hps hw2 hnoKp M_CI0 labels₁ hM_CI0 hlab_len hlab_val
+
+theorem ov_flatPass2_pre
+    {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
+    {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
+    (colLab : List ℕ)
+    (hcolLab_le : ∀ {v}, v < S.graph.n → colLab.getD v 0 ≤ w)
+    (hcolLab_eq : ∀ (i : Fin w) {v}, v < S.graph.n → (colLab.getD v 0 = i.1 + 1 ↔ v ∈ D.innerHVerts i))
+    {p : ℕ} (hp : 5 ≤ p) (hps : p < s)
+    (hnoKp : ¬ (completeGraph p).HasMinor S.graph)
+    (M_2 blocked₁ labels₂ : List ℕ)
+    (hM_2_sub : ∀ v < S.graph.n, M_2.getD v 0 ≠ 0 →
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts)
+    {w_sub : ℕ} (hw_sub : 2 ≤ w_sub) (hw_sub_eq : w_sub = flatSurvCount blocked₁ w)
+    (f₁ : Fin w_sub → Fin w) (hf₁_mono : StrictMono f₁)
+    (hf₁_map : ∀ (i : Fin w) (k : Fin w_sub),
+      (flatSurvColMap w blocked₁).getD i.1 0 = k.1 + 1 ↔ i = f₁ k)
+    (hkeep : ∀ k v, v < S.graph.n → v ∈ D.innerHVerts (f₁ k) → M_2.getD v 0 ≠ 0)
+    (hlab_len : labels₂.length = (inducedGraph S.graph M_2).n)
+    (hlab_val : ∀ u < (inducedGraph S.graph M_2).n,
+      labels₂.getD u 0 =
+        (flatRemapLabels S.graph.n colLab (flatSurvColMap w blocked₁)).getD
+          ((inducedOrigV S.graph M_2).getD u 0) 0) :
+    let H₂ := inducedGraph S.graph M_2
+    let parts₂ : Fin w_sub → Finset ℕ := fun k => flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k))
+    let 𝒜₂ := flatConsecutiveFamily hw_sub (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k)))
+    H₂.IsValid ∧ 0 < w_sub ∧ labels₂.length = H₂.n ∧
+    (∀ u < H₂.n, labels₂.getD u 0 ≤ w_sub) ∧
+    (∀ u < H₂.n, ∀ k : Fin w_sub, u ∈ parts₂ k ↔ labels₂.getD u 0 = k.1 + 1) ∧
+    (∀ k₁ k₂ : Fin w_sub, k₁ ≠ k₂ → Disjoint (parts₂ k₁) (parts₂ k₂)) ∧
+    (∀ X ∈ 𝒜₂, ∃ k : Fin (w_sub - 1), X = parts₂ ⟨k.1, by wr_omega⟩ ∪ parts₂ ⟨k.1 + 1, by wr_omega⟩) ∧
+    (∀ u < H₂.n, labels₂.getD u 0 ≠ 0 ↔ u ∈ unionFamily 𝒜₂) ∧
+    (¬ ∃ ℛ : Finset (List ℕ), IsFamilyLinkage H₂.adj 𝒜₂ ℛ ∧ ℛ.card = p ^ 3) ∧
+    w_sub ≤ H₂.n := by
   classical
-  intro H₁ parts₁ 𝒜₁
-  have hpart_iff : ∀ u < H₁.n, ∀ i : Fin w, u ∈ parts₁ i ↔ labels₁.getD u 0 = i.1 + 1 := by
-    intro u hu i
-    have horig_lt : (inducedOrigV S.graph M_CI0).getD u 0 < S.graph.n :=
-      (subOrigV_getD_lt_and_pred hu).1
-    rw [hlab_val u hu, D.flatInnerColumnLabels_eq_iff i horig_lt]
-    simp only [parts₁, flatNativeColumnVerts, Finset.mem_filter, Finset.mem_range]
-    exact ⟨fun h => h.2, fun h => ⟨hu, h⟩⟩
-  refine ⟨inducedGraph_isValid hS.1 M_CI0, D.hw_pos, hlab_len, ?_, hpart_iff, ?_, ?_, ?_, ?_,
-    flatNativeInnerColumns_count_le D M_CI0 hM_CI0⟩
-  · intro u hu
-    rw [hlab_val u hu]
-    exact D.flatInnerColumnLabels_le (subOrigV_getD_lt_and_pred hu).1
-  · intro i j hne
-    refine Finset.disjoint_left.mpr fun u hui huj => ?_
-    have hu : u < H₁.n := flatNativeColumnVerts_bounded S.graph M_CI0 _ hui
-    have h1 := (hpart_iff u hu i).mp hui
-    have h2 := (hpart_iff u hu j).mp huj
+  intro H₂ parts₂ 𝒜₂
+  have hle_lab : ∀ u < H₂.n, labels₂.getD u 0 ≤ w_sub := by
+    intro u hu
+    have horig_lt : (inducedOrigV S.graph M_2).getD u 0 < S.graph.n := (subOrigV_getD_lt_and_pred hu).1
+    rw [hlab_val u hu, flatRemapLabels_getD _ _ _ horig_lt]; dsimp only
+    split_ifs with hz
+    · wr_omega
+    · have hle := hcolLab_le horig_lt
+      have hcm := flatSurvColMap_le w blocked₁ (show colLab.getD ((inducedOrigV S.graph M_2).getD u 0) 0 - 1 < w by wr_omega)
+      wr_omega
+  have hpart_iff : ∀ u < H₂.n, ∀ k : Fin w_sub, u ∈ parts₂ k ↔ labels₂.getD u 0 = k.1 + 1 := by
+    intro u hu k
+    have horig_lt : (inducedOrigV S.graph M_2).getD u 0 < S.graph.n := (subOrigV_getD_lt_and_pred hu).1
+    rw [hlab_val u hu, flatRemapLabels_getD _ _ _ horig_lt]; dsimp only
+    simp only [parts₂, flatNativeColumnVerts, Finset.mem_filter, Finset.mem_range]
+    constructor
+    · rintro ⟨_, hmem⟩
+      rw [(hcolLab_eq (f₁ k) horig_lt).mpr hmem]
+      simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
+      exact (hf₁_map (f₁ k) k).mpr rfl
+    · intro hEq
+      refine ⟨hu, ?_⟩
+      by_cases hz : colLab.getD ((inducedOrigV S.graph M_2).getD u 0) 0 = 0
+      · rw [ite_eq_left hz] at hEq; wr_omega
+      · rw [ite_eq_right hz] at hEq
+        have hle := hcolLab_le horig_lt
+        let i : Fin w := ⟨colLab.getD ((inducedOrigV S.graph M_2).getD u 0) 0 - 1, by wr_omega⟩
+        rw [← (hf₁_map i k).mp hEq]
+        exact (hcolLab_eq i horig_lt).mp (by dsimp [i]; wr_omega)
+  refine ⟨inducedGraph_isValid hS.1 M_2, by wr_omega, hlab_len, hle_lab, hpart_iff, ?_, ?_, ?_, ?_,
+    ov_flatNativeSubColumns_count_le D M_2 f₁ hf₁_mono hkeep⟩
+  · intro k₁ k₂ hne
+    refine Finset.disjoint_left.mpr fun u hu1 hu2 => ?_
+    have hu : u < H₂.n := flatNativeColumnVerts_bounded S.graph M_2 _ hu1
+    have h1 := (hpart_iff u hu k₁).mp hu1; have h2 := (hpart_iff u hu k₂).mp hu2
     exact hne (Fin.ext (by wr_omega))
-  · intro X hX
-    rcases Finset.mem_image.mp hX with ⟨k, _, rfl⟩
-    exact ⟨k, rfl⟩
+  · intro X hX; rcases Finset.mem_image.mp hX with ⟨k, _, rfl⟩; exact ⟨k, rfl⟩
   · intro u hu
     rw [flatConsecutiveFamily_union]
     simp only [seqVerts, Finset.mem_biUnion, Finset.mem_univ, true_and, flatNativeColSubgraph]
     constructor
-    · intro hne
-      have hle : labels₁.getD u 0 ≤ w := by
-        rw [hlab_val u hu]; exact D.flatInnerColumnLabels_le (subOrigV_getD_lt_and_pred hu).1
-      let i : Fin w := ⟨labels₁.getD u 0 - 1, by wr_omega⟩
-      exact ⟨i, (hpart_iff u hu i).mpr (by dsimp [i]; wr_omega)⟩
-    · rintro ⟨i, hui⟩
-      have heq := (hpart_iff u hu i).mp hui
-      wr_omega
-  · exact D.flatNative_no_family_linkage hS hCyl hp hps hnoKp M_CI0 hM_CI0
-      (fun i => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i)) (fun _ => rfl)
-      id strictMono_id hw2
+    · intro hne; have hle := hle_lab u hu
+      exact ⟨⟨labels₂.getD u 0 - 1, by wr_omega⟩, (hpart_iff u hu _).mpr (by dsimp; wr_omega)⟩
+    · rintro ⟨k, huk⟩; have heq := (hpart_iff u hu k).mp huk; wr_omega
+  · exact D.nativeSubregion_no_family_linkage hS hCyl hp hps hnoKp M_2 hM_2_sub
+      (fun i => flatNativeColSubgraph S.graph M_2 (D.innerHVerts i)) (fun _ => rfl)
+      f₁ hf₁_mono hkeep hw_sub
 
-/-- All graph/family/label preconditions of `flatForestSearchSpec` for Pass 2 on
-`H₂ = inducedGraph S.graph M_2` with surviving columns `f₁ : Fin w_sub → Fin w`. -/
 theorem flatPass2_pre
     {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
     {hR : R.IsRendition S} (hCyl : R.IsCylindrical)
@@ -924,69 +1049,10 @@ theorem flatPass2_pre
     (∀ X ∈ 𝒜₂, ∃ k : Fin (w_sub - 1), X = parts₂ ⟨k.1, by wr_omega⟩ ∪ parts₂ ⟨k.1 + 1, by wr_omega⟩) ∧
     (∀ u < H₂.n, labels₂.getD u 0 ≠ 0 ↔ u ∈ unionFamily 𝒜₂) ∧
     (¬ ∃ ℛ : Finset (List ℕ), IsFamilyLinkage H₂.adj 𝒜₂ ℛ ∧ ℛ.card = p ^ 3) ∧
-    w_sub ≤ H₂.n := by
-  classical
-  intro H₂ parts₂ 𝒜₂
-  have hle_lab : ∀ u < H₂.n, labels₂.getD u 0 ≤ w_sub := by
-    intro u hu
-    have horig_lt : (inducedOrigV S.graph M_2).getD u 0 < S.graph.n :=
-      (subOrigV_getD_lt_and_pred hu).1
-    rw [hlab_val u hu, flatRemapLabels_getD _ _ _ horig_lt]
-    dsimp only
-    split_ifs with hz
-    · wr_omega
-    · have hle := D.flatInnerColumnLabels_le horig_lt
-      have hcm := flatSurvColMap_le w blocked₁
-        (show D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_2).getD u 0) 0 - 1 < w by wr_omega)
-      wr_omega
-  have hpart_iff : ∀ u < H₂.n, ∀ k : Fin w_sub, u ∈ parts₂ k ↔ labels₂.getD u 0 = k.1 + 1 := by
-    intro u hu k
-    have horig_lt : (inducedOrigV S.graph M_2).getD u 0 < S.graph.n :=
-      (subOrigV_getD_lt_and_pred hu).1
-    rw [hlab_val u hu, flatRemapLabels_getD _ _ _ horig_lt]
-    dsimp only
-    simp only [parts₂, flatNativeColumnVerts, Finset.mem_filter, Finset.mem_range]
-    constructor
-    · rintro ⟨_, hmem⟩
-      have heq := (D.flatInnerColumnLabels_eq_iff (f₁ k) horig_lt).mpr hmem
-      rw [heq]
-      simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
-      exact (hf₁_map (f₁ k) k).mpr rfl
-    · intro hEq
-      refine ⟨hu, ?_⟩
-      by_cases hz : D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_2).getD u 0) 0 = 0
-      · rw [ite_eq_left hz] at hEq; wr_omega
-      · rw [ite_eq_right hz] at hEq
-        have hle := D.flatInnerColumnLabels_le horig_lt
-        let i : Fin w := ⟨D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_2).getD u 0) 0 - 1, by wr_omega⟩
-        have hif : i = f₁ k := (hf₁_map i k).mp hEq
-        rw [← hif]
-        exact (D.flatInnerColumnLabels_eq_iff i horig_lt).mp (by dsimp [i]; wr_omega)
-  refine ⟨inducedGraph_isValid hS.1 M_2, by wr_omega, hlab_len, hle_lab, hpart_iff, ?_, ?_, ?_, ?_,
-    flatNativeSubColumns_count_le D M_2 f₁ hf₁_mono hkeep⟩
-  · intro k₁ k₂ hne
-    refine Finset.disjoint_left.mpr fun u hu1 hu2 => ?_
-    have hu : u < H₂.n := flatNativeColumnVerts_bounded S.graph M_2 _ hu1
-    have h1 := (hpart_iff u hu k₁).mp hu1
-    have h2 := (hpart_iff u hu k₂).mp hu2
-    exact hne (Fin.ext (by wr_omega))
-  · intro X hX
-    rcases Finset.mem_image.mp hX with ⟨k, _, rfl⟩
-    exact ⟨k, rfl⟩
-  · intro u hu
-    rw [flatConsecutiveFamily_union]
-    simp only [seqVerts, Finset.mem_biUnion, Finset.mem_univ, true_and, flatNativeColSubgraph]
-    constructor
-    · intro hne
-      have hle := hle_lab u hu
-      let k : Fin w_sub := ⟨labels₂.getD u 0 - 1, by wr_omega⟩
-      exact ⟨k, (hpart_iff u hu k).mpr (by dsimp [k]; wr_omega)⟩
-    · rintro ⟨k, huk⟩
-      have heq := (hpart_iff u hu k).mp huk
-      wr_omega
-  · exact D.flatNativeSubregion_no_family_linkage hS hCyl hp hps hnoKp M_2 hM_2_sub
-      (fun i => flatNativeColSubgraph S.graph M_2 (D.innerHVerts i)) (fun _ => rfl)
-      f₁ hf₁_mono hkeep hw_sub
+    w_sub ≤ H₂.n :=
+  ov_flatPass2_pre hS hCyl D.toFullView D.flatInnerColumnLabels
+    (fun {_} h => D.flatInnerColumnLabels_le h) (fun i {_} h => D.flatInnerColumnLabels_eq_iff i h)
+    hp hps hnoKp M_2 blocked₁ labels₂ hM_2_sub hw_sub hw_sub_eq f₁ hf₁_mono hf₁_map hkeep hlab_len hlab_val
 
 /-! ## Transporting simple paths into induced subgraphs as `SimpleGraph.Walk` -/
 
@@ -1138,12 +1204,14 @@ satisfy all guarantees of `OrthTransData.jump_elim`:
 5. `∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ (D.pO i).verts, v ∉ Z`,
 6. every `Z`-avoiding `D.innerHVerts`-jump `J` in `CI0` between `SeqIndep i₁ i₂` satisfies
    `i₁ ∈ 𝒴 ∧ i₂ ∈ 𝒴`. -/
-theorem flatJumpElim_post
+theorem ov_flatJumpElim_post
     {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
     {hR : R.IsRendition S} (hCyl : R.IsCylindrical) {arcChoice : Fin R.cells.length → Bool}
-    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
-    {P : Transaction} {X Y : List ℕ} {w : ℕ}
-    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
+    (colLab : List ℕ)
+    (hcolLab_le : ∀ {v}, v < S.graph.n → colLab.getD v 0 ≤ w)
+    (hcolLab_eq : ∀ (i : Fin w) {v}, v < S.graph.n → (colLab.getD v 0 = i.1 + 1 ↔ v ∈ D.innerHVerts i))
     {p : ℕ} (hp : 5 ≤ p) (hw : 97 * p ^ 3 ≤ w)
     -- M_CI0
     (M_CI0 : List ℕ)
@@ -1170,8 +1238,8 @@ theorem flatJumpElim_post
           wr_nlinarith) (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i)))) →
       (∀ v ∈ walk.support, v ∉ next₁.forest.leaves ∪ next₁.forest.deg3Verts) →
       ∀ i j : Fin w,
-        D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_CI0).getD a 0) 0 = i.1 + 1 →
-        D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_CI0).getD b 0) 0 = j.1 + 1 →
+        colLab.getD ((inducedOrigV S.graph M_CI0).getD a 0) 0 = i.1 + 1 →
+        colLab.getD ((inducedOrigV S.graph M_CI0).getD b 0) 0 = j.1 + 1 →
         SeqIndep i j → next₁.columns.getD i.1 0 ≠ 0 ∨ next₁.columns.getD j.1 0 ≠ 0)
     -- Pass 2 setup & output
     (M_Z₁ : List ℕ) (hM_Z₁ : M_Z₁ = flatLiftMask S.graph.n (inducedOrigV S.graph M_CI0) mask₁)
@@ -1203,9 +1271,9 @@ theorem flatJumpElim_post
           wr_nlinarith) (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k))))) →
       (∀ v ∈ walk.support, v ∉ next₂.forest.leaves ∪ next₂.forest.deg3Verts) →
       ∀ k₁ k₂ : Fin w_sub,
-        (flatRemapLabels S.graph.n D.flatInnerColumnLabels (flatSurvColMap w next₁.columns)).getD
+        (flatRemapLabels S.graph.n colLab (flatSurvColMap w next₁.columns)).getD
           ((inducedOrigV S.graph M_2).getD a 0) 0 = k₁.1 + 1 →
-        (flatRemapLabels S.graph.n D.flatInnerColumnLabels (flatSurvColMap w next₁.columns)).getD
+        (flatRemapLabels S.graph.n colLab (flatSurvColMap w next₁.columns)).getD
           ((inducedOrigV S.graph M_2).getD b 0) 0 = k₂.1 + 1 →
         SeqIndep k₁ k₂ → next₂.columns.getD k₁.1 0 ≠ 0 ∨ next₂.columns.getD k₂.1 0 ≠ 0)
     -- Pass 3 setup & output
@@ -1214,7 +1282,7 @@ theorem flatJumpElim_post
     (M_3 : List ℕ) (hM_3 : M_3 = flatDiffMask S.graph.n M_CI0 M_Z)
     (lab3 : List ℕ) (_hlab3_len : lab3.length = (inducedGraph S.graph M_3).n)
     (hlab3_val : ∀ u < (inducedGraph S.graph M_3).n,
-      lab3.getD u 0 = D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD u 0) 0)
+      lab3.getD u 0 = colLab.getD ((inducedOrigV S.graph M_3).getD u 0) 0)
     (numComp : ℕ) (L_comp : List ℕ) (N_comp : ℕ → List ℕ)
     (hCO : IsCompOff (inducedGraph S.graph M_3)
       (markSet (flatUnblockedVertMask (inducedGraph S.graph M_3).n lab3 next₁.columns))
@@ -1328,7 +1396,7 @@ theorem flatJumpElim_post
       Disjoint (flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i))
                (flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts j)) := by
     intro i j hne; refine Finset.disjoint_left.mpr fun u hui huj => ?_
-    exact (ft_innerHVerts_disj_col D i j hne _ (Finset.mem_filter.mp hui).2).2
+    exact (D.innerHVerts_disj_col i j hne _ (Finset.mem_filter.mp hui).2).2
       (Finset.mem_filter.mp huj).2
   have hpart₁_sub : ∀ i : Fin w, flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i) ⊆
       unionFamily (flatConsecutiveFamily hw2 (fun j => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts j))) := by
@@ -1352,7 +1420,7 @@ theorem flatJumpElim_post
       Disjoint (flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k₁)))
                (flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k₂))) := by
     intro k₁ k₂ hne; refine Finset.disjoint_left.mpr fun u hu1 hu2 => ?_
-    exact (ft_innerHVerts_disj_col D (f₁ k₁) (f₁ k₂) (fun h => hne (hf₁_mono.injective h)) _
+    exact (D.innerHVerts_disj_col (f₁ k₁) (f₁ k₂) (fun h => hne (hf₁_mono.injective h)) _
       (Finset.mem_filter.mp hu1).2).2 (Finset.mem_filter.mp hu2).2
   have hpart₂_sub : ∀ k : Fin w_sub, flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k)) ⊆
       unionFamily (flatConsecutiveFamily hw_sub2 (fun j => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ j)))) := by
@@ -1514,7 +1582,7 @@ theorem flatJumpElim_post
         rwa [h3to2_orig v hv] at h
       have hvlt := (subOrigV_getD_lt_and_pred hv).1
       have hlab_v : lab3.getD v 0 = (f₁ k).1 + 1 := by
-        rw [hlab3_val v hv]; exact (D.flatInnerColumnLabels_eq_iff (f₁ k) hvlt).mpr hv_col
+        rw [hlab3_val v hv]; exact (hcolLab_eq (f₁ k) hvlt).mpr hv_col
       apply hvX
       refine ⟨by rw [flatUnblockedVertMask_length]; exact hv, ?_⟩
       rw [flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns hv, hlab_v]
@@ -1590,7 +1658,7 @@ theorem flatJumpElim_post
       (by
         have hlt_a : (inducedOrigV S.graph M_3).getD xa 0 < S.graph.n := (subOrigV_getD_lt_and_pred hxa_lt).1
         rw [h3to2_orig xa hxa_lt, flatRemapLabels_getD _ _ _ hlt_a]
-        have h1 : D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD xa 0) 0 = (f₁ ka).1 + 1 := by
+        have h1 : colLab.getD ((inducedOrigV S.graph M_3).getD xa 0) 0 = (f₁ ka).1 + 1 := by
           rw [← hlab3_val xa hxa_lt]; exact hxalab
         dsimp only; rw [h1]
         simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
@@ -1598,7 +1666,7 @@ theorem flatJumpElim_post
       (by
         have hlt_b : (inducedOrigV S.graph M_3).getD xb 0 < S.graph.n := (subOrigV_getD_lt_and_pred hxb_lt).1
         rw [h3to2_orig xb hxb_lt, flatRemapLabels_getD _ _ _ hlt_b]
-        have h1 : D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD xb 0) 0 = (f₁ kb).1 + 1 := by
+        have h1 : colLab.getD ((inducedOrigV S.graph M_3).getD xb 0) 0 = (f₁ kb).1 + 1 := by
           rw [← hlab3_val xb hxb_lt]; exact hxblab
         dsimp only; rw [h1]
         simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel]
@@ -1609,18 +1677,18 @@ theorem flatJumpElim_post
     · exact h hkbz
   -- Bound `HitComps.card ≤ 𝒴₁.card + 3 * Z.card`
   let compOf : ℕ → ℕ := fun v => L_comp.getD (subNewId (markPred M_3) v) 0
-  have hHitComps_sub : HitComps ⊆ 𝒴₁.biUnion fun i => (D.flatInnerColumnVerts i \ Z).image compOf := by
+  have hHitComps_sub : HitComps ⊆ 𝒴₁.biUnion fun i => (D.innerColumnVerts i \ Z).image compOf := by
     intro c hc
     obtain ⟨_, u, hu_lt, hlab_ne, hblk_ne, huL⟩ := Finset.mem_filter.mp hc
     have hvlt := (subOrigV_getD_lt_and_pred hu_lt).1
     have hlab_le : lab3.getD u 0 ≤ w := by
-      rw [hlab3_val u hu_lt]; exact D.flatInnerColumnLabels_le hvlt
+      rw [hlab3_val u hu_lt]; exact hcolLab_le hvlt
     let i : Fin w := ⟨lab3.getD u 0 - 1, by wr_omega⟩
     have hi_Y1 : i ∈ 𝒴₁ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hblk_ne⟩
     refine Finset.mem_biUnion.mpr ⟨i, hi_Y1, Finset.mem_image.mpr ⟨(inducedOrigV S.graph M_3).getD u 0, ?_, ?_⟩⟩
-    · refine Finset.mem_sdiff.mpr ⟨(D.mem_flatInnerColumnVerts i _).mpr ⟨hvlt, ?_⟩, ?_⟩
+    · refine Finset.mem_sdiff.mpr ⟨(D.mem_innerColumnVerts i _).mpr ⟨hvlt, ?_⟩, ?_⟩
       · have hlv := hlab3_val u hu_lt
-        exact (D.flatInnerColumnLabels_eq_iff i hvlt).mp (by change D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD u 0) 0 = i.1 + 1; rw [← hlv]; dsimp [i]; wr_omega)
+        exact (hcolLab_eq i hvlt).mp (by change colLab.getD ((inducedOrigV S.graph M_3).getD u 0) 0 = i.1 + 1; rw [← hlv]; dsimp [i]; wr_omega)
       · have hvm3 := (subOrigV_getD_lt_and_pred hu_lt).2
         simp only [markPred, decide_eq_true_eq] at hvm3
         exact ((hM_3_iff _ hvlt).mp hvm3).2
@@ -1628,19 +1696,15 @@ theorem flatJumpElim_post
       rw [inducedOrigV, subNewId_subOrigV_getD hu_lt, huL]
   have hHitComps_card : HitComps.card ≤ 𝒴₁.card + 3 * Z.card := by
     have h1 := (Finset.card_le_card hHitComps_sub).trans Finset.card_biUnion_le
-    have h2 : ∑ i ∈ 𝒴₁, ((D.flatInnerColumnVerts i \ Z).image compOf).card ≤
-        ∑ i ∈ 𝒴₁, (1 + 3 * (D.flatInnerColumnVerts i ∩ Z).card) := by
+    have h2 : ∑ i ∈ 𝒴₁, ((D.innerColumnVerts i \ Z).image compOf).card ≤
+        ∑ i ∈ 𝒴₁, (1 + 3 * (D.innerColumnVerts i ∩ Z).card) := by
       refine Finset.sum_le_sum fun i hi => ?_
       have hi1 : next₁.columns.getD i.1 0 ≠ 0 := (Finset.mem_filter.mp hi).2
-      refine innerHVerts_minus_Z_comp_bound D i Z compOf fun u v hu hv huZ hvZ hadj => ?_
-      have huCI := ft_innerHVerts_sub_CI0 D i u hu
-      have hvCI := ft_innerHVerts_sub_CI0 D i v hv
-      have hu_lt : u < S.graph.n := by
-        obtain ⟨hne, e, he, hj⟩ := hadj
-        have := hS.1 e he; rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
-      have hv_lt : v < S.graph.n := by
-        obtain ⟨hne, e, he, hj⟩ := hadj
-        have := hS.1 e he; rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
+      refine ov_innerHVerts_minus_Z_comp_bound D i Z compOf fun u v hu hv huZ hvZ hadj => ?_
+      have huCI := (D.innerHVerts_sub_CI0 i u hu).1
+      have hvCI := (D.innerHVerts_sub_CI0 i v hv).1
+      have hu_lt : u < S.graph.n := (D.innerHVerts_sub_CI0 i u hu).2
+      have hv_lt : v < S.graph.n := (D.innerHVerts_sub_CI0 i v hv).2
       have hum : markPred M_3 u = true := by
         simp only [markPred, decide_eq_true_eq]; exact (hM_3_iff u hu_lt).mpr ⟨huCI, huZ⟩
       have hvm : markPred M_3 v = true := by
@@ -1652,28 +1716,28 @@ theorem flatJumpElim_post
         have hnz := (flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns hu'_lt).mp hmem.2
         have hlu : lab3.getD (subNewId (markPred M_3) u) 0 = i.1 + 1 := by
           rw [hlab3_val _ hu'_lt, inducedOrigV, subOrigV_getD_subNewId hu_lt hum]
-          exact (D.flatInnerColumnLabels_eq_iff i hu_lt).mpr hu
+          exact (hcolLab_eq i hu_lt).mpr hu
         rw [hlu] at hnz; simp only [Nat.add_sub_cancel] at hnz; exact hi1 hnz.2
       have hv'_out : subNewId (markPred M_3) v ∉ X_rem := by
         intro hmem
         have hnz := (flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns hv'_lt).mp hmem.2
         have hlv : lab3.getD (subNewId (markPred M_3) v) 0 = i.1 + 1 := by
           rw [hlab3_val _ hv'_lt, inducedOrigV, subOrigV_getD_subNewId hv_lt hvm]
-          exact (D.flatInnerColumnLabels_eq_iff i hv_lt).mpr hv
+          exact (hcolLab_eq i hv_lt).mpr hv
         rw [hlv] at hnz; simp only [Nat.add_sub_cancel] at hnz; exact hi1 hnz.2
       have hadj' : H₃.adj.Adj (subNewId (markPred M_3) u) (subNewId (markPred M_3) v) := by
         rw [inducedGraph_adj_iff hS.1 M_3 hu'_lt hv'_lt, inducedOrigV,
           subOrigV_getD_subNewId hu_lt hum, subOrigV_getD_subNewId hv_lt hvm]
         exact hadj
       exact (hCO.2.2.2.2.1 _ hu'_lt hu'_out _ hv'_lt hv'_out).mpr (SimpleGraph.Adj.reachable hadj')
-    have hdisj_Z : (𝒴₁ : Set (Fin w)).PairwiseDisjoint fun i => D.flatInnerColumnVerts i ∩ Z := by
+    have hdisj_Z : (𝒴₁ : Set (Fin w)).PairwiseDisjoint fun i => D.innerColumnVerts i ∩ Z := by
       intro i _ j _ hne
-      exact (D.flatInnerColumnVerts_disjoint i j hne).mono Finset.inter_subset_left Finset.inter_subset_left
-    have hsum_Z : ∑ i ∈ 𝒴₁, (D.flatInnerColumnVerts i ∩ Z).card ≤ Z.card := by
+      exact (D.innerColumnVerts_disjoint i j hne).mono Finset.inter_subset_left Finset.inter_subset_left
+    have hsum_Z : ∑ i ∈ 𝒴₁, (D.innerColumnVerts i ∩ Z).card ≤ Z.card := by
       rw [← Finset.card_biUnion hdisj_Z]
       exact Finset.card_le_card (Finset.biUnion_subset.mpr fun _ _ => Finset.inter_subset_right)
-    have hsum_split : ∑ i ∈ 𝒴₁, (1 + 3 * (D.flatInnerColumnVerts i ∩ Z).card) =
-        𝒴₁.card + 3 * ∑ i ∈ 𝒴₁, (D.flatInnerColumnVerts i ∩ Z).card := by
+    have hsum_split : ∑ i ∈ 𝒴₁, (1 + 3 * (D.innerColumnVerts i ∩ Z).card) =
+        𝒴₁.card + 3 * ∑ i ∈ 𝒴₁, (D.innerColumnVerts i ∩ Z).card := by
       rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one, ← Finset.mul_sum]
     wr_omega
   -- Combine `𝒴 ⊆ 𝒴₁ ∪ 𝒴₂ ∪ HitComps.biUnion colOfComp`
@@ -1757,13 +1821,13 @@ theorem flatJumpElim_post
           rw [hlab3_val _ (hidx_lt k hk'), hidx_orig k hk'] at hnz
           by_cases hk0 : k = 0
           · subst hk0
-            rw [h0eq, (D.flatInnerColumnLabels_eq_iff i₁ (hJlt _ (h0eq ▸ List.getElem_mem hpos))).mpr hu] at hnz
+            rw [h0eq, (hcolLab_eq i₁ (hJlt _ (h0eq ▸ List.getElem_mem hpos))).mpr hu] at hnz
             simp only [Nat.add_sub_cancel] at hnz
             exact hi1_blk hnz.2
-          · have hlt_w := D.flatInnerColumnLabels_le (hJlt _ (List.getElem_mem hk'))
-            let j : Fin w := ⟨D.flatInnerColumnLabels.getD (J[k]'hk') 0 - 1, by wr_omega⟩
+          · have hlt_w := hcolLab_le (hJlt _ (List.getElem_mem hk'))
+            let j : Fin w := ⟨colLab.getD (J[k]'hk') 0 - 1, by wr_omega⟩
             have hj_mem : J[k]'hk' ∈ D.innerHVerts j :=
-              (D.flatInnerColumnLabels_eq_iff j (hJlt _ (List.getElem_mem hk'))).mp (by dsimp [j]; wr_omega)
+              (hcolLab_eq j (hJlt _ (List.getElem_mem hk'))).mp (by dsimp [j]; wr_omega)
             have hin : J[k]'hk' ∈ pathInner J :=
               mem_pathInner_of_getElem hJp.2.1 (by wr_omega) (by wr_omega)
             exact hJin _ hin j hj_mem
@@ -1791,10 +1855,10 @@ theorem flatJumpElim_post
         have hc_lt : c < numComp := hCO.2.2.2.1 u' (hidx_lt 0 hpos) (hpref_out 0 (by wr_omega))
         have hu'_lab : lab3.getD u' 0 = i₁.1 + 1 := by
           rw [hlab3_val u' (hidx_lt 0 hpos), hidx_orig 0 hpos, h0eq]
-          exact (D.flatInnerColumnLabels_eq_iff i₁ (hJlt u (h0eq ▸ List.getElem_mem hpos))).mpr hu
+          exact (hcolLab_eq i₁ (hJlt u (h0eq ▸ List.getElem_mem hpos))).mpr hu
         have hv'_lab : lab3.getD v' 0 = i₂.1 + 1 := by
           rw [hlab3_val v' (hidx_lt (J.length - 1) (by wr_omega)), hidx_orig (J.length - 1) (by wr_omega), hleq]
-          exact (D.flatInnerColumnLabels_eq_iff i₂ (hJlt v (hleq ▸ List.getElem_mem _))).mpr hv
+          exact (hcolLab_eq i₂ (hJlt v (hleq ▸ List.getElem_mem _))).mpr hv
         have hv'_X : v' ∈ X_rem := by
           refine ⟨by rw [flatUnblockedVertMask_length]; exact hidx_lt (J.length - 1) (by wr_omega), ?_⟩
           rw [flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns (hidx_lt (J.length - 1) (by wr_omega)),
@@ -1852,72 +1916,135 @@ theorem flatJumpElim_post
         (by
           rw [inducedOrigV, subOrigV_getD_subNewId (hJlt _ (List.getElem_mem hpos))
             (by simp only [markPred, decide_eq_true_eq]; exact hJM1 _ (List.getElem_mem hpos)), h0eq]
-          exact (D.flatInnerColumnLabels_eq_iff i₁ (hJlt _ (h0eq ▸ List.getElem_mem hpos))).mpr hu)
+          exact (hcolLab_eq i₁ (hJlt _ (h0eq ▸ List.getElem_mem hpos))).mpr hu)
         (by
           rw [inducedOrigV, subOrigV_getD_subNewId (hJlt _ (List.getElem_mem _))
             (by simp only [markPred, decide_eq_true_eq]; exact hJM1 _ (List.getElem_mem _)), hleq]
-          exact (D.flatInnerColumnLabels_eq_iff i₂ (hJlt _ (hleq ▸ List.getElem_mem _))).mpr hv)
+          exact (hcolLab_eq i₂ (hJlt _ (hleq ▸ List.getElem_mem _))).mpr hv)
         hind
     rcases hor_end with h1 | h2
     · exact ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hblockedAll_iff i₁).mpr (Or.inl h1)⟩,
         hstep_pass3 J i₁ i₂ hJp hJlen hJCI hJin ⟨u, hu, hJhd⟩ ⟨v, hv, hJtl⟩ h1⟩
-    · -- Reverse `J` for the symmetric case `i₂ ∈ 𝒴₁`
-      have hJrev_p : IsSimplePath S.graph.adj J.reverse := by
-        refine ⟨by simp [hJp.1], List.nodup_reverse.mpr hJp.2.1, fun k hk => ?_⟩
-        rw [List.length_reverse] at hk
-        rw [List.getElem_reverse, List.getElem_reverse]
-        have hstep := hJp.2.2 (J.length - 1 - (k + 1)) (by wr_omega)
-        have heq1 : J.length - 1 - (k + 1) + 1 = J.length - 1 - k := by wr_omega
-        have hstep' : S.graph.adj.Adj (J[J.length - 1 - (k + 1)]'(by wr_omega)) (J[J.length - 1 - k]'(by wr_omega)) := by
-          simpa only [heq1] using hstep
-        exact hstep'.symm
+    · have hJrev_p : IsSimplePath S.graph.adj J.reverse := ov_isSimplePath_reverse_list hJp
       have hJrev_hd : J.reverse.head? = some v := by rw [List.head?_reverse]; exact hJtl
       have hJrev_tl : J.reverse.getLast? = some u := by rw [List.getLast?_reverse]; exact hJhd
-      have hJrev_in : ∀ x ∈ pathInner J.reverse, ∀ j : Fin w, x ∉ D.innerHVerts j := by
-        intro x hx j
-        have hxm : x ∈ pathInner J := by
-          -- `x ∈ pathInner J.reverse` implies `x ∈ J`, `x ≠ v`, `x ≠ u`
-          cases hJr : J.reverse with
-          | nil => simp [hJr, pathInner] at hx
-          | cons a t =>
-            rw [hJr] at hx hJrev_hd hJrev_tl
-            have ht_ne : t ≠ [] := by
-              intro ht; subst ht; have := congrArg List.length hJr; simp at this; wr_omega
-            have ha_eq : a = v := Option.some.inj (by simpa using hJrev_hd)
-            have hgl_eq : t.getLast ht_ne = u := by
-              rw [List.getLast?_cons_of_ne_nil ht_ne, List.getLast?_eq_getLast_of_ne_nil ht_ne] at hJrev_tl
-              exact Option.some.inj hJrev_tl
-            have hx_drop : x ∈ t.dropLast := by simpa [pathInner] using hx
-            have hdrop := List.dropLast_append_getLast ht_ne
-            have hx_t : x ∈ t := by rw [← hdrop]; exact List.mem_append_left _ hx_drop
-            have hx_J : x ∈ J := List.mem_reverse.mp (hJr ▸ List.mem_cons_of_mem _ hx_t)
-            have hnd_r := hJrev_p.2.1; rw [hJr] at hnd_r
-            have hx_ne_v : x ≠ v := fun h => (List.nodup_cons.mp hnd_r).1 (ha_eq.symm ▸ h ▸ hx_t)
-            have hnd_t := (List.nodup_cons.mp hnd_r).2
-            rw [← hdrop, List.nodup_append] at hnd_t
-            have hx_ne_u : x ≠ u := fun h => hnd_t.2.2 x hx_drop _ (List.mem_singleton_self _) (h.trans hgl_eq.symm)
-            cases hJ : J with
-            | nil => exact (hJp.1 hJ).elim
-            | cons a' t' =>
-              have ht'_ne : t' ≠ [] := by intro ht'; subst ht'; simp [hJ] at hJlen
-              rw [hJ] at hx_J hJhd hJtl
-              have ha'_eq : a' = u := Option.some.inj (by simpa using hJhd)
-              have hgl'_eq : t'.getLast ht'_ne = v := by
-                rw [List.getLast?_cons_of_ne_nil ht'_ne, List.getLast?_eq_getLast_of_ne_nil ht'_ne] at hJtl
-                exact Option.some.inj hJtl
-              unfold pathInner; simp only [List.tail_cons]
-              rcases List.mem_cons.mp hx_J with rfl | hx_t'
-              · exact (hx_ne_u ha'_eq).elim
-              · have hdrop' := List.dropLast_append_getLast ht'_ne
-                rw [← hdrop', List.mem_append, List.mem_singleton, hgl'_eq] at hx_t'
-                rcases hx_t' with h | h
-                · exact h
-                · exact (hx_ne_v h).elim
-        exact hJin x hxm j
+      have hJrev_in : ∀ x ∈ pathInner J.reverse, ∀ j : Fin w, x ∉ D.innerHVerts j := fun x hx j => by
+        obtain ⟨hxR, hxv, hxu⟩ := (ov_mem_pathInner_iff_list hJrev_p.2.1 hJrev_hd hJrev_tl).mp hx
+        exact hJin x ((ov_mem_pathInner_iff_list hJp.2.1 hJhd hJtl).mpr ⟨List.mem_reverse.mp hxR, hxu, hxv⟩) j
       exact ⟨hstep_pass3 J.reverse i₂ i₁ hJrev_p (by simp; wr_omega)
           (fun x hx => hJCI x (List.mem_reverse.mp hx)) hJrev_in ⟨v, hv, hJrev_hd⟩ ⟨u, hu, hJrev_tl⟩ h2,
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hblockedAll_iff i₂).mpr (Or.inl h2)⟩⟩
   exact ⟨hZ_card, h𝒴_card, hZ_CI0, hH_noZ, hpO_noZ, hno_jumps⟩
+
+/-- Planar wrapper for `ov_flatJumpElim_post`. -/
+theorem flatJumpElim_post
+    {S : Society} (hS : S.IsValid) {R : Rendition} {T : TracedMap S R}
+    {hR : R.IsRendition S} (hCyl : R.IsCylindrical) {arcChoice : Fin R.cells.length → Bool}
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
+    {P : Transaction} {X Y : List ℕ} {w : ℕ}
+    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    {p : ℕ} (hp : 5 ≤ p) (hw : 97 * p ^ 3 ≤ w)
+    (M_CI0 : List ℕ)
+    (hM_CI0 : ∀ v < S.graph.n, M_CI0.getD v 0 ≠ 0 ↔
+      v ∈ (T.closedInnerSubgraph arcChoice
+        (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts)
+    (next₁ : FlatForestState (inducedGraph S.graph M_CI0) w) (mask₁ : List ℕ)
+    (hrep₁ : next₁.Represents (fun i : Fin w => flatNativeColumnVerts S.graph M_CI0 (D.innerHVerts i)))
+    (hleaf₁ : ∀ v ∈ next₁.forest.verts, next₁.forest.deg v = 1 ↔
+      v ∈ unionFamily (flatConsecutiveFamily (show 2 ≤ w by
+        have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+        wr_nlinarith) (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i))))
+    (hmask₁_len : mask₁.length = (inducedGraph S.graph M_CI0).n)
+    (hmask₁_set : markSet mask₁ = (↑(next₁.forest.leaves ∪ next₁.forest.deg3Verts) : Set ℕ))
+    (hcut₁_card : (next₁.forest.leaves ∪ next₁.forest.deg3Verts).card < 4 * p ^ 3)
+    (hblk₁_card : ((Finset.univ : Finset (Fin w)).filter fun j => next₁.columns.getD j.1 0 ≠ 0).card < 12 * p ^ 3)
+    (hhit₁ : ∀ (a b : ℕ) (walk : (inducedGraph S.graph M_CI0).adj.Walk a b),
+      walk.IsPath → 0 < walk.length →
+      (∀ v ∈ walk.support, v < (inducedGraph S.graph M_CI0).n) →
+      (∀ v ∈ walk.support, v ≠ a → v ≠ b →
+        v ∉ unionFamily (flatConsecutiveFamily (show 2 ≤ w by
+          have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+          wr_nlinarith) (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i)))) →
+      (∀ v ∈ walk.support, v ∉ next₁.forest.leaves ∪ next₁.forest.deg3Verts) →
+      ∀ i j : Fin w,
+        D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_CI0).getD a 0) 0 = i.1 + 1 →
+        D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_CI0).getD b 0) 0 = j.1 + 1 →
+        SeqIndep i j → next₁.columns.getD i.1 0 ≠ 0 ∨ next₁.columns.getD j.1 0 ≠ 0)
+    (M_Z₁ : List ℕ) (hM_Z₁ : M_Z₁ = flatLiftMask S.graph.n (inducedOrigV S.graph M_CI0) mask₁)
+    (M_2 : List ℕ) (hM_2 : M_2 = flatDiffMask S.graph.n M_CI0 M_Z₁)
+    (w_sub : ℕ) (hw_sub_eq : w_sub = flatSurvCount next₁.columns w)
+    (f₁ : Fin w_sub → Fin w) (hf₁_mono : StrictMono f₁)
+    (hf₁_z : ∀ k, next₁.columns.getD (f₁ k).1 0 = 0)
+    (hf₁_map : ∀ (i : Fin w) (k : Fin w_sub),
+      (flatSurvColMap w next₁.columns).getD i.1 0 = k.1 + 1 ↔ i = f₁ k)
+    (hf₁_surj : ∀ i : Fin w, next₁.columns.getD i.1 0 = 0 → ∃ k, f₁ k = i)
+    (next₂ : FlatForestState (inducedGraph S.graph M_2) w_sub) (mask₂ : List ℕ)
+    (hrep₂ : next₂.Represents (fun k : Fin w_sub => flatNativeColumnVerts S.graph M_2 (D.innerHVerts (f₁ k))))
+    (hleaf₂ : ∀ v ∈ next₂.forest.verts, next₂.forest.deg v = 1 ↔
+      v ∈ unionFamily (flatConsecutiveFamily (show 2 ≤ w_sub by
+        have hsum := flatSurvCount_add_blocked next₁.columns w
+        have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+        wr_nlinarith) (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k)))))
+    (hmask₂_len : mask₂.length = (inducedGraph S.graph M_2).n)
+    (hmask₂_set : markSet mask₂ = (↑(next₂.forest.leaves ∪ next₂.forest.deg3Verts) : Set ℕ))
+    (hcut₂_card : (next₂.forest.leaves ∪ next₂.forest.deg3Verts).card < 4 * p ^ 3)
+    (hblk₂_card : ((Finset.univ : Finset (Fin w_sub)).filter fun k => next₂.columns.getD k.1 0 ≠ 0).card < 12 * p ^ 3)
+    (hhit₂ : ∀ (a b : ℕ) (walk : (inducedGraph S.graph M_2).adj.Walk a b),
+      walk.IsPath → 0 < walk.length →
+      (∀ v ∈ walk.support, v < (inducedGraph S.graph M_2).n) →
+      (∀ v ∈ walk.support, v ≠ a → v ≠ b →
+        v ∉ unionFamily (flatConsecutiveFamily (show 2 ≤ w_sub by
+          have hsum := flatSurvCount_add_blocked next₁.columns w
+          have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
+          wr_nlinarith) (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k))))) →
+      (∀ v ∈ walk.support, v ∉ next₂.forest.leaves ∪ next₂.forest.deg3Verts) →
+      ∀ k₁ k₂ : Fin w_sub,
+        (flatRemapLabels S.graph.n D.flatInnerColumnLabels (flatSurvColMap w next₁.columns)).getD
+          ((inducedOrigV S.graph M_2).getD a 0) 0 = k₁.1 + 1 →
+        (flatRemapLabels S.graph.n D.flatInnerColumnLabels (flatSurvColMap w next₁.columns)).getD
+          ((inducedOrigV S.graph M_2).getD b 0) 0 = k₂.1 + 1 →
+        SeqIndep k₁ k₂ → next₂.columns.getD k₁.1 0 ≠ 0 ∨ next₂.columns.getD k₂.1 0 ≠ 0)
+    (M_Z₂ : List ℕ) (hM_Z₂ : M_Z₂ = flatLiftMask S.graph.n (inducedOrigV S.graph M_2) mask₂)
+    (M_Z : List ℕ) (hM_Z : M_Z = flatUnionMask S.graph.n M_Z₁ M_Z₂)
+    (M_3 : List ℕ) (hM_3 : M_3 = flatDiffMask S.graph.n M_CI0 M_Z)
+    (lab3 : List ℕ) (hlab3_len : lab3.length = (inducedGraph S.graph M_3).n)
+    (hlab3_val : ∀ u < (inducedGraph S.graph M_3).n,
+      lab3.getD u 0 = D.flatInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD u 0) 0)
+    (numComp : ℕ) (L_comp : List ℕ) (N_comp : ℕ → List ℕ)
+    (hCO : IsCompOff (inducedGraph S.graph M_3)
+      (markSet (flatUnblockedVertMask (inducedGraph S.graph M_3).n lab3 next₁.columns))
+      numComp L_comp N_comp)
+    (blockedAll : List ℕ)
+    (hblockedAll_iff : ∀ i : Fin w, blockedAll.getD i.1 0 ≠ 0 ↔
+      next₁.columns.getD i.1 0 ≠ 0 ∨
+      (∃ k : Fin w_sub, f₁ k = i ∧ next₂.columns.getD k.1 0 ≠ 0) ∨
+      (∃ c < numComp,
+        (∃ u < (inducedGraph S.graph M_3).n,
+          lab3.getD u 0 ≠ 0 ∧ next₁.columns.getD (lab3.getD u 0 - 1) 0 ≠ 0 ∧ L_comp.getD u 0 = c) ∧
+        (∃ x ∈ N_comp c, lab3.getD x 0 = i.1 + 1))) :
+    let r0 : Fin s := ⟨0, hs⟩
+    let CI0 := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r0) (hN.avoids_center r0)) (C r0)
+    let Z : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+    let 𝒴 : Finset (Fin w) := Finset.univ.filter fun i => blockedAll.getD i.1 0 ≠ 0
+    Z.card < 8 * p ^ 3 ∧
+    𝒴.card < 96 * p ^ 3 ∧
+    (∀ z ∈ Z, z ∈ CI0.verts) ∧
+    (∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ D.innerHVerts i, v ∉ Z) ∧
+    (∀ i : Fin w, i ∉ 𝒴 → ∀ v ∈ (D.pO i).verts, v ∉ Z) ∧
+    (∀ (J : List ℕ) (i₁ i₂ : Fin w),
+      IsSimplePath S.graph.adj J → 2 ≤ J.length →
+      (∀ v ∈ J, v ∈ CI0.verts ∧ v ∉ Z) →
+      (∀ v ∈ pathInner J, ∀ j : Fin w, v ∉ D.innerHVerts j) →
+      (∃ u ∈ D.innerHVerts i₁, J.head? = some u) →
+      (∃ v ∈ D.innerHVerts i₂, J.getLast? = some v) →
+      SeqIndep i₁ i₂ →
+      i₁ ∈ 𝒴 ∧ i₂ ∈ 𝒴) :=
+  ov_flatJumpElim_post hS hCyl D.toFullView D.flatInnerColumnLabels
+    (fun {_} h => D.flatInnerColumnLabels_le h) (fun i {_} h => D.flatInnerColumnLabels_eq_iff i h)
+    hp hw M_CI0 hM_CI0 next₁ mask₁ hrep₁ hleaf₁ hmask₁_len hmask₁_set hcut₁_card hblk₁_card hhit₁
+    M_Z₁ hM_Z₁ M_2 hM_2 w_sub hw_sub_eq f₁ hf₁_mono hf₁_z hf₁_map hf₁_surj
+    next₂ mask₂ hrep₂ hleaf₂ hmask₂_len hmask₂_set hcut₂_card hblk₂_card hhit₂
+    M_Z₂ hM_Z₂ M_Z hM_Z M_3 hM_3 lab3 hlab3_len hlab3_val numComp L_comp N_comp hCO blockedAll hblockedAll_iff
 
 end
 

@@ -11,6 +11,7 @@ import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.1 (`Cylinder`) — Budget, threshold, polynomial bound, and threshold tester (`cylFits`)

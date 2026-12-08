@@ -5,9 +5,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunRefBand
+import MinorDecomp.Wram.LinkAuto
 public import MinorDecomp.Nest.BandAlgoPlanarPictureModGlue
 public import MinorDecomp.Nest.BandAlgoPasteMain
 public import MinorDecomp.Nest.BandAlgoLetterBuildMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (c) Sub-Module for the Planar Picture Program (`lpRunRefBandMod`)
@@ -92,19 +94,19 @@ private theorem lpRefBand_simplePaste_meets {w : ℕ} {p : Program} {idx : Strin
     Meets w p (idx "lb.simplePaste")
       ((lbSimplePasteSpec w).withCost fun x _ => lbSimplePasteCost x.M₁.F x.M₂.F) := by
   have hMark := pcMark_meets (w := w)
-    (hLB.get (n := "lb.pcMark") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcMark")
   have hRank := pcRank_meets (w := w)
-    (hLB.get (n := "lb.pcRank") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcRank")
   have hEA := pcEmitA_meets (w := w)
-    (hLB.get (n := "lb.pcEmitA") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitA")
   have hET := pcEmitT2_meets (w := w)
-    (hLB.get (n := "lb.pcEmitT2") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitT2")
   have hEL := pcEmitL_meets (w := w)
-    (hLB.get (n := "lb.pcEmitL") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.pcEmitL")
   have hEM := pcEmitMap_meets (w := w)
-    (hLB.get (n := "lb.pcEmitMap") (by simp [bandLetterBuildMod]; rfl)) hEA hET hEL
+    (get_proc hLB "lb.pcEmitMap") hEA hET hEL
   exact lbSimplePaste_meets (w := w)
-    (hLB.get (n := "lb.simplePaste") (by simp [bandLetterBuildMod]; rfl))
+    (get_proc hLB "lb.simplePaste")
     (hMark.withCost_mono fun _ _ => by wr_omega) hRank hEM
 
 /-- **Verification of `lpRunRefBandMod`:** in every placement of `lpRunRefBandMod`, `lpGlueMod`,
@@ -125,11 +127,11 @@ public theorem lpRunRefBandMod_meets {w : ℕ} {p : Program} {idx : String → �
       lpRunRefBandCost x.1 x.2) := by
   by_cases hw1 : 1 < 2 ^ w
   · have hCopy := layerCopyOff_meets (w := w)
-      (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl))
+      (get_proc hBL "bl.copyOff")
     have hFind := cropFindIdx_meets hw1
-      (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl))
+      (get_proc hBC "bc.findIdx")
     have hRot := cropRotateCopy_meets hw1
-      (hBC.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl))
+      (get_proc hBC "bc.rotateCopy")
     have hWalk := lcGlueChordsMod_walkFace_meets (w := w) hGC
     have hUnpack := lcGlueBaseMod_unpackMap_meets (w := w) hGB
     have hMapOff := lcGlueBaseMod_mapSliceOff_meets (w := w) hGB
@@ -138,70 +140,70 @@ public theorem lpRunRefBandMod_meets {w : ℕ} {p : Program} {idx : String → �
     have hEmitMap : Meets w p (idx "bp.emitMap")
         ((bandEmitEncodedMapSpec w).withCost fun x _ => 140 * x.1.F + 50) :=
       (bandEmitEncodedMap_meets (w := w)
-        (hBP.get (n := "bp.emitMap") (by simp [bandPasteMod]; rfl))).withCost_mono
+        (get_proc hBP "bp.emitMap")).withCost_mono
         fun _ _ => by wr_omega
     have hSP := lpRefBand_simplePaste_meets (w := w) hLB
     have hAddOff := lpRunRefBandAddOff_meets (w := w)
-      (hpl.get (n := "lpRunRefBandAddOff") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandAddOff")
     have hRemapCh := lpRunRefBandRemapChords_meets
-      (hpl.get (n := "lpRunRefBandRemapChords") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandRemapChords")
       (lpGlueMod_remapChordRow_meets (w := w) hGP hGB hBL)
     have hInitBase := lpRunRefBandInitBase_meets (w := w)
-      (hpl.get (n := "lpRunRefBandInitBase") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandInitBase")
     have hConcatCsr := lpRunRefBandConcatCsr_meets
-      (hpl.get (n := "lpRunRefBandConcatCsr") (by simp [lpRunRefBandMod]; rfl)) hCopy hAddOff
+      (get_proc hpl "lpRunRefBandConcatCsr") hCopy hAddOff
     have hSurfMeta := lpRunRefBandSurfMeta_meets
-      (hpl.get (n := "lpRunRefBandSurfMeta") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandSurfMeta")
       hCopy hMapOff hRemapCh
     have hWriteDesc := lpRunRefBandWriteDesc_meets (w := w)
-      (hpl.get (n := "lpRunRefBandWriteDesc") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandWriteDesc")
     have hSkelGaps := lpRunRefBandSkelGaps_meets
-      (hpl.get (n := "lpRunRefBandSkelGaps") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandSkelGaps")
       hFind hRot hCopy hWalk
     have hSkelBuild := lpRunRefBandSkelBuild_meets
-      (hpl.get (n := "lpRunRefBandSkelBuild") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandSkelBuild")
       hCopy hInitBase hSkelMain
     have hSkel := lpRunRefBandSkel_meets
-      (hpl.get (n := "lpRunRefBandSkel") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandSkel")
       hSkelGaps hSkelBuild
     have hPaste1 := lpRunRefBandPasteFirst_meets
-      (hpl.get (n := "lpRunRefBandPasteFirst") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandPasteFirst")
       hEmitMap hSP
     have hPaste2 := lpRunRefBandPasteSecond_meets
-      (hpl.get (n := "lpRunRefBandPasteSecond") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandPasteSecond")
       hSP hUnpack hMapOff hAddOff
     have hPaste := lpRunRefBandPaste_meets
-      (hpl.get (n := "lpRunRefBandPaste") (by simp [lpRunRefBandMod]; rfl))
+      (get_proc hpl "lpRunRefBandPaste")
       hPaste1 hPaste2
     have hRefAnn := lpRunRefBandRefAnn_meets
-      (hpl.get (n := "lpRunRefBandRefAnn") (by simp [lpRunRefBandMod]; rfl)) hRefMap
+      (get_proc hpl "lpRunRefBandRefAnn") hRefMap
     have hRefRect := lpRunRefBandRefRect_meets
-      (hpl.get (n := "lpRunRefBandRefRect") (by simp [lpRunRefBandMod]; rfl)) hRefMap
+      (get_proc hpl "lpRunRefBandRefRect") hRefMap
     have hCallSkel := lpRunRefBandCallSkel_meets
-      (hpl.get (n := "lpRunRefBandCallSkel") (by simp [lpRunRefBandMod]; rfl)) hSkel
+      (get_proc hpl "lpRunRefBandCallSkel") hSkel
     have hCallPaste := lpRunRefBandCallPaste_meets
-      (hpl.get (n := "lpRunRefBandCallPaste") (by simp [lpRunRefBandMod]; rfl)) hPaste
+      (get_proc hpl "lpRunRefBandCallPaste") hPaste
     have hFinCsr := lpRunRefBandFinishCsr_meets
-      (hpl.get (n := "lpRunRefBandFinishCsr") (by simp [lpRunRefBandMod]; rfl)) hConcatCsr
+      (get_proc hpl "lpRunRefBandFinishCsr") hConcatCsr
     have hFinMeta := lpRunRefBandFinishMeta_meets
-      (hpl.get (n := "lpRunRefBandFinishMeta") (by simp [lpRunRefBandMod]; rfl)) hSurfMeta
+      (get_proc hpl "lpRunRefBandFinishMeta") hSurfMeta
     have hA1 := lpRunRefBandA1_meets
-      (hpl.get (n := "lpRunRefBandA1") (by simp [lpRunRefBandMod]; rfl)) hRefAnn hRefRect
+      (get_proc hpl "lpRunRefBandA1") hRefAnn hRefRect
     have hA2a := lpRunRefBandA2a_meets
-      (hpl.get (n := "lpRunRefBandA2a") (by simp [lpRunRefBandMod]; rfl)) hCallSkel
+      (get_proc hpl "lpRunRefBandA2a") hCallSkel
     have hA2b := lpRunRefBandA2b_meets
-      (hpl.get (n := "lpRunRefBandA2b") (by simp [lpRunRefBandMod]; rfl)) hCallPaste
+      (get_proc hpl "lpRunRefBandA2b") hCallPaste
     have hA := lpRunRefBandA_meets
-      (hpl.get (n := "lpRunRefBandA") (by simp [lpRunRefBandMod]; rfl)) hA1 hA2a hA2b
+      (get_proc hpl "lpRunRefBandA") hA1 hA2a hA2b
     have hB1 := lpRunRefBandB1_meets
-      (hpl.get (n := "lpRunRefBandB1") (by simp [lpRunRefBandMod]; rfl)) hWriteDesc hFinCsr
+      (get_proc hpl "lpRunRefBandB1") hWriteDesc hFinCsr
     have hB2 := lpRunRefBandB2_meets
-      (hpl.get (n := "lpRunRefBandB2") (by simp [lpRunRefBandMod]; rfl)) hFinMeta
+      (get_proc hpl "lpRunRefBandB2") hFinMeta
     have hB := lpRunRefBandB_meets
-      (hpl.get (n := "lpRunRefBandB") (by simp [lpRunRefBandMod]; rfl)) hB1 hB2
+      (get_proc hpl "lpRunRefBandB") hB1 hB2
     exact lpRunRefBand_meets
-      (hpl.get (n := "lpRunRefBand") (by simp [lpRunRefBandMod]; rfl)) hA hB
-  · refine ⟨_, hpl.get (n := "lpRunRefBand") (by simp [lpRunRefBandMod]; rfl), fun x args => ?_⟩
+      (get_proc hpl "lpRunRefBand") hA hB
+  · refine ⟨_, get_proc hpl "lpRunRefBand", fun x args => ?_⟩
     have hSp : 1 < lpRunRefBandSpace x.1 x.2 := by
       unfold lpRunRefBandSpace lpRunRefBandSpaceAt
       exact Nat.lt_of_lt_of_le (by wr_omega : 1 < 28)

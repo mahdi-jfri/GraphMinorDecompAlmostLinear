@@ -5,6 +5,7 @@ public import MinorDecomp.Wall.Claim13AAlgo
 public import MinorDecomp.Wall.Lemma131ReadProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The six numbers that the top of Lemma 13.1 takes
@@ -28,7 +29,7 @@ it fits in the words, the six numbers are words too.
 
 namespace MinorDecomp.Wall
 
-open WordRAM WordRAM.Sep MinorDecomp.FolioApexCodeEval GraphMinor
+open WordRAM WordRAM.Sep GraphMinor
 
 @[expose] public section
 

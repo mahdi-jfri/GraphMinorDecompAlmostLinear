@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertSkel
 import all MinorDecomp.Nest.Lemma107LetterOfChords
 import all MinorDecomp.Nest.Lemma107LetterCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cells of the sphere of the handle program (Lemma 10.7)

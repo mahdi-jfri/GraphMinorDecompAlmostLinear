@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesRing
 public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesRailRays
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Cycle and the Two Paths of a Level (`lpRunCyclesGather`)

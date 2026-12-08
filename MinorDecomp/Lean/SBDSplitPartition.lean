@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitFamily
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Splitting by an implicit partition (Korhonen, Lemma 8.4)

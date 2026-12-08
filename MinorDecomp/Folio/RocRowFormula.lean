@@ -8,6 +8,7 @@ public import MinorDecomp.Wram.PartrecEval
 public import WordRAM.Std.Array
 import Mathlib.Computability.Primrec.List
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Canonical deduplicated rows, MSO₂ row formulas, and runtime query-table emission

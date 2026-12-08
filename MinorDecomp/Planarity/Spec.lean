@@ -4,6 +4,7 @@ public import MinorDecomp.Statement.Surface
 public import WordRAM.Sep.CostSpec
 public import WordRAM.Sep.Layouts
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Specification of the linear-time planarity test with an embedding

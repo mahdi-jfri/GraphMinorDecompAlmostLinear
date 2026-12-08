@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoCopyLocal
 public import MinorDecomp.Lean.TangleUnbrAlgoCopyRoom
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Computing the reservation and initializing a local torso store

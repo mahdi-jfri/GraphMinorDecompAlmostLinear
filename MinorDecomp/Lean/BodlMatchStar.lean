@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlMatchRow
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.8: the graph `G★` as a program

@@ -5,7 +5,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelSpecs
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d): one level of the sphere loop (`lhRunSphLevelStep_meets`)
@@ -293,24 +295,34 @@ private lemma lhRunSphStep_masks_fold (x : LhRunSphLevelsInput) (i a b c d : ℕ
       Assn.list c (lhRunSphLevelsMasksAt x i).2.2.1 *
       Assn.list d (lhRunSphLevelsMasksAt x i).2.2.2 := rfl
 
-/-- The input tables, written out. The label table is written as `tab`, as the spec of
-`lhRunSphTraceAndMask` writes it. -/
-private lemma lhRunSphStep_inAssn_eq (x : LhRunSphLevelsInput) :
-    lhRunSphLevelsInAssn x = Assn.list x.pt.pCyl (encParts x.cylPs) *
-      Assn.list x.pt.pSel0 x.sel0 * Assn.list x.pt.pSel1 x.sel1 * Assn.list x.pt.pB0 x.b0 *
-      Assn.list x.pt.pRails0 (Transaction.mk x.rails0).encode *
-      Assn.list x.pt.pRails1 (Transaction.mk x.rails1).encode *
-      Assn.list x.pt.pSphT0 (mapT0Table x.A_sph.toMap) *
-      Assn.list x.pt.pSphT1 (mapT1Table x.A_sph.toMap) *
-      Assn.list x.pt.pSphT2 (mapT2Table x.A_sph.toMap) *
-      Assn.list x.pt.pSphLb (tab x.A_sph.F x.A_sph.labN) *
-      Assn.list x.pt.pSphIsNode (lcNodeMaskDet x.A_sph x.N) *
-      Assn.list x.pt.pSphEdgeCell (lcEdgeCellTabDet x.cells x.M) *
-      Assn.list x.pt.pSCVF (x.cells.map Cell.verts).flatten *
-      Assn.list x.pt.pSCVO (csrListOffs (x.cells.map Cell.verts)) *
-      Assn.list x.pt.pSCEF (x.cells.map Cell.edges).flatten *
-      Assn.list x.pt.pSCEO (csrListOffs (x.cells.map Cell.edges)) *
-      Assn.list x.pt.pSCFA x.faceAs * Assn.list x.pt.pSCCh x.chordTab := rfl
+/-- The 3 read-only input table bundles for `prepRays`, `prepRails`, and `traceMask`. -/
+private def lhRunSphStepRaysIn (x : LhRunSphLevelsInput) : Assn :=
+  Assn.list x.pt.pCyl (encParts x.cylPs) *
+  Assn.list x.pt.pSel0 x.sel0 * Assn.list x.pt.pSel1 x.sel1 * Assn.list x.pt.pB0 x.b0
+
+private def lhRunSphStepRailsIn (x : LhRunSphLevelsInput) : Assn :=
+  Assn.list x.pt.pRails0 (Transaction.mk x.rails0).encode *
+  Assn.list x.pt.pRails1 (Transaction.mk x.rails1).encode
+
+private def lhRunSphStepTraceIn (x : LhRunSphLevelsInput) : Assn :=
+  Assn.list x.pt.pSphT0 (mapT0Table x.A_sph.toMap) *
+  Assn.list x.pt.pSphT1 (mapT1Table x.A_sph.toMap) *
+  Assn.list x.pt.pSphT2 (mapT2Table x.A_sph.toMap) *
+  Assn.list x.pt.pSphLb (tab x.A_sph.F x.A_sph.labN) *
+  Assn.list x.pt.pSphIsNode (lcNodeMaskDet x.A_sph x.N) *
+  Assn.list x.pt.pSphEdgeCell (lcEdgeCellTabDet x.cells x.M) *
+  Assn.list x.pt.pSCVF (x.cells.map Cell.verts).flatten *
+  Assn.list x.pt.pSCVO (csrListOffs (x.cells.map Cell.verts)) *
+  Assn.list x.pt.pSCEF (x.cells.map Cell.edges).flatten *
+  Assn.list x.pt.pSCEO (csrListOffs (x.cells.map Cell.edges)) *
+  Assn.list x.pt.pSCFA x.faceAs * Assn.list x.pt.pSCCh x.chordTab
+
+private lemma lhRunSphStep_inAssn_split3 (x : LhRunSphLevelsInput) :
+    lhRunSphLevelsInAssn x =
+      lhRunSphStepRaysIn x * lhRunSphStepRailsIn x * lhRunSphStepTraceIn x := by
+  dsimp only [lhRunSphLevelsInAssn, lhRunSphStepRaysIn, lhRunSphStepRailsIn, lhRunSphStepTraceIn,
+    nodeMapLabEnc]
+  simp only [mul_assoc]
 
 /-! ## Main proof -/
 
@@ -337,7 +349,7 @@ local notation "LsO" =>
     lhRunSphPrepRailEPtrs (lhRunSphPrepRailsList LsM) (pStepScr + 79 + x.capRayBuf + 12),
     x.capD, x.capMid⟩ : LhRunSphOneCycleInput)
 
-set_option maxHeartbeats 6000000 in
+set_option maxHeartbeats 2000000 in
 /-- `lhRunSphLevelStep` meets its published spec, given the published specs of its 4 callees. -/
 public theorem lhRunSphLevelStep_meets {w : ℕ} {p : Program}
     {fn prepRaysP prepRailsP oneCycleP traceMaskP : ℕ}
@@ -375,24 +387,97 @@ public theorem lhRunSphLevelStep_meets {w : ℕ} {p : Program}
   simp only [lhRunSphLevelStepScratch, lhRunSphOneCycleScratch] at hScr
   have hRailCap := hRailsV.hCap
   clear hTrV
-  dsimp only [LhRunSphLevelsInput.words, lhRunSphLevelStepCost] at *
+  dsimp only [lhRunSphLevelStepCost] at *
+  have hwlen : x.words.length = 33 := rfl
+  refine se_abstract_post fun Q' hQ => ?_
+  -- Phase 1a: 32 descriptor loads over 2 atoms, keeping `x.words` folded.
+  refine se_hide_mask [true] fun H0 hH0 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH0 ⊢
+  iterate 32 sep_step
+  have hn' : n = x.n := hn
+  have hg' : g = x.g := hg
+  have hs' : s = x.s := hs
+  have hK' : K = x.K := hK
+  have hr' : r = x.r := hr
+  have hN' : N = x.N := hN
+  have hM' : M = x.M := hM
+  have hF' : F = x.A_sph.F := hF
+  have hfOpen' : fOpen = x.fOpen := hfOpen
+  have hnCells' : nCells = x.cells.length := hnCells
+  have hcapRayBuf' : capRayBuf = x.capRayBuf := hcapRayBuf
+  have hcapRailBuf' : capRailBuf = x.capRailBuf := hcapRailBuf
+  have hcapMid' : capMid = x.capMid := hcapMid
+  have hcapCi' : capCi = x.capCi := hcapCi
+  have hpCyl' : pCyl = x.pt.pCyl := hpCyl
+  have hpSel0' : pSel0 = x.pt.pSel0 := hpSel0
+  have hpSel1' : pSel1 = x.pt.pSel1 := hpSel1
+  have hpB0' : pB0 = x.pt.pB0 := hpB0
+  have hpRails0' : pRails0 = x.pt.pRails0 := hpRails0
+  have hpRails1' : pRails1 = x.pt.pRails1 := hpRails1
+  have hpSphT0' : pSphT0 = x.pt.pSphT0 := hpSphT0
+  have hpSphT1' : pSphT1 = x.pt.pSphT1 := hpSphT1
+  have hpSphT2' : pSphT2 = x.pt.pSphT2 := hpSphT2
+  have hpSphLb' : pSphLb = x.pt.pSphLb := hpSphLb
+  have hpSphIsNode' : pSphIsNode = x.pt.pSphIsNode := hpSphIsNode
+  have hpSphEdgeCell' : pSphEdgeCell = x.pt.pSphEdgeCell := hpSphEdgeCell
+  have hpSCVF' : pSCVF = x.pt.pSCVF := hpSCVF
+  have hpSCVO' : pSCVO = x.pt.pSCVO := hpSCVO
+  have hpSCEF' : pSCEF = x.pt.pSCEF := hpSCEF
+  have hpSCEO' : pSCEO = x.pt.pSCEO := hpSCEO
+  have hpSCFA' : pSCFA = x.pt.pSCFA := hpSCFA
+  have hpSCCh' : pSCCh = x.pt.pSCCh := hpSCCh
+  clear hn hg hs hK hr hN hM hF hfOpen hnCells hcapRayBuf hcapRailBuf hcapMid hcapCi
+    hpCyl hpSel0 hpSel1 hpB0 hpRails0 hpRails1 hpSphT0 hpSphT1 hpSphT2 hpSphLb
+    hpSphIsNode hpSphEdgeCell hpSCVF hpSCVO hpSCEF hpSCEO hpSCFA hpSCCh
+  subst hn' hg' hs' hK' hr' hN' hM' hF' hfOpen' hnCells' hcapRayBuf' hcapRailBuf' hcapMid' hcapCi'
+    hpCyl' hpSel0' hpSel1' hpB0' hpRails0' hpRails1' hpSphT0' hpSphT1' hpSphT2' hpSphLb'
+    hpSphIsNode' hpSphEdgeCell' hpSCVF' hpSCVO' hpSCEF' hpSCEO' hpSCFA' hpSCCh'
+  -- Phase 1b: 7 pointer bumps over 1 atom.
+  refine se_hide_mask [] fun H0b hH0b => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH0b ⊢
+  iterate 7 sep_step
+  subst pRailOut pMask pOneScr pTrScr
+  refine se_unpack_idx 0 rfl hH0b ?_; clear hH0b
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  refine se_unpack_idx 1 rfl hH0 ?_; clear hH0
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Split input tables into 3 chunks and scratch into 9 chunks.
+  sep_apply lhRunSphStep_inAssn_split3 x
   sep_apply lhRunSphStep_scr_split pStepScr x.capRayBuf x.capRailBuf x.N
     (lhRunSphPrepRing LsR).verts.length x.capCi x.capMid x.capD x.A_sph.F
     (lhRunSphLevelsDAt x i).verts.length hCiLe hDCap
-  iterate 39
-    sep_step
-    try simp only [List.getElem_cons_zero, List.getElem_cons_succ] at *
-    try subst_vars
-  -- Call 1: copy the cycle and the 8 radial paths.
-  sep_apply lhRunSphStep_inAssn_eq x
+  -- Call 1: copy the cycle and the 8 radial paths (7 atoms).
+  refine se_hide_mask [false, true, false, false, false, false, false, false, false, false,
+    false, false, false, true, true] fun H1 hH1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH1 ⊢
+  sep_apply (show lhRunSphStepRaysIn x = Assn.list x.pt.pCyl (encParts x.cylPs) *
+    Assn.list x.pt.pSel0 x.sel0 * Assn.list x.pt.pSel1 x.sel1 * Assn.list x.pt.pB0 x.b0 from rfl)
   sep_step from LsR
-  -- Call 2: copy the 4 paths.
+  sep_apply (show Assn.list x.pt.pCyl (encParts x.cylPs) * Assn.list x.pt.pSel0 x.sel0 *
+    Assn.list x.pt.pSel1 x.sel1 * Assn.list x.pt.pB0 x.b0 = lhRunSphStepRaysIn x from rfl)
+  refine se_unpack_idx 0 rfl hH1 ?_; clear hH1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Call 2: copy the 4 paths (7 atoms).
+  refine se_hide_mask [false, true, false, true, true, false, false, false, false, false,
+    false, false, true, true] fun H2 hH2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH2 ⊢
+  sep_apply (show lhRunSphStepRailsIn x =
+    Assn.list x.pt.pRails0 (Transaction.mk x.rails0).encode *
+    Assn.list x.pt.pRails1 (Transaction.mk x.rails1).encode from rfl)
   sep_step from LsM
-  iterate 3
-    sep_step
-    try simp only [List.getElem_cons_zero, List.getElem_cons_succ] at *
-    try subst_vars
-  -- Call 3: build the level cycle `D_i`.
+  sep_apply (show Assn.list x.pt.pRails0 (Transaction.mk x.rails0).encode *
+    Assn.list x.pt.pRails1 (Transaction.mk x.rails1).encode = lhRunSphStepRailsIn x from rfl)
+  refine se_unpack_idx 0 rfl hH2 ?_; clear hH2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Call 3: 3 loads + build the level cycle `D_i` + fold ray/rail/N scratch.
+  refine se_hide_mask [false, false, true, true, false, false, false, false, false,
+    true, true, false, false, false, false, false,
+    true, true, true, true, true, true, true, true, true, true, true,
+    false, false, false, true, true, true, true, true, true] fun H3 hH3 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH3 ⊢
+  iterate 3 sep_step
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpCV hpCE hlenC
+  subst hpCV hpCE hlenC
   sep_step from LsO
   have hDeq : lhRunSphOneCycleOut LsO = lhRunSphLevelsDAt x i :=
     lhRunSphStep_oneOut_eq _ _ _ _ _ _ _ _ _ _ _
@@ -405,7 +490,32 @@ public theorem lhRunSphLevelStep_meets {w : ℕ} {p : Program}
   clear hlenD h_1 h_2
   subst hlenD'
   rw [hDeq]
-  -- Call 4: trace `D_i` and compute its masks.
+  sep_apply lhRunSphStep_rayMeta_fold LsR pStepScr
+  sep_apply lhRunSphStep_rays_fold LsR (pStepScr + 79) hRayCap
+  sep_apply lhRunSphStep_railMeta_fold (lhRunSphPrepRailsList LsM) rfl
+    (pStepScr + 79 + x.capRayBuf) (pStepScr + 79 + x.capRayBuf + 12)
+  sep_apply lhRunSphStep_rails_fold (lhRunSphPrepRailsList LsM)
+    (pStepScr + 79 + x.capRayBuf + 12) x.capRailBuf rfl hRailCap
+  sep_apply Assn.free_le_block (pStepScr + 79 + x.capRayBuf + 12 + x.capRailBuf) x.N
+  refine se_unpack_idx 3 rfl hH3 ?_; clear hH3
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Call 4: trace `D_i` and compute its masks (21 atoms).
+  refine se_hide_mask [false, false, false, false, true, true, true, true, true, true,
+    false, true, false, false, false, false, false, false, false, false, true, false, true]
+    fun H4 hH4 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH4 ⊢
+  sep_apply (show lhRunSphStepTraceIn x =
+    Assn.list x.pt.pSphT0 (mapT0Table x.A_sph.toMap) *
+    Assn.list x.pt.pSphT1 (mapT1Table x.A_sph.toMap) *
+    Assn.list x.pt.pSphT2 (mapT2Table x.A_sph.toMap) *
+    Assn.list x.pt.pSphLb (tab x.A_sph.F x.A_sph.labN) *
+    Assn.list x.pt.pSphIsNode (lcNodeMaskDet x.A_sph x.N) *
+    Assn.list x.pt.pSphEdgeCell (lcEdgeCellTabDet x.cells x.M) *
+    Assn.list x.pt.pSCVF (x.cells.map Cell.verts).flatten *
+    Assn.list x.pt.pSCVO (csrListOffs (x.cells.map Cell.verts)) *
+    Assn.list x.pt.pSCEF (x.cells.map Cell.edges).flatten *
+    Assn.list x.pt.pSCEO (csrListOffs (x.cells.map Cell.edges)) *
+    Assn.list x.pt.pSCFA x.faceAs * Assn.list x.pt.pSCCh x.chordTab from rfl)
   sep_step from LsT
   have hT : LsT = lhRunSphLevelsTrIn x i := rfl
   sep_apply lhRunSphStep_masks_fold x i pInV pInE pCoreV pCoreE
@@ -419,14 +529,21 @@ public theorem lhRunSphLevelStep_meets {w : ℕ} {p : Program}
         (x.capD - (lhRunSphTraceRaw (lhRunSphLevelsTrIn x i)).length) from rfl)
   have hTrCost : lhRunSphTraceMaskCost LsT =
       lhRunSphTraceMaskCost (lhRunSphLevelsTrIn x i) := rfl
-  -- Fold the scratch back into one block.
-  sep_apply lhRunSphStep_rayMeta_fold LsR pStepScr
-  sep_apply lhRunSphStep_rays_fold LsR (pStepScr + 79) hRayCap
-  sep_apply lhRunSphStep_railMeta_fold (lhRunSphPrepRailsList LsM) rfl
-    (pStepScr + 79 + x.capRayBuf) (pStepScr + 79 + x.capRayBuf + 12)
-  sep_apply lhRunSphStep_rails_fold (lhRunSphPrepRailsList LsM)
-    (pStepScr + 79 + x.capRayBuf + 12) x.capRailBuf rfl hRailCap
-  sep_apply Assn.free_le_block (pStepScr + 79 + x.capRayBuf + 12 + x.capRailBuf) x.N
+  sep_apply (show Assn.list x.pt.pSphT0 (mapT0Table x.A_sph.toMap) *
+    Assn.list x.pt.pSphT1 (mapT1Table x.A_sph.toMap) *
+    Assn.list x.pt.pSphT2 (mapT2Table x.A_sph.toMap) *
+    Assn.list x.pt.pSphLb (tab x.A_sph.F x.A_sph.labN) *
+    Assn.list x.pt.pSphIsNode (lcNodeMaskDet x.A_sph x.N) *
+    Assn.list x.pt.pSphEdgeCell (lcEdgeCellTabDet x.cells x.M) *
+    Assn.list x.pt.pSCVF (x.cells.map Cell.verts).flatten *
+    Assn.list x.pt.pSCVO (csrListOffs (x.cells.map Cell.verts)) *
+    Assn.list x.pt.pSCEF (x.cells.map Cell.edges).flatten *
+    Assn.list x.pt.pSCEO (csrListOffs (x.cells.map Cell.edges)) *
+    Assn.list x.pt.pSCFA x.faceAs * Assn.list x.pt.pSCCh x.chordTab =
+    lhRunSphStepTraceIn x from rfl)
+  refine se_unpack_idx 0 rfl hH4 ?_; clear hH4
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Glue remaining scratch blocks and input tables.
   sep_apply Assn.free_le_block (pStepScr + 79 + x.capRayBuf + 12 + x.capRailBuf + x.N +
     lhRunSphOneCycleScratch (lhRunSphPrepRing LsR).verts.length x.capMid)
     (8 * (x.capCi - (lhRunSphPrepRing LsR).verts.length))
@@ -437,12 +554,12 @@ public theorem lhRunSphLevelStep_meets {w : ℕ} {p : Program}
   sep_apply lhRunSphStep_scr_glue pStepScr x.capRayBuf x.capRailBuf x.N
     (lhRunSphPrepRing LsR).verts.length x.capCi x.capMid x.capD x.A_sph.F
     (lhRunSphLevelsDAt x i).verts.length hCiLe hDCap
-  -- Fold the input tables back.
-  sep_apply (lhRunSphStep_inAssn_eq x).symm
+  sep_apply (lhRunSphStep_inAssn_split3 x).symm
   -- Write the two lengths and return.
   sep_apply lhRunSphStep_block_two pStepOut
   sep_step
   sep_step
+  rw [hQ]
   sep_step
 
 end MinorDecomp

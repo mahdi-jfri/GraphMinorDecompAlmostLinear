@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbr
 public import MinorDecomp.Lean.Superbranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Semi-internal connectivity through torsos (for Lemma 9.2)

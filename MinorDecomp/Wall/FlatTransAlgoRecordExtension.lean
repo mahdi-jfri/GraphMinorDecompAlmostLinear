@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoAttachPath
 public import MinorDecomp.Wall.Claim13ASubwallAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Recording and marking an extension path

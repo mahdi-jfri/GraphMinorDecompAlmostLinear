@@ -4,6 +4,7 @@ public import MinorDecomp.Flpsz.Section9Basic
 import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 9 of `[FLPSZ]`: Claims 9.1–9.2, Lemmas 9.1–9.2 (Flat Walls & Wrapped Sequences)

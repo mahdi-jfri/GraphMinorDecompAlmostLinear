@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGluePlanarRef
 public import MinorDecomp.Nest.BandAlgoGluePiece
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: planar sphere cell filter

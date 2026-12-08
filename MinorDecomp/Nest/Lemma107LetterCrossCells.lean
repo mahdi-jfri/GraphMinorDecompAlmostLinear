@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterRingCells
 public import MinorDecomp.Nest.Lemma107LetterCrossRing
 import all MinorDecomp.Nest.Lemma107LetterOfChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cells of the child sphere of a crosscap band

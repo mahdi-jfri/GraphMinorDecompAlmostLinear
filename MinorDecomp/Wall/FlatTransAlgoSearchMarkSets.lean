@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoSearchMarks
 public import MinorDecomp.Wram.ComponentsOff
 public import MinorDecomp.Wall.GallaiJumps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sets represented by the extension-search masks

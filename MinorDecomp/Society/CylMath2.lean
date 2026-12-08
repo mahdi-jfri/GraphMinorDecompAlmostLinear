@@ -11,6 +11,7 @@ import MinorDecomp.Bridge.RuralSphere
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.1 (`Cylinder`) — Transfer, `RimHypotheses`, and Loop Padding

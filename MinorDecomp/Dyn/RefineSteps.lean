@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.ShallowTD
 public import MinorDecomp.Dyn.Exploration
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Steps 1–3 (`[Dyn2023, §5.2]`): Collected Components and Component Decompositions `T^C`

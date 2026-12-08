@@ -7,6 +7,8 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereTop
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereSubMod
 public import MinorDecomp.Nest.L107ChildCylCoreSpec
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closed Stage (d) Module of the Crosscap Letter Program (`lcRunSphereMod`)
@@ -73,7 +75,7 @@ theorem lcRunSphereMod_names :
         lcRunSphereSubModNames := rfl
 
 theorem lcRunSphereMod_names_nodup : lcRunSphereMod.names.Nodup := by
-  rw [lcRunSphereMod_names]; decide
+  rw [lcRunSphereMod_names]; fast_names_nodup
 
 theorem lcRunSphereMod_noRand : lcRunSphereMod.NoRand := by
   intro q hq idx

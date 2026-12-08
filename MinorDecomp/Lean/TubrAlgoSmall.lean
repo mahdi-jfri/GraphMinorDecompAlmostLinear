@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TubrAlgoSmallPack
 public import MinorDecomp.Lean.TubrAlgoSmallMath
 public import MinorDecomp.Lean.SBDSplitFamily
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen, Lemma 13.7 (`lem:tubrtoubrremovesmallchipsalg`)

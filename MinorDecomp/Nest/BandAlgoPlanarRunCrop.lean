@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCropPre
 public import MinorDecomp.Nest.BandAlgoPlanarRunCrop3E
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Combined Restriction Stage (`BandAlgoPlanarRunCrop`)

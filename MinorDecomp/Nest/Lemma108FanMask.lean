@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108MarkOps
 public import WordRAM.Std.ListFacts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The masks of the fan network (a step of `splitEntry`, two loops)

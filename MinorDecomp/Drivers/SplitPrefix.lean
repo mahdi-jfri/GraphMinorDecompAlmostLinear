@@ -5,6 +5,7 @@ public import MinorDecomp.Drivers.DecomposeContracts
 public import MinorDecomp.Lean.Contract
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Prefix and branch-dispatch helpers for Lemma 5.1 (`SplitPrefix`)

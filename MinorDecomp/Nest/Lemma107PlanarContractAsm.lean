@@ -8,6 +8,8 @@ public import MinorDecomp.Nest.Lemma107PlanarData
 public import MinorDecomp.Nest.Lemma108Contract
 import MinorDecomp.Drivers.BandConst
 import all MinorDecomp.Nest.Lemma107BandResult
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Assembly of `Lemma107PlanarContract` from the Picture and Children Entries
@@ -291,11 +293,11 @@ theorem lemma107PlanarContract_of_entries
     exact List.mem_map_of_mem heConst
   · rw [lemma107Planar_D]
     have hpP : mP.Placed p (idx ∘ ("l107p:" ++ ·)) :=
-      placed_of_renameModule (fun n b hq => hpl n b (by simp [lemma107PlanarAsmMod, hq]))
+      placed_of_renameModule (fun n b hq => hpl n b (by first | mem_step | simp [lemma107PlanarAsmMod, hq]))
     have hpC : mC.Placed p (idx ∘ ("l107c:" ++ ·)) :=
-      placed_of_renameModule (fun n b hq => hpl n b (by simp [lemma107PlanarAsmMod, hq]))
+      placed_of_renameModule (fun n b hq => hpl n b (by first | mem_step | simp [lemma107PlanarAsmMod, hq]))
     have hpConst : mConst.Placed p (idx ∘ ("l107d:" ++ ·)) :=
-      placed_of_renameModule (fun n b hq => hpl n b (by simp [lemma107PlanarAsmMod, hq]))
+      placed_of_renameModule (fun n b hq => hpl n b (by first | mem_step | simp [lemma107PlanarAsmMod, hq]))
     exact ⟨planarPictureSpec_mono (fun x => le_max_left _ _) (hPM w p _ hpP),
       planarChildrenSpec_mono (fun x => le_max_right _ _) (hCM w p _ hpC),
       hConstM w p _ hpConst⟩

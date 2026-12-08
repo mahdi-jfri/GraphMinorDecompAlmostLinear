@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.UpWLContract
 public import MinorDecomp.Lean.UpWLChip
 import MinorDecomp.Lean.TreeBranch
 import MinorDecomp.Lean.SmallAdhesionTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The invariant of the loop program of Main Lemma 4.4

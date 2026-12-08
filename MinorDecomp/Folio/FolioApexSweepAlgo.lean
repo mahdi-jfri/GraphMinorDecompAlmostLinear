@@ -9,6 +9,8 @@ public import MinorDecomp.Folio.FolioApexFormulaProof
 public import MinorDecomp.Dyn.Contract
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Single-Component Suffix-Quotient Clearing Sweep (the apex-or-folio step of Lemma 14.1 & Lemma
@@ -4366,17 +4368,17 @@ public theorem folioApexSweepMod_meets {w : ℕ} {prog : Program} {idx : String 
     (hQuery : Meets w prog (idx sQuery) (dynQuerySpec ctx.kDyn (ctx.a + 1) (folioApexFormula ctx.p ctx.a ctx.d) c₀ Rep)) :
     Meets w prog (idx "folioApexSweepLoop") (folioApexSweepLoopSpec w ctx c₀) := by
   have hXV := folioApexInitXEdgesVert_meets (w := w)
-    (h "folioApexInitXEdgesVert" (fun idx => folioApexInitXEdgesVert (idx sAdd)) (by simp [folioApexSweepMod])) hAdd
+    (h "folioApexInitXEdgesVert" (fun idx => folioApexInitXEdgesVert (idx sAdd)) (by first | mem_step | simp [folioApexSweepMod])) hAdd
   have hSI := folioApexSweepInit_meets (w := w)
     (h "folioApexSweepInit" (fun idx => folioApexSweepInit (idx sInit) (idx sFlip) (idx sAdd) (idx "folioApexInitXEdgesVert"))
-      (by simp [folioApexSweepMod])) hInit hFlip hAdd hXV
+      (by first | mem_step | simp [folioApexSweepMod])) hInit hFlip hAdd hXV
   have hSD := folioApexSweepDelete_meets (w := w)
-    (h "folioApexSweepDelete" (fun idx => folioApexSweepDelete (idx sDel)) (by simp [folioApexSweepMod])) hDel
+    (h "folioApexSweepDelete" (fun idx => folioApexSweepDelete (idx sDel)) (by first | mem_step | simp [folioApexSweepMod])) hDel
   have hSE := folioApexSweepExpose_meets (w := w)
-    (h "folioApexSweepExpose" (fun idx => folioApexSweepExpose (idx sAdd) (idx sDel)) (by simp [folioApexSweepMod])) hAdd hDel
+    (h "folioApexSweepExpose" (fun idx => folioApexSweepExpose (idx sAdd) (idx sDel)) (by first | mem_step | simp [folioApexSweepMod])) hAdd hDel
   exact folioApexSweepLoop_meets (w := w)
     (h "folioApexSweepLoop" (fun idx => folioApexSweepLoop (idx "folioApexSweepInit") (idx sQuery) (idx "folioApexSweepDelete") (idx "folioApexSweepExpose"))
-      (by simp [folioApexSweepMod])) hRepBlk hSI hQuery hSD hSE
+      (by first | mem_step | simp [folioApexSweepMod])) hRepBlk hSI hQuery hSD hSE
 
 end FolioApexSweep
 

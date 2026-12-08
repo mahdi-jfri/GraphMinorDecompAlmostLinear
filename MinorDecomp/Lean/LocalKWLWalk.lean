@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalChipAppend
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A bounded walk over the hyperedges at a vertex (for Korhonen's Lemma 7.4)

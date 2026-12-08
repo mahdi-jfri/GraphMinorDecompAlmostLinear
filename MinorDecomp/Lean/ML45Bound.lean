@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sizes of Main Lemma 4.5 in closed form

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.LetterCrossHostPasteDisj
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Exclusions from `sph.ports` (`Vout`) and `sph.coreV` for the crosscap host (Lemma 10.7)

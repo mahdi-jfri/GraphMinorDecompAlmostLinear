@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlLiftPrep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The new leaves of Lemma 5.4

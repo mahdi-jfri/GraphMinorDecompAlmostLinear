@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelB
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelC
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelD
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 4e: Single Level Cycle Construction (`lhRunSphPackSegs` & `lhRunSphOneCycle`)

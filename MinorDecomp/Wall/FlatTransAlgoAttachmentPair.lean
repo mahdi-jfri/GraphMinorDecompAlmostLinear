@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoAttachmentBlock
 public import MinorDecomp.Wall.FlatTransAlgoPairTest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading a terminal pair from the attachment tables

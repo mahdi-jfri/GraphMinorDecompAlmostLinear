@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Thm12RT
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the step `𝒜` of Main Lemma 4.1

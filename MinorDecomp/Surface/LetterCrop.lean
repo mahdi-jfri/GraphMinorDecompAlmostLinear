@@ -4,6 +4,7 @@ public import MinorDecomp.Surface.Miss
 public import MinorDecomp.Surface.CylEncode
 public import MinorDecomp.Nest.CropMath
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The restriction test of one letter

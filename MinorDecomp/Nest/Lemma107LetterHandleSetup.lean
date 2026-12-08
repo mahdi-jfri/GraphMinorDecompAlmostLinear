@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterHandlePrep
 public import MinorDecomp.Nest.Lemma107LetterHandleLayers
 public import MinorDecomp.Nest.Lemma107LetterCrossSetup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The pieces of a handle band

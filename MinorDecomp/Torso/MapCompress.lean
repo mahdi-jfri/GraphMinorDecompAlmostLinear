@@ -5,6 +5,7 @@ public import MinorDecomp.Maps.BaseOps
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Arbitrary-surface `BaseMap` compression (`MapCompress`)

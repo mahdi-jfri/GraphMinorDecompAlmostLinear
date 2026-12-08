@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterTraceCycle
 public import MinorDecomp.Nest.BandAlgoLayersTraceMath
 public import MinorDecomp.Nest.BandAlgoPlanarKind
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The traces of the program on a traced sphere (Lemma 10.7)

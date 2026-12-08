@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Society.DiskTestMath
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Sym.Sym2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Batch expansion and output rendition validity for `Disk` (Lemma 8.3)

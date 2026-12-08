@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineGraftCSR
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Semantic Bridge — Phase 1 (`WramRefineGraftBridge1`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Society.LiftAlgoMath2
 import MinorDecomp.Society.FrameMap
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2 & 3 cycle-extraction correctness on `R_cap.map` (Lemma 8.7 Word-RAM algorithm)

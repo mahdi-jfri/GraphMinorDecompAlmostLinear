@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Perm.Cycle.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Quotient
 import Mathlib.Logic.Equiv.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Orientable combinatorial maps as permutation pairs
@@ -791,28 +792,25 @@ lemma deleteEdge_φ_eq (M : OriMap D) (d : D) :
         (by simp [M.delAlphaFull_fix_right, M.delSigmaFull_fix_right]) := by
   ext a; rfl
 
-/-- Key algebraic properties of deleting a non-bridge edge (`¬ M.φ.SameCycle d (M.α d)`) in a
-connected orientable map with `2 < Fintype.card D`. -/
-theorem deleteEdge_nonbridge_spec {M : OriMap D} (hconn : M.IsConnected) {d : D}
-    (hnb : ¬ M.φ.SameCycle d (M.α d)) (hcard : 2 < Fintype.card D) :
-    (M.deleteEdge d).IsConnected ∧
+/-- Common algebraic step for deleting a non-pendant edge `{d, M.α d}` in a connected orientable
+map with `2 < |D|`: computes `V`, `E`, and the three-transposition factorization of `delPhiFull`. -/
+private lemma deleteEdge_common_algebra {M : OriMap D} (hconn : M.IsConnected) {d : D}
+    (hcard : 2 < Fintype.card D) (hσd_ne : M.σ d ≠ d) (hσd'_ne : M.σ (M.α d) ≠ M.α d) :
+    let d' := M.α d
+    let σ₁ : Equiv.Perm D := M.σ * Equiv.swap d (M.σ.symm d)
+    let φ₁ : Equiv.Perm D := M.φ * Equiv.swap d' (M.φ.symm d)
+    let q' := M.α (σ₁.symm d')
+    let φ₂ : Equiv.Perm D := φ₁ * Equiv.swap d q'
+    let φ_full := M.delSigmaFull d * M.delAlphaFull d
+    ¬ (M.σ d = d' ∧ M.σ d' = d) ∧ d ≠ M.σ.symm d ∧ d' ≠ σ₁.symm d' ∧
     (M.deleteEdge d).V = M.V ∧
     (M.deleteEdge d).E + 1 = M.E ∧
-    (M.deleteEdge d).F + 1 = M.F ∧
-    (M.deleteEdge d).eulerChar = M.eulerChar ∧
-    (∀ a b : M.DelDart d, (M.deleteEdge d).σ.SameCycle a b ↔ M.σ.SameCycle a.1 b.1) ∧
-    (∀ a b : M.DelDart d, (M.deleteEdge d).φ.SameCycle a b ↔
-      M.φ.SameCycle a.1 b.1 ∨
-      (M.φ.SameCycle d a.1 ∧ M.φ.SameCycle (M.α d) b.1) ∨
-      (M.φ.SameCycle (M.α d) a.1 ∧ M.φ.SameCycle d b.1)) := by
-  set d' := M.α d
+    φ_full = φ₂ * Equiv.swap d d' ∧
+    φ₁ d' = d ∧ φ₁ q' = d' ∧ d ≠ q' ∧
+    φ₁.SameCycle d q' ∧ φ₂ d = d' ∧ φ₂.SameCycle d d' ∧
+    (M.deleteEdge d).F = numCycles φ₁ := by
+  intro d' σ₁ φ₁ q' φ₂ φ_full
   have hd_ne : d ≠ d' := (M.α_ne d).symm
-  have hσd_ne : M.σ d ≠ d := fun h => hnb (by
-    have h1 : M.φ d' = d := by change M.σ (M.α (M.α d)) = d; rw [M.α_inv, h]
-    exact (h1 ▸ sameCycle_step M.φ d').symm)
-  have hσd'_ne : M.σ d' ≠ d' := fun h => hnb (by
-    have h1 : M.φ d = d' := by change M.σ (M.α d) = d'; exact h
-    exact h1 ▸ sameCycle_step M.φ d)
   have hnot_2cyc : ¬ (M.σ d = d' ∧ M.σ d' = d) := by
     rintro ⟨h1, h2⟩
     have hiff : ∀ x y, Relation.EqvGen M.step x y → ((x = d ∨ x = d') ↔ (y = d ∨ y = d')) := by
@@ -840,36 +838,8 @@ theorem deleteEdge_nonbridge_spec {M : OriMap D} (hconn : M.IsConnected) {d : D}
     have h2 : ({d, d'} : Finset D).card ≤ 2 := Finset.card_le_two
     simp only [Finset.card_univ] at hle
     omega
-  -- Step 1: Analyze `σ₁ = M.σ * swap d (M.σ⁻¹ d)` and `σ₂ = M.delSigmaFull d`.
-  set σ₁ : Equiv.Perm D := M.σ * Equiv.swap d (M.σ.symm d)
   have h1_ne : d ≠ M.σ.symm d := fun h => hσd_ne (by simpa using congrArg M.σ h)
-  have h1_same : M.σ.SameCycle d (M.σ.symm d) := ⟨-1, by simp⟩
-  have hsp1 := mul_swap_sameCycle_split h1_same h1_ne
-  change ¬ σ₁.SameCycle d (M.σ.symm d) ∧ _ at hsp1
-  have hσ₁d : σ₁ d = d := by simp [σ₁]
-  have hσ₁_same_iff : ∀ x y, x ≠ d → y ≠ d → (σ₁.SameCycle x y ↔ M.σ.SameCycle x y) := by
-    intro x y hxd hyd
-    have hx_not_d : ¬ σ₁.SameCycle d x := fun h => by
-      obtain ⟨k, hk⟩ := sameCycle_nat h
-      have hfix : ∀ n, σ₁^[n] d = d := fun n => by
-        induction n with | zero => rfl | succ n ih => rw [Function.iterate_succ_apply', ih, hσ₁d]
-      rw [hfix] at hk; exact hxd hk.symm
-    have hy_not_d : ¬ σ₁.SameCycle d y := fun h => by
-      obtain ⟨k, hk⟩ := sameCycle_nat h
-      have hfix : ∀ n, σ₁^[n] d = d := fun n => by
-        induction n with | zero => rfl | succ n ih => rw [Function.iterate_succ_apply', ih, hσ₁d]
-      rw [hfix] at hk; exact hyd hk.symm
-    by_cases hdx : M.σ.SameCycle d x
-    · have hx' : σ₁.SameCycle (M.σ.symm d) x := (hsp1.2.1 x |>.mp hdx).resolve_left hx_not_d
-      constructor
-      · intro hxy
-        exact hdx.symm.trans ((hsp1.2.1 y).mpr (Or.inr (hx'.trans hxy)))
-      · intro hxy
-        have hy' : σ₁.SameCycle (M.σ.symm d) y :=
-          (hsp1.2.1 y |>.mp (hdx.trans hxy)).resolve_left hy_not_d
-        exact hx'.symm.trans hy'
-    · exact hsp1.2.2.1 x y hdx
-  -- Step 2: Analyze `σ₂ = σ₁ * swap d' (σ₁⁻¹ d') = M.delSigmaFull d`.
+  have hsp1 := mul_swap_sameCycle_split (⟨-1, by simp⟩ : M.σ.SameCycle d (M.σ.symm d)) h1_ne
   have hσ₁d'_ne : σ₁ d' ≠ d' := by
     intro heq
     by_cases hd'_eq : d' = M.σ.symm d
@@ -879,33 +849,7 @@ theorem deleteEdge_nonbridge_spec {M : OriMap D} (hconn : M.IsConnected) {d : D}
     · have : σ₁ d' = M.σ d' := by simp [σ₁, Equiv.swap_apply_of_ne_of_ne hd_ne.symm hd'_eq]
       exact hσd'_ne (this.symm.trans heq)
   have h2_ne : d' ≠ σ₁.symm d' := fun h => hσ₁d'_ne (by simpa using congrArg σ₁ h)
-  have h2_same : σ₁.SameCycle d' (σ₁.symm d') := ⟨-1, by simp⟩
-  have hsp2 := mul_swap_sameCycle_split h2_same h2_ne
-  have hσ₂_eq : σ₁ * Equiv.swap d' (σ₁.symm d') = M.delSigmaFull d := rfl
-  rw [hσ₂_eq] at hsp2
-  have hσ₂_same_iff : ∀ a b : M.DelDart d,
-      (M.delSigmaFull d).SameCycle a.1 b.1 ↔ M.σ.SameCycle a.1 b.1 := by
-    intro a b
-    have hfix_d' : ∀ n, (M.delSigmaFull d)^[n] d' = d' := fun n => by
-      induction n with
-      | zero => rfl
-      | succ n ih => rw [Function.iterate_succ_apply', ih, M.delSigmaFull_fix_right d]
-    have ha_not : ¬ (M.delSigmaFull d).SameCycle d' a.1 := fun h => by
-      obtain ⟨k, hk⟩ := sameCycle_nat h; rw [hfix_d'] at hk; exact a.2.2 hk.symm
-    have hb_not : ¬ (M.delSigmaFull d).SameCycle d' b.1 := fun h => by
-      obtain ⟨k, hk⟩ := sameCycle_nat h; rw [hfix_d'] at hk; exact b.2.2 hk.symm
-    rw [← hσ₁_same_iff a.1 b.1 a.2.1 b.2.1]
-    by_cases hda : σ₁.SameCycle d' a.1
-    · have ha' : (M.delSigmaFull d).SameCycle (σ₁.symm d') a.1 :=
-        (hsp2.2.1 a.1 |>.mp hda).resolve_left ha_not
-      constructor
-      · intro hab
-        exact hda.symm.trans ((hsp2.2.1 b.1).mpr (Or.inr (ha'.trans hab)))
-      · intro hab
-        have hb' : (M.delSigmaFull d).SameCycle (σ₁.symm d') b.1 :=
-          (hsp2.2.1 b.1 |>.mp (hda.trans hab)).resolve_left hb_not
-        exact ha'.symm.trans hb'
-    · exact hsp2.2.2.1 a.1 b.1 hda
+  have hsp2 := mul_swap_sameCycle_split (⟨-1, by simp⟩ : σ₁.SameCycle d' (σ₁.symm d')) h2_ne
   have hV_eq : (M.deleteEdge d).V = M.V := by
     change numCycles (M.restrictPair d (M.delSigmaFull d)
       (M.delSigmaFull_fix_left d) (M.delSigmaFull_fix_right d)) = numCycles M.σ
@@ -928,8 +872,6 @@ theorem deleteEdge_nonbridge_spec {M : OriMap D} (hconn : M.IsConnected) {d : D}
         omega
       rwa [Fintype.card_subtype]
     omega
-  -- Step 3: Analyze `φ_full := M.delSigmaFull d * M.delAlphaFull d` via 3 transpositions from `M.φ`!
-  set φ_full := M.delSigmaFull d * M.delAlphaFull d
   have hswap_conj : ∀ (a b : D), Equiv.swap a b * M.α = M.α * Equiv.swap (M.α a) (M.α b) := by
     intro a b; ext x
     simp only [Equiv.Perm.coe_mul, Function.comp_apply]
@@ -942,95 +884,134 @@ theorem deleteEdge_nonbridge_spec {M : OriMap D} (hconn : M.IsConnected) {d : D}
       · have hx1 : x ≠ M.α a := fun h => h1 (by rw [h, M.α_inv])
         have hx2 : x ≠ M.α b := fun h => h2 (by rw [h, M.α_inv])
         rw [Equiv.swap_apply_of_ne_of_ne h1 h2, Equiv.swap_apply_of_ne_of_ne hx1 hx2]
-  have hφ_full_eq : φ_full =
-      M.φ * Equiv.swap d' (M.φ.symm d) * Equiv.swap d (M.α (σ₁.symm d')) * Equiv.swap d d' := by
+  have hφ_full_eq : φ_full = φ₂ * Equiv.swap d d' := by
     have hα_symm : M.α (M.σ.symm d) = M.φ.symm d := by
-      apply M.φ.injective
-      simp [φ, M.α_inv]
+      apply M.φ.injective; simp [φ, M.α_inv]
     calc
       φ_full = M.σ * Equiv.swap d (M.σ.symm d) * Equiv.swap d' (σ₁.symm d') * (M.α * Equiv.swap d d') := rfl
-      _ = M.σ * Equiv.swap d (M.σ.symm d) * (Equiv.swap d' (σ₁.symm d') * M.α) * Equiv.swap d d' := by
-          simp [mul_assoc]
-      _ = M.σ * (Equiv.swap d (M.σ.symm d) * M.α) * Equiv.swap (M.α d') (M.α (σ₁.symm d')) * Equiv.swap d d' := by
-          rw [hswap_conj]; simp [mul_assoc]
-      _ = (M.σ * M.α) * Equiv.swap (M.α d) (M.α (M.σ.symm d)) * Equiv.swap d (M.α (σ₁.symm d')) * Equiv.swap d d' := by
-          rw [hswap_conj, M.α_inv]; simp [mul_assoc]
-      _ = M.φ * Equiv.swap d' (M.φ.symm d) * Equiv.swap d (M.α (σ₁.symm d')) * Equiv.swap d d' := by
-          rw [hα_symm]; rfl
-  -- Compute `φ₁ := M.φ * swap d' (M.φ⁻¹ d)` (merges the two cycles of `d` and `d'`).
+      _ = M.σ * Equiv.swap d (M.σ.symm d) * (Equiv.swap d' (σ₁.symm d') * M.α) * Equiv.swap d d' := by simp [mul_assoc]
+      _ = M.σ * (Equiv.swap d (M.σ.symm d) * M.α) * Equiv.swap (M.α d') q' * Equiv.swap d d' := by
+          rw [hswap_conj]; simp [mul_assoc, q']
+      _ = (M.σ * M.α) * Equiv.swap d' (M.α (M.σ.symm d)) * Equiv.swap d q' * Equiv.swap d d' := by
+          rw [hswap_conj, M.α_inv]; simp [mul_assoc, d']
+      _ = φ₂ * Equiv.swap d d' := by rw [hα_symm]; rfl
+  have hφ₁_d' : φ₁ d' = d := by simp [φ₁]
+  have hφ₁_q' : φ₁ q' = d' := by
+    by_cases hcase : M.σ.symm d' = d
+    · have hσd_d' : M.σ d = d' := by rw [← hcase]; simp
+      have hσ₁_symm : σ₁.symm d' = M.σ.symm d := by apply σ₁.injective; simp [σ₁, hσd_d']
+      have hq'p : q' = M.φ.symm d := by
+        dsimp [q']; rw [hσ₁_symm]; apply M.φ.injective; simp [φ, M.α_inv]
+      rw [hq'p]
+      simp only [φ₁, Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_right, φ, d', M.α_inv, hσd_d']
+    · have hσ₁_symm : σ₁.symm d' = M.σ.symm d' := by
+        apply σ₁.injective
+        have hne_b : M.σ.symm d' ≠ M.σ.symm d := fun h => hd_ne (M.σ.symm.injective h).symm
+        simp [σ₁, Equiv.swap_apply_of_ne_of_ne hcase hne_b]
+      have hq'eq : q' = M.φ.symm d' := by
+        dsimp [q']; rw [hσ₁_symm]; apply M.φ.injective; simp [φ, M.α_inv]
+      have hq'ne1 : q' ≠ d' := by
+        intro h; rw [hq'eq] at h
+        have hφd' : M.φ d' = d' := M.φ.symm.injective (by simpa using h.symm)
+        have hσd : M.σ d = d' := by change M.σ (M.α (M.α d)) = d' at hφd'; rwa [M.α_inv] at hφd'
+        exact hcase (M.σ.injective (by simp [hσd]))
+      have hq'ne2 : q' ≠ M.φ.symm d := fun h => hd_ne (by simpa using (congrArg M.φ (hq'eq.symm.trans h)).symm)
+      dsimp only [φ₁]
+      rw [Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_of_ne_of_ne hq'ne1 hq'ne2, hq'eq, Equiv.apply_symm_apply]
+  have hφ₁_same_dq' : φ₁.SameCycle d q' :=
+    (hφ₁_d' ▸ sameCycle_step φ₁ d').symm.trans (hφ₁_q' ▸ sameCycle_step φ₁ q').symm
+  have hd_ne_q' : d ≠ q' := fun h => h2_ne (show σ₁.symm d' = d' from by simpa [q', M.α_inv] using (congrArg M.α h).symm).symm
+  have hsp_φ2 := mul_swap_sameCycle_split hφ₁_same_dq' hd_ne_q'
+  have hφ₂_d : φ₂ d = d' := by simp [φ₂, hφ₁_q']
+  have hφ₂_same_dd' : φ₂.SameCycle d d' := hφ₂_d ▸ sameCycle_step φ₂ d
+  have hsp_φ3 := mul_swap_sameCycle_split hφ₂_same_dd' hd_ne
+  have hF_eq : (M.deleteEdge d).F = numCycles φ₁ := by
+    unfold F; rw [deleteEdge_φ_eq]
+    have hr := M.numCycles_restrictPair d φ_full
+      (by simp [φ_full, M.delAlphaFull_fix_left, M.delSigmaFull_fix_left])
+      (by simp [φ_full, M.delAlphaFull_fix_right, M.delSigmaFull_fix_right])
+    have h2 : numCycles φ₂ = numCycles φ₁ + 1 := hsp_φ2.2.2.2
+    have h3 : numCycles φ_full = numCycles φ₂ + 1 := by rw [hφ_full_eq]; exact hsp_φ3.2.2.2
+    change numCycles (M.restrictPair d φ_full _ _) = numCycles φ₁
+    omega
+  exact ⟨hnot_2cyc, h1_ne, h2_ne, hV_eq, hE_eq, hφ_full_eq, hφ₁_d', hφ₁_q', hd_ne_q', hφ₁_same_dq', hφ₂_d, hφ₂_same_dd', hF_eq⟩
+
+/-- Key algebraic properties of deleting a non-bridge edge (`¬ M.φ.SameCycle d (M.α d)`) in a
+connected orientable map with `2 < Fintype.card D`. -/
+theorem deleteEdge_nonbridge_spec {M : OriMap D} (hconn : M.IsConnected) {d : D}
+    (hnb : ¬ M.φ.SameCycle d (M.α d)) (hcard : 2 < Fintype.card D) :
+    (M.deleteEdge d).IsConnected ∧
+    (M.deleteEdge d).V = M.V ∧
+    (M.deleteEdge d).E + 1 = M.E ∧
+    (M.deleteEdge d).F + 1 = M.F ∧
+    (M.deleteEdge d).eulerChar = M.eulerChar ∧
+    (∀ a b : M.DelDart d, (M.deleteEdge d).σ.SameCycle a b ↔ M.σ.SameCycle a.1 b.1) ∧
+    (∀ a b : M.DelDart d, (M.deleteEdge d).φ.SameCycle a b ↔
+      M.φ.SameCycle a.1 b.1 ∨
+      (M.φ.SameCycle d a.1 ∧ M.φ.SameCycle (M.α d) b.1) ∨
+      (M.φ.SameCycle (M.α d) a.1 ∧ M.φ.SameCycle d b.1)) := by
+  set d' := M.α d
+  have hd_ne : d ≠ d' := (M.α_ne d).symm
+  have hσd_ne : M.σ d ≠ d := fun h => hnb (by
+    have h1 : M.φ d' = d := by change M.σ (M.α (M.α d)) = d; rw [M.α_inv, h]
+    exact (h1 ▸ sameCycle_step M.φ d').symm)
+  have hσd'_ne : M.σ d' ≠ d' := fun h => hnb (by
+    have h1 : M.φ d = d' := by change M.σ (M.α d) = d'; exact h
+    exact h1 ▸ sameCycle_step M.φ d)
+  obtain ⟨hnot_2cyc, h1_ne, h2_ne, hV_eq, hE_eq, hφ_full_eq, hφ₁_d', hφ₁_q', hd_ne_q', hφ₁_same_dq', hφ₂_d, hφ₂_same_dd', hF_φ1⟩ :=
+    deleteEdge_common_algebra hconn hcard hσd_ne hσd'_ne
+  set σ₁ : Equiv.Perm D := M.σ * Equiv.swap d (M.σ.symm d)
+  have hsp1 := mul_swap_sameCycle_split (⟨-1, by simp⟩ : M.σ.SameCycle d (M.σ.symm d)) h1_ne
+  change ¬ σ₁.SameCycle d (M.σ.symm d) ∧ _ at hsp1
+  have hσ₁d : σ₁ d = d := by simp [σ₁]
+  have hσ₁_same_iff : ∀ x y, x ≠ d → y ≠ d → (σ₁.SameCycle x y ↔ M.σ.SameCycle x y) := by
+    intro x y hxd hyd
+    have hfix : ∀ n, σ₁^[n] d = d := fun n => by
+      induction n with | zero => rfl | succ n ih => rw [Function.iterate_succ_apply', ih, hσ₁d]
+    have hx_not_d : ¬ σ₁.SameCycle d x := fun h => by obtain ⟨k, hk⟩ := sameCycle_nat h; rw [hfix] at hk; exact hxd hk.symm
+    have hy_not_d : ¬ σ₁.SameCycle d y := fun h => by obtain ⟨k, hk⟩ := sameCycle_nat h; rw [hfix] at hk; exact hyd hk.symm
+    by_cases hdx : M.σ.SameCycle d x
+    · have hx' : σ₁.SameCycle (M.σ.symm d) x := (hsp1.2.1 x |>.mp hdx).resolve_left hx_not_d
+      exact ⟨fun hxy => hdx.symm.trans ((hsp1.2.1 y).mpr (Or.inr (hx'.trans hxy))),
+        fun hxy => hx'.symm.trans ((hsp1.2.1 y |>.mp (hdx.trans hxy)).resolve_left hy_not_d)⟩
+    · exact hsp1.2.2.1 x y hdx
+  have hsp2 := mul_swap_sameCycle_split (⟨-1, by simp⟩ : σ₁.SameCycle d' (σ₁.symm d')) h2_ne
+  change ¬ (M.delSigmaFull d).SameCycle d' (σ₁.symm d') ∧ _ at hsp2
+  have hσ₂_same_iff : ∀ a b : M.DelDart d,
+      (M.delSigmaFull d).SameCycle a.1 b.1 ↔ M.σ.SameCycle a.1 b.1 := by
+    intro a b
+    have hfix_d' : ∀ n, (M.delSigmaFull d)^[n] d' = d' := fun n => by
+      induction n with | zero => rfl | succ n ih => rw [Function.iterate_succ_apply', ih, M.delSigmaFull_fix_right d]
+    have ha_not : ¬ (M.delSigmaFull d).SameCycle d' a.1 := fun h => by
+      obtain ⟨k, hk⟩ := sameCycle_nat h; rw [hfix_d'] at hk; exact a.2.2 hk.symm
+    have hb_not : ¬ (M.delSigmaFull d).SameCycle d' b.1 := fun h => by
+      obtain ⟨k, hk⟩ := sameCycle_nat h; rw [hfix_d'] at hk; exact b.2.2 hk.symm
+    rw [← hσ₁_same_iff a.1 b.1 a.2.1 b.2.1]
+    by_cases hda : σ₁.SameCycle d' a.1
+    · have ha' : (M.delSigmaFull d).SameCycle (σ₁.symm d') a.1 := (hsp2.2.1 a.1 |>.mp hda).resolve_left ha_not
+      exact ⟨fun hab => hda.symm.trans ((hsp2.2.1 b.1).mpr (Or.inr (ha'.trans hab))),
+        fun hab => ha'.symm.trans ((hsp2.2.1 b.1 |>.mp (hda.trans hab)).resolve_left hb_not)⟩
+    · exact hsp2.2.2.1 a.1 b.1 hda
+  set φ_full := M.delSigmaFull d * M.delAlphaFull d
   set p := M.φ.symm d
   have hp_same : M.φ.SameCycle d p := ⟨-1, by simp [p]⟩
   have hdiff_d'p : ¬ M.φ.SameCycle d' p := fun h => hnb (hp_same.trans h.symm)
   set φ₁ := M.φ * Equiv.swap d' p
   have hmg1 := mul_swap_sameCycle_merge hdiff_d'p
   change φ₁.SameCycle d' p ∧ _ at hmg1
-  -- Next compute `φ₂ := φ₁ * swap d q'` where `q' = M.α (σ₁⁻¹ d')`.
   set q' := M.α (σ₁.symm d')
-  have hφ₁_d' : φ₁ d' = d := by simp [φ₁, p]
-  have hφ₁_q' : φ₁ q' = d' := by
-    by_cases hcase : M.σ.symm d' = d
-    · have hσd_d' : M.σ d = d' := by rw [← hcase]; simp
-      have hσ₁_symm : σ₁.symm d' = M.σ.symm d := by
-        apply σ₁.injective; simp [σ₁, hσd_d']
-      have hq'p : q' = p := by
-        dsimp [q', p]; rw [hσ₁_symm]
-        apply M.φ.injective; simp [φ, M.α_inv]
-      rw [hq'p]
-      simp only [φ₁, Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_right,
-        φ, d', M.α_inv, hσd_d']
-    · have hσ₁_symm : σ₁.symm d' = M.σ.symm d' := by
-        apply σ₁.injective
-        have hne_a : M.σ.symm d' ≠ d := hcase
-        have hne_b : M.σ.symm d' ≠ M.σ.symm d := fun h => hd_ne (M.σ.symm.injective h).symm
-        simp [σ₁, Equiv.swap_apply_of_ne_of_ne hne_a hne_b]
-      have hq'eq : q' = M.φ.symm d' := by
-        dsimp [q']; rw [hσ₁_symm]
-        apply M.φ.injective; simp [φ, M.α_inv]
-      have hq'ne1 : q' ≠ d' := by
-        intro h; rw [hq'eq] at h
-        have hφd' : M.φ d' = d' := M.φ.symm.injective (by simpa using h.symm)
-        have hσd : M.σ d = d' := by
-          change M.σ (M.α (M.α d)) = d' at hφd'
-          rwa [M.α_inv] at hφd'
-        exact hcase (M.σ.injective (by simp [hσd]))
-      have hq'ne2 : q' ≠ p := fun h => hd_ne (by
-        have := congrArg M.φ (hq'eq.symm.trans h)
-        simpa [p] using this.symm)
-      dsimp only [φ₁]
-      rw [Equiv.Perm.coe_mul, Function.comp_apply,
-        Equiv.swap_apply_of_ne_of_ne hq'ne1 hq'ne2, hq'eq, Equiv.apply_symm_apply]
-  have hφ₁_same_dq' : φ₁.SameCycle d q' :=
-    (hφ₁_d' ▸ sameCycle_step φ₁ d').symm.trans (hφ₁_q' ▸ sameCycle_step φ₁ q').symm
-  have hd_ne_q' : d ≠ q' := fun h => by
-    have : σ₁.symm d' = d' := by
-      have := congrArg M.α h
-      simpa [q', M.α_inv] using this.symm
-    exact h2_ne this.symm
   set φ₂ := φ₁ * Equiv.swap d q'
   have hsp_φ2 := mul_swap_sameCycle_split hφ₁_same_dq' hd_ne_q'
   change ¬ φ₂.SameCycle d q' ∧ _ at hsp_φ2
-  have hφ₂_d : φ₂ d = d' := by simp [φ₂, hφ₁_q']
   have hφ₂_d' : φ₂ d' = d := by
     have hd'_ne_q' : d' ≠ q' := fun h => by
-      have := congrArg φ₁ h
-      rw [hφ₁_d', hφ₁_q'] at this
-      exact hd_ne this
-    simp [φ₂, Equiv.swap_apply_of_ne_of_ne hd_ne.symm hd'_ne_q', hφ₁_d']
-  have hφ₂_same_dd' : φ₂.SameCycle d d' := hφ₂_d ▸ sameCycle_step φ₂ d
+      have := congrArg φ₁ h; rw [hφ₁_d', hφ₁_q'] at this; exact hd_ne this
+    simp [φ₂, Equiv.swap_apply_of_ne_of_ne hd_ne.symm hd'_ne_q']; exact hφ₁_d'
   have hsp_φ3 := mul_swap_sameCycle_split hφ₂_same_dd' hd_ne
-  have hφ₃_eq : φ₂ * Equiv.swap d d' = φ_full := hφ_full_eq.symm
-  rw [hφ₃_eq] at hsp_φ3
+  rw [← hφ_full_eq] at hsp_φ3
   have hF_eq : (M.deleteEdge d).F + 1 = M.F := by
-    unfold F
-    rw [deleteEdge_φ_eq]
-    have hr := M.numCycles_restrictPair d φ_full
-      (by simp [φ_full, M.delAlphaFull_fix_left, M.delSigmaFull_fix_left])
-      (by simp [φ_full, M.delAlphaFull_fix_right, M.delSigmaFull_fix_right])
     have h1 : numCycles φ₁ + 1 = numCycles M.φ := hmg1.2.2.2
-    have h2 : numCycles φ₂ = numCycles φ₁ + 1 := hsp_φ2.2.2.2
-    have h3 : numCycles φ_full = numCycles φ₂ + 1 := hsp_φ3.2.2.2
-    change numCycles (M.restrictPair d φ_full _ _) + 1 = numCycles M.φ
-    omega
+    rw [hF_φ1]; exact h1
   have hχ_eq : (M.deleteEdge d).eulerChar = M.eulerChar := by
     unfold eulerChar; omega
   -- Characterize `φ_full.SameCycle` on `M.DelDart d`:
@@ -1374,163 +1355,14 @@ theorem deleteEdge_bridge_impossible [Fintype D] [DecidableEq D] {M : OriMap D}
     (hdel_conn : (M.deleteEdge d).IsConnected) :
     ¬ M.φ.SameCycle d (M.α d) := by
   intro hbr
-  set d' := M.α d
-  have hd_ne : d ≠ d' := (M.α_ne d).symm
-  have hnot_2cyc : ¬ (M.σ d = d' ∧ M.σ d' = d) := by
-    rintro ⟨h1, h2⟩
-    have hiff : ∀ x y, Relation.EqvGen M.step x y → ((x = d ∨ x = d') ↔ (y = d ∨ y = d')) := by
-      intro x y hxy
-      induction hxy with
-      | refl _ => exact Iff.rfl
-      | symm _ _ _ ih => exact ih.symm
-      | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
-      | rel a b hab =>
-        rcases hab with rfl | rfl
-        · constructor
-          · rintro (rfl | rfl); exact Or.inr h1; exact Or.inl h2
-          · rintro (h | h)
-            · exact Or.inr (M.σ.injective (h.trans h2.symm))
-            · exact Or.inl (M.σ.injective (h.trans h1.symm))
-        · constructor
-          · rintro (rfl | rfl); exact Or.inr rfl; exact Or.inl (M.α_inv d)
-          · rintro (h | h)
-            · exact Or.inr (M.α.injective (h.trans (M.α_inv d).symm))
-            · exact Or.inl (M.α.injective h)
-    have hsub : (Finset.univ : Finset D) ⊆ {d, d'} := fun x _ => by
-      have := (hiff d x (hconn.2 d x)).mp (Or.inl rfl)
-      simpa using this
-    have hle := Finset.card_le_card hsub
-    have h2 : ({d, d'} : Finset D).card ≤ 2 := Finset.card_le_two
-    simp only [Finset.card_univ] at hle
-    omega
-  set σ₁ : Equiv.Perm D := M.σ * Equiv.swap d (M.σ.symm d)
-  have h1_ne : d ≠ M.σ.symm d := fun h => hσd_ne (by simpa using congrArg M.σ h)
-  have hsp1 := mul_swap_sameCycle_split (⟨-1, by simp⟩ : M.σ.SameCycle d (M.σ.symm d)) h1_ne
-  have hσ₁d'_ne : σ₁ d' ≠ d' := by
-    intro heq
-    by_cases hd'_eq : d' = M.σ.symm d
-    · have h1 : M.σ d' = d := by rw [hd'_eq]; simp
-      have h2 : M.σ d = d' := by simpa [σ₁, hd'_eq] using heq
-      exact hnot_2cyc ⟨h2, h1⟩
-    · have : σ₁ d' = M.σ d' := by simp [σ₁, Equiv.swap_apply_of_ne_of_ne hd_ne.symm hd'_eq]
-      exact hσd'_ne (this.symm.trans heq)
-  have h2_ne : d' ≠ σ₁.symm d' := fun h => hσ₁d'_ne (by simpa using congrArg σ₁ h)
-  have hsp2 := mul_swap_sameCycle_split (⟨-1, by simp⟩ : σ₁.SameCycle d' (σ₁.symm d')) h2_ne
-  have hV_eq : (M.deleteEdge d).V = M.V := by
-    change numCycles (M.restrictPair d (M.delSigmaFull d)
-      (M.delSigmaFull_fix_left d) (M.delSigmaFull_fix_right d)) = numCycles M.σ
-    have hr := M.numCycles_restrictPair d (M.delSigmaFull d)
-      (M.delSigmaFull_fix_left d) (M.delSigmaFull_fix_right d)
-    have h1 : numCycles σ₁ = numCycles M.σ + 1 := hsp1.2.2.2
-    have h2 : numCycles (M.delSigmaFull d) = numCycles σ₁ + 1 := hsp2.2.2.2
-    omega
-  have hE_eq : (M.deleteEdge d).E + 1 = M.E := by
-    have h1 := M.two_mul_E
-    have h2 := (M.deleteEdge d).two_mul_E
-    have hcard_del : Fintype.card (M.DelDart d) + 2 = Fintype.card D := by
-      have hset : (Finset.univ.filter fun x : D => x ≠ d ∧ x ≠ d').card + 2 = Fintype.card D := by
-        have hunion : Finset.univ = (Finset.univ.filter fun x : D => x ≠ d ∧ x ≠ d') ∪ {d, d'} := by
-          ext x; simp; tauto
-        have hdisj : Disjoint (Finset.univ.filter fun x : D => x ≠ d ∧ x ≠ d') {d, d'} := by
-          rw [Finset.disjoint_right]; intro x hx; simp at hx ⊢; rcases hx with rfl | rfl <;> tauto
-        have hc := congrArg Finset.card hunion
-        rw [Finset.card_union_of_disjoint hdisj, Finset.card_pair hd_ne, Finset.card_univ] at hc
-        omega
-      rwa [Fintype.card_subtype]
-    omega
-  set φ_full := M.delSigmaFull d * M.delAlphaFull d
-  have hswap_conj : ∀ (a b : D), Equiv.swap a b * M.α = M.α * Equiv.swap (M.α a) (M.α b) := by
-    intro a b; ext x
-    simp only [Equiv.Perm.coe_mul, Function.comp_apply]
-    by_cases h1 : M.α x = a
-    · have hx : x = M.α a := by rw [← h1, M.α_inv]
-      rw [h1, hx, Equiv.swap_apply_left, Equiv.swap_apply_left, M.α_inv]
-    · by_cases h2 : M.α x = b
-      · have hx : x = M.α b := by rw [← h2, M.α_inv]
-        rw [h2, hx, Equiv.swap_apply_right, Equiv.swap_apply_right, M.α_inv]
-      · have hx1 : x ≠ M.α a := fun h => h1 (by rw [h, M.α_inv])
-        have hx2 : x ≠ M.α b := fun h => h2 (by rw [h, M.α_inv])
-        rw [Equiv.swap_apply_of_ne_of_ne h1 h2, Equiv.swap_apply_of_ne_of_ne hx1 hx2]
-  set p := M.φ.symm d
-  set q' := M.α (σ₁.symm d')
-  have hφ_full_eq : φ_full = M.φ * Equiv.swap d' p * Equiv.swap d q' * Equiv.swap d d' := by
-    have hα_symm : M.α (M.σ.symm d) = p := by
-      apply M.φ.injective; simp [φ, p, M.α_inv]
-    calc
-      φ_full = M.σ * Equiv.swap d (M.σ.symm d) * Equiv.swap d' (σ₁.symm d') * (M.α * Equiv.swap d d') := rfl
-      _ = M.σ * Equiv.swap d (M.σ.symm d) * (Equiv.swap d' (σ₁.symm d') * M.α) * Equiv.swap d d' := by
-          simp [mul_assoc]
-      _ = M.σ * (Equiv.swap d (M.σ.symm d) * M.α) * Equiv.swap (M.α d') q' * Equiv.swap d d' := by
-          rw [hswap_conj]; simp [mul_assoc, q']
-      _ = (M.σ * M.α) * Equiv.swap d' (M.α (M.σ.symm d)) * Equiv.swap d q' * Equiv.swap d d' := by
-          rw [hswap_conj, M.α_inv]; simp [mul_assoc, d']
-      _ = M.φ * Equiv.swap d' p * Equiv.swap d q' * Equiv.swap d d' := by rw [hα_symm]; rfl
-  have hd'_ne_p : d' ≠ p := fun h => hσd_ne (by
-    have hφd' : M.φ d' = d := by simpa [p] using congrArg M.φ h
-    change M.σ (M.α (M.α d)) = d at hφd'
-    rwa [M.α_inv] at hφd')
-  have hsame_d'p : M.φ.SameCycle d' p := hbr.symm.trans ⟨-1, by simp [p]⟩
-  set φ₁ := M.φ * Equiv.swap d' p
-  have hsp_φ1 := mul_swap_sameCycle_split hsame_d'p hd'_ne_p
-  have hφ₁_d' : φ₁ d' = d := by simp [φ₁, p]
-  have hφ₁_q' : φ₁ q' = d' := by
-    by_cases hcase : M.σ.symm d' = d
-    · have hσd_d' : M.σ d = d' := by rw [← hcase]; simp
-      have hσ₁_symm : σ₁.symm d' = M.σ.symm d := by
-        apply σ₁.injective; simp [σ₁, hσd_d']
-      have hq'p : q' = p := by
-        dsimp [q', p]; rw [hσ₁_symm]
-        apply M.φ.injective; simp [φ, M.α_inv]
-      rw [hq'p]
-      simp only [φ₁, Equiv.Perm.coe_mul, Function.comp_apply, Equiv.swap_apply_right,
-        φ, d', M.α_inv, hσd_d']
-    · have hσ₁_symm : σ₁.symm d' = M.σ.symm d' := by
-        apply σ₁.injective
-        have hne_a : M.σ.symm d' ≠ d := hcase
-        have hne_b : M.σ.symm d' ≠ M.σ.symm d := fun h => hd_ne (M.σ.symm.injective h).symm
-        simp [σ₁, Equiv.swap_apply_of_ne_of_ne hne_a hne_b]
-      have hq'eq : q' = M.φ.symm d' := by
-        dsimp [q']; rw [hσ₁_symm]
-        apply M.φ.injective; simp [φ, M.α_inv]
-      have hq'ne1 : q' ≠ d' := by
-        intro h; rw [hq'eq] at h
-        have hφd' : M.φ d' = d' := M.φ.symm.injective (by simpa using h.symm)
-        have hσd : M.σ d = d' := by
-          change M.σ (M.α (M.α d)) = d' at hφd'
-          rwa [M.α_inv] at hφd'
-        exact hcase (M.σ.injective (by simp [hσd]))
-      have hq'ne2 : q' ≠ p := fun h => hd_ne (by
-        have := congrArg M.φ (hq'eq.symm.trans h)
-        simpa [p] using this.symm)
-      dsimp only [φ₁]
-      rw [Equiv.Perm.coe_mul, Function.comp_apply,
-        Equiv.swap_apply_of_ne_of_ne hq'ne1 hq'ne2, hq'eq, Equiv.apply_symm_apply]
-  have hφ₁_same_dq' : φ₁.SameCycle d q' :=
-    (hφ₁_d' ▸ sameCycle_step φ₁ d').symm.trans (hφ₁_q' ▸ sameCycle_step φ₁ q').symm
-  have hd_ne_q' : d ≠ q' := fun h => by
-    have : σ₁.symm d' = d' := by
-      have := congrArg M.α h
-      simpa [q', M.α_inv] using this.symm
-    exact h2_ne this.symm
-  set φ₂ := φ₁ * Equiv.swap d q'
-  have hsp_φ2 := mul_swap_sameCycle_split hφ₁_same_dq' hd_ne_q'
-  have hφ₂_d : φ₂ d = d' := by simp [φ₂, hφ₁_q']
-  have hφ₂_same_dd' : φ₂.SameCycle d d' := hφ₂_d ▸ sameCycle_step φ₂ d
-  have hsp_φ3 := mul_swap_sameCycle_split hφ₂_same_dd' hd_ne
-  have hF_eq : (M.deleteEdge d).F = M.F + 1 := by
-    unfold F
-    rw [deleteEdge_φ_eq]
-    have hr := M.numCycles_restrictPair d φ_full
-      (by simp [φ_full, M.delAlphaFull_fix_left, M.delSigmaFull_fix_left])
-      (by simp [φ_full, M.delAlphaFull_fix_right, M.delSigmaFull_fix_right])
-    have h1 : numCycles φ₁ = numCycles M.φ + 1 := hsp_φ1.2.2.2
-    have h2 : numCycles φ₂ = numCycles φ₁ + 1 := hsp_φ2.2.2.2
-    have h3 : numCycles φ_full = numCycles φ₂ + 1 := by
-      rw [hφ_full_eq]; exact hsp_φ3.2.2.2
-    change numCycles (M.restrictPair d φ_full _ _) = numCycles M.φ + 1
-    omega
-  have hχ_del : (M.deleteEdge d).eulerChar = 4 := by
-    unfold eulerChar at hχ ⊢; omega
+  obtain ⟨_, _, _, hV_eq, hE_eq, _, _, _, _, _, _, _, hF_φ1⟩ :=
+    deleteEdge_common_algebra hconn hcard hσd_ne hσd'_ne
+  have hd'_ne_p : M.α d ≠ M.φ.symm d := fun h => hσd_ne (by
+    have hφd' : M.φ (M.α d) = d := by simpa using congrArg M.φ h
+    change M.σ (M.α (M.α d)) = d at hφd'; rwa [M.α_inv] at hφd')
+  have hsp_φ1 := mul_swap_sameCycle_split (hbr.symm.trans (⟨-1, by simp⟩ : M.φ.SameCycle d (M.φ.symm d))) hd'_ne_p
+  have hF_eq : (M.deleteEdge d).F = M.F + 1 := by rw [hF_φ1]; exact hsp_φ1.2.2.2
+  have hχ_del : (M.deleteEdge d).eulerChar = 4 := by unfold eulerChar at hχ ⊢; omega
   have hle := eulerChar_le_two (M.deleteEdge d) rfl hdel_conn
   omega
 

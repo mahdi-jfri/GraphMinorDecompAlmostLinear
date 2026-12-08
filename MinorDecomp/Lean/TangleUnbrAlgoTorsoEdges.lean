@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownWLCollect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Full torso edge lists for Lemma 11.4

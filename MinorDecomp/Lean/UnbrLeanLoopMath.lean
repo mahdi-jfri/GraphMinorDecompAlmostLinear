@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanCut
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The state of the loop of Korhonen's Lemma 15.12

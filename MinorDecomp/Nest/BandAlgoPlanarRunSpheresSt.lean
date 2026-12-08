@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresSph
 public import MinorDecomp.Nest.BandAlgoPlanarRunHost
 public import MinorDecomp.Nest.BandAlgoPlanarRunTabs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Data of Stage (e) and the Splits of the Earlier Tables

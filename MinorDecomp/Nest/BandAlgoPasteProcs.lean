@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPasteSkelMath
 public import MinorDecomp.Surface.PasteMaps
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Word-RAM Skeleton Builder and Map Serializer (Lemma 10.7)

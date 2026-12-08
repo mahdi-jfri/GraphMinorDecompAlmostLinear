@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlRecBuild
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1: the improvement step and the last steps of one round

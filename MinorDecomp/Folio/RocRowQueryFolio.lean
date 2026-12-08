@@ -3,6 +3,9 @@ module
 public import MinorDecomp.Folio.RocRowQueryLoop
 public import MinorDecomp.Folio.RocRowQueryCtx
 import WordRAM.Module
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level runtime MSO₂ folio query driver and module (`RocRowQueryFolio`)
@@ -938,83 +941,39 @@ theorem rocQueryFolio_of_bagQuery (hBQ : Mso.BagQueryContract) :
     -- Instantiate every callee's `Meets` theorem
     have hbq_m := (hbqMeets w prog (idx ∘ ("bq." ++ ·)) hpl_bq).1
     have hqt_m := rocEmitQt_meets_opaque (hqtMeets w prog (idx ∘ ("qt." ++ ·)) hpl_qt)
-    have hcopy_m : Meets w prog (idx "copy") ((copySpec w).withCost fun x _ => 17 * x.1.length + 10) :=
-      copy_meets (WordRAM.Std.arrayMod_get hpl_arr (n := "copy") (s := WordRAM.Std.copy) (by simp [WordRAM.Std.arrayMod]))
-    have hmark_m := rocMarkVal_meets (w := w) (hpl_prep.get (n := "rocMarkVal") (b := fun _ => rocMarkVal) (by simp [rocRowPrepMod]))
-    have hmap_m := rocMapCopy_meets (w := w) (hpl_prep.get (n := "rocMapCopy") (b := fun _ => rocMapCopy) (by simp [rocRowPrepMod]))
-    have hnid_m := rocBuildNewId_meets (w := w) (hpl_prep.get (n := "rocBuildNewId") (b := fun _ => rocBuildNewId) (by simp [rocRowPrepMod]))
-    have hvl_m := rocBuildVLabel_meets (w := w) (hpl_prep.get (n := "rocBuildVLabel") (b := fun _ => rocBuildVLabel) (by simp [rocRowPrepMod]))
-    have htd_m := rocUnpackMappedTD_meets (w := w)
-      (hpl_prep.get (n := "rocUnpackMappedTD") (b := fun i => rocUnpackMappedTD (i "rocMapCopy") (i "copy")) (by simp [rocRowPrepMod]))
-      hmap_m hcopy_m
-    have hparse_m := rocParseVLists_meets (w := w)
-      (hpl_prep.get (n := "rocParseVLists") (b := fun i => rocParseVLists (i "rocMarkVal")) (by simp [rocRowPrepMod]))
-      hmark_m
-    have hbfs1_m := gfBranchBfsOne_meets (w := w)
-      (hpl_prep.get (n := "gfBranchBfsOne") (b := fun _ => gfBranchBfsOne) (by simp [rocRowPrepMod]))
-    have hbfs_m := rocRunBranchBfs_meets (w := w)
-      (hpl_prep.get (n := "rocRunBranchBfs") (b := fun i => rocRunBranchBfs (i "gfBranchBfsOne")) (by simp [rocRowPrepMod]))
-      hbfs1_m
-    have hemit_m := rocEmitWitness_meets (w := w)
-      (hpl_prep.get (n := "rocEmitWitness") (b := fun i => rocEmitWitness (i "rocMapCopy")) (by simp [rocRowPrepMod]))
-      hmap_m
+    have hcopy_m := Wram.arrayMod_copy_meets (w := w) hpl_arr
+    have hmark_m := rocMarkVal_meets (w := w) (get_proc hpl_prep "rocMarkVal")
+    have hmap_m := rocMapCopy_meets (w := w) (get_proc hpl_prep "rocMapCopy")
+    have hnid_m := rocBuildNewId_meets (w := w) (get_proc hpl_prep "rocBuildNewId")
+    have hvl_m := rocBuildVLabel_meets (w := w) (get_proc hpl_prep "rocBuildVLabel")
+    have htd_m := rocUnpackMappedTD_meets (w := w) (get_proc hpl_prep "rocUnpackMappedTD") hmap_m hcopy_m
+    have hparse_m := rocParseVLists_meets (w := w) (get_proc hpl_prep "rocParseVLists") hmark_m
+    have hbfs1_m := gfBranchBfsOne_meets (w := w) (get_proc hpl_prep "gfBranchBfsOne")
+    have hbfs_m := rocRunBranchBfs_meets (w := w) (get_proc hpl_prep "rocRunBranchBfs") hbfs1_m
+    have hemit_m := rocEmitWitness_meets (w := w) (get_proc hpl_prep "rocEmitWitness") hmap_m
     have hind_m : 1 < 2 ^ w → Meets w prog (idx "inducedSubgraph")
         ((Wram.inducedSubgraphSpec w).withCost fun x _ => Wram.inducedSubgraphCost x.1.n x.1.m) := fun hw1 =>
-      Wram.inducedSubgraph_meets hw1
-        (hpl_ind.get (n := "inducedSubgraph") (b := fun _ => Wram.inducedSubgraph) (by simp [Wram.inducedMod]))
+      Wram.inducedMod_inducedSubgraph_meets hw1 hpl_ind
     have hinc_m : 1 < 2 ^ w → Meets w prog (idx "incBuild")
         ((Wram.incBuildSpec w).withCost fun x _ => Wram.incBuildCost x.1.n x.1.m) := fun hw1 =>
-      Wram.incBuild_meets hw1
-        (hpl_inc.get (n := "incBuild") (b := fun i => Wram.incBuild (i "incCount") (i "prefixSums") (i "incFill")) (by simp [Wram.incMod]))
-        (Wram.incCount_meets hw1 (hpl_inc.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod])))
-        (WordRAM.Std.prefixSums_meets (WordRAM.Std.arrayMod_get hpl_arr (n := "prefixSums") (s := WordRAM.Std.prefixSums) (by simp [WordRAM.Std.arrayMod])))
-        (Wram.incFill_meets hw1 (hpl_inc.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod])))
-    have hextract_m := rocQueryExtractWitness_meets (w := w)
-      (hpl_top.get (n := "rq.extractWit") (b := fun i => rocQueryExtractWitness
-        (i "rocParseVLists") (i "rocRunBranchBfs") (i "rocEmitWitness")) (by simp [rqTop]))
+      Wram.incMod_incBuild_meets hw1 hpl_arr hpl_inc
+    have hextract_m := rocQueryExtractWitness_meets (w := w) (get_proc hpl_top "rq.extractWit")
       hparse_m hbfs_m hemit_m
-    have hrunBq_m := rocQueryRunBq_meets (w := w)
-      (hpl_top.get (n := "rq.runBq") (b := fun i => rocQueryRunBq (i ("bq." ++ bqEntry))) (by simp [rqTop]))
-      hbq_m
-    have hemitHit_m := rocQueryEmitHit_meets (w := w)
-      (hpl_top.get (n := "rq.emitHit") (b := fun i => rocQueryEmitHit (i "copy") (i "rq.extractWit")) (by simp [rqTop]))
-      hcopy_m hextract_m
-    have hstepRow_m := rocQueryStepRow_meets (w := w)
-      (hpl_top.get (n := "rq.stepRow") (b := fun i => rocQueryStepRow (i "rq.runBq") (i "rq.emitHit")) (by simp [rqTop]))
-      hrunBq_m hemitHit_m
-    have hone_m := rocQueryOneRow_meets (w := w)
-      (hpl_top.get (n := "rq.oneRow") (b := fun i => rocQueryOneRow (i "rq.stepRow")) (by simp [rqTop]))
-      hstepRow_m
-    have hloop_m := rocQueryLoop_meets_opaque (rocQueryLoop_meets (w := w)
-      (hpl_top.get (n := "rq.loop") (b := fun i => rocQueryLoop (i "rq.oneRow")) (by simp [rqTop]))
-      hone_m)
-    have hpack5_m := rocQueryPack5_meets (w := w)
-      (hpl_top.get (n := "rq.pack5") (b := fun _ => rocQueryPack5) (by simp [rqTop]))
-    have hpackCtx_m := rocQueryPackCtx_meets (w := w)
-      (hpl_top.get (n := "rq.packCtx") (b := fun i => rocQueryPackCtx (i "rq.pack5")) (by simp [rqTop]))
-      hpack5_m
-    have hbuildInd_m := rocQueryBuildInduced_meets (w := w)
-      (hpl_top.get (n := "rq.buildInd") (b := fun i => rocQueryBuildInduced
-        (i "rocMarkVal") (i "inducedSubgraph") (i "rocBuildNewId") (i "rocBuildVLabel")) (by simp [rqTop]))
+    have hrunBq_m := rocQueryRunBq_meets (w := w) (get_proc hpl_top "rq.runBq") hbq_m
+    have hemitHit_m := rocQueryEmitHit_meets (w := w) (get_proc hpl_top "rq.emitHit") hcopy_m hextract_m
+    have hstepRow_m := rocQueryStepRow_meets (w := w) (get_proc hpl_top "rq.stepRow") hrunBq_m hemitHit_m
+    have hone_m := rocQueryOneRow_meets (w := w) (get_proc hpl_top "rq.oneRow") hstepRow_m
+    have hloop_m := rocQueryLoop_meets_opaque (rocQueryLoop_meets (w := w) (get_proc hpl_top "rq.loop") hone_m)
+    have hpack5_m := rocQueryPack5_meets (w := w) (get_proc hpl_top "rq.pack5")
+    have hpackCtx_m := rocQueryPackCtx_meets (w := w) (get_proc hpl_top "rq.packCtx") hpack5_m
+    have hbuildInd_m := rocQueryBuildInduced_meets (w := w) (get_proc hpl_top "rq.buildInd")
       hmark_m hind_m hnid_m hvl_m
-    have hbuildTdInc_m := rocQueryBuildTdInc_meets (w := w)
-      (hpl_top.get (n := "rq.buildTdInc") (b := fun i => rocQueryBuildTdInc
-        (i "rocUnpackMappedTD") (i "incBuild")) (by simp [rqTop]))
-      htd_m hinc_m
-    have hbuildCtx_m := rocQueryBuildCtx_meets (w := w)
-      (hpl_top.get (n := "rq.buildCtx") (b := fun i => rocQueryBuildCtx
-        (i "rq.buildInd") (i "rq.buildTdInc") (i "rq.packCtx")) (by simp [rqTop]))
+    have hbuildTdInc_m := rocQueryBuildTdInc_meets (w := w) (get_proc hpl_top "rq.buildTdInc") htd_m hinc_m
+    have hbuildCtx_m := rocQueryBuildCtx_meets (w := w) (get_proc hpl_top "rq.buildCtx")
       hbuildInd_m hbuildTdInc_m hpackCtx_m
-    have hcalcCap_m := rocCalcOutCap_meets (w := w)
-      (hpl_top.get (n := "rq.calcCap") (b := fun _ => rocCalcOutCap) (by simp [rqTop]))
-    have hsetup_m := rocQueryFolioSetup_meets (w := w)
-      (hpl_top.get (n := "rq.setup") (b := fun i => rocQueryFolioSetup
-        (i ("qt." ++ qtEntry)) (i "rq.buildCtx") (i "rq.calcCap")) (by simp [rqTop]))
-      hqt_m hbuildCtx_m hcalcCap_m
+    have hcalcCap_m := rocCalcOutCap_meets (w := w) (get_proc hpl_top "rq.calcCap")
+    have hsetup_m := rocQueryFolioSetup_meets (w := w) (get_proc hpl_top "rq.setup") hqt_m hbuildCtx_m hcalcCap_m
     rw [← rocFolioConstOp_eq C_bq T_qt]
-    exact rocQueryFolio_meets (w := w)
-      (hpl_top.get (n := "rq.folio") (b := fun i => rocQueryFolio
-        (i "rq.setup") (i "rq.loop")) (by simp [rqTop]))
-      hsetup_m hloop_m
+    exact rocQueryFolio_meets (w := w) (get_proc hpl_top "rq.folio") hsetup_m hloop_m
 
 end MinorDecomp

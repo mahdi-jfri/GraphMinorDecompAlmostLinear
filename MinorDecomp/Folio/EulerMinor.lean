@@ -3,10 +3,11 @@ module
 public import MinorDecomp.Statement.Surface
 public import MinorDecomp.Statement.Graph
 import MinorDecomp.Maps.Basic
-import MinorDecomp.Maps.Faces
-import MinorDecomp.Maps.KeepSurface
+public import MinorDecomp.Maps.Faces
+public import MinorDecomp.Maps.KeepSurface
 import MinorDecomp.Maps.Surfaces
 import MinorDecomp.Plane.EdgeOps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Euler edge bound for simple minors of closed maps and the planar triangulation `T_n`
@@ -1304,7 +1305,7 @@ private lemma addLeaf_not_sameEdge_new0 {M : Map} (hM : M.IsClosed) (x u : Fin M
   · change M.newFlag0 = M.extT0 (M.extT2 (M.oldFlag u)) at h; rw [Map.extT2_old, Map.extT0_old] at h
     exact M.oldFlag_ne_newFlag0 (M.t0 (M.t2 u)) h.symm
 
-private lemma addLeaf_not_sameVertex_new1 {M : Map} (hM : M.IsClosed) (x u : Fin M.F) :
+public lemma addLeaf_not_sameVertex_new1 {M : Map} (hM : M.IsClosed) (x u : Fin M.F) :
     ¬ (M.addLeaf x).SameVertex (M.oldFlag u) M.newFlag1 := by
   intro h
   let cls : Fin (M.addLeaf x).F → Bool := fun z => decide (z.1 = M.F + 1 ∨ z.1 = M.F + 3)
@@ -1374,7 +1375,7 @@ private lemma addEdge_not_sameEdge_new0 {M : Map} (hM : M.IsClosed) (x y u : Fin
     exact M.oldFlag_ne_newFlag0 (M.t0 (M.t2 u)) h.symm
 
 /-- `Map.addLeaf` step orbit along the original face of `x`. -/
-private lemma addLeaf_faceStep_prefix {M : Map} (hM : M.IsClosed) (x : Fin M.F) :
+public lemma addLeaf_faceStep_prefix {M : Map} (hM : M.IsClosed) (x : Fin M.F) :
     (∀ j ≤ M.faceLength x - 1, (M.addLeaf x).faceStep^[j] (M.oldFlag x) = M.oldFlag (M.faceStep^[j] x)) ∧
     (M.addLeaf x).faceStep^[M.faceLength x] (M.oldFlag x) = M.newFlag2 ∧
     (M.addLeaf x).faceStep^[M.faceLength x + 1] (M.oldFlag x) = M.newFlag1 ∧

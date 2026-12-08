@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramProfileDFSPush
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Down Profile DFS Outer Driver (`[Dyn2023, Lemma 4.23, Step 2]`)

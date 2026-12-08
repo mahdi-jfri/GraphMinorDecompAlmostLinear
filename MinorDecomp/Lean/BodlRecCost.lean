@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.BodlRecTail
 public import MinorDecomp.Lean.BodlBigLift
 public import MinorDecomp.Lean.BodlUnc
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1: the work area, the cost, and the recurrence

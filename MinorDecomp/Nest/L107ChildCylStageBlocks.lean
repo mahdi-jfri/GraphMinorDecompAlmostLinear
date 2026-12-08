@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.L107ChildCylStageSpecs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage Heap Collapse and Cost-Sum Lemmas (`L107ChildCylStageBlocks`)

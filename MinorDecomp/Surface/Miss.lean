@@ -5,6 +5,7 @@ public import MinorDecomp.Surface.Words
 public import MinorDecomp.Nest.Lemma105
 public import MinorDecomp.Nest.KTW46
 public import MinorDecomp.Nest.Lemma104
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A miss permits the fill

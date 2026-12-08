@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.DiskPaste
 public import MinorDecomp.Surface.RimCycle
 public import MinorDecomp.Surface.PasteWords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pasting one map into a face of another, on any surface

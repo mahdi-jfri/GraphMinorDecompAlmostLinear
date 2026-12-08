@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108MinSide
 public import MinorDecomp.Nest.Lemma108MarkOps
 public import MinorDecomp.Flow.L108FlowX
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rounds of the fan cut on masks (a step of `splitEntry`)

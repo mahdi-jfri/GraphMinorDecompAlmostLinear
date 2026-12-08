@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108ChoiceMath
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The program of the planar choice (a step of `splitEntry`)

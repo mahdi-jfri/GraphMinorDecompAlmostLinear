@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131ReadProcs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the wall words of Lemma 13.1: the facts of the reader

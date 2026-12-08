@@ -5,6 +5,7 @@ import MinorDecomp.Maps.Faces
 import Mathlib.Dynamics.PeriodicPts.Lemmas
 import Mathlib.Data.List.NodupEquivFin
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the corners of a rendition face

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Mso.WramRoot
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Greedy `(k + 1)`-coloring and vertex attachment on the Word-RAM

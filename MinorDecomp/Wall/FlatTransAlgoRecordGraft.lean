@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoPathDegreeBridge
 public import MinorDecomp.Wall.FlatTransAlgoPathActiveBridge
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The graph specification for recording a graft
@@ -102,10 +104,10 @@ theorem flatRecordExtensionMod_graft_meets {w : ℕ} {prog : Program} {idx : Str
   apply flatRecordGraft_meets
   · exact hp.get (n := "flat_record_extension")
       (b := fun idx => flatRecordExtension (idx "flat_attach_path") (idx "flat_extension_mark"))
-      (by simp [flatRecordExtensionMod])
+      (by first | mem_step | simp [flatRecordExtensionMod])
   · exact flatAttachPathMod_meets hattach
   · exact markSlice_meets (hp.get (n := "flat_extension_mark")
-      (b := fun _ => markSlice) (by simp [flatRecordExtensionMod]))
+      (b := fun _ => markSlice) (by first | mem_step | simp [flatRecordExtensionMod]))
 
 end
 

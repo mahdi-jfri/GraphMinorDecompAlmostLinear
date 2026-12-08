@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.TreeDecomp.BagOwnershipEmit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 11.2 algorithm — Part 4: adhesion vertices and the number of tree edges

@@ -3,6 +3,9 @@ module
 public import MinorDecomp.Folio.RocPostorderBag
 public import MinorDecomp.Folio.RocPrepTree
 import Mathlib.Computability.Primrec.List
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Bottom-up postorder DP loop for the rows-or-clique step of Lemma 14.1 (`RocPostorderAlgo`)
@@ -4790,30 +4793,30 @@ theorem rocPostorderAlgoTopMod_meets {w : ℕ} {p : Program} {idx : String → �
       (rocPostorderLoopSpec w C_lean C'_lean eBound C_tg T_bag) := by
   have hinit := rocPostInitDesc_meets (w := w)
     (hpl.get (n := "rocPostInitDesc") (b := fun i => rocPostInitDesc (i "copy") (i "rocStore6"))
-      (by simp [rocPostorderAlgoTopMod])) hcopy hst6
+      (by first | mem_step | simp [rocPostorderAlgoTopMod])) hcopy hst6
   have hab := rocPostRunAB_meets (w := w)
     (hpl.get (n := "rocPostRunAB")
       (b := fun i => rocPostRunAB (i "rocBagAssembleStage") (i "rocBagProcessStage"))
-      (by simp [rocPostorderAlgoTopMod])) hasm hproc
+      (by first | mem_step | simp [rocPostorderAlgoTopMod])) hasm hproc
   have hc := rocPostRunC_meets (w := w)
     (hpl.get (n := "rocPostRunC") (b := fun i => rocPostRunC (i "rocBagSendUpStage"))
-      (by simp [rocPostorderAlgoTopMod])) hsu
+      (by first | mem_step | simp [rocPostorderAlgoTopMod])) hsu
   have hcrab := rocPostChildRunAB_meets (w := w)
     (hpl.get (n := "rocPostChildRunAB") (b := fun i => rocPostChildRunAB (i "rocPostRunAB"))
-      (by simp [rocPostorderAlgoTopMod])) hab
+      (by first | mem_step | simp [rocPostorderAlgoTopMod])) hab
   have hprep := rocPostPrepAB_meets (w := w) (eBound := eBound) (C_tg := C_tg)
     (hpl.get (n := "rocPostPrepAB")
       (b := fun i => rocPostPrepAB (i "rocPostInitDesc") (i "rocPostChildRunAB"))
-      (by simp [rocPostorderAlgoTopMod])) hinit hcrab
+      (by first | mem_step | simp [rocPostorderAlgoTopMod])) hinit hcrab
   have hact := rocPostActiveBag_meets (w := w)
     (hpl.get (n := "rocPostActiveBag")
       (b := fun i => rocPostActiveBag (i "rocPostPrepAB") (i "rocPostRunC"))
-      (by simp [rocPostorderAlgoTopMod])) hprep hc
+      (by first | mem_step | simp [rocPostorderAlgoTopMod])) hprep hc
   have hstep := rocPostorderStep_meets (w := w)
     (hpl.get (n := "rocPostorderStep") (b := fun i => rocPostorderStep (i "rocPostActiveBag"))
-      (by simp [rocPostorderAlgoTopMod])) hact
+      (by first | mem_step | simp [rocPostorderAlgoTopMod])) hact
   exact rocPostorderLoop_meets (w := w)
     (hpl.get (n := "rocPostorderLoop") (b := fun i => rocPostorderLoop (i "rocPostorderStep"))
-      (by simp [rocPostorderAlgoTopMod])) hstep
+      (by first | mem_step | simp [rocPostorderAlgoTopMod])) hstep
 
 end MinorDecomp

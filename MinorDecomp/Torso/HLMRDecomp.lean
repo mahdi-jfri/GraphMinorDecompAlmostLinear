@@ -5,6 +5,7 @@ public import MinorDecomp.Planar.TangleTree
 import GraphMinor.GM10.TangleLemmas
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `[HLMR, Lemma 18]`: `Z`-focused tangles versus bounded-width induced decompositions

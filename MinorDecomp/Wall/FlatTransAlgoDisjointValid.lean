@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoDisjointPath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preserving the forest conditions when starting a new tree

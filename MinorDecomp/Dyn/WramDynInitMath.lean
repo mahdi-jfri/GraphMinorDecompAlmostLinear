@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineDriverSpec
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical Bridge for `dynInit` and Dynamic TD Automaton Rebuilds

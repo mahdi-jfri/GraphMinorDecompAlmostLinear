@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoForestState
 public import MinorDecomp.Wall.FlatTransAlgoColumnFamilies
 public import MinorDecomp.Wall.FlatTransAlgoPairTest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Available terminals with a fixed column index type

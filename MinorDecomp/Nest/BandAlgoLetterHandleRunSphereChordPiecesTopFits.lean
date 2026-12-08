@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesTopViews
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: The Word Bounds of `lhRunBuildChordPieces`

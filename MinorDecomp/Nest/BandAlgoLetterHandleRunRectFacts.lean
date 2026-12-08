@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunSpec
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertStrip
 import MinorDecomp.Nest.BandAlgoLetterHandleRunStripAux
 import MinorDecomp.Nest.BandAlgoLetterCrossRunRectFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Handle Strip Facts for Stage (b) (`BandAlgoLetterHandleRunRectFacts`)

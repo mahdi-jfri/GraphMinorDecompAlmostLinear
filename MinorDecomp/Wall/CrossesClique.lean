@@ -5,6 +5,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Range
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Clique minors forced by crosses (`[GSW, Lemma 4.2]`)
@@ -556,6 +557,251 @@ public def crossedBranchCoords (t c : ℕ) (i : Fin t) : List (ℕ × ℕ) :=
     -- `Outer_Right`: col `W - 1`, rows `1 .. H - 2`.
     vSeg (W - 1) 1 (H - 2)
 
+private lemma c0_bounds {t c : ℕ} (ht : 5 ≤ t) (hc : (t - 3) * (t - 3 - 1) / 2 ≤ c) :
+    1 ≤ (t - 3) * (t - 3 - 1) / 2 ∧
+    (t = 5 → (t - 3) * (t - 3 - 1) / 2 = 1) ∧
+    (6 ≤ t → 3 ≤ (t - 3) * (t - 3 - 1) / 2) ∧
+    1 ≤ c ∧
+    blockX (t - 3) ≤ 3 * c := by
+  have h1 : 1 ≤ (t - 3) * (t - 3 - 1) / 2 := by
+    have : 2 ≤ (t - 3) * (t - 3 - 1) :=
+      Nat.mul_le_mul (show 2 ≤ t - 3 by omega) (show 1 ≤ t - 3 - 1 by omega)
+    omega
+  have hbm : blockX (t - 3) = 3 * ((t - 3) * (t - 3 - 1) / 2) := rfl
+  refine ⟨h1, fun h => by subst h; rfl, fun h => ?_, by omega, by omega⟩
+  have : 6 ≤ (t - 3) * (t - 3 - 1) :=
+    Nat.mul_le_mul (show 3 ≤ t - 3 by omega) (show 2 ≤ t - 3 - 1 by omega)
+  omega
+
+private lemma blockX_bounds {t c b : ℕ} (hc : (t - 3) * (t - 3 - 1) / 2 ≤ c)
+    (hb1 : 1 ≤ b) (hbm : b < t - 3) :
+    let endX := if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1)
+    3 * (blockX b / 3) = blockX b ∧
+    blockX (b + 1) = blockX b + 3 * b ∧
+    blockX (b + 1) ≤ 3 * c ∧
+    endX ≤ 3 * c - 1 ∧
+    (b + 1 = t - 3 → blockX (b + 1) = 3 * ((t - 3) * (t - 3 - 1) / 2)) := by
+  have hxb_div : 3 * (blockX b / 3) = blockX b := by unfold blockX; omega
+  have hxbn_eq : blockX (b + 1) = blockX b + 3 * b := blockX_succ b
+  have hbm_eq : blockX (t - 3) = 3 * ((t - 3) * (t - 3 - 1) / 2) := rfl
+  have hxbn_le : blockX (b + 1) ≤ 3 * c := by
+    have hle1 : blockX (b + 1) ≤ blockX (t - 3) := blockX_mono (by omega)
+    omega
+  have hendX_le : (if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1)) ≤ 3 * c - 1 := by
+    split_ifs with h
+    · exact le_rfl
+    · have h1 : blockX (b + 1 + 1) ≤ blockX (t - 3) := blockX_mono (by omega)
+      rw [blockX_succ] at h1; omega
+  exact ⟨hxb_div, hxbn_eq, hxbn_le, hendX_le, fun h => h ▸ hbm_eq⟩
+
+private lemma cc_y_act_bounds {t y b : ℕ} (ht : 5 ≤ t) (hy1 : 1 ≤ y) (hy2 : y ≤ 2 * t - 2)
+    (hb : b % 2 = 1 ∨ b % 2 = 0) :
+    let ya := if b % 2 = 1 then y else 2 * t - 1 - y
+    ya < 2 * t ∧ ya ≠ 0 ∧ ya ≠ 2 * t - 1 ∧
+    (if b % 2 = 1 then ya else 2 * t - 1 - ya) = y := by
+  rcases hb with h | h <;> (simp [h]; omega)
+
+private lemma cc_s_lt_b {xb x b : ℕ} (hdiv : 3 * (xb / 3) = xb) (hx1 : xb < x) (hx2 : x ≤ xb + 3 * b) :
+    (x - 1) / 3 - xb / 3 < b := by omega
+
+private lemma cc_not_le_of_add {a y : ℕ} (h : 1 + a ≤ y) : ¬ (1 ≤ y ∧ y ≤ a) := by omega
+private lemma cc_not_lt_top {t b s' y : ℕ} (hbm : b < t - 3) (hy : t + 1 ≤ y) :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') ∧ ¬ (1 + (b - 1 - s') ≤ y ∧ y ≤ t - 1) ∧ y ≠ t := by omega
+private lemma cc_not_ge_t {t b s' y : ℕ} (hbm : b < t - 3) (hy : t ≤ y) :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') ∧ y ≠ t - 1 := by omega
+private lemma cc_not_hi1 {t b s' y : ℕ} (hbm : b < t - 3) (hs' : s' < b) (hy : 2 * t - 1 - s' ≤ y) :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') ∧ y ≠ t - 1 ∧ ¬ (t ≤ y ∧ y ≤ 2 * t - 2 - s') := by omega
+private lemma cc_not_hi2 {t b s' y : ℕ} (hbm : b < t - 3) (hs' : s' < b) (hy : 2 * t - 2 - s' ≤ y) :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') ∧ ¬ (y = t - 1 ∨ y = t ∧ (s' + 1 < b ∨ b + 1 < t - 3)) := by omega
+private lemma cc_not_out_tm1 {t b y : ℕ} (hbm : b < t - 3) (hy : 2 * t - 1 - b ≤ y) : y ≠ t - 1 := by omega
+private lemma cc_not_le_of_eq_t {t b s' y : ℕ} (hbm : b < t - 3) (hy : y = t) :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') ∧ ¬ (1 + (b - 1 - s') ≤ y ∧ y ≤ t - 1) := by omega
+private lemma cc_not_le_of_eq_tm1 {t b s' y : ℕ} (hbm : b < t - 3) (hy : y = t - 1) :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') := by omega
+private lemma cc_not_le_of_mid_or {t b s' y : ℕ} (hbm : b < t - 3)
+    (hy : y = t - 1 ∨ y = t ∧ (s' + 1 < b ∨ b + 1 < t - 3)) :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') := by rcases hy with h | ⟨h, _⟩ <;> omega
+private lemma cc_not_drop_prev {t b s' y : ℕ} (hbm : b < t - 3) (hs' : s' + 1 = b)
+    (hy1 : t + 1 ≤ y) (hy2 : y ≤ 2 * t - 2 - b) :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') ∧
+    ¬ (y = t - 1 ∨ y = t ∧ (s' + 1 < b ∨ b + 1 < t - 3)) ∧
+    ¬ (2 * t - 2 - s' ≤ y) := by omega
+private lemma cc_not_pillar_prev {t b s' y : ℕ} (h1 : b + 1 = t - 3) (h2 : b - 1 - s' < y)
+    (h3 : y < 2 * t - 2 - s') :
+    ¬ (1 ≤ y ∧ y ≤ b - 1 - s') ∧
+    ¬ (2 * t - 2 - s' ≤ y) ∧
+    ¬ (s' + 1 = b ∧ b + 1 < t - 3 ∧ t + 1 ≤ y ∧ y ≤ 2 * t - 2 - b) := by omega
+
+private lemma wireBlockOdd_eval {t c b r w : ℕ} (ht : 5 ≤ t)
+    (hc : (t - 3) * (t - 3 - 1) / 2 ≤ c) (hb1 : 1 ≤ b) (hbm : b < t - 3)
+    (hr : r < b) (hw_eq : (wireOrder b)[r]'(by rw [wireOrder_length]; omega) = w)
+    (hxb_div : 3 * (blockX b / 3) = blockX b)
+    (hxbn_eq : blockX (b + 1) = blockX b + 3 * b)
+    (hendX_le : (if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1)) ≤ 3 * c - 1)
+    (y x : ℕ) (hy1 : 1 ≤ y) (hy2 : y ≤ 2 * t - 2) (hxl : blockX b < x)
+    (hxr : x ≤ if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1))
+    (hbpar : b % 2 = 1 ∨ b % 2 = 0)
+    (hspec :
+      if x ≤ blockX (b + 1) then
+        let k' := (x - 1) / 3
+        let rem := (x - 1) % 3
+        let s' := k' - blockX b / 3
+        let r' := b - 1 - s'
+        (rem = 0 ∧ ((1 ≤ y ∧ y ≤ r' ∧ y - 1 = r) ∨
+                    (1 + r' ≤ y ∧ y ≤ t - 1 ∧ r' = r) ∨
+                    (t + 1 ≤ y ∧ s' ≠ 0 ∧ 2 * t - 1 - s' ≤ y ∧ b - 1 - (2 * t - 2 - y) = r))) ∨
+        (rem = 1 ∧ ((1 ≤ y ∧ y ≤ r' ∧ y - 1 = r) ∨
+                    (t ≤ y ∧ y ≤ 2 * t - 2 - s' ∧ r' = r) ∨
+                    (2 * t - 1 - s' ≤ y ∧ b - 1 - (2 * t - 2 - y) = r))) ∨
+        (rem = 2 ∧ ((1 ≤ y ∧ y ≤ r' ∧ y - 1 = r) ∨
+                    (2 * t - 2 - s' ≤ y ∧ b - 1 - (2 * t - 2 - y) = r)))
+      else
+        2 * t - 1 - b ≤ y ∧ b - 1 - (2 * t - 2 - y) = r) :
+    let y_act := if b % 2 = 1 then y else 2 * t - 1 - y
+    crossedOwner t c y_act x = some ⟨w, by have := wireOrder_getElem_lt hr; omega⟩ := by
+  dsimp only
+  have hw_lt : w < b := hw_eq ▸ wireOrder_getElem_lt hr
+  have hwt : w < t := by omega
+  obtain ⟨hy_act_lt, hy_act_ne0, hy_act_neH, hy'_eq⟩ := cc_y_act_bounds ht hy1 hy2 hbpar
+  have hx_lt : x < 3 * c + 1 := by omega
+  have hx_ne0 : x ≠ 0 := by omega
+  have hx_neW : x ≠ 3 * c + 1 - 1 := by omega
+  have hcb : colBlock (t - 3) x = b := colBlock_spec (by omega) hb1 hbm hxl hxr
+  have hgetD : ∀ idx : ℕ, idx = r → (wireOrder b).getD idx 0 = w := by
+    intro idx hidx; rw [hidx]
+    simp only [List.getD_eq_getElem?_getD,
+      List.getElem?_eq_getElem (by rw [wireOrder_length]; omega : r < (wireOrder b).length),
+      Option.getD_some, hw_eq]
+  unfold crossedOwner; dsimp only
+  rw [dite_eq_left ⟨ht, hc, hy_act_lt, hx_lt⟩, ite_eq_right hy_act_ne0, ite_eq_right hy_act_neH,
+    ite_eq_right hx_ne0, ite_eq_right hx_neW]
+  simp only [hcb, hbm, ↓reduceDIte, hy'_eq]
+  by_cases hxin : x ≤ blockX (b + 1)
+  · have hxin' : x ≤ blockX (b + 1) ∧ blockX b < x := ⟨hxin, hxl⟩
+    simp only [hxin', and_self, ↓reduceDIte]
+    simp only [hxin, ↓reduceIte] at hspec
+    have hs'_lt : (x - 1) / 3 - blockX b / 3 < b := cc_s_lt_b hxb_div hxl (hxbn_eq ▸ hxin)
+    rcases hspec with ⟨hrem, hc1 | hc2 | hc3⟩ | ⟨hrem, hc1 | hc2 | hc3⟩ | ⟨hrem, hc1 | hc2⟩
+    · rw [ite_eq_left hrem, ite_eq_left ⟨hc1.1, hc1.2.1⟩]
+      simp only [hgetD _ hc1.2.2, hwt, ↓reduceDIte]
+    · rw [ite_eq_left hrem, ite_eq_right (cc_not_le_of_add hc2.1), ite_eq_left ⟨hc2.1, hc2.2.1⟩]
+      simp only [hgetD _ hc2.2.2, hwt, ↓reduceDIte]
+    · obtain ⟨h1, h2, h3⟩ := cc_not_lt_top (s' := (x - 1) / 3 - blockX b / 3) hbm hc3.1
+      rw [ite_eq_left hrem, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
+        ite_eq_right hc3.2.1, ite_eq_left hc3.2.2.1]
+      simp only [hgetD _ hc3.2.2.2, hwt, ↓reduceDIte]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      rw [ite_eq_right h0, ite_eq_left hrem, ite_eq_left ⟨hc1.1, hc1.2.1⟩]
+      simp only [hgetD _ hc1.2.2, hwt, ↓reduceDIte]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      obtain ⟨h1, h2⟩ := cc_not_ge_t (s' := (x - 1) / 3 - blockX b / 3) hbm hc2.1
+      rw [ite_eq_right h0, ite_eq_left hrem, ite_eq_right h1, ite_eq_right h2,
+        ite_eq_left ⟨hc2.1, hc2.2.1⟩]
+      simp only [hgetD _ hc2.2.2, hwt, ↓reduceDIte]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      obtain ⟨h1, h2, h3⟩ := cc_not_hi1 hbm hs'_lt hc3.1
+      rw [ite_eq_right h0, ite_eq_left hrem, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
+        ite_eq_left hc3.1]
+      simp only [hgetD _ hc3.2, hwt, ↓reduceDIte]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      have h1 : ¬ ((x - 1) % 3 = 1) := by rw [hrem]; decide
+      rw [ite_eq_right h0, ite_eq_right h1, ite_eq_left ⟨hc1.1, hc1.2.1⟩]
+      simp only [hgetD _ hc1.2.2, hwt, ↓reduceDIte]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      have h1 : ¬ ((x - 1) % 3 = 1) := by rw [hrem]; decide
+      obtain ⟨h2, h3⟩ := cc_not_hi2 hbm hs'_lt hc2.1
+      rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3,
+        ite_eq_left hc2.1]
+      simp only [hgetD _ hc2.2, hwt, ↓reduceDIte]
+  · have hxin' : ¬ (x ≤ blockX (b + 1) ∧ blockX b < x) := fun h => hxin h.1
+    simp only [hxin', ↓reduceDIte]
+    simp only [hxin, ↓reduceIte] at hspec
+    rw [ite_eq_right (cc_not_out_tm1 hbm hspec.1), ite_eq_left hspec.1]
+    simp only [hgetD _ hspec.2, hwt, ↓reduceDIte]
+
+private lemma wireBlockOdd_cond {t c b s xb3 xb_next endX : ℕ} (ht : 5 ≤ t)
+    (hb1 : 1 ≤ b) (hbm : b < t - 3) (hs : s < b)
+    (hxbn_eq : xb_next = 3 * xb3 + 3 * b) (hxbn_le : xb_next ≤ 3 * c)
+    (hendX_le : endX ≤ 3 * c - 1) (h3k2_le : 3 * (xb3 + s) + 2 ≤ endX)
+    (p : ℕ × ℕ) (hp : p ∈
+      hSeg (1 + (b - 1 - s)) (3 * xb3 + 1) (3 * (xb3 + s) + 1) ++
+      vSeg (3 * (xb3 + s) + 1) (1 + (b - 1 - s)) (t - 1) ++
+      vSeg (3 * (xb3 + s) + 2) t (2 * t - 2 - s) ++
+      hSeg (2 * t - 2 - s) (3 * (xb3 + s) + 2) endX) :
+    let r := b - 1 - s
+    (p.1 < 2 * t ∧ p.2 < 3 * c + 1) ∧
+    (1 ≤ p.1 ∧ p.1 ≤ 2 * t - 2 ∧ 3 * xb3 < p.2 ∧ p.2 ≤ endX) ∧
+    (if p.2 ≤ xb_next then
+      let k' := (p.2 - 1) / 3
+      let rem := (p.2 - 1) % 3
+      let s' := k' - xb3
+      let r' := b - 1 - s'
+      (rem = 0 ∧ ((1 ≤ p.1 ∧ p.1 ≤ r' ∧ p.1 - 1 = r) ∨
+                  (1 + r' ≤ p.1 ∧ p.1 ≤ t - 1 ∧ r' = r) ∨
+                  (t + 1 ≤ p.1 ∧ s' ≠ 0 ∧ 2 * t - 1 - s' ≤ p.1 ∧ b - 1 - (2 * t - 2 - p.1) = r))) ∨
+      (rem = 1 ∧ ((1 ≤ p.1 ∧ p.1 ≤ r' ∧ p.1 - 1 = r) ∨
+                  (t ≤ p.1 ∧ p.1 ≤ 2 * t - 2 - s' ∧ r' = r) ∨
+                  (2 * t - 1 - s' ≤ p.1 ∧ b - 1 - (2 * t - 2 - p.1) = r))) ∨
+      (rem = 2 ∧ ((1 ≤ p.1 ∧ p.1 ≤ r' ∧ p.1 - 1 = r) ∨
+                  (2 * t - 2 - s' ≤ p.1 ∧ b - 1 - (2 * t - 2 - p.1) = r)))
+    else
+      2 * t - 1 - b ≤ p.1 ∧ b - 1 - (2 * t - 2 - p.1) = r) := by
+  dsimp only
+  simp only [List.mem_append] at hp
+  rcases hp with ((h1 | h2) | h3) | h4
+  · rw [mem_hSeg_iff (by omega)] at h1
+    rcases h1 with ⟨hy, hx1, hx2⟩
+    have hxin : p.2 ≤ xb_next := by omega
+    refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega, by omega, by omega⟩, ?_⟩
+    rw [ite_eq_left hxin]
+    have hdiv : 3 * ((p.2 - 1) / 3) + (p.2 - 1) % 3 = p.2 - 1 ∧ (p.2 - 1) % 3 < 3 :=
+      ⟨Nat.div_add_mod (p.2 - 1) 3, Nat.mod_lt _ (by omega)⟩
+    generalize (p.2 - 1) / 3 = k' at hdiv ⊢
+    generalize (p.2 - 1) % 3 = rem at hdiv ⊢
+    rcases (show rem = 0 ∨ rem = 1 ∨ rem = 2 by omega) with rfl | rfl | rfl
+    · left; refine ⟨rfl, ?_⟩
+      by_cases heqx : p.2 = 3 * (xb3 + s) + 1
+      · right; left; exact ⟨by omega, by omega, by omega⟩
+      · left; exact ⟨by omega, by omega, by omega⟩
+    · right; left; exact ⟨rfl, Or.inl ⟨by omega, by omega, by omega⟩⟩
+    · right; right; exact ⟨rfl, Or.inl ⟨by omega, by omega, by omega⟩⟩
+  · rw [mem_vSeg_iff (by omega)] at h2
+    rcases h2 with ⟨hy1, hy2, hx⟩
+    have hxin : p.2 ≤ xb_next := by omega
+    refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega, by omega, by omega⟩, ?_⟩
+    rw [ite_eq_left hxin, hx]
+    have hd : (3 * (xb3 + s) + 1 - 1) / 3 = xb3 + s := by omega
+    have hm : (3 * (xb3 + s) + 1 - 1) % 3 = 0 := by omega
+    rw [hd, hm]
+    exact Or.inl ⟨rfl, Or.inr (Or.inl ⟨by omega, by omega, by omega⟩)⟩
+  · rw [mem_vSeg_iff (by omega)] at h3
+    rcases h3 with ⟨hy1, hy2, hx⟩
+    have hxin : p.2 ≤ xb_next := by omega
+    refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega, by omega, by omega⟩, ?_⟩
+    rw [ite_eq_left hxin, hx]
+    have hd : (3 * (xb3 + s) + 2 - 1) / 3 = xb3 + s := by omega
+    have hm : (3 * (xb3 + s) + 2 - 1) % 3 = 1 := by omega
+    rw [hd, hm]
+    exact Or.inr (Or.inl ⟨rfl, Or.inr (Or.inl ⟨by omega, by omega, by omega⟩)⟩)
+  · rw [mem_hSeg_iff h3k2_le] at h4
+    rcases h4 with ⟨hy, hx1, hx2⟩
+    refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega, by omega, by omega⟩, ?_⟩
+    by_cases hxin : p.2 ≤ xb_next
+    · rw [ite_eq_left hxin]
+      have hdiv : 3 * ((p.2 - 1) / 3) + (p.2 - 1) % 3 = p.2 - 1 ∧ (p.2 - 1) % 3 < 3 :=
+        ⟨Nat.div_add_mod (p.2 - 1) 3, Nat.mod_lt _ (by omega)⟩
+      generalize (p.2 - 1) / 3 = k' at hdiv ⊢
+      generalize (p.2 - 1) % 3 = rem at hdiv ⊢
+      rcases (show rem = 0 ∨ rem = 1 ∨ rem = 2 by omega) with rfl | rfl | rfl
+      · left; exact ⟨rfl, Or.inr (Or.inr ⟨by omega, by omega, by omega, by omega⟩)⟩
+      · right; left; refine ⟨rfl, ?_⟩
+        by_cases heqx : p.2 = 3 * (xb3 + s) + 2
+        · right; left; exact ⟨by omega, by omega, by omega⟩
+        · right; right; exact ⟨by omega, by omega⟩
+      · right; right; exact ⟨rfl, Or.inr ⟨by omega, by omega⟩⟩
+    · rw [ite_eq_right hxin]
+      exact ⟨by omega, by omega⟩
+
 /-- Helper: every coordinate in `wireBlockOdd t b s endX` has `crossedOwner = some w` (for odd `b`),
 and its vertical reflection has `crossedOwner = some w` (for even `b`). -/
 private lemma wireBlockOdd_owner {t c b s : ℕ} (ht : 5 ≤ t)
@@ -565,215 +811,93 @@ private lemma wireBlockOdd_owner {t c b s : ℕ} (ht : 5 ≤ t)
     (p.1 < 2 * t ∧ p.2 < 3 * c + 1) ∧
     (b % 2 = 1 → crossedOwner t c p.1 p.2 = some ⟨w, by have := wireOrder_getElem_lt (b := b) (r := b - 1 - s) (by omega); omega⟩) ∧
     (b % 2 = 0 → crossedOwner t c (2 * t - 1 - p.1) p.2 = some ⟨w, by have := wireOrder_getElem_lt (b := b) (r := b - 1 - s) (by omega); omega⟩) := by
-  set m := t - 3 with hm_def
-  set c₀ := m * (m - 1) / 2 with hc₀_def
-  set W := 3 * c + 1 with hW_def
-  set H := 2 * t with hH_def
-  set xb := blockX b with hxb_def
-  set xb_next := blockX (b + 1) with hxbn_def
-  set endX := if b + 1 = m then 3 * c - 1 else xb_next with hendX_def
-  set r := b - 1 - s with hr_def
-  set k := xb / 3 + s with hk_def
-  set w := (wireOrder b)[r]'(by rw [wireOrder_length]; omega)
-  have hw_lt : w < b := wireOrder_getElem_lt (by omega)
-  have hxb_div : 3 * (xb / 3) = xb := by unfold xb blockX; omega
-  have hxbn_eq : xb_next = xb + 3 * b := blockX_succ b
-  have hxbn_le : xb_next ≤ 3 * c := by
-    have hle1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-    have hbm_eq : blockX m = 3 * c₀ := rfl
-    omega
-  have hendX_le : endX ≤ 3 * c - 1 := by
-    dsimp [endX]; split_ifs with h
-    · exact le_rfl
-    · have : blockX (b + 1) + 3 ≤ blockX m := by
-        have h1 : blockX (b + 1 + 1) ≤ blockX m := blockX_mono (by omega)
-        rw [blockX_succ] at h1; omega
-      have hbm_eq : blockX m = 3 * c₀ := rfl
-      omega
-  have h3k1_ge : xb + 1 ≤ 3 * k + 1 := by omega
-  have h3k2_le : 3 * k + 2 ≤ endX := by
-    dsimp [endX]; split_ifs with h
-    · have : xb_next = 3 * c₀ := by rw [hxbn_def, h]; rfl
-      omega
+  obtain ⟨hxb_div, hxbn_eq, hxbn_le, hendX_le, hlast_eq⟩ := blockX_bounds hc hb1 hbm
+  have h3k2_le : 3 * (blockX b / 3 + s) + 2 ≤ if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1) := by
+    split_ifs with h
+    · have := hlast_eq h; omega
     · omega
-  -- Helper to evaluate `crossedOwner` at `(y_actual, x)` with normalized `y' = y`!
-  have heval : ∀ (y x : ℕ), 1 ≤ y → y ≤ H - 2 → xb < x → x ≤ endX →
-      ∀ (hbpar : b % 2 = 1 ∨ b % 2 = 0),
-      let y_act := if b % 2 = 1 then y else H - 1 - y
-      (y_act < H ∧ x < W) ∧
-      (∀ (hspec :
-        if x ≤ xb_next then
-          let k' := (x - 1) / 3
-          let rem := (x - 1) % 3
-          let s' := k' - xb / 3
-          let r' := b - 1 - s'
-          (rem = 0 ∧ ((1 ≤ y ∧ y ≤ r' ∧ y - 1 = r) ∨
-                      (1 + r' ≤ y ∧ y ≤ t - 1 ∧ r' = r) ∨
-                      (t + 1 ≤ y ∧ s' ≠ 0 ∧ H - 1 - s' ≤ y ∧ b - 1 - (H - 2 - y) = r))) ∨
-          (rem = 1 ∧ ((1 ≤ y ∧ y ≤ r' ∧ y - 1 = r) ∨
-                      (t ≤ y ∧ y ≤ H - 2 - s' ∧ r' = r) ∨
-                      (H - 1 - s' ≤ y ∧ b - 1 - (H - 2 - y) = r))) ∨
-          (rem = 2 ∧ ((1 ≤ y ∧ y ≤ r' ∧ y - 1 = r) ∨
-                      (H - 2 - s' ≤ y ∧ b - 1 - (H - 2 - y) = r)))
-        else
-          H - 1 - b ≤ y ∧ b - 1 - (H - 2 - y) = r),
-        crossedOwner t c y_act x = some ⟨w, by omega⟩) := by
-    intro y x hy1 hy2 hxl hxr hbpar
-    dsimp only
-    have hy_act_lt : (if b % 2 = 1 then y else H - 1 - y) < H := by split_ifs <;> omega
-    have hy_act_ne0 : (if b % 2 = 1 then y else H - 1 - y) ≠ 0 := by split_ifs <;> omega
-    have hy_act_neH : (if b % 2 = 1 then y else H - 1 - y) ≠ H - 1 := by split_ifs <;> omega
-    have hx_lt : x < W := by omega
-    have hx_ne0 : x ≠ 0 := by omega
-    have hx_neW : x ≠ W - 1 := by omega
-    refine ⟨⟨hy_act_lt, hx_lt⟩, fun hspec => ?_⟩
-    have hcb : colBlock (t - 3) x = b := colBlock_spec (by omega) hb1 hbm hxl hxr
-    have hy'_eq : (if b % 2 = 1 then (if b % 2 = 1 then y else H - 1 - y)
-        else 2 * t - 1 - (if b % 2 = 1 then y else H - 1 - y)) = y := by
-      rcases hbpar with hp1 | hp0
-      · simp [hp1]
-      · simp [hp0, H]; omega
-    unfold crossedOwner
-    dsimp only
-    rw [dite_eq_left ⟨ht, hc, hy_act_lt, hx_lt⟩, ite_eq_right hy_act_ne0, ite_eq_right hy_act_neH,
-      ite_eq_right hx_ne0, ite_eq_right hx_neW]
-    have hbm' : b < t - 3 := hbm
-    simp only [hcb, hbm', ↓reduceDIte, hy'_eq]
-    have hgetD : ∀ idx : ℕ, idx = r → (wireOrder b).getD idx 0 = w := by
-      intro idx hidx; subst hidx
-      simp only [List.getD_eq_getElem?_getD,
-        List.getElem?_eq_getElem (by rw [wireOrder_length]; omega : r < (wireOrder b).length),
-        Option.getD_some]
-      rfl
-    have hwt : w < t := by omega
-    by_cases hxin : x ≤ xb_next
-    · have hxin' : x ≤ blockX (b + 1) ∧ blockX b < x := ⟨hxin, hxl⟩
-      simp only [hxin', and_self, ↓reduceDIte]
-      simp only [hxin, ↓reduceIte] at hspec
-      rcases hspec with ⟨hrem, hc1 | hc2 | hc3⟩ | ⟨hrem, hc1 | hc2 | hc3⟩ | ⟨hrem, hc1 | hc2⟩
-      · have h1 : 1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3) := ⟨hc1.1, hc1.2.1⟩
-        simp only [hrem, h1, and_self, ↓reduceIte]
-        simp only [hgetD _ hc1.2.2, hwt, ↓reduceDIte]
-      · have h1 : ¬ (1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3)) := by omega
-        have h2 : 1 + (b - 1 - ((x - 1) / 3 - blockX b / 3)) ≤ y ∧ y ≤ t - 1 := ⟨hc2.1, hc2.2.1⟩
-        simp only [hrem, h1, h2, and_self, ↓reduceIte]
-        simp only [← hxb_def, hgetD _ hc2.2.2, hwt, ↓reduceDIte]
-      · have hs'lt : (x - 1) / 3 - xb / 3 < b := by omega
-        have h1 : ¬ (1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3)) := by omega
-        have h2 : ¬ (1 + (b - 1 - ((x - 1) / 3 - blockX b / 3)) ≤ y ∧ y ≤ t - 1) := by omega
-        have h3 : ¬ (y = t) := by omega
-        have h4 : ¬ ((x - 1) / 3 - blockX b / 3 = 0) := hc3.2.1
-        have h5 : 2 * t - 1 - ((x - 1) / 3 - blockX b / 3) ≤ y := hc3.2.2.1
-        simp only [hrem, h1, h2, h3, h4, h5, ↓reduceIte]
-        simp only [← hH_def, hgetD _ hc3.2.2.2, hwt, ↓reduceDIte]
-      · have h0 : ¬ ((x - 1) % 3 = 0) := by omega
-        have h1 : 1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3) := ⟨hc1.1, hc1.2.1⟩
-        simp only [h0, ↓reduceIte]
-        simp only [hrem, h1, and_self, ↓reduceIte]
-        simp only [hgetD _ hc1.2.2, hwt, ↓reduceDIte]
-      · have h0 : ¬ ((x - 1) % 3 = 0) := by omega
-        have h1 : ¬ (1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3)) := by omega
-        have h2 : ¬ (y = t - 1) := by omega
-        have h3 : t ≤ y ∧ y ≤ 2 * t - 2 - ((x - 1) / 3 - blockX b / 3) := ⟨hc2.1, hc2.2.1⟩
-        simp only [h0, ↓reduceIte]
-        simp only [hrem, h1, h2, h3, and_self, ↓reduceIte]
-        simp only [← hxb_def, hgetD _ hc2.2.2, hwt, ↓reduceDIte]
-      · have hs'lt : (x - 1) / 3 - xb / 3 < b := by omega
-        have h0 : ¬ ((x - 1) % 3 = 0) := by omega
-        have h1 : ¬ (1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3)) := by omega
-        have h2 : ¬ (y = t - 1) := by omega
-        have h3 : ¬ (t ≤ y ∧ y ≤ 2 * t - 2 - ((x - 1) / 3 - blockX b / 3)) := by omega
-        have h4 : 2 * t - 1 - ((x - 1) / 3 - blockX b / 3) ≤ y := hc3.1
-        simp only [h0, ↓reduceIte]
-        simp only [hrem, h1, h2, h3, h4, ↓reduceIte]
-        simp only [← hH_def, hgetD _ hc3.2, hwt, ↓reduceDIte]
-      · have h0 : ¬ ((x - 1) % 3 = 0) := by omega
-        have h1 : ¬ ((x - 1) % 3 = 1) := by omega
-        have h2 : 1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3) := ⟨hc1.1, hc1.2.1⟩
-        simp only [h0, h1, h2, and_self, ↓reduceIte]
-        simp only [hgetD _ hc1.2.2, hwt, ↓reduceDIte]
-      · have hs'lt : (x - 1) / 3 - xb / 3 < b := by omega
-        have h0 : ¬ ((x - 1) % 3 = 0) := by omega
-        have h1 : ¬ ((x - 1) % 3 = 1) := by omega
-        have h2 : ¬ (1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3)) := by omega
-        have h3 : ¬ (y = t - 1 ∨ y = t ∧ ((x - 1) / 3 - blockX b / 3 + 1 < b ∨ b + 1 < t - 3)) := by omega
-        have h4 : 2 * t - 2 - ((x - 1) / 3 - blockX b / 3) ≤ y := hc2.1
-        simp only [h0, h1, h2, h3, h4, ↓reduceIte]
-        simp only [← hH_def, hgetD _ hc2.2, hwt, ↓reduceDIte]
-    · have hxin' : ¬ (x ≤ blockX (b + 1) ∧ blockX b < x) := fun h => hxin h.1
-      simp only [hxin', ↓reduceDIte]
-      simp only [hxin, ↓reduceIte] at hspec
-      have h1 : ¬ (y = t - 1) := by omega
-      have h2 : 2 * t - 1 - b ≤ y := hspec.1
-      simp only [h1, h2, ↓reduceIte]
-      simp only [← hH_def, hgetD _ hspec.2, hwt, ↓reduceDIte]
-  -- Split `p ∈ wireBlockOdd` into its 4 segments and apply `heval`!
-  simp only [wireBlockOdd, List.mem_append] at hp
-  have h4 : (p.1 < H ∧ p.2 < W) ∧
-      (1 ≤ p.1 ∧ p.1 ≤ H - 2 ∧ xb < p.2 ∧ p.2 ≤ endX) ∧
-      (if p.2 ≤ xb_next then
-        let k' := (p.2 - 1) / 3
-        let rem := (p.2 - 1) % 3
-        let s' := k' - xb / 3
-        let r' := b - 1 - s'
-        (rem = 0 ∧ ((1 ≤ p.1 ∧ p.1 ≤ r' ∧ p.1 - 1 = r) ∨
-                    (1 + r' ≤ p.1 ∧ p.1 ≤ t - 1 ∧ r' = r) ∨
-                    (t + 1 ≤ p.1 ∧ s' ≠ 0 ∧ H - 1 - s' ≤ p.1 ∧ b - 1 - (H - 2 - p.1) = r))) ∨
-        (rem = 1 ∧ ((1 ≤ p.1 ∧ p.1 ≤ r' ∧ p.1 - 1 = r) ∨
-                    (t ≤ p.1 ∧ p.1 ≤ H - 2 - s' ∧ r' = r) ∨
-                    (H - 1 - s' ≤ p.1 ∧ b - 1 - (H - 2 - p.1) = r))) ∨
-        (rem = 2 ∧ ((1 ≤ p.1 ∧ p.1 ≤ r' ∧ p.1 - 1 = r) ∨
-                    (H - 2 - s' ≤ p.1 ∧ b - 1 - (H - 2 - p.1) = r)))
-      else
-        H - 1 - b ≤ p.1 ∧ b - 1 - (H - 2 - p.1) = r) := by
-    rcases hp with ((h1 | h2) | h3) | h4
-    · rw [mem_hSeg_iff h3k1_ge] at h1
-      rcases h1 with ⟨hy, hx1, hx2⟩
-      have hxin : p.2 ≤ xb_next := by omega
-      refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega, by omega, by omega⟩, ?_⟩
-      rw [ite_eq_left hxin]
-      have hrem_cases : (p.2 - 1) % 3 = 0 ∨ (p.2 - 1) % 3 = 1 ∨ (p.2 - 1) % 3 = 2 := by omega
-      rcases hrem_cases with hr0 | hr1 | hr2
-      · left; refine ⟨hr0, ?_⟩
-        by_cases heqx : p.2 = 3 * k + 1
-        · right; left; refine ⟨by omega, by omega, by omega⟩
-        · left; refine ⟨by omega, by omega, by omega⟩
-      · right; left; exact ⟨hr1, Or.inl ⟨by omega, by omega, by omega⟩⟩
-      · right; right; exact ⟨hr2, Or.inl ⟨by omega, by omega, by omega⟩⟩
-    · rw [mem_vSeg_iff (by omega : 1 + r ≤ t - 1)] at h2
-      rcases h2 with ⟨hy1, hy2, hx⟩
-      have hxin : p.2 ≤ xb_next := by omega
-      refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega, by omega, by omega⟩, ?_⟩
-      rw [ite_eq_left hxin]
-      left; refine ⟨by omega, Or.inr (Or.inl ⟨by omega, by omega, by omega⟩)⟩
-    · rw [mem_vSeg_iff (by omega : t ≤ H - 2 - s)] at h3
-      rcases h3 with ⟨hy1, hy2, hx⟩
-      have hxin : p.2 ≤ xb_next := by omega
-      refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega, by omega, by omega⟩, ?_⟩
-      rw [ite_eq_left hxin]
-      right; left; refine ⟨by omega, Or.inr (Or.inl ⟨by omega, by omega, by omega⟩)⟩
-    · rw [mem_hSeg_iff h3k2_le] at h4
-      rcases h4 with ⟨hy, hx1, hx2⟩
-      refine ⟨⟨by omega, by omega⟩, ⟨by omega, by omega, by omega, by omega⟩, ?_⟩
-      by_cases hxin : p.2 ≤ xb_next
-      · rw [ite_eq_left hxin]
-        have hrem_cases : (p.2 - 1) % 3 = 0 ∨ (p.2 - 1) % 3 = 1 ∨ (p.2 - 1) % 3 = 2 := by omega
-        rcases hrem_cases with hr0 | hr1 | hr2
-        · left; refine ⟨hr0, Or.inr (Or.inr ⟨by omega, by omega, by omega, by omega⟩)⟩
-        · right; left; refine ⟨hr1, ?_⟩
-          by_cases heqx : p.2 = 3 * k + 2
-          · right; left; refine ⟨by omega, by omega, by omega⟩
-          · right; right; refine ⟨by omega, by omega⟩
-        · right; right; refine ⟨hr2, Or.inr ⟨by omega, by omega⟩⟩
-      · rw [ite_eq_right hxin]
-        exact ⟨by omega, by omega⟩
+  have hp' : p ∈
+      hSeg (1 + (b - 1 - s)) (3 * (blockX b / 3) + 1) (3 * (blockX b / 3 + s) + 1) ++
+      vSeg (3 * (blockX b / 3 + s) + 1) (1 + (b - 1 - s)) (t - 1) ++
+      vSeg (3 * (blockX b / 3 + s) + 2) t (2 * t - 2 - s) ++
+      hSeg (2 * t - 2 - s) (3 * (blockX b / 3 + s) + 2) (if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1)) := by
+    simpa only [wireBlockOdd, hxb_div] using hp
+  have h4 := wireBlockOdd_cond ht hb1 hbm hs (by omega) hxbn_le hendX_le h3k2_le p hp'
+  rw [hxb_div] at h4
   refine ⟨h4.1, ?_, ?_⟩
   · intro hodd
-    have := (heval p.1 p.2 h4.2.1.1 h4.2.1.2.1 h4.2.1.2.2.1 h4.2.1.2.2.2 (Or.inl hodd)).2 h4.2.2
+    have := wireBlockOdd_eval ht hc hb1 hbm (by omega) rfl hxb_div hxbn_eq hendX_le
+      p.1 p.2 h4.2.1.1 h4.2.1.2.1 h4.2.1.2.2.1 h4.2.1.2.2.2 (Or.inl hodd) h4.2.2
     simpa [hodd] using this
   · intro heven
-    have := (heval p.1 p.2 h4.2.1.1 h4.2.1.2.1 h4.2.1.2.2.1 h4.2.1.2.2.2 (Or.inr heven)).2 h4.2.2
+    have := wireBlockOdd_eval ht hc hb1 hbm (by omega) rfl hxb_div hxbn_eq hendX_le
+      p.1 p.2 h4.2.1.1 h4.2.1.2.1 h4.2.1.2.2.1 h4.2.1.2.2.2 (Or.inr heven) h4.2.2
     simpa [heven] using this
+
+private lemma newWireOdd_eval {t c b : ℕ} (ht : 5 ≤ t)
+    (hc : (t - 3) * (t - 3 - 1) / 2 ≤ c) (hb1 : 1 ≤ b) (hbm : b < t - 3)
+    (hxb_div : 3 * (blockX b / 3) = blockX b)
+    (hxbn_eq : blockX (b + 1) = blockX b + 3 * b)
+    (hendX_le : (if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1)) ≤ 3 * c - 1)
+    (y x : ℕ) (hy1 : 1 ≤ y) (hy2 : y ≤ 2 * t - 2) (hxl : blockX b < x)
+    (hxr : x ≤ if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1))
+    (hbpar : b % 2 = 1 ∨ b % 2 = 0)
+    (hspec :
+      if x ≤ blockX (b + 1) then
+        let k' := (x - 1) / 3
+        let rem := (x - 1) % 3
+        let s' := k' - blockX b / 3
+        let r' := b - 1 - s'
+        (rem = 0 ∧ y = t) ∨
+        (rem = 1 ∧ y = t - 1) ∨
+        (rem = 2 ∧ ((y = t - 1 ∨ (y = t ∧ (s' + 1 < b ∨ b + 1 < t - 3))) ∨
+                    (s' + 1 = b ∧ b + 1 < t - 3 ∧ t + 1 ≤ y ∧ y ≤ 2 * t - 2 - b) ∨
+                    (b + 1 = t - 3 ∧ x = (if t = 5 then 3 else 3 * ((t - 3) * (t - 3 - 1) / 2 - 1)) ∧
+                      2 ≤ y ∧ y ≤ t + 2 ∧ r' < y ∧ y < 2 * t - 2 - s')))
+      else
+        y = t - 1) :
+    let y_act := if b % 2 = 1 then y else 2 * t - 1 - y
+    crossedOwner t c y_act x = some ⟨b, by omega⟩ := by
+  dsimp only
+  obtain ⟨hy_act_lt, hy_act_ne0, hy_act_neH, hy'_eq⟩ := cc_y_act_bounds ht hy1 hy2 hbpar
+  have hx_lt : x < 3 * c + 1 := by omega
+  have hx_ne0 : x ≠ 0 := by omega
+  have hx_neW : x ≠ 3 * c + 1 - 1 := by omega
+  have hcb : colBlock (t - 3) x = b := colBlock_spec (by omega) hb1 hbm hxl hxr
+  unfold crossedOwner; dsimp only
+  rw [dite_eq_left ⟨ht, hc, hy_act_lt, hx_lt⟩, ite_eq_right hy_act_ne0, ite_eq_right hy_act_neH,
+    ite_eq_right hx_ne0, ite_eq_right hx_neW]
+  simp only [hcb, hbm, ↓reduceDIte, hy'_eq]
+  by_cases hxin : x ≤ blockX (b + 1)
+  · rw [dite_eq_left ⟨hxin, hxl⟩]
+    rw [ite_eq_left hxin] at hspec
+    rcases hspec with ⟨hrem, hy⟩ | ⟨hrem, hy⟩ | ⟨hrem, hc1 | hc2 | hc3⟩
+    · obtain ⟨h1, h2⟩ := cc_not_le_of_eq_t (s' := (x - 1) / 3 - blockX b / 3) hbm hy
+      rw [ite_eq_left hrem, ite_eq_right h1, ite_eq_right h2, ite_eq_left hy]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      rw [ite_eq_right h0, ite_eq_left hrem,
+        ite_eq_right (cc_not_le_of_eq_tm1 (s' := (x - 1) / 3 - blockX b / 3) hbm hy), ite_eq_left hy]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      have h1 : ¬ ((x - 1) % 3 = 1) := by rw [hrem]; decide
+      rw [ite_eq_right h0, ite_eq_right h1,
+        ite_eq_right (cc_not_le_of_mid_or hbm hc1), ite_eq_left hc1]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      have h1 : ¬ ((x - 1) % 3 = 1) := by rw [hrem]; decide
+      obtain ⟨h2, h3, h4⟩ := cc_not_drop_prev hbm hc2.1 hc2.2.2.1 hc2.2.2.2
+      rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_left hc2]
+    · have h0 : ¬ ((x - 1) % 3 = 0) := by rw [hrem]; decide
+      have h1 : ¬ ((x - 1) % 3 = 1) := by rw [hrem]; decide
+      obtain ⟨h2, h3, h4⟩ := cc_not_pillar_prev hc3.1 hc3.2.2.2.2.1 hc3.2.2.2.2.2
+      by_cases hmid : y = t - 1 ∨ (y = t ∧ ((x - 1) / 3 - blockX b / 3 + 1 < b ∨ b + 1 < t - 3))
+      · rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_left hmid]
+      · have h5 : b + 1 = t - 3 ∧ x = (if t = 5 then 3 else 3 * ((t - 3) * (t - 3 - 1) / 2 - 1)) ∧ 2 ≤ y ∧ y ≤ t + 2 :=
+          ⟨hc3.1, hc3.2.1, hc3.2.2.1, hc3.2.2.2.1⟩
+        rw [ite_eq_right h0, ite_eq_right h1, ite_eq_right h2, ite_eq_right hmid,
+          ite_eq_right h3, ite_eq_right h4, ite_eq_left h5]
+  · have hxin' : ¬ (x ≤ blockX (b + 1) ∧ blockX b < x) := fun h => hxin h.1
+    simp only [hxin', ↓reduceDIte]
+    simp only [hxin, ↓reduceIte] at hspec
+    simp only [hspec, ↓reduceIte]
 
 /-- Helper: every coordinate in `newWireOdd t c b` has `crossedOwner = some b` (for odd `b`),
 and its vertical reflection has `crossedOwner = some b` (for even `b`). -/
@@ -783,121 +907,41 @@ private lemma newWireOdd_owner {t c b : ℕ} (ht : 5 ≤ t)
     (p.1 < 2 * t ∧ p.2 < 3 * c + 1) ∧
     (b % 2 = 1 → crossedOwner t c p.1 p.2 = some ⟨b, by omega⟩) ∧
     (b % 2 = 0 → crossedOwner t c (2 * t - 1 - p.1) p.2 = some ⟨b, by omega⟩) := by
-  set m := t - 3 with hm_def
-  set c₀ := m * (m - 1) / 2 with hc₀_def
-  set W := 3 * c + 1 with hW_def
-  set H := 2 * t with hH_def
-  set xb := blockX b with hxb_def
-  set xb_next := blockX (b + 1) with hxbn_def
-  have hxb_div : 3 * (xb / 3) = xb := by unfold xb blockX; omega
-  have hxbn_eq : xb_next = xb + 3 * b := blockX_succ b
-  have hxbn_le : xb_next ≤ 3 * c := by
-    have hle1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-    have hbm_eq : blockX m = 3 * c₀ := rfl
-    omega
-  have heval_b : ∀ (y x : ℕ), 1 ≤ y → y ≤ H - 2 → xb < x →
-      x ≤ (if b + 1 = m then 3 * c - 1 else xb_next) →
-      ∀ (hbpar : b % 2 = 1 ∨ b % 2 = 0),
-      let y_act := if b % 2 = 1 then y else H - 1 - y
-      (y_act < H ∧ x < W) ∧
-      (∀ (hspec :
-        if x ≤ xb_next then
-          let k' := (x - 1) / 3
-          let rem := (x - 1) % 3
-          let s' := k' - xb / 3
-          let r' := b - 1 - s'
-          (rem = 0 ∧ y = t) ∨
-          (rem = 1 ∧ y = t - 1) ∨
-          (rem = 2 ∧ ((y = t - 1 ∨ (y = t ∧ (s' + 1 < b ∨ b + 1 < m))) ∨
-                      (s' + 1 = b ∧ b + 1 < m ∧ t + 1 ≤ y ∧ y ≤ H - 2 - b) ∨
-                      (b + 1 = m ∧ x = (if t = 5 then 3 else 3 * (c₀ - 1)) ∧ 2 ≤ y ∧ y ≤ t + 2 ∧ r' < y ∧ y < H - 2 - s')))
-        else
-          y = t - 1),
-        crossedOwner t c y_act x = some ⟨b, by omega⟩) := by
-    intro y x hy1 hy2 hxl hxr hbpar
-    dsimp only
-    have hy_act_lt : (if b % 2 = 1 then y else H - 1 - y) < H := by split_ifs <;> omega
-    have hy_act_ne0 : (if b % 2 = 1 then y else H - 1 - y) ≠ 0 := by split_ifs <;> omega
-    have hy_act_neH : (if b % 2 = 1 then y else H - 1 - y) ≠ H - 1 := by split_ifs <;> omega
-    have hx_lt : x < W := by
-      split_ifs at hxr <;> omega
-    have hx_ne0 : x ≠ 0 := by omega
-    have hx_neW : x ≠ W - 1 := by
-      split_ifs at hxr with h
-      · omega
-      · have : blockX (b + 1) + 3 ≤ blockX m := by
-          have h1 : blockX (b + 1 + 1) ≤ blockX m := blockX_mono (by omega)
-          rw [blockX_succ] at h1; omega
-        have hbm_eq : blockX m = 3 * c₀ := rfl
-        omega
-    refine ⟨⟨hy_act_lt, hx_lt⟩, fun hspec => ?_⟩
-    have hcb : colBlock (t - 3) x = b := colBlock_spec (by omega) hb1 hbm hxl hxr
-    have hy'_eq : (if b % 2 = 1 then (if b % 2 = 1 then y else H - 1 - y)
-        else 2 * t - 1 - (if b % 2 = 1 then y else H - 1 - y)) = y := by
-      rcases hbpar with hp1 | hp0
-      · simp [hp1]
-      · simp [hp0, H]; omega
-    unfold crossedOwner
-    dsimp only
-    rw [dite_eq_left ⟨ht, hc, hy_act_lt, hx_lt⟩, ite_eq_right hy_act_ne0, ite_eq_right hy_act_neH,
-      ite_eq_right hx_ne0, ite_eq_right hx_neW]
-    have hbm' : b < t - 3 := hbm
-    simp only [hcb, hbm', ↓reduceDIte, hy'_eq]
-    by_cases hxin : x ≤ xb_next
-    · rw [dite_eq_left ⟨hxin, hxl⟩]
-      rw [ite_eq_left hxin] at hspec
-      rcases hspec with ⟨hrem, hy⟩ | ⟨hrem, hy⟩ | ⟨hrem, hc1 | hc2 | hc3⟩
-      · rw [ite_eq_left hrem, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hy]
-      · rw [ite_eq_right (by omega), ite_eq_left hrem, ite_eq_right (by omega), ite_eq_left hy]
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left hc1]
-      · rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
-          ite_eq_right (by dsimp only [H] at hc2; omega), ite_eq_left hc2]
-      · by_cases hmid : y = t - 1 ∨ (y = t ∧ ((x - 1) / 3 - blockX b / 3 + 1 < b ∨ b + 1 < t - 3))
-        · have h0 : ¬ ((x - 1) % 3 = 0) := by omega
-          have h1 : ¬ ((x - 1) % 3 = 1) := by omega
-          have h2 : ¬ (1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3)) := by omega
-          simp only [h0, h1, h2, hmid, ↓reduceIte]
-        · have h0 : ¬ ((x - 1) % 3 = 0) := by omega
-          have h1 : ¬ ((x - 1) % 3 = 1) := by omega
-          have h2 : ¬ (1 ≤ y ∧ y ≤ b - 1 - ((x - 1) / 3 - blockX b / 3)) := by omega
-          have h3 : ¬ (2 * t - 2 - ((x - 1) / 3 - blockX b / 3) ≤ y) := by dsimp only [H] at hc3; omega
-          have h4 : ¬ ((x - 1) / 3 - blockX b / 3 + 1 = b ∧ b + 1 < t - 3 ∧ t + 1 ≤ y ∧ y ≤ 2 * t - 2 - b) := by omega
-          have h5 : b + 1 = t - 3 ∧ x = (if t = 5 then 3 else 3 * ((t - 3) * (t - 3 - 1) / 2 - 1)) ∧ 2 ≤ y ∧ y ≤ t + 2 :=
-            ⟨by omega, hc3.2.1, hc3.2.2.1, hc3.2.2.2.1⟩
-          simp only [h0, h1, h2, hmid, h3, h4, ↓reduceIte]
-          simp only [h5, and_self, ↓reduceIte]
-    · have hxin' : ¬ (x ≤ blockX (b + 1) ∧ blockX b < x) := fun h => hxin h.1
-      simp only [hxin', ↓reduceDIte]
-      simp only [hxin, ↓reduceIte] at hspec
-      simp only [hspec, ↓reduceIte]
-  -- Now verify `p ∈ newWireOdd t c b` satisfies the premise of `heval_b`!
-  unfold newWireOdd at hp
-  dsimp only at hp
-  have hcond_p : (1 ≤ p.1 ∧ p.1 ≤ H - 2 ∧ xb < p.2 ∧
-      p.2 ≤ (if b + 1 = m then 3 * c - 1 else xb_next)) ∧
-      (if p.2 ≤ xb_next then
+  obtain ⟨hxb_div, hxbn_eq, hxbn_le, hendX_le, hlast_eq⟩ := blockX_bounds hc hb1 hbm
+  obtain ⟨_, hc0_t5, hc0_t6, _, _⟩ := c0_bounds ht hc
+  have hcond_p : (1 ≤ p.1 ∧ p.1 ≤ 2 * t - 2 ∧ blockX b < p.2 ∧
+      p.2 ≤ (if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1))) ∧
+      (if p.2 ≤ blockX (b + 1) then
         let k' := (p.2 - 1) / 3
         let rem := (p.2 - 1) % 3
-        let s' := k' - xb / 3
+        let s' := k' - blockX b / 3
         let r' := b - 1 - s'
         (rem = 0 ∧ p.1 = t) ∨
         (rem = 1 ∧ p.1 = t - 1) ∨
-        (rem = 2 ∧ ((p.1 = t - 1 ∨ (p.1 = t ∧ (s' + 1 < b ∨ b + 1 < m))) ∨
-                    (s' + 1 = b ∧ b + 1 < m ∧ t + 1 ≤ p.1 ∧ p.1 ≤ H - 2 - b) ∨
-                    (b + 1 = m ∧ p.2 = (if t = 5 then 3 else 3 * (c₀ - 1)) ∧ 2 ≤ p.1 ∧ p.1 ≤ t + 2 ∧ r' < p.1 ∧ p.1 < H - 2 - s')))
+        (rem = 2 ∧ ((p.1 = t - 1 ∨ (p.1 = t ∧ (s' + 1 < b ∨ b + 1 < t - 3))) ∨
+                    (s' + 1 = b ∧ b + 1 < t - 3 ∧ t + 1 ≤ p.1 ∧ p.1 ≤ 2 * t - 2 - b) ∨
+                    (b + 1 = t - 3 ∧ p.2 = (if t = 5 then 3 else 3 * ((t - 3) * (t - 3 - 1) / 2 - 1)) ∧
+                      2 ≤ p.1 ∧ p.1 ≤ t + 2 ∧ r' < p.1 ∧ p.1 < 2 * t - 2 - s')))
       else
         p.1 = t - 1) := by
+    unfold newWireOdd at hp; dsimp only at hp
+    have hxb_eq : blockX b = 3 * (blockX b / 3) := hxb_div.symm
+    generalize blockX b / 3 = xb3 at hxb_div hxb_eq hxbn_eq hp ⊢
+    generalize hc0_gen : (t - 3) * (t - 3 - 1) / 2 = c₀ at hc hlast_eq hc0_t5 hc0_t6 hp ⊢
+    clear hc0_gen
+    rw [hxb_eq] at hxbn_eq ⊢
+    generalize blockX (b + 1) = xb_next at hxbn_eq hxbn_le hendX_le hlast_eq hp ⊢
     have hweave : ∀ q ∈ (List.range b).flatMap (fun s =>
-        let k := xb / 3 + s
-        if s + 1 < b ∨ b + 1 < m then
+        let k := xb3 + s
+        if s + 1 < b ∨ b + 1 < t - 3 then
           [(t, 3 * k + 1), (t - 1, 3 * k + 2), (t - 1, 3 * k + 3), (t, 3 * k + 3)]
         else
           [(t, 3 * k + 1), (t - 1, 3 * k + 2)]),
-        (1 ≤ q.1 ∧ q.1 ≤ H - 2 ∧ xb < q.2 ∧ q.2 ≤ (if b + 1 = m then 3 * c - 1 else xb_next)) ∧
+        (1 ≤ q.1 ∧ q.1 ≤ 2 * t - 2 ∧ 3 * xb3 < q.2 ∧ q.2 ≤ (if b + 1 = t - 3 then 3 * c - 1 else xb_next)) ∧
         (q.2 ≤ xb_next ∧
          ((q.2 - 1) % 3 = 0 ∧ q.1 = t ∨
           (q.2 - 1) % 3 = 1 ∧ q.1 = t - 1 ∨
-          (q.2 - 1) % 3 = 2 ∧ ((q.1 = t - 1 ∨ q.1 = t) ∧ ((q.2 - 1) / 3 - xb / 3 + 1 < b ∨ b + 1 < m)))) := by
+          (q.2 - 1) % 3 = 2 ∧ ((q.1 = t - 1 ∨ q.1 = t) ∧ ((q.2 - 1) / 3 - xb3 + 1 < b ∨ b + 1 < t - 3)))) := by
       intro q hq
       rw [List.mem_flatMap] at hq
       rcases hq with ⟨s, hs, hq'⟩
@@ -905,20 +949,14 @@ private lemma newWireOdd_owner {t c b : ℕ} (ht : 5 ≤ t)
       split_ifs at hq' with hcase
       · simp only [List.mem_cons, List.not_mem_nil, or_false] at hq'
         rcases hq' with rfl | rfl | rfl | rfl
-        · refine ⟨⟨by omega, by omega, by omega, ?_⟩, by omega, Or.inl ⟨by omega, rfl⟩⟩
-          split_ifs <;> omega
-        · refine ⟨⟨by omega, by omega, by omega, ?_⟩, by omega, Or.inr (Or.inl ⟨by omega, rfl⟩)⟩
-          split_ifs <;> omega
-        · refine ⟨⟨by omega, by omega, by omega, ?_⟩, by omega, Or.inr (Or.inr ⟨by omega, Or.inl rfl, by omega⟩)⟩
-          split_ifs <;> omega
-        · refine ⟨⟨by omega, by omega, by omega, ?_⟩, by omega, Or.inr (Or.inr ⟨by omega, Or.inr rfl, by omega⟩)⟩
-          split_ifs <;> omega
+        · refine ⟨⟨by omega, by omega, by omega, by split_ifs <;> omega⟩, by omega, Or.inl ⟨by omega, rfl⟩⟩
+        · refine ⟨⟨by omega, by omega, by omega, by split_ifs <;> omega⟩, by omega, Or.inr (Or.inl ⟨by omega, rfl⟩)⟩
+        · refine ⟨⟨by omega, by omega, by omega, by split_ifs <;> omega⟩, by omega, Or.inr (Or.inr ⟨by omega, Or.inl rfl, by omega⟩)⟩
+        · refine ⟨⟨by omega, by omega, by omega, by split_ifs <;> omega⟩, by omega, Or.inr (Or.inr ⟨by omega, Or.inr rfl, by omega⟩)⟩
       · simp only [List.mem_cons, List.not_mem_nil, or_false] at hq'
         rcases hq' with rfl | rfl
-        · refine ⟨⟨by omega, by omega, by omega, ?_⟩, by omega, Or.inl ⟨by omega, rfl⟩⟩
-          split_ifs <;> omega
-        · refine ⟨⟨by omega, by omega, by omega, ?_⟩, by omega, Or.inr (Or.inl ⟨by omega, rfl⟩)⟩
-          split_ifs <;> omega
+        · refine ⟨⟨by omega, by omega, by omega, by split_ifs <;> omega⟩, by omega, Or.inl ⟨by omega, rfl⟩⟩
+        · refine ⟨⟨by omega, by omega, by omega, by split_ifs <;> omega⟩, by omega, Or.inr (Or.inl ⟨by omega, rfl⟩)⟩
     by_cases hblt : b + 1 < t - 3
     · rw [ite_eq_left hblt] at hp
       rw [List.mem_append] at hp
@@ -929,17 +967,17 @@ private lemma newWireOdd_owner {t c b : ℕ} (ht : 5 ≤ t)
         · exact Or.inl h1
         · exact Or.inr (Or.inl h2)
         · exact Or.inr (Or.inr ⟨h3, Or.inl (by rcases h4.1 with h' | h'; exact Or.inl h'; exact Or.inr ⟨h', h4.2⟩)⟩)
-      · rw [mem_vSeg_iff (by omega : t ≤ H - 2 - b)] at hv
+      · rw [mem_vSeg_iff (by omega : t ≤ 2 * t - 2 - b)] at hv
         rcases hv with ⟨hy1, hy2, hx⟩
-        have hnotm : b + 1 ≠ m := by omega
+        have hnotm : b + 1 ≠ t - 3 := by omega
         refine ⟨⟨by omega, by omega, by omega, by rw [ite_eq_right hnotm]; omega⟩, ?_⟩
         rw [ite_eq_left (by omega)]
         by_cases hyt : p.1 = t
         · exact Or.inr (Or.inr ⟨by omega, Or.inl (Or.inr ⟨hyt, Or.inr hblt⟩)⟩)
         · exact Or.inr (Or.inr ⟨by omega, Or.inr (Or.inl ⟨by omega, hblt, by omega, by omega⟩)⟩)
     · rw [ite_eq_right hblt] at hp
-      have hbm_eq : b + 1 = m := by omega
-      have hxbn_c0 : xb_next = 3 * c₀ := by rw [hxbn_def, hbm_eq]; rfl
+      have hbm_eq : b + 1 = t - 3 := by omega
+      have hxbn_c0 : xb_next = 3 * c₀ := hlast_eq hbm_eq
       simp only [List.mem_append] at hp
       rcases hp with (hw | ht_mem) | hp_mem
       · have h := hweave p hw
@@ -948,13 +986,12 @@ private lemma newWireOdd_owner {t c b : ℕ} (ht : 5 ≤ t)
         · exact Or.inl h1
         · exact Or.inr (Or.inl h2)
         · exact Or.inr (Or.inr ⟨h3, Or.inl (by rcases h4.1 with h' | h'; exact Or.inl h'; exact Or.inr ⟨h', h4.2⟩)⟩)
-      · rw [mem_hSeg_iff (by omega : xb_next - 1 ≤ W - 2)] at ht_mem
+      · rw [mem_hSeg_iff (by omega : xb_next - 1 ≤ 3 * c + 1 - 2)] at ht_mem
         rcases ht_mem with ⟨hy, hx1, hx2⟩
         refine ⟨⟨by omega, by omega, by omega, by rw [ite_eq_left hbm_eq]; omega⟩, ?_⟩
         by_cases hxin : p.2 ≤ xb_next
         · rw [ite_eq_left hxin]
-          have hpeq : p.2 = xb_next - 1 ∨ p.2 = xb_next := by omega
-          rcases hpeq with h1 | h2
+          rcases (show p.2 = xb_next - 1 ∨ p.2 = xb_next by omega) with h1 | h2
           · exact Or.inr (Or.inl ⟨by omega, hy⟩)
           · exact Or.inr (Or.inr ⟨by omega, Or.inl (Or.inl hy)⟩)
         · simp only [hxin, ↓reduceIte]; exact hy
@@ -964,49 +1001,35 @@ private lemma newWireOdd_owner {t c b : ℕ} (ht : 5 ≤ t)
           · simp only [ht5, ↓reduceIte] at hp_mem
             rw [mem_vSeg_iff (by omega : 2 ≤ 5 + 2)] at hp_mem
             rcases hp_mem with ⟨hy1, hy2, hx⟩
-            have hc0_1 : c₀ = 1 := by rw [hc₀_def, hm_def, ht5]
-            have hc2 : 2 ≤ c := by omega
+            have hc0_1 : c₀ = 1 := hc0_t5 ht5
             have hxin : p.2 ≤ xb_next := by omega
             refine ⟨⟨by omega, by omega, by omega, by simp only [hbm_eq, ↓reduceIte]; omega⟩, ?_⟩
             simp only [hxin, ↓reduceIte]
             refine Or.inr (Or.inr ⟨by omega, Or.inr (Or.inr ⟨hbm_eq, by simp [ht5, hx], hy1, by omega, ?_, ?_⟩)⟩)
-            · have hs'_eq : (3 - 1) / 3 - xb / 3 = 0 := by omega
-              rw [hx, hs'_eq]; omega
-            · have hs'_eq : (3 - 1) / 3 - xb / 3 = 0 := by omega
-              rw [hx, hs'_eq]; omega
+            · rw [hx]; have : (3 - 1) / 3 = 0 := rfl; rw [this]; omega
+            · rw [hx]; have : (3 - 1) / 3 = 0 := rfl; rw [this]; omega
           · simp only [ht5, ↓reduceIte] at hp_mem
             rw [mem_vSeg_iff (by omega : 2 ≤ t + 2)] at hp_mem
             rcases hp_mem with ⟨hy1, hy2, hx⟩
-            have ht6 : 6 ≤ t := by omega
-            have hc0_ge : 3 ≤ c₀ := by
-              have h1 : 3 ≤ m := by omega
-              have h2 : 2 ≤ m - 1 := by omega
-              have h3 : 6 ≤ m * (m - 1) := Nat.mul_le_mul h1 h2
-              omega
-            have hc_ge : c₀ ≤ c := by rw [hc₀_def, hm_def]; exact hc
-            have hx_eq : p.2 = 3 * (c₀ - 1) := by simpa only [← hc₀_def, ← hm_def] using hx
+            have hc0_ge : 3 ≤ c₀ := hc0_t6 (by omega)
             have hxin : p.2 ≤ xb_next := by omega
             refine ⟨⟨by omega, by omega, by omega, by simp only [hbm_eq, ↓reduceIte]; omega⟩, ?_⟩
             simp only [hxin, ↓reduceIte]
-            refine Or.inr (Or.inr ⟨by omega, Or.inr (Or.inr ⟨hbm_eq, by simp [ht5, hx_eq], hy1, hy2, ?_, ?_⟩)⟩)
-            · have hs'_eq : (3 * (c₀ - 1) - 1) / 3 - xb / 3 = b - 2 := by omega
-              rw [hx_eq, hs'_eq]; omega
-            · have hs'_eq : (3 * (c₀ - 1) - 1) / 3 - xb / 3 = b - 2 := by omega
-              rw [hx_eq, hs'_eq]; omega
+            refine Or.inr (Or.inr ⟨by omega, Or.inr (Or.inr ⟨hbm_eq, by simp [ht5, hx], hy1, hy2, ?_, ?_⟩)⟩)
+            · rw [hx]; have : (3 * (c₀ - 1) - 1) / 3 - xb3 = b - 2 := by omega
+              rw [this]; omega
+            · rw [hx]; have : (3 * (c₀ - 1) - 1) / 3 - xb3 = b - 2 := by omega
+              rw [this]; omega
         · simp only [htle, ↓reduceIte] at hp_mem; simp at hp_mem
-  have h1 := heval_b p.1 p.2 hcond_p.1.1 hcond_p.1.2.1 hcond_p.1.2.2.1 hcond_p.1.2.2.2
-  have hbound : p.1 < H ∧ p.2 < W := by
-    by_cases hodd : b % 2 = 1
-    · simpa [hodd] using (h1 (Or.inl hodd)).1
-    · have hev : b % 2 = 0 := by omega
-      have := (h1 (Or.inr hev)).1
-      simp only [hev] at this
-      exact ⟨by omega, this.2⟩
-  refine ⟨hbound, ?_, ?_⟩
+  refine ⟨⟨by omega, by omega⟩, ?_, ?_⟩
   · intro hodd
-    simpa [hodd] using (h1 (Or.inl hodd)).2 hcond_p.2
+    have := newWireOdd_eval ht hc hb1 hbm hxb_div hxbn_eq hendX_le
+      p.1 p.2 hcond_p.1.1 hcond_p.1.2.1 hcond_p.1.2.2.1 hcond_p.1.2.2.2 (Or.inl hodd) hcond_p.2
+    simpa [hodd] using this
   · intro heven
-    simpa [heven] using (h1 (Or.inr heven)).2 hcond_p.2
+    have := newWireOdd_eval ht hc hb1 hbm hxb_div hxbn_eq hendX_le
+      p.1 p.2 hcond_p.1.1 hcond_p.1.2.1 hcond_p.1.2.2.1 hcond_p.1.2.2.2 (Or.inr heven) hcond_p.2
+    simpa [heven] using this
 
 /-- Every coordinate in `crossedBranchCoords t c i` lies in `[0, 2t) × [0, 3c + 1)` and has
 `crossedOwner t c p.1 p.2 = some i`. -/
@@ -1014,15 +1037,10 @@ private lemma crossedBranchCoords_owner {t c : ℕ} (ht : 5 ≤ t)
     (hc : (t - 3) * (t - 3 - 1) / 2 ≤ c) (i : Fin t) (p : ℕ × ℕ)
     (hp : p ∈ crossedBranchCoords t c i) :
     (p.1 < 2 * t ∧ p.2 < 3 * c + 1) ∧ crossedOwner t c p.1 p.2 = some i := by
+  obtain ⟨_, _, _, hc_pos, hbm_c⟩ := c0_bounds ht hc
   set m := t - 3 with hm_def
-  set c₀ := m * (m - 1) / 2 with hc₀_def
   set W := 3 * c + 1 with hW_def
   set H := 2 * t with hH_def
-  have hc₀_pos : 1 ≤ c₀ := by
-    have h1 : 2 ≤ m := by omega
-    have h2 : 1 ≤ m - 1 := by omega
-    have h3 : 2 ≤ m * (m - 1) := Nat.mul_le_mul h1 h2
-    omega
   unfold crossedBranchCoords at hp
   dsimp only at hp
   by_cases hi_lt : i.1 < t - 3
@@ -1083,10 +1101,7 @@ private lemma crossedBranchCoords_owner {t c : ℕ} (ht : 5 ≤ t)
       intro hy'ge
       have hxb_div : 3 * (blockX b / 3) = blockX b := by unfold blockX; omega
       have hxbn_eq : blockX (b + 1) = blockX b + 3 * b := blockX_succ b
-      have hxbn_le : blockX (b + 1) ≤ 3 * c := by
-        have h1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-        have h2 : blockX m = 3 * c₀ := rfl
-        omega
+      have hxbn_le : blockX (b + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
       have hx_lt : blockX b + 1 < W := by omega
       have hx_le : blockX b + 1 ≤ (if b + 1 = m then 3 * c - 1 else blockX (b + 1)) := by
         split_ifs <;> omega
@@ -1119,7 +1134,7 @@ private lemma crossedBranchCoords_owner {t c : ℕ} (ht : 5 ≤ t)
       have hb1 : 1 ≤ b := by omega
       have hbm : b < m := by omega
       have hbm_eq : b + 1 = m := by omega
-      have hxbn_c0 : blockX (b + 1) = 3 * c₀ := by rw [hbm_eq]; rfl
+      have hxbn_le : blockX (b + 1) ≤ 3 * c := by rw [hbm_eq]; exact hbm_c
       have hxb_lt : blockX b < W - 2 := by
         have h1 := blockX_succ b; omega
       have hcb : colBlock (t - 3) (W - 2) = b :=
@@ -1132,9 +1147,9 @@ private lemma crossedBranchCoords_owner {t c : ℕ} (ht : 5 ≤ t)
       simp only [hcb, hbm', ↓reduceDIte]
       by_cases hxin : W - 2 ≤ blockX (b + 1)
       · rw [dite_eq_left ⟨hxin, hxb_lt⟩]
-        have hcc0 : c = c₀ := by omega
         have hxb_div : 3 * (blockX b / 3) = blockX b := by unfold blockX; omega
         have hxbn_eq : blockX (b + 1) = blockX b + 3 * b := blockX_succ b
+        have hxbn_3c : blockX (b + 1) = 3 * c := by omega
         have hrem1 : (W - 2 - 1) % 3 = 1 := by omega
         have hs_eq : (W - 2 - 1) / 3 - blockX b / 3 = b - 1 := by omega
         by_cases hbpar : b % 2 = 1
@@ -1173,9 +1188,7 @@ private lemma crossedBranchCoords_owner {t c : ℕ} (ht : 5 ≤ t)
         · simp only [hcond, and_self, ↓reduceIte] at hp'
           rw [mem_vSeg_iff (by omega)] at hp'
           rcases hp' with ⟨hy1, hy2, hx⟩
-          have hxbn_le : blockX (b + 1) ≤ 3 * c := by
-            have h1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-            have h2 : blockX m = 3 * c₀ := rfl; omega
+          have hxbn_le : blockX (b + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
           have := blockX_succ b
           refine ⟨⟨by omega, by omega⟩, ?_⟩
           rw [hx]
@@ -1210,9 +1223,7 @@ private lemma crossedBranchCoords_owner {t c : ℕ} (ht : 5 ≤ t)
           · simp only [hcond, and_self, ↓reduceIte] at hp'
             rw [mem_vSeg_iff (by omega)] at hp'
             rcases hp' with ⟨hy1, hy2, hx⟩
-            have hxbn_le : blockX (b + 1) ≤ 3 * c := by
-              have h1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-              have h2 : blockX m = 3 * c₀ := rfl; omega
+            have hxbn_le : blockX (b + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
             have := blockX_succ b
             refine ⟨⟨by omega, by omega⟩, ?_⟩
             rw [hx]
@@ -1244,29 +1255,16 @@ private lemma wireBlockOdd_connected {t c b s : ℕ} (ht : 5 ≤ t)
     let endX := if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1)
     (crossedGrid c (2 * t)).IsConnectedSet
       {v | v ∈ (wireBlockOdd t b s endX).map (fun p => crossedGridVertex c p.1 p.2)} := by
-  set m := t - 3 with hm_def
-  set c₀ := m * (m - 1) / 2 with hc₀_def
+  obtain ⟨hxb_div, hxbn_eq, hxbn_le, hendX_le, hlast_eq⟩ := blockX_bounds hc hb1 hbm
+  have h3k2_le : 3 * (blockX b / 3 + s) + 2 ≤ if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1) := by
+    split_ifs with h
+    · have := hlast_eq h; omega
+    · omega
+  clear hc hlast_eq
   set xb := blockX b with hxb_def
-  set xb_next := blockX (b + 1) with hxbn_def
-  set endX := if b + 1 = m then 3 * c - 1 else xb_next with hendX_def
+  set endX := if b + 1 = t - 3 then 3 * c - 1 else blockX (b + 1) with hendX_def
   set r := b - 1 - s with hr_def
   set k := xb / 3 + s with hk_def
-  have hxb_div : 3 * (xb / 3) = xb := by unfold xb blockX; omega
-  have hxbn_eq : xb_next = xb + 3 * b := blockX_succ b
-  have hxbn_le : xb_next ≤ 3 * c := by
-    have h1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-    have h2 : blockX m = 3 * c₀ := rfl; omega
-  have hendX_le : endX ≤ 3 * c - 1 := by
-    dsimp [endX]; split_ifs with h
-    · exact le_rfl
-    · have h1 : blockX (b + 1 + 1) ≤ blockX m := blockX_mono (by omega)
-      rw [blockX_succ] at h1
-      have h2 : blockX m = 3 * c₀ := rfl; omega
-  have h3k2_le : 3 * k + 2 ≤ endX := by
-    dsimp [endX]; split_ifs with h
-    · have : xb_next = 3 * c₀ := by rw [hxbn_def, h]; rfl
-      omega
-    · omega
   have hc1 := isConnectedSet_hSeg (c := c) (t := t) (y := 1 + r) (x₁ := xb + 1) (x₂ := 3 * k + 1)
     (by omega) (by omega) (by omega)
   have hc2 := isConnectedSet_vSeg_nonseam (c := c) (t := t) (x := 3 * k + 1) (y₁ := 1 + r)
@@ -1319,16 +1317,16 @@ private lemma newWireOdd_connected {t c b : ℕ} (ht : 5 ≤ t)
     (hc : (t - 3) * (t - 3 - 1) / 2 ≤ c) (hb1 : 1 ≤ b) (hbm : b < t - 3) :
     (crossedGrid c (2 * t)).IsConnectedSet
       {v | v ∈ (newWireOdd t c b).map (fun p => crossedGridVertex c p.1 p.2)} := by
+  obtain ⟨hxb_div, hxbn_eq, hxbn_le, _, hlast_eq⟩ := blockX_bounds hc hb1 hbm
+  obtain ⟨hc0_pos, hc0_t5, hc0_t6, hc_pos, _⟩ := c0_bounds ht hc
   set m := t - 3 with hm_def
-  set c₀ := m * (m - 1) / 2 with hc₀_def
   set W := 3 * c + 1 with hW_def
   set xb := blockX b with hxb_def
   set xb_next := blockX (b + 1) with hxbn_def
-  have hxb_div : 3 * (xb / 3) = xb := by unfold xb blockX; omega
-  have hxbn_eq : xb_next = xb + 3 * b := blockX_succ b
-  have hxbn_le : xb_next ≤ 3 * c := by
-    have h1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-    have h2 : blockX m = 3 * c₀ := rfl; omega
+  unfold newWireOdd
+  dsimp only
+  generalize hc0_gen : (t - 3) * (t - 3 - 1) / 2 = c₀ at hc hlast_eq hc0_pos hc0_t5 hc0_t6 ⊢
+  clear hc0_gen
   -- First prove the weave is connected by induction on prefix `n` (`1 ≤ n ≤ b`).
   let stepList : ℕ → List (ℕ × ℕ) := fun s =>
     let k := xb / 3 + s
@@ -1396,8 +1394,6 @@ private lemma newWireOdd_connected {t c b : ℕ} (ht : 5 ≤ t)
         rw [hnext]
         exact crossedGrid_adj_horiz (by omega) (by omega)
   have hweave_conn := hweave_pref b hb1 le_rfl
-  unfold newWireOdd
-  dsimp only
   by_cases hblt : b + 1 < t - 3
   · rw [ite_eq_left hblt]
     have hdrop := isConnectedSet_vSeg_nonseam (c := c) (t := t) (x := xb_next)
@@ -1413,13 +1409,13 @@ private lemma newWireOdd_connected {t c b : ℕ} (ht : 5 ≤ t)
     have hq_drop : (t, xb_next) ∈ vSeg xb_next t (2 * t - 2 - b) :=
       (mem_vSeg_iff (p := (t, xb_next)) (by omega)).mpr ⟨le_rfl, by omega, rfl⟩
     refine isConnectedSet_map_append hweave_conn hdrop hw_mem hq_drop ?_
-    have heq : xb_next = 3 * (xb_next / 3) := by unfold xb_next blockX; omega
+    have heq : xb_next = 3 * (xb_next / 3) := by omega
     conv_lhs => rw [heq]
     conv_rhs => rw [heq]
     exact crossedGrid_adj_seam_bridge (by omega) (by omega)
   · rw [ite_eq_right hblt]
     have hbm_eq : b + 1 = m := by omega
-    have hxbn_c0 : xb_next = 3 * c₀ := by rw [hxbn_def, hbm_eq]; rfl
+    have hxbn_c0 : xb_next = 3 * c₀ := hlast_eq hbm_eq
     have htail := isConnectedSet_hSeg (c := c) (t := t) (y := t - 1)
       (x₁ := xb_next - 1) (x₂ := W - 2) (by omega) (by omega) (by omega)
     -- Weave contains `(t, xb_next - 2)` (step `b - 1`), connected via cross2 to `(t - 1, xb_next - 1)` in tail!
@@ -1440,7 +1436,7 @@ private lemma newWireOdd_connected {t c b : ℕ} (ht : 5 ≤ t)
     · rw [ite_eq_left htle]
       by_cases ht5 : t = 5
       · rw [ite_eq_left ht5]
-        have hc0_1 : c₀ = 1 := by rw [hc₀_def, hm_def, ht5]
+        have hc0_1 : c₀ = 1 := hc0_t5 ht5
         have hpil := isConnectedSet_vSeg_bridge (c := c) (t := t) (k := 1) (y₁ := 2) (y₂ := t + 2)
           (by omega) (by omega) (by omega) (by omega)
         -- Tail contains `(t - 1, 2)` (since `xb_next - 1 = 2` at `t = 5`), horizontally adjacent to `(t - 1, 3)` in pillar!
@@ -1451,10 +1447,7 @@ private lemma newWireOdd_connected {t c b : ℕ} (ht : 5 ≤ t)
         exact isConnectedSet_map_append hw_tail hpil hp_t hq_p
           (crossedGrid_adj_horiz (by omega) (by omega))
       · rw [ite_eq_right ht5]
-        have hc0_ge : 3 ≤ c₀ := by
-          have h1 : 3 ≤ m := by omega
-          have h2 : 2 ≤ m - 1 := by omega
-          have h3 : 6 ≤ m * (m - 1) := Nat.mul_le_mul h1 h2; omega
+        have hc0_ge : 3 ≤ c₀ := hc0_t6 (by omega)
         have hpil := isConnectedSet_vSeg_bridge (c := c) (t := t) (k := c₀ - 1) (y₁ := 2) (y₂ := t + 2)
           (by omega) (by omega) (by omega) (by omega)
         -- Weave step `b - 2` contains `(t - 1, 3 * (c₀ - 1) - 1)`, horizontally adjacent to `(t - 1, 3 * (c₀ - 1))` in pillar!
@@ -1476,14 +1469,10 @@ private lemma crossedBranchCoords_connected {t c : ℕ} (ht : 5 ≤ t)
     (hc : (t - 3) * (t - 3 - 1) / 2 ≤ c) (i : Fin t) :
     (crossedGrid c (2 * t)).IsConnectedSet
       {v | v ∈ (crossedBranchCoords t c i).map (fun p => crossedGridVertex c p.1 p.2)} := by
+  obtain ⟨_, _, _, hc_pos, hbm_c⟩ := c0_bounds ht hc
   set m := t - 3 with hm_def
-  set c₀ := m * (m - 1) / 2 with hc₀_def
   set W := 3 * c + 1 with hW_def
   set H := 2 * t with hH_def
-  have hc₀_pos : 1 ≤ c₀ := by
-    have h1 : 2 ≤ m := by omega
-    have h2 : 1 ≤ m - 1 := by omega
-    have h3 : 2 ≤ m * (m - 1) := Nat.mul_le_mul h1 h2; omega
   unfold crossedBranchCoords
   dsimp only
   by_cases hi_lt : i.1 < t - 3
@@ -1511,6 +1500,17 @@ private lemma crossedBranchCoords_connected {t c : ℕ} (ht : 5 ≤ t)
         · intro p hp
           exact (wireBlockOdd_owner ht hc (by omega) hbm (by omega) p hp).1
         · exact wireBlockOdd_connected ht hc (by omega) hbm (by omega)
+    have hbirth_conn : i.1 ≠ 0 → (crossedGrid c (2 * t)).IsConnectedSet
+        {v | v ∈ (if i.1 % 2 = 1 then newWireOdd t c i.1 else flipCoords t (newWireOdd t c i.1)).map
+          (fun p => crossedGridVertex c p.1 p.2)} := by
+      intro hi0
+      by_cases hodd : i.1 % 2 = 1
+      · rw [ite_eq_left hodd]; exact newWireOdd_connected ht hc (by omega) hi_lt
+      · rw [ite_eq_right hodd]
+        apply isConnectedSet_flipCoords
+        · intro p hp; exact (newWireOdd_owner ht hc (by omega) hi_lt p hp).1
+        · exact newWireOdd_connected ht hc (by omega) hi_lt
+    clear hc
     -- Entry coordinate at `x = blockX b + 1` of `blkOf b`, and exit coordinate at `x = blockX (b + 1)` of `blkOf b` (`b + 1 < m`).
     have hblk_entry : ∀ b, i.1 + 1 ≤ b → b < m →
         let r := (wireOrder b).idxOf i.1
@@ -1598,9 +1598,8 @@ private lemma crossedBranchCoords_connected {t c : ℕ} (ht : 5 ≤ t)
           rw [hbp_succ] at hex_in hentry
           refine isConnectedSet_map_append ih' hcur hex_in hentry ?_
           have h1 : blockX (i.1 + 1 + n) + 1 < 3 * c + 1 := by
-            have hle1 : blockX (i.1 + 1 + n + 1) ≤ blockX m := blockX_mono (by omega)
-            rw [blockX_succ] at hle1
-            have h2 : blockX m = 3 * c₀ := rfl; omega
+            have hle1 : blockX (i.1 + 1 + n + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
+            rw [blockX_succ] at hle1; omega
           have hi_mem : i.1 ∈ wireOrder (i.1 + 1 + n) := mem_wireOrder_iff.mpr (by omega)
           have hr_lt : (wireOrder (i.1 + 1 + n)).idxOf i.1 < i.1 + 1 + n := by
             have := List.idxOf_lt_length_of_mem hi_mem; rw [wireOrder_length] at this; exact this
@@ -1610,19 +1609,10 @@ private lemma crossedBranchCoords_connected {t c : ℕ} (ht : 5 ≤ t)
       have h0 := hblocks_conn (m - 1) (by omega) (by omega)
       simpa only [hi0, hm_def, hH_def, hW_def, blkOf, endOf] using h0
     · simp only [hi0, ↓reduceIte]
-      have hbirth_conn : (crossedGrid c (2 * t)).IsConnectedSet
-          {v | v ∈ (if i.1 % 2 = 1 then newWireOdd t c i.1 else flipCoords t (newWireOdd t c i.1)).map
-            (fun p => crossedGridVertex c p.1 p.2)} := by
-        by_cases hodd : i.1 % 2 = 1
-        · rw [ite_eq_left hodd]; exact newWireOdd_connected ht hc (by omega) hi_lt
-        · rw [ite_eq_right hodd]
-          apply isConnectedSet_flipCoords
-          · intro p hp; exact (newWireOdd_owner ht hc (by omega) hi_lt p hp).1
-          · exact newWireOdd_connected ht hc (by omega) hi_lt
       by_cases hilast : i.1 + 1 = m
       · have hsub0 : t - 3 - (i.1 + 1) = 0 := by omega
         simp only [hsub0, List.range_zero, List.flatMap_nil, List.append_nil]
-        exact hbirth_conn
+        exact hbirth_conn hi0
       · have hblks := hblocks_conn (m - (i.1 + 1)) (by omega) le_rfl
         -- Birth exits at `(y_out, blockX (i.1 + 1))` where `r_next = (wireOrder (i.1 + 1)).idxOf i.1 = i.1`!
         have hr_eq : (wireOrder (i.1 + 1)).idxOf i.1 = i.1 := by
@@ -1649,13 +1639,13 @@ private lemma crossedBranchCoords_connected {t c : ℕ} (ht : 5 ≤ t)
           · have hodd' : (i.1 + 1) % 2 = 1 := by omega
             simp only [hodd, hodd', ↓reduceIte, flipCoords, List.mem_map]
             exact ⟨(2 * t - 2 - i.1, blockX (i.1 + 1)), hv_mem, Prod.ext (by omega) rfl⟩
-        refine isConnectedSet_map_append hbirth_conn hblks hbirth_exit hent_in ?_
+        refine isConnectedSet_map_append (hbirth_conn hi0) hblks hbirth_exit hent_in ?_
         have hxlt : blockX (i.1 + 1) + 1 < 3 * c + 1 := by
-          have h1 : blockX (i.1 + 1 + 1) ≤ blockX m := blockX_mono (by omega)
-          rw [blockX_succ] at h1
-          have h2 : blockX m = 3 * c₀ := rfl; omega
+          have h1 : blockX (i.1 + 1 + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
+          rw [blockX_succ] at h1; omega
         exact crossedGrid_adj_horiz (by split_ifs <;> omega) hxlt
   · rw [dite_eq_right hi_lt]
+    clear hc
     by_cases him : i.1 = t - 3
     · rw [ite_eq_left him]
       have hbase : (crossedGrid c (2 * t)).IsConnectedSet
@@ -1683,8 +1673,8 @@ private lemma crossedBranchCoords_connected {t c : ℕ} (ht : 5 ≤ t)
             by_cases hcond : 2 ≤ n ∧ n % 2 = 0
             · rw [ite_eq_left hcond]
               have hxn : blockX n + 1 < W := by
-                have h1 : blockX (n + 1) ≤ blockX m := blockX_mono (by omega)
-                rw [blockX_succ] at h1; have h2 : blockX m = 3 * c₀ := rfl; omega
+                have h1 : blockX (n + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
+                rw [blockX_succ] at h1; omega
               have hp_h : (0, blockX n + 1) ∈ (hSeg 0 0 (W - 1) ++ vSeg 0 1 (H - 2)) ++
                   (List.range n).flatMap (fun b => if 2 ≤ b ∧ b % 2 = 0 then vSeg (blockX b + 1) 1 (t - 2) else []) :=
                 List.mem_append_left _ (List.mem_append_left _
@@ -1730,8 +1720,8 @@ private lemma crossedBranchCoords_connected {t c : ℕ} (ht : 5 ≤ t)
               by_cases hcond : 1 ≤ n ∧ n % 2 = 1
               · rw [ite_eq_left hcond]
                 have hxn : blockX n + 1 < W := by
-                  have h1 : blockX (n + 1) ≤ blockX m := blockX_mono (by omega)
-                  rw [blockX_succ] at h1; have h2 : blockX m = 3 * c₀ := rfl; omega
+                  have h1 : blockX (n + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
+                  rw [blockX_succ] at h1; omega
                 have hp_h : (H - 1, blockX n + 1) ∈ hSeg (H - 1) 0 (W - 1) ++
                     (List.range n).flatMap (fun b => if 1 ≤ b ∧ b % 2 = 1 then vSeg (blockX b + 1) (t + 1) (H - 2) else []) :=
                   List.mem_append_left _ ((mem_hSeg_iff (p := (H - 1, blockX n + 1)) (Nat.zero_le _)).mpr ⟨rfl, Nat.zero_le _, by omega⟩)
@@ -1770,19 +1760,13 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
     ∃ p ∈ crossedBranchCoords t c i, ∃ q ∈ crossedBranchCoords t c j,
       (crossedGrid c (2 * t)).adj.Adj
         (crossedGridVertex c p.1 p.2) (crossedGridVertex c q.1 q.2) := by
+  obtain ⟨_, _, _, hc_pos, hbm_c⟩ := c0_bounds ht hc
+  clear hc
   set m := t - 3 with hm_def
-  set c₀ := m * (m - 1) / 2 with hc₀_def
   set W := 3 * c + 1 with hW_def
   set H := 2 * t with hH_def
-  have hc₀_pos : 1 ≤ c₀ := by
-    have h1 : 2 ≤ m := by omega
-    have h2 : 1 ≤ m - 1 := by omega
-    have h3 : 2 ≤ m * (m - 1) := Nat.mul_le_mul h1 h2; omega
   by_cases hj_lt : j.1 < m
   · -- Case 1: Both `i < j < m` are inner wires!
-    -- In block `b = j.1`, wire `i` traverses step `s = j.1 - 1 - r` (`k = blockX j.1 / 3 + s`)
-    -- and touches `(t - 1, 3k + 1)` (if `j` odd) or `(t, 3k + 1)` (if `j` even), horizontally
-    -- adjacent to wire `j`'s weave vertex `(t - 1, 3k + 2)` (if `j` odd) or `(t, 3k + 2)` (if `j` even)!
     set b := j.1
     set r := (wireOrder b).idxOf i.1
     have hi_mem : i.1 ∈ wireOrder b := mem_wireOrder_iff.mpr hij
@@ -1792,9 +1776,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
     set k := blockX b / 3 + s
     have hxb_div : 3 * (blockX b / 3) = blockX b := by unfold blockX; omega
     have hxbn_eq : blockX (b + 1) = blockX b + 3 * b := blockX_succ b
-    have hxbn_le : blockX (b + 1) ≤ 3 * c := by
-      have h1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-      have h2 : blockX m = 3 * c₀ := rfl; omega
+    have hxbn_le : blockX (b + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
     have hp_odd : (t - 1, 3 * k + 1) ∈ wireBlockOdd t b s (if b + 1 = m then W - 2 else blockX (b + 1)) := by
       simp only [wireBlockOdd, List.mem_append]
       left; left; right
@@ -1874,7 +1856,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
               simp only [hi0, hodd, ↓reduceIte]
               unfold newWireOdd; dsimp only; rw [ite_eq_right (by omega : ¬ i.1 + 1 < t - 3)]
               apply List.mem_append_left; apply List.mem_append_right
-              have hxbn_c0 : blockX (i.1 + 1) = 3 * c₀ := by rw [hilast]; rfl
+              have hxbn_le : blockX (i.1 + 1) ≤ 3 * c := by rw [hilast]; exact hbm_c
               rw [mem_hSeg_iff (by omega)]
               exact ⟨rfl, by omega, le_rfl⟩
             · rw [hTop]
@@ -1897,9 +1879,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
               exact nodup_getElem_inj (wireOrder_nodup b) hidx_lt hlt_len
                 ((List.getElem_idxOf hidx_lt).trans hget.symm)
             have hxb_div : 3 * (blockX b / 3) = blockX b := by unfold blockX; omega
-            have hxbn_le : blockX (b + 1) ≤ 3 * c := by
-              have h1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-              have h2 : blockX m = 3 * c₀ := rfl; omega
+            have hxbn_le : blockX (b + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
             have := blockX_succ b
             refine ⟨(1, blockX b + 2), ?_, (0, blockX b + 2), ?_,
               (crossedGrid_adj_vert_nonseam (by omega) (by omega) (by omega)).symm⟩
@@ -1923,9 +1903,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
           have hi2 : 2 ≤ i.1 := by omega
           have hiev : i.1 % 2 = 0 := by omega
           have hxb_div : 3 * (blockX i.1 / 3) = blockX i.1 := by unfold blockX; omega
-          have hxbn_le : blockX (i.1 + 1) ≤ 3 * c := by
-            have h1 : blockX (i.1 + 1) ≤ blockX m := blockX_mono (by omega)
-            have h2 : blockX m = 3 * c₀ := rfl; omega
+          have hxbn_le : blockX (i.1 + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
           have := blockX_succ i.1
           refine ⟨(t - 1, blockX i.1 + 1), ?_, (t - 2, blockX i.1 + 1), ?_, ?_⟩
           · unfold crossedBranchCoords; dsimp only; rw [dite_eq_left hi_lt]
@@ -1979,9 +1957,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
           · -- Odd `i ≥ 1`: `(t, blockX i + 1)` in birth of `i`, adjacent to `(t + 1, blockX i + 1)` on `Outer_Bot`'s finger `i`!
             have hi0 : i.1 ≠ 0 := by omega
             have hxb_div : 3 * (blockX i.1 / 3) = blockX i.1 := by unfold blockX; omega
-            have hxbn_le : blockX (i.1 + 1) ≤ 3 * c := by
-              have h1 : blockX (i.1 + 1) ≤ blockX m := blockX_mono (by omega)
-              have h2 : blockX m = 3 * c₀ := rfl; omega
+            have hxbn_le : blockX (i.1 + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
             have := blockX_succ i.1
             refine ⟨(t, blockX i.1 + 1), ?_, (t + 1, blockX i.1 + 1), ?_,
               crossedGrid_adj_vert_nonseam (by omega) (by omega) (by omega)⟩
@@ -2017,7 +1993,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
                 refine ⟨(t - 1, W - 2), ?_, Prod.ext (by omega) rfl⟩
                 unfold newWireOdd; dsimp only; rw [ite_eq_right (by omega : ¬ i.1 + 1 < t - 3)]
                 apply List.mem_append_left; apply List.mem_append_right
-                have hxbn_c0 : blockX (i.1 + 1) = 3 * c₀ := by rw [hilast]; rfl
+                have hxbn_le : blockX (i.1 + 1) ≤ 3 * c := by rw [hilast]; exact hbm_c
                 rw [mem_hSeg_iff (by omega)]
                 exact ⟨rfl, by omega, le_rfl⟩
               · rw [hBot]
@@ -2040,9 +2016,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
                   exact nodup_getElem_inj (wireOrder_nodup b) hidx_lt hlt_len
                     ((List.getElem_idxOf hidx_lt).trans hget.symm)
               have hxb_div : 3 * (blockX b / 3) = blockX b := by unfold blockX; omega
-              have hxbn_le : blockX (b + 1) ≤ 3 * c := by
-                have h1 : blockX (b + 1) ≤ blockX m := blockX_mono (by omega)
-                have h2 : blockX m = 3 * c₀ := rfl; omega
+              have hxbn_le : blockX (b + 1) ≤ 3 * c := le_trans (blockX_mono (by omega)) hbm_c
               have := blockX_succ b
               refine ⟨(H - 2, blockX b + 2), ?_, (H - 1, blockX b + 2), ?_, ?_⟩
               · unfold crossedBranchCoords; dsimp only; rw [dite_eq_left hi_lt]
@@ -2089,7 +2063,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
             by_cases hilast : i.1 + 1 = m
             · -- Last wire `i = m - 1`: hits `(t - 1, W - 2)` (odd) or `(t, W - 2)` (even)!
               have hi0 : i.1 ≠ 0 := by omega
-              have hxbn_c0 : blockX (i.1 + 1) = 3 * c₀ := by rw [hilast]; rfl
+              have hxbn_le : blockX (i.1 + 1) ≤ 3 * c := by rw [hilast]; exact hbm_c
               by_cases hodd : i.1 % 2 = 1
               · refine ⟨(t - 1, W - 2), ?_, (t - 1, W - 1), ?_, ?_⟩
                 · unfold crossedBranchCoords; dsimp only; rw [dite_eq_left hi_lt]
@@ -2120,7 +2094,7 @@ private lemma crossedBranchCoords_adj {t c : ℕ} (ht : 5 ≤ t)
               set s := b - 1 - r
               have hxb_div : 3 * (blockX b / 3) = blockX b := by unfold blockX; omega
               have hxbn_eq : blockX (b + 1) = blockX b + 3 * b := blockX_succ b
-              have hxbn_c0 : blockX (b + 1) = 3 * c₀ := by rw [hbm_eq]; rfl
+              have hxbn_le : blockX (b + 1) ≤ 3 * c := by rw [hbm_eq]; exact hbm_c
               have h3k2_le : 3 * (blockX b / 3 + s) + 2 ≤ W - 2 := by omega
               by_cases hodd : b % 2 = 1
               · refine ⟨(H - 2 - s, W - 2), ?_, (H - 2 - s, W - 1), ?_, ?_⟩
@@ -2203,17 +2177,12 @@ public lemma crossedBranchCoords_coverage {t c : ℕ} (ht : 5 ≤ t)
     (∀ col < 3 * c + 1, (2 * t - 1, col) ∈ crossedBranchCoords t c x) ∨
     (∃ S : Finset (Fin (2 * t)), t ≤ S.card ∧
       ∀ y ∈ S, ∃ col < 3 * c + 1, (y.1, col) ∈ crossedBranchCoords t c x) := by
+  have hc' : (t - 3) * (t - 3 - 1) / 2 ≤ c := by simpa [show t - 3 - 1 = t - 4 by omega] using hc
+  obtain ⟨hc₀_pos, _, _, hc_pos, hbm_c⟩ := c0_bounds ht hc'
+  clear hc
   set m := t - 3 with hm_def
-  set c₀ := m * (m - 1) / 2 with hc₀_def
   set W := 3 * c + 1 with hW_def
   set H := 2 * t with hH_def
-  have hc' : c₀ ≤ c := by
-    rw [hc₀_def, hm_def]
-    simpa [show t - 3 - 1 = t - 4 by omega] using hc
-  have hc₀_pos : 1 ≤ c₀ := by
-    have h1 : 2 ≤ m := by omega
-    have h2 : 1 ≤ m - 1 := by omega
-    have h3 : 2 ≤ m * (m - 1) := Nat.mul_le_mul h1 h2; omega
   -- Helper: a consecutive interval `[lo, hi]` (`lo ≤ hi < 2*t`, `hi + 1 - lo ≥ t`) gives a `Finset (Fin (2*t))` of size `≥ t`.
   have hinterval_rows : ∀ (lo hi : ℕ), lo ≤ hi → hi < 2 * t → t ≤ hi + 1 - lo →
       (∀ y, lo ≤ y → y ≤ hi → ∃ col < W, (y, col) ∈ crossedBranchCoords t c x) →
@@ -2242,28 +2211,30 @@ public lemma crossedBranchCoords_coverage {t c : ℕ} (ht : 5 ≤ t)
     · by_cases hlast : x.1 + 1 = m
       · -- Last inner wire `x = m - 1`: pillar hits `t + 1` consecutive rows!
         have hx0 : x.1 ≠ 0 := by omega
-        have hxpil_lt : (if t = 5 then 3 else 3 * (c₀ - 1)) < W := by
-          split_ifs with ht5
-          · omega
-          · omega
+        have hxpil_lt : (if t = 5 then 3 else 3 * ((t - 3) * (t - 3 - 1) / 2 - 1)) < W := by
+          have hc'' : (t - 3) * (t - 3 - 1) / 2 ≤ c := hc'
+          have hpos : 1 ≤ (t - 3) * (t - 3 - 1) / 2 := hc₀_pos
+          generalize (t - 3) * (t - 3 - 1) / 2 = c₀ at hc'' hpos ⊢
+          split_ifs <;> omega
         by_cases hodd : x.1 % 2 = 1
         · refine hinterval_rows 2 (t + 2) (by omega) (by omega) (by omega) fun y hy1 hy2 => ?_
-          refine ⟨if t = 5 then 3 else 3 * (c₀ - 1), hxpil_lt, ?_⟩
+          refine ⟨if t = 5 then 3 else 3 * ((t - 3) * (t - 3 - 1) / 2 - 1), hxpil_lt, ?_⟩
           unfold crossedBranchCoords; dsimp only; rw [dite_eq_left hx_lt]
           apply List.mem_append_left; simp only [hx0, hodd, ↓reduceIte]
           unfold newWireOdd; dsimp only; rw [ite_eq_right (by omega : ¬ x.1 + 1 < t - 3)]
           apply List.mem_append_right; rw [ite_eq_left hw]
           exact (mem_vSeg_iff (by omega)).mpr ⟨hy1, hy2, rfl⟩
         · refine hinterval_rows (t - 3) (2 * t - 3) (by omega) (by omega) (by omega) fun y hy1 hy2 => ?_
-          refine ⟨if t = 5 then 3 else 3 * (c₀ - 1), hxpil_lt, ?_⟩
+          refine ⟨if t = 5 then 3 else 3 * ((t - 3) * (t - 3 - 1) / 2 - 1), hxpil_lt, ?_⟩
           unfold crossedBranchCoords; dsimp only; rw [dite_eq_left hx_lt]
           apply List.mem_append_left; simp only [hx0, hodd, ↓reduceIte, flipCoords, List.mem_map]
-          refine ⟨(2 * t - 1 - y, if t = 5 then 3 else 3 * (c₀ - 1)), ?_, Prod.ext (by omega) rfl⟩
+          refine ⟨(2 * t - 1 - y, if t = 5 then 3 else 3 * ((t - 3) * (t - 3 - 1) / 2 - 1)), ?_, Prod.ext (by omega) rfl⟩
           unfold newWireOdd; dsimp only; rw [ite_eq_right (by omega : ¬ x.1 + 1 < t - 3)]
           apply List.mem_append_right; rw [ite_eq_left hw]
           exact (mem_vSeg_iff (by omega)).mpr ⟨by omega, by omega, rfl⟩
       · -- Inner wire `x < m - 1`: in block `b = m - 1`, hits all rows `[1 + r .. 2t - 2 - s]` (or flipped `[1 + s .. 2t - 2 - r]`),
         -- length `2t - 2 - (r + s) = 2t - 2 - (b - 1) = t + 3 ≥ t`!
+        clear hc' hc₀_pos
         set b := m - 1
         set r := (wireOrder b).idxOf x.1
         have hr_lt : r < b := by
@@ -2273,7 +2244,7 @@ public lemma crossedBranchCoords_coverage {t c : ℕ} (ht : 5 ≤ t)
         set k := blockX b / 3 + s
         have hxb_div : 3 * (blockX b / 3) = blockX b := by unfold blockX; omega
         have hxbn_eq : blockX (b + 1) = blockX b + 3 * b := blockX_succ b
-        have hxbn_c0 : blockX (b + 1) = 3 * c₀ := by rw [show b + 1 = m by omega]; rfl
+        have hxbn_le : blockX (b + 1) ≤ 3 * c := by rw [show b + 1 = m by omega]; exact hbm_c
         have hmem_odd : ∀ y, 1 + r ≤ y → y ≤ 2 * t - 2 - s →
             ∃ col < W, (y, col) ∈ wireBlockOdd t b s (if b + 1 = m then W - 2 else blockX (b + 1)) := by
           intro y hy1 hy2
@@ -2302,7 +2273,8 @@ public lemma crossedBranchCoords_coverage {t c : ℕ} (ht : 5 ≤ t)
           have hbeq : x.1 + 1 + (b - (x.1 + 1)) = b := by omega
           simp only [hbeq, hodd, ↓reduceIte, flipCoords, List.mem_map]
           exact ⟨(2 * t - 1 - y, col), hp, Prod.ext (by omega) rfl⟩
-    · by_cases hxm : x.1 = m
+    · clear hc' hc₀_pos
+      by_cases hxm : x.1 = m
       · -- `Outer_Top`: col `0` hits rows `1 .. 2t - 2` (`2t - 2 ≥ t` rows)!
         refine hinterval_rows 1 (2 * t - 2) (by omega) (by omega) (by omega) fun y hy1 hy2 => ?_
         refine ⟨0, by omega, ?_⟩

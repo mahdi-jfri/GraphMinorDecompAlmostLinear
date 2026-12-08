@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Defs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Tree branches and adhesion separation

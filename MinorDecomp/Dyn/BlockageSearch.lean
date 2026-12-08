@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.ClosureQuery
 public import MinorDecomp.Dyn.Exploration
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Blockage Search, Claims A.8 and A.10 (`[Dyn2023, §4.4, App. A.3]`)

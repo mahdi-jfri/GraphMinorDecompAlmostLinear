@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131EmitEncode
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Generic Linear-Time Counting-Sort Bucketing (`bucketByOwner`) for Lemma 13.1

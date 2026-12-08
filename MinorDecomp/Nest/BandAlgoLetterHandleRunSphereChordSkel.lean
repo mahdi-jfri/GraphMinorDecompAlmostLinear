@@ -10,6 +10,9 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleMod
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Leaf `lhRunSphChordSkel`: Corners, Offsets, and Flat Edges of the Octagon Prism
@@ -738,27 +741,27 @@ public theorem lhRunSphChordSkel_ring8Lists_meets {w : ℕ} {p : Program} {idx :
     (hw1 : 1 < 2 ^ w) (hBase : bandLetterHandleMod.Placed p idx) :
     Meets w p (idx "lhRing8Lists") ((lhRing8ListsSpec w).withCost fun inp _ =>
       lhRing8ListsCost inp.x) := by
-  have hGL := bandLetterHandleMod_sub_placed hBase (m := lhGlueMod) (by simp [lhFixedMods])
-  have hGC := bandLetterHandleMod_sub_placed hBase (m := lcGlueChordsMod) (by simp [lhFixedMods])
-  have hBC := bandLetterHandleMod_sub_placed hBase (m := bandCropMod) (by simp [lhFixedMods])
-  have hfi := cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl))
-  have hmm := lcMinMax_meets (w := w) (hGC.get (n := "lcMinMax") (by simp [lcGlueChordsMod]; rfl))
+  have hGL := bandLetterHandleMod_sub_placed hBase (m := lhGlueMod) (by mem_step)
+  have hGC := bandLetterHandleMod_sub_placed hBase (m := lcGlueChordsMod) (by mem_step)
+  have hBC := bandLetterHandleMod_sub_placed hBase (m := bandCropMod) (by mem_step)
+  have hfi := cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx")
+  have hmm := lcMinMax_meets (w := w) (get_proc hGC "lcMinMax")
   have hcr := lcGlueChordsMod_copyRevSlice_meets (w := w) hGC
-  have hcs := lcCopySlice_meets (hGC.get (n := "lcCopySlice") (by simp [lcGlueChordsMod]; rfl)) hcr
-  have hc3 := lcCopySlice3_meets (hGC.get (n := "lcCopySlice3") (by simp [lcGlueChordsMod]; rfl)) hcs
-  have hfm := lhFindMinMax_meets (hGL.get (n := "lhFindMinMax") (by simp [lhGlueMod]; rfl)) hfi hmm
+  have hcs := lcCopySlice_meets (get_proc hGC "lcCopySlice") hcr
+  have hc3 := lcCopySlice3_meets (get_proc hGC "lcCopySlice3") hcs
+  have hfm := lhFindMinMax_meets (get_proc hGL "lhFindMinMax") hfi hmm
   have hcor := lhRing8CornersProc_meets
-    (hGL.get (n := "lhRing8CornersProc") (by simp [lhGlueMod]; rfl)) hfm
+    (get_proc hGL "lhRing8CornersProc") hfm
   have hinn := lhRing8InnerEdges_meets
-    (hGL.get (n := "lhRing8InnerEdges") (by simp [lhGlueMod]; rfl)) hcs
+    (get_proc hGL "lhRing8InnerEdges") hcs
   have hrad := lhRing8RadialEdges_meets
-    (hGL.get (n := "lhRing8RadialEdges") (by simp [lhGlueMod]; rfl)) hcs
+    (get_proc hGL "lhRing8RadialEdges") hcs
   have ho03 := lhRing8Outer03_meets
-    (hGL.get (n := "lhRing8Outer03") (by simp [lhGlueMod]; rfl)) hc3
+    (get_proc hGL "lhRing8Outer03") hc3
   have ho47 := lhRing8Outer47_meets
-    (hGL.get (n := "lhRing8Outer47") (by simp [lhGlueMod]; rfl)) hc3
+    (get_proc hGL "lhRing8Outer47") hc3
   exact lhRing8Lists_meets
-    (hGL.get (n := "lhRing8Lists") (by simp [lhGlueMod]; rfl)) hcor hinn ho03 ho47 hrad
+    (get_proc hGL "lhRing8Lists") hcor hinn ho03 ho47 hrad
 
 /-- **Module verification of `lhRunSphChordSkelMod`:** in any placement of `lhRunSphChordSkelMod`
 whose `"lhRing8Lists"` agrees with a placement of `bandLetterHandleMod`, `"lhRunSphChordSkel"`
@@ -771,18 +774,18 @@ public theorem lhRunSphChordSkelMod_meets {w : ℕ} {p : Program} {idx idxBase :
       lhRunSphChordSkelCost x.idx x.st) := by
   by_cases hw1 : 1 < 2 ^ w
   · have hpb := lhRunSphChordSkelPackBanks_meets (w := w)
-      (hpl.get (n := "lhRunSphChordSkelPackBanks") (by simp [lhRunSphChordSkelMod]; rfl))
+      (get_proc hpl "lhRunSphChordSkelPackBanks")
     have hpc := lhRunSphChordSkelPackChords_meets (w := w)
-      (hpl.get (n := "lhRunSphChordSkelPackChords") (by simp [lhRunSphChordSkelMod]; rfl))
+      (get_proc hpl "lhRunSphChordSkelPackChords")
     have hsh := lhRunSphChordSkelShift_meets (w := w)
-      (hpl.get (n := "lhRunSphChordSkelShift") (by simp [lhRunSphChordSkelMod]; rfl))
+      (get_proc hpl "lhRunSphChordSkelShift")
     have hr8 : Meets w p (idx "lhRing8Lists") ((lhRing8ListsSpec w).withCost fun inp _ =>
         lhRing8ListsCost inp.x) := by
       rw [hExt]; exact lhRunSphChordSkel_ring8Lists_meets hw1 hBase
     exact lhRunSphChordSkel_meets
-      (hpl.get (n := "lhRunSphChordSkel") (by simp [lhRunSphChordSkelMod]; rfl))
+      (get_proc hpl "lhRunSphChordSkel")
       hpb hpc hr8 hsh
-  · have hproc := hpl.get (n := "lhRunSphChordSkel") (by simp [lhRunSphChordSkelMod]; rfl)
+  · have hproc := get_proc hpl "lhRunSphChordSkel"
     sep_enter x with _ _ _ _ _ _ _ _ _ hw128
     wr_omega
 

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoStripRectRunCutLem
 public import MinorDecomp.Nest.BandAlgoPlanarCertBand
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the filter of the cells of the rectangle of a strip
@@ -28,7 +29,7 @@ needs.
 
 namespace MinorDecomp
 
-open MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+open MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram MinorDecomp.LetterKind
 
 public section
 
@@ -133,8 +134,8 @@ theorem MrimH_F (h : BandStripFacts x) (g : x.Guards) :
   exact (rimFold_spec_ext hval cf.hsites4 cf.hSst.2.1 hrc).1
 
 /-- The side of the rectangle has a word for each flag of the boundary cycle map. -/
-theorem sideG_length (g : x.Guards) : (sideG g).length = (x.MrimH g.hOut g.hftr).F :=
-  lcSideMaskDet_length _ _ _
+theorem sideG_length (g : x.Guards) : (sideG g).length = (x.MrimH g.hOut g.hftr).F := by
+  simp [sideG, lcSideMaskDet]
 
 /-- The new numbers of the flags have a word for each flag of the boundary cycle map. -/
 theorem otnG_length (g : x.Guards) : (otnG g).length = (x.MrimH g.hOut g.hftr).F :=

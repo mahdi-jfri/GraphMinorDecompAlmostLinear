@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108PasteChain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The result of the two pastes is an answer of the parent

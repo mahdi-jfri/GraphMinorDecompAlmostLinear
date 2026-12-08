@@ -1,7 +1,7 @@
 module
 
-public import MinorDecomp.Lean.TangleUnbrAlgoScanEnum
-import MinorDecomp.Lean.TangleUnbrAlgoScanCost
+public import MinorDecomp.Lean.TangleUnbrAlgoScanCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Passing enumerated candidates to the scan in Lemma 11.4

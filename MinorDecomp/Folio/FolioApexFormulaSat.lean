@@ -8,6 +8,7 @@ public import MinorDecomp.Folio.FolioApexFormulaDefs
 public import MinorDecomp.Folio.DiskFlpszBridge
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Semantics of Apex-or-Folio MSO₂ Combinators (`FolioApexFormulaSat`)
@@ -97,29 +98,42 @@ theorem sat_adj' {numColors : ℕ} {C : ColoredGraph numColors} {env : MSO2Formu
   · rintro ⟨hne, he⟩
     exact ⟨hne, s(env.vEnv x, env.vEnv y), he, Sym2.mem_mk_left _ _, Sym2.mem_mk_right _ _⟩
 
-theorem sat_exVRange {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ} :
-    ∀ (k : ℕ) (env : MSO2Formula.Env) (φ : MSO2Formula numColors),
-      (exVRange base k φ).Sat C env ↔
-        ∃ f : Fin k → ℕ, (∀ i, f i < C.n) ∧
-          φ.Sat C { env with vEnv := fun v =>
-            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.vEnv v }
-  | 0, env, φ => by
-    simp only [exVRange]
+private theorem sat_exRange_aux {α : Type*} {numColors : ℕ} {C : ColoredGraph numColors}
+    (exRange : ℕ → ℕ → MSO2Formula numColors → MSO2Formula numColors)
+    (get : MSO2Formula.Env → ℕ → α)
+    (set : MSO2Formula.Env → (ℕ → α) → MSO2Formula.Env)
+    (P : α → Prop)
+    (hget_set : ∀ env g, get (set env g) = g)
+    (hset_get : ∀ env, set env (get env) = env)
+    (hset_set : ∀ env g₁ g₂, set (set env g₁) g₂ = set env g₂)
+    (hzero : ∀ base env φ, (exRange base 0 φ).Sat C env ↔ φ.Sat C env)
+    (hsucc : ∀ base k env φ, (exRange base (k + 1) φ).Sat C env ↔
+      ∃ a, P a ∧ (exRange (base + 1) k φ).Sat C (set env (Function.update (get env) base a))) :
+    ∀ {base : ℕ} (k : ℕ) (env : MSO2Formula.Env) (φ : MSO2Formula numColors),
+      (exRange base k φ).Sat C env ↔
+        ∃ f : Fin k → α, (∀ i, P (f i)) ∧
+          φ.Sat C (set env fun v =>
+            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else get env v)
+  | base, 0, env, φ => by
+    rw [hzero]
     constructor
     · intro h
       refine ⟨Fin.elim0, fun i => Fin.elim0 i, ?_⟩
-      convert h using 2; funext v; simp
+      convert h using 2
+      exact (congrArg (set env) (funext fun v => by simp)).trans (hset_get env)
     · rintro ⟨_, _, h⟩
-      convert h using 2; funext v; simp
-  | k + 1, env, φ => by
-    simp only [exVRange, MSO2Formula.Sat, sat_exVRange (base := base + 1) k]
+      convert h using 2
+      exact (hset_get env).symm.trans (congrArg (set env) (funext fun v => by simp))
+  | base, k + 1, env, φ => by
+    rw [hsucc]
+    simp only [sat_exRange_aux exRange get set P hget_set hset_get hset_set hzero hsucc
+      (base := base + 1) k, hget_set, hset_set]
     constructor
     · rintro ⟨a, ha, f, hf, hsat⟩
-      let g : Fin (k + 1) → ℕ := fun i =>
+      let g : Fin (k + 1) → α := fun i =>
         if h : i.1 = 0 then a else f ⟨i.1 - 1, by wr_omega⟩
       refine ⟨g, fun i => by dsimp only [g]; split_ifs; exact ha; exact hf _, ?_⟩
-      convert hsat using 2
-      funext v
+      convert hsat using 2; congr 1; funext v
       by_cases hv : v = base
       · subst hv; simp [g]
       · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
@@ -127,89 +141,42 @@ theorem sat_exVRange {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ}
         · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | wr_omega
     · rintro ⟨g, hg, hsat⟩
       refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by wr_omega⟩, fun i => hg _, ?_⟩
-      convert hsat using 2
-      funext v
+      convert hsat using 2; congr 1; funext v
       by_cases hv : v = base
       · subst hv; simp
       · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
         · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; wr_omega)) | wr_omega
         · split_ifs <;> first | exact Function.update_of_ne hv _ _ | wr_omega
+
+theorem sat_exVRange {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ} :
+    ∀ (k : ℕ) (env : MSO2Formula.Env) (φ : MSO2Formula numColors),
+      (exVRange base k φ).Sat C env ↔
+        ∃ f : Fin k → ℕ, (∀ i, f i < C.n) ∧
+          φ.Sat C { env with vEnv := fun v =>
+            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.vEnv v } :=
+  sat_exRange_aux exVRange (·.vEnv) (fun e g => { e with vEnv := g }) (· < C.n)
+    (fun _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
+    (fun _ _ _ => Iff.rfl) (fun _ _ _ _ => Iff.rfl)
 
 theorem sat_exVSRange' {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ} :
     ∀ (k : ℕ) (env : MSO2Formula.Env) (φ : MSO2Formula numColors),
       (exVSRange base k φ).Sat C env ↔
         ∃ f : Fin k → Finset ℕ, (∀ i, f i ⊆ Finset.range C.n) ∧
           φ.Sat C { env with vsEnv := fun v =>
-            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.vsEnv v }
-  | 0, env, φ => by
-    simp only [exVSRange]
-    constructor
-    · intro h
-      refine ⟨Fin.elim0, fun i => Fin.elim0 i, ?_⟩
-      convert h using 2; funext v; simp
-    · rintro ⟨_, _, h⟩
-      convert h using 2; funext v; simp
-  | k + 1, env, φ => by
-    simp only [exVSRange, MSO2Formula.Sat, sat_exVSRange' (base := base + 1) k]
-    constructor
-    · rintro ⟨S, hS, f, hf, hsat⟩
-      let g : Fin (k + 1) → Finset ℕ := fun i =>
-        if h : i.1 = 0 then S else f ⟨i.1 - 1, by wr_omega⟩
-      refine ⟨g, fun i => by dsimp only [g]; split_ifs; exact hS; exact hf _, ?_⟩
-      convert hsat using 2
-      funext v
-      by_cases hv : v = base
-      · subst hv; simp [g]
-      · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | (dsimp only [g]; split_ifs <;> first | wr_omega | exact congrArg f (Fin.ext (by dsimp; wr_omega))) | wr_omega
-        · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | wr_omega
-    · rintro ⟨g, hg, hsat⟩
-      refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by wr_omega⟩, fun i => hg _, ?_⟩
-      convert hsat using 2
-      funext v
-      by_cases hv : v = base
-      · subst hv; simp
-      · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; wr_omega)) | wr_omega
-        · split_ifs <;> first | exact Function.update_of_ne hv _ _ | wr_omega
+            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.vsEnv v } :=
+  sat_exRange_aux exVSRange (·.vsEnv) (fun e g => { e with vsEnv := g }) (· ⊆ Finset.range C.n)
+    (fun _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
+    (fun _ _ _ => Iff.rfl) (fun _ _ _ _ => Iff.rfl)
 
 theorem sat_exESRange {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ} :
     ∀ (k : ℕ) (env : MSO2Formula.Env) (φ : MSO2Formula numColors),
       (exESRange base k φ).Sat C env ↔
         ∃ f : Fin k → Finset (Sym2 ℕ), (∀ i, f i ⊆ C.edges) ∧
           φ.Sat C { env with esEnv := fun v =>
-            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.esEnv v }
-  | 0, env, φ => by
-    simp only [exESRange]
-    constructor
-    · intro h
-      refine ⟨Fin.elim0, fun i => Fin.elim0 i, ?_⟩
-      convert h using 2; funext v; simp
-    · rintro ⟨_, _, h⟩
-      convert h using 2; funext v; simp
-  | k + 1, env, φ => by
-    simp only [exESRange, MSO2Formula.Sat, sat_exESRange (base := base + 1) k]
-    constructor
-    · rintro ⟨S, hS, f, hf, hsat⟩
-      let g : Fin (k + 1) → Finset (Sym2 ℕ) := fun i =>
-        if h : i.1 = 0 then S else f ⟨i.1 - 1, by wr_omega⟩
-      refine ⟨g, fun i => by dsimp only [g]; split_ifs; exact hS; exact hf _, ?_⟩
-      convert hsat using 2
-      funext v
-      by_cases hv : v = base
-      · subst hv; simp [g]
-      · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | (dsimp only [g]; split_ifs <;> first | wr_omega | exact congrArg f (Fin.ext (by dsimp; wr_omega))) | wr_omega
-        · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | wr_omega
-    · rintro ⟨g, hg, hsat⟩
-      refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by wr_omega⟩, fun i => hg _, ?_⟩
-      convert hsat using 2
-      funext v
-      by_cases hv : v = base
-      · subst hv; simp
-      · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; wr_omega)) | wr_omega
-        · split_ifs <;> first | exact Function.update_of_ne hv _ _ | wr_omega
+            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.esEnv v } :=
+  sat_exRange_aux exESRange (·.esEnv) (fun e g => { e with esEnv := g }) (· ⊆ C.edges)
+    (fun _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
+    (fun _ _ _ => Iff.rfl) (fun _ _ _ _ => Iff.rfl)
 
 theorem sat_vAvoidsColors {numColors : ℕ} {C : ColoredGraph numColors} {env : MSO2Formula.Env}
     {k : ℕ} {hk : k ≤ numColors} {v : ℕ} :
@@ -251,44 +218,56 @@ theorem sat_vAdjSetAt {numColors : ℕ} {C : ColoredGraph numColors} {env : MSO2
   simp only [vAdjSetAt, MSO2Formula.Sat, sat_adj', Function.update_self, Function.update_of_ne hne.symm]
   exact ⟨fun ⟨w, _, hw, ha⟩ => ⟨w, hw, ha⟩, fun ⟨w, hw, ha⟩ => ⟨w, Finset.mem_range.mp (hS hw), hw, ha⟩⟩
 
-theorem sat_vConnectedAt {numColors : ℕ} {C : ColoredGraph numColors} {env : MSO2Formula.Env}
-    {vt₁ vt₂ vst X : ℕ} (h12 : vt₁ ≠ vt₂) (hSX : vst ≠ X) (hX : env.vsEnv X ⊆ Finset.range C.n) :
-    (vConnectedAt vt₁ vt₂ vst X).Sat C env ↔ (C.adj.induce (env.vsEnv X : Set ℕ)).Connected := by
+private theorem sat_connected_cut_aux {numColors : ℕ} {C : ColoredGraph numColors}
+    {env : MSO2Formula.Env} {vt₁ vst X : ℕ} {G : SimpleGraph ℕ}
+    {adjSat : Finset ℕ → ℕ → ℕ → Prop}
+    (hSX : vst ≠ X) (hX : env.vsEnv X ⊆ Finset.range C.n)
+    (hadj : ∀ T ⊆ Finset.range C.n, ∀ u < C.n, ∀ v < C.n, adjSat T u v ↔ G.Adj u v) :
+    ((env.vsEnv X).Nonempty ∧
+      ¬ ∃ T ⊆ Finset.range C.n,
+        (vSubsetAt vt₁ vst X).Sat C { env with vsEnv := Function.update env.vsEnv vst T } ∧
+        (vNonemptyAt vt₁ vst).Sat C { env with vsEnv := Function.update env.vsEnv vst T } ∧
+        (∃ b < C.n, b ∈ Function.update env.vsEnv vst T X ∧ b ∉ T) ∧
+        ¬ ∃ u < C.n, ∃ v < C.n,
+          u ∈ T ∧ v ∈ Function.update env.vsEnv vst T X ∧ v ∉ T ∧ adjSat T u v) ↔
+    (G.induce (env.vsEnv X : Set ℕ)).Connected := by
   classical
   have hmem_upd : ∀ (T : Finset ℕ), Function.update env.vsEnv vst T X = env.vsEnv X := fun _ =>
     Function.update_of_ne hSX.symm _ _
-  simp only [vConnectedAt, MSO2Formula.Sat, sat_vNonemptyAt hX]
   constructor
   · rintro ⟨⟨v₀, hv₀⟩, hcut⟩
     refine { nonempty := ⟨⟨v₀, hv₀⟩⟩, preconnected := fun a b => ?_ }
     by_contra hnr
     let T : Finset ℕ := (env.vsEnv X).filter fun w =>
-      ∃ hw : w ∈ env.vsEnv X, (C.adj.induce (env.vsEnv X : Set ℕ)).Reachable a ⟨w, hw⟩
+      ∃ hw : w ∈ env.vsEnv X, (G.induce (env.vsEnv X : Set ℕ)).Reachable a ⟨w, hw⟩
     have hTX : T ⊆ env.vsEnv X := Finset.filter_subset _ _
     have hTsub : T ⊆ Finset.range C.n := hTX.trans hX
-    have hT_mem : ∀ w, w ∈ T ↔ ∃ hw : w ∈ env.vsEnv X, (C.adj.induce (env.vsEnv X : Set ℕ)).Reachable a ⟨w, hw⟩ := fun w => by
-      simp [T]
-    have haT : a.1 ∈ T := (hT_mem a.1).mpr ⟨a.2, SimpleGraph.Reachable.refl a⟩
-    have hbNotT : b.1 ∉ T := fun hbT => hnr ((hT_mem b.1).mp hbT).2
+    have hT_mem : ∀ w, w ∈ T ↔
+        ∃ hw : w ∈ env.vsEnv X, (G.induce (env.vsEnv X : Set ℕ)).Reachable a ⟨w, hw⟩ :=
+      fun w => by simp [T]
     refine hcut ⟨T, hTsub, ?_, ?_, ?_, ?_⟩
     · rw [sat_vSubsetAt (by simp [hTsub])]; simp only [Function.update_self, hmem_upd]; exact hTX
-    · rw [sat_vNonemptyAt (by simp [hTsub])]; simp only [Function.update_self]; exact ⟨a.1, haT⟩
-    · exact ⟨b.1, Finset.mem_range.mp (hX b.2), by simp [hmem_upd, hbNotT]⟩
-    · rintro ⟨u, _, v, _, huT, hvX, hvNotT, hadj⟩
-      simp only [Function.update_self, hmem_upd, sat_adj', Function.update_of_ne h12] at huT hvX hvNotT hadj
+    · rw [sat_vNonemptyAt (by simp [hTsub])]; simp only [Function.update_self]
+      exact ⟨a.1, (hT_mem a.1).mpr ⟨a.2, SimpleGraph.Reachable.refl a⟩⟩
+    · have hbNotT : b.1 ∉ T := fun h => hnr ((hT_mem b.1).mp h).2
+      exact ⟨b.1, Finset.mem_range.mp (hX b.2), by simp [hmem_upd, hbNotT]⟩
+    · rintro ⟨u, huC, v, hvC, huT, hvX, hvNotT, ha⟩
+      rw [hmem_upd] at hvX
+      have haG : G.Adj u v := (hadj T hTsub u huC v hvC).mp ha
       obtain ⟨huX, hreach⟩ := (hT_mem u).mp huT
-      exact hvNotT ((hT_mem v).mpr ⟨hvX, hreach.trans (show (C.adj.induce (env.vsEnv X : Set ℕ)).Adj ⟨u, huX⟩ ⟨v, hvX⟩ from hadj).reachable⟩)
+      exact hvNotT ((hT_mem v).mpr ⟨hvX, hreach.trans
+        (show (G.induce (env.vsEnv X : Set ℕ)).Adj ⟨u, huX⟩ ⟨v, hvX⟩ from haG).reachable⟩)
   · intro hconn
     obtain ⟨⟨v₀, hv₀⟩⟩ := hconn.nonempty
     refine ⟨⟨v₀, hv₀⟩, ?_⟩
     rintro ⟨T, hTsub, hsub, hne, ⟨b, _, hbX, hbNotT⟩, hnoEdge⟩
     rw [sat_vSubsetAt (by simp [hTsub])] at hsub; simp only [Function.update_self, hmem_upd] at hsub
     rw [sat_vNonemptyAt (by simp [hTsub])] at hne; simp only [Function.update_self] at hne
-    simp only [Function.update_self, hmem_upd] at hbX hbNotT
+    rw [hmem_upd] at hbX
     obtain ⟨a, haT⟩ := hne
     obtain ⟨w⟩ := hconn.preconnected ⟨a, hsub haT⟩ ⟨b, hbX⟩
-    have hex : ∀ {x y : (env.vsEnv X : Set ℕ)} (p : (C.adj.induce (env.vsEnv X : Set ℕ)).Walk x y),
-        x.1 ∈ T → y.1 ∉ T → ∃ u ∈ T, ∃ v ∈ env.vsEnv X, v ∉ T ∧ C.adj.Adj u v := by
+    have hex : ∀ {x y : (env.vsEnv X : Set ℕ)} (p : (G.induce (env.vsEnv X : Set ℕ)).Walk x y),
+        x.1 ∈ T → y.1 ∉ T → ∃ u ∈ T, ∃ v ∈ env.vsEnv X, v ∉ T ∧ G.Adj u v := by
       intro x y p
       induction p with
       | nil => intro hx hy; exact absurd hx hy
@@ -297,10 +276,19 @@ theorem sat_vConnectedAt {numColors : ℕ} {C : ColoredGraph numColors} {env : M
         by_cases hv : v.1 ∈ T
         · exact ih hv hy
         · exact ⟨u.1, hu, v.1, v.2, hv, huv⟩
-    obtain ⟨u, huT, v, hvX, hvNotT, hadj⟩ := hex w haT hbNotT
-    apply hnoEdge
-    exact ⟨u, Finset.mem_range.mp (hTsub huT), v, Finset.mem_range.mp (hX hvX),
-      by simp [huT, hvX, hvNotT, hmem_upd, sat_adj', Function.update_of_ne h12, hadj]⟩
+    obtain ⟨u, huT, v, hvX, hvNotT, haG⟩ := hex w haT hbNotT
+    have huC : u < C.n := Finset.mem_range.mp (hTsub huT)
+    have hvC : v < C.n := Finset.mem_range.mp (hX hvX)
+    exact hnoEdge ⟨u, huC, v, hvC, huT, by rw [hmem_upd]; exact hvX, hvNotT,
+      (hadj T hTsub u huC v hvC).mpr haG⟩
+
+theorem sat_vConnectedAt {numColors : ℕ} {C : ColoredGraph numColors} {env : MSO2Formula.Env}
+    {vt₁ vt₂ vst X : ℕ} (h12 : vt₁ ≠ vt₂) (hSX : vst ≠ X) (hX : env.vsEnv X ⊆ Finset.range C.n) :
+    (vConnectedAt vt₁ vt₂ vst X).Sat C env ↔ (C.adj.induce (env.vsEnv X : Set ℕ)).Connected := by
+  simp only [vConnectedAt, MSO2Formula.Sat, Function.update_self, Function.update_of_ne h12,
+    sat_vNonemptyAt hX]
+  exact sat_connected_cut_aux hSX hX fun _ _ _ _ _ _ => by
+    simp [sat_adj', Function.update_of_ne h12]
 
 /-! ## Section 2: Exact simple-path semantics (`sat_simplePathForm`) -/
 
@@ -335,9 +323,6 @@ theorem sat_eConnectedAt {numColors : ℕ} {C : ColoredGraph numColors} {env : M
     (eConnectedAt vt₁ vt₂ vst P E).Sat C env ↔
       (∀ e ∈ env.esEnv E, ∀ x ∈ e, x ∈ env.vsEnv P) ∧
       ((edgeSetGraph C (env.esEnv E)).induce (env.vsEnv P : Set ℕ)).Connected := by
-  classical
-  have hmem_upd : ∀ (T : Finset ℕ), Function.update env.vsEnv vst T P = env.vsEnv P := fun _ =>
-    Function.update_of_ne hSP.symm _ _
   have h1_iff :
       (¬ ∃ e ∈ C.edges, e ∈ env.esEnv E ∧ ∃ x < C.n, x ∈ e ∧ x ∉ env.vsEnv P) ↔
       (∀ e ∈ env.esEnv E, ∀ x ∈ e, x ∈ env.vsEnv P) := by
@@ -348,55 +333,12 @@ theorem sat_eConnectedAt {numColors : ℕ} {C : ColoredGraph numColors} {env : M
       exact h ⟨e, hE heE, heE, x, hlt, hx, hxn⟩
     · rintro h ⟨e, _, heE, x, _, hx, hxn⟩
       exact hxn (h e heE x hx)
-  simp only [eConnectedAt, MSO2Formula.Sat, Function.update_self, sat_vNonemptyAt hP]
+  simp only [eConnectedAt, MSO2Formula.Sat, Function.update_self, Function.update_of_ne h12,
+    sat_vNonemptyAt hP]
   rw [h1_iff]
   refine and_congr_right fun _ => ?_
-  constructor
-  · rintro ⟨⟨v₀, hv₀⟩, hcut⟩
-    refine { nonempty := ⟨⟨v₀, hv₀⟩⟩, preconnected := fun a b => ?_ }
-    by_contra hnr
-    let T : Finset ℕ := (env.vsEnv P).filter fun w =>
-      ∃ hw : w ∈ env.vsEnv P, ((edgeSetGraph C (env.esEnv E)).induce (env.vsEnv P : Set ℕ)).Reachable a ⟨w, hw⟩
-    have hTP : T ⊆ env.vsEnv P := Finset.filter_subset _ _
-    have hTsub : T ⊆ Finset.range C.n := hTP.trans hP
-    have hT_mem : ∀ w, w ∈ T ↔
-        ∃ hw : w ∈ env.vsEnv P, ((edgeSetGraph C (env.esEnv E)).induce (env.vsEnv P : Set ℕ)).Reachable a ⟨w, hw⟩ :=
-      fun w => by simp [T]
-    refine hcut ⟨T, hTsub, ?_, ?_, ?_, ?_⟩
-    · rw [sat_vSubsetAt (by simp [hTsub])]; simp only [Function.update_self, hmem_upd]; exact hTP
-    · rw [sat_vNonemptyAt (by simp [hTsub])]; simp only [Function.update_self]
-      exact ⟨a.1, (hT_mem a.1).mpr ⟨a.2, SimpleGraph.Reachable.refl a⟩⟩
-    · have hbNotT : b.1 ∉ T := fun h => hnr ((hT_mem b.1).mp h).2
-      exact ⟨b.1, Finset.mem_range.mp (hP b.2), by simp [hmem_upd, hbNotT]⟩
-    · rintro ⟨u, _, v, _, huT, hvP, hvNotT, hadj⟩
-      simp only [Function.update_self, hmem_upd, sat_eJoinsIn, Function.update_of_ne h12] at huT hvP hvNotT hadj
-      obtain ⟨huP, hreach⟩ := (hT_mem u).mp huT
-      exact hvNotT ((hT_mem v).mpr ⟨hvP, hreach.trans
-        (show ((edgeSetGraph C (env.esEnv E)).induce (env.vsEnv P : Set ℕ)).Adj ⟨u, huP⟩ ⟨v, hvP⟩ from hadj).reachable⟩)
-  · intro hconn
-    obtain ⟨⟨v₀, hv₀⟩⟩ := hconn.nonempty
-    refine ⟨⟨v₀, hv₀⟩, ?_⟩
-    rintro ⟨T, hTsub, hsub, hne, ⟨b, _, hbP, hbNotT⟩, hnoEdge⟩
-    rw [sat_vSubsetAt (by simp [hTsub])] at hsub; simp only [Function.update_self, hmem_upd] at hsub
-    rw [sat_vNonemptyAt (by simp [hTsub])] at hne; simp only [Function.update_self] at hne
-    simp only [hmem_upd] at hbP
-    obtain ⟨a, haT⟩ := hne
-    obtain ⟨w⟩ := hconn.preconnected ⟨a, hsub haT⟩ ⟨b, hbP⟩
-    have hex : ∀ {x y : (env.vsEnv P : Set ℕ)}
-        (p : ((edgeSetGraph C (env.esEnv E)).induce (env.vsEnv P : Set ℕ)).Walk x y),
-        x.1 ∈ T → y.1 ∉ T → ∃ u ∈ T, ∃ v ∈ env.vsEnv P, v ∉ T ∧ (edgeSetGraph C (env.esEnv E)).Adj u v := by
-      intro x y p
-      induction p with
-      | nil => intro hx hy; exact absurd hx hy
-      | @cons u v _ huv _ ih =>
-        intro hu hy
-        by_cases hv : v.1 ∈ T
-        · exact ih hv hy
-        · exact ⟨u.1, hu, v.1, v.2, hv, huv⟩
-    obtain ⟨u, huT, v, hvP, hvNotT, hadj⟩ := hex w haT hbNotT
-    apply hnoEdge
-    exact ⟨u, Finset.mem_range.mp (hTsub huT), v, Finset.mem_range.mp (hP hvP),
-      by simp [huT, hvP, hvNotT, hmem_upd, sat_eJoinsIn, Function.update_of_ne h12, hadj]⟩
+  exact sat_connected_cut_aux hSP hP fun _ _ _ _ _ _ => by
+    simp [sat_eJoinsIn, Function.update_of_ne h12]
 
 theorem sat_vDeg1InE {numColors : ℕ} {C : ColoredGraph numColors} {env : MSO2Formula.Env}
     {E v : ℕ} (hE : env.esEnv E ⊆ C.edges) :
@@ -849,70 +791,18 @@ theorem sat_torsoConnForm {numColors : ℕ} {C : ColoredGraph numColors} {env : 
     (torsoConnForm vt₁ vt₂ vt₃ vt₄ vst₀ vst₁ vst₂ vsComp vsZ X).Sat C env ↔
       ((setTorso W.compassGraph (env.vsEnv vsZ)).induce (env.vsEnv X : Set ℕ)).Connected := by
   classical
-  have hupdX : ∀ T, Function.update env.vsEnv vst₀ T X = env.vsEnv X := fun _ => Function.update_of_ne hS0X.symm _ _
   have hupdC : ∀ T, Function.update env.vsEnv vst₀ T vsComp = env.vsEnv vsComp := fun _ => Function.update_of_ne hS0C.symm _ _
   have hupdZ : ∀ T, Function.update env.vsEnv vst₀ T vsZ = env.vsEnv vsZ := fun _ => Function.update_of_ne hS0Z.symm _ _
-  simp only [torsoConnForm, MSO2Formula.Sat, sat_vNonemptyAt hX_sub]
-  constructor
-  · rintro ⟨⟨v₀, hv₀⟩, hcut⟩
-    refine { nonempty := ⟨⟨v₀, hv₀⟩⟩, preconnected := fun a b => ?_ }
-    by_contra hnr
-    let T : Finset ℕ := (env.vsEnv X).filter fun w =>
-      ∃ hw : w ∈ env.vsEnv X, ((setTorso W.compassGraph (env.vsEnv vsZ)).induce (env.vsEnv X : Set ℕ)).Reachable a ⟨w, hw⟩
-    have hTX : T ⊆ env.vsEnv X := Finset.filter_subset _ _
-    have hTsub : T ⊆ Finset.range C.n := hTX.trans hX_sub
-    have hT_mem : ∀ w, w ∈ T ↔
-        ∃ hw : w ∈ env.vsEnv X, ((setTorso W.compassGraph (env.vsEnv vsZ)).induce (env.vsEnv X : Set ℕ)).Reachable a ⟨w, hw⟩ :=
-      fun w => by simp [T]
-    refine hcut ⟨T, hTsub, ?_, ?_, ?_, ?_⟩
-    · rw [sat_vSubsetAt (by simp [hTsub])]; simp only [Function.update_self, hupdX]; exact hTX
-    · rw [sat_vNonemptyAt (by simp [hTsub])]; simp only [Function.update_self]
-      exact ⟨a.1, (hT_mem a.1).mpr ⟨a.2, SimpleGraph.Reachable.refl a⟩⟩
-    · have hbNotT : b.1 ∉ T := fun h => hnr ((hT_mem b.1).mp h).2
-      exact ⟨b.1, Finset.mem_range.mp (hX_sub b.2), by simp [hupdX, hbNotT]⟩
-    · rintro ⟨u, _, v, _, huT, hvX, hvNotT, hadj⟩
-      simp only [Function.update_self, Function.update_of_ne h12, hupdX] at huT hvX hvNotT
-      rw [sat_torsoAdjForm (env := { env with
-          vEnv := Function.update (Function.update env.vEnv vt₁ u) vt₂ v,
-          vsEnv := Function.update env.vsEnv vst₀ T }) W h34 h31 h32 hS12 hS1C hS1Z
-        (by intro x; dsimp only; rw [hupdC]; exact hComp_eq x) (by dsimp only; rw [hupdC]; exact hComp_sub)
-        (by dsimp only; rw [hupdC, hupdZ]; exact hZ_sub) (by intro x hx; dsimp only at hx; rw [hupdC] at hx; exact hComp_lt x hx)
-        (by intro x hx y hy; dsimp only at hx hy; rw [hupdC] at hx hy; exact hAdj_eq x hx y hy)] at hadj
-      simp only [hupdZ, Function.update_self, Function.update_of_ne h12] at hadj
-      obtain ⟨huX, hreach⟩ := (hT_mem u).mp huT
-      exact hvNotT ((hT_mem v).mpr ⟨hvX, hreach.trans
-        (show ((setTorso W.compassGraph (env.vsEnv vsZ)).induce _).Adj ⟨u, huX⟩ ⟨v, hvX⟩ from hadj).reachable⟩)
-  · intro hconn
-    obtain ⟨⟨v₀, hv₀⟩⟩ := hconn.nonempty
-    refine ⟨⟨v₀, hv₀⟩, ?_⟩
-    rintro ⟨T, hTsub, hsub, hne, ⟨b, _, hbX, hbNotT⟩, hnoEdge⟩
-    rw [sat_vSubsetAt (by simp [hTsub])] at hsub; simp only [Function.update_self, hupdX] at hsub
-    rw [sat_vNonemptyAt (by simp [hTsub])] at hne; simp only [Function.update_self] at hne
-    simp only [Function.update_self, hupdX] at hbX hbNotT
-    obtain ⟨a, haT⟩ := hne
-    obtain ⟨w⟩ := hconn.preconnected ⟨a, hsub haT⟩ ⟨b, hbX⟩
-    have hex : ∀ {x y : (env.vsEnv X : Set ℕ)}
-        (p : ((setTorso W.compassGraph (env.vsEnv vsZ)).induce (env.vsEnv X : Set ℕ)).Walk x y),
-        x.1 ∈ T → y.1 ∉ T → ∃ u ∈ T, ∃ v ∈ env.vsEnv X, v ∉ T ∧ (setTorso W.compassGraph (env.vsEnv vsZ)).Adj u v := by
-      intro x y p
-      induction p with
-      | nil => intro hx hy; exact absurd hx hy
-      | @cons u v _ huv _ ih =>
-        intro hu hy
-        by_cases hv : v.1 ∈ T
-        · exact ih hv hy
-        · exact ⟨u.1, hu, v.1, v.2, hv, huv⟩
-    obtain ⟨u, huT, v, hvX, hvNotT, hadj⟩ := hex w haT hbNotT
-    apply hnoEdge
-    refine ⟨u, Finset.mem_range.mp (hTsub huT), v, Finset.mem_range.mp (hX_sub hvX),
-      by simp [Function.update_of_ne h12, huT], by simp [hupdX, hvX], by simp [hvNotT], ?_⟩
-    rw [sat_torsoAdjForm (env := { env with
-        vEnv := Function.update (Function.update env.vEnv vt₁ u) vt₂ v,
-        vsEnv := Function.update env.vsEnv vst₀ T }) W h34 h31 h32 hS12 hS1C hS1Z
-      (by intro x; dsimp only; rw [hupdC]; exact hComp_eq x) (by dsimp only; rw [hupdC]; exact hComp_sub)
-      (by dsimp only; rw [hupdC, hupdZ]; exact hZ_sub) (by intro x hx; dsimp only at hx; rw [hupdC] at hx; exact hComp_lt x hx)
-      (by intro x hx y hy; dsimp only at hx hy; rw [hupdC] at hx hy; exact hAdj_eq x hx y hy)]
-    simpa [hupdZ, Function.update_of_ne h12] using hadj
+  simp only [torsoConnForm, MSO2Formula.Sat, Function.update_self, Function.update_of_ne h12,
+    sat_vNonemptyAt hX_sub]
+  refine sat_connected_cut_aux hS0X hX_sub fun T _ u _ v _ => ?_
+  rw [sat_torsoAdjForm (env := { env with
+      vEnv := Function.update (Function.update env.vEnv vt₁ u) vt₂ v,
+      vsEnv := Function.update env.vsEnv vst₀ T }) W h34 h31 h32 hS12 hS1C hS1Z
+    (by intro x; dsimp only; rw [hupdC]; exact hComp_eq x) (by dsimp only; rw [hupdC]; exact hComp_sub)
+    (by dsimp only; rw [hupdC, hupdZ]; exact hZ_sub) (by intro x hx; dsimp only at hx; rw [hupdC] at hx; exact hComp_lt x hx)
+    (by intro x hx y hy; dsimp only at hx hy; rw [hupdC] at hx hy; exact hAdj_eq x hx y hy)]
+  simp only [hupdZ, Function.update_self, Function.update_of_ne h12]
 
 theorem sat_torsoJoinForm {numColors : ℕ} {C : ColoredGraph numColors} {env : MSO2Formula.Env}
     {G_clean : Graph} {h r : ℕ} (W : Wall G_clean h r)

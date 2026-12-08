@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlMatchMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.8: the marks and the count

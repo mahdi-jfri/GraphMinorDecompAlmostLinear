@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoDecomp
 import MinorDecomp.Lean.SBDStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `vGlob` clamping, configuration writer, and separation helpers for Korhonen, Lemma 11.4

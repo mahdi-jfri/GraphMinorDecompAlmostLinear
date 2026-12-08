@@ -8,6 +8,7 @@ import WordRAM.Entry
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.2 Word-RAM Contracts, Budgets, and Pure Helpers (`lem:classify-disk`)

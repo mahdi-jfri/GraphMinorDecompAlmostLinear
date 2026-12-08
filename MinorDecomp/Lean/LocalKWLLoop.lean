@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalKWLGuess
 public import MinorDecomp.Lean.LocalSearchLoop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The loop over all guesses of Korhonen's Lemma 7.4

@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma108SepMask
 public import MinorDecomp.Nest.Lemma108Net
 public import MinorDecomp.Surface.LetterAlgo
 public import MinorDecomp.Nest.Lemma108In107
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The legs of the gap radial paths in the masks (a step of `splitEntry`, the mathematics)

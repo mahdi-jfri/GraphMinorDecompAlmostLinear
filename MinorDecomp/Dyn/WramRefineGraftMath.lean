@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramPrefixEngine
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Combinatorial Theory for Refinement Component Extraction & Grafting (`WramRefineGraftMath`)

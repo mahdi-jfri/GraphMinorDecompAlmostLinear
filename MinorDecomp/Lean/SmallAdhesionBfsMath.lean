@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallAdhesionTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The invariants of the search from the root (Main Lemma 4.6)

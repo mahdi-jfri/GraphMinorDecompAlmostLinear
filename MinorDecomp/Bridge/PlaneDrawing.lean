@@ -9,6 +9,7 @@ import GraphMinor.GM14.DiscSlope
 import GraphMinor.Surface.SphereDisc
 import GraphMinor.Surface.DiscArcs
 import MinorDecomp.Maps.BaseOps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Topological sphere drawing and insulation transfer for `PlaneGraph`

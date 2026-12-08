@@ -6,6 +6,8 @@ public import MinorDecomp.Dyn.WramDynamicTD
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Prefix-Node Profile Initialization via Shallow TD Edge Lookup (`WramRefinePrefProf`)
@@ -819,10 +821,10 @@ theorem refinePrefProfMod_meetsO :
   refine ⟨K1, K3 + 105, fun {ws prog idx} hc hp => ?_⟩
   have hidx : Meets ws prog (idx "clIdxOf")
       ((clIdxOfSpec ws).withCost fun (xs, _) _ => Kidx * (xs.length + 1)) :=
-    (clIdxOf_meets (hc "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
+    (clIdxOf_meets (hc "clIdxOf" (fun _ => clIdxOf) (by first | mem_step | simp [clCoreMod]))).withCost_mono
       fun (xs, _) _ => by dsimp only [Kidx]; wr_omega
   have hin := refLookupInBag_meets
-    (hp "refLookupInBag" (fun i => refLookupInBag (i "clIdxOf")) (by simp [refinePrefProfMod])) hidx
+    (hp "refLookupInBag" (fun i => refLookupInBag (i "clIdxOf")) (by first | mem_step | simp [refinePrefProfMod])) hidx
   have hin' : Meets ws prog (idx "refLookupInBag")
       ((refLookupInBagSpec ws).withCost fun (_, B, _, _, _, _, _, _, _) _ => (2 * Kidx + 80) * (B + 1)) :=
     hin.withCost_mono fun (_, B, _, _, _, _, _, _, _) _ => by
@@ -830,7 +832,7 @@ theorem refinePrefProfMod_meetsO :
       have : (2 * Kidx + 80) * (B + 1) = 2 * (Kidx * (B + 1)) + 80 * (B + 1) := by ring
       wr_omega
   have hlu := refLookupEdgeInTD_meets
-    (hp "refLookupEdgeInTD" (fun i => refLookupEdgeInTD (i "refLookupInBag")) (by simp [refinePrefProfMod])) hin'
+    (hp "refLookupEdgeInTD" (fun i => refLookupEdgeInTD (i "refLookupInBag")) (by first | mem_step | simp [refinePrefProfMod])) hin'
   have hlu' : Meets ws prog (idx "refLookupEdgeInTD")
       ((refLookupEdgeInTDSpec ws).withCost fun (td, _, _) _ => K1 * (td.B + 1)) :=
     hlu.withCost_mono fun (td, _, _) _ => by
@@ -838,7 +840,7 @@ theorem refinePrefProfMod_meetsO :
       have : (2 * Kidx + 160) * (td.B + 1) = (2 * Kidx + 80) * (td.B + 1) + 80 * (td.B + 1) := by ring
       wr_omega
   have hrow := refInitPrefProfRow_meets
-    (hp "refInitPrefProfRow" (fun i => refInitPrefProfRow (i "refLookupEdgeInTD")) (by simp [refinePrefProfMod])) hlu'
+    (hp "refInitPrefProfRow" (fun i => refInitPrefProfRow (i "refLookupEdgeInTD")) (by first | mem_step | simp [refinePrefProfMod])) hlu'
   have hrow' : Meets ws prog (idx "refInitPrefProfRow")
       ((refInitPrefProfRowSpec ws).withCost fun d _ => K2 * (d.bs.length * (d.td.B + 1) + 1)) :=
     hrow.withCost_mono fun d _ => by
@@ -847,7 +849,7 @@ theorem refinePrefProfMod_meetsO :
       have h2 := Nat.mul_le_mul_left d.bs.length h1
       wr_nlinarith
   have hone := refInitPrefProfOne_meets
-    (hp "refInitPrefProfOne" (fun i => refInitPrefProfOne (i "refInitPrefProfRow")) (by simp [refinePrefProfMod])) hrow'
+    (hp "refInitPrefProfOne" (fun i => refInitPrefProfOne (i "refInitPrefProfRow")) (by first | mem_step | simp [refinePrefProfMod])) hrow'
   have hone' : Meets ws prog (idx "refInitPrefProfOne")
       ((refInitPrefProfOneSpec ws).withCost fun (td, bs) _ =>
         K3 * (bs.length * (bs.length * (td.B + 1) + 1) + 1)) :=
@@ -857,7 +859,7 @@ theorem refinePrefProfMod_meetsO :
       have h2 := Nat.mul_le_mul_left bs.length h1
       wr_nlinarith
   have hall := refInitPrefProfs_meets
-    (hp "refInitPrefProfs" (fun i => refInitPrefProfs (i "refInitPrefProfOne")) (by simp [refinePrefProfMod])) hone'
+    (hp "refInitPrefProfs" (fun i => refInitPrefProfs (i "refInitPrefProfOne")) (by first | mem_step | simp [refinePrefProfMod])) hone'
   refine ⟨hlu', hall.withCost_mono fun d _ => ?_⟩
   wr_set U := d.B * (d.B * (d.td.B + 1) + 1) + 1
   have hU : 1 ≤ U := by wr_omega

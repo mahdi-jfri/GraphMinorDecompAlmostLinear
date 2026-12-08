@@ -2,6 +2,9 @@ module
 
 public import MinorDecomp.Lean.ML45Wrap
 public import MinorDecomp.Lean.TangleUnbrAlgoMainMod
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.5 as a module
@@ -57,12 +60,12 @@ theorem ml45Module_noRand : ml45Module.NoRand := by
   exact h q hqm idx
 
 set_option maxRecDepth 20000 in
-theorem ml45Module_names_nodup : ml45Module.names.Nodup :=
-  nodup_of_check (by decide)
+theorem ml45Module_names_nodup : ml45Module.names.Nodup := by
+  fast_names_nodup
 
 set_option maxRecDepth 20000 in
 theorem ml45_mem_names : "ml45" ∈ ml45Module.names := by
-  decide
+  fast_names_mem
 
 /-- **Main Lemma 4.5** (`the:highlevel:makektangleunbreakable`) as a
 module, with the constant `200`. -/
@@ -74,18 +77,18 @@ theorem mainLemma45 : MainLemma45 := by
     fun m hm n b hq => hP n b (List.mem_flatMap.mpr ⟨m, hm, hq⟩)
   have mem : ∀ m ∈ main_lemma_4_5_modules, m ∈ ml45Mods :=
     fun m hm => List.mem_append_left _ hm
-  have hwr := hpl ml45WrapMod (by simp [ml45Mods])
+  have hwr := hpl ml45WrapMod (by first | mem_step | simp [ml45Mods])
   exact ml45Wrap_meets (hwr.get (n := "ml45") (by unfold ml45WrapMod; wram_module_mem))
     (fun hw => tangleUnbrMainMod_meets hw
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules, lemma_11_4_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules, lemma_11_4_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules, lemma_11_4_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules, lemma_11_4_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules, lemma_11_4_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules, lemma_11_4_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules, lemma_11_4_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules, lemma_11_4_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules])))
-      (hpl _ (mem _ (by simp [main_lemma_4_5_modules]))))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules, lemma_11_4_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules, lemma_11_4_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules, lemma_11_4_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules, lemma_11_4_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules, lemma_11_4_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules, lemma_11_4_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules, lemma_11_4_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules, lemma_11_4_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules])))
+      (hpl _ (mem _ (by first | mem_step | simp [main_lemma_4_5_modules]))))
 
 end MinorDecomp

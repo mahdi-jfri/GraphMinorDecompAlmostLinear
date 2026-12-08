@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108KeepG
 public import WordRAM.Std.ListFacts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Masks from lists of words (tools for `splitEntry`)

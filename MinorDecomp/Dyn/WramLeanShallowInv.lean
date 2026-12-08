@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramLeanShallowMark
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Full Cluster Invariant & Round Preservation for `rcShallowLoop` (`[BH98, Lemma 2.2]`)

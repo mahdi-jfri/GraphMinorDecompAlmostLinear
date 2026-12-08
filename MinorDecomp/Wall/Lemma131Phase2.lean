@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.Lemma131PrepDriver
 public import MinorDecomp.Wall.Lemma131Concrete
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Word-RAM Phase-2 Composed Drivers (Unpack, Compass Edges, and Chord Refinement) for Lemma 13.1

@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineGraftTree2b
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refinement Component Grafting — Phase 3b-3 (Overflow-Free 2-Word Scaled Bucketing)

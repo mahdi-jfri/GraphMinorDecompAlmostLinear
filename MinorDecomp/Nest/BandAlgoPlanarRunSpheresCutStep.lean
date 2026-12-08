@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresCyl
 public import MinorDecomp.Nest.BandAlgoLayersOutProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Cut and the Join of One Gap Radial Path (`lpRunSpheresCutStep`)

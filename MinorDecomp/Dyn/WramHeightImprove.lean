@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.HeightImprove
 public import MinorDecomp.Dyn.WramPrefixData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Height Improvement (`[Dyn2023, §6]`, `Lemma 6.2`)

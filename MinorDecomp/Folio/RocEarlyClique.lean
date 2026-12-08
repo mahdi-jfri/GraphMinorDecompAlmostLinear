@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.RocEarlyScan
 public import MinorDecomp.Folio.RowsOrCliqueApex
 public import MinorDecomp.Wram.PartrecMachine
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Early clique recovery for the rows-or-clique step of Lemma 14.1 (`RocEarlyClique`)

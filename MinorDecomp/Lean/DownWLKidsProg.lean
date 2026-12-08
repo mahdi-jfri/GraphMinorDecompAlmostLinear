@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownWLKidsInv
 public import MinorDecomp.Lean.SBDContract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contracting the children in `P_s` into a node (Lemma 9.9, Case 2)

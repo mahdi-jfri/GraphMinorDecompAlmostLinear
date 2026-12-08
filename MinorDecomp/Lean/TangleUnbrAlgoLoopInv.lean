@@ -2,16 +2,14 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoSplitKeep
 public import MinorDecomp.Lean.TangleUnbrAlgoStoredQueue
-public import MinorDecomp.Lean.TangleUnbrAlgoQueueCost
 import MinorDecomp.Lean.DownWLSide
 import MinorDecomp.Lean.UpWL
 import MinorDecomp.Lean.SBDSplitValid
 import MinorDecomp.Lean.TDToSBDTree
-import MinorDecomp.Lean.TangleUnbrAlgoLocalTorso
-import MinorDecomp.Lean.TangleUnbrAlgoSplitEdges
-import MinorDecomp.Lean.TangleUnbrAlgoSplitIncidence
-import MinorDecomp.Lean.TangleUnbrAlgoCopyLabels
+import MinorDecomp.Lean.TangleUnbrAlgoCopyTorso
+import MinorDecomp.Lean.TangleUnbrAlgoParentLabels
 import MinorDecomp.Lean.TangleUnbrAlgoSplitData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Loop invariants for Korhonen's Lemma 11.4

@@ -6,6 +6,7 @@ public import MinorDecomp.Folio.Contract
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Bridge from `IsGenericFolioOutput` to `IsFolioTable`

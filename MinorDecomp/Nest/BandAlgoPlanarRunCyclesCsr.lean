@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesDefs
 public import MinorDecomp.Nest.BandAlgoGlueOuter
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Filling a CSR Table One List at a Time (`BandAlgoPlanarRunCyclesCsr`)

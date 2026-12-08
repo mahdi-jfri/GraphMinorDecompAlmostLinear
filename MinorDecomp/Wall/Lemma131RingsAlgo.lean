@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131WorkAlgo
 public import MinorDecomp.Wall.Lemma131WallCycles
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Working-Cell and Nest-Cycle Encoders for Lemma 13.1

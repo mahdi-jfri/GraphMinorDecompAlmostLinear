@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Thm12Torso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The records of all internal nodes (for Theorem 1.2)

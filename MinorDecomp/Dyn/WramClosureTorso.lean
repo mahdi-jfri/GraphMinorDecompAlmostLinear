@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureCore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Word-RAM Torso & Online Insertion Module `clTorsoMod`

@@ -3,6 +3,7 @@ module
 public import GraphMinor.GM13.Explicit
 public import GraphMinor.GM13.Section9b
 public import GraphMinor.GM13.Section9Forest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Local-Minimality Star Theorem for Graph Minors XIII, (9.2) and (9.4)

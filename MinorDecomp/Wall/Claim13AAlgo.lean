@@ -6,6 +6,9 @@ import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Computability.Primrec.List
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Word-RAM Algorithm for Claim 13.A (`claim:flat-wall`, Section 13)
@@ -1778,13 +1781,13 @@ private theorem claim13AMod_names (ftCoreName : String) :
     (claim13AMod ftCoreName).names = claim13AModNames := rfl
 
 private theorem claim13A_base_nodup :
-    (claim13AModNames ++ incMod.names ++ arrayMod.names).Nodup :=
-  nodup_of_check (by decide)
+    (claim13AModNames ++ incMod.names ++ arrayMod.names).Nodup := by
+  fast_names_nodup
 
 private theorem claim13A_base_not_caft :
     ∀ y ∈ claim13AModNames ++ incMod.names ++ arrayMod.names,
       y.toList.take 5 ≠ "caft_".toList := by
-  decide
+  fast_names_no_prefix
 
 /-- **Parameter-linear Word-RAM algorithm for Claim 13.A (`claim:flat-wall`, Section 13).**
 Assuming `DiskContract`, there exist a fixed linear constant `C_disk` and ONE deterministic
@@ -1840,205 +1843,205 @@ theorem claim13A_algo (hDisk : DiskContract) :
   · have hFTCore : Meets w prog (idx ("caft_" ++ coreEntry)) (flatTestCoreSpec w C_disk) :=
       (hFTMeets w prog (idx ∘ fun s => "caft_" ++ s) hpFT).1
     have hPre := prefixSums_meets (w := w)
-      (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by simp [arrayMod]))
+      (arrayMod_get hpArr (n := "prefixSums") (s := prefixSums) (by first | mem_step | simp [arrayMod]))
     have hIncBuild := incBuild_meets hw
       (hpInc.get (n := "incBuild")
         (b := fun idx => incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-        (by simp [incMod]))
-      (incCount_meets hw (hpInc.get (n := "incCount") (b := fun _ => incCount) (by simp [incMod])))
+        (by first | mem_step | simp [incMod]))
+      (incCount_meets hw (hpInc.get (n := "incCount") (b := fun _ => incCount) (by first | mem_step | simp [incMod])))
       hPre
-      (incFill_meets hw (hpInc.get (n := "incFill") (b := fun _ => incFill) (by simp [incMod])))
+      (incFill_meets hw (hpInc.get (n := "incFill") (b := fun _ => incFill) (by first | mem_step | simp [incMod])))
     have hZeroArr := zeroArr_meets (w := w)
-      (hpCA.get (n := "ca_zeroArr") (b := fun _ => zeroArr) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_zeroArr") (b := fun _ => zeroArr) (by first | mem_step | simp [mCA, claim13AMod]))
     have hZeroBlk := zeroBlock_meets (w := w)
-      (hpCA.get (n := "ca_zeroArr") (b := fun _ => zeroArr) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_zeroArr") (b := fun _ => zeroArr) (by first | mem_step | simp [mCA, claim13AMod]))
     have hPaint := paintMask_meets (w := w)
-      (hpCA.get (n := "ca_paintMask") (b := fun _ => paintMask) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_paintMask") (b := fun _ => paintMask) (by first | mem_step | simp [mCA, claim13AMod]))
     have hCopySl := copySlice_meets (w := w)
-      (hpCA.get (n := "ca_copySlice") (b := fun _ => copySlice) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_copySlice") (b := fun _ => copySlice) (by first | mem_step | simp [mCA, claim13AMod]))
     have hCopyW := copyWithin_meets (w := w)
-      (hpCA.get (n := "ca_copyWithin") (b := fun _ => copyWithin) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_copyWithin") (b := fun _ => copyWithin) (by first | mem_step | simp [mCA, claim13AMod]))
     have hCopyWR := copyWithinRev_meets (w := w)
-      (hpCA.get (n := "ca_copyWithinRev") (b := fun _ => copyWithinRev) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_copyWithinRev") (b := fun _ => copyWithinRev) (by first | mem_step | simp [mCA, claim13AMod]))
     have hMarkOff := markOffWallSlice_meets (w := w)
-      (hpCA.get (n := "ca_markOffWallSlice") (b := fun _ => markOffWallSlice) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_markOffWallSlice") (b := fun _ => markOffWallSlice) (by first | mem_step | simp [mCA, claim13AMod]))
     have hFindSl := findInSlice_meets (w := w)
-      (hpCA.get (n := "ca_findInSlice") (b := fun _ => findInSlice) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_findInSlice") (b := fun _ => findInSlice) (by first | mem_step | simp [mCA, claim13AMod]))
     have hCovSkip := spiderCoversSkip_meets (w := w)
-      (hpCA.get (n := "ca_spiderCoversSkip") (b := fun _ => spiderCoversSkip) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_spiderCoversSkip") (b := fun _ => spiderCoversSkip) (by first | mem_step | simp [mCA, claim13AMod]))
     have hMarkSl := markSlice_meets (w := w)
-      (hpCA.get (n := "ca_markSlice") (b := fun _ => markSlice) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_markSlice") (b := fun _ => markSlice) (by first | mem_step | simp [mCA, claim13AMod]))
     have hDiff := diffMask_meets (w := w)
-      (hpCA.get (n := "ca_diffMask") (b := fun _ => diffMask) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_diffMask") (b := fun _ => diffMask) (by first | mem_step | simp [mCA, claim13AMod]))
     have hBuildOff := buildOffWallGraph_meets (w := w)
-      (hpCA.get (n := "ca_buildOffWallGraph") (b := fun _ => buildOffWallGraph) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_buildOffWallGraph") (b := fun _ => buildOffWallGraph) (by first | mem_step | simp [mCA, claim13AMod]))
     have hMarkH := markSubwallHoriz_meets
       (hpCA.get (n := "ca_markSubwallHoriz") (b := fun idx => markSubwallHoriz (idx "ca_markSlice"))
-        (by simp [mCA, claim13AMod])) hMarkSl
+        (by first | mem_step | simp [mCA, claim13AMod])) hMarkSl
     have hMarkV := markSubwallVert_meets
       (hpCA.get (n := "ca_markSubwallVert") (b := fun idx => markSubwallVert (idx "ca_markSlice"))
-        (by simp [mCA, claim13AMod])) hMarkSl
+        (by first | mem_step | simp [mCA, claim13AMod])) hMarkSl
     have hMarkSub := markSubwallMasks_meets
       (hpCA.get (n := "ca_markSubwallMasks")
         (b := fun idx => markSubwallMasks (idx "ca_zeroArr") (idx "ca_markSubwallHoriz")
           (idx "ca_markSubwallVert") (idx "ca_diffMask"))
-        (by simp [mCA, claim13AMod])) hZeroArr hMarkH hMarkV hDiff
+        (by first | mem_step | simp [mCA, claim13AMod])) hZeroArr hMarkH hMarkV hDiff
     have hMarkWall := markWallMasks_meets
       (hpCA.get (n := "ca_markWallMasks")
         (b := fun idx => markWallMasks (idx "ca_zeroArr") (idx "ca_markSlice"))
-        (by simp [mCA, claim13AMod])) hZeroArr hMarkSl
+        (by first | mem_step | simp [mCA, claim13AMod])) hZeroArr hMarkSl
     have hDisj := masksDisjoint_meets (w := w)
-      (hpCA.get (n := "ca_masksDisjoint") (b := fun _ => masksDisjoint) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_masksDisjoint") (b := fun _ => masksDisjoint) (by first | mem_step | simp [mCA, claim13AMod]))
     have hCor := readSubwallCorners_meets (w := w)
-      (hpCA.get (n := "ca_readSubwallCorners") (b := fun _ => readSubwallCorners) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_readSubwallCorners") (b := fun _ => readSubwallCorners) (by first | mem_step | simp [mCA, claim13AMod]))
     have hEscScan := escapeScan_meets (w := w)
-      (hpCA.get (n := "ca_escapeScan") (b := fun _ => escapeScan) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_escapeScan") (b := fun _ => escapeScan) (by first | mem_step | simp [mCA, claim13AMod]))
     have hEscRec := escapeReconstruct_meets (w := w)
-      (hpCA.get (n := "ca_escapeReconstruct") (b := fun _ => escapeReconstruct) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_escapeReconstruct") (b := fun _ => escapeReconstruct) (by first | mem_step | simp [mCA, claim13AMod]))
     have hEscBfs := escapeBfs_meets
       (hpCA.get (n := "ca_escapeBfs")
         (b := fun idx => escapeBfs (idx "ca_escapeScan") (idx "ca_escapeReconstruct"))
-        (by simp [mCA, claim13AMod])) hEscScan hEscRec
+        (by first | mem_step | simp [mCA, claim13AMod])) hEscScan hEscRec
     have hSpMarkRow := spiderMarkRow_meets
       (hpCA.get (n := "ca_spiderMarkRow") (b := fun idx => spiderMarkRow (idx "ca_markOffWallSlice"))
-        (by simp [mCA, claim13AMod])) hMarkOff
+        (by first | mem_step | simp [mCA, claim13AMod])) hMarkOff
     have hSpRebuild := spiderRebuildMF_meets
       (hpCA.get (n := "ca_spiderRebuildMF")
         (b := fun idx => spiderRebuildMF (idx "ca_zeroArr") (idx "ca_spiderMarkRow"))
-        (by simp [mCA, claim13AMod])) hZeroArr hSpMarkRow
+        (by first | mem_step | simp [mCA, claim13AMod])) hZeroArr hSpMarkRow
     have hSpHitRow := spiderFindHitRow_meets
       (hpCA.get (n := "ca_spiderFindHitRow") (b := fun idx => spiderFindHitRow (idx "ca_findInSlice"))
-        (by simp [mCA, claim13AMod])) hFindSl
+        (by first | mem_step | simp [mCA, claim13AMod])) hFindSl
     have hSpHit := spiderFindHit_meets
       (hpCA.get (n := "ca_spiderFindHit") (b := fun idx => spiderFindHit (idx "ca_spiderFindHitRow"))
-        (by simp [mCA, claim13AMod])) hSpHitRow
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpHitRow
     have hSwapPop := swapPopRaySlot_meets (w := w)
-      (hpCA.get (n := "ca_swapPopRaySlot") (b := fun _ => swapPopRaySlot) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_swapPopRaySlot") (b := fun _ => swapPopRaySlot) (by first | mem_step | simp [mCA, claim13AMod]))
     have hSpDrop := spiderDropRay_meets
       (hpCA.get (n := "ca_spiderDropRay")
         (b := fun idx => spiderDropRay (idx "ca_swapPopRaySlot") (idx "ca_copyWithin") (idx "ca_copyWithinRev"))
-        (by simp [mCA, claim13AMod])) hSwapPop hCopyW hCopyWR
+        (by first | mem_step | simp [mCA, claim13AMod])) hSwapPop hCopyW hCopyWR
     have hSpExt4 := spiderExtendCase4_meets
       (hpCA.get (n := "ca_spiderExtendCase4")
         (b := fun idx => spiderExtendCase4 (idx "ca_copySlice") (idx "ca_copyWithinRev") (idx "ca_spiderDropRay"))
-        (by simp [mCA, claim13AMod])) hCopySl hCopyWR hSpDrop
+        (by first | mem_step | simp [mCA, claim13AMod])) hCopySl hCopyWR hSpDrop
     have hSpExt := spiderExtend_meets
       (hpCA.get (n := "ca_spiderExtend")
         (b := fun idx => spiderExtend (idx "ca_copySlice") (idx "ca_copyWithin")
           (idx "ca_copyWithinRev") (idx "ca_spiderFindHit") (idx "ca_spiderExtendCase4"))
-        (by simp [mCA, claim13AMod])) hCopySl hCopyW hCopyWR hSpHit hSpExt4
+        (by first | mem_step | simp [mCA, claim13AMod])) hCopySl hCopyW hCopyWR hSpHit hSpExt4
     have hSpCovOne := spiderCoversOne_meets
       (hpCA.get (n := "ca_spiderCoversOne") (b := fun idx => spiderCoversOne (idx "ca_spiderCoversSkip"))
-        (by simp [mCA, claim13AMod])) hCovSkip
+        (by first | mem_step | simp [mCA, claim13AMod])) hCovSkip
     have hSpIsCov := spiderIsCovered_meets
       (hpCA.get (n := "ca_spiderIsCovered") (b := fun idx => spiderIsCovered (idx "ca_spiderCoversOne"))
-        (by simp [mCA, claim13AMod])) hSpCovOne
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpCovOne
     have hSpAllCov := spiderAllCovered_meets
       (hpCA.get (n := "ca_spiderAllCovered") (b := fun idx => spiderAllCovered (idx "ca_spiderIsCovered"))
-        (by simp [mCA, claim13AMod])) hSpIsCov
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpIsCov
     have hSpErase := spiderEraseSpider_meets
       (hpCA.get (n := "ca_spiderEraseSpider") (b := fun idx => spiderEraseSpider (idx "ca_copyWithin"))
-        (by simp [mCA, claim13AMod])) hCopyW
+        (by first | mem_step | simp [mCA, claim13AMod])) hCopyW
     have hSpRedSp := spiderFindRedSpider_meets
       (hpCA.get (n := "ca_spiderFindRedSpider")
         (b := fun idx => spiderFindRedundantSpider (idx "ca_spiderAllCovered"))
-        (by simp [mCA, claim13AMod])) hSpAllCov
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpAllCov
     have hSpRedLeafRow := spiderFindRedLeafInRow_meets
       (hpCA.get (n := "ca_spiderFindRedLeafInRow")
         (b := fun idx => spiderFindRedLeafInRow (idx "ca_spiderAllCovered"))
-        (by simp [mCA, claim13AMod])) hSpAllCov
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpAllCov
     have hSpRedLeaf := spiderFindRedLeaf_meets
       (hpCA.get (n := "ca_spiderFindRedLeaf")
         (b := fun idx => spiderFindRedLeaf (idx "ca_spiderFindRedLeafInRow"))
-        (by simp [mCA, claim13AMod])) hSpRedLeafRow
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpRedLeafRow
     have hSpPruneStep := spiderPruneStep_meets
       (hpCA.get (n := "ca_spiderPruneStep")
         (b := fun idx => spiderPruneStep (idx "ca_spiderFindRedSpider")
           (idx "ca_spiderFindRedLeaf") (idx "ca_spiderEraseSpider") (idx "ca_spiderDropRay"))
-        (by simp [mCA, claim13AMod])) hSpRedSp hSpRedLeaf hSpErase hSpDrop
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpRedSp hSpRedLeaf hSpErase hSpDrop
     have hSpPrune := spiderPrune_meets
       (hpCA.get (n := "ca_spiderPrune") (b := fun idx => spiderPrune (idx "ca_spiderPruneStep"))
-        (by simp [mCA, claim13AMod])) hSpPruneStep
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpPruneStep
     have hSpPrep := spiderPrepareMasks_meets (w := w)
-      (hpCA.get (n := "ca_spiderPrepareMasks") (b := fun _ => spiderPrepareMasks) (by simp [mCA, claim13AMod]))
+      (hpCA.get (n := "ca_spiderPrepareMasks") (b := fun _ => spiderPrepareMasks) (by first | mem_step | simp [mCA, claim13AMod]))
     have hSpCntOcc := spiderCountLeafOcc_meets
       (hpCA.get (n := "ca_spiderCountLeafOcc") (b := fun idx => spiderCountLeafOcc (idx "ca_findInSlice"))
-        (by simp [mCA, claim13AMod])) hFindSl
+        (by first | mem_step | simp [mCA, claim13AMod])) hFindSl
     have hSpScanHD := spiderScanRowHighDeg_meets
       (hpCA.get (n := "ca_spiderScanRowHighDeg")
         (b := fun idx => spiderScanRowHighDeg (idx "ca_spiderCountLeafOcc"))
-        (by simp [mCA, claim13AMod])) hSpCntOcc
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpCntOcc
     have hSpFindHD := spiderFindHighDeg_meets
       (hpCA.get (n := "ca_spiderFindHighDeg")
         (b := fun idx => spiderFindHighDeg (idx "ca_spiderScanRowHighDeg"))
-        (by simp [mCA, claim13AMod])) hSpScanHD
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpScanHD
     have hSpOneStep := spiderProcessOneStep_meets
       (hpCA.get (n := "ca_spiderProcessOneStep")
         (b := fun idx => spiderProcessOneStep (idx "ca_spiderIsCovered") (idx "ca_spiderRebuildMF")
           (idx "ca_spiderPrepareMasks") (idx "ca_zeroArr") (idx "ca_escapeBfs")
           (idx "ca_spiderExtend") (idx "ca_spiderPrune"))
-        (by simp [mCA, claim13AMod])) hSpIsCov hSpRebuild hSpPrep
-        (hpCA.get (n := "ca_zeroArr") (b := fun _ => zeroArr) (by simp [mCA, claim13AMod]))
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpIsCov hSpRebuild hSpPrep
+        (hpCA.get (n := "ca_zeroArr") (b := fun _ => zeroArr) (by first | mem_step | simp [mCA, claim13AMod]))
         hEscBfs hSpExt hSpPrune
     have hSpFindApex := spiderFindApex_meets
       (hpCA.get (n := "ca_spiderFindApex")
         (b := fun idx => spiderFindApex (idx "ca_spiderProcessOneStep") (idx "ca_spiderFindHighDeg"))
-        (by simp [mCA, claim13AMod])) hSpOneStep hSpFindHD
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpOneStep hSpFindHD
     have hBuildOffInc := claim13ABuildOffInc_meets
       (hpCA.get (n := "ca_buildOffInc")
         (b := fun idx => claim13ABuildOffInc (idx "ca_zeroArr") (idx "ca_buildOffWallGraph") (idx "incBuild"))
-        (by simp [mCA, claim13AMod])) hZeroBlk hBuildOff hIncBuild
+        (by first | mem_step | simp [mCA, claim13AMod])) hZeroBlk hBuildOff hIncBuild
     have hScanNDStep := claim13AScanNonDivStep_meets
       (hpCA.get (n := "ca_scanNonDivStep")
         (b := fun idx => claim13AScanNonDivStep (idx "ca_zeroArr") (idx "ca_markSubwallMasks")
           (idx "ca_diffMask") (idx "ca_escapeBfs") (idx "ca_paintMask"))
-        (by simp [mCA, claim13AMod])) hZeroBlk hMarkSub hDiff hEscBfs hPaint
+        (by first | mem_step | simp [mCA, claim13AMod])) hZeroBlk hMarkSub hDiff hEscBfs hPaint
     have hScanND := claim13AScanNonDiv_meets
       (hpCA.get (n := "ca_scanNonDiv")
         (b := fun idx => claim13AScanNonDiv (idx "ca_zeroArr") (idx "ca_scanNonDivStep"))
-        (by simp [mCA, claim13AMod])) hZeroBlk hScanNDStep
+        (by first | mem_step | simp [mCA, claim13AMod])) hZeroBlk hScanNDStep
     have hPeelCall := claim13APeelApexCall_meets
       (hpCA.get (n := "ca_peelApexCall") (b := fun idx => claim13APeelApexCall (idx "ca_spiderFindApex"))
-        (by simp [mCA, claim13AMod])) hSpFindApex
+        (by first | mem_step | simp [mCA, claim13AMod])) hSpFindApex
     have hPeelBranch := claim13APeelApexBranch_meets
       (hpCA.get (n := "ca_peelApexBranch") (b := fun idx => claim13APeelApexBranch (idx "ca_peelApexCall"))
-        (by simp [mCA, claim13AMod])) hPeelCall
+        (by first | mem_step | simp [mCA, claim13AMod])) hPeelCall
     have hPeelRound := claim13APeelRound_meets
       (hpCA.get (n := "ca_peelRound")
         (b := fun idx => claim13APeelRound (idx "ca_buildOffInc") (idx "ca_scanNonDiv") (idx "ca_peelApexBranch"))
-        (by simp [mCA, claim13AMod])) hBuildOffInc hScanND hPeelBranch
+        (by first | mem_step | simp [mCA, claim13AMod])) hBuildOffInc hScanND hPeelBranch
     have hPeelLoop := claim13APeelLoop_meets
       (hpCA.get (n := "ca_peelLoop") (b := fun idx => claim13APeelLoop (idx "ca_peelRound"))
-        (by simp [mCA, claim13AMod])) hPeelRound
+        (by first | mem_step | simp [mCA, claim13AMod])) hPeelRound
     have hEmitInt := claim13AEmitInterior_meets
       (hpCA.get (n := "ca_emitInterior")
         (b := fun idx => claim13AEmitInterior (idx "ca_markSubwallMasks")
           (idx "ca_readSubwallCorners") (idx ("caft_" ++ coreEntry)))
-        (by simp [mCA, claim13AMod])) hMarkSub hCor hFTCore
+        (by first | mem_step | simp [mCA, claim13AMod])) hMarkSub hCor hFTCore
     have hTestEmit := claim13AFlatTestAndEmit_meets
       (hpCA.get (n := "ca_flatTestAndEmit")
         (b := fun idx => claim13AFlatTestAndEmit (idx "ca_readSubwallCorners")
           (idx ("caft_" ++ coreEntry)) (idx "ca_emitInterior"))
-        (by simp [mCA, claim13AMod])) hCor hFTCore hEmitInt
+        (by first | mem_step | simp [mCA, claim13AMod])) hCor hFTCore hEmitInt
     have hFlatStep := claim13AFlatScanStep_meets
       (hpCA.get (n := "ca_flatScanStep")
         (b := fun idx => claim13AFlatScanStep (idx "ca_zeroArr") (idx "ca_markSubwallMasks")
           (idx "ca_diffMask") (idx "ca_masksDisjoint") (idx "ca_escapeBfs") (idx "ca_flatTestAndEmit"))
-        (by simp [mCA, claim13AMod])) hZeroBlk hMarkSub hDiff hDisj hEscBfs hTestEmit
+        (by first | mem_step | simp [mCA, claim13AMod])) hZeroBlk hMarkSub hDiff hDisj hEscBfs hTestEmit
     have hFlatScan := claim13AFlatScan_meets
       (hpCA.get (n := "ca_flatScan") (b := fun idx => claim13AFlatScan (idx "ca_flatScanStep"))
-        (by simp [mCA, claim13AMod])) hFlatStep
+        (by first | mem_step | simp [mCA, claim13AMod])) hFlatStep
     have hPhase2 := claim13APhase2_meets
       (hpCA.get (n := "ca_phase2")
         (b := fun idx => claim13APhase2 (idx "ca_buildOffInc") (idx "ca_zeroArr") (idx "ca_flatScan"))
-        (by simp [mCA, claim13AMod])) hBuildOffInc hZeroBlk hFlatScan
+        (by first | mem_step | simp [mCA, claim13AMod])) hBuildOffInc hZeroBlk hFlatScan
     exact claim13AMain_meets
       (hpCA.get (n := "ca_main")
         (b := fun idx => claim13AMain (idx "ca_markWallMasks") (idx "ca_peelLoop") (idx "ca_phase2"))
-        (by simp [mCA, claim13AMod])) hMarkWall hPeelLoop hPhase2
+        (by first | mem_step | simp [mCA, claim13AMod])) hMarkWall hPeelLoop hPhase2
   · have hproc := hpCA.get (n := "ca_main")
       (b := fun idx => claim13AMain (idx "ca_markWallMasks") (idx "ca_peelLoop") (idx "ca_phase2"))
-      (by simp [mCA, claim13AMod])
+      (by first | mem_step | simp [mCA, claim13AMod])
     sep_enter a with _ _ _ _ _ _ _ _ _ _ _ _ _ _ hw4
     wr_omega
 

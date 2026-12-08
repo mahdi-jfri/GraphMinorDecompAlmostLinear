@@ -2,10 +2,11 @@ module
 
 public import MinorDecomp.Drivers.BandConst
 public import MinorDecomp.Drivers.Contracts
-public import MinorDecomp.Folio.FolioApexCodeEval
+public import MinorDecomp.Folio.PartrecEntries
 public import MinorDecomp.Wall.Lemma131
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The entry of the height of Lemma 13.1
@@ -27,7 +28,7 @@ The main result is `l131Height_algo`.
 
 namespace MinorDecomp.Wall
 
-open WordRAM WordRAM.Sep MinorDecomp.FolioApexCodeEval
+open WordRAM WordRAM.Sep
 
 @[expose] public section
 

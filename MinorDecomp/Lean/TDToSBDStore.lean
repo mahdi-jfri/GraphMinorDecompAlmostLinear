@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TDToSBDStarFin
 import MinorDecomp.Lean.TDToSBDStar
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The star and the table of arena edges

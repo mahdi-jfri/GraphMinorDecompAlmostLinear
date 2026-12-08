@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoOrientEncoded
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Orienting every path of an encoded transaction
@@ -151,18 +153,18 @@ theorem flatOrientTransactionMod_meets {w : ℕ} {p : Program} {idx : String →
   apply flatOrientTransaction_meets
   · exact hp.get (n := "flat_orient_transaction")
       (b := fun idx => flatOrientTransaction (idx "flat_orient_encoded_path"))
-      (by simp [flatOrientTransactionMod])
+      (by first | mem_step | simp [flatOrientTransactionMod])
   · apply flatOrientEncodedPath_meets
     · exact hp.get (n := "flat_orient_encoded_path")
         (b := fun idx => flatOrientEncodedPath (idx "flat_path_header")
-          (idx "flat_orient_path")) (by simp [flatOrientTransactionMod])
+          (idx "flat_orient_path")) (by first | mem_step | simp [flatOrientTransactionMod])
     · exact flatPathHeader_meets (hp.get (n := "flat_path_header")
-        (b := fun _ => flatPathHeader) (by simp [flatOrientTransactionMod]))
+        (b := fun _ => flatPathHeader) (by first | mem_step | simp [flatOrientTransactionMod]))
     · apply flatOrientPath_meets
       · exact hp.get (n := "flat_orient_path")
-          (b := fun idx => flatOrientPath (idx "flat_reverse")) (by simp [flatOrientTransactionMod])
+          (b := fun idx => flatOrientPath (idx "flat_reverse")) (by first | mem_step | simp [flatOrientTransactionMod])
       · exact WordRAM.Std.reverse_meets (hp.get (n := "flat_reverse")
-          (b := fun _ => WordRAM.Std.reverse) (by simp [flatOrientTransactionMod]))
+          (b := fun _ => WordRAM.Std.reverse) (by first | mem_step | simp [flatOrientTransactionMod]))
 
 /-- The transaction-orientation module has no random instructions or repeated names. -/
 theorem flatOrientTransactionMod_deterministic :

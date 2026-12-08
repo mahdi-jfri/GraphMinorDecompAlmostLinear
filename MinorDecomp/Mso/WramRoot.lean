@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Mso.TreeDecompEncode
 public import WordRAM.Std.Bfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time rooting of a tree decomposition on the word RAM

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Mso.Spec
 public import MinorDecomp.Drivers.Contracts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime-parameterized module contract of `BagQuery`

@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineGraftBridge4bSpec
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The local decomposition and the bridges of phase 4 (`WramRefineGraftModChain4`)

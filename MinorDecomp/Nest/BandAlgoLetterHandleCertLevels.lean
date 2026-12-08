@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertCycles
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertStrip
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The level cycles of the handle program are those of the mathematics

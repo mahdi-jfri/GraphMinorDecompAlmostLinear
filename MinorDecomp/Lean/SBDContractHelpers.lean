@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDTreeMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Edge contraction on dynamic superbranch decompositions (Korhonen, Lemma 8.1)

@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Lemma131PrepDriver
 public import MinorDecomp.Wall.Lemma131RadialsAlgo
 public import MinorDecomp.Wall.Lemma131SphereDriver
 public import MinorDecomp.Wall.Lemma131WorkDriver
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wall-Slicing, Layer-Cycle, and Core-Cell Pure Bridge for Lemma 13.1

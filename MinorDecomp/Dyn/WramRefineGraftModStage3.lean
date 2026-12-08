@@ -1,9 +1,9 @@
 module
 
-public import MinorDecomp.Dyn.WramRefineGraftModStage3Res
+public import MinorDecomp.Dyn.WramRefineGraftModStage2
 
-import Mathlib.Tactic.GCongr
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The third stage of the graft (`refGraftStage3`)
@@ -211,9 +211,116 @@ noncomputable def refGraftStage3Spec (ws : ℕ) : Spec (RefGraftRun ws) where
       Assn.block (pScr + 44 * R.d.bufLen) R.d.bufLen *
       Assn.block (pScr + 45 * R.d.bufLen) R.d.bufLen
 
-/-- The spec of `refGraftStage3` with the buffers cut where Phase 3 reads them, and with the post
-that Phase 3 gives. `refGraftStage3_meets` turns it into `refGraftStage3Spec`. -/
-noncomputable def refGraftStage3RawSpec (ws : ℕ) : Spec (RefGraftRun ws) where
+section Stage3Internal
+
+-- `refExpandCap` holds `2 ^ (dynEllAut k + 1)`, which `whnf` unfolds once per unit of the
+-- numeral in `dynEllAut k`. Keep it irreducible across the lemmas and steps below.
+attribute [local irreducible] refExpandCap
+
+private lemma stage3_reord11 (P X5 M L5 I2 U1 U2 Q2 T4 O2 B3 B44 B45 : Assn) :
+    P * X5 * M * L5 * I2 * U1 * U2 * Q2 * T4 * O2 * B3 * B44 * B45 =
+    P * B44 * (X5 * L5 * Q2 * M * I2 * T4 * U2 * U1 * O2 * B3 * B45) := by
+  have h : ∀ M L5 I2 U1 U2 Q2 T4 O2 B3 B44 B45 : Assn,
+      M * L5 * I2 * U1 * U2 * Q2 * T4 * O2 * B3 * B44 * B45 =
+      B44 * (L5 * Q2 * M * I2 * T4 * U2 * U1 * O2 * B3 * B45) :=
+    fun _ _ _ _ _ _ _ _ _ _ _ => by ac_rfl
+  calc P * X5 * M * L5 * I2 * U1 * U2 * Q2 * T4 * O2 * B3 * B44 * B45
+      = (P * X5) * (M * L5 * I2 * U1 * U2 * Q2 * T4 * O2 * B3 * B44 * B45) := by
+        simp only [mul_assoc]
+    _ = (P * X5) * (B44 * (L5 * Q2 * M * I2 * T4 * U2 * U1 * O2 * B3 * B45)) := by
+        rw [h M L5 I2 U1 U2 Q2 T4 O2 B3 B44 B45]
+    _ = P * B44 * (X5 * L5 * Q2 * M * I2 * T4 * U2 * U1 * O2 * B3 * B45) := by
+        have h3 : ∀ P X5 B44 Rest : Assn, (P * X5) * (B44 * Rest) = P * B44 * (X5 * Rest) :=
+          fun _ _ _ _ => by ac_rfl
+        simpa only [mul_assoc] using h3 P X5 B44 (L5 * Q2 * M * I2 * T4 * U2 * U1 * O2 * B3 * B45)
+
+private lemma stage3_reord11_post (P X5 M L5 I2 U1 U2 Q2 T4 O2 B5 : Assn) :
+    P * (X5 * L5 * Q2 * M * I2 * T4 * U2 * U1 * O2 * B5) =
+    P * X5 * M * L5 * I2 * U1 * U2 * Q2 * T4 * O2 * B5 := by
+  have h : ∀ M L5 I2 U1 U2 Q2 T4 O2 : Assn,
+      L5 * Q2 * M * I2 * T4 * U2 * U1 * O2 = M * L5 * I2 * U1 * U2 * Q2 * T4 * O2 :=
+    fun _ _ _ _ _ _ _ _ => by ac_rfl
+  calc P * (X5 * L5 * Q2 * M * I2 * T4 * U2 * U1 * O2 * B5)
+      = (P * X5) * (L5 * Q2 * M * I2 * T4 * U2 * U1 * O2) * B5 := by simp only [mul_assoc]
+    _ = (P * X5) * (M * L5 * I2 * U1 * U2 * Q2 * T4 * O2) * B5 := by
+        rw [h M L5 I2 U1 U2 Q2 T4 O2]
+    _ = P * X5 * M * L5 * I2 * U1 * U2 * Q2 * T4 * O2 * B5 := by simp only [mul_assoc]
+
+private irreducible_def stage3LiveNo44 {ws : ℕ} (R : RefGraftRun ws) (pScr : ℕ) : Assn :=
+  Assn.list (R.d.hpX) R.d.xPar *
+  Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
+  Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+    (dynEllAut R.d.k)) R.d.xRight *
+  Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+    (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
+  Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+    (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+      (dynEllAut R.d.k)) R.d.xBag *
+  Assn.list (pScr + 24 * R.d.bufLen) R.p2b.locPar *
+  Assn.list (pScr + 25 * R.d.bufLen) R.p2b.locLeft *
+  Assn.list (pScr + 26 * R.d.bufLen) R.p2b.locRight *
+  Assn.list (pScr + 27 * R.d.bufLen) R.p2b.locBL *
+  Assn.list (pScr + 28 * R.d.bufLen) R.p2b.locBag *
+  Assn.list (pScr + 33 * R.d.bufLen) ((R.s 33).take R.d.ms) *
+  Assn.list (pScr + 34 * R.d.bufLen) ((R.s 34).take R.d.ms) *
+  Assn.list R.d.pMapV R.p1.mapV *
+  Assn.list (pScr + 16 * R.d.bufLen) R.d2.rIf.1 *
+  Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2 *
+  Assn.list (pScr + 35 * R.d.bufLen) ((R.s 35).take R.p1.numComps) *
+  Assn.list (pScr + 36 * R.d.bufLen) ((R.s 36).take (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
+  Assn.list (pScr + 37 * R.d.bufLen) ((R.s 37).take R.p1.numComps) *
+  Assn.list (pScr + 38 * R.d.bufLen) ((R.s 38).take (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
+  Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight *
+  Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot *
+  Assn.list (pScr + 39 * R.d.bufLen) ((R.s 39).take R.nLog) *
+  Assn.list (pScr + 40 * R.d.bufLen) ((R.s 40).take 3) *
+  Assn.list (pScr + 41 * R.d.bufLen) (R.s 41) *
+  Assn.list (pScr + 42 * R.d.bufLen) (R.s 42) *
+  Assn.list (pScr + 43 * R.d.bufLen) (R.s 43) *
+  Assn.list (pScr + 45 * R.d.bufLen) (R.s 45)
+
+private lemma stage3_pack_pre {ws : ℕ} (R : RefGraftRun ws) (pScr : ℕ) :
+    stage3LiveNo44 R pScr * Assn.list (pScr + 44 * R.d.bufLen) (List.replicate R.d.bufLen 0) =
+    refGraftPhase3PreHeap R.d3r R.d.hpX
+      (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k))
+      (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k))
+      (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) +
+        refExpandCap R.d.ms (dynEllAut R.d.k))
+      (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) +
+        refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k))
+      (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen) (pScr + 26 * R.d.bufLen)
+      (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen) (pScr + 33 * R.d.bufLen)
+      (pScr + 34 * R.d.bufLen) R.d.pMapV (pScr + 16 * R.d.bufLen) (pScr + 17 * R.d.bufLen)
+      (pScr + 35 * R.d.bufLen) (pScr + 36 * R.d.bufLen) (pScr + 37 * R.d.bufLen)
+      (pScr + 38 * R.d.bufLen) (pScr + 32 * R.d.bufLen) (pScr + 31 * R.d.bufLen)
+      (pScr + 39 * R.d.bufLen) (pScr + 40 * R.d.bufLen) (pScr + 41 * R.d.bufLen)
+      (pScr + 42 * R.d.bufLen) (pScr + 43 * R.d.bufLen) (pScr + 44 * R.d.bufLen)
+      (pScr + 45 * R.d.bufLen) := by
+  rw [stage3LiveNo44_def, refGraftPhase3PreHeap_def]
+  dsimp only [RefGraftRun.d3r]
+  have h : ∀ A B C : Assn, (A * B) * C = (A * C) * B := fun _ _ _ => by ac_rfl
+  exact h ..
+
+private irreducible_def stage3Drops {ws : ℕ} (R : RefGraftRun ws) (pScr : ℕ) : Assn :=
+  Assn.list (pScr + 16 * R.d.bufLen + R.p1.numComps) ((R.s 16).drop R.p1.numComps) *
+  Assn.list (pScr + 17 * R.d.bufLen + R.p1.numComps * dynBagCap R.d.k)
+    ((R.s 17).drop (R.p1.numComps * dynBagCap R.d.k)) *
+  Assn.list (pScr + 31 * R.d.bufLen + R.p1.numComps) ((R.s 31).drop R.p1.numComps) *
+  Assn.list (pScr + 32 * R.d.bufLen + R.p1.numComps) ((R.s 32).drop R.p1.numComps) *
+  Assn.list (pScr + 33 * R.d.bufLen + R.d.ms) ((R.s 33).drop R.d.ms) *
+  Assn.list (pScr + 34 * R.d.bufLen + R.d.ms) ((R.s 34).drop R.d.ms) *
+  Assn.list (pScr + 35 * R.d.bufLen + R.p1.numComps) ((R.s 35).drop R.p1.numComps) *
+  Assn.list (pScr + 36 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms)
+    ((R.s 36).drop (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
+  Assn.list (pScr + 37 * R.d.bufLen + R.p1.numComps) ((R.s 37).drop R.p1.numComps) *
+  Assn.list (pScr + 38 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms)
+    ((R.s 38).drop (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
+  Assn.list (pScr + 39 * R.d.bufLen + R.nLog) ((R.s 39).drop R.nLog) *
+  Assn.list (pScr + 40 * R.d.bufLen + 3) ((R.s 40).drop 3)
+
+/-- The spec of `refGraftStage3` with buffers bundled into `b44`, `stage3LiveNo44` /
+`refGraftPhase3PostHeap`, and `stage3Drops` so the entire stage runs on a 3-atom heap. -/
+private noncomputable def refGraftStage3RawSpec (ws : ℕ) : Spec (RefGraftRun ws) where
   pre := fun R args =>
     ⨆ (pScr : ℕ),
       ⌜args = [expandSubBase R.d.sBL R.d.ms R.d.ms, refExpandCap R.d.ms
@@ -228,53 +335,9 @@ noncomputable def refGraftStage3RawSpec (ws : ℕ) : Spec (RefGraftRun ws) where
             (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
               (dynEllAut R.d.k), R.d.pMapV, pScr, R.d.bufLen] ∧
         pScr + 53 * R.d.bufLen < 2 ^ ws⌝ *
-      Assn.list (R.d.hpX) R.d.xPar *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k)) R.d.xRight *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-          (dynEllAut R.d.k)) R.d.xBag *
-      Assn.list R.d.pMapV R.p1.mapV *
-      Assn.list (pScr + 24 * R.d.bufLen) R.p2b.locPar *
-      Assn.list (pScr + 25 * R.d.bufLen) R.p2b.locLeft *
-      Assn.list (pScr + 26 * R.d.bufLen) R.p2b.locRight *
-      Assn.list (pScr + 27 * R.d.bufLen) R.p2b.locBL *
-      Assn.list (pScr + 28 * R.d.bufLen) R.p2b.locBag *
-      Assn.list (pScr + 16 * R.d.bufLen) R.d2.rIf.1 *
-      Assn.list (pScr + 16 * R.d.bufLen + R.p1.numComps) ((R.s 16).drop R.p1.numComps) *
-      Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2 *
-      Assn.list (pScr + 17 * R.d.bufLen + R.p1.numComps * dynBagCap R.d.k) ((R.s 17).drop
-        (R.p1.numComps * dynBagCap R.d.k)) *
-      Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot *
-      Assn.list (pScr + 31 * R.d.bufLen + R.p1.numComps) ((R.s 31).drop R.p1.numComps) *
-      Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight *
-      Assn.list (pScr + 32 * R.d.bufLen + R.p1.numComps) ((R.s 32).drop R.p1.numComps) *
-      (Assn.list (pScr + 33 * R.d.bufLen) ((R.s 33).take R.d.ms) *
-        Assn.list (pScr + 33 * R.d.bufLen + R.d.ms) ((R.s 33).drop R.d.ms)) *
-      (Assn.list (pScr + 34 * R.d.bufLen) ((R.s 34).take R.d.ms) *
-        Assn.list (pScr + 34 * R.d.bufLen + R.d.ms) ((R.s 34).drop R.d.ms)) *
-      (Assn.list (pScr + 35 * R.d.bufLen) ((R.s 35).take R.p1.numComps) *
-        Assn.list (pScr + 35 * R.d.bufLen + R.p1.numComps) ((R.s 35).drop R.p1.numComps)) *
-      (Assn.list (pScr + 36 * R.d.bufLen) ((R.s 36).take (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
-        Assn.list (pScr + 36 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms) ((R.s 36).drop
-          (expandSubBase R.d.sBL R.d.ms R.d.ms))) *
-      (Assn.list (pScr + 37 * R.d.bufLen) ((R.s 37).take R.p1.numComps) *
-        Assn.list (pScr + 37 * R.d.bufLen + R.p1.numComps) ((R.s 37).drop R.p1.numComps)) *
-      (Assn.list (pScr + 38 * R.d.bufLen) ((R.s 38).take (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
-        Assn.list (pScr + 38 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms) ((R.s 38).drop
-          (expandSubBase R.d.sBL R.d.ms R.d.ms))) *
-      (Assn.list (pScr + 39 * R.d.bufLen) ((R.s 39).take R.nLog) *
-        Assn.list (pScr + 39 * R.d.bufLen + R.nLog) ((R.s 39).drop R.nLog)) *
-      (Assn.list (pScr + 40 * R.d.bufLen) ((R.s 40).take 3) *
-        Assn.list (pScr + 40 * R.d.bufLen + 3) ((R.s 40).drop 3)) *
-      Assn.list (pScr + 41 * R.d.bufLen) (R.s 41) *
-      Assn.list (pScr + 42 * R.d.bufLen) (R.s 42) *
-      Assn.list (pScr + 43 * R.d.bufLen) (R.s 43) *
       Assn.list (pScr + 44 * R.d.bufLen) (R.s 44) *
-      Assn.list (pScr + 45 * R.d.bufLen) (R.s 45)
+      stage3LiveNo44 R pScr *
+      stage3Drops R pScr
   post := fun R args o =>
     ⨆ (pScr : ℕ),
       ⌜args = [expandSubBase R.d.sBL R.d.ms R.d.ms, refExpandCap R.d.ms
@@ -288,58 +351,26 @@ noncomputable def refGraftStage3RawSpec (ws : ℕ) : Spec (RefGraftRun ws) where
           R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
             (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
               (dynEllAut R.d.k), R.d.pMapV, pScr, R.d.bufLen] ∧
-        o = (refGraftP3Res R.d3r).st.nextFree⌝ *
-      Assn.list (R.d.hpX) R.d.xPar *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k)) R.d.xRight *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-          (dynEllAut R.d.k)) R.d.xBag *
-      Assn.list R.d.pMapV (refGraftP3Res R.d3r).mapV *
-      Assn.list (pScr + 24 * R.d.bufLen) (refGraftP3Res R.d3r).st.locPar *
-      Assn.list (pScr + 25 * R.d.bufLen) (refGraftP3Res R.d3r).st.locLeft *
-      Assn.list (pScr + 26 * R.d.bufLen) (refGraftP3Res R.d3r).st.locRight *
-      Assn.list (pScr + 27 * R.d.bufLen) (refGraftP3Res R.d3r).st.locBL *
-      Assn.list (pScr + 28 * R.d.bufLen) (refGraftP3Res R.d3r).st.locBag *
-      (Assn.list (pScr + 16 * R.d.bufLen) R.d2.rIf.1 *
-        Assn.list (pScr + 16 * R.d.bufLen + R.p1.numComps) ((R.s 16).drop R.p1.numComps)) *
-      (Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2 *
-        Assn.list (pScr + 17 * R.d.bufLen + R.p1.numComps * dynBagCap R.d.k) ((R.s 17).drop
-          (R.p1.numComps * dynBagCap R.d.k))) *
-      (Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot *
-        Assn.list (pScr + 31 * R.d.bufLen + R.p1.numComps) ((R.s 31).drop R.p1.numComps)) *
-      (Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight *
-        Assn.list (pScr + 32 * R.d.bufLen + R.p1.numComps) ((R.s 32).drop R.p1.numComps)) *
-      (Assn.list (pScr + 33 * R.d.bufLen) (refGraftP3Res R.d3r).queue *
-        Assn.list (pScr + 33 * R.d.bufLen + R.d.ms) ((R.s 33).drop R.d.ms)) *
-      (Assn.list (pScr + 34 * R.d.bufLen) (refGraftP3Res R.d3r).depS *
-        Assn.list (pScr + 34 * R.d.bufLen + R.d.ms) ((R.s 34).drop R.d.ms)) *
-      (Assn.list (pScr + 35 * R.d.bufLen) (refGraftP3Res R.d3r).tl *
-        Assn.list (pScr + 35 * R.d.bufLen + R.p1.numComps) ((R.s 35).drop R.p1.numComps)) *
-      (Assn.list (pScr + 36 * R.d.bufLen) (refGraftP3Res R.d3r).leafHead *
-        Assn.list (pScr + 36 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms) ((R.s 36).drop
-          (expandSubBase R.d.sBL R.d.ms R.d.ms))) *
-      (Assn.list (pScr + 37 * R.d.bufLen) (refGraftP3Res R.d3r).leafNext *
-        Assn.list (pScr + 37 * R.d.bufLen + R.p1.numComps) ((R.s 37).drop R.p1.numComps)) *
-      (Assn.list (pScr + 38 * R.d.bufLen) (refGraftP3Res R.d3r).leafCount *
-        Assn.list (pScr + 38 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms) ((R.s 38).drop
-          (expandSubBase R.d.sBL R.d.ms R.d.ms))) *
-      (Assn.list (pScr + 39 * R.d.bufLen) (refGraftLogTblList R.nLog) *
-        Assn.list (pScr + 39 * R.d.bufLen + R.nLog) ((R.s 39).drop R.nLog)) *
-      (Assn.block (pScr + 40 * R.d.bufLen) 3 *
-        Assn.list (pScr + 40 * R.d.bufLen + 3) ((R.s 40).drop 3)) *
-      Assn.list (pScr + 41 * R.d.bufLen) (refGraftP3Res R.d3r).st.bCount *
-      Assn.list (pScr + 42 * R.d.bufLen) (refGraftP3Res R.d3r).st.bOff *
-      Assn.list (pScr + 43 * R.d.bufLen) (refGraftP3Res R.d3r).st.bCur *
-      Assn.list (pScr + 44 * R.d.bufLen) (refGraftP3Res R.d3r).st.bItems *
-      Assn.list (pScr + 45 * R.d.bufLen) (refGraftP3Res R.d3r).st.bRoots
+        o = R.d3r.stF.nextFree⌝ *
+      refGraftPhase3PostHeap R.d3r R.d.hpX
+        (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k))
+        (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k))
+        (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) +
+          refExpandCap R.d.ms (dynEllAut R.d.k))
+        (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) +
+          refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k))
+        (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen) (pScr + 26 * R.d.bufLen)
+        (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen) (pScr + 33 * R.d.bufLen)
+        (pScr + 34 * R.d.bufLen) R.d.pMapV (pScr + 16 * R.d.bufLen) (pScr + 17 * R.d.bufLen)
+        (pScr + 35 * R.d.bufLen) (pScr + 36 * R.d.bufLen) (pScr + 37 * R.d.bufLen)
+        (pScr + 38 * R.d.bufLen) (pScr + 32 * R.d.bufLen) (pScr + 31 * R.d.bufLen)
+        (pScr + 39 * R.d.bufLen) (pScr + 40 * R.d.bufLen) (pScr + 41 * R.d.bufLen)
+        (pScr + 42 * R.d.bufLen) (pScr + 43 * R.d.bufLen) (pScr + 44 * R.d.bufLen)
+        (pScr + 45 * R.d.bufLen) *
+      stage3Drops R pScr
 
-/-- The pre of `refGraftStage3Spec` is the pre of `refGraftStage3RawSpec`: the buffers `33` to
-`40` are cut where Phase 3 reads them. -/
-lemma RefGraftRun.stage3_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ) (pScr : ℕ) :
+/-- The pre of `refGraftStage3Spec` is the pre of `refGraftStage3RawSpec`, peeled linearly. -/
+private lemma RefGraftRun.stage3_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ) (pScr : ℕ) :
     (⌜args = [R.d.mX, refExpandCap R.d.ms
       (dynEllAut R.d.k), dynEllAut R.d.k, dynBagCap R.d.k, R.d.ms,
           R.d.rootX, R.p1.numComps, R.cn.nCN, R.d.h.cap, R.d.localCap, R.d.hpX,
@@ -401,7 +432,64 @@ lemma RefGraftRun.stage3_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ
             (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
               (dynEllAut R.d.k), R.d.pMapV, pScr, R.d.bufLen] ∧
         pScr + 53 * R.d.bufLen < 2 ^ ws⌝ *
-      Assn.list (R.d.hpX) R.d.xPar *
+      Assn.list (pScr + 44 * R.d.bufLen) (R.s 44) *
+      stage3LiveNo44 R pScr *
+      stage3Drops R pScr) := by
+  rw [R.hp.mX_eq, ← R.hp.ds_root]
+  obtain ⟨c1, -, -, -, -, -, c7⟩ := R.buf2
+  obtain ⟨s1, -, -, s4, s5, -, -⟩ := R.sizes3
+  have q1 : R.d.ms ≤ R.d.bufLen := by wr_omega
+  -- Pull the 12 drop tails linearly to the right.
+  have hp17 : ∀ L R1 a b : Assn, (L * R1) * a * b = (L * a) * (R1 * b) :=
+    fun _ _ _ _ => by ac_rfl
+  rw [hp17 _ (Assn.list (pScr + 16 * R.d.bufLen + R.p1.numComps) ((R.s 16).drop R.p1.numComps))
+      (Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2)
+      (Assn.list (pScr + 17 * R.d.bufLen + R.p1.numComps * dynBagCap R.d.k)
+        ((R.s 17).drop (R.p1.numComps * dynBagCap R.d.k))),
+    hp17 _ _ (Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot)
+      (Assn.list (pScr + 31 * R.d.bufLen + R.p1.numComps) ((R.s 31).drop R.p1.numComps)),
+    hp17 _ _ (Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight)
+      (Assn.list (pScr + 32 * R.d.bufLen + R.p1.numComps) ((R.s 32).drop R.p1.numComps)),
+    assn_split_pull (refGraftP1_split (p := pScr + 33 * R.d.bufLen) (k := R.d.ms)
+      (xs := R.s 33) (by rw [R.sL 33 (by norm_num)]; exact q1)),
+    assn_split_pull (refGraftP1_split (p := pScr + 34 * R.d.bufLen) (k := R.d.ms)
+      (xs := R.s 34) (by rw [R.sL 34 (by norm_num)]; exact q1)),
+    assn_split_pull (refGraftP1_split (p := pScr + 35 * R.d.bufLen) (k := R.p1.numComps)
+      (xs := R.s 35) (by rw [R.sL 35 (by norm_num)]; exact c1)),
+    assn_split_pull (refGraftP1_split (p := pScr + 36 * R.d.bufLen)
+      (k := expandSubBase R.d.sBL R.d.ms R.d.ms) (xs := R.s 36)
+      (by rw [R.sL 36 (by norm_num)]; exact s4)),
+    assn_split_pull (refGraftP1_split (p := pScr + 37 * R.d.bufLen) (k := R.p1.numComps)
+      (xs := R.s 37) (by rw [R.sL 37 (by norm_num)]; exact c1)),
+    assn_split_pull (refGraftP1_split (p := pScr + 38 * R.d.bufLen)
+      (k := expandSubBase R.d.sBL R.d.ms R.d.ms) (xs := R.s 38)
+      (by rw [R.sL 38 (by norm_num)]; exact s4)),
+    assn_split_pull (refGraftP1_split (p := pScr + 39 * R.d.bufLen) (k := R.nLog)
+      (xs := R.s 39) (by rw [R.sL 39 (by norm_num)]; exact s5)),
+    assn_split_pull (refGraftP1_split (p := pScr + 40 * R.d.bufLen) (k := 3)
+      (xs := R.s 40) (by rw [R.sL 40 (by norm_num)]; exact le_trans (by norm_num) c7)),
+    assn_keep_left (A := Assn.list (pScr + 41 * R.d.bufLen) (R.s 41)),
+    assn_keep_left (A := Assn.list (pScr + 42 * R.d.bufLen) (R.s 42)),
+    assn_keep_left (A := Assn.list (pScr + 43 * R.d.bufLen) (R.s 43)),
+    assn_keep_left (A := Assn.list (pScr + 44 * R.d.bufLen) (R.s 44)),
+    assn_keep_left (A := Assn.list (pScr + 45 * R.d.bufLen) (R.s 45))]
+  rw [← stage3Drops_def R pScr]
+  congr 1
+  rw [stage3LiveNo44_def]
+  have h := stage3_reord11
+    ⌜args = [expandSubBase R.d.sBL R.d.ms R.d.ms, refExpandCap R.d.ms
+      (dynEllAut R.d.k), dynEllAut R.d.k, dynBagCap R.d.k, R.d.ms,
+        R.d.Ds.tree.root.1, R.p1.numComps, R.cn.nCN, R.d.h.cap, R.d.localCap, R.d.hpX,
+        R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k),
+        R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+          (dynEllAut R.d.k), R.d.hpX + refExpandCap R.d.ms
+            (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+              (dynEllAut R.d.k),
+        R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+          (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+            (dynEllAut R.d.k), R.d.pMapV, pScr, R.d.bufLen] ∧
+      pScr + 53 * R.d.bufLen < 2 ^ ws⌝
+    (Assn.list (R.d.hpX) R.d.xPar *
       Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
       Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
         (dynEllAut R.d.k)) R.d.xRight *
@@ -409,83 +497,35 @@ lemma RefGraftRun.stage3_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ
         (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
       Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
         (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-          (dynEllAut R.d.k)) R.d.xBag *
-      Assn.list R.d.pMapV R.p1.mapV *
-      Assn.list (pScr + 24 * R.d.bufLen) R.p2b.locPar *
+          (dynEllAut R.d.k)) R.d.xBag)
+    (Assn.list R.d.pMapV R.p1.mapV)
+    (Assn.list (pScr + 24 * R.d.bufLen) R.p2b.locPar *
       Assn.list (pScr + 25 * R.d.bufLen) R.p2b.locLeft *
       Assn.list (pScr + 26 * R.d.bufLen) R.p2b.locRight *
       Assn.list (pScr + 27 * R.d.bufLen) R.p2b.locBL *
-      Assn.list (pScr + 28 * R.d.bufLen) R.p2b.locBag *
-      Assn.list (pScr + 16 * R.d.bufLen) R.d2.rIf.1 *
-      Assn.list (pScr + 16 * R.d.bufLen + R.p1.numComps) ((R.s 16).drop R.p1.numComps) *
-      Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2 *
-      Assn.list (pScr + 17 * R.d.bufLen + R.p1.numComps * dynBagCap R.d.k) ((R.s 17).drop
-        (R.p1.numComps * dynBagCap R.d.k)) *
-      Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot *
-      Assn.list (pScr + 31 * R.d.bufLen + R.p1.numComps) ((R.s 31).drop R.p1.numComps) *
-      Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight *
-      Assn.list (pScr + 32 * R.d.bufLen + R.p1.numComps) ((R.s 32).drop R.p1.numComps) *
-      (Assn.list (pScr + 33 * R.d.bufLen) ((R.s 33).take R.d.ms) *
-        Assn.list (pScr + 33 * R.d.bufLen + R.d.ms) ((R.s 33).drop R.d.ms)) *
-      (Assn.list (pScr + 34 * R.d.bufLen) ((R.s 34).take R.d.ms) *
-        Assn.list (pScr + 34 * R.d.bufLen + R.d.ms) ((R.s 34).drop R.d.ms)) *
-      (Assn.list (pScr + 35 * R.d.bufLen) ((R.s 35).take R.p1.numComps) *
-        Assn.list (pScr + 35 * R.d.bufLen + R.p1.numComps) ((R.s 35).drop R.p1.numComps)) *
-      (Assn.list (pScr + 36 * R.d.bufLen) ((R.s 36).take (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
-        Assn.list (pScr + 36 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms) ((R.s 36).drop
-          (expandSubBase R.d.sBL R.d.ms R.d.ms))) *
-      (Assn.list (pScr + 37 * R.d.bufLen) ((R.s 37).take R.p1.numComps) *
-        Assn.list (pScr + 37 * R.d.bufLen + R.p1.numComps) ((R.s 37).drop R.p1.numComps)) *
-      (Assn.list (pScr + 38 * R.d.bufLen) ((R.s 38).take (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
-        Assn.list (pScr + 38 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms) ((R.s 38).drop
-          (expandSubBase R.d.sBL R.d.ms R.d.ms))) *
-      (Assn.list (pScr + 39 * R.d.bufLen) ((R.s 39).take R.nLog) *
-        Assn.list (pScr + 39 * R.d.bufLen + R.nLog) ((R.s 39).drop R.nLog)) *
-      (Assn.list (pScr + 40 * R.d.bufLen) ((R.s 40).take 3) *
-        Assn.list (pScr + 40 * R.d.bufLen + 3) ((R.s 40).drop 3)) *
-      Assn.list (pScr + 41 * R.d.bufLen) (R.s 41) *
+      Assn.list (pScr + 28 * R.d.bufLen) R.p2b.locBag)
+    (Assn.list (pScr + 16 * R.d.bufLen) R.d2.rIf.1 *
+      Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2)
+    (Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot)
+    (Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight)
+    (Assn.list (pScr + 33 * R.d.bufLen) ((R.s 33).take R.d.ms) *
+      Assn.list (pScr + 34 * R.d.bufLen) ((R.s 34).take R.d.ms))
+    (Assn.list (pScr + 35 * R.d.bufLen) ((R.s 35).take R.p1.numComps) *
+      Assn.list (pScr + 36 * R.d.bufLen) ((R.s 36).take (expandSubBase R.d.sBL R.d.ms R.d.ms)) *
+      Assn.list (pScr + 37 * R.d.bufLen) ((R.s 37).take R.p1.numComps) *
+      Assn.list (pScr + 38 * R.d.bufLen) ((R.s 38).take (expandSubBase R.d.sBL R.d.ms R.d.ms)))
+    (Assn.list (pScr + 39 * R.d.bufLen) ((R.s 39).take R.nLog) *
+      Assn.list (pScr + 40 * R.d.bufLen) ((R.s 40).take 3))
+    (Assn.list (pScr + 41 * R.d.bufLen) (R.s 41) *
       Assn.list (pScr + 42 * R.d.bufLen) (R.s 42) *
-      Assn.list (pScr + 43 * R.d.bufLen) (R.s 43) *
-      Assn.list (pScr + 44 * R.d.bufLen) (R.s 44) *
-      Assn.list (pScr + 45 * R.d.bufLen) (R.s 45)) := by
-  rw [R.hp.mX_eq, ← R.hp.ds_root]
-  obtain ⟨c1, c2, -, -, -, -, c7⟩ := R.buf2
-  obtain ⟨s1, -, -, s4, s5, -, -⟩ := R.sizes3
-  have q1 : R.d.ms ≤ R.d.bufLen := by wr_omega
-  have q2 : expandSubBase R.d.sBL R.d.ms R.d.ms ≤ R.d.bufLen := s4
-  have q3 : R.nLog ≤ R.d.bufLen := s5
-  have r33 : (R.s 33).length = R.d.bufLen := R.sL 33 (by norm_num)
-  have r34 : (R.s 34).length = R.d.bufLen := R.sL 34 (by norm_num)
-  have r35 : (R.s 35).length = R.d.bufLen := R.sL 35 (by norm_num)
-  have r36 : (R.s 36).length = R.d.bufLen := R.sL 36 (by norm_num)
-  have r37 : (R.s 37).length = R.d.bufLen := R.sL 37 (by norm_num)
-  have r38 : (R.s 38).length = R.d.bufLen := R.sL 38 (by norm_num)
-  have r39 : (R.s 39).length = R.d.bufLen := R.sL 39 (by norm_num)
-  have r40 : (R.s 40).length = R.d.bufLen := R.sL 40 (by norm_num)
-  rw [refGraftP1_split (p := pScr + 33 * R.d.bufLen) (k := R.d.ms) (xs := R.s 33)
-      (by rw [r33]; exact q1),
-    refGraftP1_split (p := pScr + 34 * R.d.bufLen) (k := R.d.ms) (xs := R.s 34)
-      (by rw [r34]; exact q1),
-    refGraftP1_split (p := pScr + 35 * R.d.bufLen) (k := R.p1.numComps) (xs := R.s 35)
-      (by rw [r35]; exact c1),
-    refGraftP1_split (p := pScr + 36 * R.d.bufLen) (k := expandSubBase R.d.sBL R.d.ms R.d.ms)
-      (xs := R.s 36)
-      (by rw [r36]; exact q2),
-    refGraftP1_split (p := pScr + 37 * R.d.bufLen) (k := R.p1.numComps) (xs := R.s 37)
-      (by rw [r37]; exact c1),
-    refGraftP1_split (p := pScr + 38 * R.d.bufLen) (k := expandSubBase R.d.sBL R.d.ms R.d.ms)
-      (xs := R.s 38)
-      (by rw [r38]; exact q2),
-    refGraftP1_split (p := pScr + 39 * R.d.bufLen) (k := R.nLog) (xs := R.s 39)
-      (by rw [r39]; exact q3),
-    refGraftP1_split (p := pScr + 40 * R.d.bufLen) (k := 3) (xs := R.s 40)
-      (by rw [r40]; exact (le_trans (by norm_num) c7))]
+      Assn.list (pScr + 43 * R.d.bufLen) (R.s 43))
+    (Assn.list (pScr + 44 * R.d.bufLen) (R.s 44))
+    (Assn.list (pScr + 45 * R.d.bufLen) (R.s 45))
+  simp only [← mul_assoc] at h ⊢
+  exact h
 
-set_option maxHeartbeats 1000000 in
-/-- The post of `refGraftStage3RawSpec` gives the post of `refGraftStage3Spec`: the buffers
-that no later stage reads are blocks again, and the local decomposition is named by
-`RefGraftRun.out3b` (`RefGraftRun.out3b_spec`). -/
-lemma RefGraftRun.stage3_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ) (o pScr : ℕ) :
+/-- The post of `refGraftStage3RawSpec` gives the post of `refGraftStage3Spec`, peeled linearly. -/
+private lemma RefGraftRun.stage3_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ) (o pScr : ℕ) :
     (⌜args = [expandSubBase R.d.sBL R.d.ms R.d.ms, refExpandCap R.d.ms
       (dynEllAut R.d.k), dynEllAut R.d.k, dynBagCap R.d.k, R.d.ms,
           R.d.Ds.tree.root.1, R.p1.numComps, R.cn.nCN, R.d.h.cap, R.d.localCap, R.d.hpX,
@@ -497,54 +537,23 @@ lemma RefGraftRun.stage3_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List �
           R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
             (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
               (dynEllAut R.d.k), R.d.pMapV, pScr, R.d.bufLen] ∧
-        o = (refGraftP3Res R.d3r).st.nextFree⌝ *
-      Assn.list (R.d.hpX) R.d.xPar *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k)) R.d.xRight *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
-      Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-        (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
-          (dynEllAut R.d.k)) R.d.xBag *
-      Assn.list R.d.pMapV (refGraftP3Res R.d3r).mapV *
-      Assn.list (pScr + 24 * R.d.bufLen) (refGraftP3Res R.d3r).st.locPar *
-      Assn.list (pScr + 25 * R.d.bufLen) (refGraftP3Res R.d3r).st.locLeft *
-      Assn.list (pScr + 26 * R.d.bufLen) (refGraftP3Res R.d3r).st.locRight *
-      Assn.list (pScr + 27 * R.d.bufLen) (refGraftP3Res R.d3r).st.locBL *
-      Assn.list (pScr + 28 * R.d.bufLen) (refGraftP3Res R.d3r).st.locBag *
-      (Assn.list (pScr + 16 * R.d.bufLen) R.d2.rIf.1 *
-        Assn.list (pScr + 16 * R.d.bufLen + R.p1.numComps) ((R.s 16).drop R.p1.numComps)) *
-      (Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2 *
-        Assn.list (pScr + 17 * R.d.bufLen + R.p1.numComps * dynBagCap R.d.k) ((R.s 17).drop
-          (R.p1.numComps * dynBagCap R.d.k))) *
-      (Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot *
-        Assn.list (pScr + 31 * R.d.bufLen + R.p1.numComps) ((R.s 31).drop R.p1.numComps)) *
-      (Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight *
-        Assn.list (pScr + 32 * R.d.bufLen + R.p1.numComps) ((R.s 32).drop R.p1.numComps)) *
-      (Assn.list (pScr + 33 * R.d.bufLen) (refGraftP3Res R.d3r).queue *
-        Assn.list (pScr + 33 * R.d.bufLen + R.d.ms) ((R.s 33).drop R.d.ms)) *
-      (Assn.list (pScr + 34 * R.d.bufLen) (refGraftP3Res R.d3r).depS *
-        Assn.list (pScr + 34 * R.d.bufLen + R.d.ms) ((R.s 34).drop R.d.ms)) *
-      (Assn.list (pScr + 35 * R.d.bufLen) (refGraftP3Res R.d3r).tl *
-        Assn.list (pScr + 35 * R.d.bufLen + R.p1.numComps) ((R.s 35).drop R.p1.numComps)) *
-      (Assn.list (pScr + 36 * R.d.bufLen) (refGraftP3Res R.d3r).leafHead *
-        Assn.list (pScr + 36 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms) ((R.s 36).drop
-          (expandSubBase R.d.sBL R.d.ms R.d.ms))) *
-      (Assn.list (pScr + 37 * R.d.bufLen) (refGraftP3Res R.d3r).leafNext *
-        Assn.list (pScr + 37 * R.d.bufLen + R.p1.numComps) ((R.s 37).drop R.p1.numComps)) *
-      (Assn.list (pScr + 38 * R.d.bufLen) (refGraftP3Res R.d3r).leafCount *
-        Assn.list (pScr + 38 * R.d.bufLen + expandSubBase R.d.sBL R.d.ms R.d.ms) ((R.s 38).drop
-          (expandSubBase R.d.sBL R.d.ms R.d.ms))) *
-      (Assn.list (pScr + 39 * R.d.bufLen) (refGraftLogTblList R.nLog) *
-        Assn.list (pScr + 39 * R.d.bufLen + R.nLog) ((R.s 39).drop R.nLog)) *
-      (Assn.block (pScr + 40 * R.d.bufLen) 3 *
-        Assn.list (pScr + 40 * R.d.bufLen + 3) ((R.s 40).drop 3)) *
-      Assn.list (pScr + 41 * R.d.bufLen) (refGraftP3Res R.d3r).st.bCount *
-      Assn.list (pScr + 42 * R.d.bufLen) (refGraftP3Res R.d3r).st.bOff *
-      Assn.list (pScr + 43 * R.d.bufLen) (refGraftP3Res R.d3r).st.bCur *
-      Assn.list (pScr + 44 * R.d.bufLen) (refGraftP3Res R.d3r).st.bItems *
-      Assn.list (pScr + 45 * R.d.bufLen) (refGraftP3Res R.d3r).st.bRoots) ≤
+        o = R.d3r.stF.nextFree⌝ *
+      refGraftPhase3PostHeap R.d3r R.d.hpX
+        (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k))
+        (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k))
+        (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) +
+          refExpandCap R.d.ms (dynEllAut R.d.k))
+        (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) +
+          refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k))
+        (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen) (pScr + 26 * R.d.bufLen)
+        (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen) (pScr + 33 * R.d.bufLen)
+        (pScr + 34 * R.d.bufLen) R.d.pMapV (pScr + 16 * R.d.bufLen) (pScr + 17 * R.d.bufLen)
+        (pScr + 35 * R.d.bufLen) (pScr + 36 * R.d.bufLen) (pScr + 37 * R.d.bufLen)
+        (pScr + 38 * R.d.bufLen) (pScr + 32 * R.d.bufLen) (pScr + 31 * R.d.bufLen)
+        (pScr + 39 * R.d.bufLen) (pScr + 40 * R.d.bufLen) (pScr + 41 * R.d.bufLen)
+        (pScr + 42 * R.d.bufLen) (pScr + 43 * R.d.bufLen) (pScr + 44 * R.d.bufLen)
+        (pScr + 45 * R.d.bufLen) *
+      stage3Drops R pScr) ≤
     (⌜args = [R.d.mX, refExpandCap R.d.ms
       (dynEllAut R.d.k), dynEllAut R.d.k, dynBagCap R.d.k, R.d.ms,
           R.d.rootX, R.p1.numComps, R.cn.nCN, R.d.h.cap, R.d.localCap, R.d.hpX,
@@ -589,126 +598,198 @@ lemma RefGraftRun.stage3_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List �
       Assn.block (pScr + 43 * R.d.bufLen) R.d.bufLen *
       Assn.block (pScr + 44 * R.d.bufLen) R.d.bufLen *
       Assn.block (pScr + 45 * R.d.bufLen) R.d.bufLen) := by
-  rw [refGraftP3Res_st, refGraftP3Res_queue, refGraftP3Res_depS, refGraftP3Res_mapV,
-    refGraftP3Res_tl, refGraftP3Res_leafHead, refGraftP3Res_leafNext, refGraftP3Res_leafCount]
   rw [R.hp.mX_eq, ← R.hp.ds_root]
   obtain ⟨c1, c2, -, -, -, -, c7⟩ := R.buf2
   obtain ⟨s1, -, -, s4, s5, -, -⟩ := R.sizes3
   have q1 : R.d.ms ≤ R.d.bufLen := by wr_omega
-  have q2 : expandSubBase R.d.sBL R.d.ms R.d.ms ≤ R.d.bufLen := s4
-  have q3 : R.nLog ≤ R.d.bufLen := s5
-  have r16 : (R.s 16).length = R.d.bufLen := R.sL 16 (by norm_num)
-  have r17 : (R.s 17).length = R.d.bufLen := R.sL 17 (by norm_num)
-  have r31 : (R.s 31).length = R.d.bufLen := R.sL 31 (by norm_num)
-  have r32 : (R.s 32).length = R.d.bufLen := R.sL 32 (by norm_num)
-  have r33 : (R.s 33).length = R.d.bufLen := R.sL 33 (by norm_num)
-  have r34 : (R.s 34).length = R.d.bufLen := R.sL 34 (by norm_num)
-  have r35 : (R.s 35).length = R.d.bufLen := R.sL 35 (by norm_num)
-  have r36 : (R.s 36).length = R.d.bufLen := R.sL 36 (by norm_num)
-  have r37 : (R.s 37).length = R.d.bufLen := R.sL 37 (by norm_num)
-  have r38 : (R.s 38).length = R.d.bufLen := R.sL 38 (by norm_num)
-  have r39 : (R.s 39).length = R.d.bufLen := R.sL 39 (by norm_num)
-  have r40 : (R.s 40).length = R.d.bufLen := R.sL 40 (by norm_num)
-  have r41 : (R.s 41).length = R.d.bufLen := R.sL 41 (by norm_num)
-  have r42 : (R.s 42).length = R.d.bufLen := R.sL 42 (by norm_num)
-  have r43 : (R.s 43).length = R.d.bufLen := R.sL 43 (by norm_num)
-  have r44 : (R.s 44).length = R.d.bufLen := R.sL 44 (by norm_num)
-  have r45 : (R.s 45).length = R.d.bufLen := R.sL 45 (by norm_num)
-  have x16 :
-      R.p1.numComps + ((R.s 16).drop R.p1.numComps).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 16 (by norm_num)]
-    exact Nat.add_sub_cancel' c1
-  have x17 :
-      R.p1.numComps * dynBagCap R.d.k + ((R.s 17).drop
-        (R.p1.numComps * dynBagCap R.d.k)).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 17 (by norm_num)]
-    exact Nat.add_sub_cancel' c2
-  have x31 :
-      R.p1.numComps + ((R.s 31).drop R.p1.numComps).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 31 (by norm_num)]
-    exact Nat.add_sub_cancel' c1
-  have x32 :
-      R.p1.numComps + ((R.s 32).drop R.p1.numComps).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 32 (by norm_num)]
-    exact Nat.add_sub_cancel' c1
-  have x33 :
-      R.d.ms + ((R.s 33).drop R.d.ms).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 33 (by norm_num)]
-    exact Nat.add_sub_cancel' q1
-  have x34 :
-      R.d.ms + ((R.s 34).drop R.d.ms).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 34 (by norm_num)]
-    exact Nat.add_sub_cancel' q1
-  have x35 :
-      R.p1.numComps + ((R.s 35).drop R.p1.numComps).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 35 (by norm_num)]
-    exact Nat.add_sub_cancel' c1
-  have x36 :
-      expandSubBase R.d.sBL R.d.ms R.d.ms + ((R.s 36).drop
-        (expandSubBase R.d.sBL R.d.ms R.d.ms)).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 36 (by norm_num)]
-    exact Nat.add_sub_cancel' q2
-  have x37 :
-      R.p1.numComps + ((R.s 37).drop R.p1.numComps).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 37 (by norm_num)]
-    exact Nat.add_sub_cancel' c1
-  have x38 :
-      expandSubBase R.d.sBL R.d.ms R.d.ms + ((R.s 38).drop
-        (expandSubBase R.d.sBL R.d.ms R.d.ms)).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 38 (by norm_num)]
-    exact Nat.add_sub_cancel' q2
-  have x39 :
-      R.nLog + ((R.s 39).drop R.nLog).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 39 (by norm_num)]
-    exact Nat.add_sub_cancel' q3
-  have x40 :
-      3 + ((R.s 40).drop 3).length = R.d.bufLen := by
-    rw [List.length_drop, R.sL 40 (by norm_num)]
-    exact Nat.add_sub_cancel' (le_trans (by norm_num) c7)
-  clear r16 r17 r31 r32 r33 r34 r35 r36 r37 r38 r39 r40 r41 r42 r43 r44 r45
+  have x16 : R.p1.numComps + ((R.s 16).drop R.p1.numComps).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 16 (by norm_num)]; exact Nat.add_sub_cancel' c1
+  have x17 : R.p1.numComps * dynBagCap R.d.k + ((R.s 17).drop
+      (R.p1.numComps * dynBagCap R.d.k)).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 17 (by norm_num)]; exact Nat.add_sub_cancel' c2
+  have x31 : R.p1.numComps + ((R.s 31).drop R.p1.numComps).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 31 (by norm_num)]; exact Nat.add_sub_cancel' c1
+  have x32 : R.p1.numComps + ((R.s 32).drop R.p1.numComps).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 32 (by norm_num)]; exact Nat.add_sub_cancel' c1
+  have x33 : R.d.ms + ((R.s 33).drop R.d.ms).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 33 (by norm_num)]; exact Nat.add_sub_cancel' q1
+  have x34 : R.d.ms + ((R.s 34).drop R.d.ms).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 34 (by norm_num)]; exact Nat.add_sub_cancel' q1
+  have x35 : R.p1.numComps + ((R.s 35).drop R.p1.numComps).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 35 (by norm_num)]; exact Nat.add_sub_cancel' c1
+  have x36 : expandSubBase R.d.sBL R.d.ms R.d.ms + ((R.s 36).drop
+      (expandSubBase R.d.sBL R.d.ms R.d.ms)).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 36 (by norm_num)]; exact Nat.add_sub_cancel' s4
+  have x37 : R.p1.numComps + ((R.s 37).drop R.p1.numComps).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 37 (by norm_num)]; exact Nat.add_sub_cancel' c1
+  have x38 : expandSubBase R.d.sBL R.d.ms R.d.ms + ((R.s 38).drop
+      (expandSubBase R.d.sBL R.d.ms R.d.ms)).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 38 (by norm_num)]; exact Nat.add_sub_cancel' s4
+  have x39 : R.nLog + ((R.s 39).drop R.nLog).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 39 (by norm_num)]; exact Nat.add_sub_cancel' s5
+  have x40 : 3 + ((R.s 40).drop 3).length = R.d.bufLen := by
+    rw [List.length_drop, R.sL 40 (by norm_num)]; exact Nat.add_sub_cancel' (le_trans (by norm_num) c7)
   obtain ⟨-, -, o1, o2, o3, o4, o5⟩ := R.out3b_spec
   obtain ⟨e16, e17, -⟩ := R.if2
   obtain ⟨e33, e34⟩ := R.bfs_lens
   obtain ⟨e36, e37, e38⟩ := R.grp_lens
   obtain ⟨b1, b2, b3, b4, b5⟩ := R.blens
-  rw [RefGraftRun.d3r_eq, ← o1, ← o2, ← o3, ← o4, ← o5]
-  gcongr
-  · exact refGraftP1_join_le_block e16 x16
-  · exact refGraftP1_join_le_block e17 x17
-  · exact refGraftP1_join_le_block R.p2b.hroot_len x31
-  · exact refGraftP1_join_le_block R.p2b.hweight_len x32
-  · exact refGraftP1_join_le_block e33 x33
-  · exact refGraftP1_join_le_block e34 x34
-  · exact refGraftP1_join_le_block R.tl_len x35
-  · exact refGraftP1_join_le_block e36 x36
-  · exact refGraftP1_join_le_block e37 x37
-  · exact refGraftP1_join_le_block e38 x38
-  · exact refGraftP1_join_le_block (refGraftLogTblList_length _) x39
-  · exact refGraftMod_block_join x40
-  · exact Assn.list_le_block b1
-  · exact Assn.list_le_block b2
-  · exact Assn.list_le_block b3
-  · exact Assn.list_le_block b4
-  · exact Assn.list_le_block b5
+  have hlive :
+      (⌜args = [expandSubBase R.d.sBL R.d.ms R.d.ms, refExpandCap R.d.ms
+        (dynEllAut R.d.k), dynEllAut R.d.k, dynBagCap R.d.k, R.d.ms,
+            R.d.Ds.tree.root.1, R.p1.numComps, R.cn.nCN, R.d.h.cap, R.d.localCap, R.d.hpX,
+            R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k),
+            R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+              (dynEllAut R.d.k), R.d.hpX + refExpandCap R.d.ms
+                (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+                  (dynEllAut R.d.k),
+            R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+              (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+                (dynEllAut R.d.k), R.d.pMapV, pScr, R.d.bufLen] ∧
+          o = R.d3r.stF.nextFree⌝ *
+        refGraftPhase3PostHeap R.d3r R.d.hpX
+          (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k))
+          (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k))
+          (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) +
+            refExpandCap R.d.ms (dynEllAut R.d.k))
+          (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) +
+            refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k))
+          (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen) (pScr + 26 * R.d.bufLen)
+          (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen) (pScr + 33 * R.d.bufLen)
+          (pScr + 34 * R.d.bufLen) R.d.pMapV (pScr + 16 * R.d.bufLen) (pScr + 17 * R.d.bufLen)
+          (pScr + 35 * R.d.bufLen) (pScr + 36 * R.d.bufLen) (pScr + 37 * R.d.bufLen)
+          (pScr + 38 * R.d.bufLen) (pScr + 32 * R.d.bufLen) (pScr + 31 * R.d.bufLen)
+          (pScr + 39 * R.d.bufLen) (pScr + 40 * R.d.bufLen) (pScr + 41 * R.d.bufLen)
+          (pScr + 42 * R.d.bufLen) (pScr + 43 * R.d.bufLen) (pScr + 44 * R.d.bufLen)
+          (pScr + 45 * R.d.bufLen)) =
+      (⌜args = [expandSubBase R.d.sBL R.d.ms R.d.ms, refExpandCap R.d.ms
+        (dynEllAut R.d.k), dynEllAut R.d.k, dynBagCap R.d.k, R.d.ms,
+            R.d.Ds.tree.root.1, R.p1.numComps, R.cn.nCN, R.d.h.cap, R.d.localCap, R.d.hpX,
+            R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k),
+            R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+              (dynEllAut R.d.k), R.d.hpX + refExpandCap R.d.ms
+                (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+                  (dynEllAut R.d.k),
+            R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+              (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+                (dynEllAut R.d.k), R.d.pMapV, pScr, R.d.bufLen] ∧
+          o = R.d3.stF.nextFree⌝ *
+        Assn.list (R.d.hpX) R.d.xPar *
+        Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
+        Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+          (dynEllAut R.d.k)) R.d.xRight *
+        Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+          (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
+        Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+          (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+            (dynEllAut R.d.k)) R.d.xBag *
+        Assn.list R.d.pMapV R.d3.mapV2 *
+        Assn.list (pScr + 24 * R.d.bufLen) R.out3b.locPar *
+        Assn.list (pScr + 25 * R.d.bufLen) R.out3b.locLeft *
+        Assn.list (pScr + 26 * R.d.bufLen) R.out3b.locRight *
+        Assn.list (pScr + 27 * R.d.bufLen) R.out3b.locBL *
+        Assn.list (pScr + 28 * R.d.bufLen) R.out3b.locBag *
+        Assn.list (pScr + 16 * R.d.bufLen) R.d2.rIf.1 *
+        Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2 *
+        Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot *
+        Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight *
+        Assn.list (pScr + 33 * R.d.bufLen) R.d3.bfs.2.1 *
+        Assn.list (pScr + 34 * R.d.bufLen) R.d3.bfs.2.2.1 *
+        Assn.list (pScr + 35 * R.d.bufLen) R.d3.tl *
+        Assn.list (pScr + 36 * R.d.bufLen) R.d3.grp.1 *
+        Assn.list (pScr + 37 * R.d.bufLen) R.d3.grp.2.1 *
+        Assn.list (pScr + 38 * R.d.bufLen) R.d3.grp.2.2 *
+        Assn.list (pScr + 39 * R.d.bufLen) (refGraftLogTblList R.nLog) *
+        Assn.block (pScr + 40 * R.d.bufLen) 3 *
+        Assn.list (pScr + 41 * R.d.bufLen) R.d3.stF.bCount *
+        Assn.list (pScr + 42 * R.d.bufLen) R.d3.stF.bOff *
+        Assn.list (pScr + 43 * R.d.bufLen) R.d3.stF.bCur *
+        Assn.list (pScr + 44 * R.d.bufLen) R.d3.stF.bItems *
+        Assn.list (pScr + 45 * R.d.bufLen) R.d3.stF.bRoots) := by
+    rw [refGraftPhase3PostHeap_def,
+      show R.d3r.stF.locPar = R.out3b.locPar from o1.symm,
+      show R.d3r.stF.locLeft = R.out3b.locLeft from o2.symm,
+      show R.d3r.stF.locRight = R.out3b.locRight from o3.symm,
+      show R.d3r.stF.locBL = R.out3b.locBL from o4.symm,
+      show R.d3r.stF.locBag = R.out3b.locBag from o5.symm]
+    have h := stage3_reord11_post
+      ⌜args = [expandSubBase R.d.sBL R.d.ms R.d.ms, refExpandCap R.d.ms
+        (dynEllAut R.d.k), dynEllAut R.d.k, dynBagCap R.d.k, R.d.ms,
+          R.d.Ds.tree.root.1, R.p1.numComps, R.cn.nCN, R.d.h.cap, R.d.localCap, R.d.hpX,
+          R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k),
+          R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+            (dynEllAut R.d.k), R.d.hpX + refExpandCap R.d.ms
+              (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+                (dynEllAut R.d.k),
+          R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+            (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+              (dynEllAut R.d.k), R.d.pMapV, pScr, R.d.bufLen] ∧
+        o = R.d3.stF.nextFree⌝
+      (Assn.list (R.d.hpX) R.d.xPar *
+        Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xLeft *
+        Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+          (dynEllAut R.d.k)) R.d.xRight *
+        Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+          (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k)) R.d.xBL *
+        Assn.list (R.d.hpX + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+          (dynEllAut R.d.k) + refExpandCap R.d.ms (dynEllAut R.d.k) + refExpandCap R.d.ms
+            (dynEllAut R.d.k)) R.d.xBag)
+      (Assn.list R.d.pMapV R.d3.mapV2)
+      (Assn.list (pScr + 24 * R.d.bufLen) R.out3b.locPar *
+        Assn.list (pScr + 25 * R.d.bufLen) R.out3b.locLeft *
+        Assn.list (pScr + 26 * R.d.bufLen) R.out3b.locRight *
+        Assn.list (pScr + 27 * R.d.bufLen) R.out3b.locBL *
+        Assn.list (pScr + 28 * R.d.bufLen) R.out3b.locBag)
+      (Assn.list (pScr + 16 * R.d.bufLen) R.d2.rIf.1 *
+        Assn.list (pScr + 17 * R.d.bufLen) R.d2.rIf.2)
+      (Assn.list (pScr + 31 * R.d.bufLen) R.p2b.unitRoot)
+      (Assn.list (pScr + 32 * R.d.bufLen) R.p2b.unitWeight)
+      (Assn.list (pScr + 33 * R.d.bufLen) R.d3.bfs.2.1 *
+        Assn.list (pScr + 34 * R.d.bufLen) R.d3.bfs.2.2.1)
+      (Assn.list (pScr + 35 * R.d.bufLen) R.d3.tl *
+        Assn.list (pScr + 36 * R.d.bufLen) R.d3.grp.1 *
+        Assn.list (pScr + 37 * R.d.bufLen) R.d3.grp.2.1 *
+        Assn.list (pScr + 38 * R.d.bufLen) R.d3.grp.2.2)
+      (Assn.list (pScr + 39 * R.d.bufLen) (refGraftLogTblList R.nLog) *
+        Assn.block (pScr + 40 * R.d.bufLen) 3)
+      (Assn.list (pScr + 41 * R.d.bufLen) R.d3.stF.bCount *
+        Assn.list (pScr + 42 * R.d.bufLen) R.d3.stF.bOff *
+        Assn.list (pScr + 43 * R.d.bufLen) R.d3.stF.bCur *
+        Assn.list (pScr + 44 * R.d.bufLen) R.d3.stF.bItems *
+        Assn.list (pScr + 45 * R.d.bufLen) R.d3.stF.bRoots)
+    simp only [← mul_assoc] at h ⊢
+    exact h
+  rw [hlive, stage3Drops_def]
+  have hpeel1 : ∀ {L₁ L₂ R A B : Assn}, L₁ * R ≤ L₂ → A ≤ B → (L₁ * A) * R ≤ L₂ * B := by
+    intro _ _ _ _ _ h1 h2; rw [← assn_keep_left]; exact Assn.mul_le_mul_of_le h1 h2
+  refine hpeel1 ?_ (Assn.list_le_block b5)
+  refine hpeel1 ?_ (Assn.list_le_block b4)
+  refine hpeel1 ?_ (Assn.list_le_block b3)
+  refine hpeel1 ?_ (Assn.list_le_block b2)
+  refine hpeel1 ?_ (Assn.list_le_block b1)
+  refine assn_peel_merge ?_ (refGraftMod_block_join x40)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block (refGraftLogTblList_length _) x39)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block e38 x38)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block e37 x37)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block e36 x36)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block R.tl_len x35)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block e34 x34)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block e33 x33)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block R.p2b.hweight_len x32)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block R.p2b.hroot_len x31)
+  refine assn_peel_merge ?_ (refGraftP1_join_le_block e17 x17)
+  rw [mul_assoc]
+  exact Assn.mul_le_mul_of_le le_rfl (refGraftP1_join_le_block e16 x16)
 
-section Raw
-
--- `refExpandCap` holds `2 ^ (dynEllAut k + 1)`, which `whnf` unfolds once per unit of the
--- numeral in `dynEllAut k`. The steps of the proof must not unfold it.
-attribute [local irreducible] refExpandCap
-
-set_option maxHeartbeats 1000000 in
 /-- `refGraftStage3` meets `refGraftStage3RawSpec`, for a Phase 3 and a fill with the given
 constants. -/
-theorem refGraftStage3Raw_meets {ws : ℕ} {prog : Program} {f fillP p3P K Kf : ℕ}
+private theorem refGraftStage3Raw_meets {ws : ℕ} {prog : Program} {f fillP p3P K Kf : ℕ}
     (hp : prog.procs[f]? = some (refGraftStage3 fillP p3P))
     (hfill : Meets ws prog fillP ((fillSpec ws).withCost fun x _ => Kf * (x.1.length + 1)))
     (hp3 : Meets ws prog p3P ((refGraftPhase3Spec ws).withCost fun d _ =>
       K * refGraftPhase3Cost d)) :
     Meets ws prog f ((refGraftStage3RawSpec ws).withCost fun R _ =>
       K * refGraftPhase3Cost R.d3 + Kf * (R.d.bufLen + 1) + 250) := by
-  have hp3r := refGraftPhase3_resSpec hp3
-  clear hp3
   sep_enter R with hws
   sep_words
   have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
@@ -751,8 +832,11 @@ theorem refGraftStage3Raw_meets {ws : ℕ} {prog : Program} {f fillP p3P K Kf : 
   obtain ⟨hm43, ha43⟩ := refGraftMod_addr_lt (i := 43) (by norm_num) hws
   obtain ⟨hm44, ha44⟩ := refGraftMod_addr_lt (i := 44) (by norm_num) hws
   obtain ⟨hm45, ha45⟩ := refGraftMod_addr_lt (i := 45) (by norm_num) hws
+  apply se_hide_Q; intro Qpost hQpost
+  apply se_hide_Hs; intro Hpre hHpre
   iterate 22 sep_step
   subst_vars
+  apply se_unhide_Hs hHpre; clear hHpre
   sep_step from ((R.s 44, 0))
   rw [hlens.1]
   sep_step
@@ -762,6 +846,7 @@ theorem refGraftStage3Raw_meets {ws : ℕ} {prog : Program} {f fillP p3P K Kf : 
   obtain ⟨hC0, -⟩ := hC0
   subst hC0
   subst_vars
+  sep_apply stage3_pack_pre R pScr
   -- The facts for the call of Phase 3 come after the steps above, so that the steps do not
   -- look through them.
   have hv : RefGraftPhase3Valid ws R.d3r := R.valid3
@@ -771,9 +856,10 @@ theorem refGraftStage3Raw_meets {ws : ℕ} {prog : Program} {f fillP p3P K Kf : 
   have hcost : K * refGraftPhase3Cost R.d3r = K * refGraftPhase3Cost R.d3 := rfl
   rw [hnLog]
   sep_step from R.d3r
+  rw [hQpost.1]; clear hQpost
   sep_step
 
-end Raw
+end Stage3Internal
 
 /-- **`refGraftStage3` meets its spec**, for a Phase 3 and a fill with the given constants. -/
 theorem refGraftStage3_meets {ws : ℕ} {prog : Program} {f fillP p3P K Kf : ℕ}

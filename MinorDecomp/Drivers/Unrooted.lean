@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The unrooted request of the decomposition driver

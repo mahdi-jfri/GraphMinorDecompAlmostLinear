@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleSetup
 public import MinorDecomp.Nest.Lemma107LetterCrossBanks
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The boundaries of a handle band on `Ω_g`

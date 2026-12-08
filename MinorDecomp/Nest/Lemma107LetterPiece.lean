@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterRingColor
 public import MinorDecomp.Nest.SplitCellRef
 import all MinorDecomp.Nest.CycleSplit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pieces cut from a sphere (Lemma 10.7 for one letter)

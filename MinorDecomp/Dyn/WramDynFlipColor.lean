@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramDynOpsRebuild
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Vertex Colour Flip Operation (`dynFlipColor`)

@@ -6,6 +6,7 @@ public import MinorDecomp.Wall.Claim13ASubwallAlgo
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time Word-RAM transaction slice, marking, and survival-selection procedures

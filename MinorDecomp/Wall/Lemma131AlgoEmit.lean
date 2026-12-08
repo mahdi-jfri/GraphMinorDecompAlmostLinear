@@ -6,6 +6,7 @@ public import MinorDecomp.Surface.Lemma101Contracts
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The output words of Lemma 13.1: the starts of the cells

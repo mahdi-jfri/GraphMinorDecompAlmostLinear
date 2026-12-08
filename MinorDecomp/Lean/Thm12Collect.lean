@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownWLCollect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The hyperedges of a torso (for Theorem 1.2)

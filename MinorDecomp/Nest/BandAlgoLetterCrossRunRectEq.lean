@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleDet
 import MinorDecomp.Nest.BandAlgoStripRectRim
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Equality Between Crosscap and Generic Strip Rectangle Pipelines (`BandAlgoLetterCrossRunRectEq`)

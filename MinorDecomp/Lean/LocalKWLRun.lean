@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalKWLScan
 public import MinorDecomp.Lean.LocalKWLMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The call of Lemma 7.3 in Korhonen's Lemma 7.4

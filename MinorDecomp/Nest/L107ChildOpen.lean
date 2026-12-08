@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildMasks
 import WordRAM.Sep.Tactic
 import WordRAM.Sep.Bridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One opening of the planar children step

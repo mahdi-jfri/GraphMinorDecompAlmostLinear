@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownMultChain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # What the pair splits of Lemma 9.4 keep

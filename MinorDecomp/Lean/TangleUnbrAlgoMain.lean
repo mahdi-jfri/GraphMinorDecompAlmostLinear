@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TangleUnbrAlgoMainCollect
 public import MinorDecomp.Lean.TangleUnbrAlgoRefine
 public import MinorDecomp.Lean.DownWLTurn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Complete Word-RAM algorithm for Korhonen, Main Lemma 4.5 (`the:highlevel:makektangleunbreakable`)

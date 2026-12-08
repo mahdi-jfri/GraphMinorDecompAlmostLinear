@@ -6,10 +6,11 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostEmit
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostEmit1
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
+import MinorDecomp.Nest.BandAlgoLetterRunHostPeel
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Host Cell Emitters (`BandAlgoLetterHandleRunHostEmit`)
@@ -277,10 +278,6 @@ public theorem lhRunHostEmitFar3_meets {w : ℕ} {p : Program} {fn emitOneP : �
   dsimp only [lhRunHostEmitFar3Spec, LhRunHostEmitFar3In.roTabs, LhRunHostEmitFar3In.emitted]
   sep_run
 
-private lemma getElem_of_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h : l.getD i 0 = v) :
-    l[i]'hi = v := by
-  rw [← List.getD_eq_getElem l 0 hi]; exact h
-
 private def emitNearDirectSpec (w : ℕ) : Spec LhRunHostEmitNearDIn where
   pre := fun x args =>
     ⌜args = [x.pSphLb, x.pGamTop, x.near.Γ_top.length, x.near.sphCells.length,
@@ -307,70 +304,31 @@ private lemma emitNear_direct {w : ℕ} {p : Program} {emitNearP : ℕ}
       lcRunHostEmitNearCost y)) :
     Meets w p emitNearP ((emitNearDirectSpec w).withCost fun x _ =>
       lcRunHostEmitNearCost x.near) := by
-  refine Meets.weaken hN ?_
-  intro x args _ h c _ hpre
-  refine ⟨x.near, ?_, ?_⟩
+  refine Meets.weaken hN fun x args _ h c _ hpre => ⟨x.near, ?_, ?_⟩
   · dsimp only [Spec.withCost, emitNearDirectSpec, lcRunHostEmitNearSpec] at hpre ⊢
     rw [mul_comm _ ($ _), Assn.credits_mul_apply] at hpre ⊢
-    simp only [mul_assoc] at hpre ⊢
+    simp only [Assn.iSup_apply, mul_assoc] at hpre ⊢
     obtain ⟨⟨hargs, hOk⟩, hmem⟩ := Assn.pure_mul_apply.mp hpre
-    refine (Assn.iSup_apply _ _ _).mpr ⟨x.pSphLb,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pGamTop,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSphPF,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSphPO,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSphVF,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSphVO,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSphEF,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSphEO,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSphFA,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSideN,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pOtnN,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pMpN,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pTop,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pSphFB,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pCur,
-      (Assn.iSup_apply _ _ _).mpr ⟨x.pCells, ?_⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-    apply Assn.pure_mul_apply.mpr
-    refine ⟨⟨hargs, hOk.hsfaL, hOk.hsfaB, hOk.hotnB, hOk.hemC, hOk.hncW,
-      hOk.hpSLb, hOk.hpGT, hOk.hpSPF, hOk.hpSPO, hOk.hpSVF, hOk.hpSVO,
-      hOk.hpSEF, hOk.hpSEO, hOk.hpSFA, hOk.hpSN, hOk.hpON, hOk.hpMN,
-      hOk.hpTop, hOk.hpSFB, hOk.hpCur, hOk.hpCells, by have := hOk.hw65; wr_omega⟩, ?_⟩
+    refine ⟨x.pSphLb, x.pGamTop, x.pSphPF, x.pSphPO, x.pSphVF, x.pSphVO, x.pSphEF, x.pSphEO,
+      x.pSphFA, x.pSideN, x.pOtnN, x.pMpN, x.pTop, x.pSphFB, x.pCur, x.pCells,
+      Assn.pure_mul_apply.mpr ⟨⟨hargs, hOk.hsfaL, hOk.hsfaB, hOk.hotnB, hOk.hemC, hOk.hncW,
+        hOk.hpSLb, hOk.hpGT, hOk.hpSPF, hOk.hpSPO, hOk.hpSVF, hOk.hpSVO,
+        hOk.hpSEF, hOk.hpSEO, hOk.hpSFA, hOk.hpSN, hOk.hpON, hOk.hpMN,
+        hOk.hpTop, hOk.hpSFB, hOk.hpCur, hOk.hpCells, by have := hOk.hw65; wr_omega⟩, ?_⟩⟩
     rw [LhRunHostEmitNearDIn.roTabs, LhRunHostEmitNearDIn.roBase] at hmem
-    simp only [mul_assoc] at hmem
-    exact hmem
+    simpa only [mul_assoc] using hmem
   · intro v h' c' hpost
     dsimp only [Spec.withCost, lcRunHostEmitNearSpec, emitNearDirectSpec] at hpre hpost ⊢
     rw [mul_comm _ ($ _), Assn.credits_mul_apply] at hpre
-    simp only [mul_assoc] at hpre
+    simp only [Assn.iSup_apply, mul_assoc] at hpre hpost
     obtain ⟨⟨hargsX, _⟩, _⟩ := Assn.pure_mul_apply.mp hpre
-    obtain ⟨p1, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p2, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p3, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p4, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p5, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p6, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p7, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p8, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p9, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p10, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p11, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p12, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p13, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p14, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p15, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p16, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    simp only [mul_assoc] at hpost
+    obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16, hpost⟩ := hpost
     obtain ⟨⟨hargsP, hv⟩, hmem⟩ := Assn.pure_mul_apply.mp hpost
-    have heq : [p1, p2, x.near.Γ_top.length, x.near.sphCells.length,
-        p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16] =
-        [x.pSphLb, x.pGamTop, x.near.Γ_top.length, x.near.sphCells.length,
-        x.pSphPF, x.pSphPO, x.pSphVF, x.pSphVO, x.pSphEF, x.pSphEO,
-        x.pSphFA, x.pSideN, x.pOtnN, x.pMpN, x.pTop, x.pSphFB, x.pCur, x.pCells] :=
-      hargsP.symm.trans hargsX
+    have heq := hargsP.symm.trans hargsX
     simp only [List.cons.injEq, and_true, true_and] at heq
     rcases heq with ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
     rw [LhRunHostEmitNearDIn.roTabs, LhRunHostEmitNearDIn.roBase]
-    apply Assn.le_mul_gc
+    refine Assn.le_mul_gc _ _ _ ?_
     simp only [mul_assoc]
     exact Assn.pure_mul_apply.mpr ⟨⟨hargsX, hv⟩, hmem⟩
 
@@ -387,17 +345,17 @@ public theorem lhRunHostEmitNearD_meets {w : ℕ} {p : Program} {fn emitNearP : 
   dsimp only [lhRunHostEmitNearDCost] at *
   sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  rw [getElem_of_getD (by wr_omega) hOk.hSp15] at hnSphC; subst hnSphC
-  rw [getElem_of_getD (by wr_omega) hOk.hSp19] at hgamLen; subst hgamLen
-  rw [getElem_of_getD (by wr_omega) hOk.hSp38] at hpSphLb; subst hpSphLb
-  rw [getElem_of_getD (by wr_omega) hOk.hSp43] at hpSphPF; subst hpSphPF
-  rw [getElem_of_getD (by wr_omega) hOk.hSp44] at hpSphPO; subst hpSphPO
-  rw [getElem_of_getD (by wr_omega) hOk.hSp45] at hpSphVF; subst hpSphVF
-  rw [getElem_of_getD (by wr_omega) hOk.hSp46] at hpSphVO; subst hpSphVO
-  rw [getElem_of_getD (by wr_omega) hOk.hSp47] at hpSphEF; subst hpSphEF
-  rw [getElem_of_getD (by wr_omega) hOk.hSp48] at hpSphEO; subst hpSphEO
-  rw [getElem_of_getD (by wr_omega) hOk.hSp49] at hpSphFA; subst hpSphFA
-  rw [getElem_of_getD (by wr_omega) hOk.hSp64] at hpGamTop; subst hpGamTop
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp15] at hnSphC; subst hnSphC
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp19] at hgamLen; subst hgamLen
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp38] at hpSphLb; subst hpSphLb
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp43] at hpSphPF; subst hpSphPF
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp44] at hpSphPO; subst hpSphPO
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp45] at hpSphVF; subst hpSphVF
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp46] at hpSphVO; subst hpSphVO
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp47] at hpSphEF; subst hpSphEF
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp48] at hpSphEO; subst hpSphEO
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp49] at hpSphFA; subst hpSphFA
+  rw [letterRunHost_getElem_eq_getD (by wr_omega) hOk.hSp64] at hpGamTop; subst hpGamTop
   sep_step from x
   sep_run
 

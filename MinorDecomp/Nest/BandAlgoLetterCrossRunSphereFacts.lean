@@ -13,6 +13,7 @@ public import MinorDecomp.Nest.BandAlgoLetterBuildPaste
 public import MinorDecomp.Nest.BandAlgoLayersMain
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Pure Facts Interface and Uniform Stage Size (`BandAlgoLetterCrossRunSphereFacts`)

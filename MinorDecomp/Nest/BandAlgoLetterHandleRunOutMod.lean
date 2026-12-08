@@ -9,6 +9,9 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleMod
 import MinorDecomp.Nest.BandAlgoLetterCrossModGlueHost
 import MinorDecomp.Nest.BandAlgoLayersMain
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (f) Module for the Handle Letter Program (`lhRunOutMod`)
@@ -94,10 +97,10 @@ public theorem lhRunOutMod_meets (w : ℕ) (p : Program) (idx idxBase : String �
       ((lhRunMainOutSpec w).withCost fun x _ => lhRunOutCost x.1 x.2.1) := by
   by_cases hw1 : 1 < 2 ^ w
   · rw [← lhRunOutExactSpec_eq_main w, ← lhRunOutExactCost_eq_main]
-    have hBL := bandLetterHandleMod_sub_placed hBase (m := bandLayersMod) (by simp [lhFixedMods])
-    have hBC := bandLetterHandleMod_sub_placed hBase (m := bandCropMod) (by simp [lhFixedMods])
-    have hGH := bandLetterHandleMod_sub_placed hBase (m := lcGlueHostMod) (by simp [lhFixedMods])
-    have hLB := bandLetterHandleMod_sub_placed hBase (m := bandLetterBuildMod) (by simp [lhFixedMods])
+    have hBL := bandLetterHandleMod_sub_placed hBase (m := bandLayersMod) (by mem_step)
+    have hBC := bandLetterHandleMod_sub_placed hBase (m := bandCropMod) (by mem_step)
+    have hGH := bandLetterHandleMod_sub_placed hBase (m := lcGlueHostMod) (by mem_step)
+    have hLB := bandLetterHandleMod_sub_placed hBase (m := bandLetterBuildMod) (by mem_step)
     have hOpenBase : Meets w p (idx "bandOpening")
         ((layerBuildOpeningSpec w).withCost fun x _ =>
           55 * (x.2.2.1.length + x.2.2.2.length) + 70) := by
@@ -106,11 +109,11 @@ public theorem lhRunOutMod_meets (w : ℕ) (p : Program) (idx idxBase : String �
     have hMarkSlice : Meets w p (idx "bl.markSlice")
         ((layerMarkSliceSpec w).withCost fun x _ => 55 * x.2.2.1 + 30) := by
       rw [hExt "bl.markSlice" (by decide) (by decide)]
-      exact layerMarkSlice_meets (hBL.get (n := "bl.markSlice") (by simp [bandLayersMod]; rfl))
+      exact layerMarkSlice_meets (get_proc hBL "bl.markSlice")
     have hOrMasks : Meets w p (idx "lcOrMasks")
         ((lcOrMasksSpec w).withCost fun x _ => lcOrMasksCost x.1) := by
       rw [hExt "lcOrMasks" (by decide) (by decide)]
-      exact lcOrMasks_meets (hGH.get (n := "lcOrMasks") (by simp [lcGlueHostMod]; rfl))
+      exact lcOrMasks_meets (get_proc hGH "lcOrMasks")
     have hOutMasks : Meets w p (idx "bandOutMasks")
         ((layerOutMasksSpec w).withCost fun x _ => 110 * x.G.n + 130 * x.G.m + 60) := by
       rw [hExt "bandOutMasks" (by decide) (by decide)]
@@ -147,23 +150,23 @@ public theorem lhRunOutMod_meets (w : ℕ) (p : Program) (idx idxBase : String �
       rw [hExt "letterChildCylHandle" (by decide) (by decide)]
       exact bandLetterHandleMod_childCyl_meets hBase hCore
     have hOpenAll := lhRunOutOpening_meets
-      (hpl.get (n := "lhRunOutOpening") (by simp [lhRunOutMod]; rfl)) hOpenBase
+      (get_proc hpl "lhRunOutOpening") hOpenBase
     have hUnpack := lhRunOutUnpackEdges_meets (w := w)
-      (hpl.get (n := "lhRunOutUnpackEdges") (by simp [lhRunOutMod]; rfl))
+      (get_proc hpl "lhRunOutUnpackEdges")
     have hMarkGam := lhRunOutMarkGamNodes_meets (w := w)
-      (hpl.get (n := "lhRunOutMarkGamNodes") (by simp [lhRunOutMod]; rfl))
+      (get_proc hpl "lhRunOutMarkGamNodes")
     have hGapCJ := lhRunOutGapCutsJoins_meets
-      (hpl.get (n := "lhRunOutGapCutsJoins") (by simp [lhRunOutMod]; rfl)) hCut hJoin
+      (get_proc hpl "lhRunOutGapCutsJoins") hCut hJoin
     have hPart1 := lhRunOutPart1_meets
-      (hpl.get (n := "lhRunOutPart1") (by simp [lhRunOutMod]; rfl))
+      (get_proc hpl "lhRunOutPart1")
       hOpenAll hMarkSlice hOrMasks hUnpack hOutMasks
     have hPart2 := lhRunOutPart2_meets
-      (hpl.get (n := "lhRunOutPart2") (by simp [lhRunOutMod]; rfl))
+      (get_proc hpl "lhRunOutPart2")
       hMarkSlice hMarkGam hGapCJ hSel hHL
     exact lhRunOut_meets
-      (hpl.get (n := "lhRunOut") (by simp [lhRunOutMod]; rfl))
+      (get_proc hpl "lhRunOut")
       hPart1 hPart2 hFH hChild hE5
-  · have hproc := hpl.get (n := "lhRunOut") (by simp [lhRunOutMod]; rfl)
+  · have hproc := get_proc hpl "lhRunOut"
     sep_enter ⟨idx0, st0, ptIn0, ptCrop0, pr0, pr1, ptSp0, ptHost0, rem0⟩ with
       _ _ _ _ _ _ _ _ _ _ hhpW
     exfalso

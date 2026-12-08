@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Crooked.SelectMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Endpoint-Order Crookedness Checker

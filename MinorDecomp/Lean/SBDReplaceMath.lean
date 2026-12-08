@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.SBDReplaceHelpers
 public import MinorDecomp.Lean.SBDReplaceSteps
 public import MinorDecomp.Lean.SBDReplaceRewire
 public import MinorDecomp.Lean.SBDReplaceBfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical validity for Korhonen, Lemmas 8.5 and 8.6

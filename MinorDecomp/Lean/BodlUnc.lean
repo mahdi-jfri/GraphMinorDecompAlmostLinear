@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Lean.BodlUncBags
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Lemma 5.7 as a program
@@ -237,14 +239,14 @@ theorem ucMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (harr : array
     (hp : ucMod.Placed p idx) :
     Meets w p (idx "ucTD") ((ucTDSpec w).withCost fun x _ =>
       ucTDCost x.G.n x.G'.n x.D.encode.length) := by
-  have hcp := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
-  have hfl := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
-  have hinv := ucInv_meets (w := w) (hp.get (n := "ucInv") (b := fun _ => ucInv) (by simp [ucMod]))
-  have hbg := ucBag_meets (w := w) (hp.get (n := "ucBag") (b := fun _ => ucBag) (by simp [ucMod]))
+  have hcp := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
+  have hfl := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
+  have hinv := ucInv_meets (w := w) (hp.get (n := "ucInv") (b := fun _ => ucInv) (by first | mem_step | simp [ucMod]))
+  have hbg := ucBag_meets (w := w) (hp.get (n := "ucBag") (b := fun _ => ucBag) (by first | mem_step | simp [ucMod]))
   have hbgs := ucBags_meets
-    (hp.get (n := "ucBags") (b := fun idx => ucBags (idx "ucBag")) (by simp [ucMod])) hbg
+    (hp.get (n := "ucBags") (b := fun idx => ucBags (idx "ucBag")) (by first | mem_step | simp [ucMod])) hbg
   exact ucTD_meets
     (hp.get (n := "ucTD") (b := fun idx => ucTD (idx "ucInv") (idx "ucBags") (idx "copy")
-      (idx "fill")) (by simp [ucMod])) hinv hbgs hcp hfl
+      (idx "fill")) (by first | mem_step | simp [ucMod])) hinv hbgs hcp hfl
 
 end MinorDecomp

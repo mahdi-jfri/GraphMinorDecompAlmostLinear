@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.DownMultPair
 public import MinorDecomp.Lean.DownMultKeep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The chain of pair splits of one round of Lemma 9.4 as a program

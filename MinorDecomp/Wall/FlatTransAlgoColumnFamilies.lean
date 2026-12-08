@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.GallaiJumps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Consecutive column families in the extension search

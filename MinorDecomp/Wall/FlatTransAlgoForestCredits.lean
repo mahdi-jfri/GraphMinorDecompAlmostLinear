@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.Int.Basic
 import Mathlib.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Credits for the repeated Gallai forest construction

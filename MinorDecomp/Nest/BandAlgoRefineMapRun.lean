@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoGlueCells
 public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Refining the cells of one map: `bandRefineMap`

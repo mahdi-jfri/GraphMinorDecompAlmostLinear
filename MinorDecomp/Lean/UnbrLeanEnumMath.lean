@@ -5,6 +5,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The enumeration of well-structured witnesses (Korhonen, Lemma 15.17, mathematics)

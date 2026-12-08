@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandlePaths
 public import MinorDecomp.Nest.Lemma107LetterCrossChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The eight chords of a handle band

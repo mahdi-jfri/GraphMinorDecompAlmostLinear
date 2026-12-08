@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunHostAt
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresBand
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Spec of Stage (e) (`lpRunSpheresHost`)

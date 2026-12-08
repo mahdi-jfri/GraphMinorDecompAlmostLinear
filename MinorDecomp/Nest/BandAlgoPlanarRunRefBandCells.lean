@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 public import MinorDecomp.Nest.BandAlgoGlueCrop
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Stage (c) Surface-Cell & Descriptor Builders (`BandAlgoPlanarRunRefBandCells`)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterOfChords
 public import MinorDecomp.Nest.Lemma107BandData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of one letter (statement)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.SmallSocietyRenditionResources
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking a tagged rendition in the candidate buffer

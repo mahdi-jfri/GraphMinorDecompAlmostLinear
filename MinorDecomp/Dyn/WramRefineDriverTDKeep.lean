@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineDriverTD
 public import MinorDecomp.Lean.Reclaim
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The shallow stage gives back all of its space

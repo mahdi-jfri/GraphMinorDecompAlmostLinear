@@ -4,6 +4,7 @@ public import MinorDecomp.Mso.Fits
 public import MinorDecomp.Mso.RpnCompile
 public import MinorDecomp.Mso.DtaCompile
 public import MinorDecomp.Mso.ProgramAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Tower arithmetic and memory-layout bounds for runtime `BagQuery`

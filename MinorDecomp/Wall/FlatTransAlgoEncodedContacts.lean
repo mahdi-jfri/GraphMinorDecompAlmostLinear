@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoPathHeader
 public import MinorDecomp.Wall.FlatTransAlgoTwoContacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading both contacts from a shared-format path record

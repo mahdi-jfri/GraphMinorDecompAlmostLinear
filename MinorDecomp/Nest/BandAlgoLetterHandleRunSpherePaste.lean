@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPasteTwo
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import all MinorDecomp.Surface.PasteWords
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Tracked Multi-Piece Simple-Face Paste Cycle (`BandAlgoLetterHandleRunPaste`)

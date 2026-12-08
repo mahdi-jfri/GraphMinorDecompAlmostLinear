@@ -7,6 +7,7 @@ import MinorDecomp.Lean.UpWL
 import MinorDecomp.Lean.DownWLTorso
 import MinorDecomp.Lean.SmallAdhesionStep
 import MinorDecomp.Lean.SBDContractValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sides of the stored decomposition across a split (Lemma 9.9, Case 3)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.StageWords
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The steps of a stage of Lemma 10.1 on words

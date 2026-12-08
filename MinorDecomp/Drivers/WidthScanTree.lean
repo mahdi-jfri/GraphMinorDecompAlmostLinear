@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.WidthScanLists
 import WordRAM.Syntax
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the width certificate

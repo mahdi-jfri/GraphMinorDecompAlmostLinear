@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Validity of the state after an edge contraction (Korhonen, Lemma 8.1)

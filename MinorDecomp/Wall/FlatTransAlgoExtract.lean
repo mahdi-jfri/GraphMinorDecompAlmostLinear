@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoCount
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The clean-block extraction procedure in GSW Lemma 7.1
@@ -88,14 +90,14 @@ theorem flatExtractBlocksMod_meets {w : ℕ} {p : Program} {idx : String → ℕ
   apply flatExtractCleanBlocks_meets
   · exact hp.get (n := "flat_extract_clean_blocks")
       (b := fun idx => flatExtractCleanBlocks (idx "flat_mark_blocks")
-        (idx "flat_collect_blocks")) (by simp [flatExtractBlocksMod])
+        (idx "flat_collect_blocks")) (by first | mem_step | simp [flatExtractBlocksMod])
   · apply flatMarkBlocks_meets
     · exact hp.get (n := "flat_mark_blocks")
-        (b := fun idx => flatMarkBlocks (idx "flat_block_clean")) (by simp [flatExtractBlocksMod])
+        (b := fun idx => flatMarkBlocks (idx "flat_block_clean")) (by first | mem_step | simp [flatExtractBlocksMod])
     · exact flatBlockClean_meets (hp.get (n := "flat_block_clean")
-        (b := fun _ => flatBlockClean) (by simp [flatExtractBlocksMod]))
+        (b := fun _ => flatBlockClean) (by first | mem_step | simp [flatExtractBlocksMod]))
   · exact flatCollectBlocks_meets (hp.get (n := "flat_collect_blocks")
-      (b := fun _ => flatCollectBlocks) (by simp [flatExtractBlocksMod]))
+      (b := fun _ => flatCollectBlocks) (by first | mem_step | simp [flatExtractBlocksMod]))
 
 /-- The extraction module is deterministic and has distinct procedure names. -/
 theorem flatExtractBlocksMod_deterministic :

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UpWLStep
 public import MinorDecomp.Lean.DownWLPartState
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 1 of Korhonen's Lemma 10.1, as a loop

@@ -15,6 +15,7 @@ public import MinorDecomp.Nest.DiskPaste
 public import MinorDecomp.Wall.Lemma131PeelHelpers
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of a letter band, from the program's map: the steps both kinds share

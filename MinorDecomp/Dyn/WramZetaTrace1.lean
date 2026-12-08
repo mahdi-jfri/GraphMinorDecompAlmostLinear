@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramZetaTrace0b
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Binary-Node Traceback Matcher (`zetaTraceTwoCheck`, `zetaTraceTwoInner`, `zetaTraceTwo`)

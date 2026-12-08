@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Nest.L107ChildHostProcs
 public import MinorDecomp.Nest.L107ChildPrepSpecs
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # W4: Deterministic Host Fill (`L107ChildHostProg`)

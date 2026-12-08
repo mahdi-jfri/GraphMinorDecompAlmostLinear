@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleLemmas
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uncrossing vertex cuts with a superbranch decomposition (Korhonen, Section 14.1)

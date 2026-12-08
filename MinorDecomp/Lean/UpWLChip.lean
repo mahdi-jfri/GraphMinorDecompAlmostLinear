@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UpWLSplitInv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2.3 of Main Lemma 4.4: a split by two hyperedges of a violator

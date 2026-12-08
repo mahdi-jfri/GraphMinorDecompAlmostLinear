@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.LeanRefineDyn
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Space Shrinking Threshold for `tdLeanToShallow` (`LeanShrinkLin`)

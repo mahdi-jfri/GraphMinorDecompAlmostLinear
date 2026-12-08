@@ -11,6 +11,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossCertRect
 import MinorDecomp.Nest.BandAlgoGluePlanarSphere
 import MinorDecomp.Nest.BandAlgoLetterBuildProcs
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Facts and Size/Encoding Helpers for Crosscap Stage (f) (`BandAlgoLetterCrossRunOutMath`)

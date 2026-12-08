@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlShrinkBag
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.11: numbering the necessary nodes

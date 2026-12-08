@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueHandle2Prims
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1d-i: Rotated Hole Boundary and Four Gaps (`lhRunSphChordOmega`)

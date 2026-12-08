@@ -9,6 +9,7 @@ public import MinorDecomp.Lean.TangleUnbrAlgoStarInit
 public import MinorDecomp.Lean.TangleUnbrAlgoStarBuild
 public import MinorDecomp.Lean.TangleUnbrAlgoStarAlloc
 public import WordRAM.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linking the labelled star-array initializer

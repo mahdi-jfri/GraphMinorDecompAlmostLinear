@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.FlatTransAlgoTwoContacts
 public import MinorDecomp.Wall.OrthTrans
 public import MinorDecomp.Wall.FlatTransAlgoOrient
 public import MinorDecomp.Wall.FlatTransAlgoTransactionContacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Matching the scanned contacts to the orthogonal transaction data

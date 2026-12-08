@@ -6,6 +6,7 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Per-Candidate Transition Evaluators (1-Child, 2-Child, and `zetaEvalMod`)

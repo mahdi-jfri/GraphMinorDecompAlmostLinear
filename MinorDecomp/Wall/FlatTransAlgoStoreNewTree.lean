@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoStoreExtension
 public import MinorDecomp.Wall.FlatTransAlgoRecordNewTree
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Forest agreement after storing a new tree and both leaves
@@ -102,7 +104,7 @@ theorem flatStoreExtensionMod_newTree_meets {w : ℕ} {prog : Program} {idx : St
   exact flatStoreNewTree_meets
     (hp.get (n := "flat_store_extension")
       (b := fun idx => flatStoreExtension (idx "flat_record_extension") (idx "flat_register_path_leaf"))
-      (by simp [flatStoreExtensionMod])) p F
+      (by first | mem_step | simp [flatStoreExtensionMod])) p F
     (flatRecordExtensionMod_newTree_meets hr p F) (flatRegisterLeafMod_meets hl)
 
 end

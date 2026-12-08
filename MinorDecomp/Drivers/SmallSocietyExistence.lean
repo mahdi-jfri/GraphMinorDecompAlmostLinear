@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.Contracts
 import WordRAM.Entry
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Existence of an answer for small societies

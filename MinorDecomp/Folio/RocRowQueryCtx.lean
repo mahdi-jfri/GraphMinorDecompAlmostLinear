@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRowQueryDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Context construction for runtime MSO₂ folio queries (`RocRowQueryCtx`)

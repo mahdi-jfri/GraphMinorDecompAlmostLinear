@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunTabs2
 public import MinorDecomp.Nest.BandAlgoGlueAlign
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Primitive Helpers and Chord-Table Lemmas (`BandAlgoLetterHandleRunSpherePrims`)

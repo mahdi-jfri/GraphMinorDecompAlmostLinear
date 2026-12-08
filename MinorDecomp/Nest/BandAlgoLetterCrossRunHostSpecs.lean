@@ -13,6 +13,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDoEmitRec
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDoEmitRend
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereHelpers
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePaste
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Sub-Procedures and Interface (`BandAlgoLetterCrossRunHostSpecs`)

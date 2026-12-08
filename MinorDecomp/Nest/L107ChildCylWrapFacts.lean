@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.L107ChildCylCoreSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the wrapper of the child cylinder core: the parts of the drawing in its words

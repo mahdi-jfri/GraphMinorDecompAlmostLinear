@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossContact
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The boundaries of a crosscap band on `Ω_g`

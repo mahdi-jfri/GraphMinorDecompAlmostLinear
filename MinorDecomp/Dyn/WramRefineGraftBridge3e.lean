@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineGraftBridge3d
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3b Pure Semantic Bridge (Part 2): Bucket Trees & Spine Join (`WramRefineGraftBridge3e`)

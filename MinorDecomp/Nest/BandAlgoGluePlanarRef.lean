@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueRefine
 public import MinorDecomp.Nest.BandAlgoPlanarDet
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: planar chord lookup and ref-words emitter

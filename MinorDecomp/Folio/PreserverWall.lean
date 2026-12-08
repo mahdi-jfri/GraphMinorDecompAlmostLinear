@@ -5,6 +5,7 @@ public import MinorDecomp.Planar.Statement
 import MinorDecomp.Grid.WallBuild
 import MinorDecomp.Planar.Main
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Walls from large treewidth (via the grid-minor theorem)

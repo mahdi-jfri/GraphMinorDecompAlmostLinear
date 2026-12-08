@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoSeedDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Correctness of the seed-edge search in Lemma 11.4

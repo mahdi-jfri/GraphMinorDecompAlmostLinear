@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallLeanWit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Paths of the tree in terms of distances (for Lemma 15.22)

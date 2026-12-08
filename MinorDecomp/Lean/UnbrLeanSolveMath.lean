@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.UnbrLeanMergeEquiv
 public import MinorDecomp.Lean.SmallLeanStore
 public import MinorDecomp.Lean.SmallLeanTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The decomposition of Lemma 15.13, written as lists

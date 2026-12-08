@@ -7,6 +7,7 @@ public import WordRAM.Std.Array
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Base-2 Logarithm `dynLog2`

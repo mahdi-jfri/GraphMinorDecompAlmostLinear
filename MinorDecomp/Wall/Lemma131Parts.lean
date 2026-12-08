@@ -5,6 +5,7 @@ public import MinorDecomp.Rendition.Surface
 public import MinorDecomp.Bridge.GM13Wall
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere rendition and working cylinder construction for Lemma 13.1

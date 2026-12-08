@@ -13,6 +13,7 @@ import MinorDecomp.Plane.EdgeOps
 import MinorDecomp.Plane.CycleSides
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Disk Plane Graph for `S[D]` with Outer Cycle on `B ∪ Fresh` (the apex-or-folio step of Lemma 14.1)
@@ -335,6 +336,46 @@ private theorem sproutStep {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} {b : ℕ
       rw [← M.toMap.extT0_old (M.t2 a), ← M.toMap.extT2_old a]
       exact ((M.addLabeledLeaf x u).toMap.sameEdge_t2 _).trans ((M.addLabeledLeaf x u).toMap.sameEdge_t0 _)
 
+private structure SproutState (M_D : NodeMap) (f_B : Fin M_D.F) where
+  M : NodeMap
+  emb : Fin M_D.F ↪ Fin M.F
+  f_cur : Fin M.F
+  hvalid : M.IsValid
+  hχ : M.eulerChar = 2
+  hlab : ∀ z, M.lab (emb z) = M_D.lab z
+  ht0 : ∀ z, M.t0 (emb z) = emb (M_D.t0 z)
+  ht2 : ∀ z, M.t2 (emb z) = emb (M_D.t2 z)
+  hsv : ∀ a b, M.SameVertex (emb a) (emb b) ↔ M_D.SameVertex a b
+  hse : ∀ a b, M.SameEdge (emb a) (emb b) ↔ M_D.SameEdge a b
+  hsf : ∀ a b, M.SameFace (emb a) (emb b) ↔ M_D.SameFace a b
+  hsf_f : M.SameFace f_cur (emb f_B)
+  hunt : ∀ z : Fin M_D.F, ¬ M_D.SameFace f_B z →
+    M.faceStep (emb z) = emb (M_D.faceStep z) ∧
+    M.faceLength (emb z) = M_D.faceLength z ∧
+    (∀ ω', M_D.AppearsAround z ω' → M.AppearsAround (emb z) ω')
+
+private lemma sproutState_step {M_D : NodeMap} {f_B : Fin M_D.F} (S : SproutState M_D f_B)
+    {b u : ℕ} {rest : List ℕ} (hu : ¬ S.M.IsNode u) (happ : S.M.AppearsAround S.f_cur (b :: rest)) :
+    ∃ S' : SproutState M_D f_B,
+      (∀ v, S'.M.IsNode v ↔ S.M.IsNode v ∨ v = u) ∧
+      S'.M.AppearsAround S'.f_cur (b :: u :: rest) := by
+  obtain ⟨M1, e1, f1, h1v, h1χ, h1N, h1l, h1t0, h1t2, h1sv, h1se, h1sf_all, h1sf, h1app, h1u⟩ :=
+    sproutStep S.hvalid hu happ
+  refine ⟨⟨M1, S.emb.trans e1, f1, h1v, h1χ.trans S.hχ,
+    fun z => (h1l _).trans (S.hlab z),
+    fun z => (h1t0 _).trans (congrArg e1 (S.ht0 z)),
+    fun z => (h1t2 _).trans (congrArg e1 (S.ht2 z)),
+    fun a b => (h1sv _ _).trans (S.hsv a b),
+    fun a b => (h1se _ _).trans (S.hse a b),
+    fun a b => (h1sf_all _ _).trans (S.hsf a b),
+    h1sf.trans ((h1sf_all _ _).mpr S.hsf_f),
+    fun z hz => by
+      have hz_f : ¬ S.M.SameFace S.f_cur (S.emb z) := fun h => hz ((S.hsf f_B z).mp (S.hsf_f.symm.trans h))
+      have hu1 := h1u (S.emb z) hz_f
+      have hu0 := S.hunt z hz
+      exact ⟨hu1.1.trans (congrArg e1 hu0.1), hu1.2.1.trans hu0.2.1, fun ω' hω' => hu1.2.2 ω' (hu0.2.2 ω' hω')⟩⟩,
+    h1N, h1app⟩
+
 /-- Sprout fresh labeled leaves (`≥ freshBase`) into face `f_B` along a nonempty `Nodup` boundary
 list `B_list`, producing `ω` of length `≥ 4` (`ω.Nodup`) with `ω.toFinset = B_list.toFinset ∪ Fresh`
 and every cyclic edge `{ω[i], ω[(i + 1) % ω.length]}` touching `Fresh`, while preserving every
@@ -366,130 +407,71 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
         (∀ w : Fin M_D.F, M_sp.SameFace (emb z) (emb w) ↔ M_D.SameFace z w) ∧
         (∀ ω', M_D.AppearsAround z ω' → M_sp.AppearsAround (emb z) ω') ∧
         ¬ M_sp.SameFace f_B' (emb z)) := by
+  let S0 : SproutState M_D f_B :=
+    ⟨M_D, Function.Embedding.refl _, f_B, hMD, hχ,
+      fun _ => rfl, fun _ => rfl, fun _ => rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl,
+      fun _ _ => Iff.rfl, M_D.toMap.sameFace_refl _, fun _ _ => ⟨rfl, rfl, fun _ h => h⟩⟩
   by_cases hB1 : B_list.length = 1
-  · -- Single boundary vertex `[b₀]`: sprout 3 fresh leaves `freshBase + 2`, `freshBase + 1`, `freshBase`.
-    rcases B_list with _ | ⟨b₀, _ | _⟩
+  · rcases B_list with _ | ⟨b₀, _ | _⟩
     · simp at hB1
-    · obtain ⟨M1, e1, f1, h1v, h1χ, h1N, h1l, h1t0, h1t2, h1sv, h1se, h1sf_all, h1sf, h1app, h1u⟩ :=
-        sproutStep hMD (u := freshBase + 2) (fun h => by have := hfresh _ h; wr_omega) happ
-      obtain ⟨M2, e2, f2, h2v, h2χ, h2N, h2l, h2t0, h2t2, h2sv, h2se, h2sf_all, h2sf, h2app, h2u⟩ :=
-        sproutStep h1v (u := freshBase + 1)
-          (fun h => by rcases (h1N _).mp h with h' | h'; have := hfresh _ h'; wr_omega; wr_omega) h1app
-      obtain ⟨M3, e3, f3, h3v, h3χ, h3N, h3l, h3t0, h3t2, h3sv, h3se, h3sf_all, h3sf, h3app, h3u⟩ :=
-        sproutStep h2v (u := freshBase)
-          (fun h => by
-            rcases (h2N _).mp h with h' | h'
-            · rcases (h1N _).mp h' with h'' | h''; have := hfresh _ h''; wr_omega; wr_omega
-            · wr_omega) h2app
-      let emb : Fin M_D.F ↪ Fin M3.F := e1.trans (e2.trans e3)
+    · obtain ⟨S1, h1N, h1app⟩ := sproutState_step S0 (u := freshBase + 2)
+        (fun h => by have := hfresh _ h; wr_omega) happ
+      obtain ⟨S2, h2N, h2app⟩ := sproutState_step S1 (u := freshBase + 1)
+        (fun h => by rcases (h1N _).mp h with h' | h'; have := hfresh _ h'; wr_omega; wr_omega) h1app
+      obtain ⟨S3, h3N, h3app⟩ := sproutState_step S2 (u := freshBase)
+        (fun h => by
+          rcases (h2N _).mp h with h' | h'
+          · rcases (h1N _).mp h' with h'' | h''; have := hfresh _ h''; wr_omega; wr_omega
+          · wr_omega) h2app
       let ω : List ℕ := [b₀, freshBase, freshBase + 1, freshBase + 2]
       let Fresh : Finset ℕ := {freshBase, freshBase + 1, freshBase + 2}
       have hb0_lt : b₀ < freshBase := by
         apply hfresh
         obtain ⟨r, _, pos, _, _, hlb⟩ := happ
         exact ⟨M_D.faceStep^[pos ⟨0, by simp⟩] r, by simpa using hlb ⟨0, by simp⟩⟩
-      have hsf_f3 : M3.SameFace f3 (emb f_B) :=
-        h3sf.trans ((h3sf_all _ _).mpr (h2sf.trans ((h2sf_all _ _).mpr h1sf)))
-      refine ⟨M3, emb, f3, ω, Fresh, h3v, by rw [h3χ, h2χ, h1χ, hχ],
+      refine ⟨S3.M, S3.emb, S3.f_cur, ω, Fresh, S3.hvalid, S3.hχ,
         fun u hu => by simp only [Fresh, Finset.mem_insert, Finset.mem_singleton] at hu; wr_omega,
-        fun v => by
-          rw [h3N, h2N, h1N]
-          simp only [Fresh, Finset.mem_insert, Finset.mem_singleton]
-          tauto,
-        fun z => by simp [emb, h3l, h2l, h1l],
-        fun z => by simp [emb, h3t0, h2t0, h1t0],
-        fun z => by simp [emb, h3t2, h2t2, h1t2],
-        fun a b => by simp [emb, h3sv, h2sv, h1sv],
-        fun a b => by simp [emb, h3se, h2se, h1se],
-        by simp [ω],
-        by simp [ω]; wr_omega,
-        by ext v; simp [ω, Fresh]; tauto,
-        fun i => by
-          rcases i with ⟨i, hi⟩
-          simp [ω] at hi
-          interval_cases i <;> simp [ω, Fresh],
-        h3app, hsf_f3, fun z hz => ?_⟩
-      have hz1 : ¬ M1.SameFace f1 (e1 z) := fun h => hz ((h1sf_all f_B z).mp (h1sf.symm.trans h))
-      have hz2 : ¬ M2.SameFace f2 (e2 (e1 z)) := fun h => hz1 ((h2sf_all f1 (e1 z)).mp (h2sf.symm.trans h))
-      have hu1 := h1u z hz
-      have hu2 := h2u (e1 z) hz1
-      have hu3 := h3u (e2 (e1 z)) hz2
-      refine ⟨by simp [emb, hu3.1, hu2.1, hu1.1],
-        by simp [emb, hu3.2.1, hu2.2.1, hu1.2.1],
-        fun w => by simp [emb, h3sf_all, h2sf_all, h1sf_all],
-        fun ω' hω' => hu3.2.2 ω' (hu2.2.2 ω' (hu1.2.2 ω' hω')),
-        fun h => hz ((h1sf_all f_B z).mp ((h2sf_all _ _).mp ((h3sf_all _ _).mp (hsf_f3.symm.trans h))))⟩
+        fun v => by rw [h3N, h2N, h1N]; simp only [Fresh, Finset.mem_insert, Finset.mem_singleton]; tauto,
+        S3.hlab, S3.ht0, S3.ht2, S3.hsv, S3.hse,
+        by simp [ω], by simp [ω]; wr_omega, by ext v; simp [ω, Fresh]; tauto,
+        fun ⟨i, hi⟩ => by simp [ω] at hi; interval_cases i <;> simp [ω, Fresh],
+        h3app, S3.hsf_f, fun z hz => ?_⟩
+      obtain ⟨h1, h2, h3⟩ := S3.hunt z hz
+      exact ⟨h1, h2, fun w => S3.hsf z w, h3, fun h => hz ((S3.hsf f_B z).mp (S3.hsf_f.symm.trans h))⟩
     · simp at hB1
-  · -- At least 2 boundary vertices: sprout one fresh leaf `freshBase + idx` after each `b ∈ B_list`.
-    have hB2 : 2 ≤ B_list.length := by wr_omega
-    -- Induction on `todo`, maintaining `AppearsAround f_cur (todo ++ done)` where `done` alternates
-    -- `[b_0, u_0, b_1, u_1, ...]`.
+  · have hB2 : 2 ≤ B_list.length := by wr_omega
     have hind : ∀ (todo done : List ℕ) (nextFresh : ℕ),
-        (∀ x ∈ todo, x < freshBase) →
-        (∀ x ∈ done, x < nextFresh) →
-        freshBase ≤ nextFresh →
-        todo.Nodup → done.Nodup →
-        (∀ x ∈ todo, x ∉ done) →
+        (∀ x ∈ todo, x < freshBase) → (∀ x ∈ done, x < nextFresh) → freshBase ≤ nextFresh →
+        todo.Nodup → done.Nodup → (∀ x ∈ todo, x ∉ done) →
         (∀ (k : ℕ) (hk : k < done.length), k % 2 = 1 → freshBase ≤ done[k]'hk) →
         Even done.length →
-        ∀ (M : NodeMap) (hM : M.IsValid) (hMχ : M.eulerChar = 2)
-          (e0 : Fin M_D.F ↪ Fin M.F) (f_cur : Fin M.F),
-          (∀ v, M.IsNode v → v < nextFresh) →
-          (∀ z, M.lab (e0 z) = M_D.lab z) →
-          (∀ z, M.t0 (e0 z) = e0 (M_D.t0 z)) →
-          (∀ z, M.t2 (e0 z) = e0 (M_D.t2 z)) →
-          (∀ a b, M.SameVertex (e0 a) (e0 b) ↔ M_D.SameVertex a b) →
-          (∀ a b, M.SameEdge (e0 a) (e0 b) ↔ M_D.SameEdge a b) →
-          (∀ a b, M.SameFace (e0 a) (e0 b) ↔ M_D.SameFace a b) →
-          M.SameFace f_cur (e0 f_B) →
-          M.AppearsAround f_cur (todo ++ done) →
-          (∀ z : Fin M_D.F, ¬ M_D.SameFace f_B z →
-            M.faceStep (e0 z) = e0 (M_D.faceStep z) ∧
-            M.faceLength (e0 z) = M_D.faceLength z ∧
-            (∀ ω', M_D.AppearsAround z ω' → M.AppearsAround (e0 z) ω')) →
-          ∃ (M_sp : NodeMap) (emb : Fin M_D.F ↪ Fin M_sp.F) (f_B' : Fin M_sp.F)
-            (ω : List ℕ) (FreshNew : Finset ℕ),
-            M_sp.IsValid ∧ M_sp.eulerChar = 2 ∧
+        ∀ (S : SproutState M_D f_B),
+          (∀ v, S.M.IsNode v → v < nextFresh) →
+          S.M.AppearsAround S.f_cur (todo ++ done) →
+          ∃ (S' : SproutState M_D f_B) (ω : List ℕ) (FreshNew : Finset ℕ),
             (∀ u ∈ FreshNew, nextFresh ≤ u) ∧
-            (∀ v, M_sp.IsNode v ↔ M.IsNode v ∨ v ∈ FreshNew) ∧
-            (∀ z, M_sp.lab (emb z) = M_D.lab z) ∧
-            (∀ z, M_sp.t0 (emb z) = emb (M_D.t0 z)) ∧
-            (∀ z, M_sp.t2 (emb z) = emb (M_D.t2 z)) ∧
-            (∀ a b, M_sp.SameVertex (emb a) (emb b) ↔ M_D.SameVertex a b) ∧
-            (∀ a b, M_sp.SameEdge (emb a) (emb b) ↔ M_D.SameEdge a b) ∧
-            (∀ a b, M_sp.SameFace (emb a) (emb b) ↔ M_D.SameFace a b) ∧
+            (∀ v, S'.M.IsNode v ↔ S.M.IsNode v ∨ v ∈ FreshNew) ∧
             ω.length = done.length + 2 * todo.length ∧
             ω.Nodup ∧
             ω.toFinset = done.toFinset ∪ todo.toFinset ∪ FreshNew ∧
-            (∀ (k : ℕ) (hk : k < ω.length), k % 2 = 1 →
-              ω[k]'hk ∈ FreshNew ∨ freshBase ≤ ω[k]'hk) ∧
-            M_sp.AppearsAround f_B' ω ∧
-            M_sp.SameFace f_B' (emb f_B) ∧
-            (∀ z : Fin M_D.F, ¬ M_D.SameFace f_B z →
-              M_sp.faceStep (emb z) = emb (M_D.faceStep z) ∧
-              M_sp.faceLength (emb z) = M_D.faceLength z ∧
-              (∀ ω', M_D.AppearsAround z ω' → M_sp.AppearsAround (emb z) ω')) := by
+            (∀ (k : ℕ) (hk : k < ω.length), k % 2 = 1 → ω[k]'hk ∈ FreshNew ∨ freshBase ≤ ω[k]'hk) ∧
+            S'.M.AppearsAround S'.f_cur ω := by
       intro todo
       induction todo with
       | nil =>
-        intro done nextFresh _ _ _ _ hnd_done _ hodd_done _ M hM hMχ e0 f_cur _ hl ht0 ht2 hsv hse hsf hsf_f ha hunt
-        refine ⟨M, e0, f_cur, done, ∅, hM, hMχ, fun _ h => by simp at h, fun _ => by simp,
-          hl, ht0, ht2, hsv, hse, hsf, by simp, hnd_done, by simp,
-          fun k hk hodd => Or.inr (hodd_done k hk hodd), by simpa using ha, hsf_f, hunt⟩
+        intro done nextFresh _ _ _ _ hnd_done _ hodd_done _ S _ ha
+        exact ⟨S, done, ∅, fun _ h => by simp at h, fun _ => by simp,
+          by simp, hnd_done, by simp, fun k hk hodd => Or.inr (hodd_done k hk hodd), by simpa using ha⟩
       | cons b rest ih =>
-        intro done nextFresh htodo_lt hdone_lt hbase_le hnd_t hnd_d hdisj_td hodd_done heven_done
-          M hM hMχ e0 f_cur hM_lt hl ht0 ht2 hsv hse hsf hsf_f ha hunt
+        intro done nextFresh htodo_lt hdone_lt hbase_le hnd_t hnd_d hdisj_td hodd_done heven_done S hM_lt ha
         rw [List.nodup_cons] at hnd_t
         have hb_lt : b < freshBase := htodo_lt b List.mem_cons_self
-        have hnotNode : ¬ M.IsNode nextFresh := fun h => by have := hM_lt _ h; wr_omega
-        obtain ⟨M1, e1, f1, h1v, h1χ, h1N, h1l, h1t0, h1t2, h1sv, h1se, h1sf_all, h1sf, h1app, h1u⟩ :=
-          sproutStep hM (u := nextFresh) hnotNode (by simpa using ha)
-        -- Rotate `(b :: nextFresh :: (rest ++ done))` left by 2 to get `rest ++ (done ++ [b, nextFresh])`!
+        have hnotNode : ¬ S.M.IsNode nextFresh := fun h => by have := hM_lt _ h; wr_omega
+        obtain ⟨S1, h1N, h1app⟩ := sproutState_step S (u := nextFresh) hnotNode (by simpa using ha)
         have hrot_eq : (b :: nextFresh :: (rest ++ done)).rotate 2 = rest ++ (done ++ [b, nextFresh]) := by
           simp [List.rotate_cons_succ, List.append_assoc]
-        have h1app_rot : M1.AppearsAround f1 (rest ++ (done ++ [b, nextFresh])) := by
-          rw [← hrot_eq]
-          exact NodeMap.appearsAround_rotate h1v.1 2 h1app
+        have h1app_rot : S1.M.AppearsAround S1.f_cur (rest ++ (done ++ [b, nextFresh])) := by
+          rw [← hrot_eq]; exact NodeMap.appearsAround_rotate S1.hvalid.1 2 h1app
         let done' := done ++ [b, nextFresh]
         have hdone'_lt : ∀ x ∈ done', x < nextFresh + 1 := by
           intro x hx; simp only [done', List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -499,13 +481,11 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
           · wr_omega
         have hdone'_nd : done'.Nodup := by
           rw [List.nodup_append]
-          refine ⟨hnd_d, ?_, ?_⟩
-          · simp; wr_omega
-          · intro x hx y hy
-            simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
-            rcases hy with rfl | rfl
-            · exact fun h => hdisj_td y List.mem_cons_self (h ▸ hx)
-            · intro h; have := hdone_lt x hx; wr_omega
+          refine ⟨hnd_d, by simp; wr_omega, fun x hx y hy => ?_⟩
+          simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
+          rcases hy with rfl | rfl
+          · exact fun h => hdisj_td y List.mem_cons_self (h ▸ hx)
+          · intro h; have := hdone_lt x hx; wr_omega
         have hdisj' : ∀ x ∈ rest, x ∉ done' := by
           intro x hxr hxd
           simp only [done', List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hxd
@@ -519,84 +499,43 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
           by_cases hkd : k < done.length
           · rw [List.getElem_append_left hkd]; exact hodd_done k hkd hodd
           · rw [List.getElem_append_right (by wr_omega)]
-            have hk_sub : k - done.length < 2 := by simp [done'] at hk; wr_omega
-            have hk_eq : k - done.length = 1 := by wr_omega
+            have hk_eq : k - done.length = 1 := by simp [done'] at hk; wr_omega
             simp [hk_eq, hbase_le]
         have heven_done' : Even done'.length := by
-          obtain ⟨m, hm⟩ := heven_done
-          exact ⟨m + 1, by simp [done']; wr_omega⟩
-        have hM1_lt : ∀ v, M1.IsNode v → v < nextFresh + 1 := by
-          intro v hv
+          obtain ⟨m, hm⟩ := heven_done; exact ⟨m + 1, by simp [done']; wr_omega⟩
+        have hM1_lt : ∀ v, S1.M.IsNode v → v < nextFresh + 1 := fun v hv => by
           rcases (h1N v).mp hv with h | rfl
           · have := hM_lt v h; wr_omega
           · wr_omega
-        have hsf_f1 : M1.SameFace f1 (e1 (e0 f_B)) := h1sf.trans ((h1sf_all _ _).mpr hsf_f)
-        obtain ⟨M_sp, emb, f_B', ω, FreshRest, hspv, hspχ, hFR_ge, hspN, hspl, hspt0, hspt2, hspsv,
-          hspse, hspsf, hωlen, hωnd, hωset, hωodd, hωapp, hspsf_f, hspu⟩ :=
+        obtain ⟨S_sp, ω, FreshRest, hFR_ge, hspN, hωlen, hωnd, hωset, hωodd, hωapp⟩ :=
           ih done' (nextFresh + 1) (fun x hx => htodo_lt x (List.mem_cons_of_mem _ hx))
-            hdone'_lt (by wr_omega) hnd_t.2 hdone'_nd hdisj' hodd_done' heven_done'
-            M1 h1v (by rw [h1χ, hMχ]) (e0.trans e1) f1 hM1_lt
-            (fun z => by simp [h1l, hl])
-            (fun z => by simp [h1t0, ht0])
-            (fun z => by simp [h1t2, ht2])
-            (fun a b => by simp [h1sv, hsv])
-            (fun a b => by simp [h1se, hse])
-            (fun a b => by simp [h1sf_all, hsf])
-            hsf_f1 h1app_rot
-            (fun z hz => by
-              have hz_f : ¬ M.SameFace f_cur (e0 z) := fun h => hz ((hsf f_B z).mp (hsf_f.symm.trans h))
-              have hu1 := h1u (e0 z) hz_f
-              have hu0 := hunt z hz
-              exact ⟨by simp [hu1.1, hu0.1], by simp [hu1.2.1, hu0.2.1],
-                fun ω' hω' => hu1.2.2 ω' (hu0.2.2 ω' hω')⟩)
-        refine ⟨M_sp, emb, f_B', ω, insert nextFresh FreshRest, hspv, hspχ,
-          fun u hu => by
-            rcases Finset.mem_insert.mp hu with rfl | hu'
-            · exact le_refl _
-            · exact le_trans (by wr_omega) (hFR_ge u hu'),
-          fun v => by
-            rw [hspN, h1N, Finset.mem_insert]
-            tauto,
-          hspl, hspt0, hspt2, hspsv, hspse, hspsf,
+            hdone'_lt (by wr_omega) hnd_t.2 hdone'_nd hdisj' hodd_done' heven_done' S1 hM1_lt h1app_rot
+        refine ⟨S_sp, ω, insert nextFresh FreshRest,
+          fun u hu => by rcases Finset.mem_insert.mp hu with rfl | hu'; exact le_refl _; exact le_trans (by wr_omega) (hFR_ge u hu'),
+          fun v => by rw [hspN, h1N, Finset.mem_insert]; tauto,
           by simp only [done', List.length_append, List.length_cons, List.length_nil] at hωlen ⊢; wr_omega,
-          hωnd,
-          by
-            rw [hωset]
-            ext v; simp [done']
-            tauto,
-          fun k hk hodd => by
-            rcases hωodd k hk hodd with h1 | h2
-            · exact Or.inl (Finset.mem_insert_of_mem h1)
-            · exact Or.inr h2,
-          hωapp, hspsf_f, hspu⟩
+          hωnd, by rw [hωset]; ext v; simp [done']; tauto,
+          fun k hk hodd => (hωodd k hk hodd).elim (fun h1 => Or.inl (Finset.mem_insert_of_mem h1)) Or.inr,
+          hωapp⟩
     have hB_lt : ∀ x ∈ B_list, x < freshBase := by
-      intro x hx
-      apply hfresh
+      intro x hx; apply hfresh
       obtain ⟨r, _, pos, _, _, hlb⟩ := happ
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
       exact ⟨M_D.faceStep^[pos ⟨i, hi⟩] r, hlb ⟨i, hi⟩⟩
-    obtain ⟨M_sp, emb, f_B', ω, Fresh, hspv, hspχ, hFr_ge, hspN, hspl, hspt0, hspt2, hspsv,
-      hspse, hspsf, hωlen, hωnd, hωset, hωodd, hωapp, hsf_f, hspu⟩ :=
+    obtain ⟨S_sp, ω, Fresh, hFr_ge, hspN, hωlen, hωnd, hωset, hωodd, hωapp⟩ :=
       hind B_list [] freshBase hB_lt (fun _ h => by simp at h) le_rfl hB_nd List.nodup_nil
-        (fun _ _ h => by simp at h) (fun _ hk => by simp at hk) ⟨0, rfl⟩
-        M_D hMD hχ (Function.Embedding.refl _) f_B hfresh
-        (fun _ => rfl) (fun _ => rfl) (fun _ => rfl) (fun _ _ => Iff.rfl) (fun _ _ => Iff.rfl)
-        (fun _ _ => Iff.rfl) (M_D.toMap.sameFace_refl _) (by simpa using happ)
-        (fun _ _ => ⟨rfl, rfl, fun _ h => h⟩)
+        (fun _ _ h => by simp at h) (fun _ hk => by simp at hk) ⟨0, rfl⟩ S0 hfresh (by simpa using happ)
     have hω_len_eq : ω.length = 2 * B_list.length := by simpa using hωlen
-    have hω_set_eq : ω.toFinset = B_list.toFinset ∪ Fresh := by
-      rw [hωset]; simp
-    have hmem_Fresh_of_ge : ∀ x ∈ ω, freshBase ≤ x → x ∈ Fresh := by
-      intro x hx hge
-      have hx_set : x ∈ B_list.toFinset ∪ Fresh := hω_set_eq ▸ List.mem_toFinset.mpr hx
-      rcases Finset.mem_union.mp hx_set with hxB | hxF
+    have hω_set_eq : ω.toFinset = B_list.toFinset ∪ Fresh := by rw [hωset]; simp
+    have hmem_Fresh_of_ge : ∀ x ∈ ω, freshBase ≤ x → x ∈ Fresh := fun x hx hge => by
+      rcases Finset.mem_union.mp (hω_set_eq ▸ List.mem_toFinset.mpr hx) with hxB | hxF
       · exfalso; have := hB_lt x (List.mem_toFinset.mp hxB); wr_omega
       · exact hxF
-    refine ⟨M_sp, emb, f_B', ω, Fresh, hspv, hspχ, hFr_ge, hspN, hspl, hspt0, hspt2, hspsv, hspse,
-      by wr_omega, hωnd, hω_set_eq, fun i => ?_, hωapp, hsf_f, fun z hz => ?_⟩
+    refine ⟨S_sp.M, S_sp.emb, S_sp.f_cur, ω, Fresh, S_sp.hvalid, S_sp.hχ, hFr_ge, hspN,
+      S_sp.hlab, S_sp.ht0, S_sp.ht2, S_sp.hsv, S_sp.hse,
+      by wr_omega, hωnd, hω_set_eq, fun i => ?_, hωapp, S_sp.hsf_f, fun z hz => ?_⟩
     · by_cases hi_odd : i.1 % 2 = 1
-      · left
-        rcases hωodd i.1 i.2 hi_odd with h1 | h2
+      · left; rcases hωodd i.1 i.2 hi_odd with h1 | h2
         · exact h1
         · exact hmem_Fresh_of_ge _ (List.getElem_mem i.2) h2
       · right
@@ -606,8 +545,8 @@ private theorem sproutLeavesOnB {M_D : NodeMap} (hMD : M_D.IsValid) (hχ : M_D.e
         rcases hωodd ((i.1 + 1) % ω.length) (Nat.mod_lt _ (by wr_omega)) hmod_odd with h1 | h2
         · exact h1
         · exact hmem_Fresh_of_ge _ (List.getElem_mem _) h2
-    · obtain ⟨h1, h2, h3⟩ := hspu z hz
-      exact ⟨h1, h2, fun w => hspsf z w, h3, fun h => hz ((hspsf f_B z).mp (hsf_f.symm.trans h))⟩
+    · obtain ⟨h1, h2, h3⟩ := S_sp.hunt z hz
+      exact ⟨h1, h2, fun w => S_sp.hsf z w, h3, fun h => hz ((S_sp.hsf f_B z).mp (S_sp.hsf_f.symm.trans h))⟩
 
 /-! ## Section 2: Minimal spanning tree of `S[Z \ D]` and forest leaves -/
 
@@ -1122,6 +1061,547 @@ private theorem deleteEdge_preserves_D_face {M : NodeMap} (hM : M.IsValid) {D : 
     rw [hiter_r (pos i)]
     exact hlb i
 
+private lemma delete_nonAnchor_spokes
+    {S : SimpleGraph ℕ} {D B Z : Finset ℕ} {E_D E_T : Finset (Sym2 ℕ)}
+    {b₀ w₀ : ℕ} {spokeTarget : ℕ → ℕ}
+    (hB_sub : B ⊆ D)
+    (hD_conn : (S.induce (D : Set ℕ)).Connected)
+    (hED_iff : ∀ u v, s(u, v) ∈ E_D ↔ u ∈ D ∧ v ∈ D ∧ S.Adj u v)
+    (hED_card_ge2 : 2 ≤ E_D.card)
+    (hET_valid : ∀ u v, s(u, v) ∈ E_T → u ∈ Z \ D ∧ v ∈ Z \ D ∧ S.Adj u v)
+    (hET_conn : ((edgeSetGraph E_T).induce ((Z \ D : Finset ℕ) : Set ℕ)).Connected)
+    (hspokeTarget : ∀ b ∈ B, spokeTarget b ∈ Z \ D ∧ S.Adj b (spokeTarget b))
+    (hb₀ : b₀ ∈ B) (hw₀_ZD : w₀ ∈ Z \ D) (hb₀w₀ : S.Adj b₀ w₀)
+    (SM1 : SimpleEdgeMap (E_D ∪ insert s(b₀, w₀) E_T ∪ (B.erase b₀).image (fun b => s(b, spokeTarget b))))
+    (hTri_SM1 : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+      ∃ f_T : Fin SM1.M.F,
+        SM1.M.faceLength f_T = 3 ∧
+        (∀ w : Fin SM1.M.F, SM1.M.SameFace f_T w → ∃ u ∈ D, SM1.M.lab w = some u) ∧
+        SM1.M.AppearsAround f_T [a, b, c]) :
+    ∃ SM2 : SimpleEdgeMap (E_D ∪ insert s(b₀, w₀) E_T),
+      (∀ b ∈ B.erase b₀, ∃ (z_b z_w : Fin SM2.M.F) (w : ℕ),
+        SM2.M.lab z_b = some b ∧ w ∈ Z \ D ∧ SM2.M.lab z_w = some w ∧ SM2.M.SameFace z_b z_w) ∧
+      (∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+        ∃ f_T : Fin SM2.M.F,
+          SM2.M.faceLength f_T = 3 ∧
+          (∀ w : Fin SM2.M.F, SM2.M.SameFace f_T w → ∃ u ∈ D, SM2.M.lab w = some u) ∧
+          SM2.M.AppearsAround f_T [a, b, c]) := by
+  classical
+  let E_tree := insert s(b₀, w₀) E_T
+  have hdel : ∀ (k : ℕ) (Del : Finset ℕ), Del ⊆ B.erase b₀ → Del.card = k →
+      ∃ SM : SimpleEdgeMap (E_D ∪ E_tree ∪ ((B.erase b₀) \ Del).image (fun b => s(b, spokeTarget b))),
+        (∀ b ∈ Del, ∃ (z_b z_w : Fin SM.M.F) (w : ℕ),
+          SM.M.lab z_b = some b ∧ w ∈ Z \ D ∧ SM.M.lab z_w = some w ∧ SM.M.SameFace z_b z_w) ∧
+        (∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+          ∃ f_T : Fin SM.M.F,
+            SM.M.faceLength f_T = 3 ∧
+            (∀ w : Fin SM.M.F, SM.M.SameFace f_T w → ∃ u ∈ D, SM.M.lab w = some u) ∧
+            SM.M.AppearsAround f_T [a, b, c]) := by
+    intro k
+    induction k with
+    | zero =>
+      intro Del _ hcard
+      have hDel_empty : Del = ∅ := Finset.card_eq_zero.mp hcard
+      subst hDel_empty
+      rw [Finset.sdiff_empty]
+      exact ⟨SM1, fun _ h => by simp at h, hTri_SM1⟩
+    | succ k ih =>
+      intro Del hDel hcard
+      obtain ⟨b', hb'⟩ := Finset.card_pos.mp (by rw [hcard]; exact Nat.succ_pos k)
+      let Del0 := Del.erase b'
+      obtain ⟨SM0, hInv0, hTri0⟩ := ih Del0 ((Finset.erase_subset _ _).trans hDel)
+        (by rw [Finset.card_erase_of_mem hb', hcard]; rfl)
+      have hb'_B0 : b' ∈ B.erase b₀ := hDel hb'
+      have hb'_B : b' ∈ B := Finset.mem_of_mem_erase hb'_B0
+      have hb'_ne : b' ≠ b₀ := Finset.ne_of_mem_erase hb'_B0
+      let w' := spokeTarget b'
+      have hw'_ZD : w' ∈ Z \ D := (hspokeTarget b' hb'_B).1
+      have hb'w' : S.Adj b' w' := (hspokeTarget b' hb'_B).2
+      let RemSp0 := ((B.erase b₀) \ Del0).image (fun b => s(b, spokeTarget b))
+      let RemSp1 := ((B.erase b₀) \ Del).image (fun b => s(b, spokeTarget b))
+      have hsp_in0 : s(b', w') ∈ E_D ∪ E_tree ∪ RemSp0 :=
+        Finset.mem_union_right _ (Finset.mem_image.mpr ⟨b', Finset.mem_sdiff.mpr ⟨hb'_B0, Finset.notMem_erase _ _⟩, rfl⟩)
+      have hErase_eq : (E_D ∪ E_tree ∪ RemSp0).erase s(b', w') = E_D ∪ E_tree ∪ RemSp1 := by
+        ext e; simp only [Finset.mem_erase, Finset.mem_union]
+        constructor
+        · rintro ⟨hne, (hD | hT) | hR⟩
+          · exact Or.inl (Or.inl hD)
+          · exact Or.inl (Or.inr hT)
+          · right
+            obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hR
+            refine Finset.mem_image.mpr ⟨b, Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hb).1, fun hbD => ?_⟩, rfl⟩
+            have hbb' : b = b' := by
+              by_contra hnb; exact (Finset.mem_sdiff.mp hb).2 (Finset.mem_erase.mpr ⟨hnb, hbD⟩)
+            subst hbb'; exact hne rfl
+        · rintro ((hD | hT) | hR)
+          · refine ⟨fun heq => ?_, Or.inl (Or.inl hD)⟩
+            rw [heq] at hD; exact (Finset.mem_sdiff.mp hw'_ZD).2 ((hED_iff b' w').mp hD).2.1
+          · refine ⟨fun heq => ?_, Or.inl (Or.inr hT)⟩
+            rw [heq] at hT
+            rcases Finset.mem_insert.mp hT with h1 | h2
+            · rw [Sym2.eq_iff] at h1
+              rcases h1 with ⟨h, _⟩ | ⟨h, _⟩
+              · exact hb'_ne h
+              · exact (Finset.mem_sdiff.mp hw₀_ZD).2 (h ▸ hB_sub hb'_B)
+            · exact (Finset.mem_sdiff.mp (hET_valid b' w' h2).1).2 (hB_sub hb'_B)
+          · obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hR
+            have hb_notD : b ∉ Del := (Finset.mem_sdiff.mp hb).2
+            have hb_ne : b ≠ b' := fun h => hb_notD (h ▸ hb')
+            refine ⟨fun heq => ?_, Or.inr (Finset.mem_image.mpr ⟨b, Finset.mem_sdiff.mpr
+              ⟨(Finset.mem_sdiff.mp hb).1, fun h => hb_notD (Finset.mem_of_mem_erase h)⟩, rfl⟩)⟩
+            rw [Sym2.eq_iff] at heq
+            rcases heq with ⟨h, _⟩ | ⟨_, h⟩
+            · exact hb_ne h
+            · exact (Finset.mem_sdiff.mp (hspokeTarget b (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hb).1)).1).2
+                (h ▸ hB_sub hb'_B)
+      obtain ⟨x, hx1, hx2⟩ := SM0.hedge_real b' w' hsp_in0
+      have hnot_bridge : ¬ SM0.M.toMap.IsBridge x := by
+        intro hbr; apply hbr
+        have hmem_er : ∀ u v, (u ∈ D ∧ v ∈ D ∧ S.Adj u v) ∨ s(u, v) ∈ E_tree →
+            s(u, v) ∈ (E_D ∪ E_tree ∪ RemSp0).erase s(b', w') := fun u v h => by
+          rw [hErase_eq]
+          rcases h with hD | hT
+          · exact Finset.mem_union_left _ (Finset.mem_union_left _ ((hED_iff u v).mpr hD))
+          · exact Finset.mem_union_left _ (Finset.mem_union_right _ hT)
+        obtain ⟨w1⟩ := hD_conn.preconnected ⟨b', hB_sub hb'_B⟩ ⟨b₀, hB_sub hb₀⟩
+        let emb1 : S.induce (D : Set ℕ) →g edgeSetGraph ((E_D ∪ E_tree ∪ RemSp0).erase s(b', w')) :=
+          ⟨Subtype.val, fun {p q} hpq => ⟨Subtype.coe_ne_coe.mpr hpq.ne, hmem_er p.1 q.1 (Or.inl ⟨p.2, q.2, hpq⟩)⟩⟩
+        have hstep_s0 : (edgeSetGraph ((E_D ∪ E_tree ∪ RemSp0).erase s(b', w'))).Adj b₀ w₀ :=
+          ⟨hb₀w₀.ne, hmem_er b₀ w₀ (Or.inr (Finset.mem_insert_self _ _))⟩
+        obtain ⟨w2⟩ := hET_conn.preconnected ⟨w₀, hw₀_ZD⟩ ⟨w', hw'_ZD⟩
+        let emb2 : (edgeSetGraph E_T).induce ((Z \ D : Finset ℕ) : Set ℕ) →g
+            edgeSetGraph ((E_D ∪ E_tree ∪ RemSp0).erase s(b', w')) :=
+          ⟨Subtype.val, fun {p q} hpq => ⟨hpq.1, hmem_er p.1 q.1 (Or.inr (Finset.mem_insert_of_mem hpq.2))⟩⟩
+        exact SM0.lift_walk_avoidEdge hx1 hx2 ((w1.map emb1).append (SimpleGraph.Walk.cons hstep_s0 (w2.map emb2))) hx1 hx2
+      have hnf : ¬ SM0.M.SameFace x (SM0.M.t2 x) := fun h =>
+        hnot_bridge ((Map.isBridge_iff_sameFace_t2 SM0.hvalid.1 SM0.hχ x).mpr h)
+      have hE2 : 2 ≤ Nat.card (Quot SM0.M.toMap.eStep) := SM0.card_eStep_ge_two
+        (le_trans hED_card_ge2 (Finset.card_le_card (Finset.subset_union_left.trans Finset.subset_union_left)))
+      obtain ⟨hcl, _, hsf_del, _, hχ_del, _⟩ := Map.deleteEdge_of_not_sameFace SM0.hvalid.1 x hE2 hnf
+      let SM1_raw := SM0.del hx1 hx2 hcl (hχ_del.trans SM0.hχ)
+      have ht1x_surv : ¬ SM0.M.SameEdge x (SM0.M.t1 x) := by
+        intro hse
+        rcases (Map.sameEdge_iff SM0.hvalid.1).mp hse with h | h | h | h
+        · exact SM0.hvalid.1.t1_ne x h
+        · have := (SM0.hvalid.2.1 x).1; rw [h, hx2, hx1] at this; exact hb'w'.ne (Option.some.inj this).symm
+        · exact hnf (h ▸ SM0.M.toMap.sameFace_t1 x)
+        · have := (SM0.hvalid.2.1 x).1
+          rw [h, SM0.hvalid.1.t0_t2, (SM0.hvalid.2.1 (SM0.M.t0 x)).2, hx2, hx1] at this
+          exact hb'w'.ne (Option.some.inj this).symm
+      have ht1t0x_surv : ¬ SM0.M.SameEdge x (SM0.M.t1 (SM0.M.t0 x)) := by
+        intro hse
+        rcases (Map.sameEdge_iff SM0.hvalid.1).mp hse with h | h | h | h
+        · have := (SM0.hvalid.2.1 (SM0.M.t0 x)).1; rw [h, hx1, hx2] at this; exact hb'w'.ne (Option.some.inj this)
+        · exact SM0.hvalid.1.t1_ne (SM0.M.t0 x) h
+        · have := (SM0.hvalid.2.1 (SM0.M.t0 x)).1
+          rw [h, (SM0.hvalid.2.1 x).2, hx1, hx2] at this; exact hb'w'.ne (Option.some.inj this)
+        · exact hnf ((SM0.M.toMap.sameFace_t0 x).trans ((h ▸ SM0.M.toMap.sameFace_t1 (SM0.M.t0 x)).trans
+            (SM0.M.toMap.sameFace_t0 (SM0.M.t2 x)).symm))
+      let u_b' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨SM0.M.t1 x, ht1x_surv⟩
+      let u_w' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨SM0.M.t1 (SM0.M.t0 x), ht1t0x_surv⟩
+      have hu_b'_lab : SM1_raw.M.lab u_b' = some b' := by
+        change SM0.M.lab (SM0.M.toMap.deleteEdgeEquiv x u_b').1 = some b'
+        simp [u_b', (SM0.hvalid.2.1 x).1, hx1]
+      have hu_w'_lab : SM1_raw.M.lab u_w' = some w' := by
+        change SM0.M.lab (SM0.M.toMap.deleteEdgeEquiv x u_w').1 = some w'
+        simp [u_w', (SM0.hvalid.2.1 (SM0.M.t0 x)).1, hx2]
+      refine ⟨SM1_raw.cast hErase_eq, ?_, ?_⟩
+      · intro b hb
+        by_cases hbb' : b = b'
+        · subst hbb'
+          refine ⟨u_b', u_w', w', hu_b'_lab, hw'_ZD, hu_w'_lab, (hsf_del u_b' u_w').mpr (Or.inl ?_)⟩
+          simp only [u_b', u_w', Equiv.apply_symm_apply]
+          exact (SM0.M.toMap.sameFace_t1 x).symm.trans ((SM0.M.toMap.sameFace_t0 x).trans (SM0.M.toMap.sameFace_t1 (SM0.M.t0 x)))
+        · obtain ⟨zb, zw, w, hzb, hwZD, hzw, hsf0⟩ := hInv0 b (Finset.mem_erase.mpr ⟨hbb', hb⟩)
+          have hzb_surv : ¬ SM0.M.SameEdge x zb := by
+            intro hse
+            rcases (Map.sameEdge_iff SM0.hvalid.1).mp hse with rfl | rfl | rfl | rfl
+            · rw [hx1] at hzb; exact hbb' (Option.some.inj hzb).symm
+            · rw [hx2] at hzb; exact (Finset.mem_sdiff.mp hw'_ZD).2 (Option.some.inj hzb ▸ hB_sub (Finset.mem_of_mem_erase (hDel hb)))
+            · rw [(SM0.hvalid.2.1 x).2, hx1] at hzb; exact hbb' (Option.some.inj hzb).symm
+            · rw [SM0.hvalid.1.t0_t2, (SM0.hvalid.2.1 (SM0.M.t0 x)).2, hx2] at hzb
+              exact (Finset.mem_sdiff.mp hw'_ZD).2 (Option.some.inj hzb ▸ hB_sub (Finset.mem_of_mem_erase (hDel hb)))
+          let zb' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨zb, hzb_surv⟩
+          have hzb'_lab : SM1_raw.M.lab zb' = some b := by
+            change SM0.M.lab (SM0.M.toMap.deleteEdgeEquiv x zb').1 = some b; simp [zb', hzb]
+          by_cases hzw_se : SM0.M.SameEdge x zw
+          · have hsf_x_or : SM0.M.SameFace x zb ∨ SM0.M.SameFace (SM0.M.t2 x) zb := by
+              rcases (Map.sameEdge_iff SM0.hvalid.1).mp hzw_se with rfl | rfl | rfl | rfl
+              · exact Or.inl hsf0.symm
+              · exact Or.inl ((SM0.M.toMap.sameFace_t0 x).trans hsf0.symm)
+              · exact Or.inr hsf0.symm
+              · exact Or.inr ((SM0.M.toMap.sameFace_t0 (SM0.M.t2 x)).trans hsf0.symm)
+            have huw_sf : SM0.M.SameFace x (SM0.M.toMap.deleteEdgeEquiv x u_w').1 := by
+              simp only [u_w', Equiv.apply_symm_apply]
+              exact (SM0.M.toMap.sameFace_t0 x).trans (SM0.M.toMap.sameFace_t1 (SM0.M.t0 x))
+            refine ⟨zb', u_w', w', hzb'_lab, hw'_ZD, hu_w'_lab, (hsf_del zb' u_w').mpr ?_⟩
+            rcases hsf_x_or with h1 | h2
+            · exact Or.inl (by simp only [zb', Equiv.apply_symm_apply]; exact h1.symm.trans huw_sf)
+            · exact Or.inr (Or.inr ⟨by simp only [zb', Equiv.apply_symm_apply]; exact h2, huw_sf⟩)
+          · let zw' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨zw, hzw_se⟩
+            have hzw'_lab : SM1_raw.M.lab zw' = some w := by
+              change SM0.M.lab (SM0.M.toMap.deleteEdgeEquiv x zw').1 = some w; simp [zw', hzw]
+            exact ⟨zb', zw', w, hzb'_lab, hwZD, hzw'_lab, (hsf_del zb' zw').mpr (Or.inl (by simpa [zb', zw'] using hsf0))⟩
+      · intro a ha b hb c hc hab hbc hca
+        obtain ⟨f0, hfl0, hall0, happ0⟩ := hTri0 a ha b hb c hc hab hbc hca
+        have hx_notD : ∀ u ∈ D, SM0.M.lab (SM0.M.t0 x) ≠ some u := fun u hu h =>
+          (Finset.mem_sdiff.mp hw'_ZD).2 (Option.some.inj (hx2.symm.trans h) ▸ hu)
+        obtain ⟨hsurv, _, _, hfl', happ', hnot_x, hnot_t2⟩ :=
+          deleteEdge_preserves_D_face SM0.hvalid (Or.inr hx_notD) hall0 hcl
+        let f_T' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨f0, hsurv⟩
+        refine ⟨f_T', hfl'.trans hfl0, fun w hsfw => ?_, happ' [a, b, c] happ0⟩
+        rcases (hsf_del f_T' w).mp hsfw with h1 | ⟨h2, _⟩ | ⟨h2, _⟩
+        · exact hall0 _ (by simpa [f_T'] using h1)
+        · exact absurd (by simpa [f_T'] using h2) hnot_x
+        · exact absurd (by simpa [f_T'] using h2) hnot_t2
+  obtain ⟨SM2_raw, hInv2_raw, hTri2_raw⟩ := hdel (B.erase b₀).card (B.erase b₀) Finset.Subset.rfl rfl
+  have hE2_eq : E_D ∪ E_tree ∪ ((B.erase b₀) \ (B.erase b₀)).image (fun b => s(b, spokeTarget b)) = E_D ∪ E_tree := by
+    simp
+  exact ⟨SM2_raw.cast hE2_eq, hInv2_raw, hTri2_raw⟩
+
+private lemma find_fB2_in_SM2
+    {S : SimpleGraph ℕ} {D B Z : Finset ℕ} {E_D E_T : Finset (Sym2 ℕ)}
+    {b₀ w₀ : ℕ}
+    (hB_sub : B ⊆ D)
+    (hD_has_nbr : ∀ d ∈ D, ∃ d' ∈ D, S.Adj d d')
+    (hED_iff : ∀ u v, s(u, v) ∈ E_D ↔ u ∈ D ∧ v ∈ D ∧ S.Adj u v)
+    (hET_valid : ∀ u v, s(u, v) ∈ E_T → u ∈ Z \ D ∧ v ∈ Z \ D ∧ S.Adj u v)
+    (hET_conn : ((edgeSetGraph E_T).induce ((Z \ D : Finset ℕ) : Set ℕ)).Connected)
+    (hb₀ : b₀ ∈ B) (hw₀_ZD : w₀ ∈ Z \ D) (hb₀w₀ : S.Adj b₀ w₀) (hb₀_notZD : b₀ ∉ Z \ D)
+    (hE_tree_valid : ∀ u v, s(u, v) ∈ insert s(b₀, w₀) E_T →
+      u ≠ v ∧ u ∈ insert b₀ (Z \ D) ∧ v ∈ insert b₀ (Z \ D) ∧ S.Adj u v)
+    (hE_tree_bridge : ∀ u v, s(u, v) ∈ insert s(b₀, w₀) E_T →
+      ¬ (edgeSetGraph ((insert s(b₀, w₀) E_T).erase s(u, v))).Reachable u v)
+    (SM2 : SimpleEdgeMap (E_D ∪ insert s(b₀, w₀) E_T))
+    (hInv2 : ∀ b ∈ B.erase b₀, ∃ (z_b z_w : Fin SM2.M.F) (w : ℕ),
+      SM2.M.lab z_b = some b ∧ w ∈ Z \ D ∧ SM2.M.lab z_w = some w ∧ SM2.M.SameFace z_b z_w)
+    (hTri2 : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+      ∃ f_T : Fin SM2.M.F,
+        SM2.M.faceLength f_T = 3 ∧
+        (∀ w : Fin SM2.M.F, SM2.M.SameFace f_T w → ∃ u ∈ D, SM2.M.lab w = some u) ∧
+        SM2.M.AppearsAround f_T [a, b, c]) :
+    ∃ f_B2 : Fin SM2.M.F,
+      (∃ u v, SM2.M.lab f_B2 = some u ∧ SM2.M.lab (SM2.M.t0 f_B2) = some v ∧ s(u, v) ∈ E_D) ∧
+      (∀ b ∈ B, ∃ z : Fin SM2.M.F, SM2.M.SameFace f_B2 z ∧ SM2.M.lab z = some b ∧
+        ∃ u v, SM2.M.lab z = some u ∧ SM2.M.lab (SM2.M.t0 z) = some v ∧ s(u, v) ∈ E_D) ∧
+      (∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+        ∃ f_T : Fin SM2.M.F, ¬ SM2.M.SameFace f_B2 f_T ∧
+          SM2.M.faceLength f_T = 3 ∧
+          (∀ w : Fin SM2.M.F, SM2.M.SameFace f_T w → ∃ u ∈ D, SM2.M.lab w = some u) ∧
+          SM2.M.AppearsAround f_T [a, b, c]) := by
+  classical
+  let E_tree := insert s(b₀, w₀) E_T
+  have htree_bridge_SM2 : ∀ z : Fin SM2.M.F, ∀ u v, SM2.M.lab z = some u → SM2.M.lab (SM2.M.t0 z) = some v →
+      s(u, v) ∈ E_tree → SM2.M.SameFace z (SM2.M.t2 z) := by
+    intro z u v hu hv huv
+    rw [← Map.isBridge_iff_sameFace_t2 SM2.hvalid.1 SM2.hχ z]
+    intro hreach
+    let proj : ℕ → ℕ := fun x => if x ∈ D then b₀ else x
+    have hproj_step : ∀ a b : Fin SM2.M.F, SM2.M.toMap.stepAvoidEdge z a b →
+        ∀ pa pb, SM2.M.lab a = some pa → SM2.M.lab b = some pb →
+        (edgeSetGraph (E_tree.erase s(u, v))).Reachable (proj pa) (proj pb) := by
+      intro a b hab pa pb hpa hpb
+      rcases hab with hvstep | ⟨rfl, hne_se⟩
+      · have heq := Option.some.inj (hpa.symm.trans ((SM2.hvalid.lab_eq_of_sameVertex (Quot.sound hvstep)).trans hpb))
+        subst heq; exact SimpleGraph.Reachable.refl _
+      · obtain ⟨a1, b1, ha1, hb1, hne1, he1⟩ := SM2.hflag_edge a
+        have hpa_eq : pa = a1 := Option.some.inj (hpa.symm.trans ha1)
+        have hpb_eq : pb = b1 := Option.some.inj (hpb.symm.trans hb1)
+        subst hpa_eq; subst hpb_eq
+        rcases Finset.mem_union.mp he1 with hD | hT
+        · obtain ⟨haD, hbD, _⟩ := (hED_iff pa pb).mp hD
+          simp [proj, haD, hbD]
+        · have hne_e : s(pa, pb) ≠ s(u, v) := by
+            intro heq; rw [Sym2.eq_iff] at heq
+            rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+            · exact hne_se (SM2.huniq z a pa pb hu hv (Or.inl ⟨ha1, hb1⟩))
+            · exact hne_se (SM2.huniq z a pb pa hu hv (Or.inr ⟨ha1, hb1⟩))
+          have hpa_p : proj pa = pa := by
+            dsimp only [proj]; split_ifs with hD
+            · rcases Finset.mem_insert.mp (hE_tree_valid pa pb hT).2.1 with rfl | hZD
+              · rfl
+              · exact absurd hD (Finset.mem_sdiff.mp hZD).2
+            · rfl
+          have hpb_p : proj pb = pb := by
+            dsimp only [proj]; split_ifs with hD
+            · rcases Finset.mem_insert.mp (hE_tree_valid pa pb hT).2.2.1 with rfl | hZD
+              · rfl
+              · exact absurd hD (Finset.mem_sdiff.mp hZD).2
+            · rfl
+          rw [hpa_p, hpb_p]
+          exact (show (edgeSetGraph (E_tree.erase s(u, v))).Adj pa pb from
+            ⟨hne1, Finset.mem_erase.mpr ⟨hne_e, hT⟩⟩).reachable
+    have hproj_eqv : ∀ a b : Fin SM2.M.F, Relation.EqvGen (SM2.M.toMap.stepAvoidEdge z) a b →
+        ∀ pa pb, SM2.M.lab a = some pa → SM2.M.lab b = some pb →
+        (edgeSetGraph (E_tree.erase s(u, v))).Reachable (proj pa) (proj pb) := by
+      intro a b h; induction h with
+      | refl c => intro pa pb h1 h2; rw [Option.some.inj (h1.symm.trans h2)]
+      | rel c d hcd => exact hproj_step c d hcd
+      | symm c d _ ih => intro pa pb h1 h2; exact (ih pb pa h2 h1).symm
+      | trans c d e _ _ ih1 ih2 =>
+        intro pa pe h1 h2; obtain ⟨pd, _, hd, _, _, _⟩ := SM2.hflag_edge d
+        exact (ih1 pa pd h1 hd).trans (ih2 pd pe hd h2)
+    have hpu : proj u = u := by
+      dsimp only [proj]; split_ifs with hD
+      · rcases Finset.mem_insert.mp (hE_tree_valid u v huv).2.1 with rfl | hZD
+        · rfl
+        · exact absurd hD (Finset.mem_sdiff.mp hZD).2
+      · rfl
+    have hpv : proj v = v := by
+      dsimp only [proj]; split_ifs with hD
+      · rcases Finset.mem_insert.mp (hE_tree_valid u v huv).2.2.1 with rfl | hZD
+        · rfl
+        · exact absurd hD (Finset.mem_sdiff.mp hZD).2
+      · rfl
+    have hru := hproj_eqv z (SM2.M.t0 z) hreach u v hu hv
+    rw [hpu, hpv] at hru
+    exact hE_tree_bridge u v huv hru
+  obtain ⟨s₀, hs0_1, hs0_2⟩ := SM2.hedge_real b₀ w₀ (Finset.mem_union_right _ (Finset.mem_insert_self _ _))
+  have hall_ZD_sameFace : ∀ z : Fin SM2.M.F, ∀ w ∈ Z \ D, SM2.M.lab z = some w → SM2.M.SameFace s₀ z := by
+    have hsameV_sf : ∀ w ∈ Z \ D, ∀ a b : Fin SM2.M.F,
+        SM2.M.lab a = some w → SM2.M.lab b = some w → SM2.M.SameFace a b := by
+      intro w hw a b ha hb
+      have hv := Map.sameVertex_iff_eqvGen.mp (SM2.hvalid.2.2 a b w ha hb)
+      have hlab_v : ∀ c : Fin SM2.M.F, SM2.M.SameVertex a c → SM2.M.lab c = some w := fun c h =>
+        (SM2.hvalid.lab_eq_of_sameVertex h).symm.trans ha
+      suffices ∀ c d : Fin SM2.M.F, Relation.EqvGen SM2.M.toMap.vStep c d →
+          SM2.M.SameVertex a c → SM2.M.SameFace c d from this a b hv (SM2.M.toMap.sameVertex_refl a)
+      intro c d h; induction h with
+      | refl _ => intro _; exact SM2.M.toMap.sameFace_refl _
+      | symm _ _ hcd ih => intro hac; exact (ih (hac.trans (Map.sameVertex_iff_eqvGen.mpr hcd.symm))).symm
+      | trans _ _ _ h1 _ ih1 ih2 => intro hac; exact (ih1 hac).trans (ih2 (hac.trans (Map.sameVertex_iff_eqvGen.mpr h1)))
+      | rel c d hcd =>
+        intro hac
+        rcases hcd with rfl | rfl
+        · exact SM2.M.toMap.sameFace_t1 c
+        · obtain ⟨u, v, hu, hv, _, he⟩ := SM2.hflag_edge c
+          have hcw : u = w := Option.some.inj (hu.symm.trans (hlab_v c hac))
+          subst hcw
+          have hT : s(u, v) ∈ E_tree := by
+            rcases Finset.mem_union.mp he with hD | hT
+            · exact absurd ((hED_iff u v).mp hD).1 (Finset.mem_sdiff.mp hw).2
+            · exact hT
+          exact htree_bridge_SM2 c u v hu hv hT
+    intro z w hw hzw
+    obtain ⟨p⟩ := hET_conn.preconnected ⟨w₀, hw₀_ZD⟩ ⟨w, hw⟩
+    have hwalk_sf : ∀ {a b : ((Z \ D : Finset ℕ) : Set ℕ)}
+        (q : ((edgeSetGraph E_T).induce ((Z \ D : Finset ℕ) : Set ℕ)).Walk a b),
+        ∀ fa fb : Fin SM2.M.F, SM2.M.lab fa = some a.1 → SM2.M.lab fb = some b.1 → SM2.M.SameFace fa fb := by
+      intro a b q; induction q with
+      | @nil p0 => intro fa fb h1 h2; exact hsameV_sf p0.1 p0.2 fa fb h1 h2
+      | @cons p1 p2 _ h12 rest ih =>
+        intro fa fb h1 h2
+        obtain ⟨e, he1, he2⟩ := SM2.hedge_real p1.1 p2.1 (Finset.mem_union_right _ (Finset.mem_insert_of_mem h12.2))
+        exact (hsameV_sf p1.1 p1.2 fa e h1 he1).trans ((SM2.M.toMap.sameFace_t0 e).trans (ih (SM2.M.t0 e) fb he2 h2))
+    exact (SM2.M.toMap.sameFace_t0 s₀).trans (hwalk_sf p (SM2.M.t0 s₀) z hs0_2 hzw)
+  have ht1s0_not_se : ¬ SM2.M.SameEdge s₀ (SM2.M.t1 s₀) := by
+    intro hse
+    rcases (Map.sameEdge_iff SM2.hvalid.1).mp hse with h | h | h | h
+    · exact SM2.hvalid.1.t1_ne s₀ h
+    · have := (SM2.hvalid.2.1 s₀).1; rw [h, hs0_2, hs0_1] at this; exact hb₀w₀.ne (Option.some.inj this).symm
+    · obtain ⟨d', hd', hb0d'⟩ := hD_has_nbr b₀ (hB_sub hb₀)
+      obtain ⟨e_d, hed1, hed2⟩ := SM2.hedge_real b₀ d' (Finset.mem_union_left _ ((hED_iff b₀ d').mpr ⟨hB_sub hb₀, hd', hb0d'⟩))
+      have hsv : SM2.M.SameVertex s₀ e_d := SM2.hvalid.2.2 s₀ e_d b₀ hs0_1 hed1
+      have hcls : ∀ a b : Fin SM2.M.F, SM2.M.toMap.vStep a b →
+          ((a = s₀ ∨ a = SM2.M.t2 s₀) ↔ (b = s₀ ∨ b = SM2.M.t2 s₀)) := by
+        intro a b hab
+        rcases hab with rfl | rfl
+        · constructor
+          · rintro (rfl | rfl)
+            · exact Or.inr h
+            · rw [← h, SM2.hvalid.1.t1_t1]; exact Or.inl rfl
+          · rintro (h1 | h2)
+            · right; rw [← h, ← h1, SM2.hvalid.1.t1_t1]
+            · left; exact SM2.hvalid.1.t1_injective (h2.trans h.symm)
+        · constructor
+          · rintro (rfl | rfl)
+            · exact Or.inr rfl
+            · rw [SM2.hvalid.1.t2_t2]; exact Or.inl rfl
+          · rintro (h1 | h2)
+            · right; rw [← h1, SM2.hvalid.1.t2_t2]
+            · left; exact SM2.hvalid.1.t2_injective h2
+      have hed_in : e_d = s₀ ∨ e_d = SM2.M.t2 s₀ := by
+        have hv := Map.sameVertex_iff_eqvGen.mp hsv
+        have himp : ∀ a b, Relation.EqvGen SM2.M.toMap.vStep a b →
+            ((a = s₀ ∨ a = SM2.M.t2 s₀) ↔ (b = s₀ ∨ b = SM2.M.t2 s₀)) := by
+          intro a b hab; induction hab with
+          | refl _ => exact Iff.rfl
+          | rel c d hcd => exact hcls c d hcd
+          | symm _ _ _ ih => exact ih.symm
+          | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
+        exact (himp s₀ e_d hv).mp (Or.inl rfl)
+      rcases hed_in with rfl | rfl
+      · rw [hs0_2] at hed2; exact (Finset.mem_sdiff.mp hw₀_ZD).2 (Option.some.inj hed2 ▸ hd')
+      · rw [SM2.hvalid.1.t0_t2, (SM2.hvalid.2.1 (SM2.M.t0 s₀)).2, hs0_2] at hed2
+        exact (Finset.mem_sdiff.mp hw₀_ZD).2 (Option.some.inj hed2 ▸ hd')
+    · have := (SM2.hvalid.2.1 s₀).1
+      rw [h, SM2.hvalid.1.t0_t2, (SM2.hvalid.2.1 (SM2.M.t0 s₀)).2, hs0_2, hs0_1] at this
+      exact hb₀w₀.ne (Option.some.inj this).symm
+  let f_B2 : Fin SM2.M.F := SM2.M.t1 s₀
+  have hfB2_inED : ∃ u v, SM2.M.lab f_B2 = some u ∧ SM2.M.lab (SM2.M.t0 f_B2) = some v ∧ s(u, v) ∈ E_D := by
+    obtain ⟨u, v, hu, hv, _, he⟩ := SM2.hflag_edge f_B2
+    have hu_eq : u = b₀ := Option.some.inj (hu.symm.trans ((SM2.hvalid.2.1 s₀).1.trans hs0_1))
+    rw [hu_eq] at hu he
+    rcases Finset.mem_union.mp he with hD | hT
+    · exact ⟨b₀, v, hu, hv, hD⟩
+    · rcases Finset.mem_insert.mp hT with heq | hT'
+      · rw [Sym2.eq_iff] at heq
+        rcases heq with ⟨_, rfl⟩ | ⟨h1, _⟩
+        · exact absurd (SM2.huniq s₀ f_B2 b₀ v hs0_1 hs0_2 (Or.inl ⟨hu, hv⟩)) ht1s0_not_se
+        · exact absurd h1 hb₀w₀.ne
+      · exact absurd (hET_valid b₀ v hT').1 hb₀_notZD
+  refine ⟨f_B2, hfB2_inED, ?_, ?_⟩
+  · intro b hb
+    by_cases hbb0 : b = b₀
+    · subst hbb0
+      obtain ⟨u, v, hu, hv, hD⟩ := hfB2_inED
+      exact ⟨f_B2, SM2.M.toMap.sameFace_refl _, (SM2.hvalid.2.1 s₀).1.trans hs0_1, u, v, hu, hv, hD⟩
+    · obtain ⟨zb, zw, w, hzb, hwZD, hzw, hsf⟩ := hInv2 b (Finset.mem_erase.mpr ⟨hbb0, hb⟩)
+      have hsf_s0 : SM2.M.SameFace s₀ zb := (hall_ZD_sameFace zw w hwZD hzw).trans hsf.symm
+      obtain ⟨u, v, hu, hv, _, he⟩ := SM2.hflag_edge zb
+      have hu_eq : u = b := Option.some.inj (hu.symm.trans hzb)
+      rw [hu_eq] at hu he
+      have hED_zb : s(b, v) ∈ E_D := by
+        rcases Finset.mem_union.mp he with hD | hT
+        · exact hD
+        · exfalso
+          rcases Finset.mem_insert.mp (hE_tree_valid b v hT).2.1 with h1 | h2
+          · exact hbb0 h1
+          · exact (Finset.mem_sdiff.mp h2).2 (hB_sub hb)
+      exact ⟨zb, (SM2.M.toMap.sameFace_t1 s₀).symm.trans hsf_s0, hzb, b, v, hu, hv, hED_zb⟩
+  · intro a ha b hb c hc hab hbc hca
+    obtain ⟨f_T, hfl, hall, happ⟩ := hTri2 a ha b hb c hc hab hbc hca
+    refine ⟨f_T, fun hsf => ?_, hfl, hall, happ⟩
+    have hsf_t0 : SM2.M.SameFace f_T (SM2.M.t0 s₀) :=
+      hsf.symm.trans ((SM2.M.toMap.sameFace_t1 s₀).symm.trans (SM2.M.toMap.sameFace_t0 s₀))
+    obtain ⟨u, huD, hlu⟩ := hall (SM2.M.t0 s₀) hsf_t0
+    exact (Finset.mem_sdiff.mp hw₀_ZD).2 (Option.some.inj (hs0_2.symm.trans hlu) ▸ huD)
+
+private lemma prune_tree_edges
+    {S : SimpleGraph ℕ} {D B Z : Finset ℕ} {E_D E_tree : Finset (Sym2 ℕ)} {b₀ : ℕ}
+    (hED_iff : ∀ u v, s(u, v) ∈ E_D ↔ u ∈ D ∧ v ∈ D ∧ S.Adj u v)
+    (hED_card_ge2 : 2 ≤ E_D.card)
+    (hb₀_notZD : b₀ ∉ Z \ D)
+    (hE_tree_valid : ∀ u v, s(u, v) ∈ E_tree → u ≠ v ∧ u ∈ insert b₀ (Z \ D) ∧ v ∈ insert b₀ (Z \ D) ∧ S.Adj u v)
+    (hE_tree_bridge : ∀ u v, s(u, v) ∈ E_tree → ¬ (edgeSetGraph (E_tree.erase s(u, v))).Reachable u v) :
+    ∀ (k : ℕ) (E_rem : Finset (Sym2 ℕ)), E_rem ⊆ E_tree → E_rem.card = k →
+      ∀ (SM : SimpleEdgeMap (E_D ∪ E_rem)) (f_cur : Fin SM.M.F),
+        (∃ u v, SM.M.lab f_cur = some u ∧ SM.M.lab (SM.M.t0 f_cur) = some v ∧ s(u, v) ∈ E_D) →
+        (∀ b ∈ B, ∃ z : Fin SM.M.F, SM.M.SameFace f_cur z ∧ SM.M.lab z = some b ∧
+          ∃ u v, SM.M.lab z = some u ∧ SM.M.lab (SM.M.t0 z) = some v ∧ s(u, v) ∈ E_D) →
+        (∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+          ∃ f_T : Fin SM.M.F, ¬ SM.M.SameFace f_cur f_T ∧
+            SM.M.faceLength f_T = 3 ∧
+            (∀ w : Fin SM.M.F, SM.M.SameFace f_T w → ∃ u ∈ D, SM.M.lab w = some u) ∧
+            SM.M.AppearsAround f_T [a, b, c]) →
+        ∃ (SM_D : SimpleEdgeMap E_D) (f_B : Fin SM_D.M.F),
+          (∀ b ∈ B, ∃ z : Fin SM_D.M.F, SM_D.M.SameFace f_B z ∧ SM_D.M.lab z = some b) ∧
+          (∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+            ∃ f_T : Fin SM_D.M.F, ¬ SM_D.M.SameFace f_B f_T ∧
+              SM_D.M.faceLength f_T = 3 ∧ SM_D.M.AppearsAround f_T [a, b, c]) := by
+  classical
+  intro k
+  induction k with
+  | zero =>
+    intro E_rem _ hcard SM f_cur _ hB_on hTri
+    have hE0 : E_rem = ∅ := Finset.card_eq_zero.mp hcard
+    subst hE0
+    refine ⟨SM.cast (Finset.union_empty E_D), f_cur, ?_, ?_⟩
+    · intro b hb; obtain ⟨z, hsf, hl, _⟩ := hB_on b hb; exact ⟨z, hsf, hl⟩
+    · intro a ha b hb c hc hab hbc hca
+      obtain ⟨f_T, hnf, hfl, _, happ⟩ := hTri a ha b hb c hc hab hbc hca
+      exact ⟨f_T, hnf, hfl, happ⟩
+  | succ k ih =>
+    intro E_rem hsub hcard SM f_cur hf_inED hB_on hTri
+    have hne : E_rem.Nonempty := Finset.card_pos.mp (by rw [hcard]; exact Nat.succ_pos k)
+    obtain ⟨v, hvZD, w, _, hvw_rem, hv_uniq⟩ :=
+      exists_leaf_of_forest hb₀_notZD hsub hne
+        (fun a b hab => let h := hE_tree_valid a b hab; ⟨h.1, h.2.1, h.2.2.1⟩) hE_tree_bridge
+    obtain ⟨x, hx1, hx2⟩ := SM.hedge_real v w (Finset.mem_union_right _ hvw_rem)
+    have hx_pend : SM.M.t1 x = SM.M.t2 x := by
+      have hse_t1 : SM.M.SameEdge x (SM.M.t1 x) := by
+        obtain ⟨u1, v1, hu1, hv1, _, he1⟩ := SM.hflag_edge (SM.M.t1 x)
+        have hu1_eq : u1 = v := Option.some.inj (hu1.symm.trans ((SM.hvalid.2.1 x).1.trans hx1))
+        rw [hu1_eq] at hu1 he1
+        have hv1_rem : s(v, v1) ∈ E_rem := by
+          rcases Finset.mem_union.mp he1 with hD | hR
+          · exact absurd ((hED_iff v v1).mp hD).1 (Finset.mem_sdiff.mp hvZD).2
+          · exact hR
+        rw [hv_uniq v1 hv1_rem] at hv1
+        exact SM.huniq x (SM.M.t1 x) v w hx1 hx2 (Or.inl ⟨hu1, hv1⟩)
+      rcases (Map.sameEdge_iff SM.hvalid.1).mp hse_t1 with h | h | h | h
+      · exact absurd h (SM.hvalid.1.t1_ne x)
+      · exfalso; have := (SM.hvalid.2.1 x).1; rw [h, hx2, hx1] at this
+        exact (hE_tree_valid v w (hsub hvw_rem)).1 (Option.some.inj this).symm
+      · exact h
+      · exfalso; have := (SM.hvalid.2.1 x).1
+        rw [h, SM.hvalid.1.t0_t2, (SM.hvalid.2.1 (SM.M.t0 x)).2, hx2, hx1] at this
+        exact (hE_tree_valid v w (hsub hvw_rem)).1 (Option.some.inj this).symm
+    have hE2 : 2 ≤ Nat.card (Quot SM.M.toMap.eStep) := SM.card_eStep_ge_two
+      (le_trans hED_card_ge2 (Finset.card_le_card Finset.subset_union_left))
+    obtain ⟨hcl, _, hsf_del, _, hχ_del, _⟩ :=
+      Map.deleteEdge_of_pendant SM.hvalid.1 x hE2 (Or.inl hx_pend)
+    have hErase_eq : (E_D ∪ E_rem).erase s(v, w) = E_D ∪ E_rem.erase s(v, w) := by
+      ext e; simp only [Finset.mem_erase, Finset.mem_union]
+      constructor
+      · rintro ⟨hne, hD | hR⟩
+        · exact Or.inl hD
+        · exact Or.inr ⟨hne, hR⟩
+      · rintro (hD | ⟨hne, hR⟩)
+        · refine ⟨fun heq => ?_, Or.inl hD⟩
+          rw [heq] at hD; exact (Finset.mem_sdiff.mp hvZD).2 ((hED_iff v w).mp hD).1
+        · exact ⟨hne, Or.inr hR⟩
+    let SM_raw := SM.del hx1 hx2 hcl (hχ_del.trans SM.hχ)
+    have hsurv_of_ED : ∀ z : Fin SM.M.F,
+        (∃ a b, SM.M.lab z = some a ∧ SM.M.lab (SM.M.t0 z) = some b ∧ s(a, b) ∈ E_D) →
+        ¬ SM.M.SameEdge x z := by
+      rintro z ⟨a, b, ha, hb, hab⟩ hse
+      have haD := ((hED_iff a b).mp hab).1
+      have hbD := ((hED_iff a b).mp hab).2.1
+      rcases (Map.sameEdge_iff SM.hvalid.1).mp hse with rfl | rfl | rfl | rfl
+      · rw [hx1] at ha; exact (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj ha ▸ haD)
+      · rw [SM.hvalid.1.t0_t0, hx1] at hb; exact (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj hb ▸ hbD)
+      · rw [(SM.hvalid.2.1 x).2, hx1] at ha; exact (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj ha ▸ haD)
+      · rw [SM.hvalid.1.t0_t0, (SM.hvalid.2.1 x).2, hx1] at hb
+        exact (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj hb ▸ hbD)
+    have hf_surv : ¬ SM.M.SameEdge x f_cur := hsurv_of_ED f_cur hf_inED
+    let f_cur' : Fin SM_raw.M.F := (SM.M.toMap.deleteEdgeEquiv x).symm ⟨f_cur, hf_surv⟩
+    have hf'_inED : ∃ a b, SM_raw.M.lab f_cur' = some a ∧ SM_raw.M.lab (SM_raw.M.t0 f_cur') = some b ∧ s(a, b) ∈ E_D := by
+      obtain ⟨a, b, ha, hb, hab⟩ := hf_inED
+      refine ⟨a, b, ?_, ?_, hab⟩
+      · change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x f_cur').1 = some a; simp [f_cur', ha]
+      · change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x ((SM.M.toMap.deleteEdge x).t0 f_cur')).1 = some b
+        rw [Map.deleteEdgeEquiv_t0]; simp [hb]
+    have hB_on' : ∀ b ∈ B, ∃ z : Fin SM_raw.M.F, SM_raw.M.SameFace f_cur' z ∧ SM_raw.M.lab z = some b ∧
+        ∃ a c, SM_raw.M.lab z = some a ∧ SM_raw.M.lab (SM_raw.M.t0 z) = some c ∧ s(a, c) ∈ E_D := by
+      intro b hb
+      obtain ⟨z, hsf, hlb, a, c, ha, hc, hac⟩ := hB_on b hb
+      have hz_surv : ¬ SM.M.SameEdge x z := hsurv_of_ED z ⟨a, c, ha, hc, hac⟩
+      let z' : Fin SM_raw.M.F := (SM.M.toMap.deleteEdgeEquiv x).symm ⟨z, hz_surv⟩
+      refine ⟨z', (hsf_del f_cur' z').mpr (by simpa [f_cur', z'] using hsf),
+        by change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x z').1 = some b; simp [z', hlb],
+        a, c, by change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x z').1 = some a; simp [z', ha],
+        by change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x ((SM.M.toMap.deleteEdge x).t0 z')).1 = some c
+           rw [Map.deleteEdgeEquiv_t0]; simp [hc], hac⟩
+    have hTri' : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+        ∃ f_T : Fin SM_raw.M.F, ¬ SM_raw.M.SameFace f_cur' f_T ∧
+          SM_raw.M.faceLength f_T = 3 ∧
+          (∀ z : Fin SM_raw.M.F, SM_raw.M.SameFace f_T z → ∃ u ∈ D, SM_raw.M.lab z = some u) ∧
+          SM_raw.M.AppearsAround f_T [a, b, c] := by
+      intro a ha b hb c hc hab hbc hca
+      obtain ⟨f0, hnf0, hfl0, hall0, happ0⟩ := hTri a ha b hb c hc hab hbc hca
+      have hx_notD : ∀ u ∈ D, SM.M.lab x ≠ some u := fun u hu h =>
+        (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj (hx1.symm.trans h) ▸ hu)
+      obtain ⟨hsurv, _, _, hfl', happ', _, _⟩ :=
+        deleteEdge_preserves_D_face SM.hvalid (Or.inl hx_notD) hall0 hcl
+      let f_T' : Fin SM_raw.M.F := (SM.M.toMap.deleteEdgeEquiv x).symm ⟨f0, hsurv⟩
+      refine ⟨f_T', fun h => hnf0 (by simpa [f_cur', f_T'] using (hsf_del f_cur' f_T').mp h),
+        hfl'.trans hfl0, fun z hsfz => hall0 _ (by simpa [f_T'] using (hsf_del f_T' z).mp hsfz),
+        happ' [a, b, c] happ0⟩
+    exact ih (E_rem.erase s(v, w)) ((Finset.erase_subset _ _).trans hsub)
+      (by rw [Finset.card_erase_of_mem hvw_rem, hcard]; rfl)
+      (SM_raw.cast hErase_eq) f_cur' hf'_inED hB_on' hTri'
+
 open Classical in
 /-- Core map-surgery theorem: given `PG : PublicGridData W`, peel `PG.ED.map` to `S[D]`, producing
 a valid sphere `SimpleEdgeMap E_D` (`M_D`) and a face `f_B` incident to every vertex of `PG.B`,
@@ -1210,17 +1690,16 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
   have hB_nbr : ∀ b ∈ B, ∃ w ∈ Z \ D, S.Adj b w := fun b hb => by
     obtain ⟨_, m, hm, hbm⟩ := (PG.hB_def b).mp hb
     exact ⟨m, hMarks_sub_ZD hm, hbm⟩
-  let spokeTarget : ∀ b, b ∈ B → ℕ := fun b hb => (hB_nbr b hb).choose
-  have hspokeTarget : ∀ b (hb : b ∈ B), spokeTarget b hb ∈ Z \ D ∧ S.Adj b (spokeTarget b hb) :=
-    fun b hb => (hB_nbr b hb).choose_spec
+  let spokeTarget : ℕ → ℕ := fun b => if hb : b ∈ B then (hB_nbr b hb).choose else 0
+  have hspokeTarget : ∀ b ∈ B, spokeTarget b ∈ Z \ D ∧ S.Adj b (spokeTarget b) := fun b hb => by
+    simp only [spokeTarget, hb, ↓reduceDIte]; exact (hB_nbr b hb).choose_spec
   obtain ⟨b₀, hb₀⟩ := PG.hB_ne
-  let w₀ := spokeTarget b₀ hb₀
+  let w₀ := spokeTarget b₀
   have hw₀_ZD : w₀ ∈ Z \ D := (hspokeTarget b₀ hb₀).1
   have hb₀w₀ : S.Adj b₀ w₀ := (hspokeTarget b₀ hb₀).2
   have hb₀_notZD : b₀ ∉ Z \ D := fun h => (Finset.mem_sdiff.mp h).2 (PG.hB_sub hb₀)
   let E_tree : Finset (Sym2 ℕ) := insert s(b₀, w₀) E_T
-  let nonAnchorSpokes : Finset (Sym2 ℕ) :=
-    (B.erase b₀).attach.image fun ⟨b, hb⟩ => s(b, spokeTarget b (Finset.mem_of_mem_erase hb))
+  let nonAnchorSpokes : Finset (Sym2 ℕ) := (B.erase b₀).image fun b => s(b, spokeTarget b)
   let E_init : Finset (Sym2 ℕ) := E_D ∪ E_tree ∪ nonAnchorSpokes
   have hE_tree_valid : ∀ u v, s(u, v) ∈ E_tree → u ≠ v ∧ u ∈ insert b₀ (Z \ D) ∧ v ∈ insert b₀ (Z \ D) ∧ S.Adj u v := by
     intro u v huv
@@ -1326,8 +1805,7 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
           · exact hD_sub_Z (PG.hB_sub hb₀)
           · exact (Finset.mem_sdiff.mp hx).1
         exact ⟨hsub hu, hsub hv, huv'⟩
-    · simp only [nonAnchorSpokes, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists] at hsp
-      obtain ⟨b, hb, heq⟩ := hsp
+    · obtain ⟨b, hb, heq⟩ := Finset.mem_image.mp hsp
       have hbB := Finset.mem_of_mem_erase hb
       obtain ⟨hwZD, hbw⟩ := hspokeTarget b hbB
       rw [Sym2.eq_iff] at heq
@@ -1430,7 +1908,7 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
     exact hlift p hua hub
   obtain ⟨M1, e1, hM1v, hM1χ, h1l, h1t0, h1t2, h1sv, h1se, h1f⟩ :=
     ED.map.peelToConnectedSubgraph ED.isValid ED.eulerChar hkeep_se hkeep_ne hkeep_conn
-  let SM1 : SimpleEdgeMap E_init :=
+  obtain ⟨SM1, hSM1_M⟩ : ∃ SM1 : SimpleEdgeMap E_init, SM1.M = M1 := ⟨
     { M := M1
       hvalid := hM1v
       hχ := hM1χ
@@ -1473,13 +1951,13 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
         have hse_ED := ED.nonRim_unique w1.1 w2.1 w1.2.1 (fun _ _ h => by cases h)
           w2.2.1 (fun _ _ h => by cases h) u v hl1 hl10 hl2
         have := (h1se w1 w2).mpr hse_ED
-        rwa [hw1_eq, hw2_eq] at this }
+        rwa [hw1_eq, hw2_eq] at this }, rfl⟩
   -- Every `S[D]`-triangle face from `claim_8_A_triple_faces` survives intact in `SM1`!
-  have hTri_SM1 : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
-      ∃ f_T : Fin SM1.M.F,
-        SM1.M.faceLength f_T = 3 ∧
-        (∀ w : Fin SM1.M.F, SM1.M.SameFace f_T w → ∃ u ∈ D, SM1.M.lab w = some u) ∧
-        SM1.M.AppearsAround f_T [a, b, c] := by
+  have hTri_M1 : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+      ∃ f_T : Fin M1.F,
+        M1.faceLength f_T = 3 ∧
+        (∀ w : Fin M1.F, M1.SameFace f_T w → ∃ u ∈ D, M1.lab w = some u) ∧
+        M1.AppearsAround f_T [a, b, c] := by
     intro a ha b hb c hc hab hbc hca
     have h4_simple : ∀ U : Finset ℕ, U.Nonempty → U ⊆ Z → Disjoint U W.compassSociety.sites.toFinset →
         4 ≤ (simpleNbrs S Z U).card := by
@@ -1523,7 +2001,7 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
     refine ⟨e1 ⟨f0, hf0_keep⟩, hfl1.trans hfl0, fun w hsfw => ?_, ?_⟩
     · have hsf0 : ED.map.SameFace f0 (e1.symm w).1 :=
         (hsf1 (e1.symm w)).mp (by simpa using hsfw)
-      have hlw : SM1.M.lab w = ED.map.lab (e1.symm w).1 := by simpa using h1l (e1.symm w)
+      have hlw : M1.lab w = ED.map.lab (e1.symm w).1 := by simpa using h1l (e1.symm w)
       rw [hlw]
       rcases hall0 _ hsf0 with h | h | h
       · exact ⟨a, ha, h⟩
@@ -1536,546 +2014,22 @@ private theorem peel_and_prune_to_D {G_clean : Graph} {q : ℕ}
         have habc : ED.map.AppearsAround f0 [a, b, c] := by
           rw [← hrot]; exact NodeMap.appearsAround_rotate ED.isValid.1 2 hrev
         exact happ1 [a, b, c] habc
-  -- Step 3: Delete all non-anchor spokes one by one via `Map.deleteEdge_of_not_sameFace`!
-  have hdel_spokes : ∀ (k : ℕ) (Del : Finset ℕ), Del ⊆ B.erase b₀ → Del.card = k →
-      let RemSp := ((B.erase b₀) \ Del).attach.image fun ⟨b, hb⟩ =>
-        s(b, spokeTarget b (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hb).1))
-      ∃ SM : SimpleEdgeMap (E_D ∪ E_tree ∪ RemSp),
-        (∀ b ∈ Del, ∃ (z_b z_w : Fin SM.M.F) (w : ℕ),
-          SM.M.lab z_b = some b ∧ w ∈ Z \ D ∧ SM.M.lab z_w = some w ∧ SM.M.SameFace z_b z_w) ∧
-        (∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
-          ∃ f_T : Fin SM.M.F,
-            SM.M.faceLength f_T = 3 ∧
-            (∀ w : Fin SM.M.F, SM.M.SameFace f_T w → ∃ u ∈ D, SM.M.lab w = some u) ∧
-            SM.M.AppearsAround f_T [a, b, c]) := by
-    intro k
-    induction k with
-    | zero =>
-      intro Del hDel hcard
-      have hDel_empty : Del = ∅ := Finset.card_eq_zero.mp hcard
-      subst hDel_empty
-      have hRem_eq : ((B.erase b₀) \ ∅).attach.image (fun ⟨b, hb⟩ =>
-          s(b, spokeTarget b (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hb).1))) = nonAnchorSpokes := by
-        ext e; simp [nonAnchorSpokes]
-      dsimp only
-      rw [hRem_eq]
-      exact ⟨SM1, fun _ h => by simp at h, hTri_SM1⟩
-    | succ k ih =>
-      intro Del hDel hcard
-      obtain ⟨b', hb'⟩ := Finset.card_pos.mp (by wr_omega : 0 < Del.card)
-      let Del0 := Del.erase b'
-      have hDel0_sub : Del0 ⊆ B.erase b₀ := (Finset.erase_subset _ _).trans hDel
-      have hDel0_card : Del0.card = k := by rw [Finset.card_erase_of_mem hb']; wr_omega
-      obtain ⟨SM0, hInv0, hTri0⟩ := ih Del0 hDel0_sub hDel0_card
-      have hb'_B0 : b' ∈ B.erase b₀ := hDel hb'
-      have hb'_B : b' ∈ B := Finset.mem_of_mem_erase hb'_B0
-      have hb'_ne : b' ≠ b₀ := Finset.ne_of_mem_erase hb'_B0
-      let w' := spokeTarget b' hb'_B
-      have hw'_ZD : w' ∈ Z \ D := (hspokeTarget b' hb'_B).1
-      have hb'w' : S.Adj b' w' := (hspokeTarget b' hb'_B).2
-      let RemSp0 := ((B.erase b₀) \ Del0).attach.image fun ⟨b, hb⟩ =>
-        s(b, spokeTarget b (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hb).1))
-      let RemSp1 := ((B.erase b₀) \ Del).attach.image fun ⟨b, hb⟩ =>
-        s(b, spokeTarget b (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hb).1))
-      have hsp_in0 : s(b', w') ∈ E_D ∪ E_tree ∪ RemSp0 := by
-        refine Finset.mem_union_right _ ?_
-        simp only [RemSp0, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists]
-        exact ⟨b', Finset.mem_sdiff.mpr ⟨hb'_B0, Finset.notMem_erase _ _⟩, rfl⟩
-      have hErase_eq : (E_D ∪ E_tree ∪ RemSp0).erase s(b', w') = E_D ∪ E_tree ∪ RemSp1 := by
-        ext e
-        simp only [Finset.mem_erase, Finset.mem_union]
-        constructor
-        · rintro ⟨hne, (hD | hT) | hR⟩
-          · exact Or.inl (Or.inl hD)
-          · exact Or.inl (Or.inr hT)
-          · right
-            simp only [RemSp0, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists] at hR
-            obtain ⟨b, hb, rfl⟩ := hR
-            simp only [RemSp1, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists]
-            refine ⟨b, Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hb).1, fun hbD => ?_⟩, rfl⟩
-            have hbb' : b = b' := by
-              by_contra hnb
-              exact (Finset.mem_sdiff.mp hb).2 (Finset.mem_erase.mpr ⟨hnb, hbD⟩)
-            subst hbb'; exact hne rfl
-        · rintro ((hD | hT) | hR)
-          · refine ⟨fun heq => ?_, Or.inl (Or.inl hD)⟩
-            rw [heq] at hD; exact (Finset.mem_sdiff.mp hw'_ZD).2 ((hED_iff b' w').mp hD).2.1
-          · refine ⟨fun heq => ?_, Or.inl (Or.inr hT)⟩
-            rw [heq] at hT
-            rcases Finset.mem_insert.mp hT with h1 | h2
-            · rw [Sym2.eq_iff] at h1
-              rcases h1 with ⟨h, _⟩ | ⟨h, _⟩
-              · exact hb'_ne h
-              · exact (Finset.mem_sdiff.mp hw₀_ZD).2 (h ▸ PG.hB_sub hb'_B)
-            · exact (Finset.mem_sdiff.mp (hET_valid b' w' h2).1).2 (PG.hB_sub hb'_B)
-          · simp only [RemSp1, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists] at hR
-            obtain ⟨b, hb, rfl⟩ := hR
-            have hb_notD : b ∉ Del := (Finset.mem_sdiff.mp hb).2
-            have hb_ne : b ≠ b' := fun h => hb_notD (h ▸ hb')
-            refine ⟨fun heq => ?_, Or.inr ?_⟩
-            · rw [Sym2.eq_iff] at heq
-              rcases heq with ⟨h, _⟩ | ⟨_, h⟩
-              · exact hb_ne h
-              · exact (Finset.mem_sdiff.mp (hspokeTarget b (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hb).1)).1).2
-                  (h ▸ PG.hB_sub hb'_B)
-            · simp only [RemSp0, Finset.mem_image, Finset.mem_attach, true_and, Subtype.exists]
-              exact ⟨b, Finset.mem_sdiff.mpr ⟨(Finset.mem_sdiff.mp hb).1,
-                fun h => hb_notD (Finset.mem_of_mem_erase h)⟩, rfl⟩
-      obtain ⟨x, hx1, hx2⟩ := SM0.hedge_real b' w' hsp_in0
-      -- `x` is NOT a bridge (cycle `b' —S[D]— b₀ —s₀— w₀ —E_T— w'`) → `¬ SM0.M.SameFace x (SM0.M.t2 x)`!
-      have hnot_bridge : ¬ SM0.M.toMap.IsBridge x := by
-        intro hbr
-        apply hbr
-        have hmem_er : ∀ u v, (u ∈ D ∧ v ∈ D ∧ S.Adj u v) ∨ s(u, v) ∈ E_tree →
-            s(u, v) ∈ (E_D ∪ E_tree ∪ RemSp0).erase s(b', w') := by
-          intro u v h
-          rw [hErase_eq]
-          rcases h with hD | hT
-          · exact Finset.mem_union_left _ (Finset.mem_union_left _ ((hED_iff u v).mpr hD))
-          · exact Finset.mem_union_left _ (Finset.mem_union_right _ hT)
-        obtain ⟨w1⟩ := PG.hD_conn.preconnected ⟨b', PG.hB_sub hb'_B⟩ ⟨b₀, PG.hB_sub hb₀⟩
-        let emb1 : S.induce (D : Set ℕ) →g edgeSetGraph ((E_D ∪ E_tree ∪ RemSp0).erase s(b', w')) :=
-          ⟨Subtype.val, fun {p q} hpq => ⟨Subtype.coe_ne_coe.mpr hpq.ne, hmem_er p.1 q.1 (Or.inl ⟨p.2, q.2, hpq⟩)⟩⟩
-        have hstep_s0 : (edgeSetGraph ((E_D ∪ E_tree ∪ RemSp0).erase s(b', w'))).Adj b₀ w₀ :=
-          ⟨hb₀w₀.ne, hmem_er b₀ w₀ (Or.inr (Finset.mem_insert_self _ _))⟩
-        obtain ⟨w2⟩ := hET_conn.preconnected ⟨w₀, hw₀_ZD⟩ ⟨w', hw'_ZD⟩
-        let emb2 : (edgeSetGraph E_T).induce ((Z \ D : Finset ℕ) : Set ℕ) →g
-            edgeSetGraph ((E_D ∪ E_tree ∪ RemSp0).erase s(b', w')) :=
-          ⟨Subtype.val, fun {p q} hpq => ⟨hpq.1, hmem_er p.1 q.1 (Or.inr (Finset.mem_insert_of_mem hpq.2))⟩⟩
-        let w_full := (w1.map emb1).append (SimpleGraph.Walk.cons hstep_s0 (w2.map emb2))
-        exact SM0.lift_walk_avoidEdge hx1 hx2 w_full hx1 hx2
-      have hnf : ¬ SM0.M.SameFace x (SM0.M.t2 x) := fun h =>
-        hnot_bridge ((Map.isBridge_iff_sameFace_t2 SM0.hvalid.1 SM0.hχ x).mpr h)
-      have hE2 : 2 ≤ Nat.card (Quot SM0.M.toMap.eStep) := SM0.card_eStep_ge_two
-        (le_trans hED_card_ge2 (Finset.card_le_card (Finset.subset_union_left.trans Finset.subset_union_left)))
-      obtain ⟨hcl, _, hsf_del, _, hχ_del, _⟩ := Map.deleteEdge_of_not_sameFace SM0.hvalid.1 x hE2 hnf
-      let SM1_raw := SM0.del hx1 hx2 hcl (hχ_del.trans SM0.hχ)
-      let SM1' : SimpleEdgeMap (E_D ∪ E_tree ∪ RemSp1) := SM1_raw.cast hErase_eq
-      -- Note: `SM0.M.t1 x` (at `b'`) and `SM0.M.t1 (SM0.M.t0 x)` (at `w'`) BOTH survive `deleteEdge x`!
-      have ht1x_surv : ¬ SM0.M.SameEdge x (SM0.M.t1 x) := by
-        intro hse
-        rcases (Map.sameEdge_iff SM0.hvalid.1).mp hse with h | h | h | h
-        · exact SM0.hvalid.1.t1_ne x h
-        · have := (SM0.hvalid.2.1 x).1; rw [h, hx2, hx1] at this; exact hb'w'.ne (Option.some.inj this).symm
-        · exact hnf (h ▸ SM0.M.toMap.sameFace_t1 x)
-        · have := (SM0.hvalid.2.1 x).1
-          rw [h, SM0.hvalid.1.t0_t2, (SM0.hvalid.2.1 (SM0.M.t0 x)).2, hx2, hx1] at this
-          exact hb'w'.ne (Option.some.inj this).symm
-      have ht1t0x_surv : ¬ SM0.M.SameEdge x (SM0.M.t1 (SM0.M.t0 x)) := by
-        intro hse
-        rcases (Map.sameEdge_iff SM0.hvalid.1).mp hse with h | h | h | h
-        · have := (SM0.hvalid.2.1 (SM0.M.t0 x)).1; rw [h, hx1, hx2] at this; exact hb'w'.ne (Option.some.inj this)
-        · exact SM0.hvalid.1.t1_ne (SM0.M.t0 x) h
-        · have := (SM0.hvalid.2.1 (SM0.M.t0 x)).1
-          rw [h, (SM0.hvalid.2.1 x).2, hx1, hx2] at this; exact hb'w'.ne (Option.some.inj this)
-        · exact hnf ((SM0.M.toMap.sameFace_t0 x).trans ((h ▸ SM0.M.toMap.sameFace_t1 (SM0.M.t0 x)).trans
-            (SM0.M.toMap.sameFace_t0 (SM0.M.t2 x)).symm))
-      let u_b' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨SM0.M.t1 x, ht1x_surv⟩
-      let u_w' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨SM0.M.t1 (SM0.M.t0 x), ht1t0x_surv⟩
-      have hu_b'_lab : SM1_raw.M.lab u_b' = some b' := by
-        change SM0.M.lab (SM0.M.toMap.deleteEdgeEquiv x u_b').1 = some b'
-        simp [u_b', (SM0.hvalid.2.1 x).1, hx1]
-      have hu_w'_lab : SM1_raw.M.lab u_w' = some w' := by
-        change SM0.M.lab (SM0.M.toMap.deleteEdgeEquiv x u_w').1 = some w'
-        simp [u_w', (SM0.hvalid.2.1 (SM0.M.t0 x)).1, hx2]
-      have hInv_raw : ∀ b ∈ Del, ∃ (z_b z_w : Fin SM1_raw.M.F) (w : ℕ),
-          SM1_raw.M.lab z_b = some b ∧ w ∈ Z \ D ∧ SM1_raw.M.lab z_w = some w ∧ SM1_raw.M.SameFace z_b z_w := by
-        intro b hb
-        by_cases hbb' : b = b'
-        · subst hbb'
-          refine ⟨u_b', u_w', w', hu_b'_lab, hw'_ZD, hu_w'_lab, (hsf_del u_b' u_w').mpr (Or.inl ?_)⟩
-          simp only [u_b', u_w', Equiv.apply_symm_apply]
-          exact (SM0.M.toMap.sameFace_t1 x).symm.trans ((SM0.M.toMap.sameFace_t0 x).trans (SM0.M.toMap.sameFace_t1 (SM0.M.t0 x)))
-        · obtain ⟨zb, zw, w, hzb, hwZD, hzw, hsf0⟩ := hInv0 b (Finset.mem_erase.mpr ⟨hbb', hb⟩)
-          have hzb_surv : ¬ SM0.M.SameEdge x zb := by
-            intro hse
-            rcases (Map.sameEdge_iff SM0.hvalid.1).mp hse with rfl | rfl | rfl | rfl
-            · rw [hx1] at hzb; exact hbb' (Option.some.inj hzb).symm
-            · rw [hx2] at hzb; exact (Finset.mem_sdiff.mp hw'_ZD).2 (Option.some.inj hzb ▸ PG.hB_sub (Finset.mem_of_mem_erase (hDel hb)))
-            · rw [(SM0.hvalid.2.1 x).2, hx1] at hzb; exact hbb' (Option.some.inj hzb).symm
-            · rw [SM0.hvalid.1.t0_t2, (SM0.hvalid.2.1 (SM0.M.t0 x)).2, hx2] at hzb
-              exact (Finset.mem_sdiff.mp hw'_ZD).2 (Option.some.inj hzb ▸ PG.hB_sub (Finset.mem_of_mem_erase (hDel hb)))
-          let zb' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨zb, hzb_surv⟩
-          have hzb'_lab : SM1_raw.M.lab zb' = some b := by
-            change SM0.M.lab (SM0.M.toMap.deleteEdgeEquiv x zb').1 = some b; simp [zb', hzb]
-          by_cases hzw_se : SM0.M.SameEdge x zw
-          · -- `zw` lies on edge `x`, so `zb` is `SameFace` with `x` or `t2 x`; after merging, `zb'` is `SameFace` with `u_w'`!
-            have hsf_x_or : SM0.M.SameFace x zb ∨ SM0.M.SameFace (SM0.M.t2 x) zb := by
-              rcases (Map.sameEdge_iff SM0.hvalid.1).mp hzw_se with rfl | rfl | rfl | rfl
-              · exact Or.inl hsf0.symm
-              · exact Or.inl ((SM0.M.toMap.sameFace_t0 x).trans hsf0.symm)
-              · exact Or.inr hsf0.symm
-              · exact Or.inr ((SM0.M.toMap.sameFace_t0 (SM0.M.t2 x)).trans hsf0.symm)
-            have huw_sf : SM0.M.SameFace x (SM0.M.toMap.deleteEdgeEquiv x u_w').1 := by
-              simp only [u_w', Equiv.apply_symm_apply]
-              exact (SM0.M.toMap.sameFace_t0 x).trans (SM0.M.toMap.sameFace_t1 (SM0.M.t0 x))
-            refine ⟨zb', u_w', w', hzb'_lab, hw'_ZD, hu_w'_lab, (hsf_del zb' u_w').mpr ?_⟩
-            rcases hsf_x_or with h1 | h2
-            · exact Or.inl (by simp only [zb', Equiv.apply_symm_apply]; exact h1.symm.trans huw_sf)
-            · exact Or.inr (Or.inr ⟨by simp only [zb', Equiv.apply_symm_apply]; exact h2, huw_sf⟩)
-          · let zw' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨zw, hzw_se⟩
-            have hzw'_lab : SM1_raw.M.lab zw' = some w := by
-              change SM0.M.lab (SM0.M.toMap.deleteEdgeEquiv x zw').1 = some w; simp [zw', hzw]
-            exact ⟨zb', zw', w, hzb'_lab, hwZD, hzw'_lab, (hsf_del zb' zw').mpr (Or.inl (by simpa [zb', zw'] using hsf0))⟩
-      have hTri_raw : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
-          ∃ f_T : Fin SM1_raw.M.F,
-            SM1_raw.M.faceLength f_T = 3 ∧
-            (∀ w : Fin SM1_raw.M.F, SM1_raw.M.SameFace f_T w → ∃ u ∈ D, SM1_raw.M.lab w = some u) ∧
-            SM1_raw.M.AppearsAround f_T [a, b, c] := by
-        intro a ha b hb c hc hab hbc hca
-        obtain ⟨f0, hfl0, hall0, happ0⟩ := hTri0 a ha b hb c hc hab hbc hca
-        have hx_notD : ∀ u ∈ D, SM0.M.lab (SM0.M.t0 x) ≠ some u := fun u hu h =>
-          (Finset.mem_sdiff.mp hw'_ZD).2 (Option.some.inj (hx2.symm.trans h) ▸ hu)
-        obtain ⟨hsurv, _, _, hfl', happ', hnot_x, hnot_t2⟩ :=
-          deleteEdge_preserves_D_face SM0.hvalid (Or.inr hx_notD) hall0 hcl
-        let f_T' : Fin SM1_raw.M.F := (SM0.M.toMap.deleteEdgeEquiv x).symm ⟨f0, hsurv⟩
-        refine ⟨f_T', hfl'.trans hfl0, fun w hsfw => ?_, happ' [a, b, c] happ0⟩
-        rcases (hsf_del f_T' w).mp hsfw with h1 | ⟨h2, _⟩ | ⟨h2, _⟩
-        · exact hall0 _ (by simpa [f_T'] using h1)
-        · exact absurd (by simpa [f_T'] using h2) hnot_x
-        · exact absurd (by simpa [f_T'] using h2) hnot_t2
-      exact ⟨SM1', hInv_raw, hTri_raw⟩
-  obtain ⟨SM2_raw, hInv2_raw, hTri2_raw⟩ := hdel_spokes (B.erase b₀).card (B.erase b₀) Finset.Subset.rfl rfl
-  have hRemEmpty : ((B.erase b₀) \ (B.erase b₀)).attach.image (fun ⟨b, hb⟩ =>
-      s(b, spokeTarget b (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hb).1))) = ∅ := by
-    simp
-  have hE2_eq : E_D ∪ E_tree ∪ ((B.erase b₀) \ (B.erase b₀)).attach.image (fun ⟨b, hb⟩ =>
-      s(b, spokeTarget b (Finset.mem_of_mem_erase (Finset.mem_sdiff.mp hb).1))) = E_D ∪ E_tree := by
-    rw [hRemEmpty, Finset.union_empty]
-  let SM2 : SimpleEdgeMap (E_D ∪ E_tree) := SM2_raw.cast hE2_eq
-  have hInv2 : ∀ b ∈ B.erase b₀, ∃ (z_b z_w : Fin SM2.M.F) (w : ℕ),
-      SM2.M.lab z_b = some b ∧ w ∈ Z \ D ∧ SM2.M.lab z_w = some w ∧ SM2.M.SameFace z_b z_w := hInv2_raw
-  have hTri2 : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
-      ∃ f_T : Fin SM2.M.F,
-        SM2.M.faceLength f_T = 3 ∧
-        (∀ w : Fin SM2.M.F, SM2.M.SameFace f_T w → ∃ u ∈ D, SM2.M.lab w = some u) ∧
-        SM2.M.AppearsAround f_T [a, b, c] := hTri2_raw
-  -- Step 4: In `SM2` (edges `E_D ∪ E_tree`), EVERY edge of `E_tree` is a bridge, so ALL flags at `Z \ D`
-  -- lie on ONE single face `f_B_2 := SM2.M.t1 s₀` (which is an `S[D]`-flag at `b₀`), and EVERY `b ∈ B`
-  -- has an `S[D]`-flag on `f_B_2`!
-  have htree_bridge_SM2 : ∀ z : Fin SM2.M.F, ∀ u v, SM2.M.lab z = some u → SM2.M.lab (SM2.M.t0 z) = some v →
-      s(u, v) ∈ E_tree → SM2.M.SameFace z (SM2.M.t2 z) := by
-    intro z u v hu hv huv
-    rw [← Map.isBridge_iff_sameFace_t2 SM2.hvalid.1 SM2.hχ z]
-    intro hreach
-    -- Show `u` and `v` would be reachable in `edgeSetGraph (E_tree.erase s(u, v))`, contradicting `hE_tree_bridge`!
-    -- Project every vertex of `D` to `b₀`! Every edge of `E_D` collapses to `b₀ = b₀`, and every edge of `E_tree.erase s(u, v)` stays itself!
-    let proj : ℕ → ℕ := fun x => if x ∈ D then b₀ else x
-    have hproj_step : ∀ a b : Fin SM2.M.F, SM2.M.toMap.stepAvoidEdge z a b →
-        ∀ pa pb, SM2.M.lab a = some pa → SM2.M.lab b = some pb →
-        (edgeSetGraph (E_tree.erase s(u, v))).Reachable (proj pa) (proj pb) := by
-      intro a b hab pa pb hpa hpb
-      rcases hab with hvstep | ⟨rfl, hne_se⟩
-      · have heq := Option.some.inj (hpa.symm.trans ((SM2.hvalid.lab_eq_of_sameVertex (Quot.sound hvstep)).trans hpb))
-        subst heq; exact SimpleGraph.Reachable.refl _
-      · obtain ⟨a1, b1, ha1, hb1, hne1, he1⟩ := SM2.hflag_edge a
-        have hpa_eq : pa = a1 := Option.some.inj (hpa.symm.trans ha1)
-        have hpb_eq : pb = b1 := Option.some.inj (hpb.symm.trans hb1)
-        subst hpa_eq; subst hpb_eq
-        rcases Finset.mem_union.mp he1 with hD | hT
-        · obtain ⟨haD, hbD, _⟩ := (hED_iff pa pb).mp hD
-          simp [proj, haD, hbD]
-        · have hne_e : s(pa, pb) ≠ s(u, v) := by
-            intro heq; rw [Sym2.eq_iff] at heq
-            rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · exact hne_se (SM2.huniq z a pa pb hu hv (Or.inl ⟨ha1, hb1⟩))
-            · exact hne_se (SM2.huniq z a pb pa hu hv (Or.inr ⟨ha1, hb1⟩))
-          have hpa_p : proj pa = pa := by
-            dsimp only [proj]; split_ifs with hD
-            · rcases Finset.mem_insert.mp (hE_tree_valid pa pb hT).2.1 with rfl | hZD
-              · rfl
-              · exact absurd hD (Finset.mem_sdiff.mp hZD).2
-            · rfl
-          have hpb_p : proj pb = pb := by
-            dsimp only [proj]; split_ifs with hD
-            · rcases Finset.mem_insert.mp (hE_tree_valid pa pb hT).2.2.1 with rfl | hZD
-              · rfl
-              · exact absurd hD (Finset.mem_sdiff.mp hZD).2
-            · rfl
-          rw [hpa_p, hpb_p]
-          exact (show (edgeSetGraph (E_tree.erase s(u, v))).Adj pa pb from
-            ⟨hne1, Finset.mem_erase.mpr ⟨hne_e, hT⟩⟩).reachable
-    have hproj_eqv : ∀ a b : Fin SM2.M.F, Relation.EqvGen (SM2.M.toMap.stepAvoidEdge z) a b →
-        ∀ pa pb, SM2.M.lab a = some pa → SM2.M.lab b = some pb →
-        (edgeSetGraph (E_tree.erase s(u, v))).Reachable (proj pa) (proj pb) := by
-      intro a b h
-      induction h with
-      | refl c => intro pa pb h1 h2; rw [Option.some.inj (h1.symm.trans h2)]
-      | rel c d hcd => exact hproj_step c d hcd
-      | symm c d _ ih => intro pa pb h1 h2; exact (ih pb pa h2 h1).symm
-      | trans c d e _ _ ih1 ih2 =>
-        intro pa pe h1 h2
-        obtain ⟨pd, _, hd, _, _, _⟩ := SM2.hflag_edge d
-        exact (ih1 pa pd h1 hd).trans (ih2 pd pe hd h2)
-    have hpu : proj u = u := by
-      dsimp only [proj]; split_ifs with hD
-      · rcases Finset.mem_insert.mp (hE_tree_valid u v huv).2.1 with rfl | hZD
-        · rfl
-        · exact absurd hD (Finset.mem_sdiff.mp hZD).2
-      · rfl
-    have hpv : proj v = v := by
-      dsimp only [proj]; split_ifs with hD
-      · rcases Finset.mem_insert.mp (hE_tree_valid u v huv).2.2.1 with rfl | hZD
-        · rfl
-        · exact absurd hD (Finset.mem_sdiff.mp hZD).2
-      · rfl
-    have hru := hproj_eqv z (SM2.M.t0 z) hreach u v hu hv
-    rw [hpu, hpv] at hru
-    exact hE_tree_bridge u v huv hru
-  -- Now every flag at `Z \ D` is `SameFace` with `s₀`!
-  obtain ⟨s₀, hs0_1, hs0_2⟩ := SM2.hedge_real b₀ w₀ (Finset.mem_union_right _ (Finset.mem_insert_self _ _))
-  have hall_ZD_sameFace : ∀ z : Fin SM2.M.F, ∀ w ∈ Z \ D, SM2.M.lab z = some w → SM2.M.SameFace s₀ z := by
-    -- First, all flags at the SAME vertex `w ∈ Z \ D` are `SameFace` (since every edge at `w` is in `E_tree` → `SameFace y (t2 y)`!).
-    have hsameV_sf : ∀ w ∈ Z \ D, ∀ a b : Fin SM2.M.F,
-        SM2.M.lab a = some w → SM2.M.lab b = some w → SM2.M.SameFace a b := by
-      intro w hw a b ha hb
-      have hv := Map.sameVertex_iff_eqvGen.mp (SM2.hvalid.2.2 a b w ha hb)
-      have hlab_v : ∀ c : Fin SM2.M.F, SM2.M.SameVertex a c → SM2.M.lab c = some w := fun c h =>
-        (SM2.hvalid.lab_eq_of_sameVertex h).symm.trans ha
-      suffices ∀ c d : Fin SM2.M.F, Relation.EqvGen SM2.M.toMap.vStep c d →
-          SM2.M.SameVertex a c → SM2.M.SameFace c d from this a b hv (SM2.M.toMap.sameVertex_refl a)
-      intro c d h
-      induction h with
-      | refl _ => intro _; exact SM2.M.toMap.sameFace_refl _
-      | symm _ _ hcd ih => intro hac; exact (ih (hac.trans (Map.sameVertex_iff_eqvGen.mpr hcd.symm))).symm
-      | trans _ _ _ h1 _ ih1 ih2 => intro hac; exact (ih1 hac).trans (ih2 (hac.trans (Map.sameVertex_iff_eqvGen.mpr h1)))
-      | rel c d hcd =>
-        intro hac
-        rcases hcd with rfl | rfl
-        · exact SM2.M.toMap.sameFace_t1 c
-        · obtain ⟨u, v, hu, hv, _, he⟩ := SM2.hflag_edge c
-          have hcw : u = w := Option.some.inj (hu.symm.trans (hlab_v c hac))
-          subst hcw
-          have hT : s(u, v) ∈ E_tree := by
-            rcases Finset.mem_union.mp he with hD | hT
-            · exact absurd ((hED_iff u v).mp hD).1 (Finset.mem_sdiff.mp hw).2
-            · exact hT
-          exact htree_bridge_SM2 c u v hu hv hT
-    intro z w hw hzw
-    obtain ⟨p⟩ := hET_conn.preconnected ⟨w₀, hw₀_ZD⟩ ⟨w, hw⟩
-    have hwalk_sf : ∀ {a b : ((Z \ D : Finset ℕ) : Set ℕ)}
-        (q : ((edgeSetGraph E_T).induce ((Z \ D : Finset ℕ) : Set ℕ)).Walk a b),
-        ∀ fa fb : Fin SM2.M.F, SM2.M.lab fa = some a.1 → SM2.M.lab fb = some b.1 → SM2.M.SameFace fa fb := by
-      intro a b q
-      induction q with
-      | @nil p0 => intro fa fb h1 h2; exact hsameV_sf p0.1 p0.2 fa fb h1 h2
-      | @cons p1 p2 _ h12 rest ih =>
-        intro fa fb h1 h2
-        obtain ⟨e, he1, he2⟩ := SM2.hedge_real p1.1 p2.1 (Finset.mem_union_right _ (Finset.mem_insert_of_mem h12.2))
-        exact (hsameV_sf p1.1 p1.2 fa e h1 he1).trans ((SM2.M.toMap.sameFace_t0 e).trans (ih (SM2.M.t0 e) fb he2 h2))
-    exact (SM2.M.toMap.sameFace_t0 s₀).trans (hwalk_sf p (SM2.M.t0 s₀) z hs0_2 hzw)
-  -- Pick an `S[D]`-flag `f_B_2` at `b₀` on the face of `s₀`!
-  have ht1s0_not_se : ¬ SM2.M.SameEdge s₀ (SM2.M.t1 s₀) := by
-    intro hse
-    rcases (Map.sameEdge_iff SM2.hvalid.1).mp hse with h | h | h | h
-    · exact SM2.hvalid.1.t1_ne s₀ h
-    · have := (SM2.hvalid.2.1 s₀).1; rw [h, hs0_2, hs0_1] at this; exact hb₀w₀.ne (Option.some.inj this).symm
-    · obtain ⟨d', hd', hb0d'⟩ := hD_has_nbr b₀ (PG.hB_sub hb₀)
-      obtain ⟨e_d, hed1, hed2⟩ := SM2.hedge_real b₀ d' (Finset.mem_union_left _ ((hED_iff b₀ d').mpr ⟨PG.hB_sub hb₀, hd', hb0d'⟩))
-      have hsv : SM2.M.SameVertex s₀ e_d := SM2.hvalid.2.2 s₀ e_d b₀ hs0_1 hed1
-      have hcls : ∀ a b : Fin SM2.M.F, SM2.M.toMap.vStep a b →
-          ((a = s₀ ∨ a = SM2.M.t2 s₀) ↔ (b = s₀ ∨ b = SM2.M.t2 s₀)) := by
-        intro a b hab
-        rcases hab with rfl | rfl
-        · constructor
-          · rintro (rfl | rfl)
-            · exact Or.inr h
-            · rw [← h, SM2.hvalid.1.t1_t1]; exact Or.inl rfl
-          · rintro (h1 | h2)
-            · right; rw [← h, ← h1, SM2.hvalid.1.t1_t1]
-            · left; exact SM2.hvalid.1.t1_injective (h2.trans h.symm)
-        · constructor
-          · rintro (rfl | rfl)
-            · exact Or.inr rfl
-            · rw [SM2.hvalid.1.t2_t2]; exact Or.inl rfl
-          · rintro (h1 | h2)
-            · right; rw [← h1, SM2.hvalid.1.t2_t2]
-            · left; exact SM2.hvalid.1.t2_injective h2
-      have hed_in : e_d = s₀ ∨ e_d = SM2.M.t2 s₀ := by
-        have hv := Map.sameVertex_iff_eqvGen.mp hsv
-        have himp : ∀ a b, Relation.EqvGen SM2.M.toMap.vStep a b →
-            ((a = s₀ ∨ a = SM2.M.t2 s₀) ↔ (b = s₀ ∨ b = SM2.M.t2 s₀)) := by
-          intro a b hab; induction hab with
-          | refl _ => exact Iff.rfl
-          | rel c d hcd => exact hcls c d hcd
-          | symm _ _ _ ih => exact ih.symm
-          | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
-        exact (himp s₀ e_d hv).mp (Or.inl rfl)
-      rcases hed_in with rfl | rfl
-      · rw [hs0_2] at hed2; exact (Finset.mem_sdiff.mp hw₀_ZD).2 (Option.some.inj hed2 ▸ hd')
-      · rw [SM2.hvalid.1.t0_t2, (SM2.hvalid.2.1 (SM2.M.t0 s₀)).2, hs0_2] at hed2
-        exact (Finset.mem_sdiff.mp hw₀_ZD).2 (Option.some.inj hed2 ▸ hd')
-    · have := (SM2.hvalid.2.1 s₀).1
-      rw [h, SM2.hvalid.1.t0_t2, (SM2.hvalid.2.1 (SM2.M.t0 s₀)).2, hs0_2, hs0_1] at this
-      exact hb₀w₀.ne (Option.some.inj this).symm
-  let f_B2 : Fin SM2.M.F := SM2.M.t1 s₀
-  have hfB2_inED : ∃ u v, SM2.M.lab f_B2 = some u ∧ SM2.M.lab (SM2.M.t0 f_B2) = some v ∧ s(u, v) ∈ E_D := by
-    obtain ⟨u, v, hu, hv, _, he⟩ := SM2.hflag_edge f_B2
-    have hu_eq : u = b₀ := Option.some.inj (hu.symm.trans ((SM2.hvalid.2.1 s₀).1.trans hs0_1))
-    rw [hu_eq] at hu he
-    rcases Finset.mem_union.mp he with hD | hT
-    · exact ⟨b₀, v, hu, hv, hD⟩
-    · rcases Finset.mem_insert.mp hT with heq | hT'
-      · rw [Sym2.eq_iff] at heq
-        rcases heq with ⟨_, rfl⟩ | ⟨h1, _⟩
-        · exact absurd (SM2.huniq s₀ f_B2 b₀ w₀ hs0_1 hs0_2 (Or.inl ⟨hu, hv⟩)) ht1s0_not_se
-        · exact absurd h1 hb₀w₀.ne
-      · exact absurd (hET_valid b₀ v hT').1 hb₀_notZD
-  have hB_on_fB2 : ∀ b ∈ B, ∃ z : Fin SM2.M.F, SM2.M.SameFace f_B2 z ∧ SM2.M.lab z = some b ∧
-      ∃ u v, SM2.M.lab z = some u ∧ SM2.M.lab (SM2.M.t0 z) = some v ∧ s(u, v) ∈ E_D := by
-    intro b hb
-    by_cases hbb0 : b = b₀
-    · subst hbb0
-      obtain ⟨u, v, hu, hv, hD⟩ := hfB2_inED
-      exact ⟨f_B2, SM2.M.toMap.sameFace_refl _, (SM2.hvalid.2.1 s₀).1.trans hs0_1, u, v, hu, hv, hD⟩
-    · obtain ⟨zb, zw, w, hzb, hwZD, hzw, hsf⟩ := hInv2 b (Finset.mem_erase.mpr ⟨hbb0, hb⟩)
-      have hsf_s0 : SM2.M.SameFace s₀ zb := (hall_ZD_sameFace zw w hwZD hzw).trans hsf.symm
-      obtain ⟨u, v, hu, hv, _, he⟩ := SM2.hflag_edge zb
-      have hu_eq : u = b := Option.some.inj (hu.symm.trans hzb)
-      rw [hu_eq] at hu he
-      have hED_zb : s(b, v) ∈ E_D := by
-        rcases Finset.mem_union.mp he with hD | hT
-        · exact hD
-        · exfalso
-          rcases Finset.mem_insert.mp (hE_tree_valid b v hT).2.1 with h1 | h2
-          · exact hbb0 h1
-          · exact (Finset.mem_sdiff.mp h2).2 (PG.hB_sub hb)
-      exact ⟨zb, (SM2.M.toMap.sameFace_t1 s₀).symm.trans hsf_s0, hzb, b, v, hu, hv, hED_zb⟩
-  -- Step 5: Prune `E_tree` leaf-by-leaf via `Map.deleteEdge_of_pendant`!
-  have hprune : ∀ (k : ℕ) (E_rem : Finset (Sym2 ℕ)), E_rem ⊆ E_tree → E_rem.card = k →
-      ∀ (SM : SimpleEdgeMap (E_D ∪ E_rem)) (f_cur : Fin SM.M.F),
-        (∃ u v, SM.M.lab f_cur = some u ∧ SM.M.lab (SM.M.t0 f_cur) = some v ∧ s(u, v) ∈ E_D) →
-        (∀ b ∈ B, ∃ z : Fin SM.M.F, SM.M.SameFace f_cur z ∧ SM.M.lab z = some b ∧
-          ∃ u v, SM.M.lab z = some u ∧ SM.M.lab (SM.M.t0 z) = some v ∧ s(u, v) ∈ E_D) →
-        (∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
-          ∃ f_T : Fin SM.M.F, ¬ SM.M.SameFace f_cur f_T ∧
-            SM.M.faceLength f_T = 3 ∧
-            (∀ w : Fin SM.M.F, SM.M.SameFace f_T w → ∃ u ∈ D, SM.M.lab w = some u) ∧
-            SM.M.AppearsAround f_T [a, b, c]) →
-        ∃ (SM_D : SimpleEdgeMap E_D) (f_B : Fin SM_D.M.F),
-          (∀ b ∈ B, ∃ z : Fin SM_D.M.F, SM_D.M.SameFace f_B z ∧ SM_D.M.lab z = some b) ∧
-          (∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
-            ∃ f_T : Fin SM_D.M.F, ¬ SM_D.M.SameFace f_B f_T ∧
-              SM_D.M.faceLength f_T = 3 ∧ SM_D.M.AppearsAround f_T [a, b, c]) := by
-    intro k
-    induction k with
-    | zero =>
-      intro E_rem _ hcard SM f_cur _ hB_on hTri
-      have hE0 : E_rem = ∅ := Finset.card_eq_zero.mp hcard
-      subst hE0
-      let SM_D : SimpleEdgeMap E_D := SM.cast (Finset.union_empty E_D)
-      refine ⟨SM_D, f_cur, ?_, ?_⟩
-      · intro b hb; obtain ⟨z, hsf, hl, _⟩ := hB_on b hb; exact ⟨z, hsf, hl⟩
-      · intro a ha b hb c hc hab hbc hca
-        obtain ⟨f_T, hnf, hfl, _, happ⟩ := hTri a ha b hb c hc hab hbc hca
-        exact ⟨f_T, hnf, hfl, happ⟩
-    | succ k ih =>
-      intro E_rem hsub hcard SM f_cur hf_inED hB_on hTri
-      have hne : E_rem.Nonempty := Finset.card_pos.mp (by wr_omega)
-      obtain ⟨v, hvZD, w, hw_in, hvw_rem, hv_uniq⟩ :=
-        exists_leaf_of_forest hb₀_notZD hsub hne
-          (fun a b hab => let h := hE_tree_valid a b hab; ⟨h.1, h.2.1, h.2.2.1⟩) hE_tree_bridge
-      obtain ⟨x, hx1, hx2⟩ := SM.hedge_real v w (Finset.mem_union_right _ hvw_rem)
-      -- `v ∈ Z \ D` has NO `E_D`-edges and a UNIQUE `E_rem`-edge `s(v, w)`, so `x` is pendant at `v`!
-      have hx_pend : SM.M.t1 x = SM.M.t2 x := by
-        have hse_t1 : SM.M.SameEdge x (SM.M.t1 x) := by
-          obtain ⟨u1, v1, hu1, hv1, _, he1⟩ := SM.hflag_edge (SM.M.t1 x)
-          have hu1_eq : u1 = v := Option.some.inj (hu1.symm.trans ((SM.hvalid.2.1 x).1.trans hx1))
-          rw [hu1_eq] at hu1 he1
-          have hv1_rem : s(v, v1) ∈ E_rem := by
-            rcases Finset.mem_union.mp he1 with hD | hR
-            · exact absurd ((hED_iff v v1).mp hD).1 (Finset.mem_sdiff.mp hvZD).2
-            · exact hR
-          have hv1_eq : v1 = w := hv_uniq v1 hv1_rem
-          rw [hv1_eq] at hv1
-          exact SM.huniq x (SM.M.t1 x) v w hx1 hx2 (Or.inl ⟨hu1, hv1⟩)
-        rcases (Map.sameEdge_iff SM.hvalid.1).mp hse_t1 with h | h | h | h
-        · exact absurd h (SM.hvalid.1.t1_ne x)
-        · exfalso; have := (SM.hvalid.2.1 x).1; rw [h, hx2, hx1] at this
-          exact (hE_tree_valid v w (hsub hvw_rem)).1 (Option.some.inj this).symm
-        · exact h
-        · exfalso; have := (SM.hvalid.2.1 x).1
-          rw [h, SM.hvalid.1.t0_t2, (SM.hvalid.2.1 (SM.M.t0 x)).2, hx2, hx1] at this
-          exact (hE_tree_valid v w (hsub hvw_rem)).1 (Option.some.inj this).symm
-      have hE2 : 2 ≤ Nat.card (Quot SM.M.toMap.eStep) := SM.card_eStep_ge_two
-        (le_trans hED_card_ge2 (Finset.card_le_card Finset.subset_union_left))
-      obtain ⟨hcl, _, hsf_del, _, hχ_del, _⟩ :=
-        Map.deleteEdge_of_pendant SM.hvalid.1 x hE2 (Or.inl hx_pend)
-      have hErase_eq : (E_D ∪ E_rem).erase s(v, w) = E_D ∪ E_rem.erase s(v, w) := by
-        ext e; simp only [Finset.mem_erase, Finset.mem_union]
-        constructor
-        · rintro ⟨hne, hD | hR⟩
-          · exact Or.inl hD
-          · exact Or.inr ⟨hne, hR⟩
-        · rintro (hD | ⟨hne, hR⟩)
-          · refine ⟨fun heq => ?_, Or.inl hD⟩
-            rw [heq] at hD; exact (Finset.mem_sdiff.mp hvZD).2 ((hED_iff v w).mp hD).1
-          · exact ⟨hne, Or.inr hR⟩
-      let SM_raw := SM.del hx1 hx2 hcl (hχ_del.trans SM.hχ)
-      have hsurv_of_ED : ∀ z : Fin SM.M.F,
-          (∃ a b, SM.M.lab z = some a ∧ SM.M.lab (SM.M.t0 z) = some b ∧ s(a, b) ∈ E_D) →
-          ¬ SM.M.SameEdge x z := by
-        rintro z ⟨a, b, ha, hb, hab⟩ hse
-        have haD := ((hED_iff a b).mp hab).1
-        have hbD := ((hED_iff a b).mp hab).2.1
-        rcases (Map.sameEdge_iff SM.hvalid.1).mp hse with rfl | rfl | rfl | rfl
-        · rw [hx1] at ha; exact (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj ha ▸ haD)
-        · rw [SM.hvalid.1.t0_t0, hx1] at hb; exact (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj hb ▸ hbD)
-        · rw [(SM.hvalid.2.1 x).2, hx1] at ha; exact (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj ha ▸ haD)
-        · rw [SM.hvalid.1.t0_t0, (SM.hvalid.2.1 x).2, hx1] at hb
-          exact (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj hb ▸ hbD)
-      have hf_surv : ¬ SM.M.SameEdge x f_cur := hsurv_of_ED f_cur hf_inED
-      let f_cur' : Fin SM_raw.M.F := (SM.M.toMap.deleteEdgeEquiv x).symm ⟨f_cur, hf_surv⟩
-      have hf'_inED : ∃ a b, SM_raw.M.lab f_cur' = some a ∧ SM_raw.M.lab (SM_raw.M.t0 f_cur') = some b ∧ s(a, b) ∈ E_D := by
-        obtain ⟨a, b, ha, hb, hab⟩ := hf_inED
-        refine ⟨a, b, ?_, ?_, hab⟩
-        · change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x f_cur').1 = some a; simp [f_cur', ha]
-        · change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x ((SM.M.toMap.deleteEdge x).t0 f_cur')).1 = some b
-          rw [Map.deleteEdgeEquiv_t0]; simp [hb]
-      have hB_on' : ∀ b ∈ B, ∃ z : Fin SM_raw.M.F, SM_raw.M.SameFace f_cur' z ∧ SM_raw.M.lab z = some b ∧
-          ∃ a c, SM_raw.M.lab z = some a ∧ SM_raw.M.lab (SM_raw.M.t0 z) = some c ∧ s(a, c) ∈ E_D := by
-        intro b hb
-        obtain ⟨z, hsf, hlb, a, c, ha, hc, hac⟩ := hB_on b hb
-        have hz_surv : ¬ SM.M.SameEdge x z := hsurv_of_ED z ⟨a, c, ha, hc, hac⟩
-        let z' : Fin SM_raw.M.F := (SM.M.toMap.deleteEdgeEquiv x).symm ⟨z, hz_surv⟩
-        refine ⟨z', (hsf_del f_cur' z').mpr (by simpa [f_cur', z'] using hsf),
-          by change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x z').1 = some b; simp [z', hlb],
-          a, c, by change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x z').1 = some a; simp [z', ha],
-          by change SM.M.lab (SM.M.toMap.deleteEdgeEquiv x ((SM.M.toMap.deleteEdge x).t0 z')).1 = some c
-             rw [Map.deleteEdgeEquiv_t0]; simp [hc], hac⟩
-      have hTri' : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
-          ∃ f_T : Fin SM_raw.M.F, ¬ SM_raw.M.SameFace f_cur' f_T ∧
-            SM_raw.M.faceLength f_T = 3 ∧
-            (∀ z : Fin SM_raw.M.F, SM_raw.M.SameFace f_T z → ∃ u ∈ D, SM_raw.M.lab z = some u) ∧
-            SM_raw.M.AppearsAround f_T [a, b, c] := by
-        intro a ha b hb c hc hab hbc hca
-        obtain ⟨f0, hnf0, hfl0, hall0, happ0⟩ := hTri a ha b hb c hc hab hbc hca
-        have hx_notD : ∀ u ∈ D, SM.M.lab x ≠ some u := fun u hu h =>
-          (Finset.mem_sdiff.mp hvZD).2 (Option.some.inj (hx1.symm.trans h) ▸ hu)
-        obtain ⟨hsurv, _, _, hfl', happ', _, _⟩ :=
-          deleteEdge_preserves_D_face SM.hvalid (Or.inl hx_notD) hall0 hcl
-        let f_T' : Fin SM_raw.M.F := (SM.M.toMap.deleteEdgeEquiv x).symm ⟨f0, hsurv⟩
-        refine ⟨f_T', fun h => hnf0 (by simpa [f_cur', f_T'] using (hsf_del f_cur' f_T').mp h),
-          hfl'.trans hfl0, fun z hsfz => hall0 _ (by simpa [f_T'] using (hsf_del f_T' z).mp hsfz),
-          happ' [a, b, c] happ0⟩
-      let SM_next : SimpleEdgeMap (E_D ∪ E_rem.erase s(v, w)) := SM_raw.cast hErase_eq
-      exact ih (E_rem.erase s(v, w)) ((Finset.erase_subset _ _).trans hsub)
-        (by rw [Finset.card_erase_of_mem hvw_rem]; wr_omega) SM_next f_cur' hf'_inED hB_on' hTri'
-  -- Notice `f_B2` is NOT in any `S[D]`-triangle face `f_T` (since `f_B2` is `SameFace` with `s₀` whose `t0` is `w₀ ∉ D`!)
-  have hTri2_off_fB2 : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
-      ∃ f_T : Fin SM2.M.F, ¬ SM2.M.SameFace f_B2 f_T ∧
-        SM2.M.faceLength f_T = 3 ∧
-        (∀ w : Fin SM2.M.F, SM2.M.SameFace f_T w → ∃ u ∈ D, SM2.M.lab w = some u) ∧
-        SM2.M.AppearsAround f_T [a, b, c] := by
-    intro a ha b hb c hc hab hbc hca
-    obtain ⟨f_T, hfl, hall, happ⟩ := hTri2 a ha b hb c hc hab hbc hca
-    refine ⟨f_T, fun hsf => ?_, hfl, hall, happ⟩
-    have hsf_t0 : SM2.M.SameFace f_T (SM2.M.t0 s₀) :=
-      hsf.symm.trans ((SM2.M.toMap.sameFace_t1 s₀).symm.trans (SM2.M.toMap.sameFace_t0 s₀))
-    obtain ⟨u, huD, hlu⟩ := hall (SM2.M.t0 s₀) hsf_t0
-    exact (Finset.mem_sdiff.mp hw₀_ZD).2 (Option.some.inj (hs0_2.symm.trans hlu) ▸ huD)
-  obtain ⟨SM_D, f_B, hB_on_D, hTri_D⟩ :=
-    hprune E_tree.card E_tree Finset.Subset.rfl rfl SM2 f_B2 hfB2_inED hB_on_fB2 hTri2_off_fB2
+  have hTri_SM1 : ∀ a ∈ D, ∀ b ∈ D, ∀ c ∈ D, S.Adj a b → S.Adj b c → S.Adj c a →
+      ∃ f_T : Fin SM1.M.F,
+        SM1.M.faceLength f_T = 3 ∧
+        (∀ w : Fin SM1.M.F, SM1.M.SameFace f_T w → ∃ u ∈ D, SM1.M.lab w = some u) ∧
+        SM1.M.AppearsAround f_T [a, b, c] := by
+    rw [hSM1_M]; exact hTri_M1
+  -- Step 3: Delete all non-anchor spokes one by one
+  obtain ⟨SM2, hInv2, hTri2⟩ := delete_nonAnchor_spokes PG.hB_sub PG.hD_conn hED_iff hED_card_ge2
+    hET_valid hET_conn hspokeTarget hb₀ hw₀_ZD hb₀w₀ SM1 hTri_SM1
+  -- Step 4: Find `S[D]`-flag `f_B2` on the unified `Z \ D` face
+  obtain ⟨f_B2, hfB2_inED, hB_on_fB2, hTri2_off_fB2⟩ := find_fB2_in_SM2 PG.hB_sub hD_has_nbr hED_iff
+    hET_valid hET_conn hb₀ hw₀_ZD hb₀w₀ hb₀_notZD hE_tree_valid hE_tree_bridge SM2 hInv2 hTri2
+  -- Step 5: Prune `E_tree` leaf-by-leaf
+  obtain ⟨SM_D, f_B, hB_on_D, hTri_D⟩ := prune_tree_edges hED_iff hED_card_ge2 hb₀_notZD
+    hE_tree_valid hE_tree_bridge E_tree.card E_tree Finset.Subset.rfl rfl SM2 f_B2
+    hfB2_inED hB_on_fB2 hTri2_off_fB2
   refine ⟨SM_D, f_B, ?_, hB_on_D, hTri_D⟩
   intro v
   constructor

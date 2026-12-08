@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineDriverCoreCost
 public import MinorDecomp.Dyn.WramRefineDriverDepth
 
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `refRefineCore` meets its specification
@@ -53,6 +54,7 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
       refBackCost Kg K₁ K₂ d)) (hK : refCoreK Kf Km Kg K₁ K₂ ≤ K) :
     Meets ws prog f ((refRefineCoreSpec ws C C' K).withCost fun d _ => K * d.credits - 400) := by
   sep_enter d with hv hW hm htw hM hws hL
+  apply ref_se_hide_Q; intro Qpost hQpost
   unfold refCoreHeapPre
   generalize hacc : acceptTableList (witnessDTA (dynEllAut d.hdr.k) d.numColors d.φ) = acc
   obtain ⟨hPn, hPk, -, hPell, hPB, hPcCl, hPcap, -, -, -, hPScl, hPSwit, -, hPM⟩ := hv.params
@@ -185,12 +187,13 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
     have h1 : EV.length ≤ Fintype.card (Fin d.m) := hGP.EV_nodup.length_le_card
     rw [Fintype.card_fin] at h1
     exact le_trans h1 hmcap
-  have hfB := refCore_backFits hL hws hPn hPcap hN (g := ⟨d.s.adj, d.s.n, d.M, d.k, d.m, d.D,
+  let gIn : RefGraftIn := ⟨d.s.adj, d.s.n, d.M, d.k, d.m, d.D,
       nid, d.W, d.hdr, { a with dep := dep1 }, lambdaVerts d.D d.W.toFinset lam, inXF,
       refInFMarks d.hdr.cap (d.W.map nid) (EV.map nid) (BV.map nid), EV, BV, stF.dfs.explored,
       stF.dfs.blocks, stF.profFlat, ms, refMapTD Dsh (fun a => xToVF.getD a 0), rootOut,
       capOut, out.outPar, out.outLeft, out.outRight, out.outBL, bagF, mX, xPar, xLeft, xRight,
-      xBL, xBag, subBase, pInX, pScr, pInBlk, pProf, pMapV, pCfgG + 6, hp⟩) rfl rfl rfl rfl hWcap
+      xBL, xBag, subBase, pInX, pScr, pInBlk, pProf, pMapV, pCfgG + 6, hp⟩
+  have hfB := refCore_backFits hL hws hPn hPcap hN (g := gIn) rfl rfl rfl rfl hWcap
     hEVc h_11
   have hRest : refBackScrNeed d.k d.s.n d.hdr.cap ≤ refDXWords ms (dynEllAut d.k) +
       (2 * (2 ^ (dynEllAut d.k + 1) - 1) + (pTabs + refFrontVWords d.M d.k d.hdr d.s.n - hp +
@@ -221,12 +224,7 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
       refDXArrays ms (dynEllAut d.k) hp xPar xLeft xRight xBL xBag subBase from rfl)
   sep_apply (refCoreArrays_join_dep (s := d.s) (φ := d.φ) d.hdr a dep1)
   -- The back.
-  sep_step from (⟨⟨d.s.adj, d.s.n, d.M, d.k, d.m, d.D, nid, d.W, d.hdr, { a with dep := dep1 },
-      lambdaVerts d.D d.W.toFinset lam, inXF,
-      refInFMarks d.hdr.cap (d.W.map nid) (EV.map nid) (BV.map nid), EV, BV, stF.dfs.explored,
-      stF.dfs.blocks, stF.profFlat, ms, refMapTD Dsh (fun a => xToVF.getD a 0), rootOut,
-      capOut, out.outPar, out.outLeft, out.outRight, out.outBL, bagF, mX, xPar, xLeft, xRight,
-      xBL, xBag, subBase, pInX, pScr, pInBlk, pProf, pMapV, pCfgG + 6, hp⟩, d.numColors, d.φ, d.s,
+  sep_step from (⟨gIn, d.numColors, d.φ, d.s,
     xToVF, vToXF,
     2 * (2 ^ (dynEllAut d.k + 1) - 1) + (pTabs + refFrontVWords d.M d.k d.hdr d.s.n - hp +
       (refRefineScrWords d.M d.k d.s.n - refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1) -
@@ -277,6 +275,7 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
         refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1)) =
       refCoreHeapPost d.M d.k d.s d.φ d.hdr h' a' b pW pScr (d.W.map nid) pInX pInBlk pMapV
         pIsApp pOrder pXToV pTabs from rfl)
+  rw [hQpost.1]; clear hQpost
   sep_step -- return
   sep_exists b, pW, pScr, nid, pInX, pInBlk, pMapV, pIsApp, pLens, pSelIdx, pLamIdx, pVToX, pCBag,
     pCfgZ, pOrder, pOutHdr, pStack, pResM, pXToV, pProf, pXHdr, pBlk, pCfgG, pOrderOut, pScrG,

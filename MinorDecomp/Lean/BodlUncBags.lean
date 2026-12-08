@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlUncBag
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # All bags of Lemma 5.7

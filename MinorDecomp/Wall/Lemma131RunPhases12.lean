@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131Phase1CA
 public import MinorDecomp.Wall.Lemma131Phase2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-1/2 Glue Coordinators for Lemma 13.1

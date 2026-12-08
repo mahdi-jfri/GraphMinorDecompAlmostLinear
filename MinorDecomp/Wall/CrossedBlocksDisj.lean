@@ -7,11 +7,13 @@ import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Range
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pairwise disjointness of crossed-grid branch sets (`CrossedBlocksDisj`)
 
-Proves pairwise disjointness of the branch sets `cbM0` defined in `CrossedBlocksBase.lean`.
+Proves pairwise disjointness of the branch sets `cbM0` defined in `CrossedBlocksBase.lean` for any
+`OrthFullView` (`revY = true` planar or `revY = false` crosscap).
 -/
 
 namespace MinorDecomp
@@ -23,9 +25,8 @@ public section
 /-- Pairwise disjointness of the branch sets of `cbM0`. -/
 theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
     {hR : R.IsRendition S} (hCyl : R.IsCylindrical) {arcChoice : Fin R.cells.length → Bool}
-    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C}
-    {P : Transaction} {X Y : List ℕ} {w : ℕ}
-    (D : OrthTransData T hR arcChoice hs hN P X Y w)
+    {s : ℕ} {hs : 0 < s} {C : Fin s → Cycle} {hN : T.IsNest hR C} {w : ℕ} {revY : Bool}
+    (D : OrthFullView T hR arcChoice hs hN w revY)
     {r₀ p c : ℕ} (hp : 1 ≤ p) (hrp : r₀ + p < s) (hc : 1 ≤ c)
     (sep : Fin (c + 1) → Fin w) (topL topR botL botR : Fin c → Fin w)
     (hord_top : ∀ k : Fin c,
@@ -33,8 +34,6 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
     (hord_bot : ∀ k : Fin c,
       sep ⟨k.1, by omega⟩ < botL k ∧ botL k < botR k ∧ botR k < sep ⟨k.1 + 1, by omega⟩)
     (X1 X2 : Fin c → List ℕ)
-    (hX1_p : ∀ k : Fin c, IsSimplePath S.graph.adj (X1 k) ∧ ∀ v ∈ X1 k, v < S.graph.n)
-    (hX2_p : ∀ k : Fin c, IsSimplePath S.graph.adj (X2 k) ∧ ∀ v ∈ X2 k, v < S.graph.n)
     (hX1_CI : ∀ k : Fin c, ∀ v ∈ X1 k,
       v ∈ (T.closedInnerSubgraph arcChoice
         (T.fullTrace hR (hN.grounded ⟨r₀, by omega⟩) (hN.avoids_center ⟨r₀, by omega⟩))
@@ -43,12 +42,6 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
       v ∈ (T.closedInnerSubgraph arcChoice
         (T.fullTrace hR (hN.grounded ⟨r₀, by omega⟩) (hN.avoids_center ⟨r₀, by omega⟩))
         (C ⟨r₀, by omega⟩)).verts)
-    (hX1_ends : ∀ k : Fin c,
-      (X1 k).head? = some ((D.pO (topL k)).verts[D.xLo (topL k) ⟨r₀, by omega⟩]'(by have := D.hxy_ord (topL k) ⟨r₀, by omega⟩; omega)) ∧
-      (X1 k).getLast? = some ((D.pO (botR k)).verts[D.yHi (botR k) ⟨r₀, by omega⟩]'(D.hxy_ord (botR k) ⟨r₀, by omega⟩).2.2.2.2))
-    (hX2_ends : ∀ k : Fin c,
-      (X2 k).head? = some ((D.pO (topR k)).verts[D.xLo (topR k) ⟨r₀, by omega⟩]'(by have := D.hxy_ord (topR k) ⟨r₀, by omega⟩; omega)) ∧
-      (X2 k).getLast? = some ((D.pO (botL k)).verts[D.yHi (botL k) ⟨r₀, by omega⟩]'(D.hxy_ord (botL k) ⟨r₀, by omega⟩).2.2.2.2))
     (hX_disj_self : ∀ k : Fin c, ∀ v ∈ X1 k, v ∉ X2 k)
     (hX_disj_blk : ∀ k₁ k₂ : Fin c, k₁ ≠ k₂ → ∀ v, (v ∈ X1 k₁ ∨ v ∈ X2 k₁) → v ∉ X1 k₂ ∧ v ∉ X2 k₂)
     (hX_disj_sep : ∀ (k : Fin c) (j : Fin (c + 1)) (v : ℕ),
@@ -69,95 +62,15 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
   let seamList := cbSeamList D r0 r1 sep topL topR botL botR X1 X2
   let branch := cbBranch D hrp r0 r1 colTop colBot rowRing sep topL topR botL botR X1 X2
   let CI0 := T.closedInnerSubgraph arcChoice (T.fullTrace hR (hN.grounded r0) (hN.avoids_center r0)) (C r0)
-  obtain ⟨hsep_sm, hcolTop_sm, hcolBot_sm, hL2, hM_branch, hov_adj, hmem_contact_X, hmem_contact_Y⟩ :=
+  obtain ⟨hsep_sm, hcolTop_sm, hcolBot_sm, _, hM_branch, _, _, _⟩ :=
     cbM0_basics hCyl D hp hrp hc sep topL topR botL botR hord_top hord_bot X1 X2
-      hX1_p hX2_p hX1_CI hX2_CI hX1_ends hX2_ends hX_disj_self hX_disj_blk hX_disj_sep
   change StrictMono colTop at hcolTop_sm
   change StrictMono colBot at hcolBot_sm
   change ∀ (y : ℕ) (hy : y < 2 * p) (x : Fin W), M0.branchSet (crossedGridVertex c y x.1) = {v | v ∈ branch y hy x} at hM_branch
-  change ∀ (y : ℕ) (hy : y < 2 * p) (_hyp : y < p) (x : Fin W) (k : ℕ) (hk : k < (D.pO (colTop x)).verts.length),
-    D.xLo (colTop x) (rowRing y hy) ≤ k → k ≤ D.xHi (colTop x) (rowRing y hy) →
-    (D.pO (colTop x)).verts[k]'hk ∈ contactList y hy x at hmem_contact_X
-  change ∀ (y : ℕ) (hy : y < 2 * p) (_hyp : ¬ y < p) (x : Fin W) (k : ℕ) (hk : k < (D.pO (colBot x)).verts.length),
-    D.yLo (colBot x) (rowRing y hy) ≤ k → k ≤ D.yHi (colBot x) (rowRing y hy) →
-    (D.pO (colBot x)).verts[k]'hk ∈ contactList y hy x at hmem_contact_Y
-  have hcontact_mem_C : ∀ (y : ℕ) (hy : y < 2 * p) (x : Fin W) (v : ℕ),
-      v ∈ contactList y hy x → v ∈ (C (rowRing y hy)).verts := by
-    intro y hy x v hv
-    dsimp only [contactList, cbContactList] at hv
-    split_ifs at hv <;>
-    · rcases (mem_cbSlice_iff _ v).mp hv with ⟨t, _, _, ht, rfl⟩
-      exact (D.hringCyc_verts _ _).mp ((List.mem_rotate).mp (List.getElem_mem ht))
-  have hhArc_mem_C : ∀ (y : ℕ) (hy : y < 2 * p) (x : Fin W) (v : ℕ),
-      v ∈ hArcList y hy x → v ∈ (C (rowRing y hy)).verts := by
-    intro y hy x v hv
-    dsimp only [hArcList, cbHArcList] at hv
-    split_ifs at hv
-    · rcases (mem_cbSlice_iff _ v).mp hv with ⟨t, _, _, ht, rfl⟩
-      exact (D.hringCyc_verts _ _).mp ((List.mem_rotate).mp (List.getElem_mem ht))
-    · rcases (mem_cbSlice_iff _ v).mp hv with ⟨t, _, _, ht, rfl⟩
-      exact (D.hringCyc_verts _ _).mp ((List.mem_rotate).mp (List.getElem_mem ht))
-    · simp at hv
-  have hvSeg_not_ring : ∀ (y : ℕ) (hy : y < 2 * p) (x : Fin W) (v : ℕ),
-      v ∈ vSegList y hy x →
-      (∀ (r : Fin s), v ∉ (C r).verts) ∧
-      v ∉ CI0.verts ∧
-      (y < p → y + 1 < p ∧ v ∈ (D.pO (colTop x)).verts ∧
-        ∃ k, D.xHi (colTop x) ⟨r₀ + p - y, by omega⟩ < k ∧
-             k < D.xLo (colTop x) ⟨r₀ + p - (y + 1), by omega⟩ ∧
-             ∃ hk : k < (D.pO (colTop x)).verts.length, (D.pO (colTop x)).verts[k]'hk = v) ∧
-      (p ≤ y → ∃ hy2 : y + 1 < 2 * p, v ∈ (D.pO (colBot x)).verts ∧
-        ∃ k, D.yHi (colBot x) ⟨r₀ + 1 + (y - p), by omega⟩ < k ∧
-             k < D.yLo (colBot x) ⟨r₀ + 1 + (y + 1 - p), by omega⟩ ∧
-             ∃ hk : k < (D.pO (colBot x)).verts.length, (D.pO (colBot x)).verts[k]'hk = v) := by
-    intro y hy x v hv
-    dsimp only [vSegList, cbVSegList] at hv
-    split_ifs at hv with hy1 hy2
-    · rcases (mem_cbSlice_iff _ v).mp hv with ⟨k, hk1, hk2, hklt, rfl⟩
-      have h0B : r0 < (⟨r₀ + p - (y + 1), by omega⟩ : Fin s) := Fin.mk_lt_mk.mpr (by omega)
-      have hord0B := D.hxy_ring_ord (colTop x) h0B
-      have hoB := D.hxy_ord (colTop x) ⟨r₀ + p - (y + 1), by omega⟩
-      have hoA := D.hxy_ord (colTop x) ⟨r₀ + p - y, by omega⟩
-      have hnotC : ∀ r : Fin s, (D.pO (colTop x)).verts[k]'hklt ∉ (C r).verts := by
-        intro r hmem
-        rcases (D.hxy_mem_C (colTop x) r k hklt).mp hmem with ⟨hl, hh⟩ | ⟨hl, hh⟩
-        · by_cases hr1 : r ≤ ⟨r₀ + p - (y + 1), by omega⟩
-          · by_cases heq : r = ⟨r₀ + p - (y + 1), by omega⟩
-            · rw [heq] at hl hh; omega
-            · have := (D.hxy_ring_ord (colTop x) (lt_of_le_of_ne hr1 heq)).1; omega
-          · have hge : (⟨r₀ + p - y, by omega⟩ : Fin s) ≤ r := Fin.mk_le_mk.mpr (by
-              have hnotle : ¬ (r.1 ≤ r₀ + p - (y + 1)) := hr1; omega)
-            by_cases heq : r = ⟨r₀ + p - y, by omega⟩
-            · rw [heq] at hl hh; omega
-            · have := (D.hxy_ring_ord (colTop x) (lt_of_le_of_ne hge (Ne.symm heq))).1; omega
-        · have := D.hxy_ord (colTop x) r; omega
-      have hnotCI0 : (D.pO (colTop x)).verts[k]'hklt ∉ CI0.verts :=
-        D.hxy_not_inner (colTop x) r0 k hklt (Or.inl (by omega))
-      exact ⟨hnotC, hnotCI0, fun _ => ⟨hy1, List.getElem_mem hklt, k, by omega, by omega, hklt, rfl⟩, fun h => by omega⟩
-    · rcases (mem_cbSlice_iff _ v).mp hv with ⟨k, hk1, hk2, hklt, rfl⟩
-      have h0A : r0 < (⟨r₀ + 1 + (y - p), by omega⟩ : Fin s) := Fin.mk_lt_mk.mpr (by omega)
-      have hord0A := D.hxy_ring_ord (colBot x) h0A
-      have hoA := D.hxy_ord (colBot x) ⟨r₀ + 1 + (y - p), by omega⟩
-      have hoB := D.hxy_ord (colBot x) ⟨r₀ + 1 + (y + 1 - p), by omega⟩
-      have hnotC : ∀ r : Fin s, (D.pO (colBot x)).verts[k]'hklt ∉ (C r).verts := by
-        intro r hmem
-        rcases (D.hxy_mem_C (colBot x) r k hklt).mp hmem with ⟨hl, hh⟩ | ⟨hl, hh⟩
-        · have := D.hxy_ord (colBot x) r; omega
-        · by_cases hr1 : r ≤ ⟨r₀ + 1 + (y - p), by omega⟩
-          · by_cases heq : r = ⟨r₀ + 1 + (y - p), by omega⟩
-            · rw [heq] at hl hh; omega
-            · have := (D.hxy_ring_ord (colBot x) (lt_of_le_of_ne hr1 heq)).2; omega
-          · have hge : (⟨r₀ + 1 + (y + 1 - p), by omega⟩ : Fin s) ≤ r := Fin.mk_le_mk.mpr (by
-              have hnotle : ¬ (r.1 ≤ r₀ + 1 + (y - p)) := hr1; omega)
-            by_cases heq : r = ⟨r₀ + 1 + (y + 1 - p), by omega⟩
-            · rw [heq] at hl hh; omega
-            · have := (D.hxy_ring_ord (colBot x) (lt_of_le_of_ne hge (Ne.symm heq))).2; omega
-      have hnotCI0 : (D.pO (colBot x)).verts[k]'hklt ∉ CI0.verts :=
-        D.hxy_not_inner (colBot x) r0 k hklt (Or.inr (by omega))
-      exact ⟨hnotC, hnotCI0, fun h => by omega, fun _ => ⟨hy2.2, List.getElem_mem hklt, k, by omega, by omega, hklt, rfl⟩⟩
-    · simp at hv
-  -- Every vertex of `seamList x` avoids ALL cycles `C r` (`r ≥ r1`) and lies inside
-  -- `I_{r₁} \ C r₁`!
+  have hdiv3 : ∀ (x : Fin W), x.1 % 3 ≠ 0 → x.1 / 3 < c := fun x hx => by
+    have := x.2; dsimp only [W] at this; omega
+  have hdiv3_sep : ∀ (x : Fin W), x.1 / 3 < c + 1 := fun x => by
+    have := x.2; dsimp only [W] at this; omega
   have hseam_not_outer_ring : ∀ (x : Fin W) (v : ℕ), v ∈ seamList x →
       ∀ (r : Fin s), r1 ≤ r → v ∉ (C r).verts := by
     intro x v hv r hr hCr
@@ -170,45 +83,34 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
       rcases (D.hxy_mem_C i r k hk).mp hmem with ⟨hl, hh⟩ | ⟨hl, hh⟩
       · by_cases heq : r = r1
         · subst heq; omega
-        · have := (D.hxy_ring_ord i (lt_of_le_of_ne hr (Ne.symm heq))).1
-          have := D.hxy_ord i r1; omega
+        · have := (D.hxy_ring_ord i (lt_of_le_of_ne hr (Ne.symm heq))).1; have := D.hxy_ord i r1; omega
       · by_cases heq : r = r1
         · subst heq; omega
-        · have := (D.hxy_ring_ord i (lt_of_le_of_ne hr (Ne.symm heq))).2
-          have := D.hxy_ord i r1; omega
-    dsimp only [seamList, cbSeamList, cbSeamList] at hv
+        · have := (D.hxy_ring_ord i (lt_of_le_of_ne hr (Ne.symm heq))).2; have := D.hxy_ord i r1; omega
+    have hcross_not_C : ∀ (colT colB : Fin w) (Xp : List ℕ), (∀ u ∈ Xp, u ∈ CI0.verts) →
+        v ∈ cbSlice (D.pO colT).verts (D.xHi colT r1 + 1) (D.xLo colT r0 - 1) (by have := D.hxy_ord colT r0; omega) ++ Xp ++
+            cbSlice (D.pO colB).verts (D.yHi colB r0 + 1) (D.yLo colB r1 - 1) (by have := D.hxy_ord colB r1; omega) →
+        False := by
+      intro colT colB Xp hXCI hv'
+      simp only [List.mem_append] at hv'
+      rcases hv' with (hT | hX) | hB
+      · rcases (mem_cbSlice_iff _ v).mp hT with ⟨k, hk1, hk2, hklt, rfl⟩
+        have := D.hxy_ord colT r0; have := D.hxy_ring_ord colT (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
+        exact hnot_on_pO colT k hklt (by omega) (by omega) hCr
+      · exact hdisj_CI0 v (hXCI v hX) hCr
+      · rcases (mem_cbSlice_iff _ v).mp hB with ⟨k, hk1, hk2, hklt, rfl⟩
+        have := D.hxy_ord colB r0; have := D.hxy_ring_ord colB (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
+        exact hnot_on_pO colB k hklt (by omega) (by omega) hCr
+    dsimp only [seamList, cbSeamList] at hv
     split_ifs at hv with h0 h1
     · rcases (mem_cbSlice_iff _ v).mp hv with ⟨k, hk1, hk2, hklt, rfl⟩
       exact hnot_on_pO _ k hklt (by omega) (by omega) hCr
-    · simp only [List.mem_append] at hv
-      rcases hv with (hT | hX) | hB
-      · rcases (mem_cbSlice_iff _ v).mp hT with ⟨k, hk1, hk2, hklt, rfl⟩
-        have ho := D.hxy_ord (topL ⟨x.1 / 3, by omega⟩) r0
-        have h01 := D.hxy_ring_ord (topL ⟨x.1 / 3, by omega⟩) (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
-        exact hnot_on_pO _ k hklt (by omega) (by omega) hCr
-      · exact hdisj_CI0 v (hX1_CI _ v hX) hCr
-      · rcases (mem_cbSlice_iff _ v).mp hB with ⟨k, hk1, hk2, hklt, rfl⟩
-        have ho := D.hxy_ord (botR ⟨x.1 / 3, by omega⟩) r0
-        have h01 := D.hxy_ring_ord (botR ⟨x.1 / 3, by omega⟩) (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
-        exact hnot_on_pO _ k hklt (by omega) (by omega) hCr
-    · simp only [List.mem_append] at hv
-      rcases hv with (hT | hX) | hB
-      · rcases (mem_cbSlice_iff _ v).mp hT with ⟨k, hk1, hk2, hklt, rfl⟩
-        have hdiv : x.1 / 3 < c := by dsimp [W] at *; omega
-        have ho := D.hxy_ord (topR ⟨x.1 / 3, hdiv⟩) r0
-        have h01 := D.hxy_ring_ord (topR ⟨x.1 / 3, hdiv⟩) (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
-        exact hnot_on_pO _ k hklt (by omega) (by omega) hCr
-      · exact hdisj_CI0 v (hX2_CI _ v hX) hCr
-      · rcases (mem_cbSlice_iff _ v).mp hB with ⟨k, hk1, hk2, hklt, rfl⟩
-        have hdiv : x.1 / 3 < c := by dsimp [W] at *; omega
-        have ho := D.hxy_ord (botL ⟨x.1 / 3, hdiv⟩) r0
-        have h01 := D.hxy_ring_ord (botL ⟨x.1 / 3, hdiv⟩) (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
-        exact hnot_on_pO _ k hklt (by omega) (by omega) hCr
-  -- Every vertex of `seamList x` is disjoint from every `vSegList y x'`!
+    · exact hcross_not_C (topL ⟨x.1 / 3, hdiv3 x h0⟩) (botR ⟨x.1 / 3, hdiv3 x h0⟩) (X1 ⟨x.1 / 3, hdiv3 x h0⟩) (hX1_CI _) hv
+    · exact hcross_not_C (topR ⟨x.1 / 3, hdiv3 x h0⟩) (botL ⟨x.1 / 3, hdiv3 x h0⟩) (X2 ⟨x.1 / 3, hdiv3 x h0⟩) (hX2_CI _) hv
   have hseam_disj_vSeg : ∀ (x x' : Fin W) (y : ℕ) (hy : y < 2 * p) (v : ℕ),
       v ∈ seamList x → v ∉ vSegList y hy x' := by
     intro x x' y hy v hvS hvV
-    have hV := hvSeg_not_ring y hy x' v hvV
+    have hV := cbVSegList_not_ring D hrp colTop colBot y hy x' v hvV
     have hvS_in_I1 : v ∈ (T.innerSubgraph arcChoice (T.fullTrace hR (hN.grounded r1) (hN.avoids_center r1))).verts := by
       have hCI0_sub_I1 : ∀ u ∈ CI0.verts, u ∈ (T.innerSubgraph arcChoice (T.fullTrace hR (hN.grounded r1) (hN.avoids_center r1))).verts := by
         intro u hu
@@ -224,54 +126,33 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
         have hu_u : u ∈ (T.innerSubgraph arcChoice (T.fullTrace hR (hN.grounded r1) (hN.avoids_center r1))).verts ∪
             (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r1) (hN.avoids_center r1))).verts := by
           rw [hpart.2.2.2.1]; exact hu_lt
-        rcases hu_u with hI1 | hO1
-        · exact hI1
-        · exact (hnotO (Or.inl hO1)).elim
-      dsimp only [seamList, cbSeamList, cbSeamList] at hvS
+        exact hu_u.resolve_right fun hO1 => hnotO (Or.inl hO1)
+      have hcross_in_I1 : ∀ (colT colB : Fin w) (Xp : List ℕ), (∀ u ∈ Xp, u ∈ CI0.verts) →
+          v ∈ cbSlice (D.pO colT).verts (D.xHi colT r1 + 1) (D.xLo colT r0 - 1) (by have := D.hxy_ord colT r0; omega) ++ Xp ++
+              cbSlice (D.pO colB).verts (D.yHi colB r0 + 1) (D.yLo colB r1 - 1) (by have := D.hxy_ord colB r1; omega) →
+          v ∈ (T.innerSubgraph arcChoice (T.fullTrace hR (hN.grounded r1) (hN.avoids_center r1))).verts := by
+        intro colT colB Xp hXCI hv'
+        simp only [List.mem_append] at hv'
+        rcases hv' with (hT | hX) | hB
+        · rcases (mem_cbSlice_iff _ v).mp hT with ⟨k, hk1, hk2, hklt, rfl⟩
+          have ho0 := D.hxy_ord colT r0; have h01 := D.hxy_ring_ord colT (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
+          have hlt2 : D.xLo colT r0 - 1 ≤ D.yLo colT r1 :=
+            le_of_lt (lt_of_le_of_lt (Nat.sub_le _ _) (lt_of_le_of_lt ho0.1 (lt_trans ho0.2.1 (lt_trans ho0.2.2.1 (lt_of_le_of_lt ho0.2.2.2.1 h01.2)))))
+          exact D.hxy_inner colT r1 k hklt ⟨Nat.le_of_succ_le hk1, le_trans hk2 hlt2⟩
+        · exact hCI0_sub_I1 v (hXCI v hX)
+        · rcases (mem_cbSlice_iff _ v).mp hB with ⟨k, hk1, hk2, hklt, rfl⟩
+          have ho0 := D.hxy_ord colB r0; have h01 := D.hxy_ring_ord colB (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
+          have hlt1 : D.xHi colB r1 ≤ D.yHi colB r0 + 1 :=
+            le_of_lt (lt_of_lt_of_le (lt_trans (lt_of_lt_of_le h01.1 ho0.1) (lt_trans ho0.2.1 (lt_of_lt_of_le ho0.2.2.1 ho0.2.2.2.1))) (Nat.le_succ _))
+          exact D.hxy_inner colB r1 k hklt ⟨le_trans hlt1 hk1, le_trans hk2 (Nat.sub_le _ _)⟩
+      dsimp only [seamList, cbSeamList] at hvS
       split_ifs at hvS with h0 h1
       · rcases (mem_cbSlice_iff _ v).mp hvS with ⟨k, hk1, hk2, hklt, rfl⟩
         exact D.hxy_inner _ r1 k hklt ⟨Nat.le_of_succ_le hk1, le_trans hk2 (Nat.sub_le _ _)⟩
-      · simp only [List.mem_append] at hvS
-        rcases hvS with (hT | hX) | hB
-        · rcases (mem_cbSlice_iff _ v).mp hT with ⟨k, hk1, hk2, hklt, rfl⟩
-          have ho0 := D.hxy_ord (topL ⟨x.1 / 3, by omega⟩) r0
-          have h01 := D.hxy_ring_ord (topL ⟨x.1 / 3, by omega⟩) (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
-          have hlt2 : D.xLo (topL ⟨x.1 / 3, by omega⟩) r0 - 1 ≤ D.yLo (topL ⟨x.1 / 3, by omega⟩) r1 :=
-            le_of_lt (lt_of_le_of_lt (Nat.sub_le _ _) (lt_of_le_of_lt ho0.1 (lt_trans ho0.2.1 (lt_trans ho0.2.2.1 (lt_of_le_of_lt ho0.2.2.2.1 h01.2)))))
-          exact D.hxy_inner _ r1 k hklt ⟨Nat.le_of_succ_le hk1, le_trans hk2 hlt2⟩
-        · exact hCI0_sub_I1 v (hX1_CI _ v hX)
-        · rcases (mem_cbSlice_iff _ v).mp hB with ⟨k, hk1, hk2, hklt, rfl⟩
-          have ho0 := D.hxy_ord (botR ⟨x.1 / 3, by omega⟩) r0
-          have h01 := D.hxy_ring_ord (botR ⟨x.1 / 3, by omega⟩) (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
-          have hlt1 : D.xHi (botR ⟨x.1 / 3, by omega⟩) r1 ≤ D.yHi (botR ⟨x.1 / 3, by omega⟩) r0 + 1 :=
-            le_of_lt (lt_of_lt_of_le (lt_trans (lt_of_lt_of_le h01.1 ho0.1) (lt_trans ho0.2.1 (lt_of_lt_of_le ho0.2.2.1 ho0.2.2.2.1))) (Nat.le_succ _))
-          exact D.hxy_inner _ r1 k hklt ⟨le_trans hlt1 hk1, le_trans hk2 (Nat.sub_le _ _)⟩
-      · simp only [List.mem_append] at hvS
-        have hdiv : x.1 / 3 < c := Nat.div_lt_of_lt_mul (by
-          have hx := x.2; dsimp only [W] at hx
-          have hmod := Nat.div_add_mod x.1 3
-          have hlt3 : x.1 % 3 < 3 := Nat.mod_lt x.1 (by decide)
-          have hne0 : x.1 % 3 ≠ 0 := h0
-          have hne1 : x.1 % 3 ≠ 1 := h1
-          have heq2 : x.1 % 3 = 2 := by omega
-          have h3c : 3 * (x.1 / 3) + 2 < 3 * c + 1 := by rw [← heq2, hmod]; exact hx
-          omega)
-        rcases hvS with (hT | hX) | hB
-        · rcases (mem_cbSlice_iff _ v).mp hT with ⟨k, hk1, hk2, hklt, rfl⟩
-          have ho0 := D.hxy_ord (topR ⟨x.1 / 3, hdiv⟩) r0
-          have h01 := D.hxy_ring_ord (topR ⟨x.1 / 3, hdiv⟩) (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
-          have hlt2 : D.xLo (topR ⟨x.1 / 3, hdiv⟩) r0 - 1 ≤ D.yLo (topR ⟨x.1 / 3, hdiv⟩) r1 :=
-            le_of_lt (lt_of_le_of_lt (Nat.sub_le _ _) (lt_of_le_of_lt ho0.1 (lt_trans ho0.2.1 (lt_trans ho0.2.2.1 (lt_of_le_of_lt ho0.2.2.2.1 h01.2)))))
-          exact D.hxy_inner _ r1 k hklt ⟨Nat.le_of_succ_le hk1, le_trans hk2 hlt2⟩
-        · exact hCI0_sub_I1 v (hX2_CI _ v hX)
-        · rcases (mem_cbSlice_iff _ v).mp hB with ⟨k, hk1, hk2, hklt, rfl⟩
-          have ho0 := D.hxy_ord (botL ⟨x.1 / 3, hdiv⟩) r0
-          have h01 := D.hxy_ring_ord (botL ⟨x.1 / 3, hdiv⟩) (show r0 < r1 from Fin.mk_lt_mk.mpr (by omega))
-          have hlt1 : D.xHi (botL ⟨x.1 / 3, hdiv⟩) r1 ≤ D.yHi (botL ⟨x.1 / 3, hdiv⟩) r0 + 1 :=
-            le_of_lt (lt_of_lt_of_le (lt_trans (lt_of_lt_of_le h01.1 ho0.1) (lt_trans ho0.2.1 (lt_of_lt_of_le ho0.2.2.1 ho0.2.2.2.1))) (Nat.le_succ _))
-          exact D.hxy_inner _ r1 k hklt ⟨le_trans hlt1 hk1, le_trans hk2 (Nat.sub_le _ _)⟩
+      · exact hcross_in_I1 (topL ⟨x.1 / 3, hdiv3 x h0⟩) (botR ⟨x.1 / 3, hdiv3 x h0⟩) (X1 ⟨x.1 / 3, hdiv3 x h0⟩) (hX1_CI _) hvS
+      · exact hcross_in_I1 (topR ⟨x.1 / 3, hdiv3 x h0⟩) (botL ⟨x.1 / 3, hdiv3 x h0⟩) (X2 ⟨x.1 / 3, hdiv3 x h0⟩) (hX2_CI _) hvS
     by_cases hyp : y < p
-    · obtain ⟨hy1, _, k, hk1, hk2, hklt, rfl⟩ := hV.2.2.1 hyp
+    · obtain ⟨_, _, k, _, hk2, hklt, rfl⟩ := hV.2.2.1 hyp
       have hle : r1 ≤ ⟨r₀ + p - (y + 1), by omega⟩ := Fin.le_def.mpr (by dsimp only [r1]; omega)
       have hlt_xLo : k < D.xLo (colTop x') r1 := by
         by_cases heq : r1 = ⟨r₀ + p - (y + 1), by omega⟩
@@ -279,7 +160,7 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
         · have := (D.hxy_ring_ord (colTop x') (lt_of_le_of_ne hle heq)).1
           have := D.hxy_ord (colTop x') ⟨r₀ + p - (y + 1), by omega⟩; omega
       exact D.hxy_not_inner (colTop x') r1 k hklt (Or.inl hlt_xLo) (Or.inl hvS_in_I1)
-    · obtain ⟨_, _, k, hk1, hk2, hklt, rfl⟩ := hV.2.2.2 (by omega)
+    · obtain ⟨_, _, k, hk1, _, hklt, rfl⟩ := hV.2.2.2 (by omega)
       have hle : r1 ≤ ⟨r₀ + 1 + (y - p), by omega⟩ := Fin.mk_le_mk.mpr (by omega)
       have hgt_yHi : D.yHi (colBot x') r1 < k := by
         by_cases heq : r1 = ⟨r₀ + 1 + (y - p), by omega⟩
@@ -287,20 +168,12 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
         · have := (D.hxy_ring_ord (colBot x') (lt_of_le_of_ne hle heq)).2
           have := D.hxy_ord (colBot x') ⟨r₀ + 1 + (y - p), by omega⟩; omega
       exact D.hxy_not_inner (colBot x') r1 k hklt (Or.inr hgt_yHi) (Or.inl hvS_in_I1)
-  -- Distinct `seamList x₁` and `seamList x₂` are pairwise vertex-disjoint!
   have hseam_disj : ∀ x₁ x₂ : Fin W, x₁ ≠ x₂ → ∀ v ∈ seamList x₁, v ∉ seamList x₂ := by
     intro x₁ x₂ hne v hv1 hv2
-    -- Split by whether `v ∈ CI0.verts`!
-    -- Outside `CI0`: `topS` has index `< xLo r0` (so `k < mid`), `botS` has index `> yHi r0` (so `k > mid`),
-    -- and every column of `topS` is `topL/topR` (distinct across `x`!), every column of `botS` is `botR/botL`
-    -- (distinct across `x`!), and `sep` is distinct from all `topL/topR/botL/botR`!
     have htop_not_CI0 : ∀ (i : Fin w) (k : ℕ) (hk : k < (D.pO i).verts.length),
-        k < D.xLo i r0 → (D.pO i).verts[k]'hk ∉ CI0.verts := fun i k hk h =>
-      D.hxy_not_inner i r0 k hk (Or.inl h)
+        k < D.xLo i r0 → (D.pO i).verts[k]'hk ∉ CI0.verts := fun i k hk h => D.hxy_not_inner i r0 k hk (Or.inl h)
     have hbot_not_CI0 : ∀ (i : Fin w) (k : ℕ) (hk : k < (D.pO i).verts.length),
-        D.yHi i r0 < k → (D.pO i).verts[k]'hk ∉ CI0.verts := fun i k hk h =>
-      D.hxy_not_inner i r0 k hk (Or.inr h)
-    -- Helper: `topL k₁ ≠ topL k₂`, `topL k₁ ≠ topR k₂`, `botR k₁ ≠ botL k₂`, etc.
+        D.yHi i r0 < k → (D.pO i).verts[k]'hk ∉ CI0.verts := fun i k hk h => D.hxy_not_inner i r0 k hk (Or.inr h)
     have hcol_ne_sep : ∀ (k : Fin c) (j : Fin (c + 1)),
         topL k ≠ sep j ∧ topR k ≠ sep j ∧ botL k ≠ sep j ∧ botR k ≠ sep j := by
       intro k j
@@ -325,9 +198,7 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
         k₁ < D.xLo i₁ r0 → D.yHi i₂ r0 < k₂ → (D.pO i₁).verts[k₁]'hk₁ ≠ (D.pO i₂).verts[k₂]'hk₂ := by
       intro i₁ i₂ k₁ k₂ hk₁ hk₂ h1 h2 heq
       by_cases hi : i₁ = i₂
-      · subst hi
-        have := ((D.hpO_path i₁).1.2.1.getElem_inj_iff).mp heq
-        have := D.hxy_ord i₁ r0; omega
+      · subst hi; have := ((D.hpO_path i₁).1.2.1.getElem_inj_iff).mp heq; have := D.hxy_ord i₁ r0; omega
       · exact Set.disjoint_left.mp (D.hpO_disj i₁ i₂ hi) (List.getElem_mem hk₁) (heq ▸ List.getElem_mem hk₂)
     have hblk_col_ne : ∀ (k₁ k₂ : Fin c), k₁ ≠ k₂ →
         topL k₁ ≠ topL k₂ ∧ topL k₁ ≠ topR k₂ ∧ topR k₁ ≠ topL k₂ ∧ topR k₁ ≠ topR k₂ ∧
@@ -336,8 +207,7 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
           topL a < topL b ∧ topL a < topR b ∧ topR a < topL b ∧ topR a < topR b ∧
           botL a < botL b ∧ botL a < botR b ∧ botR a < botL b ∧ botR a < botR b := by
         intro a b hab
-        have hta := hord_top a; have htb := hord_top b
-        have hba := hord_bot a; have hbb := hord_bot b
+        have hta := hord_top a; have htb := hord_top b; have hba := hord_bot a; have hbb := hord_bot b
         have hsep_le : sep ⟨a.1 + 1, by omega⟩ ≤ sep ⟨b.1, by omega⟩ := by
           by_cases he : a.1 + 1 = b.1
           · exact le_of_eq (congrArg sep (Fin.ext he))
@@ -358,205 +228,133 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
       · have h := hsep_lt k₂ k₁ hlt
         exact ⟨ne_of_gt h.1, ne_of_gt h.2.2.1, ne_of_gt h.2.1, ne_of_gt h.2.2.2.1,
                ne_of_gt h.2.2.2.2.1, ne_of_gt h.2.2.2.2.2.2.1, ne_of_gt h.2.2.2.2.2.1, ne_of_gt h.2.2.2.2.2.2.2⟩
-    dsimp only [seamList, cbSeamList, cbSeamList] at hv1 hv2
+    have hsep_vs_cross : ∀ (j : Fin (c + 1)) (tC bC : Fin w) (Xp : List ℕ),
+        tC ≠ sep j → bC ≠ sep j → (∀ u ∈ Xp, u ∉ (D.pO (sep j)).verts) →
+        v ∈ cbSlice (D.pO (sep j)).verts (D.xHi (sep j) r1 + 1) (D.yLo (sep j) r1 - 1) (by have := D.hxy_ord (sep j) r1; omega) →
+        v ∉ cbSlice (D.pO tC).verts (D.xHi tC r1 + 1) (D.xLo tC r0 - 1) (by have := D.hxy_ord tC r0; omega) ++ Xp ++
+            cbSlice (D.pO bC).verts (D.yHi bC r0 + 1) (D.yLo bC r1 - 1) (by have := D.hxy_ord bC r1; omega) := by
+      intro j tC bC Xp ht hb hX hS hC
+      rcases (mem_cbSlice_iff _ v).mp hS with ⟨_, _, _, hk1, rfl⟩
+      simp only [List.mem_append] at hC
+      rcases hC with (hT | hXp) | hB
+      · rcases (mem_cbSlice_iff _ _).mp hT with ⟨_, _, _, hk2, heq⟩
+        exact Set.disjoint_left.mp (D.hpO_disj _ _ ht.symm) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
+      · exact hX _ hXp (List.getElem_mem hk1)
+      · rcases (mem_cbSlice_iff _ _).mp hB with ⟨_, _, _, hk2, heq⟩
+        exact Set.disjoint_left.mp (D.hpO_disj _ _ hb.symm) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
+    have hcross_vs_cross : ∀ (t1 b1 t2 b2 : Fin w) (Xa Xb : List ℕ),
+        t1 ≠ t2 → b1 ≠ b2 → (∀ u ∈ Xa, u ∈ CI0.verts) → (∀ u ∈ Xb, u ∈ CI0.verts) → (∀ u ∈ Xa, u ∉ Xb) →
+        v ∈ cbSlice (D.pO t1).verts (D.xHi t1 r1 + 1) (D.xLo t1 r0 - 1) (by have := D.hxy_ord t1 r0; omega) ++ Xa ++
+            cbSlice (D.pO b1).verts (D.yHi b1 r0 + 1) (D.yLo b1 r1 - 1) (by have := D.hxy_ord b1 r1; omega) →
+        v ∉ cbSlice (D.pO t2).verts (D.xHi t2 r1 + 1) (D.xLo t2 r0 - 1) (by have := D.hxy_ord t2 r0; omega) ++ Xb ++
+            cbSlice (D.pO b2).verts (D.yHi b2 r0 + 1) (D.yLo b2 r1 - 1) (by have := D.hxy_ord b2 r1; omega) := by
+      intro t1 b1 t2 b2 Xa Xb ht hb hXaCI hXbCI hXdisj h1 h2
+      simp only [List.mem_append] at h1 h2
+      rcases h1 with (h1T | h1X) | h1B <;> rcases h2 with (h2T | h2X) | h2B
+      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨_, _, _, hk1, rfl⟩
+        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨_, _, _, hk2, heq⟩
+        exact Set.disjoint_left.mp (D.hpO_disj _ _ ht) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
+      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k, _, hk2, hklt, rfl⟩
+        exact htop_not_CI0 _ k hklt (by omega) (hXbCI _ h2X)
+      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k1, _, h12, hk1, rfl⟩
+        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨k2, h21, _, hk2, heq⟩
+        exact htop_disj_bot _ _ k1 k2 hk1 hk2 (by omega) (by omega) heq.symm
+      · rcases (mem_cbSlice_iff _ v).mp h2T with ⟨k, _, hk2, hklt, rfl⟩
+        exact htop_not_CI0 _ k hklt (by omega) (hXaCI _ h1X)
+      · exact hXdisj v h1X h2X
+      · rcases (mem_cbSlice_iff _ v).mp h2B with ⟨k, hk1, _, hklt, rfl⟩
+        exact hbot_not_CI0 _ k hklt (by omega) (hXaCI _ h1X)
+      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k1, h11, _, hk1, rfl⟩
+        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨k2, _, h22, hk2, heq⟩
+        exact htop_disj_bot _ _ k2 k1 hk2 hk1 (by omega) (by omega) heq
+      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k, hk1, _, hklt, rfl⟩
+        exact hbot_not_CI0 _ k hklt (by omega) (hXbCI _ h2X)
+      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨_, _, _, hk1, rfl⟩
+        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨_, _, _, hk2, heq⟩
+        exact Set.disjoint_left.mp (D.hpO_disj _ _ hb) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
+    dsimp only [seamList, cbSeamList] at hv1 hv2
     split_ifs at hv1 with h10 h11 <;> split_ifs at hv2 with h20 h21
-    · -- both `sep`: `x₁ / 3 ≠ x₂ / 3`!
-      rcases (mem_cbSlice_iff _ v).mp hv1 with ⟨_, _, _, hk1, rfl⟩
+    · rcases (mem_cbSlice_iff _ v).mp hv1 with ⟨_, _, _, hk1, rfl⟩
       rcases (mem_cbSlice_iff _ _).mp hv2 with ⟨_, _, _, hk2, heq⟩
-      have hne_q : (⟨x₁.1 / 3, by omega⟩ : Fin (c + 1)) ≠ ⟨x₂.1 / 3, by omega⟩ :=
+      have hne_q : (⟨x₁.1 / 3, hdiv3_sep x₁⟩ : Fin (c + 1)) ≠ ⟨x₂.1 / 3, hdiv3_sep x₂⟩ :=
         fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))
       exact Set.disjoint_left.mp (D.hpO_disj _ _ (hsep_sm.injective.ne hne_q))
         (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-    · -- `sep` vs `mod 3 = 1`
-      rcases (mem_cbSlice_iff _ v).mp hv1 with ⟨_, _, _, hk1, rfl⟩
-      simp only [List.mem_append] at hv2
-      rcases hv2 with (hT | hX) | hB
-      · rcases (mem_cbSlice_iff _ _).mp hT with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcol_ne_sep _ _).1.symm)
-          (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-      · exact hX_disj_sep _ _ _ (Or.inl hX) (List.getElem_mem hk1)
-      · rcases (mem_cbSlice_iff _ _).mp hB with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcol_ne_sep _ _).2.2.2.symm)
-          (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-    · -- `sep` vs `mod 3 = 2`
-      rcases (mem_cbSlice_iff _ v).mp hv1 with ⟨_, _, _, hk1, rfl⟩
-      simp only [List.mem_append] at hv2
-      rcases hv2 with (hT | hX) | hB
-      · rcases (mem_cbSlice_iff _ _).mp hT with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcol_ne_sep _ _).2.1.symm)
-          (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-      · exact hX_disj_sep _ _ _ (Or.inr hX) (List.getElem_mem hk1)
-      · rcases (mem_cbSlice_iff _ _).mp hB with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcol_ne_sep _ _).2.2.1.symm)
-          (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-    · -- `mod 3 = 1` vs `sep`
-      rcases (mem_cbSlice_iff _ v).mp hv2 with ⟨_, _, _, hk2, rfl⟩
-      simp only [List.mem_append] at hv1
-      rcases hv1 with (hT | hX) | hB
-      · rcases (mem_cbSlice_iff _ _).mp hT with ⟨_, _, _, hk1, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcol_ne_sep _ _).1)
-          (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-      · exact hX_disj_sep _ _ _ (Or.inl hX) (List.getElem_mem hk2)
-      · rcases (mem_cbSlice_iff _ _).mp hB with ⟨_, _, _, hk1, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcol_ne_sep _ _).2.2.2)
-          (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-    · -- both `mod 3 = 1`: `x₁ / 3 ≠ x₂ / 3`!
-      have hne_k : (⟨x₁.1 / 3, by omega⟩ : Fin c) ≠ ⟨x₂.1 / 3, by omega⟩ :=
+    · exact hsep_vs_cross ⟨x₁.1 / 3, hdiv3_sep x₁⟩ (topL ⟨x₂.1 / 3, hdiv3 x₂ h20⟩) (botR ⟨x₂.1 / 3, hdiv3 x₂ h20⟩) (X1 ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (hcol_ne_sep _ _).1 (hcol_ne_sep _ _).2.2.2 (fun u hu => hX_disj_sep _ _ u (Or.inl hu)) hv1 hv2
+    · exact hsep_vs_cross ⟨x₁.1 / 3, hdiv3_sep x₁⟩ (topR ⟨x₂.1 / 3, hdiv3 x₂ h20⟩) (botL ⟨x₂.1 / 3, hdiv3 x₂ h20⟩) (X2 ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (hcol_ne_sep _ _).2.1 (hcol_ne_sep _ _).2.2.1 (fun u hu => hX_disj_sep _ _ u (Or.inr hu)) hv1 hv2
+    · exact hsep_vs_cross ⟨x₂.1 / 3, hdiv3_sep x₂⟩ (topL ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (botR ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (X1 ⟨x₁.1 / 3, hdiv3 x₁ h10⟩)
+        (hcol_ne_sep _ _).1 (hcol_ne_sep _ _).2.2.2 (fun u hu => hX_disj_sep _ _ u (Or.inl hu)) hv2 hv1
+    · have hne_k : (⟨x₁.1 / 3, hdiv3 x₁ h10⟩ : Fin c) ≠ ⟨x₂.1 / 3, hdiv3 x₂ h20⟩ :=
         fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))
-      have htop_ne : topL ⟨x₁.1 / 3, by omega⟩ ≠ topL ⟨x₂.1 / 3, by omega⟩ := (hblk_col_ne _ _ hne_k).1
-      have hbot_ne : botR ⟨x₁.1 / 3, by omega⟩ ≠ botR ⟨x₂.1 / 3, by omega⟩ := (hblk_col_ne _ _ hne_k).2.2.2.2.2.2.2
-      simp only [List.mem_append] at hv1 hv2
-      rcases hv1 with (h1T | h1X) | h1B <;> rcases hv2 with (h2T | h2X) | h2B
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨_, _, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ htop_ne) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k, _, hk2, hklt, rfl⟩
-        exact htop_not_CI0 _ k hklt (by omega) (hX1_CI _ _ h2X)
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k1, _, h12, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨k2, h21, _, hk2, heq⟩
-        exact htop_disj_bot _ _ k1 k2 hk1 hk2 (by omega) (by omega) heq.symm
-      · rcases (mem_cbSlice_iff _ v).mp h2T with ⟨k, _, hk2, hklt, rfl⟩
-        exact htop_not_CI0 _ k hklt (by omega) (hX1_CI _ _ h1X)
-      · exact (hX_disj_blk _ _ hne_k v (Or.inl h1X)).1 h2X
-      · rcases (mem_cbSlice_iff _ v).mp h2B with ⟨k, hk1, _, hklt, rfl⟩
-        exact hbot_not_CI0 _ k hklt (by omega) (hX1_CI _ _ h1X)
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k1, h11, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨k2, _, h22, hk2, heq⟩
-        exact htop_disj_bot _ _ k2 k1 hk2 hk1 (by omega) (by omega) heq
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k, hk1, _, hklt, rfl⟩
-        exact hbot_not_CI0 _ k hklt (by omega) (hX1_CI _ _ h2X)
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨_, _, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ hbot_ne) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-    · -- `mod 3 = 1` vs `mod 3 = 2`
-      have htop_ne : topL ⟨x₁.1 / 3, by omega⟩ ≠ topR ⟨x₂.1 / 3, by omega⟩ := by
-        by_cases hkq : (⟨x₁.1 / 3, by omega⟩ : Fin c) = ⟨x₂.1 / 3, by omega⟩
-        · rw [hkq]; exact ne_of_lt (hord_top _).2.1
-        · exact (hblk_col_ne _ _ hkq).2.1
-      have hbot_ne : botR ⟨x₁.1 / 3, by omega⟩ ≠ botL ⟨x₂.1 / 3, by omega⟩ := by
-        by_cases hkq : (⟨x₁.1 / 3, by omega⟩ : Fin c) = ⟨x₂.1 / 3, by omega⟩
-        · rw [hkq]; exact ne_of_gt (hord_bot _).2.1
-        · exact (hblk_col_ne _ _ hkq).2.2.2.2.2.2.1
-      simp only [List.mem_append] at hv1 hv2
-      rcases hv1 with (h1T | h1X) | h1B <;> rcases hv2 with (h2T | h2X) | h2B
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨_, _, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ htop_ne) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k, _, hk2, hklt, rfl⟩
-        exact htop_not_CI0 _ k hklt (by omega) (hX2_CI _ _ h2X)
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k1, _, h12, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨k2, h21, _, hk2, heq⟩
-        exact htop_disj_bot _ _ k1 k2 hk1 hk2 (by omega) (by omega) heq.symm
-      · rcases (mem_cbSlice_iff _ v).mp h2T with ⟨k, _, hk2, hklt, rfl⟩
-        exact htop_not_CI0 _ k hklt (by omega) (hX1_CI _ _ h1X)
-      · by_cases hkq : (⟨x₁.1 / 3, by omega⟩ : Fin c) = ⟨x₂.1 / 3, by omega⟩
-        · rw [hkq] at h1X; exact hX_disj_self _ v h1X h2X
-        · exact (hX_disj_blk _ _ hkq v (Or.inl h1X)).2 h2X
-      · rcases (mem_cbSlice_iff _ v).mp h2B with ⟨k, hk1, _, hklt, rfl⟩
-        exact hbot_not_CI0 _ k hklt (by omega) (hX1_CI _ _ h1X)
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k1, h11, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨k2, _, h22, hk2, heq⟩
-        exact htop_disj_bot _ _ k2 k1 hk2 hk1 (by omega) (by omega) heq
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k, hk1, _, hklt, rfl⟩
-        exact hbot_not_CI0 _ k hklt (by omega) (hX2_CI _ _ h2X)
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨_, _, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ hbot_ne) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-    · -- `mod 3 = 2` vs `sep`
-      rcases (mem_cbSlice_iff _ v).mp hv2 with ⟨_, _, _, hk2, rfl⟩
-      simp only [List.mem_append] at hv1
-      rcases hv1 with (hT | hX) | hB
-      · rcases (mem_cbSlice_iff _ _).mp hT with ⟨_, _, _, hk1, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcol_ne_sep _ _).2.1)
-          (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-      · exact hX_disj_sep _ _ _ (Or.inr hX) (List.getElem_mem hk2)
-      · rcases (mem_cbSlice_iff _ _).mp hB with ⟨_, _, _, hk1, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcol_ne_sep _ _).2.2.1)
-          (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-    · -- `mod 3 = 2` vs `mod 3 = 1`
-      have htop_ne : topR ⟨x₁.1 / 3, by omega⟩ ≠ topL ⟨x₂.1 / 3, by omega⟩ := by
-        by_cases hkq : (⟨x₁.1 / 3, by omega⟩ : Fin c) = ⟨x₂.1 / 3, by omega⟩
-        · rw [hkq]; exact ne_of_gt (hord_top _).2.1
-        · exact (hblk_col_ne _ _ hkq).2.2.1
-      have hbot_ne : botL ⟨x₁.1 / 3, by omega⟩ ≠ botR ⟨x₂.1 / 3, by omega⟩ := by
-        by_cases hkq : (⟨x₁.1 / 3, by omega⟩ : Fin c) = ⟨x₂.1 / 3, by omega⟩
-        · rw [hkq]; exact ne_of_lt (hord_bot _).2.1
-        · exact (hblk_col_ne _ _ hkq).2.2.2.2.2.1
-      simp only [List.mem_append] at hv1 hv2
-      rcases hv1 with (h1T | h1X) | h1B <;> rcases hv2 with (h2T | h2X) | h2B
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨_, _, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ htop_ne) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k, _, hk2, hklt, rfl⟩
-        exact htop_not_CI0 _ k hklt (by omega) (hX1_CI _ _ h2X)
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k1, _, h12, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨k2, h21, _, hk2, heq⟩
-        exact htop_disj_bot _ _ k1 k2 hk1 hk2 (by omega) (by omega) heq.symm
-      · rcases (mem_cbSlice_iff _ v).mp h2T with ⟨k, _, hk2, hklt, rfl⟩
-        exact htop_not_CI0 _ k hklt (by omega) (hX2_CI _ _ h1X)
-      · by_cases hkq : (⟨x₁.1 / 3, by omega⟩ : Fin c) = ⟨x₂.1 / 3, by omega⟩
-        · rw [hkq] at h1X; exact hX_disj_self _ v h2X h1X
-        · exact (hX_disj_blk _ _ hkq v (Or.inr h1X)).1 h2X
-      · rcases (mem_cbSlice_iff _ v).mp h2B with ⟨k, hk1, _, hklt, rfl⟩
-        exact hbot_not_CI0 _ k hklt (by omega) (hX2_CI _ _ h1X)
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k1, h11, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨k2, _, h22, hk2, heq⟩
-        exact htop_disj_bot _ _ k2 k1 hk2 hk1 (by omega) (by omega) heq
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k, hk1, _, hklt, rfl⟩
-        exact hbot_not_CI0 _ k hklt (by omega) (hX1_CI _ _ h2X)
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨_, _, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ hbot_ne) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-    · -- both `mod 3 = 2`: `x₁ / 3 ≠ x₂ / 3`!
-      have hne_k : (⟨x₁.1 / 3, by omega⟩ : Fin c) ≠ ⟨x₂.1 / 3, by omega⟩ :=
+      exact hcross_vs_cross (topL ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (botR ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (topL ⟨x₂.1 / 3, hdiv3 x₂ h20⟩) (botR ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (X1 ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (X1 ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (hblk_col_ne _ _ hne_k).1 (hblk_col_ne _ _ hne_k).2.2.2.2.2.2.2
+        (hX1_CI _) (hX1_CI _) (fun u hu => (hX_disj_blk _ _ hne_k u (Or.inl hu)).1) hv1 hv2
+    · exact hcross_vs_cross (topL ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (botR ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (topR ⟨x₂.1 / 3, hdiv3 x₂ h20⟩) (botL ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (X1 ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (X2 ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (by by_cases hkq : (⟨x₁.1 / 3, hdiv3 x₁ h10⟩ : Fin c) = ⟨x₂.1 / 3, hdiv3 x₂ h20⟩
+            · rw [hkq]; exact ne_of_lt (hord_top _).2.1
+            · exact (hblk_col_ne _ _ hkq).2.1)
+        (by by_cases hkq : (⟨x₁.1 / 3, hdiv3 x₁ h10⟩ : Fin c) = ⟨x₂.1 / 3, hdiv3 x₂ h20⟩
+            · rw [hkq]; exact ne_of_gt (hord_bot _).2.1
+            · exact (hblk_col_ne _ _ hkq).2.2.2.2.2.2.1)
+        (hX1_CI _) (hX2_CI _)
+        (fun u hu1 hu2 => by
+          by_cases hkq : (⟨x₁.1 / 3, hdiv3 x₁ h10⟩ : Fin c) = ⟨x₂.1 / 3, hdiv3 x₂ h20⟩
+          · rw [hkq] at hu1; exact hX_disj_self _ u hu1 hu2
+          · exact (hX_disj_blk _ _ hkq u (Or.inl hu1)).2 hu2) hv1 hv2
+    · exact hsep_vs_cross ⟨x₂.1 / 3, hdiv3_sep x₂⟩ (topR ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (botL ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (X2 ⟨x₁.1 / 3, hdiv3 x₁ h10⟩)
+        (hcol_ne_sep _ _).2.1 (hcol_ne_sep _ _).2.2.1 (fun u hu => hX_disj_sep _ _ u (Or.inr hu)) hv2 hv1
+    · exact hcross_vs_cross (topR ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (botL ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (topL ⟨x₂.1 / 3, hdiv3 x₂ h20⟩) (botR ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (X2 ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (X1 ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (by by_cases hkq : (⟨x₁.1 / 3, hdiv3 x₁ h10⟩ : Fin c) = ⟨x₂.1 / 3, hdiv3 x₂ h20⟩
+            · rw [hkq]; exact ne_of_gt (hord_top _).2.1
+            · exact (hblk_col_ne _ _ hkq).2.2.1)
+        (by by_cases hkq : (⟨x₁.1 / 3, hdiv3 x₁ h10⟩ : Fin c) = ⟨x₂.1 / 3, hdiv3 x₂ h20⟩
+            · rw [hkq]; exact ne_of_lt (hord_bot _).2.1
+            · exact (hblk_col_ne _ _ hkq).2.2.2.2.2.1)
+        (hX2_CI _) (hX1_CI _)
+        (fun u hu1 hu2 => by
+          by_cases hkq : (⟨x₁.1 / 3, hdiv3 x₁ h10⟩ : Fin c) = ⟨x₂.1 / 3, hdiv3 x₂ h20⟩
+          · rw [hkq] at hu1; exact hX_disj_self _ u hu2 hu1
+          · exact (hX_disj_blk _ _ hkq u (Or.inr hu1)).1 hu2) hv1 hv2
+    · have hne_k : (⟨x₁.1 / 3, hdiv3 x₁ h10⟩ : Fin c) ≠ ⟨x₂.1 / 3, hdiv3 x₂ h20⟩ :=
         fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp only at this; omega))
-      have htop_ne : topR ⟨x₁.1 / 3, by omega⟩ ≠ topR ⟨x₂.1 / 3, by omega⟩ := (hblk_col_ne _ _ hne_k).2.2.2.1
-      have hbot_ne : botL ⟨x₁.1 / 3, by omega⟩ ≠ botL ⟨x₂.1 / 3, by omega⟩ := (hblk_col_ne _ _ hne_k).2.2.2.2.1
-      simp only [List.mem_append] at hv1 hv2
-      rcases hv1 with (h1T | h1X) | h1B <;> rcases hv2 with (h2T | h2X) | h2B
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨_, _, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ htop_ne) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k, _, hk2, hklt, rfl⟩
-        exact htop_not_CI0 _ k hklt (by omega) (hX2_CI _ _ h2X)
-      · rcases (mem_cbSlice_iff _ v).mp h1T with ⟨k1, _, h12, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨k2, h21, _, hk2, heq⟩
-        exact htop_disj_bot _ _ k1 k2 hk1 hk2 (by omega) (by omega) heq.symm
-      · rcases (mem_cbSlice_iff _ v).mp h2T with ⟨k, _, hk2, hklt, rfl⟩
-        exact htop_not_CI0 _ k hklt (by omega) (hX2_CI _ _ h1X)
-      · exact (hX_disj_blk _ _ hne_k v (Or.inr h1X)).2 h2X
-      · rcases (mem_cbSlice_iff _ v).mp h2B with ⟨k, hk1, _, hklt, rfl⟩
-        exact hbot_not_CI0 _ k hklt (by omega) (hX2_CI _ _ h1X)
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k1, h11, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2T with ⟨k2, _, h22, hk2, heq⟩
-        exact htop_disj_bot _ _ k2 k1 hk2 hk1 (by omega) (by omega) heq
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨k, hk1, _, hklt, rfl⟩
-        exact hbot_not_CI0 _ k hklt (by omega) (hX2_CI _ _ h2X)
-      · rcases (mem_cbSlice_iff _ v).mp h1B with ⟨_, _, _, hk1, rfl⟩
-        rcases (mem_cbSlice_iff _ _).mp h2B with ⟨_, _, _, hk2, heq⟩
-        exact Set.disjoint_left.mp (D.hpO_disj _ _ hbot_ne) (List.getElem_mem hk1) (heq ▸ List.getElem_mem hk2)
-  -- Build the branch sets `M0` (`edge` witnesses are attached after `hedge_adj`)!
+      exact hcross_vs_cross (topR ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (botL ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (topR ⟨x₂.1 / 3, hdiv3 x₂ h20⟩) (botL ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (X2 ⟨x₁.1 / 3, hdiv3 x₁ h10⟩) (X2 ⟨x₂.1 / 3, hdiv3 x₂ h20⟩)
+        (hblk_col_ne _ _ hne_k).2.2.2.1 (hblk_col_ne _ _ hne_k).2.2.2.2.1
+        (hX2_CI _) (hX2_CI _) (fun u hu => (hX_disj_blk _ _ hne_k u (Or.inr hu)).2) hv1 hv2
   have hring_part_disj : ∀ (y₁ y₂ : ℕ) (hy₁ : y₁ < 2 * p) (hy₂ : y₂ < 2 * p) (x₁ x₂ : Fin W),
       (y₁ ≠ y₂ ∨ x₁ ≠ x₂) → ∀ v,
       (v ∈ contactList y₁ hy₁ x₁ ∨ v ∈ hArcList y₁ hy₁ x₁) →
       v ∉ contactList y₂ hy₂ x₂ ∧ v ∉ hArcList y₂ hy₂ x₂ := by
     intro y₁ y₂ hy₁ hy₂ x₁ x₂ hne v hv1
-    have hv1C : v ∈ (C (rowRing y₁ hy₁)).verts := hv1.elim (hcontact_mem_C y₁ hy₁ x₁ v) (hhArc_mem_C y₁ hy₁ x₁ v)
+    have hv1C : v ∈ (C (rowRing y₁ hy₁)).verts :=
+      hv1.elim (cbContactList_mem_C D colTop colBot rowRing y₁ hy₁ x₁ v) (cbHArcList_mem_C D colTop colBot rowRing y₁ hy₁ x₁ v)
     by_cases hsameR : rowRing y₁ hy₁ = rowRing y₂ hy₂
-    · -- Same cycle: either `y₁ = y₂` (and `x₁ ≠ x₂`) or one is `< p` and one is `≥ p`!
-      let r := rowRing y₁ hy₁
+    · let r := rowRing y₁ hy₁
       have hnd : ((D.ringCyc r).verts.rotate (D.rot r)).Nodup := List.nodup_rotate.mpr (D.hringCyc_isCycle r).2.2.1
+      have hcLo_mono : ∀ {q₁ q₂ : Fin (2 * w)}, q₁ ≤ q₂ → D.cLo r q₁ ≤ D.cLo r q₂ := fun {q₁ q₂} hle => by
+        rcases eq_or_lt_of_le hle with rfl | hlt
+        · exact le_rfl
+        · have := D.hc_strict r hlt; have := (D.hc_bounds r q₁).1; omega
+      have hcHi_mono : ∀ {q₁ q₂ : Fin (2 * w)}, q₁ ≤ q₂ → D.cHi r q₁ ≤ D.cHi r q₂ := fun {q₁ q₂} hle => by
+        rcases eq_or_lt_of_le hle with rfl | hlt
+        · exact le_rfl
+        · have := D.hc_strict r hlt; have := (D.hc_bounds r q₂).1; omega
       have hidx_range : ∀ (y : ℕ) (hy : y < 2 * p) (hr : rowRing y hy = r) (x : Fin W) (u : ℕ),
           (u ∈ contactList y hy x ∨ u ∈ hArcList y hy x) →
           ∃ t, ∃ ht : t < ((D.ringCyc r).verts.rotate (D.rot r)).length,
             ((D.ringCyc r).verts.rotate (D.rot r))[t]'ht = u ∧
-            (y < p → D.cLo r ⟨(colTop x).1, by omega⟩ ≤ t ∧
-              (∀ hx : x.1 + 1 < W, t < D.cLo r ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩) ∧
-              (¬ x.1 + 1 < W → t ≤ D.cHi r ⟨(colTop x).1, by omega⟩)) ∧
-            (¬ y < p →
-              (∀ hx : x.1 + 1 < W, D.cHi r ⟨2 * w - 1 - (colBot ⟨x.1 + 1, hx⟩).1, by omega⟩ < t) ∧
-              (¬ x.1 + 1 < W → D.cLo r ⟨2 * w - 1 - (colBot x).1, by omega⟩ ≤ t) ∧
-              t ≤ D.cHi r ⟨2 * w - 1 - (colBot x).1, by omega⟩) := by
+            (y < p → D.cLo r ⟨(colTop x).1, by omega⟩ ≤ t ∧ t ≤ D.cHi r ⟨w - 1, by have := D.hw_pos; omega⟩ ∧
+              (∀ hx : x.1 + 1 < W, t < D.cLo r ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩)) ∧
+            (¬ y < p → D.cLo r ⟨w, by have := D.hw_pos; omega⟩ ≤ t ∧
+              (revY = false → D.cLo r (orthYSlot false w (colBot x)) ≤ t ∧
+                ∀ hx : x.1 + 1 < W, t < D.cLo r (orthYSlot false w (colBot ⟨x.1 + 1, hx⟩))) ∧
+              (revY = true → t ≤ D.cHi r (orthYSlot true w (colBot x)) ∧
+                ∀ hx : x.1 + 1 < W, D.cHi r (orthYSlot true w (colBot ⟨x.1 + 1, hx⟩)) < t)) := by
         intro y hy hr x u hu
         have hcong : ∀ {r' : Fin s} (h : r' = r) {t : ℕ} (ht1 : t < ((D.ringCyc r').verts.rotate (D.rot r')).length)
             (ht2 : t < ((D.ringCyc r).verts.rotate (D.rot r)).length),
@@ -564,183 +362,147 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
           rintro _ rfl _ _ _; rfl
         rcases hu with hC | hH
         · dsimp only [contactList, cbContactList] at hC
-          split_ifs at hC with hyp
-          · rcases (mem_cbSlice_iff _ u).mp hC with ⟨t, ht1, ht2, htlt, rfl⟩
-            refine ⟨t, hr ▸ htlt, (hcong hr _ _).symm, fun _ => ⟨hr ▸ ht1, fun hx => ?_, fun _ => hr ▸ ht2⟩, fun h => (h hyp).elim⟩
-            have hlt := D.hc_strict r (show (⟨(colTop x).1, by omega⟩ : Fin (2 * w)) < ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩ from
+          rcases (mem_cbSlice_iff _ u).mp hC with ⟨t, ht1, ht2, htlt, rfl⟩
+          refine ⟨t, hr ▸ htlt, (hcong hr _ _).symm, ?_, ?_⟩
+          · intro hyp
+            simp only [ite_eq_left hyp] at ht1 ht2
+            have ht1' : D.cLo r ⟨(colTop x).1, by omega⟩ ≤ t := hr ▸ ht1
+            have ht2' : t ≤ D.cHi r ⟨(colTop x).1, by omega⟩ := hr ▸ ht2
+            have hhi : D.cHi r ⟨(colTop x).1, by omega⟩ ≤ D.cHi r ⟨w - 1, by have := D.hw_pos; omega⟩ :=
+              hcHi_mono (Fin.mk_le_mk.mpr (by have := (colTop x).2; omega))
+            refine ⟨ht1', le_trans ht2' hhi, fun hx => ?_⟩
+            have := D.hc_strict r (show (⟨(colTop x).1, by omega⟩ : Fin (2 * w)) < ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩ from
               Fin.mk_lt_mk.mpr (hcolTop_sm (Fin.mk_lt_mk.mpr (by omega))))
-            have ht2' : t ≤ D.cHi r ⟨(colTop x).1, by omega⟩ := hr ▸ ht2; omega
-          · rcases (mem_cbSlice_iff _ u).mp hC with ⟨t, ht1, ht2, htlt, rfl⟩
-            refine ⟨t, hr ▸ htlt, (hcong hr _ _).symm, fun h => (hyp h).elim, fun _ => ⟨fun hx => ?_, fun _ => hr ▸ ht1, hr ▸ ht2⟩⟩
-            have hlt := D.hc_strict r (show (⟨2 * w - 1 - (colBot ⟨x.1 + 1, hx⟩).1, by omega⟩ : Fin (2 * w)) <
-                ⟨2 * w - 1 - (colBot x).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := hcolBot_sm (show x < ⟨x.1 + 1, hx⟩ from Fin.mk_lt_mk.mpr (by omega)); omega))
-            have ht1' : D.cLo r ⟨2 * w - 1 - (colBot x).1, by omega⟩ ≤ t := hr ▸ ht1; omega
+            omega
+          · intro hyp
+            simp only [ite_eq_right hyp] at ht1 ht2
+            have ht1' : D.cLo r (orthYSlot revY w (colBot x)) ≤ t := hr ▸ ht1
+            have ht2' : t ≤ D.cHi r (orthYSlot revY w (colBot x)) := hr ▸ ht2
+            have hlo : D.cLo r ⟨w, by have := D.hw_pos; omega⟩ ≤ D.cLo r (orthYSlot revY w (colBot x)) :=
+              hcLo_mono (Fin.le_def.mpr (orthYSlot_ge revY w (colBot x)))
+            refine ⟨le_trans hlo ht1', fun hrf => ?_, fun hrt => ?_⟩
+            · have heq : orthYSlot revY w (colBot x) = orthYSlot false w (colBot x) := by rw [hrf]
+              rw [heq] at ht1' ht2'
+              refine ⟨ht1', fun hx => ?_⟩
+              have hxb : colBot x < colBot ⟨x.1 + 1, hx⟩ := hcolBot_sm (Fin.lt_def.mpr (by dsimp; omega))
+              have := D.hc_strict r (orthYSlotLo_lt_Hi false w hxb)
+              simp only [orthYSlotLo, orthYSlotHi, Bool.false_eq_true, ↓reduceIte] at this; omega
+            · have heq : orthYSlot revY w (colBot x) = orthYSlot true w (colBot x) := by rw [hrt]
+              rw [heq] at ht1' ht2'
+              refine ⟨ht2', fun hx => ?_⟩
+              have hxb : colBot x < colBot ⟨x.1 + 1, hx⟩ := hcolBot_sm (Fin.lt_def.mpr (by dsimp; omega))
+              have := D.hc_strict r (orthYSlotLo_lt_Hi true w hxb)
+              simp only [orthYSlotLo, orthYSlotHi, ↓reduceIte] at this; omega
         · dsimp only [hArcList, cbHArcList] at hH
-          split_ifs at hH with hx hyp
-          · rcases (mem_cbSlice_iff _ u).mp hH with ⟨t, ht1, ht2, htlt, rfl⟩
-            have hb1 := D.hc_bounds r ⟨(colTop x).1, by omega⟩
-            have hs12 := D.hc_strict r (show (⟨(colTop x).1, by omega⟩ : Fin (2 * w)) < ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩ from
-              Fin.mk_lt_mk.mpr (hcolTop_sm (Fin.mk_lt_mk.mpr (by omega))))
-            have ht1' : D.cHi r ⟨(colTop x).1, by omega⟩ + 1 ≤ t := hr ▸ ht1
-            have ht2' : t ≤ D.cLo r ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩ - 1 := hr ▸ ht2
-            refine ⟨t, hr ▸ htlt, (hcong hr _ _).symm, fun _ => ⟨by omega, fun _ => by omega, fun hn => (hn hx).elim⟩, fun h => (h hyp).elim⟩
-          · rcases (mem_cbSlice_iff _ u).mp hH with ⟨t, ht1, ht2, htlt, rfl⟩
-            have hb2 := D.hc_bounds r ⟨2 * w - 1 - (colBot x).1, by omega⟩
-            have hs12 := D.hc_strict r (show (⟨2 * w - 1 - (colBot ⟨x.1 + 1, hx⟩).1, by omega⟩ : Fin (2 * w)) <
-                ⟨2 * w - 1 - (colBot x).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := hcolBot_sm (show x < ⟨x.1 + 1, hx⟩ from Fin.mk_lt_mk.mpr (by omega)); omega))
-            have ht1' : D.cHi r ⟨2 * w - 1 - (colBot ⟨x.1 + 1, hx⟩).1, by omega⟩ + 1 ≤ t := hr ▸ ht1
-            have ht2' : t ≤ D.cLo r ⟨2 * w - 1 - (colBot x).1, by omega⟩ - 1 := hr ▸ ht2
-            refine ⟨t, hr ▸ htlt, (hcong hr _ _).symm, fun h => (hyp h).elim, fun _ => ⟨fun _ => by omega, fun hn => (hn hx).elim, by omega⟩⟩
-          · simp at hH
+          by_cases hx : x.1 + 1 < 3 * c + 1
+          · rw [dite_eq_left hx] at hH
+            rcases (mem_cbSlice_iff _ u).mp hH with ⟨t, ht1, ht2, htlt, rfl⟩
+            refine ⟨t, hr ▸ htlt, (hcong hr _ _).symm, ?_, ?_⟩
+            · intro hyp
+              simp only [ite_eq_left hyp] at ht1 ht2
+              have ht1' : D.cHi r ⟨(colTop x).1, by omega⟩ + 1 ≤ t := hr ▸ ht1
+              have ht2' : t ≤ D.cLo r ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩ - 1 := hr ▸ ht2
+              have hb1 := D.hc_bounds r ⟨(colTop x).1, by omega⟩
+              have hb2 := D.hc_bounds r ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩
+              have hs12 := D.hc_strict r (show (⟨(colTop x).1, by omega⟩ : Fin (2 * w)) < ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩ from
+                Fin.mk_lt_mk.mpr (hcolTop_sm (show x < ⟨x.1 + 1, hx⟩ from Fin.lt_def.mpr (by dsimp; omega))))
+              have hhi : D.cHi r ⟨(colTop ⟨x.1 + 1, hx⟩).1, by omega⟩ ≤ D.cHi r ⟨w - 1, by have := D.hw_pos; omega⟩ :=
+                hcHi_mono (Fin.mk_le_mk.mpr (by have := (colTop ⟨x.1 + 1, hx⟩).2; omega))
+              exact ⟨by have := hb1.1; omega, by have := hb2.1; omega, fun _ => by omega⟩
+            · intro hyp
+              simp only [ite_eq_right hyp] at ht1 ht2
+              have hxb := hcolBot_sm (show x < ⟨x.1 + 1, hx⟩ from Fin.lt_def.mpr (by dsimp; omega))
+              have hs12 := D.hc_strict r (orthYSlotLo_lt_Hi revY w hxb)
+              have hb1 := D.hc_bounds r (orthYSlotLo revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩))
+              have hb2 := D.hc_bounds r (orthYSlotHi revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩))
+              have ht1' : D.cHi r (orthYSlotLo revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩)) + 1 ≤ t := hr ▸ ht1
+              have ht2' : t ≤ D.cLo r (orthYSlotHi revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩)) - 1 := hr ▸ ht2
+              have hlo : D.cLo r ⟨w, by have := D.hw_pos; omega⟩ ≤ D.cLo r (orthYSlotLo revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩)) :=
+                hcLo_mono (Fin.le_def.mpr (orthYSlotLo_ge revY w _ _))
+              refine ⟨by have := hb1.1; omega, fun hrf => ?_, fun hrt => ?_⟩
+              · have hL : orthYSlotLo revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩) = orthYSlot false w (colBot x) := by rw [hrf]; rfl
+                have hR' : orthYSlotHi revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩) = orthYSlot false w (colBot ⟨x.1 + 1, hx⟩) := by rw [hrf]; rfl
+                rw [hL] at ht1' hb1 hs12; rw [hR'] at ht2' hs12
+                exact ⟨by have := hb1.1; omega, fun _ => by omega⟩
+              · have hL : orthYSlotLo revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩) = orthYSlot true w (colBot ⟨x.1 + 1, hx⟩) := by rw [hrt]; rfl
+                have hR' : orthYSlotHi revY w (colBot x) (colBot ⟨x.1 + 1, hx⟩) = orthYSlot true w (colBot x) := by rw [hrt]; rfl
+                rw [hL] at ht1' hs12; rw [hR'] at ht2' hb2 hs12
+                exact ⟨by have := hb2.1; omega, fun _ => by omega⟩
+          · rw [dite_eq_right hx] at hH; simp at hH
       obtain ⟨t1, ht1lt, ht1eq, ht1X, ht1Y⟩ := hidx_range y₁ hy₁ rfl x₁ v hv1
       have hcontra : ∀ (hv2 : v ∈ contactList y₂ hy₂ x₂ ∨ v ∈ hArcList y₂ hy₂ x₂), False := by
         intro hv2
         obtain ⟨t2, ht2lt, ht2eq, ht2X, ht2Y⟩ := hidx_range y₂ hy₂ hsameR.symm x₂ v hv2
         have hteq : t1 = t2 := (hnd.getElem_inj_iff).mp (ht1eq.trans ht2eq.symm)
         subst hteq
+        have hsep := D.hc_strict r (show (⟨w - 1, by have := D.hw_pos; omega⟩ : Fin (2 * w)) < ⟨w, by have := D.hw_pos; omega⟩ from
+          Fin.mk_lt_mk.mpr (by have := D.hw_pos; omega))
         by_cases hp1 : y₁ < p <;> by_cases hp2 : y₂ < p
         · have hy_eq : y₁ = y₂ := by
             have := congrArg Fin.val hsameR; dsimp [rowRing, cbRowRing] at this; rw [ite_eq_left hp1, ite_eq_left hp2] at this; dsimp only at this; omega
           have hx_ne : x₁ ≠ x₂ := hne.resolve_left (not_not.mpr hy_eq)
           have h1 := ht1X hp1; have h2 := ht2X hp2
+          have hstep : ∀ (a b : Fin W), a.1 < b.1 →
+              (∀ hx : a.1 + 1 < W, t1 < D.cLo r ⟨(colTop ⟨a.1 + 1, hx⟩).1, by omega⟩) →
+              D.cLo r ⟨(colTop b).1, by omega⟩ ≤ t1 → False := by
+            intro a b hab ha hb
+            have hax : a.1 + 1 < W := by omega
+            have hle : colTop ⟨a.1 + 1, hax⟩ ≤ colTop b := by
+              by_cases heq : a.1 + 1 = b.1
+              · exact le_of_eq (congrArg colTop (Fin.ext heq))
+              · exact le_of_lt (hcolTop_sm (show (⟨a.1 + 1, hax⟩ : Fin W) < b from Fin.lt_def.mpr (by dsimp; omega)))
+            have := hcLo_mono (show (⟨(colTop ⟨a.1 + 1, hax⟩).1, by omega⟩ : Fin (2 * w)) ≤ ⟨(colTop b).1, by omega⟩ from
+              Fin.mk_le_mk.mpr hle)
+            have := ha hax; omega
           rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hx_ne) with hlt | hlt
-          · have hx1 : x₁.1 + 1 < W := by omega
-            have hle : colTop ⟨x₁.1 + 1, hx1⟩ ≤ colTop x₂ := by
-              by_cases heq : x₁.1 + 1 = x₂.1
-              · exact le_of_eq (congrArg colTop (Fin.ext heq))
-              · exact le_of_lt (hcolTop_sm (Fin.mk_lt_mk.mpr (by omega)))
-            have hclo : D.cLo r ⟨(colTop ⟨x₁.1 + 1, hx1⟩).1, by omega⟩ ≤ D.cLo r ⟨(colTop x₂).1, by omega⟩ := by
-              by_cases heq : colTop ⟨x₁.1 + 1, hx1⟩ = colTop x₂
-              · exact le_of_eq (congrArg (D.cLo r) (Fin.ext (by dsimp only; exact congrArg Fin.val heq)))
-              · have := D.hc_strict r (show (⟨(colTop ⟨x₁.1 + 1, hx1⟩).1, by omega⟩ : Fin (2 * w)) < ⟨(colTop x₂).1, by omega⟩ from
-                  Fin.mk_lt_mk.mpr (Fin.lt_def.mp (lt_of_le_of_ne hle heq)))
-                have := (D.hc_bounds r ⟨(colTop ⟨x₁.1 + 1, hx1⟩).1, by omega⟩).1; omega
-            have := h1.2.1 hx1; omega
-          · have hx2 : x₂.1 + 1 < W := by omega
-            have hle : colTop ⟨x₂.1 + 1, hx2⟩ ≤ colTop x₁ := by
-              by_cases heq : x₂.1 + 1 = x₁.1
-              · exact le_of_eq (congrArg colTop (Fin.ext heq))
-              · exact le_of_lt (hcolTop_sm (Fin.mk_lt_mk.mpr (by omega)))
-            have hclo : D.cLo r ⟨(colTop ⟨x₂.1 + 1, hx2⟩).1, by omega⟩ ≤ D.cLo r ⟨(colTop x₁).1, by omega⟩ := by
-              by_cases heq : colTop ⟨x₂.1 + 1, hx2⟩ = colTop x₁
-              · exact le_of_eq (congrArg (D.cLo r) (Fin.ext (by dsimp only; exact congrArg Fin.val heq)))
-              · have := D.hc_strict r (show (⟨(colTop ⟨x₂.1 + 1, hx2⟩).1, by omega⟩ : Fin (2 * w)) < ⟨(colTop x₁).1, by omega⟩ from
-                  Fin.mk_lt_mk.mpr (Fin.lt_def.mp (lt_of_le_of_ne hle heq)))
-                have := (D.hc_bounds r ⟨(colTop ⟨x₂.1 + 1, hx2⟩).1, by omega⟩).1; omega
-            have := h2.2.1 hx2; omega
-        · -- `y₁ < p`, `y₂ ≥ p`: `t1 < cLo (2w - 1 - ...)`!
-          have h1 := ht1X hp1; have h2 := ht2Y hp2
-          have hhi1 : t1 ≤ D.cHi r ⟨w - 1, by have := D.hw_pos; omega⟩ := by
-            by_cases hx1 : x₁.1 + 1 < W
-            · have hlt1 := h1.2.1 hx1
-              have hle : (colTop ⟨x₁.1 + 1, hx1⟩).1 ≤ w - 1 := by omega
-              by_cases heq : (colTop ⟨x₁.1 + 1, hx1⟩).1 = w - 1
-              · have hbd := (D.hc_bounds r ⟨w - 1, by have := D.hw_pos; omega⟩).1
-                have hf : (⟨(colTop ⟨x₁.1 + 1, hx1⟩).1, by omega⟩ : Fin (2 * w)) = ⟨w - 1, by have := D.hw_pos; omega⟩ := Fin.ext heq
-                rw [hf] at hlt1; omega
-              · have := D.hc_strict r (show (⟨(colTop ⟨x₁.1 + 1, hx1⟩).1, by omega⟩ : Fin (2 * w)) < ⟨w - 1, by have := D.hw_pos; omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-                have := (D.hc_bounds r ⟨(colTop ⟨x₁.1 + 1, hx1⟩).1, by omega⟩).1
-                have := (D.hc_bounds r ⟨w - 1, by have := D.hw_pos; omega⟩).1; omega
-            · have := h1.2.2 hx1
-              by_cases heq : (colTop x₁).1 = w - 1
-              · have hf : (⟨(colTop x₁).1, by omega⟩ : Fin (2 * w)) = ⟨w - 1, by have := D.hw_pos; omega⟩ := Fin.ext heq
-                rw [hf] at this; exact this
-              · have := D.hc_strict r (show (⟨(colTop x₁).1, by omega⟩ : Fin (2 * w)) < ⟨w - 1, by have := D.hw_pos; omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-                have := (D.hc_bounds r ⟨w - 1, by have := D.hw_pos; omega⟩).1; omega
-          have hlo2 : D.cLo r ⟨w, by have := D.hw_pos; omega⟩ ≤ t1 := by
-            by_cases hx2 : x₂.1 + 1 < W
-            · have hlt2 := h2.1 hx2
-              have hge : w ≤ 2 * w - 1 - (colBot ⟨x₂.1 + 1, hx2⟩).1 := by omega
-              by_cases heq : w = 2 * w - 1 - (colBot ⟨x₂.1 + 1, hx2⟩).1
-              · have hf : (⟨2 * w - 1 - (colBot ⟨x₂.1 + 1, hx2⟩).1, by omega⟩ : Fin (2 * w)) = ⟨w, by have := D.hw_pos; omega⟩ := Fin.ext heq.symm
-                have hbd := (D.hc_bounds r ⟨w, by have := D.hw_pos; omega⟩).1
-                rw [hf] at hlt2; omega
-              · have := D.hc_strict r (show (⟨w, by have := D.hw_pos; omega⟩ : Fin (2 * w)) < ⟨2 * w - 1 - (colBot ⟨x₂.1 + 1, hx2⟩).1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-                have := (D.hc_bounds r ⟨w, by have := D.hw_pos; omega⟩).1
-                have := (D.hc_bounds r ⟨2 * w - 1 - (colBot ⟨x₂.1 + 1, hx2⟩).1, by omega⟩).1; omega
-            · have := h2.2.1 hx2
-              by_cases heq : w = 2 * w - 1 - (colBot x₂).1
-              · have hf : (⟨2 * w - 1 - (colBot x₂).1, by omega⟩ : Fin (2 * w)) = ⟨w, by have := D.hw_pos; omega⟩ := Fin.ext heq.symm
-                rw [hf] at this; exact this
-              · have := D.hc_strict r (show (⟨w, by have := D.hw_pos; omega⟩ : Fin (2 * w)) < ⟨2 * w - 1 - (colBot x₂).1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-                have := (D.hc_bounds r ⟨w, by have := D.hw_pos; omega⟩).1; omega
-          have hsep := D.hc_strict r (show (⟨w - 1, by have := D.hw_pos; omega⟩ : Fin (2 * w)) < ⟨w, by have := D.hw_pos; omega⟩ from Fin.mk_lt_mk.mpr (by have := D.hw_pos; omega))
-          omega
-        · -- `y₁ ≥ p`, `y₂ < p`: symmetric!
-          have h1 := ht1Y hp1; have h2 := ht2X hp2
-          have hhi2 : t1 ≤ D.cHi r ⟨w - 1, by have := D.hw_pos; omega⟩ := by
-            by_cases hx2 : x₂.1 + 1 < W
-            · have hlt2 := h2.2.1 hx2
-              by_cases heq : (colTop ⟨x₂.1 + 1, hx2⟩).1 = w - 1
-              · have hf : (⟨(colTop ⟨x₂.1 + 1, hx2⟩).1, by omega⟩ : Fin (2 * w)) = ⟨w - 1, by have := D.hw_pos; omega⟩ := Fin.ext heq
-                have hbd := (D.hc_bounds r ⟨w - 1, by have := D.hw_pos; omega⟩).1
-                rw [hf] at hlt2; omega
-              · have := D.hc_strict r (show (⟨(colTop ⟨x₂.1 + 1, hx2⟩).1, by omega⟩ : Fin (2 * w)) < ⟨w - 1, by have := D.hw_pos; omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-                have := (D.hc_bounds r ⟨(colTop ⟨x₂.1 + 1, hx2⟩).1, by omega⟩).1
-                have := (D.hc_bounds r ⟨w - 1, by have := D.hw_pos; omega⟩).1; omega
-            · have := h2.2.2 hx2
-              by_cases heq : (colTop x₂).1 = w - 1
-              · have hf : (⟨(colTop x₂).1, by omega⟩ : Fin (2 * w)) = ⟨w - 1, by have := D.hw_pos; omega⟩ := Fin.ext heq
-                rw [hf] at this; exact this
-              · have := D.hc_strict r (show (⟨(colTop x₂).1, by omega⟩ : Fin (2 * w)) < ⟨w - 1, by have := D.hw_pos; omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-                have := (D.hc_bounds r ⟨w - 1, by have := D.hw_pos; omega⟩).1; omega
-          have hlo1 : D.cLo r ⟨w, by have := D.hw_pos; omega⟩ ≤ t1 := by
-            by_cases hx1 : x₁.1 + 1 < W
-            · have hlt1 := h1.1 hx1
-              by_cases heq : w = 2 * w - 1 - (colBot ⟨x₁.1 + 1, hx1⟩).1
-              · have hf : (⟨2 * w - 1 - (colBot ⟨x₁.1 + 1, hx1⟩).1, by omega⟩ : Fin (2 * w)) = ⟨w, by have := D.hw_pos; omega⟩ := Fin.ext heq.symm
-                have hbd := (D.hc_bounds r ⟨w, by have := D.hw_pos; omega⟩).1
-                rw [hf] at hlt1; omega
-              · have := D.hc_strict r (show (⟨w, by have := D.hw_pos; omega⟩ : Fin (2 * w)) < ⟨2 * w - 1 - (colBot ⟨x₁.1 + 1, hx1⟩).1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-                have := (D.hc_bounds r ⟨w, by have := D.hw_pos; omega⟩).1
-                have := (D.hc_bounds r ⟨2 * w - 1 - (colBot ⟨x₁.1 + 1, hx1⟩).1, by omega⟩).1; omega
-            · have := h1.2.1 hx1
-              by_cases heq : w = 2 * w - 1 - (colBot x₁).1
-              · have hf : (⟨2 * w - 1 - (colBot x₁).1, by omega⟩ : Fin (2 * w)) = ⟨w, by have := D.hw_pos; omega⟩ := Fin.ext heq.symm
-                rw [hf] at this; exact this
-              · have := D.hc_strict r (show (⟨w, by have := D.hw_pos; omega⟩ : Fin (2 * w)) < ⟨2 * w - 1 - (colBot x₁).1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-                have := (D.hc_bounds r ⟨w, by have := D.hw_pos; omega⟩).1; omega
-          have hsep := D.hc_strict r (show (⟨w - 1, by have := D.hw_pos; omega⟩ : Fin (2 * w)) < ⟨w, by have := D.hw_pos; omega⟩ from Fin.mk_lt_mk.mpr (by have := D.hw_pos; omega))
-          omega
-        · -- both `≥ p`: `y₁ = y₂` and `x₁ ≠ x₂`!
-          have hy_eq : y₁ = y₂ := by
+          · exact hstep x₁ x₂ hlt h1.2.2 h2.1
+          · exact hstep x₂ x₁ hlt h2.2.2 h1.1
+        · have := (ht1X hp1).2.1; have := (ht2Y hp2).1; omega
+        · have := (ht2X hp2).2.1; have := (ht1Y hp1).1; omega
+        · have hy_eq : y₁ = y₂ := by
             have := congrArg Fin.val hsameR; dsimp [rowRing, cbRowRing] at this; rw [ite_eq_right hp1, ite_eq_right hp2] at this; dsimp only at this; omega
           have hx_ne : x₁ ≠ x₂ := hne.resolve_left (not_not.mpr hy_eq)
-          have h1 := ht1Y hp1; have h2 := ht2Y hp2
-          rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hx_ne) with hlt | hlt
-          · have hx1 : x₁.1 + 1 < W := by omega
-            have hle : colBot ⟨x₁.1 + 1, hx1⟩ ≤ colBot x₂ := by
-              by_cases heq : x₁.1 + 1 = x₂.1
-              · exact le_of_eq (congrArg colBot (Fin.ext heq))
-              · exact le_of_lt (hcolBot_sm (Fin.mk_lt_mk.mpr (by omega)))
-            have hchi : D.cHi r ⟨2 * w - 1 - (colBot x₂).1, by omega⟩ ≤ D.cHi r ⟨2 * w - 1 - (colBot ⟨x₁.1 + 1, hx1⟩).1, by omega⟩ := by
-              by_cases heq : colBot ⟨x₁.1 + 1, hx1⟩ = colBot x₂
-              · exact le_of_eq (congrArg (D.cHi r) (Fin.ext (by dsimp only; have := congrArg Fin.val heq; omega)))
-              · have := D.hc_strict r (show (⟨2 * w - 1 - (colBot x₂).1, by omega⟩ : Fin (2 * w)) <
-                    ⟨2 * w - 1 - (colBot ⟨x₁.1 + 1, hx1⟩).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := Fin.lt_def.mp (lt_of_le_of_ne hle heq); omega))
-                have := (D.hc_bounds r ⟨2 * w - 1 - (colBot ⟨x₁.1 + 1, hx1⟩).1, by omega⟩).1; omega
-            have := h1.1 hx1; omega
-          · have hx2 : x₂.1 + 1 < W := by omega
-            have hle : colBot ⟨x₂.1 + 1, hx2⟩ ≤ colBot x₁ := by
-              by_cases heq : x₂.1 + 1 = x₁.1
-              · exact le_of_eq (congrArg colBot (Fin.ext heq))
-              · exact le_of_lt (hcolBot_sm (Fin.mk_lt_mk.mpr (by omega)))
-            have hchi : D.cHi r ⟨2 * w - 1 - (colBot x₁).1, by omega⟩ ≤ D.cHi r ⟨2 * w - 1 - (colBot ⟨x₂.1 + 1, hx2⟩).1, by omega⟩ := by
-              by_cases heq : colBot ⟨x₂.1 + 1, hx2⟩ = colBot x₁
-              · exact le_of_eq (congrArg (D.cHi r) (Fin.ext (by dsimp only; have := congrArg Fin.val heq; omega)))
-              · have := D.hc_strict r (show (⟨2 * w - 1 - (colBot x₁).1, by omega⟩ : Fin (2 * w)) <
-                    ⟨2 * w - 1 - (colBot ⟨x₂.1 + 1, hx2⟩).1, by omega⟩ from Fin.mk_lt_mk.mpr (by have := Fin.lt_def.mp (lt_of_le_of_ne hle heq); omega))
-                have := (D.hc_bounds r ⟨2 * w - 1 - (colBot ⟨x₂.1 + 1, hx2⟩).1, by omega⟩).1; omega
-            have := h2.1 hx2; omega
+          rcases Bool.eq_false_or_eq_true revY with hrev | hrev
+          · have h1 := (ht1Y hp1).2.2 hrev; have h2 := (ht2Y hp2).2.2 hrev
+            have hstep : ∀ (a b : Fin W), a.1 < b.1 →
+                (∀ hx : a.1 + 1 < W, D.cHi r (orthYSlot true w (colBot ⟨a.1 + 1, hx⟩)) < t1) →
+                t1 ≤ D.cHi r (orthYSlot true w (colBot b)) → False := by
+              intro a b hab ha hb
+              have hax : a.1 + 1 < W := by omega
+              have hle : colBot ⟨a.1 + 1, hax⟩ ≤ colBot b := by
+                by_cases heq : a.1 + 1 = b.1
+                · exact le_of_eq (congrArg colBot (Fin.ext heq))
+                · exact le_of_lt (hcolBot_sm (show (⟨a.1 + 1, hax⟩ : Fin W) < b from Fin.lt_def.mpr (by dsimp; omega)))
+              have := hcHi_mono (show orthYSlot true w (colBot b) ≤ orthYSlot true w (colBot ⟨a.1 + 1, hax⟩) from
+                Fin.le_def.mpr (by dsimp [orthYSlot]; have : (colBot ⟨a.1 + 1, hax⟩).1 ≤ (colBot b).1 := hle; have := (colBot b).2; omega))
+              have := ha hax; omega
+            rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hx_ne) with hlt | hlt
+            · exact hstep x₁ x₂ hlt h1.2 h2.1
+            · exact hstep x₂ x₁ hlt h2.2 h1.1
+          · have h1 := (ht1Y hp1).2.1 hrev; have h2 := (ht2Y hp2).2.1 hrev
+            have hstep : ∀ (a b : Fin W), a.1 < b.1 →
+                (∀ hx : a.1 + 1 < W, t1 < D.cLo r (orthYSlot false w (colBot ⟨a.1 + 1, hx⟩))) →
+                D.cLo r (orthYSlot false w (colBot b)) ≤ t1 → False := by
+              intro a b hab ha hb
+              have hax : a.1 + 1 < W := by omega
+              have hle : colBot ⟨a.1 + 1, hax⟩ ≤ colBot b := by
+                by_cases heq : a.1 + 1 = b.1
+                · exact le_of_eq (congrArg colBot (Fin.ext heq))
+                · exact le_of_lt (hcolBot_sm (show (⟨a.1 + 1, hax⟩ : Fin W) < b from Fin.lt_def.mpr (by dsimp; omega)))
+              have := hcLo_mono (show orthYSlot false w (colBot ⟨a.1 + 1, hax⟩) ≤ orthYSlot false w (colBot b) from
+                Fin.le_def.mpr (by dsimp [orthYSlot]; have : (colBot ⟨a.1 + 1, hax⟩).1 ≤ (colBot b).1 := hle; omega))
+              have := ha hax; omega
+            rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hx_ne) with hlt | hlt
+            · exact hstep x₁ x₂ hlt h1.2 h2.1
+            · exact hstep x₂ x₁ hlt h2.2 h1.1
       exact ⟨fun h => hcontra (Or.inl h), fun h => hcontra (Or.inr h)⟩
-    · exact ⟨fun h => Set.disjoint_left.mp (hN.disjoint _ _ hsameR) hv1C (hcontact_mem_C y₂ hy₂ x₂ v h),
-             fun h => Set.disjoint_left.mp (hN.disjoint _ _ hsameR) hv1C (hhArc_mem_C y₂ hy₂ x₂ v h)⟩
-  -- Helper: distinct `vSegList` are pairwise vertex-disjoint!
+    · exact ⟨fun h => Set.disjoint_left.mp (hN.disjoint _ _ hsameR) hv1C (cbContactList_mem_C D colTop colBot rowRing y₂ hy₂ x₂ v h),
+             fun h => Set.disjoint_left.mp (hN.disjoint _ _ hsameR) hv1C (cbHArcList_mem_C D colTop colBot rowRing y₂ hy₂ x₂ v h)⟩
   have hvSeg_disj : ∀ (y₁ y₂ : ℕ) (hy₁ : y₁ < 2 * p) (hy₂ : y₂ < 2 * p) (x₁ x₂ : Fin W),
       (y₁ ≠ y₂ ∨ x₁ ≠ x₂) → ∀ v ∈ vSegList y₁ hy₁ x₁, v ∉ vSegList y₂ hy₂ x₂ := by
     intro y₁ y₂ hy₁ hy₂ x₁ x₂ hne v hv1 hv2
-    have h1 := hvSeg_not_ring y₁ hy₁ x₁ v hv1
-    have h2 := hvSeg_not_ring y₂ hy₂ x₂ v hv2
+    have h1 := cbVSegList_not_ring D hrp colTop colBot y₁ hy₁ x₁ v hv1
+    have h2 := cbVSegList_not_ring D hrp colTop colBot y₂ hy₂ x₂ v hv2
     by_cases hp1 : y₁ < p <;> by_cases hp2 : y₂ < p
     · obtain ⟨_, _, k1, hk1l, hk1h, hk1lt, rfl⟩ := h1.2.2.1 hp1
       obtain ⟨_, _, k2, hk2l, hk2h, hk2lt, heq⟩ := h2.2.2.1 hp2
@@ -748,31 +510,24 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
       · subst hx
         have hkeq := ((D.hpO_path (colTop x₁)).1.2.1.getElem_inj_iff).mp heq.symm
         have hy_ne : y₁ ≠ y₂ := hne.resolve_right (not_not.mpr rfl)
+        have hstep : ∀ (a b : ℕ), a < b → b < p →
+            D.xLo (colTop x₁) ⟨r₀ + p - (a + 1), by omega⟩ ≤ D.xHi (colTop x₁) ⟨r₀ + p - b, by omega⟩ := by
+          intro a b hab hbp
+          by_cases he : r₀ + p - b = r₀ + p - (a + 1)
+          · have hf : (⟨r₀ + p - b, by omega⟩ : Fin s) = ⟨r₀ + p - (a + 1), by omega⟩ := Fin.ext he
+            rw [hf]; exact (D.hxy_ord (colTop x₁) _).1
+          · have := (D.hxy_ring_ord (colTop x₁) (show (⟨r₀ + p - b, by omega⟩ : Fin s) < ⟨r₀ + p - (a + 1), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).1
+            have := D.hxy_ord (colTop x₁) ⟨r₀ + p - (a + 1), by omega⟩
+            have := D.hxy_ord (colTop x₁) ⟨r₀ + p - b, by omega⟩; omega
         rcases lt_or_gt_of_ne hy_ne with hlt | hlt
-        · have hle : (⟨r₀ + p - y₂, by omega⟩ : Fin s) ≤ ⟨r₀ + p - (y₁ + 1), by omega⟩ := Fin.mk_le_mk.mpr (by omega)
-          have hord : D.xLo (colTop x₁) ⟨r₀ + p - (y₁ + 1), by omega⟩ ≤ D.xHi (colTop x₁) ⟨r₀ + p - y₂, by omega⟩ := by
-            by_cases he : r₀ + p - y₂ = r₀ + p - (y₁ + 1)
-            · have hf : (⟨r₀ + p - y₂, by omega⟩ : Fin s) = ⟨r₀ + p - (y₁ + 1), by omega⟩ := Fin.ext he
-              rw [hf]; exact (D.hxy_ord (colTop x₁) _).1
-            · have := (D.hxy_ring_ord (colTop x₁) (show (⟨r₀ + p - y₂, by omega⟩ : Fin s) < ⟨r₀ + p - (y₁ + 1), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).1
-              have := D.hxy_ord (colTop x₁) ⟨r₀ + p - (y₁ + 1), by omega⟩
-              have := D.hxy_ord (colTop x₁) ⟨r₀ + p - y₂, by omega⟩; omega
-          omega
-        · have hord : D.xLo (colTop x₁) ⟨r₀ + p - (y₂ + 1), by omega⟩ ≤ D.xHi (colTop x₁) ⟨r₀ + p - y₁, by omega⟩ := by
-            by_cases he : r₀ + p - y₁ = r₀ + p - (y₂ + 1)
-            · have hf : (⟨r₀ + p - y₁, by omega⟩ : Fin s) = ⟨r₀ + p - (y₂ + 1), by omega⟩ := Fin.ext he
-              rw [hf]; exact (D.hxy_ord (colTop x₁) _).1
-            · have := (D.hxy_ring_ord (colTop x₁) (show (⟨r₀ + p - y₁, by omega⟩ : Fin s) < ⟨r₀ + p - (y₂ + 1), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).1
-              have := D.hxy_ord (colTop x₁) ⟨r₀ + p - (y₂ + 1), by omega⟩
-              have := D.hxy_ord (colTop x₁) ⟨r₀ + p - y₁, by omega⟩; omega
-          omega
+        · have := hstep y₁ y₂ hlt hp2; omega
+        · have := hstep y₂ y₁ hlt hp1; omega
       · exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcolTop_sm.injective.ne hx))
           (List.getElem_mem hk1lt) (heq ▸ List.getElem_mem hk2lt)
-    · obtain ⟨hy1, _, k1, _, hk1h, hk1lt, rfl⟩ := h1.2.2.1 hp1
+    · obtain ⟨_, _, k1, _, hk1h, hk1lt, rfl⟩ := h1.2.2.1 hp1
       obtain ⟨_, _, k2, hk2l, _, hk2lt, heq⟩ := h2.2.2.2 (by omega)
       by_cases hi : colTop x₁ = colBot x₂
-      · have heq' : (D.pO (colTop x₁)).verts[k1]'hk1lt = (D.pO (colTop x₁)).verts[k2]'(hi ▸ hk2lt) := by
-          simpa [hi] using heq.symm
+      · have heq' : (D.pO (colTop x₁)).verts[k1]'hk1lt = (D.pO (colTop x₁)).verts[k2]'(hi ▸ hk2lt) := by simpa [hi] using heq.symm
         have hkeq := ((D.hpO_path (colTop x₁)).1.2.1.getElem_inj_iff).mp heq'
         have hr1 := (D.hxy_ring_ord (colTop x₁) (show r0 < ⟨r₀ + p - (y₁ + 1), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).1
         have hr2 := (D.hxy_ring_ord (colTop x₁) (show r0 < ⟨r₀ + 1 + (y₂ - p), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).2
@@ -782,10 +537,9 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
         rw [← hi] at ho2 hk2l; omega
       · exact Set.disjoint_left.mp (D.hpO_disj _ _ hi) (List.getElem_mem hk1lt) (heq ▸ List.getElem_mem hk2lt)
     · obtain ⟨_, _, k1, hk1l, _, hk1lt, rfl⟩ := h1.2.2.2 (by omega)
-      obtain ⟨hy2, _, k2, _, hk2h, hk2lt, heq⟩ := h2.2.2.1 hp2
+      obtain ⟨_, _, k2, _, hk2h, hk2lt, heq⟩ := h2.2.2.1 hp2
       by_cases hi : colBot x₁ = colTop x₂
-      · have heq' : (D.pO (colBot x₁)).verts[k1]'hk1lt = (D.pO (colBot x₁)).verts[k2]'(hi ▸ hk2lt) := by
-          simpa [hi] using heq.symm
+      · have heq' : (D.pO (colBot x₁)).verts[k1]'hk1lt = (D.pO (colBot x₁)).verts[k2]'(hi ▸ hk2lt) := by simpa [hi] using heq.symm
         have hkeq := ((D.hpO_path (colBot x₁)).1.2.1.getElem_inj_iff).mp heq'
         have hr1 := (D.hxy_ring_ord (colBot x₁) (show r0 < ⟨r₀ + 1 + (y₁ - p), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).2
         have hr2 := (D.hxy_ring_ord (colBot x₁) (show r0 < ⟨r₀ + p - (y₂ + 1), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).1
@@ -800,26 +554,20 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
       · subst hx
         have hkeq := ((D.hpO_path (colBot x₁)).1.2.1.getElem_inj_iff).mp heq.symm
         have hy_ne : y₁ ≠ y₂ := hne.resolve_right (not_not.mpr rfl)
+        have hstep : ∀ (a b : ℕ) (_ : p ≤ a) (_ : a < b) (_ : b < 2 * p),
+            D.yLo (colBot x₁) ⟨r₀ + 1 + (a + 1 - p), by omega⟩ ≤ D.yHi (colBot x₁) ⟨r₀ + 1 + (b - p), by omega⟩ := by
+          intro a b hap hab hbp
+          by_cases he : r₀ + 1 + (a + 1 - p) = r₀ + 1 + (b - p)
+          · have hf : (⟨r₀ + 1 + (a + 1 - p), by omega⟩ : Fin s) = ⟨r₀ + 1 + (b - p), by omega⟩ := Fin.ext he
+            rw [hf]; exact (D.hxy_ord (colBot x₁) _).2.2.2.1
+          · have := (D.hxy_ring_ord (colBot x₁) (show (⟨r₀ + 1 + (a + 1 - p), by omega⟩ : Fin s) < ⟨r₀ + 1 + (b - p), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).2
+            have := D.hxy_ord (colBot x₁) ⟨r₀ + 1 + (a + 1 - p), by omega⟩
+            have := D.hxy_ord (colBot x₁) ⟨r₀ + 1 + (b - p), by omega⟩; omega
         rcases lt_or_gt_of_ne hy_ne with hlt | hlt
-        · have hord : D.yLo (colBot x₁) ⟨r₀ + 1 + (y₁ + 1 - p), by omega⟩ ≤ D.yHi (colBot x₁) ⟨r₀ + 1 + (y₂ - p), by omega⟩ := by
-            by_cases he : r₀ + 1 + (y₁ + 1 - p) = r₀ + 1 + (y₂ - p)
-            · have hf : (⟨r₀ + 1 + (y₁ + 1 - p), by omega⟩ : Fin s) = ⟨r₀ + 1 + (y₂ - p), by omega⟩ := Fin.ext he
-              rw [hf]; exact (D.hxy_ord (colBot x₁) _).2.2.2.1
-            · have := (D.hxy_ring_ord (colBot x₁) (show (⟨r₀ + 1 + (y₁ + 1 - p), by omega⟩ : Fin s) < ⟨r₀ + 1 + (y₂ - p), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).2
-              have := D.hxy_ord (colBot x₁) ⟨r₀ + 1 + (y₁ + 1 - p), by omega⟩
-              have := D.hxy_ord (colBot x₁) ⟨r₀ + 1 + (y₂ - p), by omega⟩; omega
-          omega
-        · have hord : D.yLo (colBot x₁) ⟨r₀ + 1 + (y₂ + 1 - p), by omega⟩ ≤ D.yHi (colBot x₁) ⟨r₀ + 1 + (y₁ - p), by omega⟩ := by
-            by_cases he : r₀ + 1 + (y₂ + 1 - p) = r₀ + 1 + (y₁ - p)
-            · have hf : (⟨r₀ + 1 + (y₂ + 1 - p), by omega⟩ : Fin s) = ⟨r₀ + 1 + (y₁ - p), by omega⟩ := Fin.ext he
-              rw [hf]; exact (D.hxy_ord (colBot x₁) _).2.2.2.1
-            · have := (D.hxy_ring_ord (colBot x₁) (show (⟨r₀ + 1 + (y₂ + 1 - p), by omega⟩ : Fin s) < ⟨r₀ + 1 + (y₁ - p), by omega⟩ from Fin.mk_lt_mk.mpr (by omega))).2
-              have := D.hxy_ord (colBot x₁) ⟨r₀ + 1 + (y₂ + 1 - p), by omega⟩
-              have := D.hxy_ord (colBot x₁) ⟨r₀ + 1 + (y₁ - p), by omega⟩; omega
-          omega
+        · have := hstep y₁ y₂ (by omega) hlt hy₂; omega
+        · have := hstep y₂ y₁ (by omega) hlt hy₁; omega
       · exact Set.disjoint_left.mp (D.hpO_disj _ _ (hcolBot_sm.injective.ne hx))
           (List.getElem_mem hk1lt) (heq ▸ List.getElem_mem hk2lt)
-  -- Helper: every vertex in `branch y hy x` is `< S.graph.n`.
   have hdiv_lt : ∀ u, u < (crossedGrid c (2 * p)).n → u / W < 2 * p := fun u hu => by
     dsimp [crossedGrid] at hu; dsimp only [W]
     exact Nat.div_lt_of_lt_mul (by rw [mul_comm]; exact hu)
@@ -846,27 +594,27 @@ theorem cbM0_disj {S : Society} {R : Rendition} {T : TracedMap S R}
   rcases hv1 with ((h1C | h1H) | h1V) | h1S <;> rcases hv2 with ((h2C | h2H) | h2V) | h2S
   · exact (hring_part_disj y₁ y₂ hy₁ hy₂ x₁ x₂ hne_yx v (Or.inl h1C)).1 h2C
   · exact (hring_part_disj y₁ y₂ hy₁ hy₂ x₁ x₂ hne_yx v (Or.inl h1C)).2 h2H
-  · exact (hvSeg_not_ring y₂ hy₂ x₂ v h2V).1 _ (hcontact_mem_C y₁ hy₁ x₁ v h1C)
+  · exact (cbVSegList_not_ring D hrp colTop colBot y₂ hy₂ x₂ v h2V).1 _ (cbContactList_mem_C D colTop colBot rowRing y₁ hy₁ x₁ v h1C)
   · split_ifs at h2S with h2p
-    · exact hseam_not_outer_ring x₂ v h2S _ (hr_ge1 y₁ hy₁) (hcontact_mem_C y₁ hy₁ x₁ v h1C)
+    · exact hseam_not_outer_ring x₂ v h2S _ (hr_ge1 y₁ hy₁) (cbContactList_mem_C D colTop colBot rowRing y₁ hy₁ x₁ v h1C)
     · simp at h2S
   · exact (hring_part_disj y₁ y₂ hy₁ hy₂ x₁ x₂ hne_yx v (Or.inr h1H)).1 h2C
   · exact (hring_part_disj y₁ y₂ hy₁ hy₂ x₁ x₂ hne_yx v (Or.inr h1H)).2 h2H
-  · exact (hvSeg_not_ring y₂ hy₂ x₂ v h2V).1 _ (hhArc_mem_C y₁ hy₁ x₁ v h1H)
+  · exact (cbVSegList_not_ring D hrp colTop colBot y₂ hy₂ x₂ v h2V).1 _ (cbHArcList_mem_C D colTop colBot rowRing y₁ hy₁ x₁ v h1H)
   · split_ifs at h2S with h2p
-    · exact hseam_not_outer_ring x₂ v h2S _ (hr_ge1 y₁ hy₁) (hhArc_mem_C y₁ hy₁ x₁ v h1H)
+    · exact hseam_not_outer_ring x₂ v h2S _ (hr_ge1 y₁ hy₁) (cbHArcList_mem_C D colTop colBot rowRing y₁ hy₁ x₁ v h1H)
     · simp at h2S
-  · exact (hvSeg_not_ring y₁ hy₁ x₁ v h1V).1 _ (hcontact_mem_C y₂ hy₂ x₂ v h2C)
-  · exact (hvSeg_not_ring y₁ hy₁ x₁ v h1V).1 _ (hhArc_mem_C y₂ hy₂ x₂ v h2H)
+  · exact (cbVSegList_not_ring D hrp colTop colBot y₁ hy₁ x₁ v h1V).1 _ (cbContactList_mem_C D colTop colBot rowRing y₂ hy₂ x₂ v h2C)
+  · exact (cbVSegList_not_ring D hrp colTop colBot y₁ hy₁ x₁ v h1V).1 _ (cbHArcList_mem_C D colTop colBot rowRing y₂ hy₂ x₂ v h2H)
   · exact hvSeg_disj y₁ y₂ hy₁ hy₂ x₁ x₂ hne_yx v h1V h2V
   · split_ifs at h2S with h2p
     · exact hseam_disj_vSeg x₂ x₁ y₁ hy₁ v h2S h1V
     · simp at h2S
   · split_ifs at h1S with h1p
-    · exact hseam_not_outer_ring x₁ v h1S _ (hr_ge1 y₂ hy₂) (hcontact_mem_C y₂ hy₂ x₂ v h2C)
+    · exact hseam_not_outer_ring x₁ v h1S _ (hr_ge1 y₂ hy₂) (cbContactList_mem_C D colTop colBot rowRing y₂ hy₂ x₂ v h2C)
     · simp at h1S
   · split_ifs at h1S with h1p
-    · exact hseam_not_outer_ring x₁ v h1S _ (hr_ge1 y₂ hy₂) (hhArc_mem_C y₂ hy₂ x₂ v h2H)
+    · exact hseam_not_outer_ring x₁ v h1S _ (hr_ge1 y₂ hy₂) (cbHArcList_mem_C D colTop colBot rowRing y₂ hy₂ x₂ v h2H)
     · simp at h1S
   · split_ifs at h1S with h1p
     · exact hseam_disj_vSeg x₁ x₂ y₂ hy₂ v h1S h2V

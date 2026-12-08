@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineDriverCfg
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Parameter and Scratch-Size Calculators for `dynInit`

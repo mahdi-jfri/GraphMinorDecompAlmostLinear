@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineGraftModFacts
 public import MinorDecomp.Dyn.WramRefineGraftPhase1
 public import MinorDecomp.Dyn.WramRefineGraftBridge2a
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The graft, step 1: the input and the output of Phase 1

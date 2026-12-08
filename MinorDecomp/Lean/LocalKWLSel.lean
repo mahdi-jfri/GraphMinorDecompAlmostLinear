@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalChipInc
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The guesses of Korhonen's Lemma 7.4

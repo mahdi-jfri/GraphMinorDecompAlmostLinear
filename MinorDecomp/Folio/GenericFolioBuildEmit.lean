@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioRunBuild
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verification of `gfRunEmit` and `gfRunBuildEmit` for `[KPS, Lemma 8.1]`

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoGlueMap
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereHelpers
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Global Auxiliary Table Preparation (`BandAlgoLetterCrossRunSpherePrep`)

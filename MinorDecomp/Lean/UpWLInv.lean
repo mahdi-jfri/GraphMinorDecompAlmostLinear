@@ -6,6 +6,7 @@ public import MinorDecomp.Lean.DownWLInvBase
 public import MinorDecomp.Lean.DownWLNum
 public import MinorDecomp.Lean.SmallAdhesionTree
 import MinorDecomp.Lean.TreeBranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The invariant of Main Lemma 4.4 on the store

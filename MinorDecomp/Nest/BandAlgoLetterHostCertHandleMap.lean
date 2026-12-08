@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHostCertHandle
 import all MinorDecomp.Nest.CycleSplit
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of a handle band, from the program's map: the pasted map
@@ -112,6 +113,8 @@ theorem flagN_eq : flagN I = nearFlag sph ((fOpenLabs I).getD 0 0) ((fOpenLabs I
 
 /-! ## 3. The pasted map -/
 
+private lemma abstract_goal {P : Prop} (h : ∀ G : Prop, G = P → G) : P := h P rfl
+
 /-- **The pasted map of the program** (`buildHandleHostMap`, with the objects of the program):
 there is a `HandleHostMapData I` whose map is the map of the program, and whose outer face, hole
 and embeddings take the values of the flag tables of the program. -/
@@ -123,6 +126,7 @@ theorem exists_handleHostMapData :
       (∀ f hf, (D.embFarA f hf).1 = liftP I 0 ((peelA I).2.2.1.getD f.1 0)) ∧
       (∀ f hf, (D.embFarRA f hf).1 = liftP I 1 ((peelRA I).2.2.1.getD f.1 0)) ∧
       (∀ f hf, (D.embFarRB f hf).1 = liftP I 2 ((peelRB I).2.2.1.getD f.1 0)) := by
+  refine abstract_goal fun Goal hGoal => ?_
   -- 0. The four cuts of the program, each isomorphic to the cut of the proof, and the skeleton
   obtain ⟨-, ψA, hψA, hψAb⟩ :=
     lcPeelDet_spec (farA I).hM (farA I).hχ (farA I).isCycle (farA I).side
@@ -136,13 +140,22 @@ theorem exists_handleHostMapData :
     NodeMap.splitSide_isValid sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n))
   have hNχ : (nearOrig sph).eulerChar = 2 :=
     NodeMap.splitSide_eulerChar_eq_two sph.valid sph.sphere (sph.Γ_cyc (BandSphere.top n))
-  obtain ⟨f_outer, f_rect1, f_rect2, f_open, hfo, hfr1, hfr2, hfop, hB_val, hB_chi, hB_ori,
-    hB_node, hS_outer, hS_rect1, hS_rect2, hS_open,
-    hne_or1, hne_or2, hne_oo, hne_r1r2, hne_r1o, hne_r2o,
-    hl_outer, hl_rect1, hl_rect2, hl_open, _⟩ :=
+  obtain ⟨f_outer, f_rect1, f_rect2, f_open, hSk⟩ :=
     handleBandSkelDet_spec (c0 I) (c1 I) (c2 I) (c3 I) (c4 I) (c5 I) (c6 I) (c7 I)
       (sX1 I) (sG1 I) (sX2 I) (sG2 I) (sY1 I) (sG3 I) (sY2 I) (sG4 I)
       (sR1 I) (sL1 I) (sR2 I) (sL2 I) (skel_nodup I)
+  have hfo := hSk.1; have hfr1 := hSk.2.1; have hfr2 := hSk.2.2.1; have hfop := hSk.2.2.2.1
+  have hSk4 := hSk.2.2.2.2
+  have hB_val := hSk4.1; have hB_chi := hSk4.2.1; have hB_ori := hSk4.2.2.1; have hB_node := hSk4.2.2.2.1
+  have hSk8 := hSk4.2.2.2.2
+  have hS_outer := hSk8.1; have hS_rect1 := hSk8.2.1; have hS_rect2 := hSk8.2.2.1; have hS_open := hSk8.2.2.2.1
+  have hSk12 := hSk8.2.2.2.2
+  have hne_or1 := hSk12.1; have hne_or2 := hSk12.2.1; have hne_oo := hSk12.2.2.1
+  have hSk15 := hSk12.2.2.2
+  have hne_r1r2 := hSk15.1; have hne_r1o := hSk15.2.1; have hne_r2o := hSk15.2.2.1
+  have hSk18 := hSk15.2.2.2
+  have hl_outer := hSk18.1; have hl_rect1 := hSk18.2.1; have hl_rect2 := hSk18.2.2.1; have hl_open := hSk18.2.2.2.1
+  clear hSk hSk4 hSk8 hSk12 hSk15 hSk18
   -- 1. Paste 1: the far side of the annulus into the face `0`
   let rA := (letterSeg (XbA I) I.W4.startLab (c0 I)).length
   let xA : Fin (farA I).farMap.F := (farA I).farMap.faceStep^[rA] (farA I).bdry
@@ -154,11 +167,16 @@ theorem exists_handleHostMapData :
     intro v hBv hAv
     rw [hl_outer]
     exact List.mem_map.mpr ⟨v, paste1_disj I ((hB_node v).mp hBv) ((ψA.isNode_iff v).mp hAv), rfl⟩
-  obtain ⟨inL1, inR1, hvL1, hvR1, hP1_val, hP1_chi, hP1_ori, hP1_node, hP1_L, hP1_R,
-    hSF1_L, hSF1_R, hSF1_LR⟩ :=
+  obtain ⟨inL1, inR1, hP1⟩ :=
     lcPasteNDet_spec (r := st1 I) (by rw [hfo, hxA_val]; rfl) hB_val
       (ψA.isValid_of (farA I).farMap_valid) hS_outer
       ((ψA.isSimpleFace_iff xA).mpr ((farA I).farMap_bdry_rotate rA).1) hxA_labs hdisj1
+  have hvL1 := hP1.1; have hvR1 := hP1.2.1; have hP1_val := hP1.2.2.1; have hP1_chi := hP1.2.2.2.1
+  have hP1b := hP1.2.2.2.2
+  have hP1_ori := hP1b.1; have hP1_node := hP1b.2.1; have hP1_L := hP1b.2.2.1; have hP1_R := hP1b.2.2.2.1
+  have hP1c := hP1b.2.2.2.2
+  have hSF1_L := hP1c.1; have hSF1_R := hP1c.2.1; have hSF1_LR := hP1c.2.2
+  clear hP1 hP1b hP1c
   -- 2. Paste 2: the middle of the rectangle of `A` into the face `2`
   let f_rect1_1 := inL1 f_rect1 hne_or1
   let rRA := (letterSeg (XbA I) I.SA1.startLab (c0 I)).length
@@ -174,13 +192,18 @@ theorem exists_handleHostMapData :
     have h1' : v ∈ skelLabs I ∨ (farA I).farMap.IsNode v :=
       ((hP1_node v).mp h1v).imp (hB_node v).mp (ψA.isNode_iff v).mp
     exact List.mem_map.mpr ⟨v, paste2_disj I h1' ((ψRA.isNode_iff v).mp hRAv), rfl⟩
-  obtain ⟨inL2, inR2, hvL2, hvR2, hP2_val, hP2_chi, hP2_ori, hP2_node, hP2_L, hP2_R,
-    hSF2_L, hSF2_R, hSF2_LR⟩ :=
+  obtain ⟨inL2, inR2, hP2⟩ :=
     lcPasteNDet_spec (r := st2 I)
       (by rw [show f_rect1_1.1 = (st1 I).2.1 2 from (hvL1 _ _).trans (congrArg _ hfr1), hxRA_val]
           rfl)
       hP1_val (ψRA.isValid_of (farRA I).farMap_valid) ((hP1_L f_rect1 hne_or1).2.1 hS_rect1)
       ((ψRA.isSimpleFace_iff xRA).mpr ((farRA I).farMap_bdry_rotate rRA).1) hxRA_labs hdisj2
+  have hvL2 := hP2.1; have hvR2 := hP2.2.1; have hP2_val := hP2.2.2.1; have hP2_chi := hP2.2.2.2.1
+  have hP2b := hP2.2.2.2.2
+  have hP2_ori := hP2b.1; have hP2_node := hP2b.2.1; have hP2_L := hP2b.2.2.1; have hP2_R := hP2b.2.2.2.1
+  have hP2c := hP2b.2.2.2.2
+  have hSF2_L := hP2c.1; have hSF2_R := hP2c.2.1; have hSF2_LR := hP2c.2.2
+  clear hP2 hP2b hP2c
   -- 3. Paste 3: the middle of the rectangle of `B` into the face `10`
   let f_rect2_1 := inL1 f_rect2 hne_or2
   have hf_rect2_1_ne : ¬ (st1 I).1.SameFace f_rect1_1 f_rect2_1 := fun h =>
@@ -203,8 +226,7 @@ theorem exists_handleHostMapData :
         · exact Or.inr (Or.inl ((ψA.isNode_iff v).mp hAv))
       · exact Or.inr (Or.inr ((ψRA.isNode_iff v).mp hRAv))
     exact List.mem_map.mpr ⟨v, paste3_disj I h2' ((ψRB.isNode_iff v).mp hRBv), rfl⟩
-  obtain ⟨inL3, inR3, hvL3, hvR3, hP3_val, hP3_chi, hP3_ori, hP3_node, hP3_L, hP3_R,
-    hSF3_L, hSF3_R, hSF3_LR⟩ :=
+  obtain ⟨inL3, inR3, hP3⟩ :=
     lcPasteNDet_spec (r := st3 I)
       (by rw [show f_rect2_2.1 = (st2 I).2.1 ((st1 I).2.1 10) from
             (hvL2 _ _).trans (congrArg _ ((hvL1 _ _).trans (congrArg _ hfr2))), hxRB_val]
@@ -212,6 +234,12 @@ theorem exists_handleHostMapData :
       hP2_val (ψRB.isValid_of (farRB I).farMap_valid)
       ((hP2_L f_rect2_1 hf_rect2_1_ne).2.1 ((hP1_L f_rect2 hne_or2).2.1 hS_rect2))
       ((ψRB.isSimpleFace_iff xRB).mpr ((farRB I).farMap_bdry_rotate rRB).1) hxRB_labs hdisj3
+  have hvL3 := hP3.1; have hvR3 := hP3.2.1; have hP3_val := hP3.2.2.1; have hP3_chi := hP3.2.2.2.1
+  have hP3b := hP3.2.2.2.2
+  have hP3_ori := hP3b.1; have hP3_node := hP3b.2.1; have hP3_L := hP3b.2.2.1; have hP3_R := hP3b.2.2.2.1
+  have hP3c := hP3b.2.2.2.2
+  have hSF3_L := hP3c.1; have hSF3_R := hP3c.2.1; have hSF3_LR := hP3c.2.2
+  clear hP3 hP3b hP3c
   -- 4. Paste 4: the near side of the sphere into the face `32`
   let f_open1 := inL1 f_open hne_oo
   have hf_open1_ne : ¬ (st1 I).1.SameFace f_rect1_1 f_open1 := fun h =>
@@ -221,9 +249,11 @@ theorem exists_handleHostMapData :
     hne_r2o ((hSF1_L f_rect2 hne_or2 f_open hne_oo).mp
       ((hSF2_L f_rect2_1 hf_rect2_1_ne f_open1 hf_open1_ne).mp h))
   let f_open3 := inL3 f_open2 hf_open2_ne
-  obtain ⟨xN, hxN_val, hxN_sf, hxN_S, hxN_labs⟩ := exists_nearFlag (fOut_simple_orig I)
+  obtain ⟨xN, hxN⟩ := exists_nearFlag (fOut_simple_orig I)
     (ft_labs_orig I) (T := fOpenLabs I) (open_face_eq_ft_reverse I) (three_le_fOpen I) ψN
     (hψN _ _)
+  have hxN_val := hxN.1; have hxN_sf := hxN.2.1; have hxN_S := hxN.2.2.1; have hxN_labs := hxN.2.2.2
+  clear hxN
   rw [← flagN_eq] at hxN_val
   have hfOut_labs_eq : (st3 I).1.faceLabs f_open3 = (peelN sph).1.faceLabs xN := by
     rw [(hP3_L f_open2 hf_open2_ne).1, (hP2_L f_open1 hf_open1_ne).1, (hP1_L f_open hne_oo).1,
@@ -244,8 +274,7 @@ theorem exists_handleHostMapData :
       · exact Or.inr (Or.inr (Or.inr ((ψRB.isNode_iff v).mp hRBv)))
     exact List.mem_map.mpr ⟨v, paste4_disj I h3'
       (nearMap_isNode_imp I ((nearOrig_isNode_iff e v).mp ((ψN.isNode_iff v).mp hNv))), rfl⟩
-  obtain ⟨inL4, inR4, hvL4, hvR4, hP4_val, hP4_chi, hP4_ori, hP4_node, hP4_L, hP4_R,
-    hSF4_L, hSF4_R, hSF4_LR⟩ :=
+  obtain ⟨inL4, inR4, hP4⟩ :=
     lcPasteNDet_spec (r := st4 I)
       (by rw [show f_open3.1 = (st3 I).2.1 ((st2 I).2.1 ((st1 I).2.1 32)) from
             (hvL3 _ _).trans (congrArg _ ((hvL2 _ _).trans (congrArg _ ((hvL1 _ _).trans
@@ -255,6 +284,12 @@ theorem exists_handleHostMapData :
       ((hP3_L f_open2 hf_open2_ne).2.1 ((hP2_L f_open1 hf_open1_ne).2.1
         ((hP1_L f_open hne_oo).2.1 hS_open)))
       hxN_S hfOut_labs_eq hdisj4
+  have hvL4 := hP4.1; have hvR4 := hP4.2.1; have hP4_val := hP4.2.2.1; have hP4_chi := hP4.2.2.2.1
+  have hP4b := hP4.2.2.2.2
+  have hP4_ori := hP4b.1; have hP4_node := hP4b.2.1; have hP4_L := hP4b.2.2.1; have hP4_R := hP4b.2.2.2.1
+  have hP4c := hP4b.2.2.2.2
+  have hSF4_L := hP4c.1; have hSF4_R := hP4c.2.1; have hSF4_LR := hP4c.2.2
+  clear hP4 hP4b hP4c
   -- 5. The four embeddings
   have hfsite_far : onChosenSide I.Ma.M.toMap (farA I).C (farA I).side I.fsite :=
     (farA I).onChosenSide_of_far I.fa_fsite I.far_W1 I.far_W2 I.far_W3 I.far_W4
@@ -447,6 +482,7 @@ theorem exists_handleHostMapData :
     embFarA_ne_embFarRB := fun f1 h1 f2 h2 h => hSF3_LR _ _ _ _ ((hSF4_L _ _ _ _).mp h)
     embFarRA_ne_embFarRB := fun f1 h1 f2 h2 h => hSF3_LR _ _ _ _ ((hSF4_L _ _ _ _).mp h)
   }
+  rw [hGoal]
   refine ⟨D, by rw [pastes_fst], by rw [hembA_val I.fsite hfsite_far],
     by rw [liftP_three, ← hψNb]; exact hvR4 _ hhole_ne, hembN_val, hembA_val, hembRA_val,
     hembRB_val⟩

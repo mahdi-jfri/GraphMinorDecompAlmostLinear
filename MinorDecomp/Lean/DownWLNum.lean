@@ -6,6 +6,7 @@ public import MinorDecomp.Lean.DownWLCollect
 import MinorDecomp.Lean.TreeBranch
 import MinorDecomp.Lean.SBDContractValid
 import MinorDecomp.Lean.SBDSplitValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sides towards the parent, and torsos, by node numbers (Lemma 9.9)

@@ -5,6 +5,7 @@ public import MinorDecomp.Crooked.FinalThinAlgo
 public import MinorDecomp.Crooked.FinalCrossAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Top-Level Finalizer `finalizeTx` for Lemma 12.1

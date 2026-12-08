@@ -10,6 +10,7 @@ import all MinorDecomp.Nest.BandAlgoLetterHandleCertStrip
 public import MinorDecomp.Wall.StripCutsAlgoMain
 import MinorDecomp.Surface.Lemma101
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Auxiliary Lemmas for the Handle Strip Call (`BandAlgoLetterHandleRunStripAux`)

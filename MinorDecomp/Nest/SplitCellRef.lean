@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.ChildCylinder
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lifting `CellRefinement`s and inner cycles across `NodeMap.splitSide` (`SplitCellRef`)

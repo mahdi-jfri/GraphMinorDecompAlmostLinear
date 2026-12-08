@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesFacts
 public import MinorDecomp.Nest.BandAlgoPlanarCertMain
 import all MinorDecomp.Nest.BandAlgoLayersTraceMath
 import all MinorDecomp.Nest.BandAlgoPlanarCertCycles
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Facts and Input Header Reads for `bandPlanarPictureRun` (`BandAlgoPlanarRunMainCyclesFacts`)
@@ -22,7 +23,7 @@ import all MinorDecomp.Nest.BandAlgoPlanarCertCycles
 
 namespace MinorDecomp
 
-open MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+open MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram MinorDecomp.LetterKind
 
 /-! ## 1. Helper Lemmas -/
 

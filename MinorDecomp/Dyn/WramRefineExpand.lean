@@ -5,6 +5,8 @@ public import MinorDecomp.Dyn.WramRefineSubset2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Subset-Tree Leaf Lookup and Full Lemma 5.5 Expansion (`WramRefineExpand`)
@@ -1311,28 +1313,28 @@ theorem refineExpandMod_meetsO :
   refine ⟨130, 2 * Kcopy + Kmask + 700, fun {ws prog idx} ha hr hs he => ?_⟩
   have hcopy : Meets ws prog (idx "copy")
       ((copySpec ws).withCost fun (xs, _) _ => Kcopy * (xs.length + 1)) :=
-    (copy_meets (w := ws) (ha "copy" (fun _ => copy) (by simp [arrayMod]))).withCost_mono
+    (copy_meets (w := ws) (ha "copy" (fun _ => copy) (by first | mem_step | simp [arrayMod]))).withCost_mono
       fun (xs, _) _ => by dsimp only [Kcopy]; wr_omega
   have hmask : Meets ws prog (idx "refSubsetMaskBag")
       ((refSubsetMaskBagSpec ws).withCost fun (bag, _, _) _ => Kmask * (bag.length + 1)) :=
     (refSubsetMaskBag_meets
-      (hr "refSubsetMaskBag" (fun _ => refSubsetMaskBag) (by simp [refineMod]))).withCost_mono
+      (hr "refSubsetMaskBag" (fun _ => refSubsetMaskBag) (by first | mem_step | simp [refineMod]))).withCost_mono
       fun (bag, _, _) _ => by dsimp only [Kmask]; wr_omega
   have hmem0 := refListMem_meets (ws := ws) (prog := prog)
-    (he "refListMem" (fun _ => refListMem) (by simp [refineExpandMod]))
+    (he "refListMem" (fun _ => refListMem) (by first | mem_step | simp [refineExpandMod]))
   have hfind0 := refFindSubsetLeaf_meets (Kmem := 40)
-    (he "refFindSubsetLeaf" (fun i => refFindSubsetLeaf (i "refListMem")) (by simp [refineExpandMod]))
+    (he "refFindSubsetLeaf" (fun i => refFindSubsetLeaf (i "refListMem")) (by first | mem_step | simp [refineExpandMod]))
     (hmem0.withCost_mono fun (xs, _) _ => by dsimp only; wr_omega)
   have hmd0 := refBuildSubsetMaskDep_meets (ws := ws)
-    (hs "refBuildSubsetMaskDep" (fun _ => refBuildSubsetMaskDep) (by simp [refineSubsetMod]))
+    (hs "refBuildSubsetMaskDep" (fun _ => refBuildSubsetMaskDep) (by first | mem_step | simp [refineSubsetMod]))
   have hwn0 := refBuildSubsetWriteNode_meets (Kmask := Kmask)
     (hs "refBuildSubsetWriteNode" (fun i => refBuildSubsetWriteNode (i "refSubsetMaskBag"))
-      (by simp [refineSubsetMod]))
+      (by first | mem_step | simp [refineSubsetMod]))
     hmask
   have hbuild0 := refBuildSubsetSubtree_meets (Kmask := Kmask)
     (hs "refBuildSubsetSubtree" (fun i =>
       refBuildSubsetSubtree (i "refBuildSubsetMaskDep") (i "refBuildSubsetWriteNode"))
-      (by simp [refineSubsetMod]))
+      (by first | mem_step | simp [refineSubsetMod]))
     hmd0 hwn0
   have hbuild1 : Meets ws prog (idx "refBuildSubsetSubtree")
       ((refBuildSubsetSubtreeSpec ws).withCost fun d _ => buildSubCost (Kmask + 240) d) :=
@@ -1342,20 +1344,20 @@ theorem refineExpandMod_meetsO :
         have := Nat.two_pow_pos d.srcBag.length; rw [Nat.pow_succ]; wr_omega
       wr_nlinarith
   have hmap0 := refMapOpt_meets (ws := ws)
-    (he "refMapOpt" (fun _ => refMapOpt) (by simp [refineExpandMod]))
+    (he "refMapOpt" (fun _ => refMapOpt) (by first | mem_step | simp [refineExpandMod]))
   have hwp0 := refExpandWritePair_meets (Kcopy := Kcopy)
-    (he "refExpandWritePair" (fun i => refExpandWritePair (i "refMapOpt") (i "copy")) (by simp [refineExpandMod]))
+    (he "refExpandWritePair" (fun i => refExpandWritePair (i "refMapOpt") (i "copy")) (by first | mem_step | simp [refineExpandMod]))
     hmap0 hcopy
   have hcall0 := refExpandCallSub_meets (Kbuild := Kmask + 240)
-    (he "refExpandCallSub" (fun i => refExpandCallSub (i "refBuildSubsetSubtree")) (by simp [refineExpandMod]))
+    (he "refExpandCallSub" (fun i => refExpandCallSub (i "refBuildSubsetSubtree")) (by first | mem_step | simp [refineExpandMod]))
     hbuild1
   have hone0 := refExpandOneStep_meets (Kcopy := Kcopy) (Kbuild := Kmask + 240)
     (he "refExpandOneStep" (fun i => refExpandOneStep (i "refExpandWritePair") (i "refExpandCallSub"))
-      (by simp [refineExpandMod]))
+      (by first | mem_step | simp [refineExpandMod]))
     hwp0 hcall0
   have hexp0 := refExpandAllSubsets_meets (Kcopy := Kcopy) (Kbuild := Kmask + 240)
     (he "refExpandAllSubsets" (fun i => refExpandAllSubsets (i "refExpandOneStep"))
-      (by simp [refineExpandMod]))
+      (by first | mem_step | simp [refineExpandMod]))
     hone0
   refine ⟨hfind0.withCost_mono fun (src, sub, _) _ => by wr_nlinarith,
           hexp0.withCost_mono fun d _ => by

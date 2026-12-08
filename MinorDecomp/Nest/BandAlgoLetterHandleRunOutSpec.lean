@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterChildEntryHSpec
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunMainAux
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Exact-Linear Stage (f) Specification for the Handle Letter Program (`BandAlgoLetterHandleRunOutSpec`)

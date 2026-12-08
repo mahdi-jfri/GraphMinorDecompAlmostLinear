@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131Phase3Sph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cost of `l131Phase3SphPEAlloc`

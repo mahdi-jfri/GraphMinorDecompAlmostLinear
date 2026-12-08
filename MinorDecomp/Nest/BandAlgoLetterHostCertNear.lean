@@ -11,6 +11,7 @@ import MinorDecomp.Nest.Lemma107LetterPieceLift
 import MinorDecomp.Nest.Lemma107LetterRingSep
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host of a letter band, from the program's map: the chords and the near side

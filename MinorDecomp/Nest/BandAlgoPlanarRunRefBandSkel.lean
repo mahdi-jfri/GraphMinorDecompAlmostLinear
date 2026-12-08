@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoGlueChords
 public import MinorDecomp.Nest.BandAlgoPasteTwo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Stage (c) Skeleton & Gap Builder (`BandAlgoPlanarRunRefBandSkel`)

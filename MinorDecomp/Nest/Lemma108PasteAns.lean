@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108PasteFaces
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The output of the paste into a cell, with the cells that touch

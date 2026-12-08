@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131MapTables
 public import MinorDecomp.Nest.ScanAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concrete monotone-reindexed map peeling from `IsFaceSideArray` for Lemma 13.1

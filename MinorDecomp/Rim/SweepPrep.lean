@@ -4,6 +4,8 @@ public import MinorDecomp.Rim.Defs
 public import MinorDecomp.Wram.Module
 public import WordRAM.Std.Bfs
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time preprocessing for Theorem 9.1's clearing sweep
@@ -1094,10 +1096,10 @@ theorem sweepPrepMod_meets {w : ℕ} {P : Program} {idx : String → ℕ}
     Meets w P (idx "revDistOrder") (revDistOrderSpec w) ∧
     Meets w P (idx "computeLastPos") (computeLastPosSpec w) := by
   have hPref := prefixSums_meets (w := w) (hArr.get (n := "prefixSums") (b := fun _ => prefixSums)
-    (by simp [arrayMod]))
-  exact ⟨buildRimAug_meets (hP.get (n := "buildRimAug") (b := fun _ => buildRimAug) (by simp [sweepPrepMod])),
+    (by first | mem_step | simp [arrayMod]))
+  exact ⟨buildRimAug_meets (hP.get (n := "buildRimAug") (b := fun _ => buildRimAug) (by first | mem_step | simp [sweepPrepMod])),
     revDistOrder_meets (hP.get (n := "revDistOrder") (b := fun idx => revDistOrder (idx "prefixSums"))
-      (by simp [sweepPrepMod])) hPref,
-    computeLastPos_meets (hP.get (n := "computeLastPos") (b := fun _ => computeLastPos) (by simp [sweepPrepMod]))⟩
+      (by first | mem_step | simp [sweepPrepMod])) hPref,
+    computeLastPos_meets (hP.get (n := "computeLastPos") (b := fun _ => computeLastPos) (by first | mem_step | simp [sweepPrepMod]))⟩
 
 end MinorDecomp

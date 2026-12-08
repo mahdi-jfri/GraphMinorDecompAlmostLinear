@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131AlgoSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The top of the program of Lemma 13.1: stages 3B to 4C

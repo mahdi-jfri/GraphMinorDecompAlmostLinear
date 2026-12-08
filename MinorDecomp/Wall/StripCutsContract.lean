@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.StripCutsAlgoMain
 public import MinorDecomp.Society.DiskContract
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Module contract for Lemma 10.6 (`lem:strip-cuts`, Disjoint rural strips)

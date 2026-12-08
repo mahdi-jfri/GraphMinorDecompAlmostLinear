@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.OrderedBagsStep
 public import MinorDecomp.Wram.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Recursive Word-RAM algorithm for Lemma 11.1 (Ordered bags under a depth bound)

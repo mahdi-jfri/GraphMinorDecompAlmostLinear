@@ -15,6 +15,7 @@ import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time word-RAM algorithm for Lemma 8.7 (`Lift`)

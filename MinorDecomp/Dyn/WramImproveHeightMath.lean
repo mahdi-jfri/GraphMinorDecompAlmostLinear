@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramImproveHeightPath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinatorial Correctness of `hiUnbalLoopModel` on `DynTDCoreValid` (`[Dyn2023, §6, Claims 6.3–6.4]`)

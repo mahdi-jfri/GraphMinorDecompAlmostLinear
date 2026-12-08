@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereSpecs
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts4
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Per-Level Cycle Gluing, Tracing, Side Masks & Scratch Reset (`BandAlgoLetterCrossRunSphereLvlTrace`)
@@ -18,6 +19,7 @@ Verifies `lcRunSphereLvlTrace` (Stage (d), Call 21c, specified in
 namespace MinorDecomp
 
 open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+  MinorDecomp.LetterKind
 
 /-! ## 1. Block-Zeroing Lemma & Proof of `lcRunSphereLvlTrace_meets` -/
 
@@ -503,7 +505,7 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
     sep_apply (show Assn.free (pReuseScr + 278 * u.S + 159) u.nG =
         Assn.list (pReuseScr + 278 * u.S + 159) (List.replicate u.nG 0) from rfl)
     sep_apply mk_reuse_full_block pReuseScr u.S u.A_sph.F u.nG _ _ (List.replicate u.nG 0)
-      hSphF (lcSideMaskDet_length _ _ _) (by simp [cycleMarkArray]) List.length_replicate
+      hSphF (by simp [lcSideMaskDet]) (by simp [cycleMarkArray]) List.length_replicate
     sep_step from (278 * u.S + 159 + u.nG)
     -- Unbox, restore `nodeMapLabEnc`, `gam`, write `pOutLens`, pack RO and return 0
     sep_apply hBox2.symm
@@ -530,7 +532,7 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
         (cycleMarkArray u.A_sph.toMap Γf) u.sphCells u.sphFaceAs).length = u.nG :=
       coreV_len u.nG u.A_sph _ _ u.sphCells u.sphFaceAs
     sep_apply mk_reuse_full_block pReuseScr u.S u.A_sph.F u.nG _ _ _
-      hSphF (lcSideMaskDet_length _ _ _) (by simp [cycleMarkArray]) hCoreVL
+      hSphF (by simp [lcSideMaskDet]) (by simp [cycleMarkArray]) hCoreVL
     sep_step from (278 * u.S + 159 + u.nG)
     sep_apply hBox2.symm
     sep_apply (tab_eq_lab (pPasteBuf + 4 * u.S + 18 + 84 * u.S + 48 + 84 * u.S + 48 + 84 * u.S + 48) u.A_sph).symm

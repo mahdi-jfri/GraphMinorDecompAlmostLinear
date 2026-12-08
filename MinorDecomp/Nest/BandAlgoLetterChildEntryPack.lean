@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterChildEntrySph
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sphere words and the side words of the child entry (`letterChildCylPack`)

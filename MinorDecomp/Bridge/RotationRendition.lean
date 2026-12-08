@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Maps.Rotation
 public import MinorDecomp.Statement.Society
 import Mathlib.Data.Fintype.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinatorial cylindrical renditions from sphere rotation systems

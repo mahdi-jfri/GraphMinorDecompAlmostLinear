@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.SplitHeavyCompProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Heavy-component finder and helper module for Lemma 5.1 (`SplitHelpers`)

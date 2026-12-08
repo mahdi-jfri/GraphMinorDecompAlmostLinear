@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.Automata
 public import Mathlib.Data.Finset.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closure Automaton `R_{c,ℓ}` (`[Dyn2023, Appendix A.2, Lemma A.4, Claim A.5]`)

@@ -5,6 +5,8 @@ import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level wall extractor and module (`SplitWallExtractAlgo`)
@@ -34,6 +36,23 @@ private lemma ew_reord_1_to_2 {A1 A2 A3 A4 A5 A6 A7 A8 A9 : List Assn} :
     (A1 ++ A2 ++ A3 ++ A4 ++ A5 ++ A6 ++ A7 ++ A8 ++ A9).prod =
     (A1 ++ A3 ++ A5 ++ A8 ++ A2 ++ A6 ++ A9 ++ A7 ++ A4).prod := by
   simp only [List.prod_append]; ac_rfl
+
+private abbrev ewScratchTail (h n Q : ℕ) : List Assn :=
+  let g2 := 4 * Q * Q; let nWall := 2 * Q * Q; let maxE := 3 * Q * Q
+  let gLocSz := 2 + 2 * n; let incSz := 5 * n + nWall
+  let cntP := h + g2 + g2 + n; let eP := cntP + nWall; let sdP := eP + 3 * nWall
+  let cP := sdP + 3 * nWall; let joinIdsP := cP + 3 * nWall; let medP := joinIdsP + maxE
+  let a1OffP := medP + nWall; let a1LenP := a1OffP + maxE; let a2OffP := a1LenP + maxE
+  let a2LenP := a2OffP + maxE; let poolP := a2LenP + maxE; let locIdP := poolP + 6 * n
+  let gLocP := locIdP + n; let bfsBase := gLocP + gLocSz; let curP := bfsBase + 8 * n
+  [Assn.list cntP (List.replicate nWall 0), Assn.list eP (List.replicate (3 * nWall) 0),
+   Assn.list sdP (List.replicate (3 * nWall) 0), Assn.list cP (List.replicate (3 * nWall) 0),
+   Assn.list joinIdsP (List.replicate maxE 0), Assn.list medP (List.replicate nWall 0),
+   Assn.list a1OffP (List.replicate maxE 0), Assn.list a1LenP (List.replicate maxE 0),
+   Assn.list a2OffP (List.replicate maxE 0), Assn.list a2LenP (List.replicate maxE 0),
+   Assn.list poolP (List.replicate (6 * n) 0), Assn.list locIdP (List.replicate n 0),
+   Assn.block gLocP gLocSz, Assn.block bfsBase (8 * n),
+   curP ↦ 0, curP + 1 ↦ 0, Assn.free (curP + 2) incSz]
 
 private lemma ew_reord_0_to_1 {A1 A2 A3 : List Assn} :
     (A1 ++ A2 ++ A3).prod = (A1 ++ A3 ++ A2).prod := by
@@ -175,6 +194,8 @@ private lemma extractWall_stage2 {w : ℕ} {p : Program} {fillHP fillVP procAllP
       fun idx hidx => by wr_omega⟩
     rw [we_getD_lt (by simp [st0, nWall]; exact hu), List.getElem_replicate]; rfl
   wr_set fhIn : WeFillAllInput := ⟨fBase, 0, st0, List.replicate maxE 0, fun _ => 0, fun _ => 0⟩
+  unfold weFillHorizSpec weFillHeap at hfillH
+  unfold weFillVertSpec weFillHeap at hfillV
   dsimp only [extractWallNames]
   sep_step from fhIn with hexH
   subst hk
@@ -317,14 +338,7 @@ private lemma extractWall_stage1b {w : ℕ} {p : Program}
       (A1 := [Assn.list jPtr s.J.encode])
       (A2 := [jStart ↦ s.W_row.joinEdges.length, Assn.list (jStart + 1) s.W_row.joinEdges])
       (A3 := [Assn.block wOutP (wallOutCap n Q), Assn.free (h + sp) s.r])
-      (A4 := [Assn.list cntP (List.replicate nWall 0), Assn.list eP (List.replicate (3 * nWall) 0),
-              Assn.list sdP (List.replicate (3 * nWall) 0), Assn.list cP (List.replicate (3 * nWall) 0),
-              Assn.list joinIdsP (List.replicate maxE 0), Assn.list medP (List.replicate nWall 0),
-              Assn.list a1OffP (List.replicate maxE 0), Assn.list a1LenP (List.replicate maxE 0),
-              Assn.list a2OffP (List.replicate maxE 0), Assn.list a2LenP (List.replicate maxE 0),
-              Assn.list poolP (List.replicate (6 * n) 0), Assn.list locIdP (List.replicate n 0),
-              Assn.block gLocP gLocSz, Assn.block bfsBase (8 * n),
-              curP ↦ 0, curP + 1 ↦ 0, Assn.free incTank0 incSz])
+      (A4 := ewScratchTail h n Q)
       (A5 := [Assn.list wrPtr (encLists s.W_row.branches)])
       (A6 := [Assn.list bPtrs ((List.range s.W_row.branches.length).map (encListsOff wrPtr s.W_row.branches))])
       (A7 := [Assn.list boP boOut])
@@ -496,25 +510,7 @@ theorem extractWall_meets {w : ℕ} {p : Program}
   subst hnW_eq
   sep_step with hmE_eq -- maxE
   subst hmE_eq
-  sep_step -- bPtrs
-  sep_step -- tPtrs
-  sep_step -- boP
-  sep_step -- cntP
-  sep_step -- eP
-  sep_step -- sdP
-  sep_step -- cP
-  sep_step -- joinIdsP
-  sep_step -- medP
-  sep_step -- a1OffP
-  sep_step -- a1LenP
-  sep_step -- a2OffP
-  sep_step -- a2LenP
-  sep_step -- poolP
-  sep_step -- locIdP
-  sep_step -- gLocP
-  sep_step -- bfsBase
-  sep_step -- curP
-  sep_step -- incTank0
+  iterate 19 sep_step
   sep_apply we_free_split_free h sp s.r
   sep_apply we_free_split19 h n Q
   subst htPtrs hboP heP hsdP hcP hjoinIdsP hmedP ha1OffP ha1LenP ha2OffP ha2LenP hpoolP hlocIdP hbfsBase hcurP
@@ -530,24 +526,7 @@ theorem extractWall_meets {w : ℕ} {p : Program}
       (A1 := [Assn.list jPtr s.J.encode, Assn.list wrPtr s.W_row.encode, Assn.block wOutP (wallOutCap n Q)])
       (A2 := [Assn.list h (List.replicate (4 * Q * Q) 0),
               Assn.list (h + 4 * Q * Q) (List.replicate (4 * Q * Q) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q) (List.replicate n 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n) (List.replicate (2 * Q * Q) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q) (List.replicate (3 * (2 * Q * Q)) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q)) (List.replicate (3 * (2 * Q * Q)) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q)) (List.replicate (3 * (2 * Q * Q)) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q)) (List.replicate (3 * Q * Q) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q) (List.replicate (2 * Q * Q) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q) (List.replicate (3 * Q * Q) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q) (List.replicate (3 * Q * Q) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q) (List.replicate (3 * Q * Q) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q) (List.replicate (3 * Q * Q) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q) (List.replicate (6 * n) 0),
-              Assn.list (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 6 * n) (List.replicate n 0),
-              Assn.block (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 6 * n + n) (2 + 2 * n),
-              Assn.block (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 6 * n + n + (2 + 2 * n)) (8 * n),
-              h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 6 * n + n + (2 + 2 * n) + 8 * n ↦ 0,
-              h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 6 * n + n + (2 + 2 * n) + 8 * n + 1 ↦ 0,
-              Assn.free (h + 4 * Q * Q + 4 * Q * Q + n + 2 * Q * Q + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * (2 * Q * Q) + 3 * Q * Q + 2 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 3 * Q * Q + 6 * n + n + (2 + 2 * n) + 8 * n + 2) (5 * n + 2 * Q * Q)])
+              Assn.list (h + 4 * Q * Q + 4 * Q * Q) (List.replicate n 0)] ++ ewScratchTail h n Q)
       (A3 := [Assn.free (h + sp) s.r]))
     (extractWall_stage1 hfill hscanB hscanT hfillH hfillV hprocAll hemitW
       hJ hQ hRg hRtop hW hjFit hwrFit hspFit hcapF h6nF h8Q hn1F (by dsimp only [n, Q]; push_cast; wr_omega))
@@ -601,77 +580,32 @@ theorem wallExtractMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} {Kin
     (hinc : Meets w p (idx "incBuild") ((Wram.incBuildSpec w).withCost fun x _ => Kinc * (x.1.size + 1))) :
     Meets w p (idx "extractWall") ((extractWallSpec w).withCost fun s _ =>
       (2 * Kinc + 2000) * s.J.n + (4 * Kinc + 11000) * (s.Q * s.Q) + 1200) := by
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
-  have hmark := weMarkBranch_meets (w := w)
-    (hwe.get (n := "weMarkBranch") (b := fun _ => weMarkBranch) (by simp [wallExtractMod]))
-  have hscanB := weScanBranches_meets
-    (hwe.get (n := "weScanBranches") (b := fun idx => weScanBranches (idx "weMarkBranch"))
-      (by simp [wallExtractMod])) hmark
-  have hscanT := weScanTrees_meets (w := w)
-    (hwe.get (n := "weScanTrees") (b := fun _ => weScanTrees) (by simp [wallExtractMod]))
-  have hcorn := weIsCorner_meets (w := w)
-    (hwe.get (n := "weIsCorner") (b := fun _ => weIsCorner) (by simp [wallExtractMod]))
-  have hrec := weRecordEdge_meets (w := w)
-    (hwe.get (n := "weRecordEdge") (b := fun _ => weRecordEdge) (by simp [wallExtractMod]))
-  have hfhRow := weFillHorizRow_meets
-    (hwe.get (n := "weFillHorizRow") (b := fun idx => weFillHorizRow (idx "weIsCorner")
-      (idx "weRecordEdge")) (by simp [wallExtractMod])) hcorn hrec
-  have hfh := weFillHoriz_meets
-    (hwe.get (n := "weFillHoriz") (b := fun idx => weFillHoriz (idx "weFillHorizRow"))
-      (by simp [wallExtractMod])) hfhRow
-  have hfvRow := weFillVertRow_meets
-    (hwe.get (n := "weFillVertRow") (b := fun idx => weFillVertRow (idx "weIsCorner")
-      (idx "weRecordEdge")) (by simp [wallExtractMod])) hcorn hrec
-  have hfv := weFillVert_meets
-    (hwe.get (n := "weFillVert") (b := fun idx => weFillVert (idx "weFillVertRow"))
-      (by simp [wallExtractMod])) hfvRow
-  have hbl := weBranchBuildLoc_meets (w := w)
-    (hwe.get (n := "weBranchBuildLoc") (b := fun _ => weBranchBuildLoc) (by simp [wallExtractMod]))
-  have hcl := weBranchClearLoc_meets (w := w)
-    (hwe.get (n := "weBranchClearLoc") (b := fun _ => weBranchClearLoc) (by simp [wallExtractMod]))
-  have hrel := weBfsRelax_meets (w := w)
-    (hwe.get (n := "weBfsRelax") (b := fun _ => weBfsRelax) (by simp [wallExtractMod]))
-  have hbfs := weBranchBfs_meets
-    (hwe.get (n := "weBranchBfs") (b := fun idx => weBranchBfs (idx "weBfsRelax"))
-      (by simp [wallExtractMod])) hrel
-  have htm := weTraceMark_meets (w := w)
-    (hwe.get (n := "weTraceMark") (b := fun _ => weTraceMark) (by simp [wallExtractMod]))
-  have httm := weTraceToMark_meets (w := w)
-    (hwe.get (n := "weTraceToMark") (b := fun _ => weTraceToMark) (by simp [wallExtractMod]))
-  have httv := weTraceToVert_meets (w := w)
-    (hwe.get (n := "weTraceToVert") (b := fun _ => weTraceToVert) (by simp [wallExtractMod]))
-  have hcopy := weCopyArmFlat_meets (w := w)
-    (hwe.get (n := "weCopyArmFlat") (b := fun _ => weCopyArmFlat) (by simp [wallExtractMod]))
-  have hstore := weStoreArm_meets
-    (hwe.get (n := "weStoreArm") (b := fun idx => weStoreArm (idx "weCopyArmFlat"))
-      (by simp [wallExtractMod])) hcopy
-  have hdeg2 := weBranchDeg2_meets
-    (hwe.get (n := "weBranchDeg2") (b := fun idx => weBranchDeg2 (idx "weTraceToVert")
-      (idx "weStoreArm")) (by simp [wallExtractMod])) httv hstore
-  have hdeg3 := weBranchDeg3_meets
-    (hwe.get (n := "weBranchDeg3") (b := fun idx => weBranchDeg3 (idx "fill")
-      (idx "weTraceMark") (idx "weTraceToMark") (idx "weTraceToVert") (idx "weStoreArm"))
-      (by simp [wallExtractMod])) hfill htm httm httv hstore
-  have hdeg23 := weProcessBranchDeg23_meets
-    (hwe.get (n := "weProcessBranchDeg23") (b := fun idx => weProcessBranchDeg23
-      (idx "weBranchBuildLoc") (idx "incBuild") (idx "weBranchBfs")
-      (idx "weBranchDeg2") (idx "weBranchDeg3") (idx "weBranchClearLoc"))
-      (by simp [wallExtractMod])) hbl hinc hbfs hdeg2 hdeg3 hcl
-  have hone := weProcessOneBranch_meets
-    (hwe.get (n := "weProcessOneBranch") (b := fun idx => weProcessOneBranch
-      (idx "weStoreArm") (idx "weProcessBranchDeg23")) (by simp [wallExtractMod])) hstore hdeg23
-  have hall := weProcessAllBranches_meets
-    (hwe.get (n := "weProcessAllBranches") (b := fun idx => weProcessAllBranches
-      (idx "weProcessOneBranch")) (by simp [wallExtractMod])) hone
-  have hem1 := weEmitOnePath_meets (w := w)
-    (hwe.get (n := "weEmitOnePath") (b := fun _ => weEmitOnePath) (by simp [wallExtractMod]))
-  have hemW := weEmitWall_meets
-    (hwe.get (n := "weEmitWall") (b := fun idx => weEmitWall (idx "weEmitOnePath"))
-      (by simp [wallExtractMod])) hem1
-  exact extractWall_meets
-    (hwe.get (n := "extractWall") (b := fun idx => extractWall (idx "fill")
-      (idx "weScanBranches") (idx "weScanTrees") (idx "weFillHoriz") (idx "weFillVert")
-      (idx "weProcessAllBranches") (idx "weEmitWall")) (by simp [wallExtractMod]))
-    hfill hscanB hscanT hfh hfv hall hemW
+  have hfill := fill_meets (w := w) (get_proc harr "fill")
+  have hmark := weMarkBranch_meets (w := w) (get_proc hwe "weMarkBranch")
+  have hscanB := weScanBranches_meets (get_proc hwe "weScanBranches") hmark
+  have hscanT := weScanTrees_meets (w := w) (get_proc hwe "weScanTrees")
+  have hcorn := weIsCorner_meets (w := w) (get_proc hwe "weIsCorner")
+  have hrec := weRecordEdge_meets (w := w) (get_proc hwe "weRecordEdge")
+  have hfh := weFillHoriz_meets (get_proc hwe "weFillHoriz")
+    (weFillHorizRow_meets (get_proc hwe "weFillHorizRow") hcorn hrec)
+  have hfv := weFillVert_meets (get_proc hwe "weFillVert")
+    (weFillVertRow_meets (get_proc hwe "weFillVertRow") hcorn hrec)
+  have hbl := weBranchBuildLoc_meets (w := w) (get_proc hwe "weBranchBuildLoc")
+  have hcl := weBranchClearLoc_meets (w := w) (get_proc hwe "weBranchClearLoc")
+  have hbfs := weBranchBfs_meets (get_proc hwe "weBranchBfs")
+    (weBfsRelax_meets (w := w) (get_proc hwe "weBfsRelax"))
+  have htm := weTraceMark_meets (w := w) (get_proc hwe "weTraceMark")
+  have httm := weTraceToMark_meets (w := w) (get_proc hwe "weTraceToMark")
+  have httv := weTraceToVert_meets (w := w) (get_proc hwe "weTraceToVert")
+  have hstore := weStoreArm_meets (get_proc hwe "weStoreArm")
+    (weCopyArmFlat_meets (w := w) (get_proc hwe "weCopyArmFlat"))
+  have hdeg2 := weBranchDeg2_meets (get_proc hwe "weBranchDeg2") httv hstore
+  have hdeg3 := weBranchDeg3_meets (get_proc hwe "weBranchDeg3") hfill htm httm httv hstore
+  have hdeg23 := weProcessBranchDeg23_meets (get_proc hwe "weProcessBranchDeg23") hbl hinc hbfs hdeg2 hdeg3 hcl
+  have hall := weProcessAllBranches_meets (get_proc hwe "weProcessAllBranches")
+    (weProcessOneBranch_meets (get_proc hwe "weProcessOneBranch") hstore hdeg23)
+  have hemW := weEmitWall_meets (get_proc hwe "weEmitWall")
+    (weEmitOnePath_meets (w := w) (get_proc hwe "weEmitOnePath"))
+  exact extractWall_meets (get_proc hwe "extractWall") hfill hscanB hscanT hfh hfv hall hemW
 
 end MinorDecomp

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramShallowRound
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Outer Shallow Binary TD Driver (`[BH98, Lemma 2.2]`)

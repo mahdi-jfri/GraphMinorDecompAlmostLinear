@@ -11,6 +11,7 @@ import all MinorDecomp.Nest.BandAlgoRectCutMath
 import all MinorDecomp.Nest.StripRect
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Kind-Independent Rectangle Certification (`BandAlgoStripRectCert`)

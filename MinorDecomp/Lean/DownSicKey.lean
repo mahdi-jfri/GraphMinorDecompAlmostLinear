@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalSearchPrimalMath
 public import MinorDecomp.Lean.HGraphOps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The keys of the hyperedges (for Lemma 9.2)

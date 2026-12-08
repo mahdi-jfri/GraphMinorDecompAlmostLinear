@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SmallLeanStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The least `(t₁, t₂)`-adhesion (for Lemma 15.22)

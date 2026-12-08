@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.SmallAdhesionBfsMath
 public import MinorDecomp.Lean.SBDContractHelpers
 public import MinorDecomp.Lean.SBDSplitHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The hyperedges of a torso below its parent (Lemma 9.9)

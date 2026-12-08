@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131RunPhases12
 public import MinorDecomp.Wall.Lemma131Phase3Trace
 public import MinorDecomp.Wall.Lemma131Phase3Sph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-3A Glue Coordinators (Tracing, Sphere Peel, and Sphere Edges) for Lemma 13.1

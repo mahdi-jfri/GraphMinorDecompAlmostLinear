@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoEscapeWalk
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Constructing escape-path witnesses from simple walks

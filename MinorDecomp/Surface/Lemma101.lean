@@ -9,6 +9,7 @@ public import MinorDecomp.Surface.Lemma101Sizes
 import MinorDecomp.Bridge.Wagner
 import MinorDecomp.Drivers.SmallDecompExistence
 import MinorDecomp.Grid.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.1

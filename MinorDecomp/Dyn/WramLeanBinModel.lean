@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramLeanBinBridge
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Binarized Tree Model — Inner Fold Invariant (`binNodeFold_preserves`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Subset-Odometer and Target-Candidate Theory for `WramClosureAut`

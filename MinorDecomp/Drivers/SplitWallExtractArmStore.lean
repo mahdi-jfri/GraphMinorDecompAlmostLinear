@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.SplitWallExtractFill
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Branch arm storage and degree-2/3 extraction (`SplitWallExtractBranches`)

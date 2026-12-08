@@ -6,6 +6,8 @@ import MinorDecomp.Nest.TwoHoleDiskBuild
 import MinorDecomp.Nest.SphereSplitHost
 import MinorDecomp.Nest.PlanarSplitHelpers
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Planar Band Traced Spheres and Two-Hole Host (`AA^R`, Lemma 10.7)

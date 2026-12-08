@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Surface.SurfaceProg
 public import MinorDecomp.Surface.BoundsAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The budget of the program of Lemma 10.1 is almost linear

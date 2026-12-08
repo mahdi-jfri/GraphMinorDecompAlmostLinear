@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoInnerPathLabels
 public import MinorDecomp.Wall.FlatTransAlgoRingLabelMeaning
 public import MinorDecomp.Wall.FlatTransAlgoInnerColumns
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Full inner-column labels for GSW Lemma 7.1

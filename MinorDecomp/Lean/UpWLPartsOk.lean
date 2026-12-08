@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.UpWLLemma101
 public import MinorDecomp.Lean.UpWL
 import MinorDecomp.Lean.UpWLStore
 import MinorDecomp.Lean.DownWLTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The parts of Case 2.2 from Lemmas 10.1 and 10.2

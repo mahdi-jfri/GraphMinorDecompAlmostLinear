@@ -5,6 +5,7 @@ public import MinorDecomp.Wall.Lemma106
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Restricting Orthogonal Radial Paths, Linkages, and Planar Families at `C_g`

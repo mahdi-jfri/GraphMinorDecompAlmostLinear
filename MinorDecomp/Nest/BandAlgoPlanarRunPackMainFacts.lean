@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunMainFootprintBase
 public import Mathlib.Computability.Partrec
 import MinorDecomp.Nest.BandAlgoPlanarCertMain
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Facts for the Stage (f) Wrapper (`BandAlgoPlanarRunPackMainFacts`)

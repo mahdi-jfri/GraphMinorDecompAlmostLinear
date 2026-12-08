@@ -6,8 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunCropRing2
 public import MinorDecomp.Nest.BandAlgoCropMain
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Peel & Compact Sub-Procedures (`BandAlgoLetterHandleRunCropPeel`)
@@ -269,7 +271,7 @@ private lemma list_pad_le_block_peel (p len k : ℕ) (xs : List ℕ) (hl : xs.le
     _ = Assn.block p len := by
         rw [← Assn.block_add, Nat.add_sub_cancel' hk]
 
-set_option maxHeartbeats 2400000 in
+set_option maxHeartbeats 1500000 in
 public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
     {fn bandCrop : ℕ}
     (hp : p.procs[fn]? = some (lhRunCropPeelBand bandCrop))
@@ -284,23 +286,30 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
   dsimp only [lhRunCropPeelBandSpec, Spec.withCost, lhRunCropPeelBandCost] at *
   have hΓ_cyc := hf.hCrop.2.1
   have hΓ_pos := hf.hCrop.2.2.1
-  have hrc_Γ := hf.hCrop.2.2.2.2.1
-  have hrc_Ω := hf.hCrop.2.2.2.2.2.1
-  have hrc_sideOut := hf.hCrop.2.2.2.2.2.2.2.2.1
-  have hrc_vMask := hf.hCrop.2.2.2.2.2.2.2.2.2.1
-  have hrc_eMask := hf.hCrop.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_mCI0Old := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_Mout := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_Sg := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_kV := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_kE := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_b0 := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_mCI0 := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hFam0 := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 0
-  have hrc_outerOut := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hrc_holeOut := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hkeptE_ok := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have hΩ_ok := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have hc4 := hf.hCrop.2.2.2.2
+  have hrc_Γ := hc4.1
+  have hrc_Ω := hc4.2.1
+  have hc8 := hc4.2.2.2.2
+  have hrc_sideOut := hc8.1
+  have hrc_vMask := hc8.2.1
+  have hrc_eMask := hc8.2.2.1
+  have hrc_mCI0Old := hc8.2.2.2.1
+  have hc12 := hc8.2.2.2.2
+  have hrc_Mout := hc12.1
+  have hrc_Sg := hc12.2.2.1
+  have hrc_kV := hc12.2.2.2.1
+  have hc16 := hc12.2.2.2.2
+  have hrc_kE := hc16.1
+  have hrc_b0 := hc16.2.2.2.1
+  have hc20 := hc16.2.2.2.2
+  have hrc_mCI0 := hc20.1
+  have hFam0 := hc20.2.2.1 0
+  have hc24 := hc20.2.2.2.2
+  have hrc_outerOut := hc24.2.1
+  have hrc_holeOut := hc24.2.2.1
+  have hkeptE_ok := hc24.2.2.2.1
+  have hΩ_ok := hc24.2.2.2.2.1
+  clear hc4 hc8 hc12 hc16 hc20 hc24
   generalize hcr_def : letterHandleCropDet idx = cr at *
   generalize hrc_def : cr.ring = rc at *
   clear hcr_def hrc_def
@@ -316,7 +325,10 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
   let Γ_g_fin := alignCycleBySideDet idx.T.map.toMap Γ_dir (lcSideMaskDet idx.T.map.toMap F_g idx.T.centerFlag)
   have hr2 := hf.hr2
   have hw2 : 2 < 2 ^ w := by wr_omega
-  -- Read xFA, xLA, yFA, yLA from pPts
+  refine se_abstract_post fun Q' hQ => ?_
+  -- Read xFA, xLA, yFA, yLA from pPts over 2 atoms (1-bool short mask).
+  refine se_hide_mask [true] fun H0 hH0 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH0 ⊢
   sep_step; subst xFA
   sep_step; subst xLA
   sep_step; subst yFA
@@ -329,6 +341,9 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
     rw [List.getElem_map, List.getElem_range, hrc_b0]
   rw [hpts_get 0 (by simp; wr_omega), hpts_get (idx.r - 1) (by simp; wr_omega),
     hpts_get (2 * idx.r) (by simp; wr_omega), hpts_get (3 * idx.r - 1) (by simp; wr_omega)]
+  clear hpts_get
+  refine se_unpack_idx 1 rfl hH0 ?_; clear hH0
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   -- Prepare bandCrop side conditions
   have hΓ_len : Γ_g_fin.length = rc.Ω_g.length := by rw [hrc_Ω, List.length_map]
   have hM_val := hf.hM_val
@@ -341,18 +356,17 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
       rc.vMask_g.getD (idx.S.graph.edge ⟨e, h⟩).1 0 ≠ 0 ∧
       rc.vMask_g.getD (idx.S.graph.edge ⟨e, h⟩).2 0 ≠ 0 := by
     rw [← hrc_kE]; exact hkeptE_ok
+  have hX0 : lhRayX idx.r 0 0 = 0 := by simp [lhRayX]
+  have hXL : lhRayX idx.r 0 (idx.r - 1) = idx.r - 1 := by simp [lhRayX]
+  have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; wr_omega
+  have hYL : lhRayY idx.r 0 0 = 3 * idx.r - 1 := by simp [lhRayY]
   have hFam0_idx : (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt 0))).idxOf (pt (idx.r - 1)) <
       (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt 0))).idxOf (pt (2 * idx.r)) ∧
       (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt 0))).idxOf (pt (2 * idx.r)) <
       (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt 0))).idxOf (pt (3 * idx.r - 1)) ∧
       (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt 0))).idxOf (pt (3 * idx.r - 1)) <
       (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt 0))).length := by
-    have h := hFam0.2.2.1
-    have hX0 : lhRayX idx.r 0 0 = 0 := by simp [lhRayX]
-    have hXL : lhRayX idx.r 0 (idx.r - 1) = idx.r - 1 := by simp [lhRayX]
-    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; wr_omega
-    have hYL : lhRayY idx.r 0 0 = 3 * idx.r - 1 := by simp [lhRayY]
-    simpa only [hX0, hXL, hYF, hYL] using h
+    simpa only [hX0, hXL, hYF, hYL] using hFam0.2.2.1
   have hixL := hFam0_idx.1
   have hiyF := hFam0_idx.2.1
   have hiyL := hFam0_idx.2.2
@@ -393,20 +407,10 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
     rw [hrc_kE]; unfold ascCompactList; exact le_trans (List.length_filter_le _ _) (by simp [m])
   have hXA_eq : (cropBanksDet rc.Ω_g (pt 0) (pt (idx.r - 1)) (pt (2 * idx.r))
       (pt (3 * idx.r - 1))).1.map rc.keptV.idxOf = cr.X_sub 0 := by
-    have h := hFam0.1
-    have hX0 : lhRayX idx.r 0 0 = 0 := by simp [lhRayX]
-    have hXL : lhRayX idx.r 0 (idx.r - 1) = idx.r - 1 := by simp [lhRayX]
-    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; wr_omega
-    have hYL : lhRayY idx.r 0 0 = 3 * idx.r - 1 := by simp [lhRayY]
-    simpa only [hX0, hXL, hYF, hYL] using h.symm
+    simpa only [hX0, hXL, hYF, hYL] using hFam0.1.symm
   have hYA_eq : (cropBanksDet rc.Ω_g (pt 0) (pt (idx.r - 1)) (pt (2 * idx.r))
       (pt (3 * idx.r - 1))).2.map rc.keptV.idxOf = cr.Y_sub 0 := by
-    have h := hFam0.2.1
-    have hX0 : lhRayX idx.r 0 0 = 0 := by simp [lhRayX]
-    have hXL : lhRayX idx.r 0 (idx.r - 1) = idx.r - 1 := by simp [lhRayX]
-    have hYF : lhRayY idx.r 0 (idx.r - 1) = 2 * idx.r := by simp [lhRayY]; wr_omega
-    have hYL : lhRayY idx.r 0 0 = 3 * idx.r - 1 := by simp [lhRayY]
-    simpa only [hX0, hXL, hYF, hYL] using h.symm
+    simpa only [hX0, hXL, hYF, hYL] using hFam0.2.1.symm
   have hLrotL : (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt 0))).length = rc.Ω_g.length := List.length_rotate ..
   have hXA_le : (cr.X_sub 0).length ≤ rc.Ω_g.length := by
     rw [← hXA_eq, List.length_map]; unfold cropBanksDet; dsimp only
@@ -461,12 +465,13 @@ public theorem lhRunCropPeelBand_meets {w : ℕ} {p : Program}
       cropCompactGraphCost m + cropMapIdxSliceCost rc.Ω_g.length +
       cropExtractBanksCost rc.Ω_g.length + cropPullVertMaskCost n + 400 := by
     dsimp only [bandCropCost]; rw [hΓ_len]
-  have hfOut_eq : fOut = rc.M_out.F := by rw [← hM'_eq]; assumption
+  have hfOut_eq : fOut = rc.M_out.F := by rwa [← hM'_eq]
   have hvInv_ok : ∀ v < idx.S.graph.n, rc.vMask_g.getD v 0 ≠ 0 → vInv.getD v 0 = rc.keptV.idxOf v := by
-    rw [hrc_kV]; assumption
+    rwa [hrc_kV]
   have heInv_ok : ∀ e < idx.S.graph.m, rc.eMask_g.getD e 0 ≠ 0 → eInv.getD e 0 = rc.keptE.idxOf e := by
-    rw [hrc_kE]; assumption
+    rwa [hrc_kE]
   dsimp only [FT, n, m] at hCostBC hFout_le hkV_le hkE_le hXA_le hYA_le hside_iff hCycAL hCycAPos hf0_lt hhole_eq houter_eq hKeptFL hLabEnc_eq
+  rw [hQ]
   sep_step
 
 /-! ## 3. `lhRunCropPeelFinish`: Exact `nodeMapLabEnc M_out` and `[outer_out, hole_out]` -/

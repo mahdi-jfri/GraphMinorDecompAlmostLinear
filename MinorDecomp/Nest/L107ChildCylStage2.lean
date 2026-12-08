@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildCylStageSpecs
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Proof of Child Cylinder Core Stage 2 (`L107ChildCylStage2`)

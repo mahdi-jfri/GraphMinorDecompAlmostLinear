@@ -5,6 +5,7 @@ public import MinorDecomp.Maps.Surfaces
 public import MinorDecomp.Nest.DiskPaste
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Surface skeletons and rectangle installation for Lemma 10.7 (`lem:band-step`)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Grid.ApexGridTree
 public import MinorDecomp.Wram.Module
 public import WordRAM.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2 emission and linked Word-RAM program for `[KPS, Lemma 5.7]`

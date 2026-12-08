@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Dynamic Word-RAM hypergraph deletion and boundary computation (Korhonen, Lemmas 3.9–3.10)

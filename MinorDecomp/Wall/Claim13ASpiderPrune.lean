@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Claim13ASpiderCore
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Spider-Forest Coverage & Local-Minimality Pruning (`Claim13ASpiderPrune`)

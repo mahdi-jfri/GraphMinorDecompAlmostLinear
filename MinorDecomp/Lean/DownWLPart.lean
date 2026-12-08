@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownWLPartTest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The program of Lemma 9.6

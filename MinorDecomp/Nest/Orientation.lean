@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Claim10A
 public import MinorDecomp.Maps.Surfaces
 public import MinorDecomp.Crooked.CyclicOrder
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere orientation and cyclic-order preservation across an annulus

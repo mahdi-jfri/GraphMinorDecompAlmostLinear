@@ -7,6 +7,7 @@ public import MinorDecomp.Wall.FlatTransAlgoTransactionContacts
 public import MinorDecomp.Wall.FlatTransAlgoMaskPrefix
 public import WordRAM.Std.Array
 import MinorDecomp.Wall.FlatTransAlgoOrientEncoded
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time Word-RAM helpers for two-pass jump elimination

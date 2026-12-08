@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertRing
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Cycle Part 2: Trace `C_g`, Radial Path Scan, and Orient-Align

@@ -10,6 +10,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.Fintype.Perm
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Rerouting crosses onto prescribed radial paths (`[GSW, Lemma 3.5]`)

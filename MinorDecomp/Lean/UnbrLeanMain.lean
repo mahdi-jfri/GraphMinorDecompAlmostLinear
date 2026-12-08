@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanLoop
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Lemma 15.12 as a program
@@ -155,16 +157,16 @@ theorem lpMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^
   have hfind := wsFindMod_meets (w := w) hws
   have hcut := alCutMod_meets hw harr hstk hinc hfl hal
   have hinit := lpInit_meets (w := w)
-    (hp.get (n := "lpInit") (b := fun _ => lpInit) (by simp [lpMod]))
+    (hp.get (n := "lpInit") (b := fun _ => lpInit) (by first | mem_step | simp [lpMod]))
   have hmarks := lpMarkS_meets (w := w)
-    (hp.get (n := "lpMarkS") (b := fun _ => lpMarkS) (by simp [lpMod]))
+    (hp.get (n := "lpMarkS") (b := fun _ => lpMarkS) (by first | mem_step | simp [lpMod]))
   have happly := lpApplyX_meets (w := w)
-    (hp.get (n := "lpApplyX") (b := fun _ => lpApplyX) (by simp [lpMod]))
+    (hp.get (n := "lpApplyX") (b := fun _ => lpApplyX) (by first | mem_step | simp [lpMod]))
   have hloop := lpLoop_meets
     (hp.get (n := "lpLoop") (b := fun idx => lpLoop (idx "wsFind") (idx "alCut") (idx "lpMarkS")
-      (idx "lpApplyX")) (by simp [lpMod])) hfind hcut hmarks happly
+      (idx "lpApplyX")) (by first | mem_step | simp [lpMod])) hfind hcut hmarks happly
   exact lpMain_meets
     (hp.get (n := "lpMain") (b := fun idx => lpMain (idx "lpInit") (idx "lpLoop"))
-      (by simp [lpMod])) hinit hloop
+      (by first | mem_step | simp [lpMod])) hinit hloop
 
 end MinorDecomp

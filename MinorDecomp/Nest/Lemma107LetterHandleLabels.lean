@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleCuts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The labels of the cycle skeleton of a handle band

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108PreSide
 public import MinorDecomp.Nest.Lemma108LegsMath
 public import MinorDecomp.Nest.Lemma108SideW
 public import MinorDecomp.Flow.Corollaries
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The words of the separation step, as mathematics (a step of `splitEntry`)

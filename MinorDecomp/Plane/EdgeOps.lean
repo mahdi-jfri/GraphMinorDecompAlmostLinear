@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Maps.Surfaces
 import Mathlib.Data.Fintype.Card
 import Mathlib.Logic.Equiv.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deleting and contracting one edge in a closed map
@@ -190,6 +191,13 @@ public theorem deleteEdgeEquiv_t1_of_not_sameEdge (M : Map) (x : Fin M.F)
     (M.deleteEdgeEquiv x ((M.deleteEdge x).t1 z)).1 = M.t1 (M.deleteEdgeEquiv x z).1 := by
   rw [deleteEdgeEquiv_t1]
   simp [delT1Aux, h]
+
+/-- When `M.t1 z` does not lie on the contracted edge `x`, `contractEdge` leaves `t1` unchanged at `z`. -/
+public theorem contractEdgeEquiv_t1_of_not_sameEdge (M : Map) (x : Fin M.F)
+    (z : Fin (M.contractEdge x).F)
+    (h : ¬ M.SameEdge x (M.t1 (M.contractEdgeEquiv x z).1)) :
+    (M.contractEdgeEquiv x ((M.contractEdge x).t1 z)).1 = M.t1 (M.contractEdgeEquiv x z).1 :=
+  deleteEdgeEquiv_t1_of_not_sameEdge M.dual x z (fun hd => h (M.dual_sameEdge_iff.mp hd))
 
 /-! ## Core properties of `delT1Aux` -/
 
@@ -772,6 +780,153 @@ theorem card_vStep_deleteEdge_of_t1_eq_t2 {M : Map} (hM : M.IsClosed) (x : Fin M
 
 end
 
+/-! ## Shared helpers for edge deletion cases -/
+
+private theorem deleteEdge_fStep_outside {M : Map} (hM : M.IsClosed) (x : Fin M.F)
+    {u v : Fin M.F} (hw : Relation.EqvGen M.fStep u v)
+    (h1 : ¬ M.SameFace x u) (h2 : ¬ M.SameFace (M.t2 x) u)
+    (hu : ¬ M.SameEdge x u) (hv : ¬ M.SameEdge x v) :
+    Relation.EqvGen (M.deleteEdge x).fStep
+      ((M.deleteEdgeEquiv x).symm ⟨u, hu⟩) ((M.deleteEdgeEquiv x).symm ⟨v, hv⟩) := by
+  let e := M.deleteEdgeEquiv x
+  induction hw with
+  | refl _ => exact Relation.EqvGen.refl _
+  | symm c d hcd ih =>
+    exact (ih (fun h => h1 (h.trans (Quot.eqvGen_sound hcd)))
+      (fun h => h2 (h.trans (Quot.eqvGen_sound hcd))) hv hu).symm
+  | trans c d g hcd _ ih1 ih2 =>
+    have hd1 : ¬ M.SameFace x d := fun h => h1 (h.trans (Quot.eqvGen_sound hcd).symm)
+    have hd2 : ¬ M.SameFace (M.t2 x) d := fun h => h2 (h.trans (Quot.eqvGen_sound hcd).symm)
+    have hdR : ¬ M.SameEdge x d := fun hs => by
+      rcases (M.sameEdge_iff hM).mp hs with hd' | hd' | hd' | hd'
+      · rw [hd'] at hd1; exact hd1 (M.sameFace_refl x)
+      · rw [hd'] at hd1; exact hd1 (M.sameFace_t0 x)
+      · rw [hd'] at hd2; exact hd2 (M.sameFace_refl _)
+      · rw [hd'] at hd2; exact hd2 (M.sameFace_t0 _)
+    exact Relation.EqvGen.trans _ _ _ (ih1 h1 h2 hu hdR) (ih2 hd1 hd2 hdR hv)
+  | rel c d hcd =>
+    rcases hcd with rfl | rfl
+    · have hEq : (M.deleteEdge x).t0 (e.symm ⟨c, hu⟩) = e.symm ⟨M.t0 c, hv⟩ :=
+        e.injective (Subtype.ext (by rw [deleteEdgeEquiv_t0]; simp [e]))
+      exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
+    · have hEq : (M.deleteEdge x).t1 (e.symm ⟨c, hu⟩) = e.symm ⟨M.t1 c, hv⟩ :=
+        e.injective (Subtype.ext (by
+          rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
+          exact delT1Aux_eq_step1 x ⟨c, hu⟩ hv))
+      exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
+
+private theorem deleteEdge_isClosed_of_t1_rel {M : Map} (hM : M.IsClosed) (x : Fin M.F)
+    (hE2 : 2 ≤ Nat.card (Quot M.eStep)) (y : M.EdgeCompl x)
+    (ht1 : ∀ (g : Fin M.F → Fin (M.deleteEdge x).F),
+      (∀ w, M.SameEdge x w → g w = (M.deleteEdgeEquiv x).symm y) →
+      (∀ w (hw : ¬ M.SameEdge x w), g w = (M.deleteEdgeEquiv x).symm ⟨w, hw⟩) →
+      ∀ u, M.SameEdge x u → Relation.EqvGen (M.deleteEdge x).step (g u) (g (M.t1 u))) :
+    (M.deleteEdge x).IsClosed := by
+  classical
+  let M' := M.deleteEdge x
+  let e := M.deleteEdgeEquiv x
+  let g : Fin M.F → Fin M'.F := fun w => if hw : M.SameEdge x w then e.symm y else e.symm ⟨w, hw⟩
+  have hg_R : ∀ z : Fin M'.F, g (e z).1 = z := fun z => by simp [g, (e z).2]
+  have hg_se : ∀ w, M.SameEdge x w → g w = e.symm y := fun w hw => by simp only [g, hw, ↓reduceDIte]
+  have hg_not_se : ∀ w (hw : ¬ M.SameEdge x w), g w = e.symm ⟨w, hw⟩ := fun w hw => by simp only [g, hw, ↓reduceDIte]
+  rw [deleteEdge_isClosed_iff_connected hM x hE2]
+  intro a b; rw [← hg_R a, ← hg_R b]
+  refine eqvGen_map_eqvGen g (fun u v huv => ?_) (hM.connected (e a).1 (e b).1)
+  rcases huv with rfl | rfl | rfl
+  · by_cases hu : M.SameEdge x u
+    · rw [hg_se u hu, hg_se _ (hu.trans (M.sameEdge_t0 u))]; exact Relation.EqvGen.refl _
+    · have hu0 : ¬ M.SameEdge x (M.t0 u) := fun h => hu (h.trans (M.sameEdge_t0 u).symm)
+      rw [hg_not_se u hu, hg_not_se _ hu0]
+      have hEq : M'.t0 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t0 u, hu0⟩ :=
+        e.injective (Subtype.ext (by rw [deleteEdgeEquiv_t0]; simp [e]))
+      exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
+  · by_cases hu : M.SameEdge x u
+    · exact ht1 g hg_se hg_not_se u hu
+    · by_cases hu1 : M.SameEdge x (M.t1 u)
+      · have h := (ht1 g hg_se hg_not_se (M.t1 u) hu1).symm; rwa [hM.t1_t1] at h
+      · rw [hg_not_se u hu, hg_not_se _ hu1]
+        have hEq : M'.t1 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t1 u, hu1⟩ :=
+          e.injective (Subtype.ext (by
+            rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
+            exact delT1Aux_eq_step1 x ⟨u, hu⟩ hu1))
+        exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl hEq.symm))
+  · by_cases hu : M.SameEdge x u
+    · rw [hg_se u hu, hg_se _ (hu.trans (M.sameEdge_t2 u))]; exact Relation.EqvGen.refl _
+    · have hu2 : ¬ M.SameEdge x (M.t2 u) := fun h => hu (h.trans (M.sameEdge_t2 u).symm)
+      rw [hg_not_se u hu, hg_not_se _ hu2]
+      have hEq : M'.t2 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t2 u, hu2⟩ :=
+        e.injective (Subtype.ext (by rw [deleteEdgeEquiv_t2]; simp [e]))
+      exact Relation.EqvGen.rel _ _ (Or.inr (Or.inr hEq.symm))
+
+private theorem isOrientable_of_deleteEdge_color {M : Map} (hM : M.IsClosed) (x : Fin M.F)
+    (c' : Fin (M.deleteEdge x).F → Bool)
+    (hc' : ∀ z, c' ((M.deleteEdge x).t0 z) ≠ c' z ∧
+                c' ((M.deleteEdge x).t1 z) ≠ c' z ∧
+                c' ((M.deleteEdge x).t2 z) ≠ c' z)
+    (c0 : Bool)
+    (ht1 : ∀ (c : Fin M.F → Bool),
+      (∀ p : M.EdgeCompl x, c p.1 = c' ((M.deleteEdgeEquiv x).symm p)) →
+      c x = c0 → c (M.t0 x) = !c0 → c (M.t2 x) = !c0 → c (M.t0 (M.t2 x)) = c0 →
+      c (M.t1 x) ≠ c0 ∧ c (M.t1 (M.t0 x)) ≠ !c0 ∧
+      c (M.t1 (M.t2 x)) ≠ !c0 ∧ c (M.t1 (M.t0 (M.t2 x))) ≠ c0) :
+    M.IsOrientable := by
+  classical
+  let M' := M.deleteEdge x
+  let e := M.deleteEdgeEquiv x
+  let c : Fin M.F → Bool := fun w =>
+    if hw : M.SameEdge x w then if w = x ∨ w = M.t0 (M.t2 x) then c0 else !c0
+    else c' (e.symm ⟨w, hw⟩)
+  have hc_R : ∀ p : M.EdgeCompl x, c p.1 = c' (e.symm p) := fun p => by simp only [c, p.2, ↓reduceDIte]
+  have hcx : c x = c0 := by simp only [c, M.sameEdge_refl x, ↓reduceDIte, true_or, ↓reduceIte]
+  have hct0 : c (M.t0 x) = !c0 := by
+    simp only [c, M.sameEdge_t0 x, ↓reduceDIte, hM.t0_ne x,
+      show M.t0 x ≠ M.t0 (M.t2 x) from fun h => hM.t2_ne x (hM.t0_injective h).symm, or_self, ↓reduceIte]
+  have hct2 : c (M.t2 x) = !c0 := by
+    simp only [c, M.sameEdge_t2 x, ↓reduceDIte, hM.t2_ne x, (hM.t0_ne (M.t2 x)).symm, or_self, ↓reduceIte]
+  have hct02 : c (M.t0 (M.t2 x)) = c0 := by
+    have hse02 : M.SameEdge x (M.t0 (M.t2 x)) := (M.sameEdge_t2 x).trans (M.sameEdge_t0 _)
+    simp only [c, hse02, ↓reduceDIte, or_true, ↓reduceIte]
+  have ht1' := ht1 c hc_R hcx hct0 hct2 hct02
+  have ht1_se : ∀ u, M.SameEdge x u → c (M.t1 u) ≠ c u := fun u hu => by
+    rcases (M.sameEdge_iff hM).mp hu with rfl | rfl | rfl | rfl
+    · rw [hcx]; exact ht1'.1
+    · rw [hct0]; exact ht1'.2.1
+    · rw [hct2]; exact ht1'.2.2.1
+    · rw [hct02]; exact ht1'.2.2.2
+  refine ⟨c, fun w => ?_⟩
+  by_cases hw : M.SameEdge x w
+  · refine ⟨?_, ht1_se w hw, ?_⟩
+    · rcases (M.sameEdge_iff hM).mp hw with rfl | rfl | rfl | rfl
+      · rw [hcx, hct0]; cases c0 <;> decide
+      · rw [hM.t0_t0, hcx, hct0]; cases c0 <;> decide
+      · rw [hct02, hct2]; cases c0 <;> decide
+      · rw [hM.t0_t0, hct2, hct02]; cases c0 <;> decide
+    · rcases (M.sameEdge_iff hM).mp hw with rfl | rfl | rfl | rfl
+      · rw [hct2, hcx]; cases c0 <;> decide
+      · rw [← hM.t0_t2, hct02, hct0]; cases c0 <;> decide
+      · rw [hM.t2_t2, hcx, hct2]; cases c0 <;> decide
+      · rw [show M.t2 (M.t0 (M.t2 x)) = M.t0 x from by rw [hM.t0_t2, hM.t2_t2], hct0, hct02]
+        cases c0 <;> decide
+  · refine ⟨?_, ?_, ?_⟩
+    · have hw0 : ¬ M.SameEdge x (M.t0 w) := fun h => hw (h.trans (M.sameEdge_t0 w).symm)
+      have h0 := (hc' (e.symm ⟨w, hw⟩)).1
+      have hEq : M'.t0 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t0 w, hw0⟩ :=
+        e.injective (Subtype.ext (by rw [deleteEdgeEquiv_t0]; simp [e]))
+      rw [hEq] at h0; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t0 w, hw0⟩]
+    · by_cases hw1 : M.SameEdge x (M.t1 w)
+      · have h := (ht1_se (M.t1 w) hw1).symm; rwa [hM.t1_t1] at h
+      · have h1' := (hc' (e.symm ⟨w, hw⟩)).2.1
+        have hEq : M'.t1 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t1 w, hw1⟩ :=
+          e.injective (Subtype.ext (by
+            rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
+            exact delT1Aux_eq_step1 x ⟨w, hw⟩ hw1))
+        rw [hEq] at h1'; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t1 w, hw1⟩]
+    · have hw2 : ¬ M.SameEdge x (M.t2 w) := fun h => hw (h.trans (M.sameEdge_t2 w).symm)
+      have h2 := (hc' (e.symm ⟨w, hw⟩)).2.2
+      have hEq : M'.t2 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t2 w, hw2⟩ :=
+        e.injective (Subtype.ext (by rw [deleteEdgeEquiv_t2]; simp [e]))
+      rw [hEq] at h2; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t2 w, hw2⟩]
+
 /-! ## Case 1: Deleting a pendant edge -/
 
 private theorem deleteEdge_pendant_core {M : Map} (hM : M.IsClosed) (x : Fin M.F)
@@ -941,77 +1096,16 @@ private theorem deleteEdge_pendant_core {M : Map} (hM : M.IsClosed) (x : Fin M.F
   have hχ' : M'.eulerChar = M.eulerChar := by
     dsimp only [M'] at hF' ⊢; unfold eulerChar; omega
   -- 5. Orientability `M'.IsOrientable ↔ M.IsOrientable`.
-  have horient : M'.IsOrientable ↔ M.IsOrientable := by
-    refine ⟨?_, isOrientable_deleteEdge_of_isOrientable hM x⟩
-    rintro ⟨c', hc'⟩
-    have hne_not : ∀ a b : Bool, a ≠ b → a = !b := by decide
-    have hcy13 : c' (e.symm ⟨y₃, hy3R⟩) ≠ c' (e.symm ⟨y₁, hy1R⟩) := by
-      have h := (hc' (e.symm ⟨y₁, hy1R⟩)).2.1
-      rwa [hy1_y3_t1] at h
-    let c0 := c' (e.symm ⟨y₁, hy1R⟩)
-    let c : Fin M.F → Bool := fun w =>
-      if hw : M.SameEdge x w then
-        if w = x ∨ w = M.t0 (M.t2 x) then c0 else !c0
-      else c' (e.symm ⟨w, hw⟩)
-    have hc_R : ∀ p : M.EdgeCompl x, c p.1 = c' (e.symm p) := fun p => by simp only [c, p.2, ↓reduceDIte]
-    have hcx : c x = c0 := by simp only [c, M.sameEdge_refl x, ↓reduceDIte, true_or, ↓reduceIte]
-    have hct0 : c (M.t0 x) = !c0 := by
-      simp only [c, M.sameEdge_t0 x, ↓reduceDIte, hM.t0_ne x,
-        show M.t0 x ≠ M.t0 (M.t2 x) from fun h => hM.t2_ne x (hM.t0_injective h).symm, or_self, ↓reduceIte]
-    have hct2 : c (M.t2 x) = !c0 := by
-      simp only [c, M.sameEdge_t2 x, ↓reduceDIte, hM.t2_ne x, (hM.t0_ne (M.t2 x)).symm, or_self, ↓reduceIte]
-    have hct02 : c (M.t0 (M.t2 x)) = c0 := by
-      have hse02 : M.SameEdge x (M.t0 (M.t2 x)) := (M.sameEdge_t2 x).trans (M.sameEdge_t0 _)
-      simp only [c, hse02, ↓reduceDIte, or_true, ↓reduceIte]
-    have hcy3 : c y₃ = !c0 := by rw [hc_R ⟨y₃, hy3R⟩]; exact hne_not _ _ hcy13
-    refine ⟨c, fun w => ?_⟩
-    by_cases hw : M.SameEdge x w
-    · rcases (M.sameEdge_iff hM).mp hw with rfl | rfl | rfl | rfl
-      · refine ⟨?_, ?_, ?_⟩
-        · rw [hcx, hct0]; cases c0 <;> decide
-        · rw [hpend, hct2, hcx]; cases c0 <;> decide
-        · rw [hct2, hcx]; cases c0 <;> decide
-      · refine ⟨?_, ?_, ?_⟩
-        · rw [hM.t0_t0, hcx, hct0]; cases c0 <;> decide
-        · rw [hct0, show M.t1 (M.t0 x) = y₁ from rfl, hc_R ⟨y₁, hy1R⟩]
-          change c0 ≠ !c0; cases c0 <;> decide
-        · rw [← hM.t0_t2, hct02, hct0]; cases c0 <;> decide
-      · refine ⟨?_, ?_, ?_⟩
-        · rw [hct02, hct2]; cases c0 <;> decide
-        · rw [hpend2, hcx, hct2]; cases c0 <;> decide
-        · rw [hM.t2_t2, hcx, hct2]; cases c0 <;> decide
-      · refine ⟨?_, ?_, ?_⟩
-        · rw [hM.t0_t0, hct2, hct02]; cases c0 <;> decide
-        · rw [hct02, show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl, hcy3]; cases c0 <;> decide
-        · rw [show M.t2 (M.t0 (M.t2 x)) = M.t0 x from by rw [hM.t0_t2, hM.t2_t2], hct0, hct02]
-          cases c0 <;> decide
-    · refine ⟨?_, ?_, ?_⟩
-      · have hw0 : ¬ M.SameEdge x (M.t0 w) := fun h => hw (h.trans (M.sameEdge_t0 w).symm)
-        have h0 := (hc' (e.symm ⟨w, hw⟩)).1
-        have hEq : M'.t0 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t0 w, hw0⟩ := by
-          apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-        rw [hEq] at h0
-        rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t0 w, hw0⟩]
-      · by_cases h1 : w = y₁
-        · rw [h1, show M.t1 y₁ = M.t0 x from hM.t1_t1 _, hct0, hc_R ⟨y₁, hy1R⟩]
-          change (!c0) ≠ c0; cases c0 <;> decide
-        · by_cases h3 : w = y₃
-          · rw [h3, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _, hct02, hcy3]
-            cases c0 <;> decide
-          · have hw1 : ¬ M.SameEdge x (M.t1 w) := ht1_other ⟨w, hw⟩ h1 h3
-            have h1' := (hc' (e.symm ⟨w, hw⟩)).2.1
-            have hEq : M'.t1 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t1 w, hw1⟩ := by
-              apply e.injective; apply Subtype.ext
-              rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-              exact hdel_other ⟨w, hw⟩ h1 h3
-            rw [hEq] at h1'
-            rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t1 w, hw1⟩]
-      · have hw2 : ¬ M.SameEdge x (M.t2 w) := fun h => hw (h.trans (M.sameEdge_t2 w).symm)
-        have h2 := (hc' (e.symm ⟨w, hw⟩)).2.2
-        have hEq : M'.t2 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t2 w, hw2⟩ := by
-          apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t2]; simp [e]
-        rw [hEq] at h2
-        rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t2 w, hw2⟩]
+  have horient : M'.IsOrientable ↔ M.IsOrientable :=
+    ⟨fun ⟨c', hc'⟩ => isOrientable_of_deleteEdge_color hM x c' hc' (c' (e.symm ⟨y₁, hy1R⟩))
+      fun c hc_R hcx _ hct2 _ => by
+        have hcy13 : c' (e.symm ⟨y₃, hy3R⟩) ≠ c' (e.symm ⟨y₁, hy1R⟩) := by
+          have h := (hc' (e.symm ⟨y₁, hy1R⟩)).2.1; rwa [hy1_y3_t1] at h
+        refine ⟨by rw [hpend, hct2]; cases c' _ <;> decide,
+          by rw [show M.t1 (M.t0 x) = y₁ from rfl, hc_R ⟨y₁, hy1R⟩]; cases c' _ <;> decide,
+          by rw [hpend2, hcx]; cases c' _ <;> decide,
+          by rw [show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl, hc_R ⟨y₃, hy3R⟩]; exact hcy13⟩,
+     isOrientable_deleteEdge_of_isOrientable hM x⟩
   exact ⟨hM'_closed, hsameFace, hF', hχ', horient⟩
 
 /-- Helper: `deleteEdge M (M.t0 x)` and `deleteEdge M (M.t2 x)` are isomorphic to `deleteEdge M x`
@@ -1113,6 +1207,56 @@ private theorem face_remove_t0_pair {M : Map} (hM : M.IsClosed) (x : Fin M.F)
   intro S sStep h1S h2S
   refine ⟨fun z hz => hd.1 z (dual_sameVertex_iff.mpr hz), hd.2⟩
 
+private theorem deleteEdge_face_conn_of_remove_t0 {M : Map} (hM : M.IsClosed) (x z0 : Fin M.F)
+    (hse0 : M.SameEdge x z0) (hnm : M.t1 z0 ≠ M.t0 z0)
+    (hyR : ¬ M.SameEdge x (M.t1 z0))
+    (hnot_se : ∀ z : Fin M.F, M.SameFace z0 z → z ≠ z0 → z ≠ M.t0 z0 → ¬ M.SameEdge x z)
+    (p : M.EdgeCompl x) (hp : M.SameFace z0 p.1) :
+    Relation.EqvGen (M.deleteEdge x).fStep
+      ((M.deleteEdgeEquiv x).symm p) ((M.deleteEdgeEquiv x).symm ⟨M.t1 z0, hyR⟩) := by
+  classical
+  let M' := M.deleteEdge x
+  let e := M.deleteEdgeEquiv x
+  have hfr := face_remove_t0_pair hM z0 hnm
+  have hpS : p.1 ≠ z0 ∧ p.1 ≠ M.t0 z0 :=
+    ⟨fun h => p.2 (h ▸ hse0), fun h => p.2 (h ▸ hse0.trans (M.sameEdge_t0 _))⟩
+  have hrel := hfr.1 ⟨p.1, hpS⟩ hp
+  let f : { z : Fin M.F // z ≠ z0 ∧ z ≠ M.t0 z0 } → Fin M'.F := fun q =>
+    if hq : M.SameEdge x q.1 then e.symm ⟨M.t1 z0, hyR⟩ else e.symm ⟨q.1, hq⟩
+  have hf_R : ∀ q : { z : Fin M.F // z ≠ z0 ∧ z ≠ M.t0 z0 },
+      ∀ hq : ¬ M.SameEdge x q.1, f q = e.symm ⟨q.1, hq⟩ := fun q hq => by simp [f, hq]
+  have hstep_f : ∀ a b : { z : Fin M.F // z ≠ z0 ∧ z ≠ M.t0 z0 },
+      Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t0 u.1) a b → M.SameFace a.1 b.1 :=
+    fun a b h => eqvGen_cls_eq (fun (q : { z : Fin M.F // z ≠ z0 ∧ z ≠ M.t0 z0 }) => Quot.mk M.fStep q.1)
+      (fun c d hcd => by rcases hcd with h1 | h1 <;> rw [h1]; exact M.sameFace_t1 c.1; exact M.sameFace_t0 c.1) h
+  have hwalk : ∀ a b : { z : Fin M.F // z ≠ z0 ∧ z ≠ M.t0 z0 },
+      Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t0 u.1) a b →
+      M.SameFace z0 a.1 → Relation.EqvGen M'.fStep (f a) (f b) := by
+    intro a b hab
+    induction hab with
+    | refl _ => intro _; exact Relation.EqvGen.refl _
+    | symm u v huv ih => intro hv; exact (ih (hv.trans (hstep_f u v huv).symm)).symm
+    | trans u v w huv _ ih1 ih2 => intro hu; exact Relation.EqvGen.trans _ _ _ (ih1 hu) (ih2 (hu.trans (hstep_f u v huv)))
+    | rel u v huv =>
+      intro hu
+      have huR := hnot_se u.1 hu u.2.1 u.2.2
+      have hvR : ¬ M.SameEdge x v.1 := by
+        rcases huv with h | h
+        · exact hnot_se v.1 (hu.trans (h ▸ M.sameFace_t1 u.1)) v.2.1 v.2.2
+        · exact hnot_se v.1 (hu.trans (h ▸ M.sameFace_t0 u.1)) v.2.1 v.2.2
+      rw [hf_R u huR, hf_R v hvR]
+      rcases huv with h | h
+      · have hEq : M'.t1 (e.symm ⟨u.1, huR⟩) = e.symm ⟨v.1, hvR⟩ :=
+          e.injective (Subtype.ext (by
+            rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
+            rw [delT1Aux_eq_step1 x ⟨u.1, huR⟩ (h ▸ hvR), h]))
+        exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
+      · have hEq : M'.t0 (e.symm ⟨u.1, huR⟩) = e.symm ⟨v.1, hvR⟩ :=
+          e.injective (Subtype.ext (by rw [deleteEdgeEquiv_t0]; simp only [e, Equiv.apply_symm_apply, h]))
+        exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
+  have hres := hwalk ⟨p.1, hpS⟩ ⟨M.t1 z0, hM.t1_ne _, hnm⟩ hrel hp
+  rwa [hf_R _ p.2, hf_R _ hyR] at hres
+
 /-- Deleting an edge whose two sides lie in distinct faces (`¬ M.SameFace x (M.t2 x)`), when
 `M.t1 x = M.t0 x` (monogon face on the `x`-side). -/
 private theorem deleteEdge_monogon_core {M : Map} (hM : M.IsClosed) (x : Fin M.F)
@@ -1200,7 +1344,6 @@ private theorem deleteEdge_monogon_core {M : Map} (hM : M.IsClosed) (x : Fin M.F
     · exact p.2 (by rw [h1]; exact M.sameEdge_refl x)
     · exact p.2 (by rw [h2]; exact M.sameEdge_t0 x)
   -- Helper: `face_remove_t0_pair` on `M.t2 x` connects all of `f(t2 x) ∩ R` to `y₂` in `M'.fStep`!
-  have hfr := face_remove_t0_pair hM (M.t2 x) hnot_mono2
   have hft2_to_R : ∀ z : Fin M.F, M.SameFace (M.t2 x) z → z ≠ M.t2 x → z ≠ M.t0 (M.t2 x) → ¬ M.SameEdge x z := by
     intro z hz h1 h2 hs
     rcases (M.sameEdge_iff hM).mp hs with rfl | rfl | rfl | rfl
@@ -1209,100 +1352,17 @@ private theorem deleteEdge_monogon_core {M : Map} (hM : M.IsClosed) (x : Fin M.F
     · exact h1 rfl
     · exact h2 rfl
   have hft2_conn : ∀ p : M.EdgeCompl x, M.SameFace (M.t2 x) p.1 →
-      Relation.EqvGen M'.fStep (e.symm p) (e.symm ⟨y₂, hy2R⟩) := by
-    intro p hp
-    have hpS : p.1 ≠ M.t2 x ∧ p.1 ≠ M.t0 (M.t2 x) :=
-      ⟨fun h => p.2 (h ▸ M.sameEdge_t2 x), fun h => p.2 (h ▸ (M.sameEdge_t2 x).trans (M.sameEdge_t0 _))⟩
-    have hrel := hfr.1 ⟨p.1, hpS⟩ hp
-    let f : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) } → Fin M'.F := fun q =>
-      if hq : M.SameEdge x q.1 then e.symm ⟨y₂, hy2R⟩ else e.symm ⟨q.1, hq⟩
-    have hf_R : ∀ q : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) },
-        ∀ hq : ¬ M.SameEdge x q.1, f q = e.symm ⟨q.1, hq⟩ := fun q hq => by simp [f, hq]
-    have hstep_f : ∀ a b : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t0 u.1) a b → M.SameFace a.1 b.1 :=
-      fun a b h => eqvGen_cls_eq (fun (q : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) }) => Quot.mk M.fStep q.1)
-        (fun c d hcd => by rcases hcd with h1 | h1 <;> rw [h1]; exact M.sameFace_t1 c.1; exact M.sameFace_t0 c.1) h
-    have hwalk : ∀ a b : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t0 u.1) a b →
-        M.SameFace (M.t2 x) a.1 → Relation.EqvGen M'.fStep (f a) (f b) := by
-      intro a b hab
-      induction hab with
-      | refl _ => intro _; exact Relation.EqvGen.refl _
-      | symm u v huv ih => intro hv; exact (ih (hv.trans (hstep_f u v huv).symm)).symm
-      | trans u v w huv _ ih1 ih2 => intro hu; exact Relation.EqvGen.trans _ _ _ (ih1 hu) (ih2 (hu.trans (hstep_f u v huv)))
-      | rel u v huv =>
-        intro hu
-        have huR := hft2_to_R u.1 hu u.2.1 u.2.2
-        have hvR : ¬ M.SameEdge x v.1 := by
-          rcases huv with h | h
-          · exact hft2_to_R v.1 (hu.trans (h ▸ M.sameFace_t1 u.1)) v.2.1 v.2.2
-          · exact hft2_to_R v.1 (hu.trans (h ▸ M.sameFace_t0 u.1)) v.2.1 v.2.2
-        rw [hf_R u huR, hf_R v hvR]
-        rcases huv with h | h
-        · have hu2 : u.1 ≠ y₂ := fun heq => v.2.1 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hu3 : u.1 ≠ y₃ := fun heq => v.2.2 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hEq : M'.t1 (e.symm ⟨u.1, huR⟩) = e.symm ⟨v.1, hvR⟩ := by
-            apply e.injective; apply Subtype.ext
-            rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-            rw [hdel_other ⟨u.1, huR⟩ hu2 hu3, h]
-          exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
-        · have hEq : M'.t0 (e.symm ⟨u.1, huR⟩) = e.symm ⟨v.1, hvR⟩ := by
-            apply e.injective; apply Subtype.ext
-            rw [deleteEdgeEquiv_t0]; simp only [e, Equiv.apply_symm_apply, h]
-          exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-    have hres := hwalk ⟨p.1, hpS⟩ ⟨y₂, hM.t1_ne _, hnot_mono2⟩ hrel hp
-    rwa [hf_R _ p.2, hf_R _ hy2R] at hres
+      Relation.EqvGen M'.fStep (e.symm p) (e.symm ⟨y₂, hy2R⟩) :=
+    deleteEdge_face_conn_of_remove_t0 hM x (M.t2 x) (M.sameEdge_t2 x) hnot_mono2 hy2R hft2_to_R
   -- 1. Connectedness → `M'.IsClosed`.
-  have hM'_closed : M'.IsClosed := by
-    rw [deleteEdge_isClosed_iff_connected hM x hE2]
-    let g : Fin M.F → Fin M'.F := fun w =>
-      if hw : M.SameEdge x w then e.symm ⟨y₂, hy2R⟩ else e.symm ⟨w, hw⟩
-    have hg_R : ∀ z : Fin M'.F, g (e z).1 = z := fun z => by simp [g, (e z).2]
-    have hg_se : ∀ w, M.SameEdge x w → g w = e.symm ⟨y₂, hy2R⟩ := fun w hw => by
-      simp only [g, hw, ↓reduceDIte]
-    have hg_not_se : ∀ w (hw : ¬ M.SameEdge x w), g w = e.symm ⟨w, hw⟩ := fun w hw => by
-      simp only [g, hw, ↓reduceDIte]
-    have hg_step : ∀ u v : Fin M.F, M.step u v → Relation.EqvGen M'.step (g u) (g v) := by
-      rintro u _ (rfl | rfl | rfl)
-      · by_cases hu : M.SameEdge x u
-        · rw [hg_se u hu, hg_se _ (hu.trans (M.sameEdge_t0 u))]; exact Relation.EqvGen.refl _
-        · have hu0 : ¬ M.SameEdge x (M.t0 u) := fun h => hu (h.trans (M.sameEdge_t0 u).symm)
-          rw [hg_not_se u hu, hg_not_se _ hu0]
-          have hEq : M'.t0 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t0 u, hu0⟩ := by
-            apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-          exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-      · by_cases hu : M.SameEdge x u
-        · rcases (M.sameEdge_iff hM).mp hu with hu' | hu' | hu' | hu'
-          · rw [hu', hg_se x (M.sameEdge_refl x), hmono, hg_se _ (M.sameEdge_t0 x)]; exact Relation.EqvGen.refl _
-          · rw [hu', hg_se _ (M.sameEdge_t0 x), hmono2, hg_se _ (M.sameEdge_refl x)]; exact Relation.EqvGen.refl _
-          · rw [hu', hg_se _ (M.sameEdge_t2 x), hg_not_se _ hy2R]; exact Relation.EqvGen.refl _
-          · rw [hu', hg_se _ ((M.sameEdge_t2 x).trans (M.sameEdge_t0 _)), hg_not_se _ hy3R]
-            exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl hy2_y3_t1.symm))
-        · by_cases h2 : u = y₂
-          · subst h2; rw [hg_not_se _ hy2R, show M.t1 y₂ = M.t2 x from hM.t1_t1 _, hg_se _ (M.sameEdge_t2 x)]
-            exact Relation.EqvGen.refl _
-          · by_cases h3 : u = y₃
-            · subst h3
-              rw [hg_not_se _ hy3R, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _,
-                hg_se _ ((M.sameEdge_t2 x).trans (M.sameEdge_t0 _))]
-              exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl hy3_y2_t1.symm))
-            · have hu1 := ht1_other ⟨u, hu⟩ h2 h3
-              rw [hg_not_se u hu, hg_not_se _ hu1]
-              have hEq : M'.t1 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t1 u, hu1⟩ := by
-                apply e.injective; apply Subtype.ext
-                rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-                exact hdel_other ⟨u, hu⟩ h2 h3
-              exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl hEq.symm))
-      · by_cases hu : M.SameEdge x u
-        · rw [hg_se u hu, hg_se _ (hu.trans (M.sameEdge_t2 u))]; exact Relation.EqvGen.refl _
-        · have hu2 : ¬ M.SameEdge x (M.t2 u) := fun h => hu (h.trans (M.sameEdge_t2 u).symm)
-          rw [hg_not_se u hu, hg_not_se _ hu2]
-          have hEq : M'.t2 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t2 u, hu2⟩ := by
-            apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t2]; simp [e]
-          exact Relation.EqvGen.rel _ _ (Or.inr (Or.inr hEq.symm))
-    intro a b
-    rw [← hg_R a, ← hg_R b]
-    exact eqvGen_map_eqvGen g hg_step (hM.connected (e a).1 (e b).1)
+  have hM'_closed : M'.IsClosed :=
+    deleteEdge_isClosed_of_t1_rel hM x hE2 ⟨y₂, hy2R⟩ fun g hg_se hg_not_se u hu => by
+      rcases (M.sameEdge_iff hM).mp hu with hu' | hu' | hu' | hu'
+      · rw [hu', hg_se x (M.sameEdge_refl x), hmono, hg_se _ (M.sameEdge_t0 x)]; exact Relation.EqvGen.refl _
+      · rw [hu', hg_se _ (M.sameEdge_t0 x), hmono2, hg_se _ (M.sameEdge_refl x)]; exact Relation.EqvGen.refl _
+      · rw [hu', hg_se _ (M.sameEdge_t2 x), hg_not_se _ hy2R]; exact Relation.EqvGen.refl _
+      · rw [hu', hg_se _ ((M.sameEdge_t2 x).trans (M.sameEdge_t0 _)), hg_not_se _ hy3R]
+        exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl hy2_y3_t1.symm))
   -- 2. SameFace characterization (actually `M'.SameFace a b ↔ M.SameFace (e a).1 (e b).1` since `f(x)` has no flags in `R`).
   have hf23 : M.SameFace y₂ y₃ :=
     (M.sameFace_t1 (M.t2 x)).symm.trans ((M.sameFace_t0 (M.t2 x)).trans (M.sameFace_t1 _))
@@ -1325,45 +1385,8 @@ private theorem deleteEdge_monogon_core {M : Map} (hM : M.IsClosed) (x : Fin M.F
       · have ha' : Relation.EqvGen M'.fStep a (e.symm ⟨y₂, hy2R⟩) := by simpa [e] using hft2_conn (e a) hft2
         have hb' : Relation.EqvGen M'.fStep b (e.symm ⟨y₂, hy2R⟩) := by simpa [e] using hft2_conn (e b) (hft2.trans h)
         exact Quot.eqvGen_sound (Relation.EqvGen.trans _ _ _ ha' hb'.symm)
-      · have hwalk : ∀ u v : Fin M.F, Relation.EqvGen M.fStep u v →
-            ¬ M.SameFace x u → ¬ M.SameFace (M.t2 x) u →
-            ∀ (hu : ¬ M.SameEdge x u) (hv : ¬ M.SameEdge x v),
-            Relation.EqvGen M'.fStep (e.symm ⟨u, hu⟩) (e.symm ⟨v, hv⟩) := by
-          intro u v hw
-          induction hw with
-          | refl _ => intro _ _ _ _; exact Relation.EqvGen.refl _
-          | symm c d hcd ih =>
-            intro h1 h2 hd hc
-            exact (ih (fun h => h1 (h.trans (Quot.eqvGen_sound hcd)))
-              (fun h => h2 (h.trans (Quot.eqvGen_sound hcd))) hc hd).symm
-          | trans c d g hcd _ ih1 ih2 =>
-            intro h1 h2 hc hg
-            have hd1 : ¬ M.SameFace x d := fun h => h1 (h.trans (Quot.eqvGen_sound hcd).symm)
-            have hd2 : ¬ M.SameFace (M.t2 x) d := fun h => h2 (h.trans (Quot.eqvGen_sound hcd).symm)
-            have hdR : ¬ M.SameEdge x d := by
-              intro hs
-              rcases (M.sameEdge_iff hM).mp hs with hd' | hd' | hd' | hd'
-              · rw [hd'] at hd1; exact hd1 (M.sameFace_refl x)
-              · rw [hd'] at hd1; exact hd1 (M.sameFace_t0 x)
-              · rw [hd'] at hd2; exact hd2 (M.sameFace_refl _)
-              · rw [hd'] at hd2; exact hd2 (M.sameFace_t0 _)
-            exact Relation.EqvGen.trans _ _ _ (ih1 h1 h2 hc hdR) (ih2 hd1 hd2 hdR hg)
-          | rel c d hcd =>
-            intro _ h2 hc hd
-            rcases hcd with rfl | rfl
-            · have hEq : M'.t0 (e.symm ⟨c, hc⟩) = e.symm ⟨M.t0 c, hd⟩ := by
-                apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-              exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-            · have hc2 : c ≠ y₂ := fun h => h2 (h ▸ M.sameFace_t1 (M.t2 x))
-              have hc3 : c ≠ y₃ := fun h => h2 ((M.sameFace_t0 (M.t2 x)).trans (h ▸ M.sameFace_t1 _))
-              have hEq : M'.t1 (e.symm ⟨c, hc⟩) = e.symm ⟨M.t1 c, hd⟩ := by
-                apply e.injective; apply Subtype.ext
-                rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-                exact hdel_other ⟨c, hc⟩ hc2 hc3
-              exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
-        have hres := hwalk (e a).1 (e b).1 (sameFace_iff_eqvGen.mp h) (hnot_fx (e a)) hft2 (e a).2 (e b).2
-        have hres' : Relation.EqvGen M'.fStep a b := by simpa [e] using hres
-        exact Quot.eqvGen_sound hres'
+      · exact Quot.eqvGen_sound (by
+          simpa [e] using deleteEdge_fStep_outside hM x (sameFace_iff_eqvGen.mp h) (hnot_fx (e a)) hft2 (e a).2 (e b).2)
   have hsameFace : ∀ a b : Fin M'.F,
       M'.SameFace a b ↔
         M.SameFace (e a).1 (e b).1 ∨
@@ -1400,73 +1423,16 @@ private theorem deleteEdge_monogon_core {M : Map} (hM : M.IsClosed) (x : Fin M.F
   have hE' := card_eStep_deleteEdge hM x hE2
   have hχ' : M'.eulerChar = M.eulerChar := by dsimp only [M'] at hF' ⊢; unfold eulerChar; omega
   -- 5. Orientability `M'.IsOrientable ↔ M.IsOrientable`.
-  have horient : M'.IsOrientable ↔ M.IsOrientable := by
-    refine ⟨?_, isOrientable_deleteEdge_of_isOrientable hM x⟩
-    rintro ⟨c', hc'⟩
-    have hne_not : ∀ a b : Bool, a ≠ b → a = !b := by decide
-    have hcy23 : c' (e.symm ⟨y₃, hy3R⟩) ≠ c' (e.symm ⟨y₂, hy2R⟩) := by
-      have h := (hc' (e.symm ⟨y₂, hy2R⟩)).2.1; rwa [hy2_y3_t1] at h
-    let c0 := c' (e.symm ⟨y₂, hy2R⟩)
-    let c : Fin M.F → Bool := fun w =>
-      if hw : M.SameEdge x w then
-        if w = x ∨ w = M.t0 (M.t2 x) then c0 else !c0
-      else c' (e.symm ⟨w, hw⟩)
-    have hc_R : ∀ p : M.EdgeCompl x, c p.1 = c' (e.symm p) := fun p => by simp only [c, p.2, ↓reduceDIte]
-    have hcx : c x = c0 := by simp only [c, M.sameEdge_refl x, ↓reduceDIte, true_or, ↓reduceIte]
-    have hct0 : c (M.t0 x) = !c0 := by
-      simp only [c, M.sameEdge_t0 x, ↓reduceDIte, hM.t0_ne x,
-        show M.t0 x ≠ M.t0 (M.t2 x) from fun h => hM.t2_ne x (hM.t0_injective h).symm, or_self, ↓reduceIte]
-    have hct2 : c (M.t2 x) = !c0 := by
-      simp only [c, M.sameEdge_t2 x, ↓reduceDIte, hM.t2_ne x, (hM.t0_ne (M.t2 x)).symm, or_self, ↓reduceIte]
-    have hct02 : c (M.t0 (M.t2 x)) = c0 := by
-      have hse02 : M.SameEdge x (M.t0 (M.t2 x)) := (M.sameEdge_t2 x).trans (M.sameEdge_t0 _)
-      simp only [c, hse02, ↓reduceDIte, or_true, ↓reduceIte]
-    have hcy3 : c y₃ = !c0 := by rw [hc_R ⟨y₃, hy3R⟩]; exact hne_not _ _ hcy23
-    refine ⟨c, fun w => ?_⟩
-    by_cases hw : M.SameEdge x w
-    · rcases (M.sameEdge_iff hM).mp hw with rfl | rfl | rfl | rfl
-      · refine ⟨?_, ?_, ?_⟩
-        · rw [hcx, hct0]; cases c0 <;> decide
-        · rw [hmono, hct0, hcx]; cases c0 <;> decide
-        · rw [hct2, hcx]; cases c0 <;> decide
-      · refine ⟨?_, ?_, ?_⟩
-        · rw [hM.t0_t0, hcx, hct0]; cases c0 <;> decide
-        · rw [hmono2, hcx, hct0]; cases c0 <;> decide
-        · rw [← hM.t0_t2, hct02, hct0]; cases c0 <;> decide
-      · refine ⟨?_, ?_, ?_⟩
-        · rw [hct02, hct2]; cases c0 <;> decide
-        · rw [hct2, show M.t1 (M.t2 x) = y₂ from rfl, hc_R ⟨y₂, hy2R⟩]
-          change c0 ≠ !c0; cases c0 <;> decide
-        · rw [hM.t2_t2, hcx, hct2]; cases c0 <;> decide
-      · refine ⟨?_, ?_, ?_⟩
-        · rw [hM.t0_t0, hct2, hct02]; cases c0 <;> decide
-        · rw [hct02, show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl, hcy3]; cases c0 <;> decide
-        · rw [show M.t2 (M.t0 (M.t2 x)) = M.t0 x from by rw [hM.t0_t2, hM.t2_t2], hct0, hct02]
-          cases c0 <;> decide
-    · refine ⟨?_, ?_, ?_⟩
-      · have hw0 : ¬ M.SameEdge x (M.t0 w) := fun h => hw (h.trans (M.sameEdge_t0 w).symm)
-        have h0 := (hc' (e.symm ⟨w, hw⟩)).1
-        have hEq : M'.t0 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t0 w, hw0⟩ := by
-          apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-        rw [hEq] at h0; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t0 w, hw0⟩]
-      · by_cases h2 : w = y₂
-        · rw [h2, show M.t1 y₂ = M.t2 x from hM.t1_t1 _, hct2, hc_R ⟨y₂, hy2R⟩]
-          change (!c0) ≠ c0; cases c0 <;> decide
-        · by_cases h3 : w = y₃
-          · rw [h3, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _, hct02, hcy3]
-            cases c0 <;> decide
-          · have hw1 := ht1_other ⟨w, hw⟩ h2 h3
-            have h1' := (hc' (e.symm ⟨w, hw⟩)).2.1
-            have hEq : M'.t1 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t1 w, hw1⟩ := by
-              apply e.injective; apply Subtype.ext
-              rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-              exact hdel_other ⟨w, hw⟩ h2 h3
-            rw [hEq] at h1'; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t1 w, hw1⟩]
-      · have hw2 : ¬ M.SameEdge x (M.t2 w) := fun h => hw (h.trans (M.sameEdge_t2 w).symm)
-        have h2 := (hc' (e.symm ⟨w, hw⟩)).2.2
-        have hEq : M'.t2 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t2 w, hw2⟩ := by
-          apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t2]; simp [e]
-        rw [hEq] at h2; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t2 w, hw2⟩]
+  have horient : M'.IsOrientable ↔ M.IsOrientable :=
+    ⟨fun ⟨c', hc'⟩ => isOrientable_of_deleteEdge_color hM x c' hc' (c' (e.symm ⟨y₂, hy2R⟩))
+      fun c hc_R hcx hct0 _ _ => by
+        have hcy23 : c' (e.symm ⟨y₃, hy3R⟩) ≠ c' (e.symm ⟨y₂, hy2R⟩) := by
+          have h := (hc' (e.symm ⟨y₂, hy2R⟩)).2.1; rwa [hy2_y3_t1] at h
+        refine ⟨by rw [hmono, hct0]; cases c' _ <;> decide,
+          by rw [hmono2, hcx]; cases c' _ <;> decide,
+          by rw [show M.t1 (M.t2 x) = y₂ from rfl, hc_R ⟨y₂, hy2R⟩]; cases c' _ <;> decide,
+          by rw [show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl, hc_R ⟨y₃, hy3R⟩]; exact hcy23⟩,
+     isOrientable_deleteEdge_of_isOrientable hM x⟩
   exact ⟨hM'_closed, hsameFace, hF', hχ', horient⟩
 
 /-- Deleting an edge between two distinct non-monogon faces (`¬ M.SameFace x (M.t2 x)`,
@@ -1557,8 +1523,6 @@ private theorem deleteEdge_twoFaces_nonMono {M : Map} (hM : M.IsClosed) (x : Fin
   have hy3_y1_t1 : M'.t1 (e.symm ⟨y₃, hy3R⟩) = e.symm ⟨y₁, hy1R⟩ := by
     apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]; exact hy3_t1
   -- Lift `face_remove_t0_pair` on `x` and `M.t2 x` into `M'.fStep`!
-  have hfr0 := face_remove_t0_pair hM x hnm0
-  have hfr2 := face_remove_t0_pair hM (M.t2 x) hnm2
   have hnot_se_f0 : ∀ z : Fin M.F, M.SameFace x z → z ≠ x → z ≠ M.t0 x → ¬ M.SameEdge x z := by
     intro z hz h1 h2 hs
     rcases (M.sameEdge_iff hM).mp hs with rfl | rfl | rfl | rfl
@@ -1574,111 +1538,15 @@ private theorem deleteEdge_twoFaces_nonMono {M : Map} (hM : M.IsClosed) (x : Fin
     · exact h1 rfl
     · exact h2 rfl
   have hf0_to_y0 : ∀ p : M.EdgeCompl x, M.SameFace x p.1 →
-      Relation.EqvGen M'.fStep (e.symm p) (e.symm ⟨y₀, hy0R⟩) := by
-    intro p hp
-    have hpS : p.1 ≠ x ∧ p.1 ≠ M.t0 x :=
-      ⟨fun h => p.2 (by rw [h]; exact M.sameEdge_refl x), fun h => p.2 (by rw [h]; exact M.sameEdge_t0 x)⟩
-    have hrel := hfr0.1 ⟨p.1, hpS⟩ hp
-    let f : { z : Fin M.F // z ≠ x ∧ z ≠ M.t0 x } → Fin M'.F := fun q =>
-      if hq : M.SameEdge x q.1 then e.symm ⟨y₀, hy0R⟩ else e.symm ⟨q.1, hq⟩
-    have hf_R : ∀ q : { z : Fin M.F // z ≠ x ∧ z ≠ M.t0 x }, ∀ hq : ¬ M.SameEdge x q.1, f q = e.symm ⟨q.1, hq⟩ :=
-      fun q hq => by simp [f, hq]
-    have hstep_f : ∀ a b : { z : Fin M.F // z ≠ x ∧ z ≠ M.t0 x },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t0 u.1) a b → M.SameFace a.1 b.1 :=
-      fun a b h => eqvGen_cls_eq (fun (q : { z : Fin M.F // z ≠ x ∧ z ≠ M.t0 x }) => Quot.mk M.fStep q.1)
-        (fun c d hcd => by rcases hcd with h1 | h1 <;> rw [h1]; exact M.sameFace_t1 c.1; exact M.sameFace_t0 c.1) h
-    have hwalk : ∀ a b : { z : Fin M.F // z ≠ x ∧ z ≠ M.t0 x },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t0 u.1) a b →
-        M.SameFace x a.1 → Relation.EqvGen M'.fStep (f a) (f b) := by
-      intro a b hab
-      induction hab with
-      | refl _ => intro _; exact Relation.EqvGen.refl _
-      | symm u v huv ih => intro hv; exact (ih (hv.trans (hstep_f u v huv).symm)).symm
-      | trans u v w huv _ ih1 ih2 => intro hu; exact Relation.EqvGen.trans _ _ _ (ih1 hu) (ih2 (hu.trans (hstep_f u v huv)))
-      | rel u v huv =>
-        intro hu
-        have huR := hnot_se_f0 u.1 hu u.2.1 u.2.2
-        have hvR : ¬ M.SameEdge x v.1 := by
-          rcases huv with h | h
-          · exact hnot_se_f0 v.1 (hu.trans (h ▸ M.sameFace_t1 u.1)) v.2.1 v.2.2
-          · exact hnot_se_f0 v.1 (hu.trans (h ▸ M.sameFace_t0 u.1)) v.2.1 v.2.2
-        rw [hf_R u huR, hf_R v hvR]
-        rcases huv with h | h
-        · have hu0 : u.1 ≠ y₀ := fun heq => v.2.1 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hu1 : u.1 ≠ y₁ := fun heq => v.2.2 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hu2 : u.1 ≠ y₂ := fun heq => hnf (hu.trans (by rw [heq]; exact (M.sameFace_t1 (M.t2 x)).symm))
-          have hu3 : u.1 ≠ y₃ := fun heq => by
-            have h3 : M.SameFace u.1 (M.t0 (M.t2 x)) := by rw [heq]; exact (M.sameFace_t1 (M.t0 (M.t2 x))).symm
-            exact hnf (hu.trans (h3.trans (M.sameFace_t0 (M.t2 x)).symm))
-          have hEq : M'.t1 (e.symm ⟨u.1, huR⟩) = e.symm ⟨v.1, hvR⟩ := by
-            apply e.injective; apply Subtype.ext
-            rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-            rw [hdel_other ⟨u.1, huR⟩ hu0 hu1 hu2 hu3, h]
-          exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
-        · have hEq : M'.t0 (e.symm ⟨u.1, huR⟩) = e.symm ⟨v.1, hvR⟩ := by
-            apply e.injective; apply Subtype.ext
-            rw [deleteEdgeEquiv_t0]; simp only [e, Equiv.apply_symm_apply, h]
-          exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-    have hres := hwalk ⟨p.1, hpS⟩ ⟨y₀, hM.t1_ne x, hnm0⟩ hrel hp
-    rwa [hf_R _ p.2, hf_R _ hy0R] at hres
+      Relation.EqvGen M'.fStep (e.symm p) (e.symm ⟨y₀, hy0R⟩) :=
+    deleteEdge_face_conn_of_remove_t0 hM x x (M.sameEdge_refl x) hnm0 hy0R hnot_se_f0
   have hf2_to_y2 : ∀ p : M.EdgeCompl x, M.SameFace (M.t2 x) p.1 →
-      Relation.EqvGen M'.fStep (e.symm p) (e.symm ⟨y₂, hy2R⟩) := by
-    intro p hp
-    have hpS : p.1 ≠ M.t2 x ∧ p.1 ≠ M.t0 (M.t2 x) :=
-      ⟨fun h => p.2 (h ▸ M.sameEdge_t2 x), fun h => p.2 (h ▸ (M.sameEdge_t2 x).trans (M.sameEdge_t0 _))⟩
-    have hrel := hfr2.1 ⟨p.1, hpS⟩ hp
-    let f : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) } → Fin M'.F := fun q =>
-      if hq : M.SameEdge x q.1 then e.symm ⟨y₂, hy2R⟩ else e.symm ⟨q.1, hq⟩
-    have hf_R : ∀ q : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) }, ∀ hq : ¬ M.SameEdge x q.1, f q = e.symm ⟨q.1, hq⟩ :=
-      fun q hq => by simp [f, hq]
-    have hstep_f : ∀ a b : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t0 u.1) a b → M.SameFace a.1 b.1 :=
-      fun a b h => eqvGen_cls_eq (fun (q : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) }) => Quot.mk M.fStep q.1)
-        (fun c d hcd => by rcases hcd with h1 | h1 <;> rw [h1]; exact M.sameFace_t1 c.1; exact M.sameFace_t0 c.1) h
-    have hwalk : ∀ a b : { z : Fin M.F // z ≠ M.t2 x ∧ z ≠ M.t0 (M.t2 x) },
-        Relation.EqvGen (fun u v => v.1 = M.t1 u.1 ∨ v.1 = M.t0 u.1) a b →
-        M.SameFace (M.t2 x) a.1 → Relation.EqvGen M'.fStep (f a) (f b) := by
-      intro a b hab
-      induction hab with
-      | refl _ => intro _; exact Relation.EqvGen.refl _
-      | symm u v huv ih => intro hv; exact (ih (hv.trans (hstep_f u v huv).symm)).symm
-      | trans u v w huv _ ih1 ih2 => intro hu; exact Relation.EqvGen.trans _ _ _ (ih1 hu) (ih2 (hu.trans (hstep_f u v huv)))
-      | rel u v huv =>
-        intro hu
-        have huR := hnot_se_f2 u.1 hu u.2.1 u.2.2
-        have hvR : ¬ M.SameEdge x v.1 := by
-          rcases huv with h | h
-          · exact hnot_se_f2 v.1 (hu.trans (h ▸ M.sameFace_t1 u.1)) v.2.1 v.2.2
-          · exact hnot_se_f2 v.1 (hu.trans (h ▸ M.sameFace_t0 u.1)) v.2.1 v.2.2
-        rw [hf_R u huR, hf_R v hvR]
-        rcases huv with h | h
-        · have hu0 : u.1 ≠ y₀ := fun heq => hnf ((M.sameFace_t1 x).trans ((heq ▸ hu).symm))
-          have hu1 : u.1 ≠ y₁ := fun heq => hnf ((M.sameFace_t0 x).trans ((M.sameFace_t1 _).trans ((heq ▸ hu).symm)))
-          have hu2 : u.1 ≠ y₂ := fun heq => v.2.1 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hu3 : u.1 ≠ y₃ := fun heq => v.2.2 (by rw [heq, hM.t1_t1] at h; exact h)
-          have hEq : M'.t1 (e.symm ⟨u.1, huR⟩) = e.symm ⟨v.1, hvR⟩ := by
-            apply e.injective; apply Subtype.ext
-            rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-            rw [hdel_other ⟨u.1, huR⟩ hu0 hu1 hu2 hu3, h]
-          exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
-        · have hEq : M'.t0 (e.symm ⟨u.1, huR⟩) = e.symm ⟨v.1, hvR⟩ := by
-            apply e.injective; apply Subtype.ext
-            rw [deleteEdgeEquiv_t0]; simp only [e, Equiv.apply_symm_apply, h]
-          exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-    have hres := hwalk ⟨p.1, hpS⟩ ⟨y₂, hM.t1_ne _, hnm2⟩ hrel hp
-    rwa [hf_R _ p.2, hf_R _ hy2R] at hres
+      Relation.EqvGen M'.fStep (e.symm p) (e.symm ⟨y₂, hy2R⟩) :=
+    deleteEdge_face_conn_of_remove_t0 hM x (M.t2 x) (M.sameEdge_t2 x) hnm2 hy2R hnot_se_f2
   have hy0_y2_fStep : Relation.EqvGen M'.fStep (e.symm ⟨y₀, hy0R⟩) (e.symm ⟨y₂, hy2R⟩) :=
     Relation.EqvGen.rel _ _ (Or.inr hy0_y2_t1.symm)
   -- 1. Connectedness → `M'.IsClosed`.
   have hM'_closed : M'.IsClosed := by
-    rw [deleteEdge_isClosed_iff_connected hM x hE2]
-    let g : Fin M.F → Fin M'.F := fun w =>
-      if hw : M.SameEdge x w then e.symm ⟨y₀, hy0R⟩ else e.symm ⟨w, hw⟩
-    have hg_R : ∀ z : Fin M'.F, g (e z).1 = z := fun z => by simp [g, (e z).2]
-    have hg_se : ∀ w, M.SameEdge x w → g w = e.symm ⟨y₀, hy0R⟩ := fun w hw => by
-      simp only [g, hw, ↓reduceDIte]
-    have hg_not_se : ∀ w (hw : ¬ M.SameEdge x w), g w = e.symm ⟨w, hw⟩ := fun w hw => by
-      simp only [g, hw, ↓reduceDIte]
     have hy1_step : Relation.EqvGen M'.step (e.symm ⟨y₀, hy0R⟩) (e.symm ⟨y₁, hy1R⟩) :=
       (hf0_to_y0 ⟨y₁, hy1R⟩ ((M.sameFace_t0 x).trans (M.sameFace_t1 _))).symm.mono
         (fun _ _ hr => by rcases hr with rfl | rfl; exact Or.inl rfl; exact Or.inr (Or.inl rfl))
@@ -1687,52 +1555,12 @@ private theorem deleteEdge_twoFaces_nonMono {M : Map} (hM : M.IsClosed) (x : Fin
     have hy3_step : Relation.EqvGen M'.step (e.symm ⟨y₀, hy0R⟩) (e.symm ⟨y₃, hy3R⟩) :=
       Relation.EqvGen.trans _ (e.symm ⟨y₁, hy1R⟩) _ hy1_step
         (Relation.EqvGen.rel _ _ (Or.inr (Or.inl hy1_y3_t1.symm)))
-    have hg_step : ∀ u v : Fin M.F, M.step u v → Relation.EqvGen M'.step (g u) (g v) := by
-      rintro u _ (rfl | rfl | rfl)
-      · by_cases hu : M.SameEdge x u
-        · rw [hg_se u hu, hg_se _ (hu.trans (M.sameEdge_t0 u))]; exact Relation.EqvGen.refl _
-        · have hu0 : ¬ M.SameEdge x (M.t0 u) := fun h => hu (h.trans (M.sameEdge_t0 u).symm)
-          rw [hg_not_se u hu, hg_not_se _ hu0]
-          have hEq : M'.t0 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t0 u, hu0⟩ := by
-            apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-          exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-      · by_cases hu : M.SameEdge x u
-        · rcases (M.sameEdge_iff hM).mp hu with hu' | hu' | hu' | hu'
-          · rw [hu', hg_se x (M.sameEdge_refl x), hg_not_se _ hy0R]; exact Relation.EqvGen.refl _
-          · rw [hu', hg_se _ (M.sameEdge_t0 x), hg_not_se _ hy1R]; exact hy1_step
-          · rw [hu', hg_se _ (M.sameEdge_t2 x), hg_not_se _ hy2R]; exact hy2_step
-          · rw [hu', hg_se _ ((M.sameEdge_t2 x).trans (M.sameEdge_t0 _)), hg_not_se _ hy3R]; exact hy3_step
-        · by_cases h0 : u = y₀
-          · subst h0; rw [hg_not_se _ hy0R, show M.t1 y₀ = x from hM.t1_t1 _, hg_se _ (M.sameEdge_refl x)]
-            exact Relation.EqvGen.refl _
-          · by_cases h1 : u = y₁
-            · subst h1; rw [hg_not_se _ hy1R, show M.t1 y₁ = M.t0 x from hM.t1_t1 _, hg_se _ (M.sameEdge_t0 x)]
-              exact hy1_step.symm
-            · by_cases h2 : u = y₂
-              · subst h2; rw [hg_not_se _ hy2R, show M.t1 y₂ = M.t2 x from hM.t1_t1 _, hg_se _ (M.sameEdge_t2 x)]
-                exact hy2_step.symm
-              · by_cases h3 : u = y₃
-                · subst h3
-                  rw [hg_not_se _ hy3R, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _,
-                    hg_se _ ((M.sameEdge_t2 x).trans (M.sameEdge_t0 _))]
-                  exact hy3_step.symm
-                · have hu1 := ht1_other ⟨u, hu⟩ h0 h1 h2 h3
-                  rw [hg_not_se u hu, hg_not_se _ hu1]
-                  have hEq : M'.t1 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t1 u, hu1⟩ := by
-                    apply e.injective; apply Subtype.ext
-                    rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-                    exact hdel_other ⟨u, hu⟩ h0 h1 h2 h3
-                  exact Relation.EqvGen.rel _ _ (Or.inr (Or.inl hEq.symm))
-      · by_cases hu : M.SameEdge x u
-        · rw [hg_se u hu, hg_se _ (hu.trans (M.sameEdge_t2 u))]; exact Relation.EqvGen.refl _
-        · have hu2 : ¬ M.SameEdge x (M.t2 u) := fun h => hu (h.trans (M.sameEdge_t2 u).symm)
-          rw [hg_not_se u hu, hg_not_se _ hu2]
-          have hEq : M'.t2 (e.symm ⟨u, hu⟩) = e.symm ⟨M.t2 u, hu2⟩ := by
-            apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t2]; simp [e]
-          exact Relation.EqvGen.rel _ _ (Or.inr (Or.inr hEq.symm))
-    intro a b
-    rw [← hg_R a, ← hg_R b]
-    exact eqvGen_map_eqvGen g hg_step (hM.connected (e a).1 (e b).1)
+    exact deleteEdge_isClosed_of_t1_rel hM x hE2 ⟨y₀, hy0R⟩ fun g hg_se hg_not_se u hu => by
+      rcases (M.sameEdge_iff hM).mp hu with hu' | hu' | hu' | hu'
+      · rw [hu', hg_se x (M.sameEdge_refl x), hg_not_se _ hy0R]; exact Relation.EqvGen.refl _
+      · rw [hu', hg_se _ (M.sameEdge_t0 x), hg_not_se _ hy1R]; exact hy1_step
+      · rw [hu', hg_se _ (M.sameEdge_t2 x), hg_not_se _ hy2R]; exact hy2_step
+      · rw [hu', hg_se _ ((M.sameEdge_t2 x).trans (M.sameEdge_t0 _)), hg_not_se _ hy3R]; exact hy3_step
   -- 2 & 3. Face classifier merging `f(x)` and `f(t2 x)` → `SameFace` and `F' + 1 = F`.
   let f0 := Quot.mk M.fStep x
   let f2 := Quot.mk M.fStep (M.t2 x)
@@ -1821,44 +1649,7 @@ private theorem deleteEdge_twoFaces_nonMono {M : Map} (hM : M.IsClosed) (x : Fin
       have hsf : M.SameFace (e a).1 (e b).1 := by
         have := congrArg Subtype.val hab; rwa [hcls_ne a hnf2a, hcls_ne b hnf2b] at this
       have hnf0a : ¬ M.SameFace x (e a).1 := fun h => h0 (by rw [hcls_ne a hnf2a]; exact h.symm)
-      have hwalk : ∀ u v : Fin M.F, Relation.EqvGen M.fStep u v →
-          ¬ M.SameFace x u → ¬ M.SameFace (M.t2 x) u →
-          ∀ (hu : ¬ M.SameEdge x u) (hv : ¬ M.SameEdge x v),
-          Relation.EqvGen M'.fStep (e.symm ⟨u, hu⟩) (e.symm ⟨v, hv⟩) := by
-        intro u v hw
-        induction hw with
-        | refl _ => intro _ _ _ _; exact Relation.EqvGen.refl _
-        | symm c d hcd ih =>
-          intro h1 h2 hd hc
-          exact (ih (fun h => h1 (h.trans (Quot.eqvGen_sound hcd)))
-            (fun h => h2 (h.trans (Quot.eqvGen_sound hcd))) hc hd).symm
-        | trans c d g hcd _ ih1 ih2 =>
-          intro h1 h2 hc hg
-          have hd1 : ¬ M.SameFace x d := fun h => h1 (h.trans (Quot.eqvGen_sound hcd).symm)
-          have hd2 : ¬ M.SameFace (M.t2 x) d := fun h => h2 (h.trans (Quot.eqvGen_sound hcd).symm)
-          have hdR : ¬ M.SameEdge x d := by
-            intro hs; rcases (M.sameEdge_iff hM).mp hs with hd' | hd' | hd' | hd'
-            · rw [hd'] at hd1; exact hd1 (M.sameFace_refl x)
-            · rw [hd'] at hd1; exact hd1 (M.sameFace_t0 x)
-            · rw [hd'] at hd2; exact hd2 (M.sameFace_refl _)
-            · rw [hd'] at hd2; exact hd2 (M.sameFace_t0 _)
-          exact Relation.EqvGen.trans _ _ _ (ih1 h1 h2 hc hdR) (ih2 hd1 hd2 hdR hg)
-        | rel c d hcd =>
-          intro h1 h2 hc hd
-          rcases hcd with rfl | rfl
-          · have hEq : M'.t0 (e.symm ⟨c, hc⟩) = e.symm ⟨M.t0 c, hd⟩ := by
-              apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-            exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-          · have hc0 : c ≠ y₀ := fun h => h1 (h ▸ M.sameFace_t1 x)
-            have hc1 : c ≠ y₁ := fun h => h1 ((M.sameFace_t0 x).trans (h ▸ M.sameFace_t1 _))
-            have hc2 : c ≠ y₂ := fun h => h2 (h ▸ M.sameFace_t1 (M.t2 x))
-            have hc3 : c ≠ y₃ := fun h => h2 ((M.sameFace_t0 (M.t2 x)).trans (h ▸ M.sameFace_t1 _))
-            have hEq : M'.t1 (e.symm ⟨c, hc⟩) = e.symm ⟨M.t1 c, hd⟩ := by
-              apply e.injective; apply Subtype.ext
-              rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-              exact hdel_other ⟨c, hc⟩ hc0 hc1 hc2 hc3
-            exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
-      simpa [e] using hwalk (e a).1 (e b).1 (sameFace_iff_eqvGen.mp hsf) hnf0a hnf2a (e a).2 (e b).2
+      simpa [e] using deleteEdge_fStep_outside hM x (sameFace_iff_eqvGen.mp hsf) hnf0a hnf2a (e a).2 (e b).2
   have hsameFace : ∀ a b : Fin M'.F,
       M'.SameFace a b ↔
         M.SameFace (e a).1 (e b).1 ∨
@@ -1981,67 +1772,11 @@ private theorem deleteEdge_twoFaces_nonMono {M : Map} (hM : M.IsClosed) (x : Fin
     have hcy1 : c' (e.symm ⟨y₁, hy1R⟩) = !c0 := hne_not _ _ hcy01.symm
     have hcy2 : c' (e.symm ⟨y₂, hy2R⟩) = !c0 := hne_not _ _ hcy02
     have hcy3 : c' (e.symm ⟨y₃, hy3R⟩) = c0 := bool_ne2 hcy01.symm hcy13
-    let c : Fin M.F → Bool := fun w =>
-      if hw : M.SameEdge x w then
-        if w = x ∨ w = M.t0 (M.t2 x) then !c0 else c0
-      else c' (e.symm ⟨w, hw⟩)
-    have hc_R : ∀ p : M.EdgeCompl x, c p.1 = c' (e.symm p) := fun p => by simp only [c, p.2, ↓reduceDIte]
-    have hcx : c x = !c0 := by simp only [c, M.sameEdge_refl x, ↓reduceDIte, true_or, ↓reduceIte]
-    have hct0 : c (M.t0 x) = c0 := by
-      simp only [c, M.sameEdge_t0 x, ↓reduceDIte, hM.t0_ne x,
-        show M.t0 x ≠ M.t0 (M.t2 x) from fun h => hM.t2_ne x (hM.t0_injective h).symm, or_self, ↓reduceIte]
-    have hct2 : c (M.t2 x) = c0 := by
-      simp only [c, M.sameEdge_t2 x, ↓reduceDIte, hM.t2_ne x, (hM.t0_ne (M.t2 x)).symm, or_self, ↓reduceIte]
-    have hct02 : c (M.t0 (M.t2 x)) = !c0 := by
-      have hse02 : M.SameEdge x (M.t0 (M.t2 x)) := (M.sameEdge_t2 x).trans (M.sameEdge_t0 _)
-      simp only [c, hse02, ↓reduceDIte, or_true, ↓reduceIte]
-    refine ⟨c, fun w => ?_⟩
-    by_cases hw : M.SameEdge x w
-    · rcases (M.sameEdge_iff hM).mp hw with hw' | hw' | hw' | hw'
-      · rw [hw']; refine ⟨?_, ?_, ?_⟩
-        · rw [hcx, hct0]; cases c0 <;> decide
-        · rw [hcx, show M.t1 x = y₀ from rfl, hc_R ⟨y₀, hy0R⟩]; change c0 ≠ !c0; cases c0 <;> decide
-        · rw [hct2, hcx]; cases c0 <;> decide
-      · rw [hw']; refine ⟨?_, ?_, ?_⟩
-        · rw [hM.t0_t0, hcx, hct0]; cases c0 <;> decide
-        · rw [hct0, show M.t1 (M.t0 x) = y₁ from rfl, hc_R ⟨y₁, hy1R⟩, hcy1]; cases c0 <;> decide
-        · rw [← hM.t0_t2, hct02, hct0]; cases c0 <;> decide
-      · rw [hw']; refine ⟨?_, ?_, ?_⟩
-        · rw [hct02, hct2]; cases c0 <;> decide
-        · rw [hct2, show M.t1 (M.t2 x) = y₂ from rfl, hc_R ⟨y₂, hy2R⟩, hcy2]; cases c0 <;> decide
-        · rw [hM.t2_t2, hcx, hct2]; cases c0 <;> decide
-      · rw [hw']; refine ⟨?_, ?_, ?_⟩
-        · rw [hM.t0_t0, hct2, hct02]; cases c0 <;> decide
-        · rw [hct02, show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl, hc_R ⟨y₃, hy3R⟩, hcy3]; cases c0 <;> decide
-        · rw [show M.t2 (M.t0 (M.t2 x)) = M.t0 x from by rw [hM.t0_t2, hM.t2_t2], hct0, hct02]
-          cases c0 <;> decide
-    · refine ⟨?_, ?_, ?_⟩
-      · have hw0 : ¬ M.SameEdge x (M.t0 w) := fun h => hw (h.trans (M.sameEdge_t0 w).symm)
-        have h0 := (hc' (e.symm ⟨w, hw⟩)).1
-        have hEq : M'.t0 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t0 w, hw0⟩ := by
-          apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-        rw [hEq] at h0; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t0 w, hw0⟩]
-      · by_cases h0 : w = y₀
-        · rw [h0, show M.t1 y₀ = x from hM.t1_t1 _, hcx, hc_R ⟨y₀, hy0R⟩]; change (!c0) ≠ c0; cases c0 <;> decide
-        · by_cases h1 : w = y₁
-          · rw [h1, show M.t1 y₁ = M.t0 x from hM.t1_t1 _, hct0, hc_R ⟨y₁, hy1R⟩, hcy1]; cases c0 <;> decide
-          · by_cases h2 : w = y₂
-            · rw [h2, show M.t1 y₂ = M.t2 x from hM.t1_t1 _, hct2, hc_R ⟨y₂, hy2R⟩, hcy2]; cases c0 <;> decide
-            · by_cases h3 : w = y₃
-              · rw [h3, show M.t1 y₃ = M.t0 (M.t2 x) from hM.t1_t1 _, hct02, hc_R ⟨y₃, hy3R⟩, hcy3]
-                cases c0 <;> decide
-              · have hw1 := ht1_other ⟨w, hw⟩ h0 h1 h2 h3
-                have h1' := (hc' (e.symm ⟨w, hw⟩)).2.1
-                have hEq : M'.t1 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t1 w, hw1⟩ := by
-                  apply e.injective; apply Subtype.ext
-                  rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-                  exact hdel_other ⟨w, hw⟩ h0 h1 h2 h3
-                rw [hEq] at h1'; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t1 w, hw1⟩]
-      · have hw2 : ¬ M.SameEdge x (M.t2 w) := fun h => hw (h.trans (M.sameEdge_t2 w).symm)
-        have h2 := (hc' (e.symm ⟨w, hw⟩)).2.2
-        have hEq : M'.t2 (e.symm ⟨w, hw⟩) = e.symm ⟨M.t2 w, hw2⟩ := by
-          apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t2]; simp [e]
-        rw [hEq] at h2; rwa [hc_R ⟨w, hw⟩, hc_R ⟨M.t2 w, hw2⟩]
+    exact isOrientable_of_deleteEdge_color hM x c' hc' (!c0) fun c hc_R _ _ _ _ =>
+      ⟨by rw [show M.t1 x = y₀ from rfl, hc_R ⟨y₀, hy0R⟩]; change c0 ≠ !c0; cases c0 <;> decide,
+       by rw [show M.t1 (M.t0 x) = y₁ from rfl, hc_R ⟨y₁, hy1R⟩, hcy1]; cases c0 <;> decide,
+       by rw [show M.t1 (M.t2 x) = y₂ from rfl, hc_R ⟨y₂, hy2R⟩, hcy2]; cases c0 <;> decide,
+       by rw [show M.t1 (M.t0 (M.t2 x)) = y₃ from rfl, hc_R ⟨y₃, hy3R⟩, hcy3]; cases c0 <;> decide⟩
   exact ⟨hM'_closed, hsameFace, hF', hχ', horient⟩
 
 public section
@@ -2464,44 +2199,10 @@ theorem deleteEdge_of_sameFaceOrbit_t0 {M : Map} (hM : M.IsClosed) (x : Fin M.F)
       · have ha2 : inA2 (e a).1 := (hcover (e a) hfx).resolve_left ha
         have hb2 : inA2 (e b).1 := (hcover (e b) (hfx.trans hsf)).resolve_left hb
         exact Relation.EqvGen.trans _ (e.symm ⟨y₂, hy2R⟩) _ (hA2_to_y2 a ha2) (hA2_to_y2 b hb2).symm
-      · have hwalk : ∀ u v : Fin M.F, Relation.EqvGen M.fStep u v →
-            ¬ M.SameFace x u →
-            ∀ (hu : ¬ M.SameEdge x u) (hv : ¬ M.SameEdge x v),
-            Relation.EqvGen M'.fStep (e.symm ⟨u, hu⟩) (e.symm ⟨v, hv⟩) := by
-          intro u v hw
-          induction hw with
-          | refl _ => intro _ _ _; exact Relation.EqvGen.refl _
-          | symm c d hcd ih =>
-            intro h1 hd hc
-            exact (ih (fun h => h1 (h.trans (Quot.eqvGen_sound hcd))) hc hd).symm
-          | trans c d g hcd _ ih1 ih2 =>
-            intro h1 hc hg
-            have hd1 : ¬ M.SameFace x d := fun h => h1 (h.trans (Quot.eqvGen_sound hcd).symm)
-            have hdR : ¬ M.SameEdge x d := by
-              intro hs; rcases (M.sameEdge_iff hM).mp hs with hd' | hd' | hd' | hd'
-              · rw [hd'] at hd1; exact hd1 (M.sameFace_refl x)
-              · rw [hd'] at hd1; exact hd1 (M.sameFace_t0 x)
-              · rw [hd'] at hd1; exact hd1 ((IsClosed.sameFace_of_sameFaceOrbit horb02).trans (M.sameFace_t0 _).symm)
-              · rw [hd'] at hd1; exact hd1 (IsClosed.sameFace_of_sameFaceOrbit horb02)
-            exact Relation.EqvGen.trans _ _ _ (ih1 h1 hc hdR) (ih2 hd1 hdR hg)
-          | rel c d hcd =>
-            intro h1 hc hd
-            rcases hcd with rfl | rfl
-            · have hEq : M'.t0 (e.symm ⟨c, hc⟩) = e.symm ⟨M.t0 c, hd⟩ := by
-                apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-              exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-            · have hfx_t2 : M.SameFace x (M.t2 x) :=
-                IsClosed.sameFace_of_sameFaceOrbit horb02 |>.trans (M.sameFace_t0 _).symm
-              have hc0 : c ≠ y₀ := fun h => h1 (h ▸ M.sameFace_t1 x)
-              have hc1 : c ≠ y₁ := fun h => h1 ((M.sameFace_t0 x).trans (h ▸ M.sameFace_t1 _))
-              have hc2 : c ≠ y₂ := fun h => h1 (hfx_t2.trans (h ▸ M.sameFace_t1 _))
-              have hc3 : c ≠ y₃ := fun h => h1 (hfx_t2.trans ((M.sameFace_t0 _).trans (h ▸ M.sameFace_t1 _)))
-              have hEq : M'.t1 (e.symm ⟨c, hc⟩) = e.symm ⟨M.t1 c, hd⟩ := by
-                apply e.injective; apply Subtype.ext
-                rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-                exact hdel_other ⟨c, hc⟩ hc0 hc1 hc2 hc3
-              exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
-        simpa [e] using hwalk (e a).1 (e b).1 (sameFace_iff_eqvGen.mp hsf) hfx (e a).2 (e b).2
+      · have hfx_t2 : M.SameFace x (M.t2 x) :=
+          (IsClosed.sameFace_of_sameFaceOrbit horb02).trans (M.sameFace_t0 _).symm
+        simpa [e] using deleteEdge_fStep_outside hM x (sameFace_iff_eqvGen.mp hsf) hfx
+          (fun h => hfx (hfx_t2.trans h)) (e a).2 (e b).2
   have hF' : Nat.card (Quot M'.fStep) = Nat.card (Quot M.fStep) + 1 := by
     rw [card_quot_eq_of_cls cls hsurj hinv hconn_cls, card_option_eq]
   have hχ' : M'.eulerChar = M.eulerChar + 2 := by dsimp only [M'] at hF' ⊢; unfold eulerChar; omega
@@ -2736,33 +2437,8 @@ theorem deleteEdge_of_sameFaceOrbit {M : Map} (hM : M.IsClosed) (x : Fin M.F)
       intro a b hab
       by_cases hfx : M.SameFace x (e a).1
       · exact hfx_conn a b hfx (hfx.trans hab)
-      · have hwalk : ∀ u v : Fin M.F, Relation.EqvGen M.fStep u v →
-            ¬ M.SameFace x u →
-            ∀ (hu : ¬ M.SameEdge x u) (hv : ¬ M.SameEdge x v),
-            Relation.EqvGen M'.fStep (e.symm ⟨u, hu⟩) (e.symm ⟨v, hv⟩) := by
-          intro u v hw
-          induction hw with
-          | refl _ => intro _ _ _; exact Relation.EqvGen.refl _
-          | symm c d hcd ih =>
-            intro h1 hd hc
-            exact (ih (fun h => h1 (h.trans (Quot.eqvGen_sound hcd))) hc hd).symm
-          | trans c d g hcd _ ih1 ih2 =>
-            intro h1 hc hg
-            have hd1 : ¬ M.SameFace x d := fun h => h1 (h.trans (Quot.eqvGen_sound hcd).symm)
-            have hdR : ¬ M.SameEdge x d := fun hs => hd1 (hse_fx d hs)
-            exact Relation.EqvGen.trans _ _ _ (ih1 h1 hc hdR) (ih2 hd1 hdR hg)
-          | rel c d hcd =>
-            intro h1 hc hd
-            rcases hcd with rfl | rfl
-            · have hEq : M'.t0 (e.symm ⟨c, hc⟩) = e.symm ⟨M.t0 c, hd⟩ := by
-                apply e.injective; apply Subtype.ext; rw [deleteEdgeEquiv_t0]; simp [e]
-              exact Relation.EqvGen.rel _ _ (Or.inl hEq.symm)
-            · have hEq : M'.t1 (e.symm ⟨c, hc⟩) = e.symm ⟨M.t1 c, hd⟩ := by
-                apply e.injective; apply Subtype.ext
-                rw [deleteEdgeEquiv_t1]; simp only [e, Equiv.apply_symm_apply]
-                exact delT1Aux_eq_step1 x ⟨c, hc⟩ hd
-              exact Relation.EqvGen.rel _ _ (Or.inr hEq.symm)
-        simpa [e] using hwalk (e a).1 (e b).1 (sameFace_iff_eqvGen.mp hab) hfx (e a).2 (e b).2
+      · simpa [e] using deleteEdge_fStep_outside hM x (sameFace_iff_eqvGen.mp hab) hfx
+          (fun h => hfx ((hse_fx (M.t2 x) (M.sameEdge_t2 x)).trans h)) (e a).2 (e b).2
     exact card_quot_eq_of_cls cls hsurj hinv hconn_cls
   have hχ' : M'.eulerChar = M.eulerChar + 1 := by dsimp only [M'] at hF' ⊢; unfold eulerChar; omega
   exact ⟨hM'_closed, hno, hV', hF', hχ'⟩

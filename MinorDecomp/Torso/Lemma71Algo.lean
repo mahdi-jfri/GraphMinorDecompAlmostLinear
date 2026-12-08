@@ -6,6 +6,7 @@ public import MinorDecomp.Society.OrderedBagsAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time Word-RAM algorithm for Lemma 7.1 (`Lemma71Algo`)

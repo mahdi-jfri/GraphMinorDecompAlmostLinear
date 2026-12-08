@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineGraftLTree
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Constructive Grafting Correctness & Exact Lemma 5.23 Potential Bound (`WramRefineGraftPot`)

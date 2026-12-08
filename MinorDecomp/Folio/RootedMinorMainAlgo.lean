@@ -3,13 +3,18 @@ module
 public import MinorDecomp.Folio.Contract
 public import MinorDecomp.Folio.RowsOrCliqueDefs
 public import MinorDecomp.Lean.Contract
-import MinorDecomp.Folio.CodeEvalEntries
+import MinorDecomp.Folio.PartrecEntries
 import MinorDecomp.Folio.RootedMinorRecValAlgo
 import MinorDecomp.Folio.RootedMinorRecFullAlgo
 import MinorDecomp.Folio.RootedMinorQueryAlgo
 import MinorDecomp.Society.LinkedBagAlgo
 import WordRAM.Std.Adjacency
 import WordRAM.Std.Array
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Full Assembly of Lemma 14.1 (`RootedMinorContract`)
@@ -42,10 +47,6 @@ open WordRAM WordRAM.Sep WordRAM.Std
 
 /-! ## Section 1: Spec relaxation, monotonicity, and polynomial threshold helpers -/
 
-private lemma free_split_rm (a m n : ℕ) :
-    Assn.free a (m + n) = Assn.free a m * Assn.free (a + m) n := by
-  simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate]
-
 private lemma meets_withCost_mono {w : ℕ} {p : Program} {f : ℕ} {α : Type} {S : Spec α}
     {c₁ c₂ : α → List ℕ → ℕ}
     (hle : ∀ x args, c₁ x args ≤ c₂ x args)
@@ -64,6 +65,31 @@ private lemma meets_withCost_mono {w : ℕ} {p : Program} {f : ℕ} {α : Type} 
   · exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by
       have := hle x args; wr_omega))
 
+private lemma pre_budget_mono {R : Assn} {P₁ P₂ : Prop} {A : Assn} {hp T₁ T₂ r : ℕ}
+    (hT : T₁ ≤ T₂) (hP : P₁ → P₂) :
+    R * (⌜P₁⌝ * A * Assn.free hp (T₂ + r) * $ (T₂ : ℤ)) ≤
+      R * (⌜P₂⌝ * A * Assn.free hp (T₁ + (T₂ - T₁ + r)) * $ (T₁ : ℤ)) * Assn.gc := by
+  have hpure : (⌜P₁⌝ : Assn) ≤ ⌜P₂⌝ := fun _ _ ⟨h1, h2, h3⟩ => ⟨hP h1, h2, h3⟩
+  rw [show T₂ + r = T₁ + (T₂ - T₁ + r) by wr_omega,
+    show (T₂ : ℤ) = (T₁ : ℤ) + ((T₂ - T₁ : ℕ) : ℤ) by wr_omega, Assn.credits_add]
+  calc R * (⌜P₁⌝ * A * Assn.free hp (T₁ + (T₂ - T₁ + r)) * ($ (T₁ : ℤ) * $ ((T₂ - T₁ : ℕ) : ℤ)))
+      = R * (⌜P₁⌝ * A * Assn.free hp (T₁ + (T₂ - T₁ + r)) * $ (T₁ : ℤ)) * $ ((T₂ - T₁ : ℕ) : ℤ) := by ac_rfl
+    _ ≤ R * (⌜P₂⌝ * A * Assn.free hp (T₁ + (T₂ - T₁ + r)) * $ (T₁ : ℤ)) * Assn.gc :=
+        Assn.mul_le_mul_of_le
+          (Assn.mul_le_mul_of_le le_rfl
+            (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hpure le_rfl) le_rfl) le_rfl))
+          (Assn.credits_le_gc (Nat.cast_nonneg _))
+
+private lemma post_budget_mono {P₁ P₂ : Prop} {A : Assn} {v δ r : ℕ} (hP : P₁ → P₂) :
+    ⌜P₁⌝ * A * Assn.free v (δ + r) ≤ (⌜P₂⌝ * A * Assn.free v r) * Assn.gc := by
+  have hpure : (⌜P₁⌝ : Assn) ≤ ⌜P₂⌝ := fun _ _ ⟨h1, h2, h3⟩ => ⟨hP h1, h2, h3⟩
+  rw [Nat.add_comm δ r, Assn.free_add']
+  calc ⌜P₁⌝ * A * (Assn.free v r * Assn.free (v + r) δ)
+      = (⌜P₁⌝ * A * Assn.free v r) * Assn.free (v + r) δ := by ac_rfl
+    _ ≤ (⌜P₂⌝ * A * Assn.free v r) * Assn.gc :=
+        Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hpure le_rfl) le_rfl)
+          (Assn.noDebt_free _ _).le_gc
+
 private lemma rootedFolioSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
     {T₁ T₂ : ℕ × ℕ → ℕ → ℕ}
     (hle : ∀ a d N, T₁ (a, d) N ≤ T₂ (a, d) N)
@@ -71,153 +97,24 @@ private lemma rootedFolioSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (rootedFolioSpec w T₂) := by
   obtain ⟨body, hbody, htri⟩ := hm
   refine ⟨body, hbody, fun ⟨d, G, X, r⟩ args => ?_⟩
-  wr_set δ := T₂ (X.length, d) G.size - T₁ (X.length, d) G.size
   have hT := hle X.length d G.size
-  refine WordRAM.Tri.mono_pre
-    (P := fun ρ => ⨆ g, ⨆ xPtr, ⨆ hp,
-      ⌜ρ = argRegs args⌝ *
-      ((⌜args = [d, g, xPtr, X.length, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-          g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-          hp + T₁ (X.length, d) G.size + (δ + r) < 2 ^ w⌝ *
-        Assn.list g G.encode * Assn.list xPtr X *
-        Assn.free hp (T₁ (X.length, d) G.size + (δ + r)) * $ (T₁ (X.length, d) G.size : ℤ)) *
-       $ (δ : ℤ))) ?_ ?_
-  · refine WordRAM.Tri.exists_pre fun g => WordRAM.Tri.exists_pre fun xPtr =>
-      WordRAM.Tri.exists_pre fun hp => ?_
-    have htri' := (htri (d, G, X, δ + r) args).frame (R := $ (δ : ℤ))
-    refine WordRAM.Tri.post_gc ((htri'.mono_pre fun ρ => ?_).mono_post
-      (Q' := fun o _ => (rootedFolioSpec w T₂).post (d, G, X, r) args o.value * Assn.gc) fun o _ => ?_)
-    · dsimp only [rootedFolioSpec]
-      have hsub :
-          ⌜ρ = argRegs args⌝ *
-            ((⌜args = [d, g, xPtr, X.length, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-                g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-                hp + T₁ (X.length, d) G.size + (δ + r) < 2 ^ w⌝ *
-              Assn.list g G.encode * Assn.list xPtr X *
-              Assn.free hp (T₁ (X.length, d) G.size + (δ + r)) * $ (T₁ (X.length, d) G.size : ℤ)) *
-             $ (δ : ℤ)) =
-          (⌜ρ = argRegs args⌝ *
-            (⌜args = [d, g, xPtr, X.length, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-                g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-                hp + T₁ (X.length, d) G.size + (δ + r) < 2 ^ w⌝ *
-              Assn.list g G.encode * Assn.list xPtr X *
-              Assn.free hp (T₁ (X.length, d) G.size + (δ + r)) * $ (T₁ (X.length, d) G.size : ℤ))) *
-            $ (δ : ℤ) := by ac_rfl
-      rw [hsub]
-      refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl ?_) le_rfl
-      refine le_trans ?_ (le_iSup _ g)
-      refine le_trans ?_ (le_iSup _ xPtr)
-      refine le_trans ?_ (le_iSup _ hp); exact le_rfl
-    · dsimp only [rootedFolioSpec]
-      conv_lhs => simp only [Assn.iSup_mul]
-      refine iSup_le fun g' => iSup_le fun xPtr' => iSup_le fun hp' =>
-        iSup_le fun tblPtr => iSup_le fun entries => ?_
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ g') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ xPtr') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ hp') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ tblPtr) le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ entries) le_rfl)
-      intro h c hmem
-      obtain ⟨h1, h2, c1, c2, hd12, rfl, rfl, hL, hR⟩ := hmem
-      obtain ⟨hL1, hL2, cL1, cL2, hdL, rfl, rfl, hA, hFree⟩ := hL
-      rw [Nat.add_comm δ r, free_split_rm] at hFree
-      obtain ⟨hF1, hF2, cF1, cF2, hdF, rfl, rfl, hFr, hFd⟩ := hFree
-      obtain ⟨hP1, hP2, cP1, cP2, hdP, rfl, rfl, hPure, hBody⟩ :=
-        (by
-          have hassoc :
-              (⌜args = [d, g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ tblPtr ∧
-                  tblPtr + (encodeFolioTable entries).length ≤ o.value ∧
-                  o.value ≤ hp' + T₁ (X.length, d) G.size ∧
-                  ∃ hnd : X.Nodup, IsFolioTable G X hnd d entries⌝ *
-                Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ tblPtr) *
-                (hp' + 1 ↦ (encodeFolioTable entries).length) *
-                Assn.block (hp' + 2) (tblPtr - (hp' + 2)) *
-                Assn.list tblPtr (encodeFolioTable entries) *
-                Assn.block (tblPtr + (encodeFolioTable entries).length)
-                  (o.value - (tblPtr + (encodeFolioTable entries).length))) =
-              ⌜args = [d, g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ tblPtr ∧
-                  tblPtr + (encodeFolioTable entries).length ≤ o.value ∧
-                  o.value ≤ hp' + T₁ (X.length, d) G.size ∧
-                  ∃ hnd : X.Nodup, IsFolioTable G X hnd d entries⌝ *
-                (Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ tblPtr) *
-                (hp' + 1 ↦ (encodeFolioTable entries).length) *
-                Assn.block (hp' + 2) (tblPtr - (hp' + 2)) *
-                Assn.list tblPtr (encodeFolioTable entries) *
-                Assn.block (tblPtr + (encodeFolioTable entries).length)
-                  (o.value - (tblPtr + (encodeFolioTable entries).length))) := by ac_rfl
-          rw [hassoc] at hA; exact hA)
-      rcases hPure with ⟨⟨harg, hlo, hhi, hvle, hft⟩, rfl, rfl⟩
-      have hvle2 : o.value ≤ hp' + T₂ (X.length, d) G.size := le_trans hvle (Nat.add_le_add_left hT _)
-      have hPure2 : ⌜args = [d, g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ tblPtr ∧
-          tblPtr + (encodeFolioTable entries).length ≤ o.value ∧
-          o.value ≤ hp' + T₂ (X.length, d) G.size ∧
-          ∃ hnd : X.Nodup, IsFolioTable G X hnd d entries⌝ Heap.empty 0 :=
-        ⟨⟨harg, hlo, hhi, hvle2, hft⟩, rfl, rfl⟩
-      have hd_fr : (Heap.empty.union hP2).Disjoint hF1 := (Heap.disjoint_union_right.mp hdL).1
-      have hd_fd : (Heap.empty.union hP2).Disjoint hF2 := (Heap.disjoint_union_right.mp hdL).2
-      have hd_1 : (Heap.empty.union hP2).union hF1 |>.Disjoint (hF2.union h2) := by
-        rw [Heap.disjoint_union_left, Heap.disjoint_union_right, Heap.disjoint_union_right]
-        refine ⟨⟨hd_fd, (Heap.disjoint_union_left.mp hd12).1⟩,
-          ⟨hdF, (Heap.disjoint_union_left.mp (Heap.disjoint_union_left.mp hd12).2).1⟩⟩
-      have hu : ((Heap.empty.union hP2).union (hF1.union hF2)).union h2 =
-          ((Heap.empty.union hP2).union hF1).union (hF2.union h2) := by
-        simp only [Heap.union_assoc]
-      have hgc : Assn.gc (hF2.union h2) (cF2 + c2) := by
-        have h1 : 0 ≤ cF2 := (Assn.noDebt_list _ _) hF2 cF2 hFd
-        have h2 : 0 ≤ c2 := by rcases hR with ⟨_, rfl⟩; exact Nat.cast_nonneg _
-        change 0 ≤ cF2 + c2; wr_omega
-      have hmain : (⌜args = [d, g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ tblPtr ∧
-          tblPtr + (encodeFolioTable entries).length ≤ o.value ∧
-          o.value ≤ hp' + T₂ (X.length, d) G.size ∧
-          ∃ hnd : X.Nodup, IsFolioTable G X hnd d entries⌝ *
-        Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ tblPtr) *
-        (hp' + 1 ↦ (encodeFolioTable entries).length) *
-        Assn.block (hp' + 2) (tblPtr - (hp' + 2)) *
+  wr_set δ := T₂ (X.length, d) G.size - T₁ (X.length, d) G.size
+  refine Tri.conseq (htri (d, G, X, δ + r) args) (fun ρ => ?_) (fun o _ => ?_)
+  · simp only [rootedFolioSpec, Assn.mul_iSup, Assn.iSup_mul]
+    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp =>
+      le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp ?_))
+    simpa only [mul_assoc] using pre_budget_mono (R := ⌜ρ = argRegs args⌝)
+      (A := Assn.list g G.encode * Assn.list xPtr X) hT
+      fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, by dsimp only [δ]; wr_omega⟩
+  · simp only [rootedFolioSpec, Assn.iSup_mul]
+    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp => iSup_le fun tblPtr => iSup_le fun entries =>
+      le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp (le_iSup_of_le tblPtr (le_iSup_of_le entries ?_))))
+    simpa only [mul_assoc] using post_budget_mono (δ := δ) (r := r)
+      (A := Assn.list g G.encode * Assn.list xPtr X * (hp ↦ tblPtr) *
+        (hp + 1 ↦ (encodeFolioTable entries).length) * Assn.block (hp + 2) (tblPtr - (hp + 2)) *
         Assn.list tblPtr (encodeFolioTable entries) *
-        Assn.block (tblPtr + (encodeFolioTable entries).length)
-          (o.value - (tblPtr + (encodeFolioTable entries).length)) *
-        Assn.free o.value r) ((Heap.empty.union hP2).union hF1) ((0 + cP2) + cF1) := by
-        refine ⟨Heap.empty.union hP2, hF1, 0 + cP2, cF1, hd_fr, rfl, rfl, ?_, hFr⟩
-        have hassoc2 :
-            (⌜args = [d, g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ tblPtr ∧
-                tblPtr + (encodeFolioTable entries).length ≤ o.value ∧
-                o.value ≤ hp' + T₂ (X.length, d) G.size ∧
-                ∃ hnd : X.Nodup, IsFolioTable G X hnd d entries⌝ *
-              Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ tblPtr) *
-              (hp' + 1 ↦ (encodeFolioTable entries).length) *
-              Assn.block (hp' + 2) (tblPtr - (hp' + 2)) *
-              Assn.list tblPtr (encodeFolioTable entries) *
-              Assn.block (tblPtr + (encodeFolioTable entries).length)
-                (o.value - (tblPtr + (encodeFolioTable entries).length))) =
-            ⌜args = [d, g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ tblPtr ∧
-                tblPtr + (encodeFolioTable entries).length ≤ o.value ∧
-                o.value ≤ hp' + T₂ (X.length, d) G.size ∧
-                ∃ hnd : X.Nodup, IsFolioTable G X hnd d entries⌝ *
-              (Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ tblPtr) *
-              (hp' + 1 ↦ (encodeFolioTable entries).length) *
-              Assn.block (hp' + 2) (tblPtr - (hp' + 2)) *
-              Assn.list tblPtr (encodeFolioTable entries) *
-              Assn.block (tblPtr + (encodeFolioTable entries).length)
-                (o.value - (tblPtr + (encodeFolioTable entries).length))) := by ac_rfl
-        rw [hassoc2]
-        exact ⟨Heap.empty, hP2, 0, cP2, hdP, rfl, rfl, hPure2, hBody⟩
-      exact ⟨(Heap.empty.union hP2).union hF1, hF2.union h2, (0 + cP2) + cF1, cF2 + c2,
-        hd_1, hu, by ring, hmain, hgc⟩
-  · intro ρ
-    dsimp only [rootedFolioSpec]
-    simp only [Assn.mul_iSup]
-    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp => ?_
-    refine le_trans ?_ (le_iSup _ g)
-    refine le_trans ?_ (le_iSup _ xPtr)
-    refine le_trans ?_ (le_iSup _ hp)
-    have hsp : T₂ (X.length, d) G.size + r = T₁ (X.length, d) G.size + (δ + r) := by
-      dsimp only [δ]; wr_omega
-    have hhp_eq : hp + T₂ (X.length, d) G.size + r = hp + T₁ (X.length, d) G.size + (δ + r) := by
-      dsimp only [δ]; wr_omega
-    have hcr : $ (T₂ (X.length, d) G.size : ℤ) = $ (T₁ (X.length, d) G.size : ℤ) * $ (δ : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; wr_omega
-    rw [hsp, hhp_eq, hcr]
-    exact le_of_eq (by ac_rfl)
+        Assn.block (tblPtr + (encodeFolioTable entries).length) (o.value - (tblPtr + (encodeFolioTable entries).length)))
+      fun h => ⟨h.1, h.2.1, h.2.2.1, le_trans h.2.2.2.1 (Nat.add_le_add_left hT _), h.2.2.2.2⟩
 
 private lemma rootedQuerySpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
     {T₁ T₂ : ℕ × ℕ → ℕ → ℕ}
@@ -227,162 +124,26 @@ private lemma rootedQuerySpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
   obtain ⟨body, hbody, htri⟩ := hm
   refine ⟨body, hbody, fun ⟨d, G, X, allowed, r⟩ args => ?_⟩
   wr_set Ntot := G.size + (encodeConcreteRows allowed).length
-  wr_set δ := T₂ (X.length, d) Ntot - T₁ (X.length, d) Ntot
   have hT := hle X.length d Ntot
-  refine WordRAM.Tri.mono_pre
-    (P := fun ρ => ⨆ g, ⨆ xPtr, ⨆ alPtr, ⨆ hp,
-      ⌜ρ = argRegs args⌝ *
-      ((⌜args = [d, g, xPtr, X.length, alPtr, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-          (∀ R ∈ allowed, R.IsValid X.length ∧ R.detail ≤ d) ∧
-          g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-          alPtr + (encodeConcreteRows allowed).length < 2 ^ w ∧
-          hp + T₁ (X.length, d) Ntot + (δ + r) < 2 ^ w⌝ *
-        Assn.list g G.encode * Assn.list xPtr X * Assn.list alPtr (encodeConcreteRows allowed) *
-        Assn.free hp (T₁ (X.length, d) Ntot + (δ + r)) * $ (T₁ (X.length, d) Ntot : ℤ)) *
-       $ (δ : ℤ))) ?_ ?_
-  · refine WordRAM.Tri.exists_pre fun g => WordRAM.Tri.exists_pre fun xPtr =>
-      WordRAM.Tri.exists_pre fun alPtr => WordRAM.Tri.exists_pre fun hp => ?_
-    have htri' := (htri (d, G, X, allowed, δ + r) args).frame (R := $ (δ : ℤ))
-    refine WordRAM.Tri.post_gc ((htri'.mono_pre fun ρ => ?_).mono_post
-      (Q' := fun o _ => (rootedQuerySpec w T₂).post (d, G, X, allowed, r) args o.value * Assn.gc) fun o _ => ?_)
-    · dsimp only [rootedQuerySpec]
-      have hsub :
-          ⌜ρ = argRegs args⌝ *
-            ((⌜args = [d, g, xPtr, X.length, alPtr, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-                (∀ R ∈ allowed, R.IsValid X.length ∧ R.detail ≤ d) ∧
-                g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-                alPtr + (encodeConcreteRows allowed).length < 2 ^ w ∧
-                hp + T₁ (X.length, d) Ntot + (δ + r) < 2 ^ w⌝ *
-              Assn.list g G.encode * Assn.list xPtr X * Assn.list alPtr (encodeConcreteRows allowed) *
-              Assn.free hp (T₁ (X.length, d) Ntot + (δ + r)) * $ (T₁ (X.length, d) Ntot : ℤ)) *
-             $ (δ : ℤ)) =
-          (⌜ρ = argRegs args⌝ *
-            (⌜args = [d, g, xPtr, X.length, alPtr, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-                (∀ R ∈ allowed, R.IsValid X.length ∧ R.detail ≤ d) ∧
-                g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-                alPtr + (encodeConcreteRows allowed).length < 2 ^ w ∧
-                hp + T₁ (X.length, d) Ntot + (δ + r) < 2 ^ w⌝ *
-              Assn.list g G.encode * Assn.list xPtr X * Assn.list alPtr (encodeConcreteRows allowed) *
-              Assn.free hp (T₁ (X.length, d) Ntot + (δ + r)) * $ (T₁ (X.length, d) Ntot : ℤ))) *
-            $ (δ : ℤ) := by ac_rfl
-      rw [hsub]
-      refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl ?_) le_rfl
-      refine le_trans ?_ (le_iSup _ g)
-      refine le_trans ?_ (le_iSup _ xPtr)
-      refine le_trans ?_ (le_iSup _ alPtr)
-      refine le_trans ?_ (le_iSup _ hp); exact le_rfl
-    · dsimp only [rootedQuerySpec]
-      conv_lhs => simp only [Assn.iSup_mul]
-      refine iSup_le fun g' => iSup_le fun xPtr' => iSup_le fun alPtr' => iSup_le fun hp' =>
-        iSup_le fun outPtr => iSup_le fun res => ?_
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ g') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ xPtr') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ alPtr') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ hp') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ outPtr) le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ res) le_rfl)
-      intro h c hmem
-      obtain ⟨h1, h2, c1, c2, hd12, rfl, rfl, hL, hR⟩ := hmem
-      obtain ⟨hL1, hL2, cL1, cL2, hdL, rfl, rfl, hA, hFree⟩ := hL
-      rw [Nat.add_comm δ r, free_split_rm] at hFree
-      obtain ⟨hF1, hF2, cF1, cF2, hdF, rfl, rfl, hFr, hFd⟩ := hFree
-      obtain ⟨hP1, hP2, cP1, cP2, hdP, rfl, rfl, hPure, hBody⟩ :=
-        (by
-          have hassoc :
-              (⌜args = [d, g', xPtr', X.length, alPtr', hp'] ∧ hp' + 2 ≤ outPtr ∧
-                  outPtr + (rootedQueryWords res).length ≤ o.value ∧
-                  o.value ≤ hp' + T₁ (X.length, d) Ntot ∧
-                  ∃ hnd : X.Nodup, RootedQueryResult G X hnd allowed res⌝ *
-                Assn.list g' G.encode * Assn.list xPtr' X * Assn.list alPtr' (encodeConcreteRows allowed) *
-                (hp' ↦ outPtr) * (hp' + 1 ↦ (rootedQueryWords res).length) *
-                Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
-                Assn.list outPtr (rootedQueryWords res) *
-                Assn.block (outPtr + (rootedQueryWords res).length)
-                  (o.value - (outPtr + (rootedQueryWords res).length))) =
-              ⌜args = [d, g', xPtr', X.length, alPtr', hp'] ∧ hp' + 2 ≤ outPtr ∧
-                  outPtr + (rootedQueryWords res).length ≤ o.value ∧
-                  o.value ≤ hp' + T₁ (X.length, d) Ntot ∧
-                  ∃ hnd : X.Nodup, RootedQueryResult G X hnd allowed res⌝ *
-                (Assn.list g' G.encode * Assn.list xPtr' X * Assn.list alPtr' (encodeConcreteRows allowed) *
-                (hp' ↦ outPtr) * (hp' + 1 ↦ (rootedQueryWords res).length) *
-                Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
-                Assn.list outPtr (rootedQueryWords res) *
-                Assn.block (outPtr + (rootedQueryWords res).length)
-                  (o.value - (outPtr + (rootedQueryWords res).length))) := by ac_rfl
-          rw [hassoc] at hA; exact hA)
-      rcases hPure with ⟨⟨harg, hlo, hhi, hvle, hqr⟩, rfl, rfl⟩
-      have hvle2 : o.value ≤ hp' + T₂ (X.length, d) Ntot := le_trans hvle (Nat.add_le_add_left hT _)
-      have hPure2 : ⌜args = [d, g', xPtr', X.length, alPtr', hp'] ∧ hp' + 2 ≤ outPtr ∧
-          outPtr + (rootedQueryWords res).length ≤ o.value ∧
-          o.value ≤ hp' + T₂ (X.length, d) Ntot ∧
-          ∃ hnd : X.Nodup, RootedQueryResult G X hnd allowed res⌝ Heap.empty 0 :=
-        ⟨⟨harg, hlo, hhi, hvle2, hqr⟩, rfl, rfl⟩
-      have hd_fr : (Heap.empty.union hP2).Disjoint hF1 := (Heap.disjoint_union_right.mp hdL).1
-      have hd_fd : (Heap.empty.union hP2).Disjoint hF2 := (Heap.disjoint_union_right.mp hdL).2
-      have hd_1 : (Heap.empty.union hP2).union hF1 |>.Disjoint (hF2.union h2) := by
-        rw [Heap.disjoint_union_left, Heap.disjoint_union_right, Heap.disjoint_union_right]
-        refine ⟨⟨hd_fd, (Heap.disjoint_union_left.mp hd12).1⟩,
-          ⟨hdF, (Heap.disjoint_union_left.mp (Heap.disjoint_union_left.mp hd12).2).1⟩⟩
-      have hu : ((Heap.empty.union hP2).union (hF1.union hF2)).union h2 =
-          ((Heap.empty.union hP2).union hF1).union (hF2.union h2) := by
-        simp only [Heap.union_assoc]
-      have hgc : Assn.gc (hF2.union h2) (cF2 + c2) := by
-        have h1 : 0 ≤ cF2 := (Assn.noDebt_list _ _) hF2 cF2 hFd
-        have h2 : 0 ≤ c2 := by rcases hR with ⟨_, rfl⟩; exact Nat.cast_nonneg _
-        change 0 ≤ cF2 + c2; wr_omega
-      have hmain : (⌜args = [d, g', xPtr', X.length, alPtr', hp'] ∧ hp' + 2 ≤ outPtr ∧
-          outPtr + (rootedQueryWords res).length ≤ o.value ∧
-          o.value ≤ hp' + T₂ (X.length, d) Ntot ∧
-          ∃ hnd : X.Nodup, RootedQueryResult G X hnd allowed res⌝ *
-        Assn.list g' G.encode * Assn.list xPtr' X * Assn.list alPtr' (encodeConcreteRows allowed) *
-        (hp' ↦ outPtr) * (hp' + 1 ↦ (rootedQueryWords res).length) *
-        Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
+  wr_set δ := T₂ (X.length, d) Ntot - T₁ (X.length, d) Ntot
+  refine Tri.conseq (htri (d, G, X, allowed, δ + r) args) (fun ρ => ?_) (fun o _ => ?_)
+  · simp only [rootedQuerySpec, Assn.mul_iSup, Assn.iSup_mul]
+    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun alPtr => iSup_le fun hp =>
+      le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le alPtr (le_iSup_of_le hp ?_)))
+    simpa only [mul_assoc] using pre_budget_mono (R := ⌜ρ = argRegs args⌝)
+      (A := Assn.list g G.encode * Assn.list xPtr X * Assn.list alPtr (encodeConcreteRows allowed)) hT
+      fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, h.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.1,
+        by dsimp only [δ, Ntot] at hT ⊢; wr_omega⟩
+  · simp only [rootedQuerySpec, Assn.iSup_mul]
+    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun alPtr => iSup_le fun hp =>
+      iSup_le fun outPtr => iSup_le fun res =>
+      le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le alPtr (le_iSup_of_le hp (le_iSup_of_le outPtr (le_iSup_of_le res ?_)))))
+    simpa only [mul_assoc] using post_budget_mono (δ := δ) (r := r)
+      (A := Assn.list g G.encode * Assn.list xPtr X * Assn.list alPtr (encodeConcreteRows allowed) *
+        (hp ↦ outPtr) * (hp + 1 ↦ (rootedQueryWords res).length) * Assn.block (hp + 2) (outPtr - (hp + 2)) *
         Assn.list outPtr (rootedQueryWords res) *
-        Assn.block (outPtr + (rootedQueryWords res).length)
-          (o.value - (outPtr + (rootedQueryWords res).length)) *
-        Assn.free o.value r) ((Heap.empty.union hP2).union hF1) ((0 + cP2) + cF1) := by
-        refine ⟨Heap.empty.union hP2, hF1, 0 + cP2, cF1, hd_fr, rfl, rfl, ?_, hFr⟩
-        have hassoc2 :
-            (⌜args = [d, g', xPtr', X.length, alPtr', hp'] ∧ hp' + 2 ≤ outPtr ∧
-                outPtr + (rootedQueryWords res).length ≤ o.value ∧
-                o.value ≤ hp' + T₂ (X.length, d) Ntot ∧
-                ∃ hnd : X.Nodup, RootedQueryResult G X hnd allowed res⌝ *
-              Assn.list g' G.encode * Assn.list xPtr' X * Assn.list alPtr' (encodeConcreteRows allowed) *
-              (hp' ↦ outPtr) * (hp' + 1 ↦ (rootedQueryWords res).length) *
-              Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
-              Assn.list outPtr (rootedQueryWords res) *
-              Assn.block (outPtr + (rootedQueryWords res).length)
-                (o.value - (outPtr + (rootedQueryWords res).length))) =
-            ⌜args = [d, g', xPtr', X.length, alPtr', hp'] ∧ hp' + 2 ≤ outPtr ∧
-                outPtr + (rootedQueryWords res).length ≤ o.value ∧
-                o.value ≤ hp' + T₂ (X.length, d) Ntot ∧
-                ∃ hnd : X.Nodup, RootedQueryResult G X hnd allowed res⌝ *
-              (Assn.list g' G.encode * Assn.list xPtr' X * Assn.list alPtr' (encodeConcreteRows allowed) *
-              (hp' ↦ outPtr) * (hp' + 1 ↦ (rootedQueryWords res).length) *
-              Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
-              Assn.list outPtr (rootedQueryWords res) *
-              Assn.block (outPtr + (rootedQueryWords res).length)
-                (o.value - (outPtr + (rootedQueryWords res).length))) := by ac_rfl
-        rw [hassoc2]
-        exact ⟨Heap.empty, hP2, 0, cP2, hdP, rfl, rfl, hPure2, hBody⟩
-      exact ⟨(Heap.empty.union hP2).union hF1, hF2.union h2, (0 + cP2) + cF1, cF2 + c2,
-        hd_1, hu, by ring, hmain, hgc⟩
-  · intro ρ
-    dsimp only [rootedQuerySpec]
-    simp only [Assn.mul_iSup]
-    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun alPtr => iSup_le fun hp => ?_
-    refine le_trans ?_ (le_iSup _ g)
-    refine le_trans ?_ (le_iSup _ xPtr)
-    refine le_trans ?_ (le_iSup _ alPtr)
-    refine le_trans ?_ (le_iSup _ hp)
-    have hsp : T₂ (X.length, d) Ntot + r = T₁ (X.length, d) Ntot + (δ + r) := by
-      dsimp only [δ]; wr_omega
-    have hhp_eq : hp + T₂ (X.length, d) Ntot + r = hp + T₁ (X.length, d) Ntot + (δ + r) := by
-      dsimp only [δ]; wr_omega
-    have hcr : $ (T₂ (X.length, d) Ntot : ℤ) = $ (T₁ (X.length, d) Ntot : ℤ) * $ (δ : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; wr_omega
-    rw [hsp, hhp_eq, hcr]
-    exact le_of_eq (by ac_rfl)
+        Assn.block (outPtr + (rootedQueryWords res).length) (o.value - (outPtr + (rootedQueryWords res).length)))
+      fun h => ⟨h.1, h.2.1, h.2.2.1, le_trans h.2.2.2.1 (Nat.add_le_add_left hT _), h.2.2.2.2⟩
 
 private lemma rootedGraphSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ} {m : ℕ → ℕ}
     {T₁ T₂ : ℕ × ℕ → ℕ → ℕ}
@@ -391,148 +152,24 @@ private lemma rootedGraphSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ} {m :
     Meets w p f (rootedGraphSpec w m T₂) := by
   obtain ⟨body, hbody, htri⟩ := hm
   refine ⟨body, hbody, fun ⟨G, X, r⟩ args => ?_⟩
-  wr_set δ := T₂ (X.length, 0) G.size - T₁ (X.length, 0) G.size
   have hT := hle X.length G.size
-  refine WordRAM.Tri.mono_pre
-    (P := fun ρ => ⨆ g, ⨆ xPtr, ⨆ hp,
-      ⌜ρ = argRegs args⌝ *
-      ((⌜args = [g, xPtr, X.length, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-          g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-          hp + T₁ (X.length, 0) G.size + (δ + r) < 2 ^ w⌝ *
-        Assn.list g G.encode * Assn.list xPtr X *
-        Assn.free hp (T₁ (X.length, 0) G.size + (δ + r)) * $ (T₁ (X.length, 0) G.size : ℤ)) *
-       $ (δ : ℤ))) ?_ ?_
-  · refine WordRAM.Tri.exists_pre fun g => WordRAM.Tri.exists_pre fun xPtr =>
-      WordRAM.Tri.exists_pre fun hp => ?_
-    have htri' := (htri (G, X, δ + r) args).frame (R := $ (δ : ℤ))
-    refine WordRAM.Tri.post_gc ((htri'.mono_pre fun ρ => ?_).mono_post
-      (Q' := fun o _ => (rootedGraphSpec w m T₂).post (G, X, r) args o.value * Assn.gc) fun o _ => ?_)
-    · dsimp only [rootedGraphSpec]
-      have hsub :
-          ⌜ρ = argRegs args⌝ *
-            ((⌜args = [g, xPtr, X.length, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-                g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-                hp + T₁ (X.length, 0) G.size + (δ + r) < 2 ^ w⌝ *
-              Assn.list g G.encode * Assn.list xPtr X *
-              Assn.free hp (T₁ (X.length, 0) G.size + (δ + r)) * $ (T₁ (X.length, 0) G.size : ℤ)) *
-             $ (δ : ℤ)) =
-          (⌜ρ = argRegs args⌝ *
-            (⌜args = [g, xPtr, X.length, hp] ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-                g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-                hp + T₁ (X.length, 0) G.size + (δ + r) < 2 ^ w⌝ *
-              Assn.list g G.encode * Assn.list xPtr X *
-              Assn.free hp (T₁ (X.length, 0) G.size + (δ + r)) * $ (T₁ (X.length, 0) G.size : ℤ))) *
-            $ (δ : ℤ) := by ac_rfl
-      rw [hsub]
-      refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl ?_) le_rfl
-      refine le_trans ?_ (le_iSup _ g)
-      refine le_trans ?_ (le_iSup _ xPtr)
-      refine le_trans ?_ (le_iSup _ hp); exact le_rfl
-    · dsimp only [rootedGraphSpec]
-      conv_lhs => simp only [Assn.iSup_mul]
-      refine iSup_le fun g' => iSup_le fun xPtr' => iSup_le fun hp' =>
-        iSup_le fun outPtr => iSup_le fun H => ?_
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ g') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ xPtr') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ hp') le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ outPtr) le_rfl)
-      refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ H) le_rfl)
-      intro h c hmem
-      obtain ⟨h1, h2, c1, c2, hd12, rfl, rfl, hL, hR⟩ := hmem
-      obtain ⟨hL1, hL2, cL1, cL2, hdL, rfl, rfl, hA, hFree⟩ := hL
-      rw [Nat.add_comm δ r, free_split_rm] at hFree
-      obtain ⟨hF1, hF2, cF1, cF2, hdF, rfl, rfl, hFr, hFd⟩ := hFree
-      obtain ⟨hP1, hP2, cP1, cP2, hdP, rfl, rfl, hPure, hBody⟩ :=
-        (by
-          have hassoc :
-              (⌜args = [g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ outPtr ∧
-                  outPtr + H.encode.length ≤ o.value ∧
-                  o.value ≤ hp' + T₁ (X.length, 0) G.size ∧
-                  ∃ hnd : X.Nodup, IsBoundedReplacement m G X hnd H⌝ *
-                Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ outPtr) *
-                (hp' + 1 ↦ H.encode.length) *
-                Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
-                Assn.list outPtr H.encode *
-                Assn.block (outPtr + H.encode.length) (o.value - (outPtr + H.encode.length))) =
-              ⌜args = [g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ outPtr ∧
-                  outPtr + H.encode.length ≤ o.value ∧
-                  o.value ≤ hp' + T₁ (X.length, 0) G.size ∧
-                  ∃ hnd : X.Nodup, IsBoundedReplacement m G X hnd H⌝ *
-                (Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ outPtr) *
-                (hp' + 1 ↦ H.encode.length) *
-                Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
-                Assn.list outPtr H.encode *
-                Assn.block (outPtr + H.encode.length) (o.value - (outPtr + H.encode.length))) := by ac_rfl
-          rw [hassoc] at hA; exact hA)
-      rcases hPure with ⟨⟨harg, hlo, hhi, hvle, hrep⟩, rfl, rfl⟩
-      have hvle2 : o.value ≤ hp' + T₂ (X.length, 0) G.size := le_trans hvle (Nat.add_le_add_left hT _)
-      have hPure2 : ⌜args = [g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ outPtr ∧
-          outPtr + H.encode.length ≤ o.value ∧
-          o.value ≤ hp' + T₂ (X.length, 0) G.size ∧
-          ∃ hnd : X.Nodup, IsBoundedReplacement m G X hnd H⌝ Heap.empty 0 :=
-        ⟨⟨harg, hlo, hhi, hvle2, hrep⟩, rfl, rfl⟩
-      have hd_fr : (Heap.empty.union hP2).Disjoint hF1 := (Heap.disjoint_union_right.mp hdL).1
-      have hd_fd : (Heap.empty.union hP2).Disjoint hF2 := (Heap.disjoint_union_right.mp hdL).2
-      have hd_1 : (Heap.empty.union hP2).union hF1 |>.Disjoint (hF2.union h2) := by
-        rw [Heap.disjoint_union_left, Heap.disjoint_union_right, Heap.disjoint_union_right]
-        refine ⟨⟨hd_fd, (Heap.disjoint_union_left.mp hd12).1⟩,
-          ⟨hdF, (Heap.disjoint_union_left.mp (Heap.disjoint_union_left.mp hd12).2).1⟩⟩
-      have hu : ((Heap.empty.union hP2).union (hF1.union hF2)).union h2 =
-          ((Heap.empty.union hP2).union hF1).union (hF2.union h2) := by
-        simp only [Heap.union_assoc]
-      have hgc : Assn.gc (hF2.union h2) (cF2 + c2) := by
-        have h1 : 0 ≤ cF2 := (Assn.noDebt_list _ _) hF2 cF2 hFd
-        have h2 : 0 ≤ c2 := by rcases hR with ⟨_, rfl⟩; exact Nat.cast_nonneg _
-        change 0 ≤ cF2 + c2; wr_omega
-      have hmain : (⌜args = [g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ outPtr ∧
-          outPtr + H.encode.length ≤ o.value ∧
-          o.value ≤ hp' + T₂ (X.length, 0) G.size ∧
-          ∃ hnd : X.Nodup, IsBoundedReplacement m G X hnd H⌝ *
-        Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ outPtr) *
-        (hp' + 1 ↦ H.encode.length) *
-        Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
+  wr_set δ := T₂ (X.length, 0) G.size - T₁ (X.length, 0) G.size
+  refine Tri.conseq (htri (G, X, δ + r) args) (fun ρ => ?_) (fun o _ => ?_)
+  · simp only [rootedGraphSpec, Assn.mul_iSup, Assn.iSup_mul]
+    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp =>
+      le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp ?_))
+    simpa only [mul_assoc] using pre_budget_mono (R := ⌜ρ = argRegs args⌝)
+      (A := Assn.list g G.encode * Assn.list xPtr X) hT
+      fun h => ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2.1, by dsimp only [δ]; wr_omega⟩
+  · simp only [rootedGraphSpec, Assn.iSup_mul]
+    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp => iSup_le fun outPtr => iSup_le fun H =>
+      le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp (le_iSup_of_le outPtr (le_iSup_of_le H ?_))))
+    simpa only [mul_assoc] using post_budget_mono (δ := δ) (r := r)
+      (A := Assn.list g G.encode * Assn.list xPtr X * (hp ↦ outPtr) *
+        (hp + 1 ↦ H.encode.length) * Assn.block (hp + 2) (outPtr - (hp + 2)) *
         Assn.list outPtr H.encode *
-        Assn.block (outPtr + H.encode.length) (o.value - (outPtr + H.encode.length)) *
-        Assn.free o.value r) ((Heap.empty.union hP2).union hF1) ((0 + cP2) + cF1) := by
-        refine ⟨Heap.empty.union hP2, hF1, 0 + cP2, cF1, hd_fr, rfl, rfl, ?_, hFr⟩
-        have hassoc2 :
-            (⌜args = [g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ outPtr ∧
-                outPtr + H.encode.length ≤ o.value ∧
-                o.value ≤ hp' + T₂ (X.length, 0) G.size ∧
-                ∃ hnd : X.Nodup, IsBoundedReplacement m G X hnd H⌝ *
-              Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ outPtr) *
-              (hp' + 1 ↦ H.encode.length) *
-              Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
-              Assn.list outPtr H.encode *
-              Assn.block (outPtr + H.encode.length) (o.value - (outPtr + H.encode.length))) =
-            ⌜args = [g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ outPtr ∧
-                outPtr + H.encode.length ≤ o.value ∧
-                o.value ≤ hp' + T₂ (X.length, 0) G.size ∧
-                ∃ hnd : X.Nodup, IsBoundedReplacement m G X hnd H⌝ *
-              (Assn.list g' G.encode * Assn.list xPtr' X * (hp' ↦ outPtr) *
-              (hp' + 1 ↦ H.encode.length) *
-              Assn.block (hp' + 2) (outPtr - (hp' + 2)) *
-              Assn.list outPtr H.encode *
-              Assn.block (outPtr + H.encode.length) (o.value - (outPtr + H.encode.length))) := by ac_rfl
-        rw [hassoc2]
-        exact ⟨Heap.empty, hP2, 0, cP2, hdP, rfl, rfl, hPure2, hBody⟩
-      exact ⟨(Heap.empty.union hP2).union hF1, hF2.union h2, (0 + cP2) + cF1, cF2 + c2,
-        hd_1, hu, by ring, hmain, hgc⟩
-  · intro ρ
-    dsimp only [rootedGraphSpec]
-    simp only [Assn.mul_iSup]
-    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp => ?_
-    refine le_trans ?_ (le_iSup _ g)
-    refine le_trans ?_ (le_iSup _ xPtr)
-    refine le_trans ?_ (le_iSup _ hp)
-    have hsp : T₂ (X.length, 0) G.size + r = T₁ (X.length, 0) G.size + (δ + r) := by
-      dsimp only [δ]; wr_omega
-    have hhp_eq : hp + T₂ (X.length, 0) G.size + r = hp + T₁ (X.length, 0) G.size + (δ + r) := by
-      dsimp only [δ]; wr_omega
-    have hcr : $ (T₂ (X.length, 0) G.size : ℤ) = $ (T₁ (X.length, 0) G.size : ℤ) * $ (δ : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; wr_omega
-    rw [hsp, hhp_eq, hcr]
-    exact le_of_eq (by ac_rfl)
+        Assn.block (outPtr + H.encode.length) (o.value - (outPtr + H.encode.length)))
+      fun h => ⟨h.1, h.2.1, h.2.2.1, le_trans h.2.2.2.1 (Nat.add_le_add_left hT _), h.2.2.2.2⟩
 
 private lemma rmFullRecBudget_mono_N (f C_gf : ℕ × ℕ → ℕ) (T_eb T_tc tLb : ℕ → ℕ)
     (C_roc : ℕ × ℕ × ℕ → ℕ → ℕ) (p : ℕ × ℕ) {N₁ N₂ : ℕ} (hN : N₁ ≤ N₂) :
@@ -714,30 +351,6 @@ private lemma rmInternalMod_noRand (rocModelName rocValName lbName bmName ebName
   · exact rmRecFullMod_noRand _ _ _ q hq idx
   · exact rmQueryMod_noRand _ q hq idx
 
-private lemma not_mem_of_elem_false {a : String} {t : List String} (h : t.elem a = false) : a ∉ t := by
-  simpa only [List.elem_eq_mem, decide_eq_false_iff_not] using h
-
-private def noDupStrB : List String → Bool
-  | [] => true
-  | a :: t => !t.elem a && noDupStrB t
-
-private lemma nodup_of_noDupStrB : ∀ l : List String, noDupStrB l = true → l.Nodup
-  | [], _ => List.nodup_nil
-  | a :: t, h => by
-    simp only [noDupStrB, Bool.and_eq_true, Bool.not_eq_true'] at h
-    exact List.nodup_cons.mpr ⟨not_mem_of_elem_false h.1, nodup_of_noDupStrB t h.2⟩
-
-private def disjStrB (l₁ l₂ : List String) : Bool :=
-  l₁.all fun s => !l₂.elem s
-
-private lemma disj_of_disjStrB {l₁ l₂ : List String} (h : disjStrB l₁ l₂ = true) :
-    ∀ a ∈ l₁, ∀ b ∈ l₂, a ≠ b := by
-  intro a ha b hb hab
-  subst hab
-  have h1 := List.all_eq_true.mp h a ha
-  simp only [Bool.not_eq_true'] at h1
-  exact not_mem_of_elem_false h1 hb
-
 private def gfNameList : List String :=
   ["genericFolio",
    "gfEmitRowVerts", "gfEmitRowTrees", "gfEmitRowJEdges",
@@ -804,26 +417,14 @@ private lemma rmInternalMod_names_eq (rocModelName rocValName lbName bmName ebNa
 
 private lemma rmInternalMod_names_nodup (rocModelName rocValName lbName bmName ebName tcName : String) :
     (rmInternalMod rocModelName rocValName lbName bmName ebName tcName).names.Nodup := by
-  rw [rmInternalMod_names_eq, List.nodup_append]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← gf_names_eq]; exact genericFolioMod_names_nodup
-  · exact nodup_of_noDupStrB rmTailNameList (by decide)
-  · exact disj_of_disjStrB (by decide)
+  rw [rmInternalMod_names_eq]
+  fast_names_nodup
 
 private lemma rmInternalMod_not_ext (rocModelName rocValName lbName bmName ebName tcName : String) :
     ∀ s ∈ (rmInternalMod rocModelName rocValName lbName bmName ebName tcName).names,
       s.toList.take 4 ≠ ['e', 'x', 't', '_'] := by
   rw [rmInternalMod_names_eq]
-  have h1 : (gfNameList.all fun s => decide (s.toList.take 4 ≠ ['e', 'x', 't', '_'])) = true := by decide
-  have h2a : ((rmTailNameList.take 50).all fun s => decide (s.toList.take 4 ≠ ['e', 'x', 't', '_'])) = true := by decide
-  have h2b : ((rmTailNameList.drop 50).all fun s => decide (s.toList.take 4 ≠ ['e', 'x', 't', '_'])) = true := by decide
-  intro s hs
-  rcases List.mem_append.mp hs with hs | hs
-  · exact of_decide_eq_true (List.all_eq_true.mp h1 s hs)
-  · rw [← List.take_append_drop 50 rmTailNameList, List.mem_append] at hs
-    rcases hs with hs | hs
-    · exact of_decide_eq_true (List.all_eq_true.mp h2a s hs)
-    · exact of_decide_eq_true (List.all_eq_true.mp h2b s hs)
+  fast_names_no_prefix
 
 private lemma placed_of_mem_rmInternalMods {rocModelName rocValName lbName bmName ebName tcName : String}
     {m : Module String} {prog : Program} {idx : String → ℕ}
@@ -869,90 +470,52 @@ private lemma placed_base {w : ℕ} {prog : Program} {idx : String → ℕ}
     (hP : (rmInternalMod rocModelName rocValName lbName bmName ebName tcName).Placed prog idx) :
     RmBasePlaced w prog idx := by
   have hP_gf : genericFolioMod.Placed prog idx :=
-    placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
+    placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 0) rfl)
   have hP_arr : arrayMod.Placed prog idx :=
-    placed_of_mem_genericFolio hP_gf (by simp [genericFolioMods])
+    placed_of_mem_genericFolio hP_gf (List.mem_of_getElem? (i := 7) rfl)
   have hP_inc : Wram.incMod.Placed prog idx :=
-    placed_of_mem_genericFolio hP_gf (by simp [genericFolioMods])
+    placed_of_mem_genericFolio hP_gf (List.mem_of_getElem? (i := 6) rfl)
   have hP_tbl : gfTablesMod.Placed prog idx :=
-    placed_of_mem_genericFolio hP_gf (by simp [genericFolioMods])
+    placed_of_mem_genericFolio hP_gf (List.mem_of_getElem? (i := 2) rfl)
   have hP_off : Wram.compOffMod.Placed prog idx :=
-    placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
+    placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 1) rfl)
   have hP_ind : Wram.inducedMod.Placed prog idx :=
-    placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
+    placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 2) rfl)
   have hP_adj : adjMod.Placed prog idx :=
-    placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
+    placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 3) rfl)
   have hP_cb : rmCompactBaseMod.Placed prog idx :=
-    placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hfill := fill_meets (w := w) (arrayMod_get hP_arr (n := "fill") (by simp [arrayMod]))
+    placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 4) rfl)
+  have hfill := Wram.arrayMod_fill_meets (w := w) hP_arr
   have hfill17 : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 17 * x.1.length + 10) :=
     meets_withCost_mono (fun x _ => by wr_omega) hfill
-  have hcopy := copy_meets (w := w) (arrayMod_get hP_arr (n := "copy") (by simp [arrayMod]))
+  have hcopy := Wram.arrayMod_copy_meets (w := w) hP_arr
   have hcopy18 : Meets w prog (idx "copy") ((copySpec w).withCost fun x _ => 18 * x.1.length + 12) :=
     meets_withCost_mono (fun x _ => by wr_omega) hcopy
-  have hcopySlice := copySlice_meets (w := w) (arrayMod_get hP_arr (n := "copySlice") (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (arrayMod_get hP_arr (n := "prefixSums") (by simp [arrayMod]))
-  have hadj := adjBuild_meets
-    (hP_adj.get (n := "adjBuild") (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill")) (by simp [adjMod]))
-    (adjCount_meets hw1 (hP_adj.get (n := "adjCount") (b := fun _ => adjCount) (by simp [adjMod])))
-    hpre
-    (adjFill_meets hw1 (hP_adj.get (n := "adjFill") (b := fun _ => adjFill) (by simp [adjMod])))
-  have hinc := Wram.incBuild_meets hw1
-    (hP_inc.get (n := "incBuild") (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill")) (by simp [Wram.incMod]))
-    (Wram.incCount_meets hw1 (hP_inc.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod])))
-    hpre
-    (Wram.incFill_meets hw1 (hP_inc.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod])))
-  have hind := Wram.inducedSubgraph_meets hw1
-    (hP_ind.get (n := "inducedSubgraph") (b := fun _ => Wram.inducedSubgraph) (by simp [Wram.inducedMod]))
-  have hoff := Wram.compOff_meets hw1
-    (hP_off.get (n := "compOff") (b := fun idx => Wram.compOff (idx "compOffLoop")) (by simp [Wram.compOffMod]))
-    (Wram.compOffLoop_meets hw1
-      (hP_off.get (n := "compOffLoop") (b := fun idx => Wram.compOffLoop (idx "compOffBfs")) (by simp [Wram.compOffMod]))
-      (Wram.compOffBfs_meets hw1
-        (hP_off.get (n := "compOffBfs") (b := fun idx => Wram.compOffBfs (idx "compOffScan")) (by simp [Wram.compOffMod]))
-        (Wram.compOffScan_meets hw1 (hP_off.get (n := "compOffScan") (b := fun _ => Wram.compOffScan) (by simp [Wram.compOffMod])))))
-  have hemb := buildEmbR_meets (w := w) (hP_cb.get (n := "buildEmbR") (b := fun _ => buildEmbR) (by simp [rmCompactBaseMod]))
-  have hph1_proc := hP_cb.get (n := "compactPhase1")
-    (b := fun idx => compactPhase1 (idx "incBuild") (idx "inducedSubgraph") (idx "buildEmbR") (idx "compOff"))
-    (by simp [rmCompactBaseMod])
+  have hcopySlice := Wram.arrayMod_copySlice_meets (w := w) hP_arr
+  have hpre := Wram.arrayMod_prefixSums_meets (w := w) hP_arr
+  have hadj := Wram.adjMod_adjBuild_meets hw1 hP_arr hP_adj
+  have hinc := Wram.incMod_incBuild_meets hw1 hP_arr hP_inc
+  have hind := Wram.inducedMod_inducedSubgraph_meets hw1 hP_ind
+  have hoff := Wram.compOffMod_compOff_meets hw1 hP_off
+  have hemb := buildEmbR_meets (w := w) (get_proc hP_cb "buildEmbR")
+  have hph1_proc := get_proc hP_cb "compactPhase1"
   have hcompPh1 := compactPhase1_meets hph1_proc hinc hind hemb hoff
   have hcompPh1F := compactPhase1Full_meets hph1_proc hinc hind hemb hoff
-  have hcompBuck := compactBucket_meets
-    (hP_cb.get (n := "compactBucket")
-      (b := fun idx => compactBucket (idx "emitVertPairs") (idx "emitEdgePairs") (idx "adjBuild"))
-      (by simp [rmCompactBaseMod]))
-    (emitVertPairs_meets (hP_cb.get (n := "emitVertPairs") (b := fun _ => emitVertPairs) (by simp [rmCompactBaseMod])))
-    (emitEdgePairs_meets (hP_cb.get (n := "emitEdgePairs") (b := fun _ => emitEdgePairs) (by simp [rmCompactBaseMod])))
-    hadj
-  have hwriteLid := writeLocalIds_meets (w := w)
-    (hP_cb.get (n := "writeLocalIds") (b := fun _ => writeLocalIds) (by simp [rmCompactBaseMod]))
-  have hemitPc := emitPieceGraph_meets (w := w)
-    (hP_cb.get (n := "emitPieceGraph") (b := fun _ => emitPieceGraph) (by simp [rmCompactBaseMod]))
-  have hemitRep := emitReplacement_meets (w := w)
-    (hP_cb.get (n := "emitReplacement") (b := fun _ => emitReplacement) (by simp [rmCompactBaseMod]))
-  have hodom := gfOdomNext_meets (w := w) (hP_tbl.get (n := "gfOdomNext") (b := fun _ => gfOdomNext) (by simp [gfTablesMod]))
-  have hfillPairs := gfFillPairs_meets (w := w) (hP_tbl.get (n := "gfFillPairs") (b := fun _ => gfFillPairs) (by simp [gfTablesMod]))
+  have hcompBuck := compactBucket_meets (get_proc hP_cb "compactBucket")
+    (emitVertPairs_meets (get_proc hP_cb "emitVertPairs"))
+    (emitEdgePairs_meets (get_proc hP_cb "emitEdgePairs")) hadj
+  have hwriteLid := writeLocalIds_meets (w := w) (get_proc hP_cb "writeLocalIds")
+  have hemitPc := emitPieceGraph_meets (w := w) (get_proc hP_cb "emitPieceGraph")
+  have hemitRep := emitReplacement_meets (w := w) (get_proc hP_cb "emitReplacement")
+  have hodom := gfOdomNext_meets (w := w) (get_proc hP_tbl "gfOdomNext")
+  have hfillPairs := gfFillPairs_meets (w := w) (get_proc hP_tbl "gfFillPairs")
   have hcopySlice25 : Meets w prog (idx "copySlice") ((copySliceSpec w).withCost fun x _ => 25 * x.2.2.2.2 + 20) :=
     meets_withCost_mono (fun x _ => by wr_omega) hcopySlice
-  have hbuildC := gfBuildConstBuf_meets (w := w)
-    (hP_tbl.get (n := "gfBuildConstBuf") (b := fun _ => gfBuildConstBuf) (by simp [gfTablesMod]))
-  have hemitE := gfEmitEdgeSubsets_meets (w := w)
-    (hP_tbl.get (n := "gfEmitEdgeSubsets")
-      (b := fun idx => gfEmitEdgeSubsets (idx "copySlice") (idx "fill") (idx "gfOdomNext")) (by simp [gfTablesMod]))
-    hcopySlice25 hfill hodom
-  have hgenRowStep := gfGenRowTableStep_meets (w := w)
-    (hP_tbl.get (n := "gfGenRowTableStep")
-      (b := fun idx => gfGenRowTableStep (idx "gfOdomNext") (idx "gfBuildConstBuf") (idx "gfEmitEdgeSubsets"))
-      (by simp [gfTablesMod]))
-    hodom hbuildC hemitE
-  have hgenRowRN := gfGenRowTableRN_meets (w := w)
-    (hP_tbl.get (n := "gfGenRowTableRN")
-      (b := fun idx => gfGenRowTableRN (idx "fill") (idx "gfFillPairs") (idx "gfGenRowTableStep"))
-      (by simp [gfTablesMod]))
-    hfill hfillPairs hgenRowStep
-  have hgenRowTbl := gfGenRowTable_meets (w := w)
-    (hP_tbl.get (n := "gfGenRowTable") (b := fun idx => gfGenRowTable (idx "gfGenRowTableRN")) (by simp [gfTablesMod]))
-    hgenRowRN
+  have hbuildC := gfBuildConstBuf_meets (w := w) (get_proc hP_tbl "gfBuildConstBuf")
+  have hemitE := gfEmitEdgeSubsets_meets (w := w) (get_proc hP_tbl "gfEmitEdgeSubsets") hcopySlice25 hfill hodom
+  have hgenRowStep := gfGenRowTableStep_meets (w := w) (get_proc hP_tbl "gfGenRowTableStep") hodom hbuildC hemitE
+  have hgenRowRN := gfGenRowTableRN_meets (w := w) (get_proc hP_tbl "gfGenRowTableRN") hfill hfillPairs hgenRowStep
+  have hgenRowTbl := gfGenRowTable_meets (w := w) (get_proc hP_tbl "gfGenRowTable") hgenRowRN
   exact ⟨hfill, hfill17, hcopy, hcopy18, hcopySlice, hpre, hadj, hcompPh1, hcompPh1F, hcompBuck,
     hwriteLid, hemitPc, hemitRep, hgenRowTbl, hodom, hfillPairs, genericFolioMod_meets hP_gf⟩
 
@@ -989,227 +552,96 @@ private lemma placed_table_and_realize {w : ℕ} {prog : Program} {idx : String 
     (hB : RmBasePlaced w prog idx)
     (hRocModel : Meets w prog (idx rocModelName) (rowsOrCliqueSpec w T_roc)) :
     RmTablePlaced w prog idx T_roc := by
-  have hP_fn : fewerNamesBaseMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_iso : rowIsoMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_rm : rowModelMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_rl : realizeMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_tq : tableQueryMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_gt : genericToTableMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_cg : cliqueGroupMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
+  have hP_fn : fewerNamesBaseMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 5) rfl)
+  have hP_iso : rowIsoMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 6) rfl)
+  have hP_rm : rowModelMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 7) rfl)
+  have hP_rl : realizeMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 8) rfl)
+  have hP_tq : tableQueryMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 9) rfl)
+  have hP_gt : genericToTableMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 10) rfl)
+  have hP_cg : cliqueGroupMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 11) rfl)
   have hP_clq : (rmCliqueMod rocModelName "genericFolio").Placed prog idx :=
-    placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_rmrl : rmRealizeMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_glue : glueAlgoMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_trim : trimTreeMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
+    placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 12) rfl)
+  have hP_rmrl : rmRealizeMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 13) rfl)
+  have hP_glue : glueAlgoMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 14) rfl)
+  have hP_trim : trimTreeMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 15) rfl)
   -- fewerNamesBaseMod
-  have hskipEnc := rmSkipEncLists_meets (w := w)
-    (hP_fn.get (n := "rm_skipEncLists") (b := fun _ => skipEncListsProg) (by simp [fewerNamesBaseMod]))
-  have hidxEnc := indexEncLists_meets (w := w)
-    (hP_fn.get (n := "rm_indexEncLists") (b := fun _ => indexEncListsProg) (by simp [fewerNamesBaseMod]))
-  have hemitPerm := emitPermEncLists_meets
-    (hP_fn.get (n := "rm_emitPermEncLists") (b := fun idx => emitPermEncListsProg (idx "copy")) (by simp [fewerNamesBaseMod]))
-    hB.hcopy18
-  have hfindEdge := findMatchingEdge_meets (w := w)
-    (hP_fn.get (n := "rm_findMatchingEdge") (b := fun _ => findMatchingEdgeProg) (by simp [fewerNamesBaseMod]))
-  have hpull := pullbackWitness_meets
-    (hP_fn.get (n := "rm_pullbackWitness")
-      (b := fun idx => pullbackWitnessProg (idx "rm_indexEncLists") (idx "rm_emitPermEncLists") (idx "rm_findMatchingEdge"))
-      (by simp [fewerNamesBaseMod]))
-    hidxEnc hemitPerm hfindEdge
+  have hskipEnc := rmSkipEncLists_meets (w := w) (get_proc hP_fn "rm_skipEncLists")
+  have hidxEnc := indexEncLists_meets (w := w) (get_proc hP_fn "rm_indexEncLists")
+  have hemitPerm := emitPermEncLists_meets (get_proc hP_fn "rm_emitPermEncLists") hB.hcopy18
+  have hfindEdge := findMatchingEdge_meets (w := w) (get_proc hP_fn "rm_findMatchingEdge")
+  have hpull := pullbackWitness_meets (get_proc hP_fn "rm_pullbackWitness") hidxEnc hemitPerm hfindEdge
   -- rowIsoMod
-  have hfillAdj := fillAdjMat_meets
-    (hP_iso.get (n := "rm_fillAdjMat") (b := fun idx => fillAdjMatProg (idx "fill")) (by simp [rowIsoMod]))
-    hB.hfill
-  have hfillLbl := fillLabelOfName_meets
-    (hP_iso.get (n := "rm_fillLabelOfName") (b := fun idx => fillLabelOfNameProg (idx "fill")) (by simp [rowIsoMod]))
-    hB.hfill
-  have hisoPerm := isRowIsoPerm_meets (w := w)
-    (hP_iso.get (n := "rm_isRowIsoPerm") (b := fun _ => isRowIsoPermProg) (by simp [rowIsoMod]))
-  have hrowIso := rowIsoCheck_meets
-    (hP_iso.get (n := "rm_rowIsoCheck")
-      (b := fun idx => rowIsoCheckProg (idx "fill") (idx "rm_fillAdjMat") (idx "rm_fillLabelOfName")
-        (idx "rm_isRowIsoPerm") (idx "gfOdomNext")) (by simp [rowIsoMod]))
-    hB.hfill hfillAdj hfillLbl hisoPerm hB.hodom
+  have hfillAdj := fillAdjMat_meets (get_proc hP_iso "rm_fillAdjMat") hB.hfill
+  have hfillLbl := fillLabelOfName_meets (get_proc hP_iso "rm_fillLabelOfName") hB.hfill
+  have hisoPerm := isRowIsoPerm_meets (w := w) (get_proc hP_iso "rm_isRowIsoPerm")
+  have hrowIso := rowIsoCheck_meets (get_proc hP_iso "rm_rowIsoCheck") hB.hfill hfillAdj hfillLbl hisoPerm hB.hodom
   -- rowModelMod
-  have hbrConn := branchConn_meets
-    (hP_rm.get (n := "rm_branchConn")
-      (b := fun idx => branchConnProg (idx "fill") (idx "copy") (idx "rm_reachStep")) (by simp [rowModelMod]))
-    hB.hfill hB.hcopy18
-    (reachStep_meets (w := w) (hP_rm.get (n := "rm_reachStep") (b := fun _ => reachStepProg) (by simp [rowModelMod])))
-  have hassM := assignIsModel_meets
-    (hP_rm.get (n := "rm_assignIsModel")
-      (b := fun idx => assignIsModelProg (idx "rm_branchConn") (idx "rm_hasEdgeBetween")) (by simp [rowModelMod]))
-    hbrConn
-    (hasEdgeBetween_meets (w := w) (hP_rm.get (n := "rm_hasEdgeBetween") (b := fun _ => hasEdgeBetweenProg) (by simp [rowModelMod])))
-  have hrowHas := rowHasModel_meets
-    (hP_rm.get (n := "rm_rowHasModel")
-      (b := fun idx => rowHasModelProg (idx "fill") (idx "rm_fillLabelOfName") (idx "rm_assignIsModel") (idx "gfOdomNext"))
-      (by simp [rowModelMod]))
-    hB.hfill hfillLbl hassM hB.hodom
+  have hbrConn := branchConn_meets (get_proc hP_rm "rm_branchConn") hB.hfill hB.hcopy18
+    (reachStep_meets (w := w) (get_proc hP_rm "rm_reachStep"))
+  have hassM := assignIsModel_meets (get_proc hP_rm "rm_assignIsModel") hbrConn
+    (hasEdgeBetween_meets (w := w) (get_proc hP_rm "rm_hasEdgeBetween"))
+  have hrowHas := rowHasModel_meets (get_proc hP_rm "rm_rowHasModel") hB.hfill hfillLbl hassM hB.hodom
   -- realizeMod
-  have hspecToRow := specToRow_meets
-    (hP_rl.get (n := "rm_specToRow") (b := fun idx => specToConcreteRowProg (idx "copy")) (by simp [realizeMod]))
-    hB.hcopy18
-  have hfillBits := fillGraphFromBits_meets
-    (hP_rl.get (n := "rm_fillGraphFromBits") (b := fun idx => fillGraphFromBitsProg (idx "fill")) (by simp [realizeMod]))
-    hB.hfill
-  have hemitBits := emitGraphFromBits_meets (w := w)
-    (hP_rl.get (n := "rm_emitGraphFromBits") (b := fun _ => emitGraphFromBitsProg) (by simp [realizeMod]))
-  have hscanTbl := scanRowTable_meets
-    (hP_rl.get (n := "rm_scanRowTable")
-      (b := fun idx => scanRowTableProg (idx "rm_specToRow") (idx "rm_rowHasModel")) (by simp [realizeMod]))
-    hspecToRow hrowHas
-  have hchkMat := checkGraphMatches_meets
-    (hP_rl.get (n := "rm_checkGraphMatches")
-      (b := fun idx => checkGraphMatchesProg (idx "rm_scanRowTable")) (by simp [realizeMod]))
-    hscanTbl
-  have htryOrd := tryOrderN_meets
-    (hP_rl.get (n := "rm_tryOrderN")
-      (b := fun idx => tryOrderNProg (idx "fill") (idx "gfFillPairs") (idx "gfOdomNext")
-        (idx "rm_fillGraphFromBits") (idx "rm_checkGraphMatches") (idx "rm_emitGraphFromBits")) (by simp [realizeMod]))
+  have hspecToRow := specToRow_meets (get_proc hP_rl "rm_specToRow") hB.hcopy18
+  have hfillBits := fillGraphFromBits_meets (get_proc hP_rl "rm_fillGraphFromBits") hB.hfill
+  have hemitBits := emitGraphFromBits_meets (w := w) (get_proc hP_rl "rm_emitGraphFromBits")
+  have hscanTbl := scanRowTable_meets (get_proc hP_rl "rm_scanRowTable") hspecToRow hrowHas
+  have hchkMat := checkGraphMatches_meets (get_proc hP_rl "rm_checkGraphMatches") hscanTbl
+  have htryOrd := tryOrderN_meets (get_proc hP_rl "rm_tryOrderN")
     hB.hfill hB.hfillPairs hB.hodom hfillBits hchkMat hemitBits
   -- tableQueryMod
-  have hskipSrc := skipSrcEntry_meets
-    (hP_tq.get (n := "rm_skipSrcEntry") (b := fun idx => skipSrcEntryProg (idx "rm_skipEncLists")) (by simp [tableQueryMod]))
-    hskipEnc
-  have hscanSrc := scanRowInSrc_meets
-    (hP_tq.get (n := "rm_scanRowInSrc")
-      (b := fun idx => scanRowInSrcProg (idx "rm_rowIsoCheck") (idx "rm_skipSrcEntry")) (by simp [tableQueryMod]))
-    hrowIso hskipSrc
-  have htblHit := tableLookupHit_meets
-    (hP_tq.get (n := "rm_tableLookupHit")
-      (b := fun idx => tableLookupHitProg (idx "rm_skipEncLists") (idx "rm_pullbackWitness")) (by simp [tableQueryMod]))
-    hskipEnc hpull
-  have htblLu := tableLookup_meets
-    (hP_tq.get (n := "rm_tableLookup")
-      (b := fun idx => tableLookupProg (idx "rm_rowIsoCheck") (idx "rm_tableLookupHit") (idx "rm_skipSrcEntry"))
-      (by simp [tableQueryMod]))
-    hrowIso htblHit hskipSrc
-  have hextVec := extractFolioVec_meets
-    (hP_tq.get (n := "rm_extractFolioVec")
-      (b := fun idx => extractFolioVecProg (idx "rm_specToRow") (idx "rm_scanRowInSrc")) (by simp [tableQueryMod]))
-    hspecToRow hscanSrc
+  have hskipSrc := skipSrcEntry_meets (get_proc hP_tq "rm_skipSrcEntry") hskipEnc
+  have hscanSrc := scanRowInSrc_meets (get_proc hP_tq "rm_scanRowInSrc") hrowIso hskipSrc
+  have htblHit := tableLookupHit_meets (get_proc hP_tq "rm_tableLookupHit") hskipEnc hpull
+  have htblLu := tableLookup_meets (get_proc hP_tq "rm_tableLookup") hrowIso htblHit hskipSrc
+  have hextVec := extractFolioVec_meets (get_proc hP_tq "rm_extractFolioVec") hspecToRow hscanSrc
   -- genericToTableMod
-  have hinitX := initXIdx_meets (w := w)
-    (hP_gt.get (n := "rm_initXIdx") (b := fun _ => initXIdxProg) (by simp [genericToTableMod]))
-  have hscanBr := scanChunkBranches_meets
-    (hP_gt.get (n := "rm_scanChunkBranches")
-      (b := fun idx => scanChunkBranchesProg (idx "rm_scanOneChunkBranch")) (by simp [genericToTableMod]))
-    (scanOneChunkBranch_meets (w := w) (hP_gt.get (n := "rm_scanOneChunkBranch") (b := fun _ => scanOneChunkBranchProg) (by simp [genericToTableMod])))
-  have hrecon := reconstructOneChunk_meets
-    (hP_gt.get (n := "rm_reconstructOneChunk")
-      (b := fun idx => reconstructOneChunkProg (idx "rm_scanChunkBranches") (idx "rm_skipEncLists")
-        (idx "rm_emitChunkEdges") (idx "copy")) (by simp [genericToTableMod]))
-    hscanBr hskipEnc
-    (emitChunkEdges_meets (w := w) (hP_gt.get (n := "rm_emitChunkEdges") (b := fun _ => emitChunkEdgesProg) (by simp [genericToTableMod])))
-    hB.hcopy18
-  have hgtInit := genericToTableInit_meets
-    (hP_gt.get (n := "rm_genericToTableInit")
-      (b := fun idx => genericToTableInitProg (idx "fill") (idx "rm_initXIdx")) (by simp [genericToTableMod]))
-    hB.hfill hinitX
-  have hgtDedup := genericToTableDedupAppend_meets
-    (hP_gt.get (n := "rm_genericToTableDedupAppend")
-      (b := fun idx => genericToTableDedupAppendProg (idx "rm_scanRowInSrc") (idx "rm_genericToTableAppend"))
-      (by simp [genericToTableMod]))
-    hscanSrc
-    (genericToTableAppend_meets
-      (hP_gt.get (n := "rm_genericToTableAppend") (b := fun idx => genericToTableAppendProg (idx "copy")) (by simp [genericToTableMod]))
-      hB.hcopy18)
-  have hgtLoop := genericToTableLoop_meets
-    (hP_gt.get (n := "rm_genericToTableLoop")
-      (b := fun idx => genericToTableLoopProg (idx "rm_reconstructOneChunk") (idx "rm_genericToTableDedupAppend"))
-      (by simp [genericToTableMod]))
-    hrecon hgtDedup
-  have hgt := genericToTable_meets
-    (hP_gt.get (n := "rm_genericToTable")
-      (b := fun idx => genericToTableProg (idx "rm_genericToTableInit") (idx "rm_genericToTableLoop"))
-      (by simp [genericToTableMod]))
-    hgtInit hgtLoop
+  have hinitX := initXIdx_meets (w := w) (get_proc hP_gt "rm_initXIdx")
+  have hscanBr := scanChunkBranches_meets (get_proc hP_gt "rm_scanChunkBranches")
+    (scanOneChunkBranch_meets (w := w) (get_proc hP_gt "rm_scanOneChunkBranch"))
+  have hrecon := reconstructOneChunk_meets (get_proc hP_gt "rm_reconstructOneChunk")
+    hscanBr hskipEnc (emitChunkEdges_meets (w := w) (get_proc hP_gt "rm_emitChunkEdges")) hB.hcopy18
+  have hgtInit := genericToTableInit_meets (get_proc hP_gt "rm_genericToTableInit") hB.hfill hinitX
+  have hgtDedup := genericToTableDedupAppend_meets (get_proc hP_gt "rm_genericToTableDedupAppend") hscanSrc
+    (genericToTableAppend_meets (get_proc hP_gt "rm_genericToTableAppend") hB.hcopy18)
+  have hgtLoop := genericToTableLoop_meets (get_proc hP_gt "rm_genericToTableLoop") hrecon hgtDedup
+  have hgt := genericToTable_meets (get_proc hP_gt "rm_genericToTable") hgtInit hgtLoop
   -- cliqueGroupMod + rmCliqueMod
-  have hgrpClq := groupClique_meets
-    (hP_cg.get (n := "rm_groupClique")
-      (b := fun idx => groupCliqueProg (idx "rm_groupCliqueBranches") (idx "rm_groupCliqueEdges")) (by simp [cliqueGroupMod]))
-    (groupCliqueBranches_meets
-      (hP_cg.get (n := "rm_groupCliqueBranches")
-        (b := fun idx => groupCliqueBranchesProg (idx "fill") (idx "rm_groupCliqueOneGroup")) (by simp [cliqueGroupMod]))
-      hB.hfill17
-      (groupCliqueOneGroup_meets
-        (hP_cg.get (n := "rm_groupCliqueOneGroup")
-          (b := fun idx => groupCliqueOneGroupProg (idx "rm_dedupOneList")) (by simp [cliqueGroupMod]))
-        (dedupOneList_meets (w := w) (hP_cg.get (n := "rm_dedupOneList") (b := fun _ => dedupOneListProg) (by simp [cliqueGroupMod])))))
-    (groupCliqueEdges_meets (w := w) (hP_cg.get (n := "rm_groupCliqueEdges") (b := fun _ => groupCliqueEdgesProg) (by simp [cliqueGroupMod])))
-  have hclqRunGf := cliqueRunGf_meets
-    (hP_clq.get (n := "rm_cliqueRunGf")
-      (b := fun idx => cliqueRunGfProg (idx "rm_groupClique") (idx "genericFolio")) (by simp [rmCliqueMod]))
-    hgrpClq hB.hgenFolio
-  have hclqPack := cliquePackTbl_meets
-    (hP_clq.get (n := "rm_cliquePackTbl")
-      (b := fun idx => cliquePackTblProg (idx "rm_cliqueGenTbl") (idx "rm_packToTblScrSz")
-        (idx "rm_packOutCap") (idx "rm_genericToTable")) (by simp [rmCliqueMod]))
-    (cliqueGenTbl_meets
-      (hP_clq.get (n := "rm_cliqueGenTbl") (b := fun idx => cliqueGenTblProg (idx "gfGenRowTable")) (by simp [rmCliqueMod]))
-      hB.hgenRowTbl)
-    (packToTblScrSz_meets (w := w) (hP_clq.get (n := "rm_packToTblScrSz") (b := fun _ => packToTblScrSzProg) (by simp [rmCliqueMod])))
-    (packOutCap_meets (w := w) (hP_clq.get (n := "rm_packOutCap") (b := fun _ => packOutCapProg) (by simp [rmCliqueMod])))
-    hgt
-  have hrunGenClq := runGenericCliqueToTable_meets
-    (hP_clq.get (n := "rm_runGenericCliqueToTable")
-      (b := fun idx => runGenericCliqueToTableProg (idx "rm_cliqueRunGf") (idx "rm_cliquePackTbl")) (by simp [rmCliqueMod]))
+  have hgrpClq := groupClique_meets (get_proc hP_cg "rm_groupClique")
+    (groupCliqueBranches_meets (get_proc hP_cg "rm_groupCliqueBranches") hB.hfill17
+      (groupCliqueOneGroup_meets (get_proc hP_cg "rm_groupCliqueOneGroup")
+        (dedupOneList_meets (w := w) (get_proc hP_cg "rm_dedupOneList"))))
+    (groupCliqueEdges_meets (w := w) (get_proc hP_cg "rm_groupCliqueEdges"))
+  have hclqRunGf := cliqueRunGf_meets (get_proc hP_clq "rm_cliqueRunGf") hgrpClq hB.hgenFolio
+  have hclqPack := cliquePackTbl_meets (get_proc hP_clq "rm_cliquePackTbl")
+    (cliqueGenTbl_meets (get_proc hP_clq "rm_cliqueGenTbl") hB.hgenRowTbl)
+    (packToTblScrSz_meets (w := w) (get_proc hP_clq "rm_packToTblScrSz"))
+    (packOutCap_meets (w := w) (get_proc hP_clq "rm_packOutCap")) hgt
+  have hrunGenClq := runGenericCliqueToTable_meets (get_proc hP_clq "rm_runGenericCliqueToTable")
     hclqRunGf hclqPack
-  have hsolveRoc := rmSolveRowsOrClique_meets
-    (hP_clq.get (n := "rm_solveRowsOrClique")
-      (b := fun idx => rmSolveRowsOrCliqueProg (idx rocModelName) (idx "rm_runGenericCliqueToTable")) (by simp [rmCliqueMod]))
+  have hsolveRoc := rmSolveRowsOrClique_meets (get_proc hP_clq "rm_solveRowsOrClique")
     hRocModel hrunGenClq
   -- rmRealizeMod
-  have hrealize := realizeFromSrc_meets
-    (hP_rmrl.get (n := "rm_realizeFromSrc")
-      (b := fun idx => realizeFromSrcProg (idx "rm_realizeSetup") (idx "rm_findRealizingGraphBump")) (by simp [rmRealizeMod]))
-    (realizeSetup_meets
-      (hP_rmrl.get (n := "rm_realizeSetup")
-        (b := fun idx => realizeSetupProg (idx "rm_realizeGenAndAdj") (idx "rm_realizeFillVec")) (by simp [rmRealizeMod]))
-      (realizeGenAndAdj_meets
-        (hP_rmrl.get (n := "rm_realizeGenAndAdj")
-          (b := fun idx => realizeGenAndAdjProg (idx "gfGenRowTable") (idx "rm_buildNamedAdjMat")) (by simp [rmRealizeMod]))
-        hB.hgenRowTbl
-        (buildNamedAdjMat_meets
-          (hP_rmrl.get (n := "rm_buildNamedAdjMat")
-            (b := fun idx => buildNamedAdjMatProg (idx "fill") (idx "rm_initXIdx") (idx "rm_buildNamedAdjEdges")) (by simp [rmRealizeMod]))
-          hB.hfill17 hinitX
-          (buildNamedAdjEdges_meets (w := w) (hP_rmrl.get (n := "rm_buildNamedAdjEdges") (b := fun _ => buildNamedAdjEdgesProg) (by simp [rmRealizeMod])))))
-      (realizeFillVec_meets
-        (hP_rmrl.get (n := "rm_realizeFillVec")
-          (b := fun idx => realizeFillVecProg (idx "fill") (idx "rm_extractFolioVec")) (by simp [rmRealizeMod]))
-        hB.hfill17 hextVec))
-    (findRealizingGraphBump_meets
-      (hP_rmrl.get (n := "rm_findRealizingGraphBump")
-        (b := fun idx => findRealizingGraphBumpProg (idx "rm_tryOrderN")) (by simp [rmRealizeMod]))
-      htryOrd)
+  have hrealize := realizeFromSrc_meets (get_proc hP_rmrl "rm_realizeFromSrc")
+    (realizeSetup_meets (get_proc hP_rmrl "rm_realizeSetup")
+      (realizeGenAndAdj_meets (get_proc hP_rmrl "rm_realizeGenAndAdj") hB.hgenRowTbl
+        (buildNamedAdjMat_meets (get_proc hP_rmrl "rm_buildNamedAdjMat") hB.hfill17 hinitX
+          (buildNamedAdjEdges_meets (w := w) (get_proc hP_rmrl "rm_buildNamedAdjEdges"))))
+      (realizeFillVec_meets (get_proc hP_rmrl "rm_realizeFillVec") hB.hfill17 hextVec))
+    (findRealizingGraphBump_meets (get_proc hP_rmrl "rm_findRealizingGraphBump") htryOrd)
   -- glueAlgoMod + trimTreeMod
-  have hfillEdgeMeta := fillPieceEdgeMeta_meets (w := w)
-    (hP_glue.get (n := "rm_fillPieceEdgeMeta") (b := fun _ => fillPieceEdgeMetaProg) (by simp [glueAlgoMod]))
-  have hcopyPorts := copyMappedPorts_meets (w := w)
-    (hP_glue.get (n := "rm_copyMappedPorts") (b := fun _ => copyMappedPortsProg) (by simp [glueAlgoMod]))
-  have hcopyOrigV := copyOrigVerts_meets
-    (hP_glue.get (n := "rm_copyOrigVerts") (b := fun idx => copyOrigVertsProg (idx "copy")) (by simp [glueAlgoMod]))
-    hB.hcopy
-  have hbuildX := buildNamedX_meets (w := w)
-    (hP_glue.get (n := "rm_buildNamedX") (b := fun _ => buildNamedXProg) (by simp [glueAlgoMod]))
-  have htrim := trimBranchTree_meets
-    (hP_trim.get (n := "rm_trimBranchTree")
-      (b := fun idx => trimBranchTreeProg (idx "rm_markVIdx") (idx "rm_clearVIdx") (idx "rm_countLocalDeg")
-        (idx "rm_prefixSumLocalOff") (idx "rm_scatterLocalCSR") (idx "rm_bfsSpanningTree")) (by simp [trimTreeMod]))
-    (markVIdx_meets (w := w) (hP_trim.get (n := "rm_markVIdx") (b := fun _ => markVIdxProg) (by simp [trimTreeMod])))
-    (clearVIdx_meets (w := w) (hP_trim.get (n := "rm_clearVIdx") (b := fun _ => clearVIdxProg) (by simp [trimTreeMod])))
-    (countLocalDeg_meets
-      (hP_trim.get (n := "rm_countLocalDeg") (b := fun idx => countLocalDegProg (idx "fill")) (by simp [trimTreeMod]))
-      hB.hfill)
-    (prefixSumLocalOff_meets (w := w) (hP_trim.get (n := "rm_prefixSumLocalOff") (b := fun _ => prefixSumLocalOffProg) (by simp [trimTreeMod])))
-    (scatterLocalCSR_meets (w := w) (hP_trim.get (n := "rm_scatterLocalCSR") (b := fun _ => scatterLocalCSRProg) (by simp [trimTreeMod])))
-    (bfsSpanningTree_meets
-      (hP_trim.get (n := "rm_bfsSpanningTree")
-        (b := fun idx => bfsSpanningTreeProg (idx "fill") (idx "rm_bfsSpanScan")) (by simp [trimTreeMod]))
-      hB.hfill
-      (bfsSpanScan_meets (w := w) (hP_trim.get (n := "rm_bfsSpanScan") (b := fun _ => bfsSpanScanProg) (by simp [trimTreeMod]))))
+  have hfillEdgeMeta := fillPieceEdgeMeta_meets (w := w) (get_proc hP_glue "rm_fillPieceEdgeMeta")
+  have hcopyPorts := copyMappedPorts_meets (w := w) (get_proc hP_glue "rm_copyMappedPorts")
+  have hcopyOrigV := copyOrigVerts_meets (get_proc hP_glue "rm_copyOrigVerts") hB.hcopy
+  have hbuildX := buildNamedX_meets (w := w) (get_proc hP_glue "rm_buildNamedX")
+  have htrim := trimBranchTree_meets (get_proc hP_trim "rm_trimBranchTree")
+    (markVIdx_meets (w := w) (get_proc hP_trim "rm_markVIdx"))
+    (clearVIdx_meets (w := w) (get_proc hP_trim "rm_clearVIdx"))
+    (countLocalDeg_meets (get_proc hP_trim "rm_countLocalDeg") hB.hfill)
+    (prefixSumLocalOff_meets (w := w) (get_proc hP_trim "rm_prefixSumLocalOff"))
+    (scatterLocalCSR_meets (w := w) (get_proc hP_trim "rm_scatterLocalCSR"))
+    (bfsSpanningTree_meets (get_proc hP_trim "rm_bfsSpanningTree") hB.hfill
+      (bfsSpanScan_meets (w := w) (get_proc hP_trim "rm_bfsSpanScan")))
   exact ⟨hskipEnc, hrowIso, hskipSrc, htblHit, htblLu, hsolveRoc, hrealize,
     hfillEdgeMeta, hcopyPorts, hcopyOrigV, hbuildX, htrim⟩
 
@@ -1219,36 +651,18 @@ private lemma placed_lift_local {w : ℕ} {prog : Program} {idx : String → ℕ
     (hB : RmBasePlaced w prog idx) :
     Meets w prog (idx "rm_extractLocalRow") ((extractLocalRowSpec w).withCost fun x _ =>
       extractLocalRowDecompCost x.1 x.2.1 x.2.2.2.2.1.length x.2.2.2.2.2.length) := by
-  have hP_ld : liftLocalDecompMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  exact extractLocalRowDecomp_meets
-    (hP_ld.get (n := "rm_extractLocalRow")
-      (b := fun idx => extractLocalRowDecompProg (idx "rm_extractLocalRowP1") (idx "rm_extractLocalRowP2"))
-      (by simp [liftLocalDecompMod]))
-    (extractLocalRowPhase1_meets
-      (hP_ld.get (n := "rm_extractLocalRowP1")
-        (b := fun idx => extractLocalRowPhase1Prog (idx "rm_buildTrMat") (idx "rm_findLocalParts") (idx "rm_collectPadPorts"))
-        (by simp [liftLocalDecompMod]))
-      (buildTrMat_meets
-        (hP_ld.get (n := "rm_buildTrMat") (b := fun idx => buildTrMatProg (idx "fill")) (by simp [liftLocalDecompMod]))
-        hB.hfill)
-      (findLocalParts_meets
-        (hP_ld.get (n := "rm_findLocalParts")
-          (b := fun idx => findLocalPartsProg (idx "fill") (idx "rm_bfsMarkPart")) (by simp [liftLocalDecompMod]))
-        hB.hfill
-        (bfsMarkPart_meets
-          (hP_ld.get (n := "rm_bfsMarkPart") (b := fun idx => bfsMarkPartProg (idx "rm_bfsScanRow")) (by simp [liftLocalDecompMod]))
-          (bfsScanRow_meets (w := w) (hP_ld.get (n := "rm_bfsScanRow") (b := fun _ => bfsScanRowProg) (by simp [liftLocalDecompMod])))))
-      (collectPadPorts_meets (w := w) (hP_ld.get (n := "rm_collectPadPorts") (b := fun _ => collectPadPortsProg) (by simp [liftLocalDecompMod]))))
-    (extractLocalRowPhase2_meets
-      (hP_ld.get (n := "rm_extractLocalRowP2")
-        (b := fun idx => extractLocalRowPhase2Prog (idx "rm_emitLocalEdges") (idx "rm_emitLocalLabels"))
-        (by simp [liftLocalDecompMod]))
-      (emitLocalEdges_meets
-        (hP_ld.get (n := "rm_emitLocalEdges") (b := fun idx => emitLocalEdgesProg (idx "fill")) (by simp [liftLocalDecompMod]))
-        hB.hfill)
-      (emitLocalLabels_meets
-        (hP_ld.get (n := "rm_emitLocalLabels") (b := fun idx => emitLocalLabelsProg (idx "rm_emitOnePartLabel")) (by simp [liftLocalDecompMod]))
-        (emitOnePartLabel_meets (w := w) (hP_ld.get (n := "rm_emitOnePartLabel") (b := fun _ => emitOnePartLabelProg) (by simp [liftLocalDecompMod])))))
+  have hP_ld : liftLocalDecompMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 16) rfl)
+  exact extractLocalRowDecomp_meets (get_proc hP_ld "rm_extractLocalRow")
+    (extractLocalRowPhase1_meets (get_proc hP_ld "rm_extractLocalRowP1")
+      (buildTrMat_meets (get_proc hP_ld "rm_buildTrMat") hB.hfill)
+      (findLocalParts_meets (get_proc hP_ld "rm_findLocalParts") hB.hfill
+        (bfsMarkPart_meets (get_proc hP_ld "rm_bfsMarkPart")
+          (bfsScanRow_meets (w := w) (get_proc hP_ld "rm_bfsScanRow"))))
+      (collectPadPorts_meets (w := w) (get_proc hP_ld "rm_collectPadPorts")))
+    (extractLocalRowPhase2_meets (get_proc hP_ld "rm_extractLocalRowP2")
+      (emitLocalEdges_meets (get_proc hP_ld "rm_emitLocalEdges") hB.hfill)
+      (emitLocalLabels_meets (get_proc hP_ld "rm_emitLocalLabels")
+        (emitOnePartLabel_meets (w := w) (get_proc hP_ld "rm_emitOnePartLabel"))))
 
 private structure RmLiftPartsPlaced (w : ℕ) (prog : Program) (idx : String → ℕ) : Prop where
   hcsr : Meets w prog (idx "rm_buildCSRFromBlock") ((buildCSRFromBlockSpec w).withCost fun x _ =>
@@ -1268,78 +682,40 @@ private lemma placed_lift_parts {w : ℕ} {prog : Program} {idx : String → ℕ
     (hT : RmTablePlaced w prog idx T_roc) :
     RmLiftPartsPlaced w prog idx := by
   have hextRow := placed_lift_local hP hB
-  have hP_lm : liftMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hmark := markUsed_meets (w := w) (hP_lm.get (n := "rm_markUsed") (b := fun _ => markUsedProg) (by simp [liftMod]))
-  have hpush := pushPair_meets (w := w) (hP_lm.get (n := "rm_pushPair") (b := fun _ => pushPairProg) (by simp [liftMod]))
-  have hpushV := pushVertPair_meets
-    (hP_lm.get (n := "rm_pushVertPair") (b := fun idx => pushVertPairProg (idx "rm_pushPair")) (by simp [liftMod])) hpush
-  have hscanV := scanAllBranchVerts_meets
-    (hP_lm.get (n := "rm_scanAllBranchVerts") (b := fun idx => scanAllBranchVertsProg (idx "rm_scanOneBranchVerts")) (by simp [liftMod]))
-    (scanOneBranchVerts_meets
-      (hP_lm.get (n := "rm_scanOneBranchVerts") (b := fun idx => scanOneBranchVertsProg (idx "rm_pushVertPair") (idx "rm_markUsed")) (by simp [liftMod]))
-      hpushV hmark)
-  have hscanT := scanAllBranchTrees_meets
-    (hP_lm.get (n := "rm_scanAllBranchTrees") (b := fun idx => scanAllBranchTreesProg (idx "rm_scanOneBranchTrees")) (by simp [liftMod]))
-    (scanOneBranchTrees_meets
-      (hP_lm.get (n := "rm_scanOneBranchTrees") (b := fun idx => scanOneBranchTreesProg (idx "rm_markUsed") (idx "rm_pushPair")) (by simp [liftMod]))
-      hmark hpush)
-  have hscanJ := scanJoinEdges_meets
-    (hP_lm.get (n := "rm_scanJoinEdges") (b := fun idx => scanJoinEdgesProg (idx "rm_markUsed") (idx "rm_pushPair")) (by simp [liftMod]))
-    hmark hpush
-  have hcsr := buildCSRFromBlock_meets
-    (hP_lm.get (n := "rm_buildCSRFromBlock") (b := fun idx => buildCSRFromBlockProg (idx "fill") (idx "adjBuild")) (by simp [liftMod]))
-    hB.hfill hB.hadj
-  have hp1 := liftWitnessPhase1_meets
-    (hP_lm.get (n := "rm_liftWitnessPhase1") (b := fun idx => liftWitnessPhase1Prog (idx "rm_liftPhase1Scan") (idx "rm_buildCSRFromBlock")) (by simp [liftMod]))
-    (liftPhase1Scan_meets
-      (hP_lm.get (n := "rm_liftPhase1Scan")
-        (b := fun idx => liftPhase1ScanProg (idx "rm_liftPhase1Init") (idx "rm_scanAllBranchVerts")
-          (idx "rm_scanAllBranchTrees") (idx "rm_scanJoinEdges")) (by simp [liftMod]))
-      (liftPhase1Init_meets
-        (hP_lm.get (n := "rm_liftPhase1Init") (b := fun idx => liftPhase1InitProg (idx "fill")) (by simp [liftMod]))
-        hB.hfill)
+  have hP_lm : liftMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 17) rfl)
+  have hmark := markUsed_meets (w := w) (get_proc hP_lm "rm_markUsed")
+  have hpush := pushPair_meets (w := w) (get_proc hP_lm "rm_pushPair")
+  have hpushV := pushVertPair_meets (get_proc hP_lm "rm_pushVertPair") hpush
+  have hscanV := scanAllBranchVerts_meets (get_proc hP_lm "rm_scanAllBranchVerts")
+    (scanOneBranchVerts_meets (get_proc hP_lm "rm_scanOneBranchVerts") hpushV hmark)
+  have hscanT := scanAllBranchTrees_meets (get_proc hP_lm "rm_scanAllBranchTrees")
+    (scanOneBranchTrees_meets (get_proc hP_lm "rm_scanOneBranchTrees") hmark hpush)
+  have hscanJ := scanJoinEdges_meets (get_proc hP_lm "rm_scanJoinEdges") hmark hpush
+  have hcsr := buildCSRFromBlock_meets (get_proc hP_lm "rm_buildCSRFromBlock") hB.hfill hB.hadj
+  have hp1 := liftWitnessPhase1_meets (get_proc hP_lm "rm_liftWitnessPhase1")
+    (liftPhase1Scan_meets (get_proc hP_lm "rm_liftPhase1Scan")
+      (liftPhase1Init_meets (get_proc hP_lm "rm_liftPhase1Init") hB.hfill)
       hscanV hscanT hscanJ)
     hcsr
-  have honeP1 := liftOnePieceP1_meets
-    (hP_lm.get (n := "rm_liftOnePieceP1") (b := fun idx => liftOnePieceP1Prog (idx "rm_liftOnePieceP1Prep") (idx "rm_liftOnePieceP1RunExt")) (by simp [liftMod]))
-    (liftOnePieceP1Prep_meets
-      (hP_lm.get (n := "rm_liftOnePieceP1Prep") (b := fun idx => liftOnePieceP1PrepProg (idx "rm_liftOnePieceP1FillBr") (idx "rm_liftOnePieceP1ExtPairs")) (by simp [liftMod]))
-      (liftOnePieceP1FillBr_meets
-        (hP_lm.get (n := "rm_liftOnePieceP1FillBr") (b := fun idx => liftOnePieceP1FillBrProg (idx "rm_fillBrOfLoc")) (by simp [liftMod]))
-        (fillBrOfLoc_meets (w := w) (hP_lm.get (n := "rm_fillBrOfLoc") (b := fun _ => fillBrOfLocProg) (by simp [liftMod]))))
-      (liftOnePieceP1ExtPairs_meets
-        (hP_lm.get (n := "rm_liftOnePieceP1ExtPairs") (b := fun idx => liftOnePieceP1ExtPairsProg (idx "rm_extractLocalEdgePairs") (idx "rm_extractLocalJoinPairs")) (by simp [liftMod]))
-        (extractLocalEdgePairs_meets (w := w) (hP_lm.get (n := "rm_extractLocalEdgePairs") (b := fun _ => extractLocalEdgePairsProg) (by simp [liftMod])))
-        (extractLocalJoinPairs_meets (w := w) (hP_lm.get (n := "rm_extractLocalJoinPairs") (b := fun _ => extractLocalJoinPairsProg) (by simp [liftMod])))))
-    (liftOnePieceP1RunExt_meets
-      (hP_lm.get (n := "rm_liftOnePieceP1RunExt") (b := fun idx => liftOnePieceP1RunExtProg (idx "rm_extractLocalRow")) (by simp [liftMod]))
-      hextRow)
-  have honeP2 := liftOnePieceP2_meets
-    (hP_lm.get (n := "rm_liftOnePieceP2")
-      (b := fun idx => liftOnePieceP2Prog (idx "rm_liftOnePieceP2Lookup") (idx "rm_liftOnePieceP2BrTr") (idx "rm_liftOnePieceP2Joins")) (by simp [liftMod]))
-    (liftOnePieceP2Lookup_meets
-      (hP_lm.get (n := "rm_liftOnePieceP2Lookup") (b := fun idx => liftOnePieceP2LookupProg (idx "rm_tableLookup")) (by simp [liftMod]))
-      hT.htblLu)
-    (liftOnePieceP2BrTr_meets
-      (hP_lm.get (n := "rm_liftOnePieceP2BrTr")
-        (b := fun idx => liftOnePieceP2BrTrProg (idx "rm_skipEncLists") (idx "rm_applyLocalBranches") (idx "rm_applyLocalTrees")) (by simp [liftMod]))
-      hT.hskipEnc
-      (applyLocalBranches_meets
-        (hP_lm.get (n := "rm_applyLocalBranches") (b := fun idx => applyLocalBranchesProg (idx "rm_applyOneLocalBranch")) (by simp [liftMod]))
-        (applyOneLocalBranch_meets
-          (hP_lm.get (n := "rm_applyOneLocalBranch") (b := fun idx => applyOneLocalBranchProg (idx "rm_pushVertPair")) (by simp [liftMod])) hpushV))
-      (applyLocalTrees_meets
-        (hP_lm.get (n := "rm_applyLocalTrees") (b := fun idx => applyLocalTreesProg (idx "rm_applyOneLocalTree")) (by simp [liftMod]))
-        (applyOneLocalTree_meets
-          (hP_lm.get (n := "rm_applyOneLocalTree") (b := fun idx => applyOneLocalTreeProg (idx "rm_pushPair")) (by simp [liftMod])) hpush)))
-    (liftOnePieceP2Joins_meets
-      (hP_lm.get (n := "rm_liftOnePieceP2Joins") (b := fun idx => liftOnePieceP2JoinsProg (idx "rm_applyLocalJoins")) (by simp [liftMod]))
-      (applyLocalJoins_meets
-        (hP_lm.get (n := "rm_applyLocalJoins") (b := fun idx => applyLocalJoinsProg (idx "rm_findEdgeIdx")) (by simp [liftMod]))
-        (findEdgeIdx_meets (w := w) (hP_lm.get (n := "rm_findEdgeIdx") (b := fun _ => findEdgeIdxProg) (by simp [liftMod])))))
-  have honePiece := liftOnePiece_meets
-    (hP_lm.get (n := "rm_liftOnePiece") (b := fun idx => liftOnePieceProg (idx "rm_liftOnePieceP1") (idx "rm_liftOnePieceP2")) (by simp [liftMod]))
-    honeP1 honeP2
+  have honeP1 := liftOnePieceP1_meets (get_proc hP_lm "rm_liftOnePieceP1")
+    (liftOnePieceP1Prep_meets (get_proc hP_lm "rm_liftOnePieceP1Prep")
+      (liftOnePieceP1FillBr_meets (get_proc hP_lm "rm_liftOnePieceP1FillBr")
+        (fillBrOfLoc_meets (w := w) (get_proc hP_lm "rm_fillBrOfLoc")))
+      (liftOnePieceP1ExtPairs_meets (get_proc hP_lm "rm_liftOnePieceP1ExtPairs")
+        (extractLocalEdgePairs_meets (w := w) (get_proc hP_lm "rm_extractLocalEdgePairs"))
+        (extractLocalJoinPairs_meets (w := w) (get_proc hP_lm "rm_extractLocalJoinPairs"))))
+    (liftOnePieceP1RunExt_meets (get_proc hP_lm "rm_liftOnePieceP1RunExt") hextRow)
+  have honeP2 := liftOnePieceP2_meets (get_proc hP_lm "rm_liftOnePieceP2")
+    (liftOnePieceP2Lookup_meets (get_proc hP_lm "rm_liftOnePieceP2Lookup") hT.htblLu)
+    (liftOnePieceP2BrTr_meets (get_proc hP_lm "rm_liftOnePieceP2BrTr") hT.hskipEnc
+      (applyLocalBranches_meets (get_proc hP_lm "rm_applyLocalBranches")
+        (applyOneLocalBranch_meets (get_proc hP_lm "rm_applyOneLocalBranch") hpushV))
+      (applyLocalTrees_meets (get_proc hP_lm "rm_applyLocalTrees")
+        (applyOneLocalTree_meets (get_proc hP_lm "rm_applyOneLocalTree") hpush)))
+    (liftOnePieceP2Joins_meets (get_proc hP_lm "rm_liftOnePieceP2Joins")
+      (applyLocalJoins_meets (get_proc hP_lm "rm_applyLocalJoins")
+        (findEdgeIdx_meets (w := w) (get_proc hP_lm "rm_findEdgeIdx"))))
+  have honePiece := liftOnePiece_meets (get_proc hP_lm "rm_liftOnePiece") honeP1 honeP2
   exact ⟨hcsr, hp1, honePiece⟩
 
 private lemma placed_lift {w : ℕ} {prog : Program} {idx : String → ℕ}
@@ -1351,35 +727,20 @@ private lemma placed_lift {w : ℕ} {prog : Program} {idx : String → ℕ}
     Meets w prog (idx "rm_liftFolioTable") ((liftFolioTableSpec w).withCost fun x _ =>
       liftFolioTableCost x.1 x.2.2.1 x.2.2.2.2.2.2.2.1) := by
   have hLP := placed_lift_parts hP hB hT
-  have hP_lm : liftMod.Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hp2 := liftWitnessPhase2_meets
-    (hP_lm.get (n := "rm_liftWitnessPhase2") (b := fun idx => liftWitnessPhase2Prog (idx "rm_liftUsedPiecesLoop") (idx "rm_liftWitnessPhase2Emit")) (by simp [liftMod]))
-    (liftUsedPiecesLoop_meets
-      (hP_lm.get (n := "rm_liftUsedPiecesLoop") (b := fun idx => liftUsedPiecesLoopProg (idx "rm_liftOnePiece")) (by simp [liftMod]))
-      hLP.honePiece)
-    (liftWitnessPhase2Emit_meets
-      (hP_lm.get (n := "rm_liftWitnessPhase2Emit")
-        (b := fun idx => liftWitnessPhase2EmitProg (idx "fill") (idx "rm_buildCSRFromBlock") (idx "rm_emitTrimmedWitness")) (by simp [liftMod]))
-      hB.hfill hLP.hcsr
-      (emitTrimmedWitness_meets
-        (hP_lm.get (n := "rm_emitTrimmedWitness")
-          (b := fun idx => emitTrimmedWitnessProg (idx "rm_emitEncListsFromCSR") (idx "rm_emitTrimmedTrees") (idx "copy")) (by simp [liftMod]))
-        (emitEncListsFromCSR_meets
-          (hP_lm.get (n := "rm_emitEncListsFromCSR") (b := fun idx => emitEncListsFromCSRProg (idx "copy")) (by simp [liftMod])) hB.hcopy)
-        (emitTrimmedTrees_meets
-          (hP_lm.get (n := "rm_emitTrimmedTrees") (b := fun idx => emitTrimmedTreesProg (idx "rm_trimBranchTree")) (by simp [liftMod])) hT.htrim)
+  have hP_lm : liftMod.Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 17) rfl)
+  have hp2 := liftWitnessPhase2_meets (get_proc hP_lm "rm_liftWitnessPhase2")
+    (liftUsedPiecesLoop_meets (get_proc hP_lm "rm_liftUsedPiecesLoop") hLP.honePiece)
+    (liftWitnessPhase2Emit_meets (get_proc hP_lm "rm_liftWitnessPhase2Emit") hB.hfill hLP.hcsr
+      (emitTrimmedWitness_meets (get_proc hP_lm "rm_emitTrimmedWitness")
+        (emitEncListsFromCSR_meets (get_proc hP_lm "rm_emitEncListsFromCSR") hB.hcopy)
+        (emitTrimmedTrees_meets (get_proc hP_lm "rm_emitTrimmedTrees") hT.htrim)
         hB.hcopy))
-  have honeWit := liftOneWitness_meets
-    (hP_lm.get (n := "rm_liftOneWitness") (b := fun idx => liftOneWitnessProg (idx "rm_liftOneWitnessP1Wrap") (idx "rm_liftOneWitnessP2Wrap")) (by simp [liftMod]))
-    (liftOneWitnessP1Wrap_meets (hP_lm.get (n := "rm_liftOneWitnessP1Wrap") (b := fun idx => liftOneWitnessP1WrapProg (idx "rm_liftWitnessPhase1")) (by simp [liftMod])) hLP.hp1)
-    (liftOneWitnessP2Wrap_meets (hP_lm.get (n := "rm_liftOneWitnessP2Wrap") (b := fun idx => liftOneWitnessP2WrapProg (idx "rm_liftWitnessPhase2")) (by simp [liftMod])) hp2)
-  exact liftFolioTable_meets
-    (hP_lm.get (n := "rm_liftFolioTable") (b := fun idx => liftFolioTableProg (idx "rm_liftOneTableEntry")) (by simp [liftMod]))
-    (liftOneTableEntry_meets
-      (hP_lm.get (n := "rm_liftOneTableEntry")
-        (b := fun idx => liftOneTableEntryProg (idx "rm_skipEncLists") (idx "copy") (idx "rm_liftOneWitness") (idx "rm_skipWitness")) (by simp [liftMod]))
-      hT.hskipEnc hB.hcopy honeWit
-      (skipWitness_meets (hP_lm.get (n := "rm_skipWitness") (b := fun idx => skipWitnessProg (idx "rm_skipEncLists")) (by simp [liftMod])) hT.hskipEnc))
+  have honeWit := liftOneWitness_meets (get_proc hP_lm "rm_liftOneWitness")
+    (liftOneWitnessP1Wrap_meets (get_proc hP_lm "rm_liftOneWitnessP1Wrap") hLP.hp1)
+    (liftOneWitnessP2Wrap_meets (get_proc hP_lm "rm_liftOneWitnessP2Wrap") hp2)
+  exact liftFolioTable_meets (get_proc hP_lm "rm_liftFolioTable")
+    (liftOneTableEntry_meets (get_proc hP_lm "rm_liftOneTableEntry") hT.hskipEnc hB.hcopy honeWit
+      (skipWitness_meets (get_proc hP_lm "rm_skipWitness") hT.hskipEnc))
 
 private lemma placed_val {w : ℕ} {prog : Program} {idx : String → ℕ}
     {rocModelName rocValName lbName bmName ebName tcName : String}
@@ -1397,30 +758,17 @@ private lemma placed_val {w : ℕ} {prog : Program} {idx : String → ℕ}
     (hRocVal : Meets w prog (idx rocValName) (rowsOrCliqueValSpec w T_roc)) :
     Meets w prog (idx "rm_recVal")
       (rootedGraphSpec w (rmValOrderBound f) (rmValRecBudget (rmValOrderBound f) T_m tLb C_roc)) := by
-  have hP_cv : (rmCompValMod "rm_recVal").Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_rv : (rmRecValMod bmName lbName rocValName).Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hbuildPc := rmValBuildPiece_meets
-    (hP_cv.get (n := "rm_valBuildPiece")
-      (b := fun idx => rmValBuildPieceProg (idx "writeLocalIds") (idx "emitPieceGraph") (idx "rm_fillRange")) (by simp [rmCompValMod]))
-    hB.hwriteLid hB.hemitPc
-    (fillRange_meets (w := w) (hP_cv.get (n := "rm_fillRange") (b := fun _ => fillRangeProg) (by simp [rmCompValMod])))
-  have hupdMax := updateMax_meets (w := w)
-    (hP_cv.get (n := "rm_updateMax") (b := fun _ => updateMaxProg) (by simp [rmCompValMod]))
-  have hmax2 := rmMax2_meets (w := w)
-    (hP_rv.get (n := "rm_max2") (b := fun _ => rmMax2Prog) (by simp [rmRecValMod]))
-  have hprep1 := rmValPrep1_meets
-    (hP_rv.get (n := "rm_valPrep1") (b := fun idx => rmValPrep1Prog (idx "compactPhase1") (idx "compactBucket")) (by simp [rmRecValMod]))
-    hB.hcompPh1 hB.hcompBuck
-  have hwhdr := rmValWriteHdr_meets (w := w)
-    (hP_rv.get (n := "rm_valWriteHdr") (b := fun _ => rmValWriteHdrProg) (by simp [rmRecValMod]))
+  have hP_cv : (rmCompValMod "rm_recVal").Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 18) rfl)
+  have hP_rv : (rmRecValMod bmName lbName rocValName).Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 20) rfl)
+  have hbuildPc := rmValBuildPiece_meets (get_proc hP_cv "rm_valBuildPiece") hB.hwriteLid hB.hemitPc
+    (fillRange_meets (w := w) (get_proc hP_cv "rm_fillRange"))
+  have hupdMax := updateMax_meets (w := w) (get_proc hP_cv "rm_updateMax")
+  have hmax2 := rmMax2_meets (w := w) (get_proc hP_rv "rm_max2")
+  have hprep1 := rmValPrep1_meets (get_proc hP_rv "rm_valPrep1") hB.hcompPh1 hB.hcompBuck
+  have hwhdr := rmValWriteHdr_meets (w := w) (get_proc hP_rv "rm_valWriteHdr")
   have hprep : ∀ M, Meets w prog (idx "rm_valPrep") (rmValPrepSpec w M) := fun M =>
-    rmValPrep_meets
-      (hP_rv.get (n := "rm_valPrep")
-        (b := fun idx => rmValPrepProg (idx "rm_valPrep1") (idx "rm_buildNamedX") (idx "rm_valPrep2")) (by simp [rmRecValMod]))
-      hprep1 hT.hbuildX
-      (rmValPrep2_meets
-        (hP_rv.get (n := "rm_valPrep2") (b := fun idx => rmValPrep2Prog (idx "copy") (idx "rm_valWriteHdr")) (by simp [rmRecValMod]))
-        hB.hcopy hwhdr)
+    rmValPrep_meets (get_proc hP_rv "rm_valPrep") hprep1 hT.hbuildX
+      (rmValPrep2_meets (get_proc hP_rv "rm_valPrep2") hB.hcopy hwhdr)
   have hrunLoop : ∀ a,
       Meets w prog (idx "rm_recVal")
         ((rootedGraphSpec w (rmValOrderBound f) (rmValRecBudget (rmValOrderBound f) T_m tLb C_roc)).below
@@ -1428,29 +776,14 @@ private lemma placed_val {w : ℕ} {prog : Program} {idx : String → ℕ}
       Meets w prog (idx "rm_valRunLoop")
         (rmValRunLoopSpec w a (rmValOrderBound f) (rmValRecBudget (rmValOrderBound f) T_m tLb C_roc)) :=
     fun a ih =>
-      rmValRunLoop_meets
-        (hP_rv.get (n := "rm_valRunLoop") (b := fun idx => rmValRunLoopProg (idx "rm_valLoop")) (by simp [rmRecValMod]))
-        (rmValLoop_meets
-          (hP_cv.get (n := "rm_valLoop") (b := fun idx => rmValLoopProg (idx "rm_valOne")) (by simp [rmCompValMod]))
-          (rmValOne_meets
-            (hP_cv.get (n := "rm_valOne")
-              (b := fun idx => rmValOneProg (idx "rm_valBuildPiece") (idx "rm_recVal") (idx "emitReplacement") (idx "rm_updateMax"))
-              (by simp [rmCompValMod]))
-            hbuildPc ih hB.hemitRep hupdMax))
+      rmValRunLoop_meets (get_proc hP_rv "rm_valRunLoop")
+        (rmValLoop_meets (get_proc hP_cv "rm_valLoop")
+          (rmValOne_meets (get_proc hP_cv "rm_valOne") hbuildPc ih hB.hemitRep hupdMax))
   exact rmRecVal_meets hroc_al
-    (hP_rv.get (n := "rm_recVal") (b := fun idx => rmRecValProg (idx "rm_valStep")) (by simp [rmRecValMod]))
-    (hP_rv.get (n := "rm_valStep")
-      (b := fun idx => rmValStepProg (idx "rm_valMaxBoundSq") (idx lbName) (idx "rm_valPrep") (idx "rm_valStepTail")) (by simp [rmRecValMod]))
-    (hP_rv.get (n := "rm_valStepTail")
-      (b := fun idx => rmValStepTailProg (idx "rm_valRunLoop") (idx "rm_valSolve")) (by simp [rmRecValMod]))
-    (rmValMaxBoundSq_meets
-      (hP_rv.get (n := "rm_valMaxBoundSq") (b := fun idx => rmValMaxBoundSqProg (idx bmName)) (by simp [rmRecValMod]))
-      hbm)
+    (get_proc hP_rv "rm_recVal") (get_proc hP_rv "rm_valStep") (get_proc hP_rv "rm_valStepTail")
+    (rmValMaxBoundSq_meets (get_proc hP_rv "rm_valMaxBoundSq") hbm)
     hlb hprep hrunLoop
-    (rmValSolve_meets hf
-      (hP_rv.get (n := "rm_valSolve")
-        (b := fun idx => rmValSolveProg (idx "rm_max2") (idx rocValName) (idx "rm_realizeFromSrc")) (by simp [rmRecValMod]))
-      hmax2 hRocVal hT.hrealize)
+    (rmValSolve_meets hf (get_proc hP_rv "rm_valSolve") hmax2 hRocVal hT.hrealize)
 
 private lemma placed_full_and_query {w : ℕ} {prog : Program} {idx : String → ℕ}
     {rocModelName rocValName lbName bmName ebName tcName : String}
@@ -1472,110 +805,57 @@ private lemma placed_full_and_query {w : ℕ} {prog : Program} {idx : String →
     Meets w prog (idx "rm_recFull") (rootedFolioSpec w T_full) ∧
     Meets w prog (idx "rm_queryMain") (rootedQuerySpec w (rmQueryBudget T_full)) := by
   intro T_full
-  have hP_cv : (rmCompValMod "rm_recVal").Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_cm : (rmCompModelMod "rm_recFull").Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_rv : (rmRecValMod bmName lbName rocValName).Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_rf : (rmRecFullMod ebName tcName lbName).Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hP_q : (rmQueryMod "rm_recFull").Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
-  have hmax20 := rmMax2_meets (w := w)
-    (hP_rv.get (n := "rm_max2") (b := fun _ => rmMax2Prog) (by simp [rmRecValMod]))
+  have hP_cv : (rmCompValMod "rm_recVal").Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 18) rfl)
+  have hP_cm : (rmCompModelMod "rm_recFull").Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 19) rfl)
+  have hP_rv : (rmRecValMod bmName lbName rocValName).Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 20) rfl)
+  have hP_rf : (rmRecFullMod ebName tcName lbName).Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 21) rfl)
+  have hP_q : (rmQueryMod "rm_recFull").Placed prog idx := placed_of_mem_rmInternalMods hP (List.mem_of_getElem? (i := 22) rfl)
+  have hmax20 := rmMax2_meets (w := w) (get_proc hP_rv "rm_max2")
   have hmax25 := meets_withCost_mono (fun _ _ => by wr_omega : ∀ _ _, 20 ≤ 25) hmax20
   have hmax30 := meets_withCost_mono (fun _ _ => by wr_omega : ∀ _ _, 20 ≤ 30) hmax20
-  have hbuildPc := rmValBuildPiece_meets
-    (hP_cv.get (n := "rm_valBuildPiece")
-      (b := fun idx => rmValBuildPieceProg (idx "writeLocalIds") (idx "emitPieceGraph") (idx "rm_fillRange")) (by simp [rmCompValMod]))
-    hB.hwriteLid hB.hemitPc
-    (fillRange_meets (w := w) (hP_cv.get (n := "rm_fillRange") (b := fun _ => fillRangeProg) (by simp [rmCompValMod])))
-  have hupdMax := updateMax_meets (w := w)
-    (hP_cv.get (n := "rm_updateMax") (b := fun _ => updateMaxProg) (by simp [rmCompValMod]))
+  have hbuildPc := rmValBuildPiece_meets (get_proc hP_cv "rm_valBuildPiece") hB.hwriteLid hB.hemitPc
+    (fillRange_meets (w := w) (get_proc hP_cv "rm_fillRange"))
+  have hupdMax := updateMax_meets (w := w) (get_proc hP_cv "rm_updateMax")
   have hbase := rmFullBase_meets (f := f) (C_gf := fun x => genericFolioBudConst x.1 x.2)
     (T_eb := T_eb) (T_tc := T_tc) (tLb := tLb) hroc_al
-    (hP_rf.get (n := "rm_fullBase") (b := fun idx => rmFullBaseProg (idx "rm_max2") (idx "rm_solveRowsOrClique")) (by simp [rmRecFullMod]))
-    hmax30 hT.hsolveRoc
-  have hevalBds := rmFullEvalBounds_meets
-    (hP_rf.get (n := "rm_fullEvalBounds")
-      (b := fun idx => rmFullEvalBoundsProg (idx "rm_fullPairNum") (idx ebName) (idx tcName)) (by simp [rmRecFullMod]))
-    (cePairNum_meets (w := w) (hP_rf.get (n := "rm_fullPairNum") (b := fun _ => cePairNumProg) (by simp [rmRecFullMod])))
-    heb htc
-  have hprep := rmFullPrep_meets
-    (hP_rf.get (n := "rm_fullPrep")
-      (b := fun idx => rmFullPrepProg (idx "rm_fullPrep1") (idx "rm_buildNamedX") (idx "rm_fullPrep2")) (by simp [rmRecFullMod]))
-    (rmFullPrep1_meets
-      (hP_rf.get (n := "rm_fullPrep1") (b := fun idx => rmFullPrep1Prog (idx "compactPhase1") (idx "compactBucket")) (by simp [rmRecFullMod]))
-      hB.hcompPh1F hB.hcompBuck)
-    hT.hbuildX
-    (rmFullPrep2_meets
-      (hP_rf.get (n := "rm_fullPrep2") (b := fun idx => rmFullPrep2Prog (idx "rm_fullPrep2A") (idx "rm_fullPrep2DoCopies")) (by simp [rmRecFullMod]))
-      (rmFullPrep2A_meets
-        (hP_rf.get (n := "rm_fullPrep2A") (b := fun idx => rmFullPrep2AProg (idx "rm_fullWriteArrs1") (idx "rm_fullWriteArrs2")) (by simp [rmRecFullMod]))
-        (rmFullWriteArrs1_meets (w := w) (hP_rf.get (n := "rm_fullWriteArrs1") (b := fun _ => rmFullWriteArrs1Prog) (by simp [rmRecFullMod])))
-        (rmFullWriteArrs2_meets (w := w) (hP_rf.get (n := "rm_fullWriteArrs2") (b := fun _ => rmFullWriteArrs2Prog) (by simp [rmRecFullMod]))))
-      (rmFullPrep2DoCopies_meets
-        (hP_rf.get (n := "rm_fullPrep2DoCopies") (b := fun idx => rmFullPrep2DoCopiesProg (idx "copy")) (by simp [rmRecFullMod]))
-        hB.hcopy))
+    (get_proc hP_rf "rm_fullBase") hmax30 hT.hsolveRoc
+  have hevalBds := rmFullEvalBounds_meets (get_proc hP_rf "rm_fullEvalBounds")
+    (cePairNum_meets (w := w) (get_proc hP_rf "rm_fullPairNum")) heb htc
+  have hprep := rmFullPrep_meets (get_proc hP_rf "rm_fullPrep")
+    (rmFullPrep1_meets (get_proc hP_rf "rm_fullPrep1") hB.hcompPh1F hB.hcompBuck) hT.hbuildX
+    (rmFullPrep2_meets (get_proc hP_rf "rm_fullPrep2")
+      (rmFullPrep2A_meets (get_proc hP_rf "rm_fullPrep2A")
+        (rmFullWriteArrs1_meets (w := w) (get_proc hP_rf "rm_fullWriteArrs1"))
+        (rmFullWriteArrs2_meets (w := w) (get_proc hP_rf "rm_fullWriteArrs2")))
+      (rmFullPrep2DoCopies_meets (get_proc hP_rf "rm_fullPrep2DoCopies") hB.hcopy))
   have hloop : ∀ a,
       Meets w prog (idx "rm_recFull") ((rootedFolioSpec w T_full).below (fun x _ => x.2.2.1.length) a) →
       Meets w prog (idx "rm_modLoop") (rmModLoopSpec w a f T_full) := fun a ih =>
-    rmModLoop_meets
-      (hP_cm.get (n := "rm_modLoop") (b := fun idx => rmModLoopProg (idx "rm_modOne") (idx "rm_modLoopFinish")) (by simp [rmCompModelMod]))
-      (rmModOne_meets hf
-        (hP_cm.get (n := "rm_modOne")
-          (b := fun idx => rmModOneProg (idx "rm_modOneRec") (idx "rm_modOneReal") (idx "rm_modOneGlueA") (idx "rm_modOneGlueB"))
-          (by simp [rmCompModelMod]))
-        (rmModOneRec_meets
-          (hP_cm.get (n := "rm_modOneRec") (b := fun idx => rmModOneRecProg (idx "rm_valBuildPiece") (idx "rm_recFull") (idx "copy")) (by simp [rmCompModelMod]))
-          hbuildPc ih hB.hcopy)
-        (rmModOneReal_meets
-          (hP_cm.get (n := "rm_modOneReal") (b := fun idx => rmModOneRealProg (idx "rm_realizeFromSrc")) (by simp [rmCompModelMod]))
-          hT.hrealize)
-        (fun M => rmModOneGlueA_meets
-          (hP_cm.get (n := "rm_modOneGlueA") (b := fun idx => rmModOneGlueAProg (idx "emitReplacement") (idx "fill") (idx "rm_fillPieceEdgeMeta")) (by simp [rmCompModelMod]))
-          hB.hemitRep hB.hfill hT.hfillEdgeMeta)
-        (fun M => rmModOneGlueB_meets
-          (hP_cm.get (n := "rm_modOneGlueB") (b := fun idx => rmModOneGlueBProg (idx "rm_copyMappedPorts") (idx "rm_copyOrigVerts") (idx "rm_updateMax")) (by simp [rmCompModelMod]))
-          hT.hcopyPorts hT.hcopyOrigV hupdMax))
-      (rmModLoopFinish_meets (w := w) (hP_cm.get (n := "rm_modLoopFinish") (b := fun _ => rmModLoopFinishProg) (by simp [rmCompModelMod])))
-  have hsolveJ := rmFullSolveJ_meets
-    (hP_rf.get (n := "rm_fullSolveJ") (b := fun idx => rmFullSolveJProg (idx "rm_max2") (idx "rm_solveRowsOrClique")) (by simp [rmRecFullMod]))
-    hmax25 hT.hsolveRoc
-  have hliftWrap := rmFullLiftWrap_meets
-    (hP_rf.get (n := "rm_fullLiftWrap") (b := fun idx => rmFullLiftWrapProg (idx "rm_fullLiftSizes") (idx "rm_fullLiftRun")) (by simp [rmRecFullMod]))
-    (rmFullLiftSizes_meets
-      (hP_rf.get (n := "rm_fullLiftSizes") (b := fun idx => rmFullLiftSizesProg (idx "rm_fullLiftSizes1")) (by simp [rmRecFullMod]))
-      (rmFullLiftSizes1_meets
-        (hP_rf.get (n := "rm_fullLiftSizes1") (b := fun idx => rmFullLiftSizes1Prog (idx "rm_max2")) (by simp [rmRecFullMod]))
-        hmax25))
-    (rmFullLiftRun_meets
-      (hP_rf.get (n := "rm_fullLiftRun") (b := fun idx => rmFullLiftRunProg (idx "rm_liftFolioTable")) (by simp [rmRecFullMod]))
-      hlift)
+    rmModLoop_meets (get_proc hP_cm "rm_modLoop")
+      (rmModOne_meets hf (get_proc hP_cm "rm_modOne")
+        (rmModOneRec_meets (get_proc hP_cm "rm_modOneRec") hbuildPc ih hB.hcopy)
+        (rmModOneReal_meets (get_proc hP_cm "rm_modOneReal") hT.hrealize)
+        (fun M => rmModOneGlueA_meets (get_proc hP_cm "rm_modOneGlueA") hB.hemitRep hB.hfill hT.hfillEdgeMeta)
+        (fun M => rmModOneGlueB_meets (get_proc hP_cm "rm_modOneGlueB") hT.hcopyPorts hT.hcopyOrigV hupdMax))
+      (rmModLoopFinish_meets (w := w) (get_proc hP_cm "rm_modLoopFinish"))
+  have hsolveJ := rmFullSolveJ_meets (get_proc hP_rf "rm_fullSolveJ") hmax25 hT.hsolveRoc
+  have hliftWrap := rmFullLiftWrap_meets (get_proc hP_rf "rm_fullLiftWrap")
+    (rmFullLiftSizes_meets (get_proc hP_rf "rm_fullLiftSizes")
+      (rmFullLiftSizes1_meets (get_proc hP_rf "rm_fullLiftSizes1") hmax25))
+    (rmFullLiftRun_meets (get_proc hP_rf "rm_fullLiftRun") hlift)
   have hrecFull : Meets w prog (idx "rm_recFull") (rootedFolioSpec w T_full) :=
     rmRecFull_meets hroc_al
-      (hP_rf.get (n := "rm_recFull") (b := fun idx => rmRecFullProg (idx "rm_fullBase") (idx "rm_fullStep")) (by simp [rmRecFullMod]))
-      (hP_rf.get (n := "rm_fullStep")
-        (b := fun idx => rmFullStepProg (idx "rm_fullEvalBounds") (idx lbName) (idx "rm_fullPrep") (idx "rm_fullStepTail")) (by simp [rmRecFullMod]))
-      (hP_rf.get (n := "rm_fullStepTail1") (b := fun idx => rmFullStepTail1Prog (idx "rm_modLoop") (idx "rm_fullSolveJ")) (by simp [rmRecFullMod]))
-      (hP_rf.get (n := "rm_fullStepTail") (b := fun idx => rmFullStepTailProg (idx "rm_fullStepTail1") (idx "rm_fullLiftWrap")) (by simp [rmRecFullMod]))
+      (get_proc hP_rf "rm_recFull") (get_proc hP_rf "rm_fullStep")
+      (get_proc hP_rf "rm_fullStepTail1") (get_proc hP_rf "rm_fullStepTail")
       hbase hevalBds hlb hprep hloop hsolveJ hliftWrap
   have hquery : Meets w prog (idx "rm_queryMain") (rootedQuerySpec w (rmQueryBudget T_full)) :=
     rmQuery_meets (rmFullRecBudget_mono_N f (fun x => genericFolioBudConst x.1 x.2) T_eb T_tc tLb C_roc)
-      (hP_q.get (n := "rm_queryMain") (b := fun idx => rmQueryProg (idx "rm_recFull") (idx "rm_queryRunScan")) (by simp [rmQueryMod]))
-      hrecFull
-      (rmQueryRunScan_meets
-        (hP_q.get (n := "rm_queryRunScan") (b := fun idx => rmQueryRunScanProg (idx "rm_queryScan")) (by simp [rmQueryMod]))
-        (rmQueryScan_meets
-          (hP_q.get (n := "rm_queryScan") (b := fun idx => rmQueryScanProg (idx "rm_queryCheckOneRow") (idx "rm_skipSrcEntry")) (by simp [rmQueryMod]))
-          (rmQueryCheckOneRow_meets
-            (hP_q.get (n := "rm_queryCheckOneRow") (b := fun idx => rmQueryCheckOneRowProg (idx "rm_queryCheckOneRowLoop")) (by simp [rmQueryMod]))
-            (rmQueryCheckOneRowLoop_meets
-              (hP_q.get (n := "rm_queryCheckOneRowLoop")
-                (b := fun idx => rmQueryCheckOneRowLoopProg (idx "rm_rowIsoCheck") (idx "rm_skipSrcEntry") (idx "rm_queryEmitHit"))
-                (by simp [rmQueryMod]))
-              hT.hrowIso hT.hskipSrc
-              (rmQueryEmitHit_meets
-                (hP_q.get (n := "rm_queryEmitHit")
-                  (b := fun idx => rmQueryEmitHitProg (idx "rm_skipSrcEntry") (idx "copy") (idx "rm_tableLookupHit"))
-                  (by simp [rmQueryMod]))
-                hT.hskipSrc hB.hcopy18 hT.htblHit)))
+      (get_proc hP_q "rm_queryMain") hrecFull
+      (rmQueryRunScan_meets (get_proc hP_q "rm_queryRunScan")
+        (rmQueryScan_meets (get_proc hP_q "rm_queryScan")
+          (rmQueryCheckOneRow_meets (get_proc hP_q "rm_queryCheckOneRow")
+            (rmQueryCheckOneRowLoop_meets (get_proc hP_q "rm_queryCheckOneRowLoop") hT.hrowIso hT.hskipSrc
+              (rmQueryEmitHit_meets (get_proc hP_q "rm_queryEmitHit") hT.hskipSrc hB.hcopy18 hT.htblHit)))
           hT.hskipSrc))
   exact ⟨hrecFull, hquery⟩
 
@@ -1822,18 +1102,15 @@ theorem rootedMinorContract_of_contracts
         rootedGraphSpec_mono_budget hT_val_le hval,
         hbm_m, hft_m⟩
     · have hP_rf : (rmRecFullMod ("ext_eb__" ++ ebEntry) ("ext_tc__" ++ tcEntry) ("ext_lb__" ++ lbEntry)).Placed prog idx :=
-        placed_of_mem_rmInternalMods hP_int (by simp [rmInternalMods])
+        placed_of_mem_rmInternalMods hP_int (List.mem_of_getElem? (i := 21) rfl)
       have hP_q : (rmQueryMod "rm_recFull").Placed prog idx :=
-        placed_of_mem_rmInternalMods hP_int (by simp [rmInternalMods])
+        placed_of_mem_rmInternalMods hP_int (List.mem_of_getElem? (i := 22) rfl)
       have hP_rv : (rmRecValMod ("ext_bm__" ++ bmEntry) ("ext_lb__" ++ lbEntry) ("ext_roc_" ++ rocValEntry)).Placed prog idx :=
-        placed_of_mem_rmInternalMods hP_int (by simp [rmInternalMods])
+        placed_of_mem_rmInternalMods hP_int (List.mem_of_getElem? (i := 20) rfl)
       exact ⟨
-        meets_rootedFolio_of_w0 hw1
-          (hP_rf.get (n := "rm_recFull") (b := fun idx => rmRecFullProg (idx "rm_fullBase") (idx "rm_fullStep")) (by simp [rmRecFullMod])),
-        meets_rootedQuery_of_w0 hw1
-          (hP_q.get (n := "rm_queryMain") (b := fun idx => rmQueryProg (idx "rm_recFull") (idx "rm_queryRunScan")) (by simp [rmQueryMod])),
-        meets_rootedGraph_of_w0 hw1
-          (hP_rv.get (n := "rm_recVal") (b := fun idx => rmRecValProg (idx "rm_valStep")) (by simp [rmRecValMod])),
+        meets_rootedFolio_of_w0 hw1 (get_proc hP_rf "rm_recFull"),
+        meets_rootedQuery_of_w0 hw1 (get_proc hP_q "rm_queryMain"),
+        meets_rootedGraph_of_w0 hw1 (get_proc hP_rv "rm_recVal"),
         hbm_m, hft_m⟩
 
 end MinorDecomp

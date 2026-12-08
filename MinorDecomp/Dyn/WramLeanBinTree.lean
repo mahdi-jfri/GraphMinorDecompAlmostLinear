@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramLeanBinModel
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Outer Binarization Invariant & `RootedTD` Construction (`binTreeModel_to_rootedTD`)

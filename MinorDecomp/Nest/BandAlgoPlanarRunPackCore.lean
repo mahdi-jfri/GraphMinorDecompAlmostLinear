@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunPackSpec
 public import MinorDecomp.Nest.BandAlgoPlanarRunPackSphPrep
 public import MinorDecomp.Nest.BandAlgoPlanarRunPackBandPrep
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Plain-Variable Core Proof of Stage (f) (`lpRunPack_core_meets`)

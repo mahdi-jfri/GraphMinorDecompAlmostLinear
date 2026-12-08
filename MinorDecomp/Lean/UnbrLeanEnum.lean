@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanEnumRec
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen, Lemma 15.17: finding a well-structured witness from a seed
@@ -263,37 +265,37 @@ def wsFindMod : WordRAM.Module String :=
 theorem wsFindMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hp : wsFindMod.Placed p idx) :
     Meets w p (idx "wsFind") ((wsFindSpec w).withCost wsFindCost) := by
   have hmk := wsNbrMark_meets (w := w)
-    (hp.get (n := "wsNbrMark") (b := fun _ => wsNbrMark) (by simp [wsFindMod]))
+    (hp.get (n := "wsNbrMark") (b := fun _ => wsNbrMark) (by first | mem_step | simp [wsFindMod]))
   have hma := wsMarkAll_meets
     (hp.get (n := "wsMarkAll") (b := fun idx => wsMarkAll (idx "wsNbrMark"))
-      (by simp [wsFindMod])) hmk
+      (by first | mem_step | simp [wsFindMod])) hmk
   have hcl := wsNbrClear_meets (w := w)
-    (hp.get (n := "wsNbrClear") (b := fun _ => wsNbrClear) (by simp [wsFindMod]))
+    (hp.get (n := "wsNbrClear") (b := fun _ => wsNbrClear) (by first | mem_step | simp [wsFindMod]))
   have hca := wsClearAll_meets
     (hp.get (n := "wsClearAll") (b := fun idx => wsClearAll (idx "wsNbrClear"))
-      (by simp [wsFindMod])) hcl
-  have hcx := wsCx_meets (w := w) (hp.get (n := "wsCx") (b := fun _ => wsCx) (by simp [wsFindMod]))
+      (by first | mem_step | simp [wsFindMod])) hcl
+  have hcx := wsCx_meets (w := w) (hp.get (n := "wsCx") (b := fun _ => wsCx) (by first | mem_step | simp [wsFindMod]))
   have hhc := wsHasC_meets (w := w)
-    (hp.get (n := "wsHasC") (b := fun _ => wsHasC) (by simp [wsFindMod]))
+    (hp.get (n := "wsHasC") (b := fun _ => wsHasC) (by first | mem_step | simp [wsFindMod]))
   have hrc := wsRchk_meets
-    (hp.get (n := "wsRchk") (b := fun idx => wsRchk (idx "wsHasC")) (by simp [wsFindMod])) hhc
+    (hp.get (n := "wsRchk") (b := fun idx => wsRchk (idx "wsHasC")) (by first | mem_step | simp [wsFindMod])) hhc
   have hwr := wsWrite_meets (w := w)
-    (hp.get (n := "wsWrite") (b := fun _ => wsWrite) (by simp [wsFindMod]))
+    (hp.get (n := "wsWrite") (b := fun _ => wsWrite) (by first | mem_step | simp [wsFindMod]))
   have hte := wsTest_meets
     (hp.get (n := "wsTest") (b := fun idx => wsTest (idx "wsMarkAll") (idx "wsClearAll")
-      (idx "wsRchk") (idx "wsCx") (idx "wsWrite")) (by simp [wsFindMod])) hma hca hrc hcx hwr
+      (idx "wsRchk") (idx "wsCx") (idx "wsWrite")) (by first | mem_step | simp [wsFindMod])) hma hca hrc hcx hwr
   have hfu := wsFindU_meets (w := w)
-    (hp.get (n := "wsFindU") (b := fun _ => wsFindU) (by simp [wsFindMod]))
+    (hp.get (n := "wsFindU") (b := fun _ => wsFindU) (by first | mem_step | simp [wsFindMod]))
   have hsc := wsScan_meets
-    (hp.get (n := "wsScan") (b := fun idx => wsScan (idx "wsFindU")) (by simp [wsFindMod])) hfu
+    (hp.get (n := "wsScan") (b := fun idx => wsScan (idx "wsFindU")) (by first | mem_step | simp [wsFindMod])) hfu
   have hrec := wsRec_meets
     (hp.get (n := "wsRec") (b := fun idx => wsRec (idx "wsScan") (idx "wsTest") (idx "wsTwo")
-      (idx "wsBranch")) (by simp [wsFindMod]))
-    (hp.get (n := "wsTwo") (b := fun idx => wsTwo (idx "wsRec")) (by simp [wsFindMod]))
-    (hp.get (n := "wsBranch") (b := fun idx => wsBranch (idx "wsBranchU")) (by simp [wsFindMod]))
-    (hp.get (n := "wsBranchU") (b := fun idx => wsBranchU (idx "wsTwo")) (by simp [wsFindMod]))
+      (idx "wsBranch")) (by first | mem_step | simp [wsFindMod]))
+    (hp.get (n := "wsTwo") (b := fun idx => wsTwo (idx "wsRec")) (by first | mem_step | simp [wsFindMod]))
+    (hp.get (n := "wsBranch") (b := fun idx => wsBranch (idx "wsBranchU")) (by first | mem_step | simp [wsFindMod]))
+    (hp.get (n := "wsBranchU") (b := fun idx => wsBranchU (idx "wsTwo")) (by first | mem_step | simp [wsFindMod]))
     hsc hte
   exact wsFind_meets
-    (hp.get (n := "wsFind") (b := fun idx => wsFind (idx "wsRec")) (by simp [wsFindMod])) hrec
+    (hp.get (n := "wsFind") (b := fun idx => wsFind (idx "wsRec")) (by first | mem_step | simp [wsFindMod])) hrec
 
 end MinorDecomp

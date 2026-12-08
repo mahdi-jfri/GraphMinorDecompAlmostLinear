@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.CycleSplit
 public import MinorDecomp.Nest.SphereSplitHost
 public import MinorDecomp.Wall.Lemma131PeelMath
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `NodeMap` Isomorphisms and `concretePeelMap ≃ M.splitSide` (`L107ChildIsoMath`)

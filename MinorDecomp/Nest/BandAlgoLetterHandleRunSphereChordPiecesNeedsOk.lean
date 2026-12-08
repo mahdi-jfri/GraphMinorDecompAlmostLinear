@@ -12,6 +12,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts4
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import Mathlib.Tactic.IntervalCases
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: The Chord Fields `ok` and `room` of `LhRunChordPiecesNeeds`

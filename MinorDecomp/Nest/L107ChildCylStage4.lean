@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildCylStageSpecs
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 4 of `l107ChildCylCore` (`L107ChildCylStage4`)

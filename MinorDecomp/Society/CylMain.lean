@@ -4,6 +4,7 @@ public import MinorDecomp.Society.CylMainMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level `Cylinder` program and correctness for Lemma 8.1

@@ -6,9 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 public import MinorDecomp.Nest.BandAlgoLayersMain
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
+import MinorDecomp.Nest.BandAlgoLetterRunHostPeel
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Far-Peel Chord CSR Packers (`BandAlgoLetterHandleRunHostPeelPack`)
@@ -227,20 +228,16 @@ private lemma csrListOffs_four (a b c d : List ℕ) :
 private lemma pack2_free_split (p l0 l1 cap : ℕ) (h : l0 + l1 ≤ cap) :
     Assn.free p cap =
     Assn.free p l0 * Assn.free (p + l0) l1 * Assn.free (p + (l0 + l1)) (cap - (l0 + l1)) := by
-  rw [lhRunSph_free_peel_le p (l0 + l1) cap h, lhRunSph_free_peel p l0 l1]
+  rw [letterRunHost_free_split_le p (l0 + l1) cap h, Assn.free_add' p l0 l1]
 
 private lemma pack4_free_split (p l0 l1 l2 l3 cap : ℕ) (h : l0 + l1 + l2 + l3 ≤ cap) :
     Assn.free p cap =
     Assn.free p l0 * Assn.free (p + l0) l1 * Assn.free (p + (l0 + l1)) l2 *
     Assn.free (p + (l0 + l1 + l2)) l3 *
     Assn.free (p + (l0 + l1 + l2 + l3)) (cap - (l0 + l1 + l2 + l3)) := by
-  have h1 : l0 + l1 + l2 + l3 = l0 + (l1 + (l2 + l3)) := by wr_omega
-  rw [lhRunSph_free_peel_le p (l0 + l1 + l2 + l3) cap h, h1,
-    lhRunSph_free_peel p l0, lhRunSph_free_peel (p + l0) l1,
-    show p + l0 + l1 = p + (l0 + l1) by wr_omega,
-    lhRunSph_free_peel (p + (l0 + l1)) l2,
-    show p + (l0 + l1) + l2 = p + (l0 + l1 + l2) by wr_omega]
-  ac_rfl
+  rw [letterRunHost_free_split_le p (l0 + l1 + l2 + l3) cap h,
+    Assn.free_add' p (l0 + l1 + l2) l3, Assn.free_add' p (l0 + l1) l2,
+    Assn.free_add' p l0 l1]
 
 private lemma pack2_join (p : ℕ) (a b : List ℕ) :
     Assn.list p a * Assn.list (p + a.length) b = Assn.list p (a ++ b) := by

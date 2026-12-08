@@ -4,6 +4,7 @@ public import MinorDecomp.Mso.RpnCompileAtom
 public import MinorDecomp.Mso.RpnCompileSteps
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime Word-RAM compiler from encoded MSO₂ queries to RPN (`formulaToRpn`)

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereChordsDescA
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Chord-Pieces Descriptor Builder, Part B (`BandAlgoLetterCrossRunSphereChordsDescB`)

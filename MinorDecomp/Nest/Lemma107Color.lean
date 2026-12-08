@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107Layers
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Map Refinement Lifting and Seam 2-Colorings for Lemma 10.7 (`lem:band-step`)

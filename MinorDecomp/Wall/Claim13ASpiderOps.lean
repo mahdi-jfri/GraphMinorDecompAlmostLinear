@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Claim13ASpiderModel
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Low-Level Word-RAM Primitives for the Claim 13.A Spider Forest
@@ -670,6 +671,15 @@ def spiderCoversSkipSpec (w : ℕ) : Spec (ℕ × List ℕ × List ℕ × List �
           (∃ q < deg, q ≠ sk ∧ subId.getD (L.getD (rowOff + q) 0) 0 ≠ i + 1))⌝ *
       Assn.list pIn inId * Assn.list pSub subId * Assn.list pL L
 
+private theorem se_seq_join_det_ops {w : ℕ} {p : Program} {names : List String}
+    {l l' : List ℕ} {c c' : ℤ} {Hs Hs' : List Assn} {s t : Stmt} {Q : Outcome → Regs → Assn}
+    (h₁ : SE w p names l (c - 1) Hs s (fun o ρ => ⌜o = .normal ∧ ρ = argRegs l'⌝ * $ c' * Hs'.prod))
+    (h₂ : SE w p names l' c' Hs' t Q) :
+    SE w p names l c Hs (.seq s t) Q := by
+  refine (Tri.seq_normal (R := fun ρ => ⌜ρ = argRegs l'⌝ * $ c' * Hs'.prod)
+    (h₁.mono_post fun o ρ => le_of_eq (by rw [Assn.pure_and]; ac_rfl)) h₂).mono_pre fun ρ => ?_
+  rw [Assn.pre_pay _ _ c 1]
+
 theorem spiderCoversSkip_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hproc : prog.procs[f]? = some spiderCoversSkip) :
     Meets w prog f ((spiderCoversSkipSpec w).withCost fun (_, _, _, _, _, deg, _, _) _ => 85 * deg + 55) := by
@@ -696,46 +706,37 @@ theorem spiderCoversSkip_meets {w : ℕ} {prog : Program} {f : ℕ}
     · have hqne : q ≠ sk := by intro heq; simp [heq] at hcond
       sep_step -- u := mem[leafTbl + rowOff + q]
       rw [hgetL] at hu; subst hu
-      sep_step -- if mem[inId + u] == i + 1
-      · have hInEq : inId.getD (L.getD (rowOff + q) 0) 0 = i + 1 := by rw [← hgetIn]; exact hcond_1
-        have hnIn : spiderCovInPrefix inId L rowOff sk i (q + 1) = 1 := by
-          simp only [spiderCovInPrefix, hqne, hInEq, ne_eq, not_false_eq_true, and_self, ↓reduceIte]
-        sep_step -- hasIn := 1
-        sep_step -- if (mem[subId + u] == i + 1) == 0
+      refine se_seq_join_det_ops
+        (l' := [pIn, pSub, pL, rowOff, deg, sk, i,
+          spiderCovInPrefix inId L rowOff sk i (q + 1),
+          spiderCovOutPrefix subId L rowOff sk i q, L.getD (rowOff + q) 0, q])
+        (c' := 65 * (deg - (q + 1)) + 45)
+        (Hs' := [Assn.list pIn inId, Assn.list pSub subId, Assn.list pL L]) ?_ ?_
+      · sep_step -- if mem[inId + u] == i + 1
+        · have hInEq : inId.getD (L.getD (rowOff + q) 0) 0 = i + 1 := by rw [← hgetIn]; exact hcond_1
+          have hnIn : spiderCovInPrefix inId L rowOff sk i (q + 1) = 1 := by
+            simp only [spiderCovInPrefix, hqne, hInEq, ne_eq, not_false_eq_true, and_self, ↓reduceIte]
+          rw [hnIn]; sep_run
+        · have hInNe : inId.getD (L.getD (rowOff + q) 0) 0 ≠ i + 1 := by rw [← hgetIn]; exact hcond_1
+          have hnIn : spiderCovInPrefix inId L rowOff sk i (q + 1) =
+              spiderCovInPrefix inId L rowOff sk i q := by
+            simp only [spiderCovInPrefix, hInNe, and_false, ↓reduceIte]
+          rw [hnIn]; sep_run
+      · sep_step -- if (mem[subId + u] == i + 1) == 0
         · have hSubNe : subId.getD (L.getD (rowOff + q) 0) 0 ≠ i + 1 := by
-            intro heq; rw [← hgetSub] at heq; rw [ite_eq_left_iff.mpr (fun h => (h heq).elim)] at hcond_2
-            exact one_ne_zero hcond_2
+            intro heq; rw [← hgetSub] at heq; rw [ite_eq_left_iff.mpr (fun h => (h heq).elim)] at hcond_1
+            exact one_ne_zero hcond_1
           have hnOut : spiderCovOutPrefix subId L rowOff sk i (q + 1) = 1 := by
             simp only [spiderCovOutPrefix, hqne, hSubNe, ne_eq, not_false_eq_true, and_self, ↓reduceIte]
-          rw [hnIn, hnOut]; sep_run
+          rw [hnOut]; sep_run
         · have hSubEq : subId.getD (L.getD (rowOff + q) 0) 0 = i + 1 := by
             rw [← hgetSub]; by_contra hne
-            rw [ite_eq_right_iff.mpr (fun h => (hne h).elim)] at hcond_2
-            exact hcond_2 rfl
+            rw [ite_eq_right_iff.mpr (fun h => (hne h).elim)] at hcond_1
+            exact hcond_1 rfl
           have hnOut : spiderCovOutPrefix subId L rowOff sk i (q + 1) =
               spiderCovOutPrefix subId L rowOff sk i q := by
             simp only [spiderCovOutPrefix, hSubEq, ne_eq, not_true_eq_false, and_false, ↓reduceIte]
-          rw [hnIn, hnOut]; sep_run
-      · have hInNe : inId.getD (L.getD (rowOff + q) 0) 0 ≠ i + 1 := by rw [← hgetIn]; exact hcond_1
-        have hnIn : spiderCovInPrefix inId L rowOff sk i (q + 1) =
-            spiderCovInPrefix inId L rowOff sk i q := by
-          simp only [spiderCovInPrefix, hInNe, and_false, ↓reduceIte]
-        sep_step -- skip
-        sep_step -- if (mem[subId + u] == i + 1) == 0
-        · have hSubNe : subId.getD (L.getD (rowOff + q) 0) 0 ≠ i + 1 := by
-            intro heq; rw [← hgetSub] at heq; rw [ite_eq_left_iff.mpr (fun h => (h heq).elim)] at hcond_2
-            exact one_ne_zero hcond_2
-          have hnOut : spiderCovOutPrefix subId L rowOff sk i (q + 1) = 1 := by
-            simp only [spiderCovOutPrefix, hqne, hSubNe, ne_eq, not_false_eq_true, and_self, ↓reduceIte]
-          rw [hnIn, hnOut]; sep_run
-        · have hSubEq : subId.getD (L.getD (rowOff + q) 0) 0 = i + 1 := by
-            rw [← hgetSub]; by_contra hne
-            rw [ite_eq_right_iff.mpr (fun h => (hne h).elim)] at hcond_2
-            exact hcond_2 rfl
-          have hnOut : spiderCovOutPrefix subId L rowOff sk i (q + 1) =
-              spiderCovOutPrefix subId L rowOff sk i q := by
-            simp only [spiderCovOutPrefix, hSubEq, ne_eq, not_true_eq_false, and_false, ↓reduceIte]
-          rw [hnIn, hnOut]; sep_run
+          rw [hnOut]; sep_run
     · have hqeq : q = sk := by by_contra hne; simp [hne] at hcond
       have hnIn : spiderCovInPrefix inId L rowOff sk i (q + 1) =
           spiderCovInPrefix inId L rowOff sk i q := by

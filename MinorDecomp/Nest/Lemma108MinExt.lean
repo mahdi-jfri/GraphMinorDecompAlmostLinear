@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108MinSideM
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The scan for a vertex next to the source side (a step of `splitEntry`)

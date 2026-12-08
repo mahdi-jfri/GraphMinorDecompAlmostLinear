@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Planar.Grill
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 3 of Leaf and Seymour (2015): `Z`-proper linkages
@@ -278,17 +279,20 @@ private lemma mergeVertex_adj_iff {G : Graph} {u v x y : ℕ} (huv : u ≠ v) :
     · have := hpush x v hadj (by simpa [f, hxv] using hne)
       simpa [f, hxv] using this
 
-/-- Contracting an edge `(u, v)` of `G` via `mergeVertex G u v` produces a minor of `G` for every
-loopless valid graph `H` without isolated vertices. -/
-private lemma mergeVertex_hasMinor {H G : Graph} (hH : H.IsValid)
+/-- Lift a minor model `M` of a loopless valid graph `H` without isolated vertices from
+`mergeVertex G u v` back to `G`, expanding only the branch set containing `u` by adding `v`. -/
+private lemma mergeVertex_lift_minorModel {H G : Graph} (hH : H.IsValid)
     (hloopless : ∀ e ∈ H.edges, e.1 ≠ e.2) (hG : G.IsValid)
     (hnoiso : ∀ x < H.n, ∃ y, H.adj.Adj x y)
     {u v : ℕ} (hadj_uv : G.adj.Adj u v)
-    (hmin : H.HasMinor (mergeVertex G u v)) : H.HasMinor G := by
+    {M : MinorModel} (hM : M.IsModel H (mergeVertex G u v)) :
+    ∃ M' : MinorModel, M'.IsModel H G ∧
+      ∀ (x : Fin H.n) (w : ℕ), w ∈ M'.branchSet x.1 ↔
+        w ∈ M.branchSet x.1 ∨ (u ∈ M.branchSet x.1 ∧ w = v) := by
   classical
   have huv : u ≠ v := hadj_uv.ne
   have hv_lt : v < G.n := (hG.adj_lt hadj_uv).2
-  rcases hmin with ⟨M, hbl, hel, hbd, hconn, hdisj, hedge⟩
+  rcases hM with ⟨hbl, hel, hbd, hconn, hdisj, hedge⟩
   have hedge_adj : ∀ j : Fin H.m,
       ∃ a ∈ M.branchSet (H.edge j).1, ∃ b ∈ M.branchSet (H.edge j).2,
         (mergeVertex G u v).adj.Adj a b := by
@@ -298,8 +302,6 @@ private lemma mergeVertex_hasMinor {H G : Graph} (hH : H.IsValid)
     have hne_end : (H.edge j).1 ≠ (H.edge j).2 := hloopless (H.edge j) (List.getElem_mem j.2)
     have hab : a ≠ b := fun h => Set.disjoint_left.mp (hdisj _ he.1 _ he.2 hne_end) ha (h ▸ hb)
     exact ⟨a, ha, b, hb, hab, (mergeVertex G u v).edge ⟨M.edge.getD j 0, hk⟩, List.getElem_mem hk, hjoins⟩
-  -- Since `v` is isolated in `mergeVertex G u v` and every vertex of `H` has a neighbor,
-  -- no branch set of `M` contains `v`.
   have hno_v : ∀ x < H.n, v ∉ M.branchSet x := by
     intro x hx hvx
     obtain ⟨y, hxy⟩ := hnoiso x hx
@@ -318,7 +320,6 @@ private lemma mergeVertex_hasMinor {H G : Graph} (hH : H.IsValid)
     cases p with
     | nil => exact hzv rfl
     | @cons _ b _ hvb _ => exact ((mergeVertex_adj_iff huv).mp hvb).2.1 rfl
-  -- Expand the branch set containing `u` (if any) by adding `v`.
   let B : Fin H.n → List ℕ := fun x =>
     if u ∈ M.branchSet x.1 then v :: M.branch.getD x.1 [] else M.branch.getD x.1 []
   have hB_mem : ∀ (x : Fin H.n) (w : ℕ), w ∈ B x ↔
@@ -331,7 +332,7 @@ private lemma mergeVertex_hasMinor {H G : Graph} (hH : H.IsValid)
         fun h => by rcases h with h | ⟨_, rfl⟩; exact Or.inr h; exact Or.inl rfl⟩
     · simp only [MinorModel.branchSet, Set.mem_ofPred_eq]
       exact ⟨Or.inl, fun h => by rcases h with h | ⟨hu', _⟩; exact h; exact absurd hu' hu⟩
-  obtain ⟨M', hM', _⟩ := exists_minorModel_of_branches (G := G) hH B
+  obtain ⟨M', hM', hM'eq⟩ := exists_minorModel_of_branches (G := G) hH B
     (fun x w hw => by
       rcases (hB_mem x w).mp hw with h | ⟨_, rfl⟩
       · exact hbd x.1 x.2 w h
@@ -389,6 +390,17 @@ private lemma mergeVertex_hasMinor {H G : Graph} (hH : H.IsValid)
       · exact ⟨he.1, he.2, a, (hB_mem _ a).mpr (Or.inl ha), b, (hB_mem _ b).mpr (Or.inl hb), h1⟩
       · exact ⟨he.1, he.2, v, (hB_mem _ v).mpr (Or.inr ⟨ha, rfl⟩), b, (hB_mem _ b).mpr (Or.inl hb), h2⟩
       · exact ⟨he.1, he.2, a, (hB_mem _ a).mpr (Or.inl ha), v, (hB_mem _ v).mpr (Or.inr ⟨hb, rfl⟩), h3⟩)
+  exact ⟨M', hM', fun x w => by rw [hM'eq x]; exact hB_mem x w⟩
+
+/-- Contracting an edge `(u, v)` of `G` via `mergeVertex G u v` produces a minor of `G` for every
+loopless valid graph `H` without isolated vertices. -/
+private lemma mergeVertex_hasMinor {H G : Graph} (hH : H.IsValid)
+    (hloopless : ∀ e ∈ H.edges, e.1 ≠ e.2) (hG : G.IsValid)
+    (hnoiso : ∀ x < H.n, ∃ y, H.adj.Adj x y)
+    {u v : ℕ} (hadj_uv : G.adj.Adj u v)
+    (hmin : H.HasMinor (mergeVertex G u v)) : H.HasMinor G := by
+  obtain ⟨M, hM⟩ := hmin
+  obtain ⟨M', hM', _⟩ := mergeVertex_lift_minorModel hH hloopless hG hnoiso hadj_uv hM
   exact ⟨M', hM'⟩
 
 private lemma grid_no_isolated {g : ℕ} (hg : 2 ≤ g) :
@@ -733,103 +745,13 @@ private lemma mergeVertex_hasAnchoredGrid {G : Graph} {A : Finset ℕ} {g u v : 
     (h : (mergeVertex G u v).HasAnchoredGrid A g) : G.HasAnchoredGrid A g := by
   classical
   have huv : u ≠ v := hadj_uv.ne
-  have hv_lt : v < G.n := (hG.adj_lt hadj_uv).2
   rcases h with ⟨M, P, hM, hP, hPdisj, hhit⟩
   have hgrid_ll : ∀ e ∈ (grid g g).edges, e.1 ≠ e.2 := by
     intro e he
     rcases mem_grid_edges_iff.mp he with ⟨i, _, j, _, rfl⟩ | ⟨i, _, j, _, rfl⟩
     · dsimp [gridVertex]; omega
     · dsimp [gridVertex]; rw [Nat.add_mul, Nat.one_mul]; omega
-  -- Lift `M` to `M'` in `G` (same branch expansion `B x := if u ∈ M.branchSet x then v :: ... else ...`).
-  rcases hM with ⟨hbl, hel, hbd, hconn, hdisj, hedge⟩
-  have hedge_adj : ∀ j : Fin (grid g g).m,
-      ∃ a ∈ M.branchSet ((grid g g).edge j).1, ∃ b ∈ M.branchSet ((grid g g).edge j).2,
-        (mergeVertex G u v).adj.Adj a b := by
-    intro j
-    rcases hedge j with ⟨hk, a, ha, b, hb, hjoins⟩
-    have he := (grid_isValid g g) ((grid g g).edge j) (List.getElem_mem j.2)
-    have hne_end := hgrid_ll ((grid g g).edge j) (List.getElem_mem j.2)
-    have hab : a ≠ b := fun h => Set.disjoint_left.mp (hdisj _ he.1 _ he.2 hne_end) ha (h ▸ hb)
-    exact ⟨a, ha, b, hb, hab, (mergeVertex G u v).edge ⟨M.edge.getD j 0, hk⟩, List.getElem_mem hk, hjoins⟩
-  have hno_v_M : ∀ x < (grid g g).n, v ∉ M.branchSet x := by
-    intro x hx hvx
-    obtain ⟨y, hxy⟩ := grid_no_isolated hg x hx
-    rcases hxy with ⟨_, e, he, hdir⟩
-    obtain ⟨j, hj, heq⟩ := List.mem_iff_getElem.mp he
-    rcases hedge_adj ⟨j, hj⟩ with ⟨a, ha, b, hb, hab⟩
-    have heq' : (grid g g).edge ⟨j, hj⟩ = e := heq
-    rw [heq'] at ha hb
-    have hx_has_adj : ∃ z ∈ M.branchSet x, ∃ w, (mergeVertex G u v).adj.Adj z w := by
-      rcases hdir with ⟨h1, _⟩ | ⟨_, h2⟩
-      · rw [h1] at ha; exact ⟨a, ha, b, hab⟩
-      · rw [h2] at hb; exact ⟨b, hb, a, hab.symm⟩
-    rcases hx_has_adj with ⟨z, hz, _, hzw⟩
-    have hzv : z ≠ v := ((mergeVertex_adj_iff huv).mp hzw).2.1
-    obtain ⟨p⟩ := (hconn x hx).preconnected ⟨v, hvx⟩ ⟨z, hz⟩
-    cases p with
-    | nil => exact hzv rfl
-    | @cons _ b _ hvb _ => exact ((mergeVertex_adj_iff huv).mp hvb).2.1 rfl
-  let B : Fin (grid g g).n → List ℕ := fun x =>
-    if u ∈ M.branchSet x.1 then v :: M.branch.getD x.1 [] else M.branch.getD x.1 []
-  have hB_mem : ∀ (x : Fin (grid g g).n) (w : ℕ), w ∈ B x ↔
-      w ∈ M.branchSet x.1 ∨ (u ∈ M.branchSet x.1 ∧ w = v) := by
-    intro x w; dsimp [B]; split_ifs with hu
-    · simp only [List.mem_cons, MinorModel.branchSet, Set.mem_ofPred_eq]
-      exact ⟨fun h => by rcases h with rfl | h; exact Or.inr ⟨hu, rfl⟩; exact Or.inl h,
-        fun h => by rcases h with h | ⟨_, rfl⟩; exact Or.inr h; exact Or.inl rfl⟩
-    · simp only [MinorModel.branchSet, Set.mem_ofPred_eq]
-      exact ⟨Or.inl, fun h => by rcases h with h | ⟨hu', _⟩; exact h; exact absurd hu' hu⟩
-  obtain ⟨M', hM', hM'eq⟩ := exists_minorModel_of_branches (G := G) (grid_isValid g g) B
-    (fun x w hw => by rcases (hB_mem x w).mp hw with h | ⟨_, rfl⟩; exact hbd x.1 x.2 w h; exact hv_lt)
-    (fun x => by
-      have hc := hconn x.1 x.2
-      obtain ⟨⟨w₀, hw₀⟩⟩ := hc.nonempty
-      refine { nonempty := ⟨⟨w₀, (hB_mem x w₀).mpr (Or.inl hw₀)⟩⟩, preconnected := ?_ }
-      have hlift_step : ∀ {a b : ℕ} (ha : a ∈ M.branchSet x.1) (hb : b ∈ M.branchSet x.1),
-          (mergeVertex G u v).adj.Adj a b →
-          (G.adj.induce {z | z ∈ B x}).Reachable
-            ⟨a, (hB_mem x a).mpr (Or.inl ha)⟩ ⟨b, (hB_mem x b).mpr (Or.inl hb)⟩ := by
-        intro a b ha hb hab
-        rcases ((mergeVertex_adj_iff huv).mp hab).2.2.2 with h1 | ⟨rfl, h2⟩ | ⟨rfl, h3⟩
-        · exact SimpleGraph.Adj.reachable h1
-        · have hvB : v ∈ B x := (hB_mem x v).mpr (Or.inr ⟨ha, rfl⟩)
-          exact (SimpleGraph.Adj.reachable (G := G.adj.induce {z | z ∈ B x}) (u := ⟨a, _⟩)
-            (v := ⟨v, hvB⟩) hadj_uv).trans (SimpleGraph.Adj.reachable h2)
-        · have hvB : v ∈ B x := (hB_mem x v).mpr (Or.inr ⟨hb, rfl⟩)
-          exact (SimpleGraph.Adj.reachable (G := G.adj.induce {z | z ∈ B x}) (u := ⟨a, _⟩)
-            (v := ⟨v, hvB⟩) h3).trans (SimpleGraph.Adj.reachable hadj_uv.symm)
-      have hlift_walk : ∀ {a b : {z // z ∈ M.branchSet x.1}},
-          ((mergeVertex G u v).adj.induce (M.branchSet x.1)).Walk a b →
-          (G.adj.induce {z | z ∈ B x}).Reachable
-            ⟨a.1, (hB_mem x a.1).mpr (Or.inl a.2)⟩ ⟨b.1, (hB_mem x b.1).mpr (Or.inl b.2)⟩ := by
-        intro a b p; induction p with
-        | nil => exact SimpleGraph.Reachable.refl _
-        | @cons a c b hac _ ih => exact (hlift_step a.2 c.2 hac).trans ih
-      rintro ⟨a, ha⟩ ⟨b, hb⟩
-      have hto_old : ∀ (z : ℕ) (hz : z ∈ B x), ∃ z' : {w // w ∈ M.branchSet x.1},
-          (G.adj.induce {w | w ∈ B x}).Reachable ⟨z, hz⟩ ⟨z'.1, (hB_mem x z'.1).mpr (Or.inl z'.2)⟩ := by
-        intro z hz; rcases (hB_mem x z).mp hz with hzM | ⟨huM, rfl⟩
-        · exact ⟨⟨z, hzM⟩, SimpleGraph.Reachable.refl _⟩
-        · exact ⟨⟨u, huM⟩, SimpleGraph.Adj.reachable hadj_uv.symm⟩
-      obtain ⟨a', ha'⟩ := hto_old a ha; obtain ⟨b', hb'⟩ := hto_old b hb
-      obtain ⟨p⟩ := hc.preconnected a' b'
-      exact (ha'.trans (hlift_walk p)).trans hb'.symm)
-    (fun x y hne => by
-      refine Set.disjoint_left.mpr fun w hwx hwy => ?_
-      change w ∈ B x at hwx; change w ∈ B y at hwy
-      have hxy : x.1 ≠ y.1 := fun h => hne (Fin.ext h)
-      rcases (hB_mem x w).mp hwx with h1 | ⟨hu1, rfl⟩ <;> rcases (hB_mem y w).mp hwy with h2 | ⟨hu2, h2eq⟩
-      · exact Set.disjoint_left.mp (hdisj x.1 x.2 y.1 y.2 hxy) h1 h2
-      · subst h2eq; exact hno_v_M x.1 x.2 h1
-      · exact hno_v_M y.1 y.2 h2
-      · exact Set.disjoint_left.mp (hdisj x.1 x.2 y.1 y.2 hxy) hu1 hu2)
-    (fun j => by
-      have he := (grid_isValid g g) ((grid g g).edge j) (List.getElem_mem j.2)
-      rcases hedge_adj j with ⟨a, ha, b, hb, hab⟩
-      rcases ((mergeVertex_adj_iff huv).mp hab).2.2.2 with h1 | ⟨rfl, h2⟩ | ⟨rfl, h3⟩
-      · exact ⟨he.1, he.2, a, (hB_mem _ a).mpr (Or.inl ha), b, (hB_mem _ b).mpr (Or.inl hb), h1⟩
-      · exact ⟨he.1, he.2, v, (hB_mem _ v).mpr (Or.inr ⟨ha, rfl⟩), b, (hB_mem _ b).mpr (Or.inl hb), h2⟩
-      · exact ⟨he.1, he.2, a, (hB_mem _ a).mpr (Or.inl ha), v, (hB_mem _ v).mpr (Or.inr ⟨hb, rfl⟩), h3⟩)
+  obtain ⟨M', hM', hM'mem⟩ := mergeVertex_lift_minorModel (grid_isValid g g) hgrid_ll hG (grid_no_isolated hg) hadj_uv hM
   -- Each path `P t` avoids `v` (its head is in `A`, `v ∉ A`, and `v` is isolated in `mergeVertex G u v`).
   have hP_no_v : ∀ t : Fin g, v ∉ P t := by
     intro t hvP
@@ -860,14 +782,12 @@ private lemma mergeVertex_hasAnchoredGrid {G : Graph} {A : Finset ℕ} {g u v : 
   · intro r t
     obtain ⟨c, w, hwM, hwP⟩ := hhit r t
     let x : Fin (grid g g).n := ⟨gridVertex g r.1 c.1, gridVertex_lt r.2 c.2⟩
-    have hxM' : ∀ z, z ∈ M'.branchSet x.1 ↔ z ∈ M.branchSet x.1 ∨ (u ∈ M.branchSet x.1 ∧ z = v) := by
-      intro z; rw [hM'eq x]; exact hB_mem x z
     by_cases hwu : w = u
     · subst hwu
       rcases hP'_uv t hwP with hu' | hv'
-      · exact ⟨c, w, (hxM' w).mpr (Or.inl hwM), hu'⟩
-      · exact ⟨c, v, (hxM' v).mpr (Or.inr ⟨hwM, rfl⟩), hv'⟩
-    · exact ⟨c, w, (hxM' w).mpr (Or.inl hwM), hP'_keep t w hwP hwu⟩
+      · exact ⟨c, w, (hM'mem x w).mpr (Or.inl hwM), hu'⟩
+      · exact ⟨c, v, (hM'mem x v).mpr (Or.inr ⟨hwM, rfl⟩), hv'⟩
+    · exact ⟨c, w, (hM'mem x w).mpr (Or.inl hwM), hP'_keep t w hwP hwu⟩
 
 /-! ## Section 3.2: Maximal chain of order-`m` separations (`ls15_3_2`) -/
 
@@ -3026,15 +2946,21 @@ theorem ls15_base_le_160 {h : ℕ} (hh : 3 ≤ h) :
     _ = 130 * h ^ 4 := by ring
     _ ≤ 160 * h ^ 4 := Nat.mul_le_mul_right _ (by omega)
 
-/-- **Leaf and Seymour (2015), `3.4` (Inductive multi-pair `Z`-proper linkage extraction):**
-Given a valid graph `G` excluding `grid g g` and `K_{h, h}`, `Z ⊆ V(G)`, and `m + 1` pairwise
-disjoint pairs `(A i, B i)` of subsets of `Z` with `Z`-proper linkages of sizes `ls15Coeff g h m i`,
-there exist `m + 1` pairwise vertex-disjoint `Z`-proper paths joining `A i` to `B i`. -/
-theorem ls15_3_4 {G : Graph} {g h m : ℕ} (hg : 1 ≤ g) (hh : 3 ≤ h)
-    (hG : G.IsValid)
-    (hnoG : ¬ (grid g g).HasMinor G)
-    (hnoK : ¬ (completeBipartite h h).HasMinor G)
-    {Z : Finset ℕ} (hZ : Z ⊆ Finset.range G.n)
+/-- Core induction for `ls15_3_4` and `ls15_3_4_anchored`, parameterized by a hereditary property
+`P : Graph → Prop` closed under vertex deletion that provides a `ls15_3_3`-style step. -/
+private theorem ls15_3_4_core {P : Graph → Prop} {g h : ℕ} {Z : Finset ℕ}
+    (hP_del : ∀ G W, P G → P (deleteVertsGraph G W))
+    (hstep : ∀ {G : Graph} {r : ℕ}
+      {A B : Fin r → Finset ℕ} {k : Fin r → ℕ} {X Y : Finset ℕ},
+      G.IsValid → P G → Z ⊆ Finset.range G.n →
+      (∀ i, 1 ≤ k i) → (∀ i, A i ⊆ Z) → (∀ i, B i ⊆ Z) → (∀ i, Disjoint (A i) (B i)) →
+      (∀ i, G.HasZProperLinkage Z (A i) (B i) (ls15M0 g h + ls15N0 g h * (k i - 1))) →
+      X ⊆ Z → Y ⊆ Z → (∀ i, Disjoint (X ∪ Y) (A i ∪ B i)) →
+      G.HasZProperLinkage Z X Y (1 + ∑ i : Fin r, 2 * (ls15N0 g h - 1) * (ls15M0 g h + ls15N0 g h * (k i - 1))) →
+      ∃ q : G.XYPath X Y, G.IsZProperPath Z q.walk ∧
+        ∀ i : Fin r, (deleteVertsGraph G q.walk.support.toFinset).HasZProperLinkage Z (A i) (B i) (k i))
+    {G : Graph} {m : ℕ} (hG : G.IsValid) (hP : P G)
+    (hZ : Z ⊆ Finset.range G.n)
     {A B : Fin (m + 1) → Finset ℕ}
     (hAZ : ∀ i, A i ⊆ Z) (hBZ : ∀ i, B i ⊆ Z)
     (hAB_disj : ∀ i, Disjoint (A i) (B i))
@@ -3045,223 +2971,12 @@ theorem ls15_3_4 {G : Graph} {g h m : ℕ} (hg : 1 ≤ g) (hh : 3 ≤ h)
       (∀ i j, i ≠ j → ∀ v ∈ (Q i).walk.support, v ∉ (Q j).walk.support) := by
   induction m generalizing G with
   | zero =>
-    obtain ⟨P, hPprop, _⟩ := hlink ⟨0, by omega⟩
+    obtain ⟨Q0, hQ0prop, _⟩ := hlink ⟨0, by omega⟩
     refine ⟨fun i => ?_, fun i => ?_, fun i j hne => absurd (Fin.ext (by omega)) hne⟩
     · have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
-      exact hi ▸ P ⟨0, by simp [ls15Coeff]⟩
+      exact hi ▸ Q0 ⟨0, by simp [ls15Coeff]⟩
     · have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
-      subst hi; exact hPprop ⟨0, by simp [ls15Coeff]⟩
-  | succ m ih =>
-    -- Apply `ls15_3_3` to the first `m + 1` pairs and the last pair `Fin.last (m + 1)`.
-    let A' : Fin (m + 1) → Finset ℕ := fun i => A i.castSucc
-    let B' : Fin (m + 1) → Finset ℕ := fun i => B i.castSucc
-    let k' : Fin (m + 1) → ℕ := fun i => ls15Coeff g h m i
-    have hlink_pre : ∀ i : Fin (m + 1),
-        G.HasZProperLinkage Z (A' i) (B' i) (ls15M0 g h + ls15N0 g h * (k' i - 1)) := by
-      intro i
-      have heq : ls15Coeff g h (m + 1) i.castSucc = ls15M0 g h + ls15N0 g h * (k' i - 1) := by
-        simp [ls15Coeff, k', i.2]
-      exact heq ▸ hlink i.castSucc
-    have hlink_top : G.HasZProperLinkage Z (A (Fin.last (m + 1))) (B (Fin.last (m + 1)))
-        (1 + ∑ i : Fin (m + 1), 2 * (ls15N0 g h - 1) * (ls15M0 g h + ls15N0 g h * (k' i - 1))) := by
-      have heq : ls15Coeff g h (m + 1) (Fin.last (m + 1)) =
-          1 + ∑ i : Fin (m + 1), 2 * (ls15N0 g h - 1) * (ls15M0 g h + ls15N0 g h * (k' i - 1)) := by
-        simp [ls15Coeff, k']
-      exact heq ▸ hlink (Fin.last (m + 1))
-    obtain ⟨qTop, hqTop_prop, hlink_del⟩ := ls15_3_3 hg hh hG hnoG hnoK hZ
-      (fun i => ls15Coeff_pos g h m i) (fun i => hAZ i.castSucc) (fun i => hBZ i.castSucc)
-      (fun i => hAB_disj i.castSucc) hlink_pre
-      (hAZ (Fin.last (m + 1))) (hBZ (Fin.last (m + 1)))
-      (fun i => hpair_disj (Fin.last (m + 1)) i.castSucc (Fin.castSucc_lt_last i).ne.symm)
-      hlink_top
-    let Gdel := deleteVertsGraph G qTop.walk.support.toFinset
-    obtain ⟨Qpre, hQpre_prop, hQpre_disj⟩ := ih
-      (deleteVertsGraph_isValid hG _)
-      (fun h => hnoG (deleteVertsGraph_hasMinor h))
-      (fun h => hnoK (deleteVertsGraph_hasMinor h))
-      hZ (fun i => hAZ i.castSucc) (fun i => hBZ i.castSucc)
-      (fun i => hAB_disj i.castSucc)
-      (fun i j hne => hpair_disj i.castSucc j.castSucc (fun h => hne (Fin.castSucc_injective _ h)))
-      hlink_del
-    -- Lift `Qpre` from `Gdel` back to `G` (and note every `Qpre i` has length ≥ 1, hence avoids `qTop`).
-    let emb : Gdel.adj →g G.adj := ⟨id, fun h => (deleteVertsGraph_adj_iff.mp h).1⟩
-    have hQpre_avoid : ∀ (i : Fin (m + 1)) (v : ℕ),
-        v ∈ (Qpre i).walk.support → v ∉ qTop.walk.support := by
-      intro i v hv hvTop
-      have hlen : 1 ≤ (Qpre i).walk.length := (hQpre_prop i).2.1
-      have haux : ∀ {a b : ℕ} (w : Gdel.adj.Walk a b), 1 ≤ w.length →
-          ∀ x ∈ w.support, x ∉ qTop.walk.support.toFinset := by
-        intro a b w
-        induction w with
-        | nil => intro h; simp at h
-        | @cons a b c hab rest ihw =>
-          intro _ x hx
-          rcases List.mem_cons.mp hx with rfl | hx'
-          · exact (deleteVertsGraph_adj_iff.mp hab).2.1
-          · cases rest with
-            | nil =>
-              simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hx'
-              exact hx' ▸ (deleteVertsGraph_adj_iff.mp hab).2.2
-            | cons _ _ => exact ihw (by simp) x hx'
-      exact haux (Qpre i).walk hlen v hv (List.mem_toFinset.mpr hvTop)
-    let liftPath : ∀ i : Fin (m + 1), G.XYPath (A' i) (B' i) := fun i =>
-      { start := (Qpre i).start, finish := (Qpre i).finish,
-        start_mem := (Qpre i).start_mem, finish_mem := (Qpre i).finish_mem,
-        walk := (Qpre i).walk.map emb,
-        isPath := (Qpre i).isPath.map Function.injective_id }
-    have hlift_supp : ∀ i, (liftPath i).walk.support = (Qpre i).walk.support := fun i => by
-      simp [liftPath, SimpleGraph.Walk.support_map, emb]
-    let Qall : ∀ i : Fin (m + 1 + 1), G.XYPath (A i) (B i) :=
-      Fin.lastCases (motive := fun i => G.XYPath (A i) (B i)) qTop liftPath
-    have hQ_last : Qall (Fin.last (m + 1)) = qTop := by simp [Qall]
-    have hQ_cast : ∀ i' : Fin (m + 1), Qall i'.castSucc = liftPath i' := fun i' => by simp [Qall]
-    refine ⟨Qall, ?_, ?_⟩
-    · intro i
-      refine Fin.lastCases (motive := fun i => G.IsZProperPath Z (Qall i).walk) ?_ ?_ i
-      · rw [hQ_last]; exact hqTop_prop
-      · intro i'
-        rw [hQ_cast i']
-        have hp := hQpre_prop i'
-        refine ⟨(liftPath i').isPath, ?_, hp.2.2.1, hp.2.2.2.1,
-          fun w hw => hp.2.2.2.2 w (hlift_supp i' ▸ hw)⟩
-        simpa [liftPath] using hp.2.1
-    · intro i j hne v hvi hvj
-      refine Fin.lastCases
-        (motive := fun i => ∀ (hne : i ≠ j), v ∈ (Qall i).walk.support → v ∉ (Qall j).walk.support)
-        ?_ ?_ i hne hvi hvj
-      · intro hne1 hvi1 hvj1
-        refine Fin.lastCases
-          (motive := fun j => ∀ (hne : Fin.last (m + 1) ≠ j),
-            v ∈ (Qall (Fin.last (m + 1))).walk.support → v ∉ (Qall j).walk.support)
-          ?_ ?_ j hne1 hvi1 hvj1
-        · intro hne2; exact absurd rfl hne2
-        · intro j' _ hvi2 hvj2
-          rw [hQ_last] at hvi2
-          rw [hQ_cast j', hlift_supp j'] at hvj2
-          exact hQpre_avoid j' v hvj2 hvi2
-      · intro i' hne1 hvi1 hvj1
-        refine Fin.lastCases
-          (motive := fun j => ∀ (hne : i'.castSucc ≠ j),
-            v ∈ (Qall i'.castSucc).walk.support → v ∉ (Qall j).walk.support)
-          ?_ ?_ j hne1 hvi1 hvj1
-        · intro _ hvi2 hvj2
-          rw [hQ_cast i', hlift_supp i'] at hvi2
-          rw [hQ_last] at hvj2
-          exact hQpre_avoid i' v hvi2 hvj2
-        · intro j' hne2 hvi2 hvj2
-          rw [hQ_cast i', hlift_supp i'] at hvi2
-          rw [hQ_cast j', hlift_supp j'] at hvj2
-          exact hQpre_disj i' j' (fun h => hne2 (congrArg Fin.castSucc h)) v hvi2 hvj2
-
-/-- **Leaf and Seymour (2015), `3.5` (Multi-pair `Z`-proper linkage from a linked set `Z`):**
-If `G` is valid with no `grid g g` minor and no `K_{h, h}` minor, `Z` is linked in `G`, and
-`(A i, B i)` (`i : Fin (m + 1)`) are pairwise disjoint subsets of `Z` with
-`|A i| = |B i| = ls15Coeff g h m i`, then `G` contains `m + 1` pairwise vertex-disjoint
-`Z`-proper paths joining `A i` to `B i`. -/
-theorem ls15_3_5 {G : Graph} {g h m : ℕ} (hg : 1 ≤ g) (hh : 3 ≤ h)
-    (hG : G.IsValid)
-    (hnoG : ¬ (grid g g).HasMinor G)
-    (hnoK : ¬ (completeBipartite h h).HasMinor G)
-    {Z : Finset ℕ} (hZ_linked : G.IsLinkedSet Z)
-    {A B : Fin (m + 1) → Finset ℕ}
-    (hAZ : ∀ i, A i ⊆ Z) (hBZ : ∀ i, B i ⊆ Z)
-    (hA_card : ∀ i, (A i).card = ls15Coeff g h m i)
-    (hB_card : ∀ i, (B i).card = ls15Coeff g h m i)
-    (hAB_disj : ∀ i, Disjoint (A i) (B i))
-    (hpair_disj : ∀ i j, i ≠ j → Disjoint (A i ∪ B i) (A j ∪ B j)) :
-    ∃ Q : ∀ i : Fin (m + 1), G.XYPath (A i) (B i),
-      (∀ i, G.IsZProperPath Z (Q i).walk) ∧
-      (∀ i j, i ≠ j → ∀ v ∈ (Q i).walk.support, v ∉ (Q j).walk.support) := by
-  classical
-  -- For each `i`, extract a `Z`-proper `(A i, B i)`-linkage of size `ls15Coeff g h m i`
-  -- by applying `hZ_linked` to `A' := A i ∪ (Z \ (A i ∪ B i))` and `B' := B i ∪ (Z \ (A i ∪ B i))`!
-  have hlink : ∀ i : Fin (m + 1), G.HasZProperLinkage Z (A i) (B i) (ls15Coeff g h m i) := by
-    intro i
-    let W := Z \ (A i ∪ B i)
-    let A' := A i ∪ W
-    let B' := B i ∪ W
-    have hAW : Disjoint (A i) W := Finset.disjoint_sdiff.mono_left Finset.subset_union_left
-    have hBW : Disjoint (B i) W := Finset.disjoint_sdiff.mono_left Finset.subset_union_right
-    have hA'sub : A' ⊆ Z := Finset.union_subset (hAZ i) Finset.sdiff_subset
-    have hB'sub : B' ⊆ Z := Finset.union_subset (hBZ i) Finset.sdiff_subset
-    have hcard_eq : A'.card = B'.card := by
-      rw [Finset.card_union_of_disjoint hAW, Finset.card_union_of_disjoint hBW, hA_card i, hB_card i]
-    obtain ⟨P, hPdisj⟩ := hZ_linked.2 A' B' hA'sub hB'sub hcard_eq
-    -- Every `x ∈ A'` is the start of a unique path `P t`, and every `y ∈ B'` is the finish of a unique path.
-    have hstart_inj : Function.Injective (fun t : Fin A'.card => (P t).start) := by
-      intro t₁ t₂ heq
-      dsimp only at heq
-      by_contra hne
-      exact hPdisj t₁ t₂ hne _ (P t₁).walk.start_mem_support
-        (by rw [heq]; exact (P t₂).walk.start_mem_support)
-    have hstart_surj : ∀ x ∈ A', ∃ t : Fin A'.card, (P t).start = x := by
-      intro x hx
-      have himg : Finset.univ.image (fun t : Fin A'.card => (P t).start) = A' :=
-        Finset.eq_of_subset_of_card_le
-          (Finset.image_subset_iff.mpr fun t _ => (P t).start_mem)
-          (by rw [Finset.card_image_of_injective _ hstart_inj, Finset.card_univ, Fintype.card_fin])
-      rw [← himg] at hx
-      obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hx
-      exact ⟨t, ht⟩
-    -- Enumerate `A i` via `eA : Fin (ls15Coeff g h m i) ≃ {a // a ∈ A i}`.
-    have heqA : Nonempty (Fin (ls15Coeff g h m i) ≃ {a : ℕ // a ∈ A i}) :=
-      ⟨(Fintype.equivFinOfCardEq (by simp [hA_card i])).symm⟩
-    let eA := Classical.choice heqA
-    let idxA : Fin (ls15Coeff g h m i) → Fin A'.card := fun s =>
-      (hstart_surj (eA s).1 (Finset.mem_union_left _ (eA s).2)).choose
-    have hidxA_start : ∀ s, (P (idxA s)).start = (eA s).1 := fun s =>
-      (hstart_surj (eA s).1 (Finset.mem_union_left _ (eA s).2)).choose_spec
-    have hidxA_inj : Function.Injective idxA := fun s₁ s₂ heq =>
-      eA.injective (Subtype.ext (by rw [← hidxA_start s₁, ← hidxA_start s₂, heq]))
-    -- Every path `P (idxA s)` avoids `W` (since each `w ∈ W` is the start of a DIFFERENT path in `P`)!
-    have havoid_W : ∀ s (w : ℕ), w ∈ (P (idxA s)).walk.support → w ∉ W := by
-      intro s w hw hwW
-      obtain ⟨t, ht⟩ := hstart_surj w (Finset.mem_union_right _ hwW)
-      have htne : idxA s ≠ t := by
-        intro heq
-        have : (eA s).1 = w := by rw [← hidxA_start s, heq, ht]
-        exact Finset.disjoint_left.mp hAW (eA s).2 (this ▸ hwW)
-      exact hPdisj (idxA s) t htne w hw (ht ▸ (P t).walk.start_mem_support)
-    have hfinish_Bi : ∀ s, (P (idxA s)).finish ∈ B i := fun s =>
-      (Finset.mem_union.mp (P (idxA s)).finish_mem).resolve_right
-        (havoid_W s _ (P (idxA s)).walk.end_mem_support)
-    -- Trim each `P (idxA s)` to a `Z`-proper `(A i, B i)`-path!
-    have htrim : ∀ s : Fin (ls15Coeff g h m i),
-        ∃ q : G.XYPath (A i) (B i), G.IsZProperPath Z q.walk ∧
-          ∀ w ∈ q.walk.support, w ∈ (P (idxA s)).walk.support := by
-      intro s
-      refine trim_to_zProper (hAZ i) (hBZ i) (hAB_disj i)
-        (hidxA_start s ▸ (eA s).2) (hfinish_Bi s) (P (idxA s)).walk ?_
-      intro w hw hwZ
-      by_contra hnot; push Not at hnot
-      exact havoid_W s w hw (Finset.mem_sdiff.mpr ⟨hwZ, by simp [hnot.1, hnot.2]⟩)
-    choose Qs hQs_prop hQs_sub using htrim
-    exact ⟨Qs, hQs_prop, fun s₁ s₂ hne w hw1 hw2 =>
-      hPdisj (idxA s₁) (idxA s₂) (fun h => hne (hidxA_inj h)) w
-        (hQs_sub s₁ w hw1) (hQs_sub s₂ w hw2)⟩
-  exact ls15_3_4 hg hh hG hnoG hnoK hZ_linked.1 hAZ hBZ hAB_disj hpair_disj hlink
-
-/-- **Anchored version of `ls15_3_4`:** inductive multi-pair `Z`-proper linkage extraction assuming
-only `¬ G.HasAnchoredGrid Z g` (for `g ≥ 2`, `h ≥ g * g`). -/
-theorem ls15_3_4_anchored {G : Graph} {g h m : ℕ} (hg : 2 ≤ g) (hh : g * g ≤ h)
-    (hG : G.IsValid)
-    {Z : Finset ℕ} (hZ : Z ⊆ Finset.range G.n) (hnoZ : ¬ G.HasAnchoredGrid Z g)
-    {A B : Fin (m + 1) → Finset ℕ}
-    (hAZ : ∀ i, A i ⊆ Z) (hBZ : ∀ i, B i ⊆ Z)
-    (hAB_disj : ∀ i, Disjoint (A i) (B i))
-    (hpair_disj : ∀ i j, i ≠ j → Disjoint (A i ∪ B i) (A j ∪ B j))
-    (hlink : ∀ i, G.HasZProperLinkage Z (A i) (B i) (ls15Coeff g h m i)) :
-    ∃ Q : ∀ i : Fin (m + 1), G.XYPath (A i) (B i),
-      (∀ i, G.IsZProperPath Z (Q i).walk) ∧
-      (∀ i j, i ≠ j → ∀ v ∈ (Q i).walk.support, v ∉ (Q j).walk.support) := by
-  induction m generalizing G with
-  | zero =>
-    obtain ⟨P, hPprop, _⟩ := hlink ⟨0, by omega⟩
-    refine ⟨fun i => ?_, fun i => ?_, fun i j hne => absurd (Fin.ext (by omega)) hne⟩
-    · have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
-      exact hi ▸ P ⟨0, by simp [ls15Coeff]⟩
-    · have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
-      subst hi; exact hPprop ⟨0, by simp [ls15Coeff]⟩
+      subst hi; exact hQ0prop ⟨0, by simp [ls15Coeff]⟩
   | succ m ih =>
     let A' : Fin (m + 1) → Finset ℕ := fun i => A i.castSucc
     let B' : Fin (m + 1) → Finset ℕ := fun i => B i.castSucc
@@ -3277,15 +2992,14 @@ theorem ls15_3_4_anchored {G : Graph} {g h m : ℕ} (hg : 2 ≤ g) (hh : g * g �
           1 + ∑ i : Fin (m + 1), 2 * (ls15N0 g h - 1) * (ls15M0 g h + ls15N0 g h * (k' i - 1)) := by
         simp [ls15Coeff, k']
       exact heq ▸ hlink (Fin.last (m + 1))
-    obtain ⟨qTop, hqTop_prop, hlink_del⟩ := ls15_3_3_anchored hg hh hG hZ hnoZ
+    obtain ⟨qTop, hqTop_prop, hlink_del⟩ := hstep hG hP hZ
       (fun i => ls15Coeff_pos g h m i) (fun i => hAZ i.castSucc) (fun i => hBZ i.castSucc)
       (fun i => hAB_disj i.castSucc) hlink_pre
       (hAZ (Fin.last (m + 1))) (hBZ (Fin.last (m + 1)))
       (fun i => hpair_disj (Fin.last (m + 1)) i.castSucc (Fin.castSucc_lt_last i).ne.symm)
       hlink_top
     let Gdel := deleteVertsGraph G qTop.walk.support.toFinset
-    obtain ⟨Qpre, hQpre_prop, hQpre_disj⟩ := ih (deleteVertsGraph_isValid hG _) hZ
-      (fun h => hnoZ (deleteVertsGraph_hasAnchoredGrid h))
+    obtain ⟨Qpre, hQpre_prop, hQpre_disj⟩ := ih (deleteVertsGraph_isValid hG _) (hP_del G _ hP) hZ
       (fun i => hAZ i.castSucc) (fun i => hBZ i.castSucc) (fun i => hAB_disj i.castSucc)
       (fun i j hne => hpair_disj i.castSucc j.castSucc (fun h => hne (Fin.castSucc_injective _ h)))
       hlink_del
@@ -3302,8 +3016,9 @@ theorem ls15_3_4_anchored {G : Graph} {g h m : ℕ} (hg : 2 ≤ g) (hh : g * g �
           intro _ x hx; rcases List.mem_cons.mp hx with rfl | hx'
           · exact (deleteVertsGraph_adj_iff.mp hab).2.1
           · cases rest with
-            | nil => simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hx'
-                     exact hx' ▸ (deleteVertsGraph_adj_iff.mp hab).2.2
+            | nil =>
+              simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hx'
+              exact hx' ▸ (deleteVertsGraph_adj_iff.mp hab).2.2
             | cons _ _ => exact ihw (by simp) x hx'
       exact haux (Qpre i).walk hlen v hv (List.mem_toFinset.mpr hvTop)
     let liftPath : ∀ i : Fin (m + 1), G.XYPath (A' i) (B' i) := fun i =>
@@ -3345,6 +3060,117 @@ theorem ls15_3_4_anchored {G : Graph} {g h m : ℕ} (hg : 2 ≤ g) (hh : g * g �
         · intro j' hne2 hvi2 hvj2; rw [hQ_cast i', hlift_supp i'] at hvi2; rw [hQ_cast j', hlift_supp j'] at hvj2
           exact hQpre_disj i' j' (fun h => hne2 (congrArg Fin.castSucc h)) v hvi2 hvj2
 
+private lemma hasZProperLinkage_of_linkedSet {G : Graph} {Z A B : Finset ℕ} {k : ℕ}
+    (hZ_linked : G.IsLinkedSet Z) (hAZ : A ⊆ Z) (hBZ : B ⊆ Z)
+    (hA_card : A.card = k) (hB_card : B.card = k) (hAB_disj : Disjoint A B) :
+    G.HasZProperLinkage Z A B k := by
+  classical
+  let W := Z \ (A ∪ B)
+  let A' := A ∪ W; let B' := B ∪ W
+  have hAW : Disjoint A W := Finset.disjoint_sdiff.mono_left Finset.subset_union_left
+  have hBW : Disjoint B W := Finset.disjoint_sdiff.mono_left Finset.subset_union_right
+  have hcard_eq : A'.card = B'.card := by
+    rw [Finset.card_union_of_disjoint hAW, Finset.card_union_of_disjoint hBW, hA_card, hB_card]
+  obtain ⟨P, hPdisj⟩ := hZ_linked.2 A' B' (Finset.union_subset hAZ Finset.sdiff_subset)
+    (Finset.union_subset hBZ Finset.sdiff_subset) hcard_eq
+  have hstart_inj : Function.Injective (fun t : Fin A'.card => (P t).start) := fun t₁ t₂ heq => by
+    dsimp only at heq
+    by_contra hne
+    exact hPdisj t₁ t₂ hne _ (P t₁).walk.start_mem_support (by rw [heq]; exact (P t₂).walk.start_mem_support)
+  have hstart_surj : ∀ x ∈ A', ∃ t : Fin A'.card, (P t).start = x := fun x hx => by
+    have himg : Finset.univ.image (fun t : Fin A'.card => (P t).start) = A' :=
+      Finset.eq_of_subset_of_card_le (Finset.image_subset_iff.mpr fun t _ => (P t).start_mem)
+        (by rw [Finset.card_image_of_injective _ hstart_inj, Finset.card_univ, Fintype.card_fin])
+    rw [← himg] at hx; obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hx; exact ⟨t, ht⟩
+  let eA := Classical.choice (⟨(Fintype.equivFinOfCardEq (by simp [hA_card])).symm⟩ :
+    Nonempty (Fin k ≃ {a : ℕ // a ∈ A}))
+  let idxA : Fin k → Fin A'.card := fun s =>
+    (hstart_surj (eA s).1 (Finset.mem_union_left _ (eA s).2)).choose
+  have hidxA_start : ∀ s, (P (idxA s)).start = (eA s).1 := fun s =>
+    (hstart_surj (eA s).1 (Finset.mem_union_left _ (eA s).2)).choose_spec
+  have hidxA_inj : Function.Injective idxA := fun s₁ s₂ heq =>
+    eA.injective (Subtype.ext (by rw [← hidxA_start s₁, ← hidxA_start s₂, heq]))
+  have havoid_W : ∀ s w, w ∈ (P (idxA s)).walk.support → w ∉ W := fun s w hw hwW => by
+    obtain ⟨t, ht⟩ := hstart_surj w (Finset.mem_union_right _ hwW)
+    have htne : idxA s ≠ t := fun heq => Finset.disjoint_left.mp hAW (eA s).2
+      ((by rw [← hidxA_start s, heq, ht] : (eA s).1 = w) ▸ hwW)
+    exact hPdisj (idxA s) t htne w hw (ht ▸ (P t).walk.start_mem_support)
+  have hfinish_Bi : ∀ s, (P (idxA s)).finish ∈ B := fun s =>
+    (Finset.mem_union.mp (P (idxA s)).finish_mem).resolve_right
+      (havoid_W s _ (P (idxA s)).walk.end_mem_support)
+  have htrim : ∀ s : Fin k,
+      ∃ q : G.XYPath A B, G.IsZProperPath Z q.walk ∧
+        ∀ w ∈ q.walk.support, w ∈ (P (idxA s)).walk.support := fun s =>
+    trim_to_zProper hAZ hBZ hAB_disj (hidxA_start s ▸ (eA s).2) (hfinish_Bi s)
+      (P (idxA s)).walk fun w hw hwZ => by
+        by_contra hnot; push Not at hnot
+        exact havoid_W s w hw (Finset.mem_sdiff.mpr ⟨hwZ, by simp [hnot.1, hnot.2]⟩)
+  choose Qs hQs_prop hQs_sub using htrim
+  exact ⟨Qs, hQs_prop, fun s₁ s₂ hne w hw1 hw2 =>
+    hPdisj (idxA s₁) (idxA s₂) (fun h => hne (hidxA_inj h)) w (hQs_sub s₁ w hw1) (hQs_sub s₂ w hw2)⟩
+
+/-- **Leaf and Seymour (2015), `3.4` (Inductive multi-pair `Z`-proper linkage extraction):**
+Given a valid graph `G` excluding `grid g g` and `K_{h, h}`, `Z ⊆ V(G)`, and `m + 1` pairwise
+disjoint pairs `(A i, B i)` of subsets of `Z` with `Z`-proper linkages of sizes `ls15Coeff g h m i`,
+there exist `m + 1` pairwise vertex-disjoint `Z`-proper paths joining `A i` to `B i`. -/
+theorem ls15_3_4 {G : Graph} {g h m : ℕ} (hg : 1 ≤ g) (hh : 3 ≤ h)
+    (hG : G.IsValid)
+    (hnoG : ¬ (grid g g).HasMinor G)
+    (hnoK : ¬ (completeBipartite h h).HasMinor G)
+    {Z : Finset ℕ} (hZ : Z ⊆ Finset.range G.n)
+    {A B : Fin (m + 1) → Finset ℕ}
+    (hAZ : ∀ i, A i ⊆ Z) (hBZ : ∀ i, B i ⊆ Z)
+    (hAB_disj : ∀ i, Disjoint (A i) (B i))
+    (hpair_disj : ∀ i j, i ≠ j → Disjoint (A i ∪ B i) (A j ∪ B j))
+    (hlink : ∀ i, G.HasZProperLinkage Z (A i) (B i) (ls15Coeff g h m i)) :
+    ∃ Q : ∀ i : Fin (m + 1), G.XYPath (A i) (B i),
+      (∀ i, G.IsZProperPath Z (Q i).walk) ∧
+      (∀ i j, i ≠ j → ∀ v ∈ (Q i).walk.support, v ∉ (Q j).walk.support) :=
+  ls15_3_4_core (P := fun G' => ¬ (grid g g).HasMinor G' ∧ ¬ (completeBipartite h h).HasMinor G')
+    (fun _ _ ⟨h1, h2⟩ => ⟨fun h => h1 (deleteVertsGraph_hasMinor h), fun h => h2 (deleteVertsGraph_hasMinor h)⟩)
+    (fun hG' ⟨h1, h2⟩ hZ' hk hA hB hAB hL hX hY => ls15_3_3 hg hh hG' h1 h2 hZ' hk hA hB hAB hL hX hY)
+    hG ⟨hnoG, hnoK⟩ hZ hAZ hBZ hAB_disj hpair_disj hlink
+
+/-- **Leaf and Seymour (2015), `3.5` (Multi-pair `Z`-proper linkage from a linked set `Z`):**
+If `G` is valid with no `grid g g` minor and no `K_{h, h}` minor, `Z` is linked in `G`, and
+`(A i, B i)` (`i : Fin (m + 1)`) are pairwise disjoint subsets of `Z` with
+`|A i| = |B i| = ls15Coeff g h m i`, then `G` contains `m + 1` pairwise vertex-disjoint
+`Z`-proper paths joining `A i` to `B i`. -/
+theorem ls15_3_5 {G : Graph} {g h m : ℕ} (hg : 1 ≤ g) (hh : 3 ≤ h)
+    (hG : G.IsValid)
+    (hnoG : ¬ (grid g g).HasMinor G)
+    (hnoK : ¬ (completeBipartite h h).HasMinor G)
+    {Z : Finset ℕ} (hZ_linked : G.IsLinkedSet Z)
+    {A B : Fin (m + 1) → Finset ℕ}
+    (hAZ : ∀ i, A i ⊆ Z) (hBZ : ∀ i, B i ⊆ Z)
+    (hA_card : ∀ i, (A i).card = ls15Coeff g h m i)
+    (hB_card : ∀ i, (B i).card = ls15Coeff g h m i)
+    (hAB_disj : ∀ i, Disjoint (A i) (B i))
+    (hpair_disj : ∀ i j, i ≠ j → Disjoint (A i ∪ B i) (A j ∪ B j)) :
+    ∃ Q : ∀ i : Fin (m + 1), G.XYPath (A i) (B i),
+      (∀ i, G.IsZProperPath Z (Q i).walk) ∧
+      (∀ i j, i ≠ j → ∀ v ∈ (Q i).walk.support, v ∉ (Q j).walk.support) :=
+  ls15_3_4 hg hh hG hnoG hnoK hZ_linked.1 hAZ hBZ hAB_disj hpair_disj
+    fun i => hasZProperLinkage_of_linkedSet hZ_linked (hAZ i) (hBZ i) (hA_card i) (hB_card i) (hAB_disj i)
+
+/-- **Anchored version of `ls15_3_4`:** inductive multi-pair `Z`-proper linkage extraction assuming
+only `¬ G.HasAnchoredGrid Z g` (for `g ≥ 2`, `h ≥ g * g`). -/
+theorem ls15_3_4_anchored {G : Graph} {g h m : ℕ} (hg : 2 ≤ g) (hh : g * g ≤ h)
+    (hG : G.IsValid)
+    {Z : Finset ℕ} (hZ : Z ⊆ Finset.range G.n) (hnoZ : ¬ G.HasAnchoredGrid Z g)
+    {A B : Fin (m + 1) → Finset ℕ}
+    (hAZ : ∀ i, A i ⊆ Z) (hBZ : ∀ i, B i ⊆ Z)
+    (hAB_disj : ∀ i, Disjoint (A i) (B i))
+    (hpair_disj : ∀ i j, i ≠ j → Disjoint (A i ∪ B i) (A j ∪ B j))
+    (hlink : ∀ i, G.HasZProperLinkage Z (A i) (B i) (ls15Coeff g h m i)) :
+    ∃ Q : ∀ i : Fin (m + 1), G.XYPath (A i) (B i),
+      (∀ i, G.IsZProperPath Z (Q i).walk) ∧
+      (∀ i j, i ≠ j → ∀ v ∈ (Q i).walk.support, v ∉ (Q j).walk.support) :=
+  ls15_3_4_core (P := fun G' => ¬ G'.HasAnchoredGrid Z g)
+    (fun _ _ hno h => hno (deleteVertsGraph_hasAnchoredGrid h))
+    (fun hG' hno hZ' hk hA hB hAB hL hX hY => ls15_3_3_anchored hg hh hG' hZ' hno hk hA hB hAB hL hX hY)
+    hG hnoZ hZ hAZ hBZ hAB_disj hpair_disj hlink
+
 /-- **Anchored version of `ls15_3_5`:** if `Z` is linked in `G` and `G` has no `Z`-anchored
 `g × g` grid minor (`g ≥ 2`, `h ≥ g * g`), then any `m + 1` disjoint pairs `(A i, B i)` of
 subsets of `Z` of sizes `ls15Coeff g h m i` are joined by pairwise disjoint `Z`-proper paths. -/
@@ -3359,54 +3185,9 @@ theorem ls15_3_5_anchored {G : Graph} {g h m : ℕ} (hg : 2 ≤ g) (hh : g * g �
     (hpair_disj : ∀ i j, i ≠ j → Disjoint (A i ∪ B i) (A j ∪ B j)) :
     ∃ Q : ∀ i : Fin (m + 1), G.XYPath (A i) (B i),
       (∀ i, G.IsZProperPath Z (Q i).walk) ∧
-      (∀ i j, i ≠ j → ∀ v ∈ (Q i).walk.support, v ∉ (Q j).walk.support) := by
-  classical
-  have hlink : ∀ i : Fin (m + 1), G.HasZProperLinkage Z (A i) (B i) (ls15Coeff g h m i) := by
-    intro i
-    let W := Z \ (A i ∪ B i)
-    let A' := A i ∪ W; let B' := B i ∪ W
-    have hAW : Disjoint (A i) W := Finset.disjoint_sdiff.mono_left Finset.subset_union_left
-    have hBW : Disjoint (B i) W := Finset.disjoint_sdiff.mono_left Finset.subset_union_right
-    have hcard_eq : A'.card = B'.card := by
-      rw [Finset.card_union_of_disjoint hAW, Finset.card_union_of_disjoint hBW, hA_card i, hB_card i]
-    obtain ⟨P, hPdisj⟩ := hZ_linked.2 A' B' (Finset.union_subset (hAZ i) Finset.sdiff_subset)
-      (Finset.union_subset (hBZ i) Finset.sdiff_subset) hcard_eq
-    have hstart_inj : Function.Injective (fun t : Fin A'.card => (P t).start) := fun t₁ t₂ heq => by
-      dsimp only at heq
-      by_contra hne
-      exact hPdisj t₁ t₂ hne _ (P t₁).walk.start_mem_support (by rw [heq]; exact (P t₂).walk.start_mem_support)
-    have hstart_surj : ∀ x ∈ A', ∃ t : Fin A'.card, (P t).start = x := fun x hx => by
-      have himg : Finset.univ.image (fun t : Fin A'.card => (P t).start) = A' :=
-        Finset.eq_of_subset_of_card_le (Finset.image_subset_iff.mpr fun t _ => (P t).start_mem)
-          (by rw [Finset.card_image_of_injective _ hstart_inj, Finset.card_univ, Fintype.card_fin])
-      rw [← himg] at hx; obtain ⟨t, _, ht⟩ := Finset.mem_image.mp hx; exact ⟨t, ht⟩
-    let eA := Classical.choice (⟨(Fintype.equivFinOfCardEq (by simp [hA_card i])).symm⟩ :
-      Nonempty (Fin (ls15Coeff g h m i) ≃ {a : ℕ // a ∈ A i}))
-    let idxA : Fin (ls15Coeff g h m i) → Fin A'.card := fun s =>
-      (hstart_surj (eA s).1 (Finset.mem_union_left _ (eA s).2)).choose
-    have hidxA_start : ∀ s, (P (idxA s)).start = (eA s).1 := fun s =>
-      (hstart_surj (eA s).1 (Finset.mem_union_left _ (eA s).2)).choose_spec
-    have hidxA_inj : Function.Injective idxA := fun s₁ s₂ heq =>
-      eA.injective (Subtype.ext (by rw [← hidxA_start s₁, ← hidxA_start s₂, heq]))
-    have havoid_W : ∀ s w, w ∈ (P (idxA s)).walk.support → w ∉ W := fun s w hw hwW => by
-      obtain ⟨t, ht⟩ := hstart_surj w (Finset.mem_union_right _ hwW)
-      have htne : idxA s ≠ t := fun heq => Finset.disjoint_left.mp hAW (eA s).2
-        ((by rw [← hidxA_start s, heq, ht] : (eA s).1 = w) ▸ hwW)
-      exact hPdisj (idxA s) t htne w hw (ht ▸ (P t).walk.start_mem_support)
-    have hfinish_Bi : ∀ s, (P (idxA s)).finish ∈ B i := fun s =>
-      (Finset.mem_union.mp (P (idxA s)).finish_mem).resolve_right
-        (havoid_W s _ (P (idxA s)).walk.end_mem_support)
-    have htrim : ∀ s : Fin (ls15Coeff g h m i),
-        ∃ q : G.XYPath (A i) (B i), G.IsZProperPath Z q.walk ∧
-          ∀ w ∈ q.walk.support, w ∈ (P (idxA s)).walk.support := fun s =>
-      trim_to_zProper (hAZ i) (hBZ i) (hAB_disj i) (hidxA_start s ▸ (eA s).2) (hfinish_Bi s)
-        (P (idxA s)).walk fun w hw hwZ => by
-          by_contra hnot; push Not at hnot
-          exact havoid_W s w hw (Finset.mem_sdiff.mpr ⟨hwZ, by simp [hnot.1, hnot.2]⟩)
-    choose Qs hQs_prop hQs_sub using htrim
-    exact ⟨Qs, hQs_prop, fun s₁ s₂ hne w hw1 hw2 =>
-      hPdisj (idxA s₁) (idxA s₂) (fun h => hne (hidxA_inj h)) w (hQs_sub s₁ w hw1) (hQs_sub s₂ w hw2)⟩
-  exact ls15_3_4_anchored hg hh hG hZ_linked.1 hnoZ hAZ hBZ hAB_disj hpair_disj hlink
+      (∀ i j, i ≠ j → ∀ v ∈ (Q i).walk.support, v ∉ (Q j).walk.support) :=
+  ls15_3_4_anchored hg hh hG hZ_linked.1 hnoZ hAZ hBZ hAB_disj hpair_disj
+    fun i => hasZProperLinkage_of_linkedSet hZ_linked (hAZ i) (hBZ i) (hA_card i) (hB_card i) (hAB_disj i)
 
 end
 

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.Unrooted
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preparing the unrooted query

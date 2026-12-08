@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildPrepMath2
 public import MinorDecomp.Nest.L107ChildPeelAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Helper Procedures for W2 Opening Sets (`L107ChildPrepHelpers`)

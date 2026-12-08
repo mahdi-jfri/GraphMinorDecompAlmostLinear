@@ -12,6 +12,7 @@ public import MinorDecomp.Surface.PasteMaps
 import MinorDecomp.Nest.BandAlgoLetterHandleRunCropMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The map phase of the rectangle of a strip: `bandStripRectMap`

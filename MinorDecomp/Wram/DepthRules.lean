@@ -4,6 +4,7 @@ public import WordRAM.Derec.Depth
 public import WordRAM.Logic
 public import WordRAM.Module
 public import WordRAM.Space
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Compositional bounds on the call stack depth

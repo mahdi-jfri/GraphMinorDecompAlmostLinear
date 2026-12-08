@@ -6,6 +6,7 @@ public import MinorDecomp.Lean.DownWL
 import MinorDecomp.Lean.TreeBranch
 import MinorDecomp.Lean.SBDSplitFamily
 import MinorDecomp.Lean.DownWLTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Facts for the invariant of Lemma 9.9

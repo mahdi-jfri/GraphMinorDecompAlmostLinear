@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleSeg
 public import MinorDecomp.Nest.Lemma107LetterCrossCov
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The level cycles of a handle band run in the kept cells

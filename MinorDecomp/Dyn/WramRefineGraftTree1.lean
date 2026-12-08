@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.WramRefineGraftComp2c
 public import MinorDecomp.Dyn.WramRefineExpand
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3a: Copying `D_X` and Locating Component Target Leaves (`WramRefineGraftTree1`)

@@ -10,6 +10,7 @@ public import Mathlib.Computability.Partrec
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Society embeddings, banked cylinders, and the Lemma 10.8 (`lem:disk-split`) interface

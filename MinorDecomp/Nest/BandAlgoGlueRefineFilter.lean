@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueRefine
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: rectangle cells, masks, and inner paths

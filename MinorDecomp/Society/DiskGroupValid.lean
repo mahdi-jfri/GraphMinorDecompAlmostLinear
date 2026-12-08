@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Society.DiskGroupMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Validity theorem for `diskGroupPlan` (Lemma 8.3, `Disk`)

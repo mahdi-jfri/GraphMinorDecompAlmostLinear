@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLayersMain
 public import MinorDecomp.Nest.BandAlgoPlanarRunTabs
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresFetch
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts4
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Masks of One Level of an Opening Sphere (`BandAlgoPlanarRunSpheresDefs`)

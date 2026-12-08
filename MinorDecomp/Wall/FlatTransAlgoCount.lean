@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.FlatTransAlgoCollect
 public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Range
 import Mathlib.Data.List.Pairwise
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The clean-block count for the flat-transaction program

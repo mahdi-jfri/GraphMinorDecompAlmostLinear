@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.Lemma108SplitPi
 public import MinorDecomp.Nest.L108CylRays
 public import MinorDecomp.Nest.Lemma108SplitA2
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase A of `splitEntry`: draw the rectangle

@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.L107ChildHostMath
 public import MinorDecomp.Nest.Lemma107BandResult
 public import MinorDecomp.Nest.Lemma108Contract
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic sphere child and planar children words (`L107ChildSphereMath`)

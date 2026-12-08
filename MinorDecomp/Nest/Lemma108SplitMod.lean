@@ -8,6 +8,9 @@ public import MinorDecomp.Wram.Components
 public import MinorDecomp.Surface.LetterAlgo
 public import MinorDecomp.Drivers.Contracts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of the split step of Lemma 10.8
@@ -145,7 +148,8 @@ private theorem l108_prefix_inj (pfx : String) : Function.Injective (pfx ++ ·) 
   rw [String.toList_append, String.toList_append] at hl
   exact String.toList_inj.mp (List.append_cancel_left hl)
 
-theorem l108LibMod_names_nodup : l108LibMod.names.Nodup := nodup_of_check (by decide)
+theorem l108LibMod_names_nodup : l108LibMod.names.Nodup := by
+  fast_names_nodup
 
 /-- The names of the procedures of the split. They do not depend on the entries of Lemma 10.7. -/
 def l108SplitOwnNames : List String := (l108SplitOwnMod "" "").names
@@ -154,7 +158,7 @@ theorem l108SplitOwnMod_names (picE chE : String) :
     (l108SplitOwnMod picE chE).names = l108SplitOwnNames := rfl
 
 theorem l108SplitOwnMod_names_nodup (picE chE : String) : (l108SplitOwnMod picE chE).names.Nodup := by
-  rw [l108SplitOwnMod_names]; exact nodup_of_check (by decide)
+  rw [l108SplitOwnMod_names]; fast_names_nodup
 
 private theorem l108SplitOwnMod_head (picE chE : String) :
     ∀ y ∈ (l108SplitOwnMod picE chE).names, y.toList.head? = some 's' := by
@@ -212,40 +216,40 @@ private theorem l108_flowMod_meets {w : ℕ} {p : Program} {idx : String → ℕ
     (hfl : flowMod.Placed p idx) :
     Meets w p (idx "disjointPaths") ((disjointPathsSpec w).withCost fun x _ =>
       disjointPathsCost x.G.n x.G.m x.k) := by
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
   have hqnew := queueNew_meets (w := w)
-    (hstk.get (n := "queueNew") (b := fun _ => queueNew) (by simp [stackMod]))
+    (hstk.get (n := "queueNew") (b := fun _ => queueNew) (by first | mem_step | simp [stackMod]))
   have henq := enqueue_meets (w := w)
-    (hstk.get (n := "enqueue") (b := fun _ => enqueue) (by simp [stackMod]))
+    (hstk.get (n := "enqueue") (b := fun _ => enqueue) (by first | mem_step | simp [stackMod]))
   have hdeq := dequeue_meets (w := w)
-    (hstk.get (n := "dequeue") (b := fun _ => dequeue) (by simp [stackMod]))
+    (hstk.get (n := "dequeue") (b := fun _ => dequeue) (by first | mem_step | simp [stackMod]))
   have hqsz := queueSize_meets (w := w)
-    (hstk.get (n := "queueSize") (b := fun _ => queueSize) (by simp [stackMod]))
+    (hstk.get (n := "queueSize") (b := fun _ => queueSize) (by first | mem_step | simp [stackMod]))
   have hscan := flowBfsScanOut_meets (w := w)
     (hfl.get (n := "flowBfsScanOut") (b := fun idx => flowBfsScanOut (idx "enqueue"))
-      (by simp [flowMod]))
+      (by first | mem_step | simp [flowMod]))
     henq
   have hbfs := flowBfsRound_meets (w := w)
     (hfl.get (n := "flowBfsRound")
       (b := fun idx => flowBfsRound (idx "fill") (idx "enqueue") (idx "dequeue")
-        (idx "queueSize") (idx "flowBfsScanOut")) (by simp [flowMod]))
+        (idx "queueSize") (idx "flowBfsScanOut")) (by first | mem_step | simp [flowMod]))
     hfill henq hdeq hqsz hscan
   have hrem := flowAugRemove_meets (w := w)
-    (hfl.get (n := "flowAugRemove") (b := fun _ => flowAugRemove) (by simp [flowMod]))
+    (hfl.get (n := "flowAugRemove") (b := fun _ => flowAugRemove) (by first | mem_step | simp [flowMod]))
   have hadd := flowAugAdd_meets (w := w)
-    (hfl.get (n := "flowAugAdd") (b := fun _ => flowAugAdd) (by simp [flowMod]))
+    (hfl.get (n := "flowAugAdd") (b := fun _ => flowAugAdd) (by first | mem_step | simp [flowMod]))
   have hwo := flowWriteOnePath_meets (w := w)
-    (hfl.get (n := "flowWriteOnePath") (b := fun _ => flowWriteOnePath) (by simp [flowMod]))
+    (hfl.get (n := "flowWriteOnePath") (b := fun _ => flowWriteOnePath) (by first | mem_step | simp [flowMod]))
   have hwP := flowWritePaths_meets (w := w)
     (hfl.get (n := "flowWritePaths") (b := fun idx => flowWritePaths (idx "flowWriteOnePath"))
-      (by simp [flowMod]))
+      (by first | mem_step | simp [flowMod]))
     hwo
   have hwS := flowWriteSep_meets (w := w)
-    (hfl.get (n := "flowWriteSep") (b := fun _ => flowWriteSep) (by simp [flowMod]))
+    (hfl.get (n := "flowWriteSep") (b := fun _ => flowWriteSep) (by first | mem_step | simp [flowMod]))
   have hdp := hfl.get (n := "disjointPaths")
     (b := fun idx => disjointPaths (idx "fill") (idx "queueNew") (idx "flowBfsRound")
       (idx "flowAugRemove") (idx "flowAugAdd") (idx "flowWritePaths") (idx "flowWriteSep"))
-    (by simp [flowMod])
+    (by first | mem_step | simp [flowMod])
   exact disjointPaths_meets hdp hfill hqnew hbfs hrem hadd hwP hwS
 
 set_option maxHeartbeats 2000000 in
@@ -282,211 +286,211 @@ theorem l108SplitMod_meets {w : ℕ} {D : ℕ → ℕ} {c : ℕ × ℕ → ℕ} 
   have hout := l108OutMod_meets (w := w) (D := D) (placed_of_renameModule
     (hpart (renameModule ("out:" ++ ·) l108OutMod) (by simp)))
   -- the shared procedures
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
+  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
   have hcopyS := copySlice_meets (w := w)
-    (arrayMod_get harr (n := "copySlice") (by simp [arrayMod]))
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
+    (arrayMod_get harr (n := "copySlice") (by first | mem_step | simp [arrayMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
   have hfind := find_meets (w := w)
-    (hsrch.get (n := "find") (b := fun _ => find) (by simp [searchMod]))
+    (hsrch.get (n := "find") (b := fun _ => find) (by first | mem_step | simp [searchMod]))
   have hflow := l108_flowMod_meets (w := w) harr hstk hfl
   have hflowX := Flow.l108FlowMod_meetsX (w := w) harr hstk hfl
   have hinc := Wram.incBuild_meets (w := w) (by wr_omega)
     (hincm.get (n := "incBuild")
       (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-      (by simp [Wram.incMod]))
+      (by first | mem_step | simp [Wram.incMod]))
     (Wram.incCount_meets (by wr_omega)
-      (hincm.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod])))
-    (prefixSums_meets (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod])))
+      (hincm.get (n := "incCount") (b := fun _ => Wram.incCount) (by first | mem_step | simp [Wram.incMod])))
+    (prefixSums_meets (arrayMod_get harr (n := "prefixSums") (by first | mem_step | simp [arrayMod])))
     (Wram.incFill_meets (by wr_omega)
-      (hincm.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod])))
+      (hincm.get (n := "incFill") (b := fun _ => Wram.incFill) (by first | mem_step | simp [Wram.incMod])))
   have hcomp := Wram.components_meets (w := w) (by wr_omega)
     (hcmpm.get (n := "components") (b := fun idx => Wram.components (idx "compScan"))
-      (by simp [Wram.compMod]))
+      (by first | mem_step | simp [Wram.compMod]))
     (Wram.compScan_meets
-      (hcmpm.get (n := "compScan") (b := fun _ => Wram.compScan) (by simp [Wram.compMod])))
+      (hcmpm.get (n := "compScan") (b := fun _ => Wram.compScan) (by first | mem_step | simp [Wram.compMod])))
   -- the end of the split
   have hmd := l108MoveDown_meets (w := w)
-    (hown.get (n := "s:moveDown") (b := fun _ => l108MoveDown) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:moveDown") (b := fun _ => l108MoveDown) (by first | mem_step | simp [l108SplitOwnMod]))
   have hmv := l108SplitMv_meets
     (hown.get (n := "s:mv") (b := fun i => l108SplitMv (i "s:moveDown"))
-      (by simp [l108SplitOwnMod])) hmd
+      (by first | mem_step | simp [l108SplitOwnMod])) hmd
   -- phase A
   have hwe := writeEnds_meets (w := w)
-    (hown.get (n := "s:writeEnds") (b := fun _ => writeEnds) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:writeEnds") (b := fun _ => writeEnds) (by first | mem_step | simp [l108SplitOwnMod]))
   have hlasts := l108Lasts_meets (w := w)
-    (hown.get (n := "s:lasts") (b := fun _ => l108Lasts) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:lasts") (b := fun _ => l108Lasts) (by first | mem_step | simp [l108SplitOwnMod]))
   have hpiw := l108PiW_meets
     (hown.get (n := "s:piW") (b := fun i => l108PiW (i ("lib:" ++ "find")))
-      (by simp [l108SplitOwnMod])) hfind
+      (by first | mem_step | simp [l108SplitOwnMod])) hfind
   have hpi := l108Pi_meets
     (hown.get (n := "s:pi") (b := fun i => l108Pi (i "s:writeEnds") (i "s:lasts") (i "s:piW"))
-      (by simp [l108SplitOwnMod])) hwe hlasts hpiw
+      (by first | mem_step | simp [l108SplitOwnMod])) hwe hlasts hpiw
   have hgrrow := l108GrRow_meets (w := w)
-    (hown.get (n := "s:grRow") (b := fun _ => l108GrRow) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:grRow") (b := fun _ => l108GrRow) (by first | mem_step | simp [l108SplitOwnMod]))
   have hgreedy := l108Greedy_meets
     (hown.get (n := "s:greedy") (b := fun i => l108Greedy (i "s:grRow"))
-      (by simp [l108SplitOwnMod])) hgrrow
+      (by first | mem_step | simp [l108SplitOwnMod])) hgrrow
   have hcoll := l108Collect_meets (w := w)
-    (hown.get (n := "s:collect") (b := fun _ => l108Collect) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:collect") (b := fun _ => l108Collect) (by first | mem_step | simp [l108SplitOwnMod]))
   have hmiss := l108MissT_meets (w := w)
-    (hown.get (n := "s:missT") (b := fun _ => l108MissT) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:missT") (b := fun _ => l108MissT) (by first | mem_step | simp [l108SplitOwnMod]))
   have hgood := l108GoodT_meets
     (hown.get (n := "s:goodT") (b := fun i => l108GoodT (i "s:missT"))
-      (by simp [l108SplitOwnMod])) hmiss
+      (by first | mem_step | simp [l108SplitOwnMod])) hmiss
   have hpickc := l108PickC_meets
     (hown.get (n := "s:pickC") (b := fun i => l108PickC (i "s:goodT"))
-      (by simp [l108SplitOwnMod])) hgood
+      (by first | mem_step | simp [l108SplitOwnMod])) hgood
   have hsole := l108SoleT_meets (w := w)
-    (hown.get (n := "s:soleT") (b := fun _ => l108SoleT) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:soleT") (b := fun _ => l108SoleT) (by first | mem_step | simp [l108SplitOwnMod]))
   have hpickm := l108PickM_meets
     (hown.get (n := "s:pickM") (b := fun i => l108PickM (i "s:soleT"))
-      (by simp [l108SplitOwnMod])) hsole
+      (by first | mem_step | simp [l108SplitOwnMod])) hsole
   have hchoice := l108Choice_meets
     (hown.get (n := "s:choice") (b := fun i => l108Choice (i "s:greedy") (i "s:collect")
       (i ("lib:" ++ "find")) (i "s:pickC") (i "s:pickM") (i ("lib:" ++ "copySlice")))
-      (by simp [l108SplitOwnMod])) hgreedy hcoll hfind hpickc hpickm hcopyS
+      (by first | mem_step | simp [l108SplitOwnMod])) hgreedy hcoll hfind hpickc hpickm hcopyS
   have hrot := l108RotW_meets (w := w)
-    (hown.get (n := "s:rotW") (b := fun _ => l108RotW) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:rotW") (b := fun _ => l108RotW) (by first | mem_step | simp [l108SplitOwnMod]))
   have hoffs := l108Offs_meets (w := w)
-    (hown.get (n := "s:offs") (b := fun _ => l108Offs) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:offs") (b := fun _ => l108Offs) (by first | mem_step | simp [l108SplitOwnMod]))
   have hsub := l108SubTx_meets
     (hown.get (n := "s:subTx") (b := fun i => l108SubTx (i ("lib:" ++ "copySlice")))
-      (by simp [l108SplitOwnMod])) hcopyS
+      (by first | mem_step | simp [l108SplitOwnMod])) hcopyS
   have hgpair := l108GPairP_meets (w := w)
-    (hown.get (n := "s:gpair") (b := fun _ => l108GPairP) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:gpair") (b := fun _ => l108GPairP) (by first | mem_step | simp [l108SplitOwnMod]))
   have hblk := l108BlkP_meets (w := w)
-    (hown.get (n := "s:blk") (b := fun _ => l108BlkP) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:blk") (b := fun _ => l108BlkP) (by first | mem_step | simp [l108SplitOwnMod]))
   have hmarkR := l108MarkR_meets (w := w)
-    (hown.get (n := "s:markR") (b := fun _ => l108MarkR) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:markR") (b := fun _ => l108MarkR) (by first | mem_step | simp [l108SplitOwnMod]))
   have hmarkA := l108MarkA_meets (w := w)
-    (hown.get (n := "s:markA") (b := fun _ => l108MarkA) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:markA") (b := fun _ => l108MarkA) (by first | mem_step | simp [l108SplitOwnMod]))
   have hgap := l108GapP_meets
     (hown.get (n := "s:gap") (b := fun i => l108GapP (i ("lib:" ++ "fill")) (i "s:markR")
-      (i "s:markA") (i "s:collect")) (by simp [l108SplitOwnMod])) hfill hmarkR hmarkA hcoll
+      (i "s:markA") (i "s:collect")) (by first | mem_step | simp [l108SplitOwnMod])) hfill hmarkR hmarkA hcoll
   have hin107 := l108In107W_meets
     (hown.get (n := "s:in107W") (b := fun i => l108In107W (i ("lib:" ++ "copy")) (i "s:offs")
-      (i "s:subTx") (i "s:gpair") (i "s:blk") (i "s:gap")) (by simp [l108SplitOwnMod]))
+      (i "s:subTx") (i "s:gpair") (i "s:blk") (i "s:gap")) (by first | mem_step | simp [l108SplitOwnMod]))
     hcopy hoffs hsub hgpair hblk hgap
   have hA2 := l108SplitA2_meets (D := D) (c := c)
     (hown.get (n := "s:A2") (b := fun i => l108SplitA2 (i "s:in107W") (i ("m107:" ++ picE)))
-      (by simp [l108SplitOwnMod])) hin107 hpic
+      (by first | mem_step | simp [l108SplitOwnMod])) hin107 hpic
   have hA := l108SplitA_meets
     (hown.get (n := "s:A") (b := fun i => l108SplitA (i "s:pi") (i "s:choice") (i "s:rotW")
-      (i ("cr:" ++ "l108cr:entry")) (i "s:A2")) (by simp [l108SplitOwnMod]))
+      (i ("cr:" ++ "l108cr:entry")) (i "s:A2")) (by first | mem_step | simp [l108SplitOwnMod]))
     hpi hchoice hrot hcr hA2
   -- phase B
   have hslice := l108Slice_meets
     (hown.get (n := "s:slice") (b := fun i => l108Slice (i ("lib:" ++ "copySlice")))
-      (by simp [l108SplitOwnMod])) hcopyS
+      (by first | mem_step | simp [l108SplitOwnMod])) hcopyS
   have hor3 := l108Or3_meets (w := w)
-    (hown.get (n := "s:or3") (b := fun _ => l108Or3) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:or3") (b := fun _ => l108Or3) (by first | mem_step | simp [l108SplitOwnMod]))
   have hpor3 := l108PartsOr3_meets
     (hown.get (n := "s:partsOr3") (b := fun i => l108PartsOr3 (i "s:or3"))
-      (by simp [l108SplitOwnMod])) hor3
+      (by first | mem_step | simp [l108SplitOwnMod])) hor3
   have hseg := l108MarkSeg_meets (w := w)
-    (hown.get (n := "s:markSeg") (b := fun _ => l108MarkSeg) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:markSeg") (b := fun _ => l108MarkSeg) (by first | mem_step | simp [l108SplitOwnMod]))
   have hlegs := l108Legs_meets
     (hown.get (n := "s:legs") (b := fun i => l108Legs (i "s:markSeg"))
-      (by simp [l108SplitOwnMod])) hseg
+      (by first | mem_step | simp [l108SplitOwnMod])) hseg
   have hnetm := l108NetM_meets
     (hown.get (n := "s:netM") (b := fun i => l108NetM (i "s:partsOr3") (i "s:legs"))
-      (by simp [l108SplitOwnMod])) hpor3 hlegs
+      (by first | mem_step | simp [l108SplitOwnMod])) hpor3 hlegs
   have hkeep := l108KeepG_meets (w := w)
-    (hown.get (n := "s:keepG") (b := fun _ => l108KeepG) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:keepG") (b := fun _ => l108KeepG) (by first | mem_step | simp [l108SplitOwnMod]))
   have hends := l108MarkEnds_meets (w := w)
-    (hown.get (n := "s:markEnds") (b := fun _ => l108MarkEnds) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:markEnds") (b := fun _ => l108MarkEnds) (by first | mem_step | simp [l108SplitOwnMod]))
   have hrimseg := l108RimSeg_meets
     (hown.get (n := "s:rimSeg") (b := fun i => l108RimSeg (i "s:markSeg"))
-      (by simp [l108SplitOwnMod])) hseg
+      (by first | mem_step | simp [l108SplitOwnMod])) hseg
   have hfilt := l108FiltL_meets (w := w)
-    (hown.get (n := "s:filtL") (b := fun _ => l108FiltL) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:filtL") (b := fun _ => l108FiltL) (by first | mem_step | simp [l108SplitOwnMod]))
   have hcut := l108Cut_meets
     (hown.get (n := "s:cut") (b := fun i => l108Cut (i "s:keepG") (i ("lib:" ++ "incBuild"))
       (i "s:markEnds") (i ("lib:" ++ "disjointPaths")) (i "s:partsOr3") (i "s:rimSeg")
-      (i "s:filtL")) (by simp [l108SplitOwnMod]))
+      (i "s:filtL")) (by first | mem_step | simp [l108SplitOwnMod]))
     hkeep hinc hends hflow hpor3 hrimseg hfilt
   have hoff := l108EdgeOff_meets (w := w)
-    (hown.get (n := "s:edgeOff") (b := fun _ => l108EdgeOff) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:edgeOff") (b := fun _ => l108EdgeOff) (by first | mem_step | simp [l108SplitOwnMod]))
   have hlab := l108MarkLab_meets (w := w)
-    (hown.get (n := "s:markLab") (b := fun _ => l108MarkLab) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:markLab") (b := fun _ => l108MarkLab) (by first | mem_step | simp [l108SplitOwnMod]))
   have hrimlab := l108RimLab_meets
     (hown.get (n := "s:rimLab") (b := fun i => l108RimLab (i "s:markLab"))
-      (by simp [l108SplitOwnMod])) hlab
+      (by first | mem_step | simp [l108SplitOwnMod])) hlab
   have hone := l108SideOne_meets (w := w)
-    (hown.get (n := "s:sideOne") (b := fun _ => l108SideOne) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:sideOne") (b := fun _ => l108SideOne) (by first | mem_step | simp [l108SplitOwnMod]))
   have hsidewp := l108SideWP_meets
     (hown.get (n := "s:sideWP") (b := fun i => l108SideWP (i "s:sideOne"))
-      (by simp [l108SplitOwnMod])) hone
+      (by first | mem_step | simp [l108SplitOwnMod])) hone
   have hpre := l108PreSide_meets
     (hown.get (n := "s:preSide") (b := fun i => l108PreSide (i "s:markSeg") (i "s:partsOr3")
       (i "s:edgeOff") (i "s:keepG") (i ("lib:" ++ "incBuild")) (i ("lib:" ++ "components"))
-      (i "s:rimLab") (i "s:sideWP")) (by simp [l108SplitOwnMod]))
+      (i "s:rimLab") (i "s:sideWP")) (by first | mem_step | simp [l108SplitOwnMod]))
     hseg hpor3 hoff hkeep hinc hcomp hrimlab hsidewp
   have hsep := l108Sep_meets
     (hown.get (n := "s:sep") (b := fun i => l108Sep (i "s:netM") (i "s:cut") (i "s:preSide"))
-      (by simp [l108SplitOwnMod])) hnetm hcut hpre
+      (by first | mem_step | simp [l108SplitOwnMod])) hnetm hcut hpre
   have hpathoff := l108PathOff_meets (w := w)
-    (hown.get (n := "s:pathOff") (b := fun _ => l108PathOff) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:pathOff") (b := fun _ => l108PathOff) (by first | mem_step | simp [l108SplitOwnMod]))
   have hscan := l108Scan_meets (w := w)
-    (hown.get (n := "s:scan") (b := fun _ => l108Scan) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:scan") (b := fun _ => l108Scan) (by first | mem_step | simp [l108SplitOwnMod]))
   have hguard := l108GuardHit_meets
     (hown.get (n := "s:guardHit") (b := fun i => l108GuardHit (i "s:pathOff") (i "s:scan"))
-      (by simp [l108SplitOwnMod])) hpathoff hscan
+      (by first | mem_step | simp [l108SplitOwnMod])) hpathoff hscan
   have hscan1 := l108Scan1_meets (w := w)
-    (hown.get (n := "s:scan1") (b := fun _ => l108Scan1) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:scan1") (b := fun _ => l108Scan1) (by first | mem_step | simp [l108SplitOwnMod]))
   have hred := l108RedLegs_meets
     (hown.get (n := "s:redLegs") (b := fun i => l108RedLegs (i "s:markSeg") (i "s:scan1"))
-      (by simp [l108SplitOwnMod])) hseg hscan1
+      (by first | mem_step | simp [l108SplitOwnMod])) hseg hscan1
   have hnhv := l108NHV_meets (w := w)
-    (hown.get (n := "s:nhv") (b := fun _ => l108NHV) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:nhv") (b := fun _ => l108NHV) (by first | mem_step | simp [l108SplitOwnMod]))
   have hvhm := l108VHM_meets (w := w)
-    (hown.get (n := "s:vhm") (b := fun _ => l108VHM) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:vhm") (b := fun _ => l108VHM) (by first | mem_step | simp [l108SplitOwnMod]))
   have hfan := l108FanNet_meets
     (hown.get (n := "s:fanNet") (b := fun i => l108FanNet (i "s:partsOr3") (i "s:redLegs")
       (i "s:markSeg") (i "s:nhv") (i "s:edgeOff") (i "s:keepG") (i ("lib:" ++ "incBuild"))
-      (i ("lib:" ++ "components")) (i "s:vhm")) (by simp [l108SplitOwnMod]))
+      (i ("lib:" ++ "components")) (i "s:vhm")) (by first | mem_step | simp [l108SplitOwnMod]))
     hpor3 hred hseg hnhv hoff hkeep hinc hcomp hvhm
   have hext := l108Ext_meets (w := w)
-    (hown.get (n := "s:ext") (b := fun _ => l108Ext) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:ext") (b := fun _ => l108Ext) (by first | mem_step | simp [l108SplitOwnMod]))
   have hstep := l108MinStep_meets
     (hown.get (n := "s:minStep") (b := fun i => l108MinStep (i ("lib:" ++ "disjointPaths"))
-      (i ("lib:" ++ "copy")) (i "s:markSeg") (i "s:ext")) (by simp [l108SplitOwnMod]))
+      (i ("lib:" ++ "copy")) (i "s:markSeg") (i "s:ext")) (by first | mem_step | simp [l108SplitOwnMod]))
     hflowX hcopy hseg hext
   have hmin := l108MinSide_meets
     (hown.get (n := "s:minSide") (b := fun i => l108MinSide (i ("lib:" ++ "incBuild"))
-      (i ("lib:" ++ "fill")) (i "s:minStep")) (by simp [l108SplitOwnMod])) hinc hfill hstep
+      (i ("lib:" ++ "fill")) (i "s:minStep")) (by first | mem_step | simp [l108SplitOwnMod])) hinc hfill hstep
   have harm := l108SideArm_meets
     (hown.get (n := "s:sideArm") (b := fun i => l108SideArm (i "s:fanNet") (i "s:minSide"))
-      (by simp [l108SplitOwnMod])) hfan hmin
+      (by first | mem_step | simp [l108SplitOwnMod])) hfan hmin
   have hsidecut := l108SideCut_meets
     (hown.get (n := "s:sideCut") (b := fun i => l108SideCut (i "s:partsOr3") (i "s:guardHit")
-      (i "s:sideArm")) (by simp [l108SplitOwnMod])) hpor3 hguard harm
+      (i "s:sideArm")) (by first | mem_step | simp [l108SplitOwnMod])) hpor3 hguard harm
   have hasgside := l108AsgSide_meets (w := w)
-    (hown.get (n := "s:asgSide") (b := fun _ => l108AsgSide) (by simp [l108SplitOwnMod]))
+    (hown.get (n := "s:asgSide") (b := fun _ => l108AsgSide) (by first | mem_step | simp [l108SplitOwnMod]))
   have hasg := l108Asg_meets
     (hown.get (n := "s:asg") (b := fun i => l108Asg (i ("lib:" ++ "copy")) (i "s:asgSide"))
-      (by simp [l108SplitOwnMod])) hcopy hasgside
+      (by first | mem_step | simp [l108SplitOwnMod])) hcopy hasgside
   have hB2 := l108SplitB2_meets (D := D)
     (hown.get (n := "s:B2") (b := fun i => l108SplitB2 (i "s:sideCut") (i "s:asg"))
-      (by simp [l108SplitOwnMod])) hsidecut hasg
+      (by first | mem_step | simp [l108SplitOwnMod])) hsidecut hasg
   have hB := l108SplitB_meets (D := D)
     (hown.get (n := "s:B") (b := fun i => l108SplitB (i "s:slice") (i "s:sep") (i "s:B2"))
-      (by simp [l108SplitOwnMod])) hslice hsep hB2
+      (by first | mem_step | simp [l108SplitOwnMod])) hslice hsep hB2
   -- phase C and the split
   have hC := l108SplitC_meets (D := D) (c := c)
     (hown.get (n := "s:C") (b := fun i => l108SplitC (i ("m107:" ++ chE))
-      (i ("out:" ++ "l108o:entry"))) (by simp [l108SplitOwnMod])) hch hout
+      (i ("out:" ++ "l108o:entry"))) (by first | mem_step | simp [l108SplitOwnMod])) hch hout
   have hC2 := l108SplitC2_meets
-    (hown.get (n := "s:C2") (b := fun i => l108SplitC2 (i "s:C")) (by simp [l108SplitOwnMod])) hC
+    (hown.get (n := "s:C2") (b := fun i => l108SplitC2 (i "s:C")) (by first | mem_step | simp [l108SplitOwnMod])) hC
   have hCM := l108SplitCM_meets hw
     (hown.get (n := "s:CM") (b := fun i => l108SplitCM (i "s:C2") (i "s:mv"))
-      (by simp [l108SplitOwnMod])) hC2 hmv
+      (by first | mem_step | simp [l108SplitOwnMod])) hC2 hmv
   have hBC := l108SplitBC_meets hw
     (hown.get (n := "s:BC") (b := fun i => l108SplitBC (i "s:B") (i "s:CM"))
-      (by simp [l108SplitOwnMod])) hB hCM
+      (by first | mem_step | simp [l108SplitOwnMod])) hB hCM
   exact l108Split_meets hw
     (hown.get (n := "s:split") (b := fun i => l108Split (i "s:A") (i "s:BC"))
-      (by simp [l108SplitOwnMod])) hA hBC
+      (by first | mem_step | simp [l108SplitOwnMod])) hA hBC
 
 end Meets
 

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131Exec3A
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage-3B Specification and Mathematical Bridges (`l131Stage3B`) for Lemma 13.1

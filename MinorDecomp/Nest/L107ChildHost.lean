@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildOpen
 public import MinorDecomp.Nest.L107ChildHostProg
 public import MinorDecomp.Wall.Lemma131Math
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The filled host of the planar children step

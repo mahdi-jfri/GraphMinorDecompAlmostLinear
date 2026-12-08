@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalChipNext
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One round of the violator search of Korhonen's Lemma 7.3

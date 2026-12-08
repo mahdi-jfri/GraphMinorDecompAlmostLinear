@@ -5,6 +5,7 @@ public import MinorDecomp.Torso.WallExtract
 public import MinorDecomp.Drivers.DecomposeContracts
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.1: Balanced split (`lem:balanced-core`)

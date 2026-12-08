@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueStrip
 public import MinorDecomp.Nest.BandAlgoGlueChords
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing a Level Cycle into its CSR Tables (`lpRunCyclesSplice`)

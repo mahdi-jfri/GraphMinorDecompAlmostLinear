@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131PrepDriver
 public import MinorDecomp.Wall.Lemma131Concrete
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-1 Composed Drivers (Wall Slice and Claim 13.A) for Lemma 13.1

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarCertSpheresHelpers
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 5 Single-Opening Sphere Certification (`BandAlgoPlanarCertSpheres`)

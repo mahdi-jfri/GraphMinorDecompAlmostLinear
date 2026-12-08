@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoGlueChordsArc
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1f-a: Fast Avoiding Cycle Arc (`lhRunSphChordPathsWArc1`)

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereTopInit
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereTopSplit
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Crosscap Stage (d) Sphere Builder (`lcRunSphere`)

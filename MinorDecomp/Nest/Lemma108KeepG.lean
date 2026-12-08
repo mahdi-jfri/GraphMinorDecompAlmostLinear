@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108Graph
 public import MinorDecomp.Wram.Incidence
 public import WordRAM.Std.Adjacency
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The graph with the edges of a mask (a step of `splitEntry`)

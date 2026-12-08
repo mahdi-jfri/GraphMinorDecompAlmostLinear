@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108In107Top
 public import MinorDecomp.Nest.Lemma108Choice
 public import MinorDecomp.Nest.L108CylRaysMath
 public import MinorDecomp.Drivers.SmallSocietyBounds
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Length bounds for the split step

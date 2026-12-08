@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Wall.L131CylEmitProcs
 public import MinorDecomp.Wall.Lemma131TraceAlgo
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Bulk Emitter Procedures for Piece c-4 of Lemma 13.1

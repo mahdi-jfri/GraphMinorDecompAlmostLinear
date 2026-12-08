@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunMap
 import WordRAM.Sep.Tactic
 import WordRAM.Sep.Bridge
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rectangle of a strip: `bandStripRect`

@@ -5,6 +5,7 @@ import MinorDecomp.Wall.ElemWallSep
 import MinorDecomp.Nest.GridNoCross
 import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flat-wall facts of `[KKR, Section 3]` quoted in Claim 13.A

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SmallSocietyMapCheck
 public import MinorDecomp.Drivers.SmallSocietyDepthSearch
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking a candidate map for the embedding test of Lemma 10.9

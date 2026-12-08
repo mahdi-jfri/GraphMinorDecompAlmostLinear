@@ -13,6 +13,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunRefBandFacts
 public import MinorDecomp.Surface.Contract
 import all MinorDecomp.Nest.BandAlgoPlanarCertStrip
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Planar Run Allocations, Size/Cost Bounds, and Reclamation (`BandAlgoPlanarRunMainAux`)

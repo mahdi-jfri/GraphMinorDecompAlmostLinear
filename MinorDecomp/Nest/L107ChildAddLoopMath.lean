@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107PlanarCore
 public import MinorDecomp.Nest.Lemma107BandHost
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic `addLoop` and Ascending `l107ChildSetList` (`L107ChildAddLoopMath`)

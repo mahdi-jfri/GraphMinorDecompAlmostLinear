@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlShrinkOut
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.11 as a program

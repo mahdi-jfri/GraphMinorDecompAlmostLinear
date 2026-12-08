@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.GrowNodeSetup
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preparing the initial private components

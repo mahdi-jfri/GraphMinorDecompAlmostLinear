@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Word-RAM Core Module `clCoreMod` for the Closure Automaton `R_{c,ℓ}`

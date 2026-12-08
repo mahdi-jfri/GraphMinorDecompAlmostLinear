@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePack
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePaste
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 1c: 8-Piece Sphere Paste Driver (`lhRunSphereSkelB`)

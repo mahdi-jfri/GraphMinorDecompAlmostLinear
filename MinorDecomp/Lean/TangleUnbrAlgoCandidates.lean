@@ -1,21 +1,37 @@
 module
 
+public import MinorDecomp.Lean.TangleUnbrAlgoRunCandidate
 public import MinorDecomp.Lean.ConnChip
 public import MinorDecomp.Lean.LocalChip
+import MinorDecomp.Wram.FastArithHook
 
 /-!
-# Candidates through a queued edge in Korhonen's Lemma 11.4
-
-Claim 2 of Lemma 11.4 (arXiv:2411.02658v1, Section 11) calls Lemma 7.3 with
-a singleton seed and empty boundary seed. Every connchip through that edge is
-among the outputs. Thus rejecting every enumerated set permits removal of that
-queue entry. The number of output words is bounded by the enumeration count
-times the maximum candidate size.
+# Candidate definitions and cost bounds for Lemma 11.4
 -/
 
 @[expose] public section
 
+open WordRAM WordRAM.Sep WordRAM.Std
+
 namespace MinorDecomp
+/-! ## CandidateCost -/
+
+/-- The fixed-width candidate call has the cost of Lemma 11.2 up to a constant. -/
+theorem connChipRunCandidateCost_le {x : ConnChipCandidateIn}
+    (hAE : ∀ e ∈ x.A, e ∈ x.S.toHGraph.edges) (hrk : x.S.toHGraph.rank ≤ x.r)
+    (hs : 1 ≤ x.s) (hk : 1 ≤ x.k) :
+    connChipRunCandidateCost x ≤
+      2002000 * (x.A.length + 1) * x.s ^ (14 * (x.k + x.r)) := by
+  have hcost := connChipTestAllCost_le
+    (x := connChipWorkIn x.L x.S x.A x.s x.k x.r x.T x.W) hAE hrk hs hk rfl
+  change connChipTestAllCost (connChipWorkIn x.L x.S x.A x.s x.k x.r x.T x.W) ≤
+    2000100 * (x.A.length + 1) * x.s ^ (14 * (x.k + x.r)) at hcost
+  have hunit : x.A.length + 1 ≤ (x.A.length + 1) * x.s ^ (14 * (x.k + x.r)) :=
+    Nat.le_mul_of_pos_right _ (Nat.pow_pos (by wr_omega))
+  unfold connChipRunCandidateCost
+  wr_nlinarith only [hcost, hunit]
+
+/-! ## Candidates -/
 
 /-- A connchip through `e` is one of the sets requested from Lemma 7.3 in Claim 2
 of Lemma 11.4. Its sole internal component is the whole connchip. -/

@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.ShallowTD
 public import WordRAM.Sep.Layouts
 public import WordRAM.Sep.Tactic
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Deterministic Word-RAM Shallow Binary Tree Decompositions (`[BH98, Lemma 2.2]`)

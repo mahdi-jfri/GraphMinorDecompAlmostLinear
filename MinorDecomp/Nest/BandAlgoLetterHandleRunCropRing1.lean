@@ -12,6 +12,7 @@ public import MinorDecomp.Nest.BandAlgoRectMain
 public import MinorDecomp.Nest.BandAlgoCropMain
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Cycle Part 1: Unpack Cylinder & Scan Block Radial Paths

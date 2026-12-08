@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Mso.DtaEvalPush
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinator Word-RAM steps for the RPN DTA evaluator (`DtaEvalStep`)

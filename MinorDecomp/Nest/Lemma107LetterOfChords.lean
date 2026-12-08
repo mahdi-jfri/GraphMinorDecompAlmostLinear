@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterPieceLift
 public import MinorDecomp.Nest.Lemma107LetterCells
 public import MinorDecomp.Nest.Lemma107LetterCut
 import all MinorDecomp.Nest.Lemma107LetterCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child sphere of a letter from its chords

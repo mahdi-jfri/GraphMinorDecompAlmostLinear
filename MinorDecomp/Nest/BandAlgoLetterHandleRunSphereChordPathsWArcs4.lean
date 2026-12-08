@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelB
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPathsWArc1
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1f-b: Fast Four Extra-Level Avoiding Arcs (`lhRunSphChordPathsWArcs4`)

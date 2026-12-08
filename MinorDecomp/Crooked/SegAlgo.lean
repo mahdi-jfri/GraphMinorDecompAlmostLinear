@@ -4,6 +4,7 @@ public import MinorDecomp.Crooked.SelectMath
 public import MinorDecomp.Crooked.AugAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Segment Extraction and Final Transaction Emission (Lemma 12.1)

@@ -10,6 +10,7 @@ public import MinorDecomp.Wall.Lemma131PeelAlgo
 import MinorDecomp.Wall.L131CylEmitMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Part 2A: Inner-Side Scans and Orientation Setup (`BandAlgoPlanarRunCrop2A`)

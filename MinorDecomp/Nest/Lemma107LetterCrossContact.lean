@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossSetup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The first contacts of the radial paths with `Ω_g`, and the paths of the annulus chords

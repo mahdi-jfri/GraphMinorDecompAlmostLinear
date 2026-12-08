@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.DiskSplitHyp
 public import MinorDecomp.Nest.Lemma107Full
 import Mathlib.Computability.Primrec.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.8 as the paper states it

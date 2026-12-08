@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Planarity.ChordSphere
 public import MinorDecomp.Planarity.SolverCorrect
 public import MinorDecomp.Planarity.LRNecessity
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Embedding Construction and Reverse Left-Right Planarity Criterion

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleCertLevels
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertRect
 public import MinorDecomp.Nest.BandAlgoLetterHandleSides
 public import MinorDecomp.Nest.Lemma107LetterHandleSetupEx
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The pieces of a handle band with the maps of the program

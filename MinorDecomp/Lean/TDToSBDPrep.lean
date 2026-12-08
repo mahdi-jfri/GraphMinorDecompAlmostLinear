@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDPrepMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The pruning of Main Lemma 4.2 as programs

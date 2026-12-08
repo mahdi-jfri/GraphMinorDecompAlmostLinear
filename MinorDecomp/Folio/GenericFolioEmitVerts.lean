@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Folio.GenericFolioBuild
 public import MinorDecomp.Folio.GenericFolioTables
 public import WordRAM.Module
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Deterministic linear-time Word-RAM algorithm for `[KPS, Lemma 8.1]`

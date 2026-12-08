@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereHelpers
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereArcs
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueBase
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Picture Glue Sub-Module (`lpGlueMod`)

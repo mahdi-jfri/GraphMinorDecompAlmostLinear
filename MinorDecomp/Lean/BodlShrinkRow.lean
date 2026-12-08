@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlShrinkLean
 public import MinorDecomp.Lean.BodlLiftLoad
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.11: one bag at a time

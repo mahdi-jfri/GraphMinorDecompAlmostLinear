@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.TangleUnbrAlgoPrepareNext
 public import MinorDecomp.Lean.TangleUnbrAlgoMapEdges
 public import MinorDecomp.Lean.TangleUnbrAlgoCopyRoom
 public import WordRAM.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linking independent torso-store initialization

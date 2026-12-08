@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramShrinkRebuild
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shrinking Driver Phase 2 (`dynShrinkPhase2a`, `dynShrinkPhase2b`, `[Dyn2023, Lemma 3.9]`)

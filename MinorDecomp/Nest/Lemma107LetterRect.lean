@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterCrop
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rectangle of a crosscap strip and the split of `Ω_g`

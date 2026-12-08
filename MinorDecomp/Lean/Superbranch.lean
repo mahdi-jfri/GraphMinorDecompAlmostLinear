@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Hypergraph
 public import MinorDecomp.Lean.Basic
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Superbranch decompositions, unbreakability, and non-lean witnesses

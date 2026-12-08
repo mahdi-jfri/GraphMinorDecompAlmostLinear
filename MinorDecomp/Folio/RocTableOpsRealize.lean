@@ -8,6 +8,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Entry 1 of `TableOpsContract`: Bounded Realizing Graph (`RocTableOpsRealize`)

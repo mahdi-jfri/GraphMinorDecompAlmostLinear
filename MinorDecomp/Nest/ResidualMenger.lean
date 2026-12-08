@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.PathOps
 public import MinorDecomp.Bridge.Menger
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Residual-digraph Menger augmentation and 1-step hook switch

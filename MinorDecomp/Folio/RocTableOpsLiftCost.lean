@@ -9,6 +9,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cost Constants, Capacities, and Pure Helpers for `liftBagStep` (`RocTableOpsLiftCost`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 public import MinorDecomp.Nest.BandAlgoLetterChildRays
 public import MinorDecomp.Nest.LetterHandleInputSrc
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The masks of the rectangles of a handle band, from the program (Lemma 10.7)

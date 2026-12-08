@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoPrepare
 public import MinorDecomp.Lean.TangleUnbrAlgoHGEnd
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Continuing allocation after the independent torso copy

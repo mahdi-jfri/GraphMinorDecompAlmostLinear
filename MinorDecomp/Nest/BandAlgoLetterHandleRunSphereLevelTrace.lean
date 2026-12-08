@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLayersMain
 public import MinorDecomp.Nest.BandAlgoLetterCrossDet
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 4f: Trace and Side Masks for One Level Cycle (`lhRunSphTraceAndMask`)

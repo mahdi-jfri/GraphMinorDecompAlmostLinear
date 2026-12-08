@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoCopyCaps
 public import MinorDecomp.Lean.HGraphDelBd
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Copying one torso into an independent local store

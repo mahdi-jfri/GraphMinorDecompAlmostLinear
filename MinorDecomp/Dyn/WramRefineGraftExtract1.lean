@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineGraftMath
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1a of Refinement Grafting: Prefix BFS, Dense Vertex IDs, Edge Collection & Blockage Edges (`WramRefineGraftExtract1`)

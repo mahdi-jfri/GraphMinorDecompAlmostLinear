@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131Exec2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Stage-3A Executor (`l131Stage3A`) for Lemma 13.1

@@ -4,6 +4,7 @@ public import MinorDecomp.Mso.RpnSpec
 public import MinorDecomp.Mso.WramAutomataDP
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime Word-RAM atomic DTA builders (`DtaAtomic`)

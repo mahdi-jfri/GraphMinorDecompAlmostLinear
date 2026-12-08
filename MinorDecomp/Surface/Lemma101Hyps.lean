@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.SurfaceWord
 public import MinorDecomp.Nest.PathOps
 public import MinorDecomp.Wall.Lemma131
 public import Mathlib.Computability.Partrec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The two statements that Lemma 10.1 uses

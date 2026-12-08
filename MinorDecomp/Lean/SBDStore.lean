@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphOps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Dynamic Word-RAM superbranch decomposition store (Korhonen, Section 3.6 & Section 8)

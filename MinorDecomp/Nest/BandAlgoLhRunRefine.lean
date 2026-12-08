@@ -8,8 +8,10 @@ public import MinorDecomp.Nest.BandAlgoRefineMapRun
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunTabs
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 public import MinorDecomp.Nest.Lemma107LetterHandleCells
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (c) of the handle program: refining the three maps (`lhRunRefine`)
@@ -245,7 +247,7 @@ private theorem lhRunRefRect_split (G : Graph) (rc : LetterCrossRectDet) (pt : L
   unfold lhRunRefRectFront lhRunRefRectBack lhRunRectTabs
   simp only [mul_assoc]
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 1000000 in
 public theorem lhRunRefine_meets {w : ℕ} {p : Program} {fn refineMap : ℕ}
     (hproc : p.procs[fn]? = some (lhRunRefine refineMap))
     (hRM : Meets w p refineMap ((bandRefineMapSpec w).withCost fun x _ => bandRefineMapCost x)) :
@@ -296,33 +298,74 @@ public theorem lhRunRefine_meets {w : ℕ} {p : Program} {fn refineMap : ℕ}
         33 * (lhRcD idx st 0).rectCells.length + idx.S.graph.n + idx.S.graph.m + 11)
         (bandRefineMapSpace (lhRunRefRect idx st 1)) by
     rw [hS, Assn.free_add', Assn.free_add', ← hB, ← hA])
-  simp only [lhRunRefCrop_split, lhRunRefRect_split, LhRunCropPtrs.desc, LhRunRectPtrs.desc]
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  -- Abstract postcondition `Q` into 1-node `Q'`.
+  refine se_abstract_post fun Q' hQ => ?_
+  -- Call 1 (Annulus): keep ONLY `lhRunCropTabs` and `free hp` visible; hide rect tabs & other blocks.
+  refine se_hide_mask [true, false, false, true, false, false] fun H1 hH1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH1 ⊢
+  sep_apply (lhRunRefCrop_split idx ptc)
+  -- Hide all 14 non-descriptor atoms in 1-node `H1a` for the 14 loads (2 atoms total!).
+  refine se_hide_mask [true] fun H1a hH1a => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH1a ⊢
+  dsimp only [LhRunCropPtrs.desc]
+  iterate 14 sep_step
   simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hgn hgm hF hnc ht0 ht1 ht2
   simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hlb hfc hnp hpf hpof hef heo
   subst hgn hgm hF hnc ht0 ht1 ht2 hlb hfc hnp hpf hpof hef heo
+  refine se_unpack_idx 1 rfl hH1a ?_; clear hH1a
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   sep_step from (lhRunRefAnn idx)
+  -- Re-fold `lhRunCropTabs` before moving on!
+  sep_apply (lhRunRefCrop_split idx ptc).symm
   have hfR0 := hfR 0
   have hfR1 := hfR 1
   sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  -- Call 2 (Rect 0): unpack `H1`, keep ONLY `lhRunRectTabs 0` and `free hpA` visible.
+  -- Currently Hs = [0:lhRunCropTabs, 1:H1, 2:refAnnTabs]
+  refine se_unpack_idx 1 rfl hH1 ?_; clear hH1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Now Hs = [0:lhRunCropTabs, 1:lhRunRectTabs 0, 2:lhRunRectTabs 1, 3:free hpA, 4:free hpB, 5:refAnn]
+  refine se_hide_mask [false, true, false, true, false, false] fun H2 hH2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH2 ⊢
+  sep_apply (lhRunRefRect_split idx.S.graph (lhRcD idx st 0) pr0)
+  refine se_hide_mask [true] fun H2a hH2a => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH2a ⊢
+  dsimp only [LhRunRectPtrs.desc]
+  iterate 12 sep_step
   simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hF hnc ht0 ht1 ht2 hlb
   simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hfc hnp hpf hpof hef heo
   subst hF hnc ht0 ht1 ht2 hlb hfc hnp hpf hpof hef heo
+  refine se_unpack_idx 1 rfl hH2a ?_; clear hH2a
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   sep_step from (lhRunRefRect idx st 0)
+  sep_apply (lhRunRefRect_split idx.S.graph (lhRcD idx st 0) pr0).symm
   sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  -- Call 3 (Rect 1): unpack `H2`, keep ONLY `lhRunRectTabs 1` and `free hpB` visible.
+  -- Currently Hs = [0:lhRunRectTabs 0, 1:H2, 2:refRect0]
+  refine se_unpack_idx 1 rfl hH2 ?_; clear hH2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Now Hs = [0:lhRunRectTabs 0, 1:lhRunCropTabs, 2:lhRunRectTabs 1, 3:free hpB, 4:refAnn, 5:refRect0]
+  refine se_hide_mask [false, false, true, true, false, false] fun H3 hH3 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH3 ⊢
+  sep_apply (lhRunRefRect_split idx.S.graph (lhRcD idx st 1) pr1)
+  refine se_hide_mask [true] fun H3a hH3a => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH3a ⊢
+  dsimp only [LhRunRectPtrs.desc]
+  iterate 12 sep_step
   simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hF hnc ht0 ht1 ht2 hlb
   simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hfc hnp hpf hpof hef heo
   subst hF hnc ht0 ht1 ht2 hlb hfc hnp hpf hpof hef heo
+  refine se_unpack_idx 1 rfl hH3a ?_; clear hH3a
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   sep_step from (lhRunRefRect idx st 1)
+  sep_apply (lhRunRefRect_split idx.S.graph (lhRcD idx st 1) pr1).symm
+  -- Unpack `H3` (index 1): only 6 compact atoms remain!
+  refine se_unpack_idx 1 rfl hH3 ?_; clear hH3
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  rw [hQ]
   sep_step
   sep_exists ptc, pr0, pr1, hp, (⟨po, po_1, po_2⟩ : LhRunRefinePtrs)
-  simp only [lhRunRefCrop_split, lhRunRefRect_split, lhRunRefineTabs, LhRunCropPtrs.desc,
-    LhRunRectPtrs.desc]
+  simp only [lhRunRefineTabs]
   sep_entail
   simp only [lhRunRefineCost]
   push_cast

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.InnerCrop
 import MinorDecomp.Maps.Surfaces
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Restricting a traced cylinder at a cycle (`InnerCropRing`)

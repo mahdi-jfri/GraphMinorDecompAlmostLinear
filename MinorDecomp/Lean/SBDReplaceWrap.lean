@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDReplaceMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Descriptor wrappers for node replacement (Korhonen, Lemma 8.5)

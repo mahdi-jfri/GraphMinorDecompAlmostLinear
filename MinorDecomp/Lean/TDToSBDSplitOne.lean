@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TDToSBDBuckets
 public import MinorDecomp.Lean.SBDSplit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One split of the builder of Main Lemma 4.2

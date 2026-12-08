@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.UpWLStep
 public import MinorDecomp.Lean.SBDStore
 public import MinorDecomp.Lean.SBDSplitHelpers
 public import MinorDecomp.Lean.DownWLTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The torso of one node as a closed set of the arena

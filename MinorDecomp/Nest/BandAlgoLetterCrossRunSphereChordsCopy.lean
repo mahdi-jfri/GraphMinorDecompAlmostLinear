@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereHelpers
 public import MinorDecomp.Nest.BandAlgoPasteTwo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Exchange-Cycle, Radial path, and Path Slicer (`BandAlgoLetterCrossRunSphereChordsCopy`)

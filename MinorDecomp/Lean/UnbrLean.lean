@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Bodlaender
 public import MinorDecomp.Lean.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lean tree decompositions of unbreakable graphs (Korhonen, Section 15, mathematics)

@@ -13,6 +13,7 @@ public import MinorDecomp.Nest.BandAlgoRectMain
 import all MinorDecomp.Nest.BandAlgoGlueChordTab
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Initialization (Calls 1–3) for Crosscap Lemma 10.7 (`BandAlgoLetterCrossRunCropA`)

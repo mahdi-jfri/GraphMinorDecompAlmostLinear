@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterTrace
 public import MinorDecomp.Nest.Lemma107LetterFar
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cells along a path stay on the kept side of a cut

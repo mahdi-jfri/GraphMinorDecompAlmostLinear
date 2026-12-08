@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.HeightImprove
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The path prefix of an edge insertion (`[Dyn2023, §7.1]`)

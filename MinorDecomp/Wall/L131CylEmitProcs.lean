@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylEmitMath
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Core Emitter Procedures for Piece c-4 of Lemma 13.1

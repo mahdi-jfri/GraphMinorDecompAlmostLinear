@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107Color
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mixed-Band Cycle Gluing and Switch-Vertex Parity (Lemma 10.7)

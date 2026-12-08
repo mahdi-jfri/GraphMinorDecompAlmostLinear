@@ -5,6 +5,7 @@ import MinorDecomp.Wall.PeelSide
 import MinorDecomp.Maps.Basic
 import MinorDecomp.Maps.Faces
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concrete Mathematical Bridge for the Working-Disk Collapse Program

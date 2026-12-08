@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterWalk
 public import MinorDecomp.Nest.Lemma107LetterHost
 import all MinorDecomp.Nest.Lemma107LetterOfChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cell conditions of the child sphere of a cycle of chord pieces

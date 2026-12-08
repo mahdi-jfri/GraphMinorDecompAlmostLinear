@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Claim10A
 public import MinorDecomp.Nest.Lemma103
 public import MinorDecomp.Wram.Induced
 public import WordRAM.Std.Bfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Incidence-list scan procedures for Claim 10.A, Lemma 10.3, and the restricted graph

@@ -4,6 +4,7 @@ public import MinorDecomp.Statement.Graph
 public import Mathlib.Data.Finset.Sort
 import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Path decompositions

@@ -4,6 +4,7 @@ public import MinorDecomp.Society.DiskContract
 public import MinorDecomp.Society.PieceDecomp
 public import WordRAM.Sep.Layouts
 public import WordRAM.Sep.Spec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM specification for Lemma 8.7 (`Lift`)

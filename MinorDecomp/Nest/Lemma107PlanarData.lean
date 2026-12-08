@@ -7,6 +7,7 @@ import MinorDecomp.Nest.Lemma107PlanarExt
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Band (`AA^R`) Instantiation of `BandSphereData` and `Lemma107KindHyp .planar` (Lemma 10.7)

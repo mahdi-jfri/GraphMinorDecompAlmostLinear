@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.LetterHandleHostNodes
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Paste node-disjointness for the handle host (Lemma 10.7)

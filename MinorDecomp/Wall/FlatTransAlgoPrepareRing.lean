@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoRingMarks
 public import MinorDecomp.Wall.FlatTransAlgoTransactionContacts
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preparing all transaction contacts for one cycle
@@ -120,7 +122,7 @@ theorem flatPrepareRingMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   apply flatPrepareRing_meets
   · exact hp.get (n := "flat_prepare_ring")
       (b := fun idx => flatPrepareRing (idx "flat_mark_ring") (idx "flat_transaction_contacts"))
-      (by simp [flatPrepareRingMod])
+      (by first | mem_step | simp [flatPrepareRingMod])
   · exact flatRingMarksMod_meets hmark
   · exact flatTransactionContactsMod_meets hcontacts
 

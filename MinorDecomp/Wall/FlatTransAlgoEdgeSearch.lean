@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoPairTest
 public import MinorDecomp.Wram.Incidence
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Searching for a direct terminal extension
@@ -99,9 +101,9 @@ theorem flatTerminalEdgeMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   apply flatFindTerminalEdge_meets
   · exact hp.get (n := "flat_find_terminal_edge")
       (b := fun idx => flatFindTerminalEdge (idx "flat_test_available_pair"))
-      (by simp [flatTerminalEdgeMod])
+      (by first | mem_step | simp [flatTerminalEdgeMod])
   · exact flatTestAvailablePair_meets (hp.get (n := "flat_test_available_pair")
-      (b := fun _ => flatTestAvailablePair) (by simp [flatTerminalEdgeMod]))
+      (b := fun _ => flatTestAvailablePair) (by first | mem_step | simp [flatTerminalEdgeMod]))
 
 /-- The direct-edge module is deterministic and has distinct procedure names. -/
 theorem flatTerminalEdgeMod_deterministic :

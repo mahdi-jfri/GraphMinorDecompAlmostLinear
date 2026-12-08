@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107BandSides
 import MinorDecomp.Nest.LetterCrossHostNodes
 import all MinorDecomp.Nest.Lemma107LetterOfChords
 import all MinorDecomp.Nest.Lemma107LetterRingCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Node unpacking and face-label memberships for the handle host (Lemma 10.7)

@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunCutLem
 import MinorDecomp.Nest.L107ChildPeelAlgo
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cut of the rectangle of a strip: `bandStripRectCutA`

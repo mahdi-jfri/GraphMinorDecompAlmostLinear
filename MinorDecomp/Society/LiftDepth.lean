@@ -9,6 +9,7 @@ import MinorDecomp.Society.Peel
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Depth bound for the new vortex in the mixed rendition (Lemma 8.7, Step 8)

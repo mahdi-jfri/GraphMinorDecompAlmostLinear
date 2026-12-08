@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBlockageSearch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Profile DFS Child-Push and Single-Step Helpers (`[Dyn2023, Lemma 4.23, Step 2]`)

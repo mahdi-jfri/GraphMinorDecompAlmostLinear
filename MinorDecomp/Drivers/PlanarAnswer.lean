@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.DecomposeAccounting
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing the answer for a planar target

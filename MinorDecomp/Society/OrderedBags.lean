@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Society.PathDecomp
 public import MinorDecomp.Society.Uncrossing
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Ordered bags under a depth bound (Lemma 11.1)

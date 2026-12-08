@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.AnnotatedTD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closures, torsos, and blockages (`[Dyn2023, Section 4]`)

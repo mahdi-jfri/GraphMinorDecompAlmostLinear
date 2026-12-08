@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131RadialBridge
 public import MinorDecomp.Wall.Claim13AAlgo
 import Mathlib.Computability.Primrec.List
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concrete Stage-1 Assembly and Parameter-Linear Budget for Lemma 13.1

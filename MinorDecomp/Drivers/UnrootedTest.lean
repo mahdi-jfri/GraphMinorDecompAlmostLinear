@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.UnrootedProgram
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Testing the target before decomposition

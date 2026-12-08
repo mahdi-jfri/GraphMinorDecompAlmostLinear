@@ -8,6 +8,7 @@ import MinorDecomp.Plane.EdgeOps
 import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.9: Cylindrical grids with prescribed pairings

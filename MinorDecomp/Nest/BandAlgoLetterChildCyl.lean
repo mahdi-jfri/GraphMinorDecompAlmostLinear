@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleDet
 public import MinorDecomp.Nest.L107ChildSphereMath
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child cylinder words of a letter band (Lemma 10.7)

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunMainFootprintBase
 public import MinorDecomp.Nest.BandAlgoPlanarPictureModStrip
 public import MinorDecomp.Nest.BandAlgoPlanarRunPackSpec
 public import MinorDecomp.Nest.Lemma107PlanarRunSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage Specifications for the Planar Picture Run (`BandAlgoPlanarRunMainSpecs`)

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesSplit
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Facts and the Size of Stage (d) (`BandAlgoPlanarRunCyclesFacts`)

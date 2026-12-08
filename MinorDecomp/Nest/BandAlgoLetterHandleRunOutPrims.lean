@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunOutMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Leaf Word-RAM Procedures for Handle Stage (f) (`BandAlgoLetterHandleRunOutPrims`)

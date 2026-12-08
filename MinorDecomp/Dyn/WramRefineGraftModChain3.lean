@@ -8,6 +8,7 @@ public import MinorDecomp.Dyn.WramRefineGraftBridge3k
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The bridge chain of phase 3 of a graft run (`WramRefineGraftModChain3`)

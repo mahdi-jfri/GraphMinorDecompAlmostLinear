@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramBKProject
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Trunk Projection Assembly (`bkProject` and `bkProjectMod`, `[Dyn2023, Lemma A.3]`)

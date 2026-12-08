@@ -6,6 +6,7 @@ public import MinorDecomp.Wall.Lemma131AlgoConst
 public import MinorDecomp.Wall.Lemma131Read
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The entry of the program of Lemma 13.1

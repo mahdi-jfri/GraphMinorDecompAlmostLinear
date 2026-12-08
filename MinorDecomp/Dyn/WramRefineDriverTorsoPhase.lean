@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.WramRefineTorso
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Steps 2 and 3 of `refRefine`: the torso, its shallow decomposition and its lookup data
@@ -361,7 +362,25 @@ lemma refTorsoPhase_bounds {M w nX capRaw : ℕ} {G : Graph} {C : ℕ → ℕ} {
 
 /-! ## The proof -/
 
-set_option maxHeartbeats 2000000 in
+private lemma tp_se_hide_Q {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Q' : Outcome → Regs → Assn, (Q' = Q ∧ True) → SE w p names l c Hs s Q') :
+    SE w p names l c Hs s Q :=
+  h Q ⟨rfl, trivial⟩
+
+private lemma tp_se_hide_Hs {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ H : Assn, (H = Hs.prod ∧ True) → SE w p names l c [H] s Q) :
+    SE w p names l c Hs s Q := by
+  have := h Hs.prod ⟨rfl, trivial⟩
+  simpa only [SE, List.prod_cons, List.prod_nil, mul_one] using this
+
+private lemma tp_se_unhide_Hs {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {H : Assn} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hEq : H = Hs.prod ∧ True) (h : SE w p names l c Hs s Q) :
+    SE w p names l c [H] s Q := by
+  simpa only [SE, List.prod_cons, List.prod_nil, mul_one, hEq.1] using h
+
 /-- `refTorsoPhase` meets `refTorsoPhaseSpec`, with the costs of its three calls. -/
 theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP lookupP : ℕ}
     {C : ℕ → ℕ} {C' Kt Ks Kl : ℕ}
@@ -390,6 +409,8 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
   have hScr : refTorsoScrWords d.t.xToV.length d.t.base.capRaw =
       3 * d.t.base.capRaw + 3 * d.t.xToV.length + 1 := rfl
   have hSB3 := (refShallowWordsB_ge d.w (refTorsoBud d.M d.t.xToV.length d.t.base.capRaw)).2.1
+  apply tp_se_hide_Q; intro Qpost hQpost
+  apply tp_se_hide_Hs; intro Hpre hHpre
   sep_step -- pRawA
   sep_step -- pRawB
   sep_step -- pCnt
@@ -397,6 +418,7 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
   sep_step -- pBuf
   sep_step -- pSeen
   sep_step -- hs
+  apply tp_se_unhide_Hs hHpre; clear hHpre
   sep_apply (show Assn.block hp (refTorsoPhaseWords d.M d.w d.t.xToV.length d.t.base.capRaw) = _
     from refTorsoPhase_split hpRawA hpRawB hpCnt hpHead hpBuf hpSeen hhs)
   have hw1 : d.t.xToV.length + 3 * d.t.base.capRaw + 32 < 2 ^ ws := by wr_omega
@@ -425,6 +447,7 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hcap
   subst hcap
   have hw9 : 9 * d.w + 9 < 2 ^ ws := by wr_omega
+  apply tp_se_hide_Hs; intro Hmid hHmid
   sep_step -- bs
   subst hbs
   sep_step -- pBotOrd
@@ -432,6 +455,7 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
   sep_step -- pTop
   sep_step -- pLE
   subst hpDep hpLE
+  apply tp_se_unhide_Hs hHmid; clear hHmid
   obtain ⟨-, hcapB, hcapbb, hcostS, hcostL, hwordL⟩ :=
     refTorsoPhase_bounds hM1 hCM hC'M hGn hGm hKle hmsc hcap4
   have hLWdef : refTorsoLookupWords d.w d.t.xToV.length
@@ -486,6 +510,7 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
   subst hsE
   have hKs := Nat.mul_le_mul_left Ks hcostS
   have hKl := Nat.mul_le_mul_left Kl hcostL
+  rw [hQpost.1]; clear hQpost
   sep_step -- return hpEnd
   sep_exists pOrder, pIsApp, pBagLen, pBag, pEdges, pClState, pLamIdx, pVToX, hp, pOutHdr, G,
     K_orig, D_out.tree.root.1, ms, cap, pOutPar, out, topList, depList, edgesFlat

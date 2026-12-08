@@ -5,6 +5,7 @@ public import MinorDecomp.Wall.StripCutsCrosscapFlatTrans
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crosscap spec for the existing `stripCutsSingle` procedure
@@ -241,142 +242,6 @@ def ccStripCutsSingleSpec (w : ℕ) (C : ℕ → ℕ) : Spec CcStripCutsSingleIn
       flatBlockHitOut outBuf newHp x.S Z Q XQ YQ.reverse *
       Assn.free newHp x.rem
 
-private lemma ccSingle_space_le (C_disk p n m sLen pw txLen r0Len gdLen : ℕ)
-    (hpw : pw ≤ txLen) :
-    let inSz := n + m + sLen + txLen + r0Len + gdLen + 1
-    stripSingleWorkSpace n m sLen pw txLen r0Len p +
-      flatTransHeapSlot C_disk n m sLen p +
-      C_disk * (n + m + sLen + 1) ≤
-      ccStripSingleFactor C_disk p * inSz := by
-  intro inSz
-  wr_set K := (p ^ 3 + 1) * inSz
-  have hws : stripSingleWorkSpace n m sLen pw txLen r0Len p =
-      89 * n + 52 * m + 8 * sLen + 8 * pw + 2 * txLen + 2 * r0Len + 202 * p ^ 3 + 82 := by
-    simp only [stripSingleWorkSpace, flatBlockOutSpace, sc_flatTransWorkSpace_eq,
-      stripScanOutSpace, stripExtractSpace, flatDrawStripSocSpace]; wr_omega
-  have hws_le : stripSingleWorkSpace n m sLen pw txLen r0Len p ≤ 202 * K := by
-    rw [hws]
-    have h1 : 89 * n + 52 * m + 8 * sLen + 8 * pw + 2 * txLen + 2 * r0Len + 82 ≤ 202 * inSz := by
-      dsimp only [inSz]; wr_omega
-    have h2 : 202 * p ^ 3 ≤ 202 * (p ^ 3 * inSz) := by
-      rw [← Nat.mul_assoc]; exact Nat.le_mul_of_pos_right _ (by dsimp only [inSz]; wr_omega)
-    have hK : 202 * K = 202 * (p ^ 3 * inSz) + 202 * inSz := by
-      dsimp only [K]; rw [Nat.add_mul, one_mul, Nat.mul_add]
-    wr_omega
-  have hhp : flatTransHeapSlot C_disk n m sLen p + C_disk * (n + m + sLen + 1) ≤ C_disk * K := by
-    let T := n + m + sLen + 1
-    have h1 : T ≤ inSz := by dsimp only [T, inSz]; wr_omega
-    have h2 : p ^ 3 * (C_disk * T) + C_disk * T = C_disk * ((p ^ 3 + 1) * T) := by ring
-    change p ^ 3 * (C_disk * T) + C_disk * T ≤ C_disk * K
-    rw [h2]; exact Nat.mul_le_mul_left C_disk (Nat.mul_le_mul_left (p ^ 3 + 1) h1)
-  have hsum : stripSingleWorkSpace n m sLen pw txLen r0Len p +
-      flatTransHeapSlot C_disk n m sLen p + C_disk * (n + m + sLen + 1) ≤ (C_disk + 202) * K := by
-    rw [Nat.add_mul]; wr_omega
-  have hfac : (C_disk + 202) * K ≤ ccStripSingleFactor C_disk p * inSz := by
-    dsimp only [ccStripSingleFactor, K]; rw [Nat.mul_assoc]
-    exact Nat.mul_le_mul_right ((p ^ 3 + 1) * inSz)
-      (Nat.add_le_add (Nat.le_mul_of_pos_left C_disk (by decide)) (by norm_num))
-  exact le_trans hsum hfac
-
-private lemma ccSingle_time_le (C_disk p n m sLen txLen r0Len gdLen : ℕ) :
-    let inSz := n + m + sLen + txLen + r0Len + gdLen + 1
-    flatTransFactor C_disk p * (n + m + sLen + txLen + r0Len + 1) +
-      incBuildCost n m + (n + 4 * m) +
-      (360 * gdLen + 80) +
-      stripScanBlocksCost (8 * p ^ 3) n m sLen txLen +
-      (20 * (8 * p ^ 3 + 1) + 40) +
-      (200 * txLen + 200) +
-      stripEmitDrawnCost C_disk n m sLen txLen + 2000 ≤
-      ccStripSingleFactor C_disk p * inSz := by
-  intro inSz
-  wr_set K := (p ^ 3 + 1) * inSz
-  have hB : 1 ≤ inSz := by dsimp only [inSz]; wr_omega
-  have hKpos : 1 ≤ K := Nat.mul_pos (by wr_omega) hB
-  have hinSz_le_K : inSz ≤ K := by
-    have : 1 * inSz ≤ (p ^ 3 + 1) * inSz := Nat.mul_le_mul_right _ (by wr_omega)
-    simpa [K] using this
-  have h1 : flatTransFactor C_disk p * (n + m + sLen + txLen + r0Len + 1) ≤ (2 * C_disk + 300000) * K := by
-    dsimp only [flatTransFactor, K]; rw [Nat.mul_assoc]
-    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by dsimp only [inSz]; wr_omega))
-  have hscan : stripScanBlocksCost (8 * p ^ 3) n m sLen txLen ≤ 30000 * K := by
-    have ha : stripExtractCost n m sLen txLen + 60 * n + 140 ≤ 2700 * inSz := by
-      simp only [stripExtractCost]; dsimp only [inSz]; wr_omega
-    have hb : 8 * p ^ 3 + 1 ≤ 8 * (p ^ 3 + 1) := by wr_omega
-    have hc : (8 * p ^ 3 + 1) * (stripExtractCost n m sLen txLen + 60 * n + 140) ≤ 21600 * K := by
-      calc (8 * p ^ 3 + 1) * (stripExtractCost n m sLen txLen + 60 * n + 140)
-          ≤ 8 * (p ^ 3 + 1) * (2700 * inSz) := Nat.mul_le_mul hb ha
-        _ = 21600 * K := by dsimp only [K]; ring
-    have hd : 120 ≤ 8400 * K := le_trans (by wr_omega) (Nat.le_mul_of_pos_right 8400 hKpos)
-    have hsp : 30000 * K = 21600 * K + 8400 * K := by ring
-    dsimp only [stripScanBlocksCost]; wr_linarith
-  have hemit : stripEmitDrawnCost C_disk n m sLen txLen ≤ (2 * C_disk + 5000) * K := by
-    have hsum : n + m + sLen + sLen + 1 ≤ 2 * inSz := by dsimp only [inSz]; wr_omega
-    have hc : C_disk * (n + m + sLen + sLen + 1) ≤ (2 * C_disk) * inSz := by
-      calc C_disk * (n + m + sLen + sLen + 1) ≤ C_disk * (2 * inSz) := Nat.mul_le_mul_left _ hsum
-        _ = (2 * C_disk) * inSz := by ac_rfl
-    have hlin : stripExtractCost n m sLen txLen + (120 * n + 200 * m + 80 * (sLen + sLen) + 800) + 200 ≤
-        5000 * inSz := by simp only [stripExtractCost]; dsimp only [inSz]; wr_omega
-    have h1' : stripEmitDrawnCost C_disk n m sLen txLen ≤ (2 * C_disk + 5000) * inSz := by
-      rw [Nat.add_mul]; dsimp only [stripEmitDrawnCost, flatDrawStripSocCost]; wr_linarith
-    exact le_trans h1' (Nat.mul_le_mul_left _ hinSz_le_K)
-  have hmisc : incBuildCost n m + (n + 4 * m) + (360 * gdLen + 80) + (20 * (8 * p ^ 3 + 1) + 40) +
-      (200 * txLen + 200) + 2000 ≤ 5000 * K := by
-    have h1' : incBuildCost n m + (n + 4 * m) + (360 * gdLen + 80) + (200 * txLen + 200) + 2000 ≤ 4000 * inSz := by
-      simp only [incBuildCost]; dsimp only [inSz]; wr_omega
-    have h2' : 20 * (8 * p ^ 3 + 1) + 40 ≤ 200 * (p ^ 3 + 1) := by wr_omega
-    have h3' : 200 * (p ^ 3 + 1) ≤ 200 * K := by
-      dsimp only [K]; rw [← Nat.mul_assoc]; exact Nat.le_mul_of_pos_right _ hB
-    have h4' : 4000 * inSz ≤ 4000 * K := Nat.mul_le_mul_left _ hinSz_le_K
-    have hsp : 5000 * K = 4000 * K + 200 * K + 800 * K := by ring
-    wr_linarith
-  have hsum : (2 * C_disk + 300000) * K + 30000 * K + (2 * C_disk + 5000) * K + 5000 * K =
-      (4 * C_disk + 340000) * K := by ring
-  have hfac : (4 * C_disk + 340000) * K ≤ ccStripSingleFactor C_disk p * inSz := by
-    dsimp only [ccStripSingleFactor, K]; rw [Nat.mul_assoc]
-    exact Nat.mul_le_mul_right ((p ^ 3 + 1) * inSz)
-      (Nat.add_le_add (Nat.mul_le_mul_right C_disk (by decide)) (by norm_num))
-  wr_linarith
-
-private lemma ccSingle_ws_split (curHp n m sLen pw txLen r0Len p : ℕ) :
-    let a1 := curHp + txLen
-    let a2 := a1 + flatBlockOutSpace n m sLen
-    let a3 := a2 + flatTransWorkSpace n m sLen pw txLen r0Len p
-    let a4 := a3 + (n + 1 + 4 * m)
-    let a5 := a4 + n
-    let a6 := a5 + (8 * p ^ 3 + 1)
-    let a7 := a6 + stripScanOutSpace n m sLen
-    let a8 := a7 + stripExtractSpace n m
-    let a9 := a8 + flatDrawStripSocSpace n m sLen sLen
-    Assn.free curHp (stripSingleWorkSpace n m sLen pw txLen r0Len p) =
-      Assn.free curHp txLen *
-      Assn.free a1 (flatBlockOutSpace n m sLen) *
-      Assn.free a2 (flatTransWorkSpace n m sLen pw txLen r0Len p) *
-      Assn.free a3 (n + 1 + 4 * m) *
-      Assn.free a4 n *
-      Assn.free a5 (8 * p ^ 3 + 1) *
-      Assn.free a6 (stripScanOutSpace n m sLen) *
-      Assn.free a7 (stripExtractSpace n m) *
-      Assn.free a8 (flatDrawStripSocSpace n m sLen sLen) *
-      Assn.free a9 4 := by
-  dsimp only
-  simp only [stripSingleWorkSpace]
-  rw [sc_free_split, sc_free_split, sc_free_split, sc_free_split, sc_free_split,
-      sc_free_split, sc_free_split, sc_free_split, sc_free_split]
-  simp only [← Nat.add_assoc]
-
-private structure CcBoxSingleProcs (w C_disk : ℕ) (prog : Program)
-    (findFlatP incBuildP markAllVertsP scanBlocksP guardScanP extractTxP emitDrawnP : ℕ) : Prop where
-  hft : Meets w prog findFlatP ((ccStripFlatTransSpec w C_disk).withCost fun x _ =>
-    flatTransFactor C_disk x.p * (x.S.size + x.P.encode.length + (x.C ⟨0, x.hs⟩).verts.length + 1))
-  hinc : Meets w prog incBuildP ((incBuildSpec w).withCost fun x _ => incBuildCost x.1.n x.1.m)
-  hmv : Meets w prog markAllVertsP ((flatMarkAllPathsVertsSpec w).withCost fun x _ => 360 * x.1.encode.length + 80)
-  hscan : Meets w prog scanBlocksP ((stripScanGuardBlocksSpec w).withCost fun x _ =>
-    stripScanBlocksCost x.zCnt x.S.graph.n x.S.graph.m x.sLen x.Qall_orig.encode.length)
-  hgsc : Meets w prog guardScanP ((stripGuardScanSpec w).withCost fun marks _ => 20 * marks.length + 40)
-  hext : Meets w prog extractTxP ((flatExtractTxSliceSpec w).withCost fun x _ => 200 * x.1.encode.length + 200)
-  hemit : Meets w prog emitDrawnP ((stripEmitDrawnSubstripSpec w C_disk).withCost fun x _ =>
-    stripEmitDrawnCost C_disk x.S.graph.n x.S.graph.m x.sLen x.P.encode.length)
-
 private lemma ccSingle_anti_Yrev {Qall_orig : Transaction} {Yall : List ℕ}
     (hYall_nd : Yall.Nodup)
     (hends : ∀ i : Fin Qall_orig.paths.length, Qall_orig.paths[i].last ∈ Yall)
@@ -586,97 +451,6 @@ private lemma ccSingle_build_post {x : CcStripCutsSingleInput} (hPre : CcStripCu
       fun q hq => (hQall_props q (hsublist.subset hq)).2.2.2,
       hPlQ_flip, hIsoQ_flip⟩, hSflip_sLen.symm, hXYndQ, hFlatQ_flip⟩⟩⟩
 
-private lemma ccSingle_setup {w C_disk : ℕ} {CFac : ℕ → ℕ} {x : CcStripCutsSingleInput}
-    {g sp xp yp tx r0Ptr mci gd mzOut qOut outBuf curHp : ℕ}
-    (hSpace : ∀ p n m sLen pw txLen r0Len gdLen, pw ≤ txLen →
-      stripSingleWorkSpace n m sLen pw txLen r0Len p +
-        flatTransHeapSlot C_disk n m sLen p + C_disk * (n + m + sLen + 1) ≤
-        CFac p * (n + m + sLen + txLen + r0Len + gdLen + 1))
-    (hPre : CcStripCutsSinglePre x)
-    (hFit : CcStripCutsSingleFit w CFac x g sp xp yp tx r0Ptr mci gd mzOut qOut outBuf curHp) :
-    let n := x.S.graph.n
-    let m := x.S.graph.m
-    let sLen := x.S.sites.length
-    let pw := x.P.paths.length
-    let txLen := x.P.encode.length
-    let r0Len := (x.C ⟨0, by simp [lemma106L]⟩).verts.length
-    let inSz := stripSingleInputSize x.S x.P r0Len x.guards
-    x.p * x.p < 2 ^ w ∧ x.p ^ 3 < 2 ^ w ∧
-    (8 * x.p ^ 3 + 1) * x.nTarget + 1 < 2 ^ w ∧
-    2000 < 2 ^ w ∧
-    stripSingleWorkSpace n m sLen pw txLen r0Len x.p +
-      flatTransHeapSlot C_disk n m sLen x.p + C_disk * (n + m + sLen + 1) ≤
-      CFac x.p * inSz ∧
-    curHp + (89 * n + 52 * m + 8 * sLen + 8 * pw + 2 * txLen + 2 * r0Len +
-      202 * x.p ^ 3 + 82) < 2 ^ w := by
-  obtain ⟨_, _, hp5, hn2, _, hord, _, _, _, _, _, _, _⟩ := hPre.holds
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, hhpfit, hpwfit, _⟩ := hFit.holds
-  have hpw_le_tx : x.P.paths.length ≤ x.P.encode.length := sc_tx_paths_le_encode x.P
-  have hp3_eq : x.p ^ 3 = x.p * x.p * x.p := by simp [pow_succ]
-  have hp3_pos : 125 ≤ x.p ^ 3 := sc_p3_pos hp5
-  have hz_ord : 97 * x.p ^ 3 * ((8 * x.p ^ 3 + 1) * x.nTarget + 40) ≤ x.P.paths.length := by
-    have h1 := sc_lemma106_order_bound (p := x.p) (n := x.nTarget) (f := 1) hn2 (by wr_omega)
-    dsimp only [lemma106B] at h1
-    have h2 : 97 * x.p ^ 3 * ((8 * x.p ^ 3 + 1) * x.nTarget + 40) ≤
-        97 * x.p ^ 3 * ((1 * (8 * x.p ^ 3) + 1) * x.nTarget + 1 * (8 * x.p ^ 3) + 40) :=
-      Nat.mul_le_mul_left _ (by rw [one_mul]; wr_omega)
-    exact le_trans (le_trans h2 h1) hord
-  have hw'_le_pw : (8 * x.p ^ 3 + 1) * x.nTarget ≤ x.P.paths.length := by
-    have h1 : 1 * ((8 * x.p ^ 3 + 1) * x.nTarget) ≤
-        97 * x.p ^ 3 * ((8 * x.p ^ 3 + 1) * x.nTarget + 40) :=
-      Nat.mul_le_mul (by wr_omega) (by wr_omega)
-    wr_omega
-  have hp3_lt_w : x.p ^ 3 < 2 ^ w := by
-    have : x.p ^ 3 * 1 ≤ (8 * x.p ^ 3 + 1) * x.nTarget := Nat.mul_le_mul (by wr_omega) (by wr_omega)
-    wr_omega
-  have hp2_lt_w : x.p * x.p < 2 ^ w := by
-    have : x.p * x.p ≤ x.p * x.p * x.p := Nat.le_mul_of_pos_right _ (by wr_omega)
-    wr_omega
-  have hsp_le := hSpace x.p x.S.graph.n x.S.graph.m x.S.sites.length
-    x.P.paths.length x.P.encode.length (x.C ⟨0, by simp [lemma106L]⟩).verts.length
-    x.guards.encode.length hpw_le_tx
-  have hws_eq : stripSingleWorkSpace x.S.graph.n x.S.graph.m x.S.sites.length x.P.paths.length
-      x.P.encode.length (x.C ⟨0, by simp [lemma106L]⟩).verts.length x.p =
-      89 * x.S.graph.n + 52 * x.S.graph.m + 8 * x.S.sites.length + 8 * x.P.paths.length +
-      2 * x.P.encode.length + 2 * (x.C ⟨0, by simp [lemma106L]⟩).verts.length +
-      202 * x.p ^ 3 + 82 := by
-    simp only [stripSingleWorkSpace, flatBlockOutSpace, sc_flatTransWorkSpace_eq,
-      stripScanOutSpace, stripExtractSpace, flatDrawStripSocSpace]; wr_omega
-  have hws_lt : curHp + (89 * x.S.graph.n + 52 * x.S.graph.m + 8 * x.S.sites.length +
-      8 * x.P.paths.length + 2 * x.P.encode.length +
-      2 * (x.C ⟨0, by simp [lemma106L]⟩).verts.length + 202 * x.p ^ 3 + 82) < 2 ^ w := by
-    dsimp only [stripSingleInputSize] at hhpfit hsp_le; wr_omega
-  exact ⟨hp2_lt_w, hp3_lt_w, by wr_omega, by wr_omega, hsp_le, hws_lt⟩
-
-private lemma ccSingle_ptr_bounds {w curHp outAll ftWs incBuf mG blkHit scrOut extWs drawWs hdr
-    n m sLen pw txLen r0Len p : ℕ}
-    (h1 : outAll = curHp + txLen)
-    (h2 : ftWs = outAll + 8 + 2 * sLen + 2 * n + 2 * m)
-    (h3 : incBuf = ftWs + 75 * n + 38 * m + 2 * sLen + 8 * pw + txLen + 2 * r0Len + 194 * p ^ 3 + 51)
-    (h4 : mG = incBuf + n + 1 + 4 * m)
-    (h5 : blkHit = mG + n)
-    (h6 : scrOut = blkHit + 8 * p ^ 3 + 1)
-    (h7 : extWs = scrOut + 2 * sLen + 2 + n + m)
-    (h8 : drawWs = extWs + 8 * n + 3 * m + 10)
-    (h9 : hdr = drawWs + n + 4 * m + 2 * sLen + 5)
-    (hws : curHp + (89 * n + 52 * m + 8 * sLen + 8 * pw + 2 * txLen + 2 * r0Len + 202 * p ^ 3 + 82) < 2 ^ w) :
-    curHp + txLen < 2 ^ w ∧
-    outAll + flatBlockOutSpace n m sLen < 2 ^ w ∧
-    ftWs + flatTransWorkSpace n m sLen pw txLen r0Len p < 2 ^ w ∧
-    incBuf + (n + 1 + (m + m) + (m + m) + 0) < 2 ^ w ∧
-    incBuf + n + 1 < 2 ^ w ∧
-    incBuf + n + 1 + (m + m) < 2 ^ w ∧
-    outAll + 8 + sLen < 2 ^ w ∧
-    outAll + 8 + sLen + sLen < 2 ^ w ∧
-    mG + n < 2 ^ w ∧
-    blkHit + (8 * p ^ 3 + 1) < 2 ^ w ∧
-    scrOut + stripScanOutSpace n m sLen < 2 ^ w ∧
-    extWs + stripExtractSpace n m < 2 ^ w ∧
-    drawWs + flatDrawStripSocSpace n m sLen sLen < 2 ^ w ∧
-    hdr + 4 < 2 ^ w := by
-  simp only [flatBlockOutSpace, sc_flatTransWorkSpace_eq, stripScanOutSpace, stripExtractSpace,
-    flatDrawStripSocSpace]; wr_omega
-
 private lemma ccSingle_ftPre {x : CcStripCutsSingleInput} (hPre : CcStripCutsSinglePre x) (rem : ℕ) :
     CcFlatTransPre ⟨⟨⟨x.S, x.R, x.T, x.hR, x.arcChoice, lemma106L x.p, by simp [lemma106L],
       x.C, x.hN, x.P, x.X, x.Y, x.D⟩, x.p, (8 * x.p ^ 3 + 1) * x.nTarget, x.M_CI0⟩, rem⟩ := by
@@ -805,15 +579,9 @@ private lemma ccSingle_exZero {x : CcStripCutsSingleInput} (hPre : CcStripCutsSi
   · rw [Nat.add_sub_cancel_left] at hvSt
     exact hb_miss gd hgd v hvgd hvSt
 
-private instance ccSingle_affine_block {a n : ℕ} : Affine (Assn.block a n) :=
-  ⟨Assn.noDebt_block a n⟩
-
-private instance ccSingle_affine_adj {o e n : ℕ} {adj : ℕ → List ℕ} : Affine (Assn.adj o e n adj) :=
-  ⟨by unfold Assn.adj; exact (Assn.noDebt_list _ _).mul (Assn.noDebt_list _ _)⟩
-
-set_option maxHeartbeats 1200000 in
 /-- The **existing** `stripCutsSingle` Word-RAM procedure satisfies `ccStripCutsSingleSpec`
-when called with `sp := letterFlipSites S.sites X Y` and `yp := Y.reverse`. -/
+when called with `sp := letterFlipSites S.sites X Y` and `yp := Y.reverse`, deduced directly
+from the unified verification `stripCutsSingle_meets_core`. -/
 theorem ccStripCutsSingle_meets {w C_disk : ℕ} {prog : Program}
     {f findFlatP incBuildP markAllVertsP scanBlocksP guardScanP extractTxP emitDrawnP : ℕ}
     (hp : prog.procs[f]? = some (stripCutsSingle findFlatP incBuildP markAllVertsP scanBlocksP
@@ -829,278 +597,75 @@ theorem ccStripCutsSingle_meets {w C_disk : ℕ} {prog : Program}
     (hemit : Meets w prog emitDrawnP ((stripEmitDrawnSubstripSpec w C_disk).withCost fun x _ =>
       stripEmitDrawnCost C_disk x.S.graph.n x.S.graph.m x.sLen x.P.encode.length)) :
     Meets w prog f (ccStripCutsSingleSpec w (ccStripSingleFactor C_disk)) := by
-  have hbox : CcBoxSingleProcs w C_disk prog findFlatP incBuildP markAllVertsP scanBlocksP
-      guardScanP extractTxP emitDrawnP := ⟨hft, hinc, hmv, hscan, hgsc, hext, hemit⟩
-  clear hft hinc hmv hscan hgsc hext hemit
-  sep_enter ⟨S, R, T, hR, arcChoice, p, nTarget, C, hN, P, X, Y, D, guards, M_CI0, rem⟩ with hPre hFit
-  obtain ⟨hp2_lt_w, hp3_lt_w, hw'_lt_w, hw3, hsp_le', hhp_ws_exp⟩ :=
-    ccSingle_setup (ccSingle_space_le C_disk) hPre hFit
-  dsimp only at hp2_lt_w hp3_lt_w hw'_lt_w hw3 hsp_le' hhp_ws_exp
-  have hGenc_len : S.graph.encode.length = 2 + (S.graph.m + S.graph.m) := sc_graph_encode_len S.graph
-  have hG0 : S.graph.encode[0]'(by wr_omega) = S.graph.n := rfl
-  have hG1 : S.graph.encode[1]'(by wr_omega) = S.graph.m := rfl
-  have htx_pos : 0 < P.encode.length := by simp [Transaction.encode]
-  have htx0 : P.encode[0]'htx_pos = P.paths.length := rfl
-  have hp3_eq : p ^ 3 = p * p * p := by simp [pow_succ]
-  have hp3_mul_lt : p * p * p < 2 ^ w := by rw [← hp3_eq]; exact hp3_lt_w
-  sep_step; rw [hG0] at hn; subst hn
-  sep_step; rw [hG1] at hm; subst hm
-  sep_step; rw [htx0] at hpw; subst hpw
-  sep_step
-  have hp3_1_eq : p3 = p ^ 3 := by rw [hp3_eq, hp3]
-  subst hp3_1_eq
-  sep_step; subst hzCnt
-  sep_step; subst hwPrime
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  let n := S.graph.n
-  let m := S.graph.m
-  let sLen := S.sites.length
-  let pw := P.paths.length
-  let txLen := P.encode.length
-  let r0Len := (C ⟨0, by simp [lemma106L]⟩).verts.length
-  let gdLen := guards.encode.length
-  obtain ⟨extraHp, hextraHp⟩ := Nat.exists_eq_add_of_le hsp_le'
-  have hfree_total : ccStripSingleFactor C_disk p * stripSingleInputSize S P r0Len guards + rem =
-      stripSingleWorkSpace n m sLen pw txLen r0Len p +
-      (flatTransHeapSlot C_disk n m sLen p + (C_disk * (n + m + sLen + 1) + (extraHp + rem))) := by
-    dsimp only [n, m, sLen, pw, txLen, r0Len]; wr_linarith only [hextraHp]
-  sep_apply (congrArg (Assn.free curHp) hfree_total)
-  sep_apply sc_free_split curHp (stripSingleWorkSpace n m sLen pw txLen r0Len p) _
-  sep_apply ccSingle_ws_split curHp n m sLen pw txLen r0Len p
-  have e_outAll : curHp + txLen = outAll := by dsimp only [txLen]; wr_linarith only [houtAll]
-  have e_ftWs : outAll + flatBlockOutSpace n m sLen = ftWs := by
-    simp only [flatBlockOutSpace, n, m, sLen]; wr_linarith only [hftWs]
-  have e_incBuf : ftWs + flatTransWorkSpace n m sLen pw txLen r0Len p = incBuf := by
-    simp only [sc_flatTransWorkSpace_eq, n, m, sLen, pw, txLen, r0Len]; wr_linarith only [hincBuf]
-  have e_mG : incBuf + (n + 1 + 4 * m) = mG := by dsimp only [n, m]; wr_linarith only [hmG]
-  have e_blkHit : mG + n = blkHit := by dsimp only [n]; wr_linarith only [hblkHit]
-  have e_scrOut : blkHit + (8 * p ^ 3 + 1) = scrOut := by wr_linarith only [hscrOut]
-  have e_extWs : scrOut + stripScanOutSpace n m sLen = extWs := by
-    simp only [stripScanOutSpace, n, m, sLen]; wr_linarith only [hextWs]
-  have e_drawWs : extWs + stripExtractSpace n m = drawWs := by
-    simp only [stripExtractSpace, n, m]; wr_linarith only [hdrawWs]
-  have e_hdr : drawWs + flatDrawStripSocSpace n m sLen sLen = hdr := by
-    simp only [flatDrawStripSocSpace, n, m, sLen]; wr_linarith only [hhdr]
-  have e_hp0 : curHp + stripSingleWorkSpace n m sLen pw txLen r0Len p = hdr + 4 := by
-    simp only [stripSingleWorkSpace, flatBlockOutSpace, sc_flatTransWorkSpace_eq,
-      stripScanOutSpace, stripExtractSpace, flatDrawStripSocSpace, n, m, sLen, pw, txLen, r0Len]
-    wr_linarith only [houtAll, hftWs, hincBuf, hmG, hblkHit, hscrOut, hextWs, hdrawWs, hhdr]
-  rw [e_outAll, e_ftWs, e_incBuf, e_mG, e_blkHit, e_scrOut, e_extWs, e_drawWs, e_hdr, e_hp0]
-  clear e_outAll e_ftWs e_incBuf e_mG e_blkHit e_scrOut e_extWs e_drawWs e_hdr
-  sep_apply (sc_free_le_block outAll (flatBlockOutSpace n m sLen))
-  sep_apply (sc_free_le_block blkHit (8 * p ^ 3 + 1))
-  sep_apply (sc_free_le_block scrOut (stripScanOutSpace n m sLen))
-  sep_apply (sc_free_le_block extWs (stripExtractSpace n m))
-  sep_apply (sc_free_le_block hdr 4)
-  obtain ⟨hgfit, hspfit, hxpfit, hypfit, htxfit, hr0fit, hmcifit, hgdfit, hmzfit, hqoutfit,
-    houtfit, hhpfit, hpwfit, _⟩ := hFit.holds
-  dsimp only at hgfit hspfit hxpfit hypfit htxfit hr0fit hmcifit hgdfit hmzfit hqoutfit
-  dsimp only at houtfit hhpfit hpwfit
-  clear hFit
-  -- 1. `findFlatP`
-  obtain ⟨hqall_fit, houtAll_fit, hftWs_fit, hinc_fit, hdeg_fit, hadj_fit, hxall_max_fit,
-    hyall_max_fit, hmG_fit, hblk_max_fit, hscr_fit, hextWs_fit, hdrawWs_fit, hhdr_fit⟩ :=
-    ccSingle_ptr_bounds houtAll hftWs hincBuf hmG hblkHit hscrOut hextWs hdrawWs hhdr hhp_ws_exp
-  have hhp0_fit : (hdr + 4) + flatTransHeapSlot C_disk S.graph.n S.graph.m S.sites.length p +
-      (C_disk * (S.graph.n + S.graph.m + S.sites.length + 1) + (extraHp + rem)) < 2 ^ w := by
-    dsimp only [n, m, sLen, pw, txLen, r0Len] at e_hp0 hfree_total
-    wr_linarith only [hhpfit, e_hp0, hfree_total]
-  have hw1 : 1 < 2 ^ w := Nat.lt_trans (by decide) hw3
-  let ftIn : CcFlatTransInput :=
-    ⟨⟨⟨S, R, T, hR, arcChoice, lemma106L p, by simp [lemma106L], C, hN, P, X, Y, D⟩,
-      p, (8 * p ^ 3 + 1) * nTarget, M_CI0⟩,
-      C_disk * (S.graph.n + S.graph.m + S.sites.length + 1) + (extraHp + rem)⟩
-  have hFTPre : CcFlatTransPre ftIn := ccSingle_ftPre hPre _
-  have hft := hbox.hft
-  sep_step from ftIn with hFTPost hhp1_le
-  clear hft hFTPre houtAll_fit hftWs_fit hhp0_fit
-  wr_set Z : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
-  have hQall_len : Q_orig.paths.length = (8 * p ^ 3 + 1) * nTarget := hFTPost.holds.2.2.2.1
-  have hQall_enc : Q_orig.encode.length ≤ P.encode.length := hFTPost.holds.2.2.2.2.1
-  -- 2. `incBuildP(g, incBuf)`
-  have hGvalid : S.graph.IsValid := hPre.holds.1.1
-  have hinc_free : Assn.free incBuf (n + 1 + 4 * m) =
-      Assn.free incBuf (S.graph.n + 1 + (S.graph.m + S.graph.m) + (S.graph.m + S.graph.m) + 0) :=
-    congrArg (Assn.free incBuf) (by dsimp only [n, m]; wr_omega)
-  sep_apply hinc_free
-  have hinc := hbox.hinc
-  unfold incBuildSpec incAssn Assn.tank at hinc
-  sep_step from (S.graph, 0)
-  clear hinc hinc_fit hGvalid
-  have hinc0 : Assn.free (incBuf + (S.graph.n + 1 + (S.graph.m + S.graph.m) + (S.graph.m + S.graph.m))) 0 = 1 := by
-    simp [Assn.free]
-  sep_apply hinc0
-  -- 3. `markAllVertsP(gd, mG, hdr)`
-  have hmG_init : Assn.free mG n = Assn.list mG (List.replicate S.graph.n 0) := rfl
-  sep_apply hmG_init
-  have hgd_lt : ∀ q ∈ guards.paths, ∀ v ∈ q.verts, v < (List.replicate S.graph.n 0).length := fun q hq v hv => by
-    rw [List.length_replicate]; exact (hPre.holds.2.2.2.2.2.2.2.1 q hq).1.2.2.2.1 v hv
-  have hmv := hbox.hmv
-  sep_step from (guards, List.replicate S.graph.n 0)
-  clear hmv hgd_lt
-  wr_set M_G := flatMarkPathsVerts guards.paths (List.replicate S.graph.n 0)
-  -- 4. Extract `(XQ, YQ.reverse)` boundary arrays from `outAll`
-  sep_apply (flatBlockHitOut_to_banks_gc outAll hp1 S Z (canonicalLiftTx S.graph Z Q_orig) XQ YQ.reverse)
-  sep_step
-  sep_step
-  sep_step
-  sep_step
-  -- 5. `scanBlocksP` on `Sflip := letterFlipSociety S X Y`
-  let Sflip := letterFlipSociety S X Y
-  have hFTPost0 : CcFlatTransPost ⟨⟨⟨S, R, T, hR, arcChoice, lemma106L p, by simp [lemma106L],
-      C, hN, P, X, Y, D⟩, p, (8 * p ^ 3 + 1) * nTarget, M_CI0⟩, 0⟩ M_Z Q_orig XQ YQ := ⟨hFTPost.holds⟩
-  let scanIn : ScanGuardBlocksInput := ⟨Sflip, Z, XQ, YQ.reverse, Q_orig, M_Z, M_G, nTarget, 8 * p ^ 3, S.sites.length⟩
-  have hScanPre : ScanGuardBlocksPre scanIn := ccSingle_scanPre hPre hFTPost0
-  have hXQ_le : XQ.length ≤ S.sites.length := hScanPre.holds.2.2.2.2.2.2.2.1
-  have hYQrev_le : YQ.reverse.length ≤ S.sites.length := hScanPre.holds.2.2.2.2.2.2.2.2.1
-  have hxall_fit : (outAll + 8) + XQ.length < 2 ^ w :=
-    Nat.lt_of_le_of_lt (Nat.add_le_add_left hXQ_le _) hxall_max_fit
-  have hyall_fit : yallPtr + YQ.reverse.length < 2 ^ w := by
-    rw [hyallPtr]; exact Nat.lt_of_le_of_lt (Nat.add_le_add_left hYQrev_le _) hyall_max_fit
-  have hqorig_fit : curHp + Q_orig.encode.length < 2 ^ w :=
-    Nat.lt_of_le_of_lt (Nat.add_le_add_left hQall_enc _) hqall_fit
-  have hqall_len_fit : Q_orig.paths.length + 1 < 2 ^ w := by rw [hQall_len]; exact hw'_lt_w
-  have hzCnt_fit : 8 * p ^ 3 + 1 < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hblk_max_fit
-  have hScanFit : ScanGuardBlocksFit w scanIn g incBuf (incBuf + S.graph.n + 1) (outAll + 8) yallPtr
-      curHp mzOut mG blkHit scrOut extWs :=
-    ⟨⟨hgfit, hdeg_fit, hadj_fit, hxall_fit, hyall_fit, hqorig_fit, hmzfit, hmG_fit,
-      hblk_max_fit, hscr_fit, hextWs_fit, hqall_len_fit, hzCnt_fit, hw1⟩⟩
-  have hg_scan : Assn.list g S.graph.encode = Assn.list g scanIn.S.graph.encode := rfl
-  have hadj_scan : Assn.adj incBuf (incBuf + S.graph.n + 1) S.graph.n (incNbrList S.graph) =
-      Assn.adj incBuf (incBuf + S.graph.n + 1) scanIn.S.graph.n (incNbrList scanIn.S.graph) := rfl
-  have hscr_scan : Assn.block scrOut (stripScanOutSpace n m sLen) =
-      Assn.block scrOut (stripScanOutSpace scanIn.S.graph.n scanIn.S.graph.m scanIn.sLen) := rfl
-  have hext_scan : Assn.block extWs (stripExtractSpace n m) =
-      Assn.block extWs (stripExtractSpace scanIn.S.graph.n scanIn.S.graph.m) := rfl
-  sep_apply hg_scan
-  sep_apply hadj_scan
-  sep_apply hscr_scan
-  sep_apply hext_scan
-  have hscan := hbox.hscan
-  sep_step from scanIn with _ hScanPost
-  sep_apply hg_scan.symm
-  sep_apply hadj_scan.symm
-  sep_apply hext_scan.symm
-  clear hscan hScanFit hScanPre hmG_fit hscr_fit hqall_len_fit hzCnt_fit
-  -- 6. `guardScanP(blkHit, zCnt + 1)`
-  have hMarks_len : marks.length = 8 * p ^ 3 + 1 := hScanPost.holds.1
-  have hExZero : ∃ j < marks.length, marks.getD j 0 = 0 := ccSingle_exZero hPre hFTPost0 hScanPost
-  have hblk_fit : blkHit + marks.length < 2 ^ w := by rw [hMarks_len]; exact hblk_max_fit
-  have hgsc := hbox.hgsc
-  sep_step from marks with _ hwin_lt hwin_zero _
-  clear hgsc hExZero hblk_fit hblk_max_fit
-  have hwinHi_le : winB * nTarget + nTarget ≤ Q_orig.paths.length := by
-    have h1 : (winB + 1) * nTarget ≤ (8 * p ^ 3 + 1) * nTarget :=
-      Nat.mul_le_mul_right _ (by rw [← hMarks_len]; exact hwin_lt)
-    rw [Nat.add_mul, one_mul, ← hQall_len] at h1; exact h1
-  have hwinHi_lt : winB * nTarget + nTarget < 2 ^ w :=
-    Nat.lt_of_le_of_lt hwinHi_le (by rw [hQall_len]; exact Nat.lt_of_succ_lt hw'_lt_w)
-  have hwinLo_lt : winB * nTarget < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hwinHi_lt
-  -- 7. `winLo := winB * nTarget`; `winHi := winLo + nTarget`; `extractTxP`
-  sep_step
-  sep_step; subst hwinHi
-  have hqOut_init : Assn.free qOut P.encode.length = Assn.list qOut (List.replicate P.encode.length 0) := rfl
-  sep_apply hqOut_init
-  have hqorig_le_rep : Q_orig.encode.length ≤ (List.replicate P.encode.length 0).length := by simp [hQall_enc]
-  have hqout_rep_fit : qOut + (List.replicate P.encode.length 0).length < 2 ^ w := by simp [hqoutfit]
-  have hext := hbox.hext
-  sep_step from (Q_orig, winB * nTarget, winB * nTarget + nTarget, List.replicate P.encode.length 0)
-  clear hext hqorig_le_rep hqout_rep_fit hhdr_fit
-  -- 8. `emitDrawnP` on `Sflip`
-  obtain ⟨hYQrev_win, hFinalPost, hEmitPre0⟩ := ccSingle_build_post hPre hFTPost0 hScanPost hwin_lt hwin_zero
-  clear hFTPost0 hScanPost
-  let emitIn : EmitSubstripInput :=
-    ⟨⟨Sflip, Z, XQ, YQ.reverse, Q_orig, winB * nTarget, winB * nTarget + nTarget, M_Z, S.sites.length⟩, extraHp + rem⟩
-  have hEmitPre : EmitSubstripPre emitIn := ⟨hEmitPre0.holds⟩
-  have hhp1_emit_fit : hp1 + C_disk * (Sflip.graph.n + Sflip.graph.m + S.sites.length + 1) + (extraHp + rem) < 2 ^ w := by
-    have h1 : hp1 + C_disk * (S.graph.n + S.graph.m + S.sites.length + 1) + (extraHp + rem) ≤
-        (hdr + 4) + flatTransHeapSlot C_disk S.graph.n S.graph.m S.sites.length p +
-        C_disk * (S.graph.n + S.graph.m + S.sites.length + 1) + (extraHp + rem) :=
-      Nat.add_le_add_right (Nat.add_le_add_right hhp1_le _) _
-    have h2 : (hdr + 4) + flatTransHeapSlot C_disk S.graph.n S.graph.m S.sites.length p +
-        C_disk * (S.graph.n + S.graph.m + S.sites.length + 1) + (extraHp + rem) =
-        curHp + ccStripSingleFactor C_disk p * stripSingleInputSize S P r0Len guards + rem := by
-      dsimp only [n, m, sLen, pw, txLen, r0Len] at e_hp0 hfree_total
-      wr_linarith only [e_hp0, hfree_total]
-    rw [h2] at h1
-    exact Nat.lt_of_le_of_lt h1 hhpfit
-  have hEmitFit : EmitSubstripFit w C_disk emitIn g incBuf (incBuf + Sflip.graph.n + 1) (outAll + 8) yallPtr
-      curHp mzOut outBuf extWs drawWs hp1 :=
-    ⟨⟨hgfit, hdeg_fit, hadj_fit, hxall_fit, hyall_fit, hqorig_fit, hmzfit, houtfit,
-      hextWs_fit, hdrawWs_fit, hhp1_emit_fit, hw1⟩⟩
-  have hg_emit : Assn.list g S.graph.encode = Assn.list g emitIn.S.graph.encode := rfl
-  have hadj_emit : Assn.adj incBuf (incBuf + S.graph.n + 1) S.graph.n (incNbrList S.graph) =
-      Assn.adj incBuf (incBuf + S.graph.n + 1) emitIn.S.graph.n (incNbrList emitIn.S.graph) := rfl
-  have hout_emit : Assn.block outBuf (flatBlockOutSpace n m sLen) =
-      Assn.block outBuf (flatBlockOutSpace emitIn.S.graph.n emitIn.S.graph.m emitIn.sLen) := rfl
-  have hext_emit : Assn.block extWs (stripExtractSpace n m) =
-      Assn.block extWs (stripExtractSpace emitIn.S.graph.n emitIn.S.graph.m) := rfl
-  have hdraw_emit : Assn.free drawWs (flatDrawStripSocSpace n m sLen sLen) =
-      Assn.free drawWs (flatDrawStripSocSpace emitIn.S.graph.n emitIn.S.graph.m emitIn.sLen emitIn.sLen) := rfl
-  have hfree_emit : Assn.free hp1 (C_disk * (S.graph.n + S.graph.m + S.sites.length + 1) + (extraHp + rem)) =
-      Assn.free hp1 (C_disk * (emitIn.S.graph.n + emitIn.S.graph.m + emitIn.sLen + 1) + emitIn.rem) := rfl
-  sep_apply hg_emit
-  sep_apply hadj_emit
-  sep_apply hout_emit
-  sep_apply hext_emit
-  sep_apply hdraw_emit
-  sep_apply hfree_emit
-  have hemit := hbox.hemit
-  sep_step from emitIn with _ hnewHp_le
-  sep_apply hg_emit.symm
-  clear hemit hbox hEmitFit hEmitPre hEmitPre0 hdeg_fit hadj_fit hxall_fit hyall_fit hqorig_fit
-    hextWs_fit hdrawWs_fit hhp1_emit_fit hqall_fit hxall_max_fit hyall_max_fit
-  -- Rewrite `flatBlockHitOut` back from `Sflip` + `YQrev` to `S` + `YQ.reverse`
-  let Q_win_orig : Transaction := ⟨(Q_orig.paths.drop (winB * nTarget)).take (winB * nTarget + nTarget - winB * nTarget)⟩
-  let PloW := Q_orig.paths.getD (winB * nTarget) ⟨[], []⟩
-  let PhiW := Q_orig.paths.getD (winB * nTarget + nTarget - 1) ⟨[], []⟩
-  let XQW := subSlice XQ (XQ.idxOf PloW.first) (XQ.idxOf PhiW.first)
-  let YQW := subSlice YQ (YQ.idxOf PloW.last) (YQ.idxOf PhiW.last)
-  have hhit_rw : flatBlockHitOut outBuf newHp emitIn.S Z (canonicalLiftTx emitIn.S.graph Z Q_win_orig) XQW
-        (subSlice YQ.reverse (YQ.reverse.idxOf PhiW.last) (YQ.reverse.idxOf PloW.last)) =
-      flatBlockHitOut outBuf newHp S Z (canonicalLiftTx S.graph Z Q_win_orig) XQW YQW.reverse := by
-    rw [hYQrev_win]
-    exact ccStrip_flatBlockHitOut_flip_eq hPre.holds.1 hPre.holds.2.2.2.2.1.1.2.2.1
-      hPre.holds.2.2.2.2.1.1.2.2.2.1 hPre.holds.2.2.2.2.1.1.2.2.2.2.1 _ _ _
-  sep_apply hhit_rw
-  have hqtail_blk : Assn.list (qOut + Q_win_orig.encode.length)
-      ((List.replicate txLen 0).drop Q_win_orig.encode.length) ≤
-      Assn.block (qOut + Q_win_orig.encode.length) (txLen - Q_win_orig.encode.length) :=
-    Assn.list_le_block (by simp)
-  sep_apply hqtail_blk
-  have hfree_drop : Assn.free newHp (extraHp + rem) =
-      Assn.free newHp rem * Assn.free (newHp + rem) extraHp := by
-    rw [Nat.add_comm, sc_free_split]
-  sep_apply hfree_drop
-  have hnewHp_bound : newHp ≤ curHp + ccStripSingleFactor C_disk p * stripSingleInputSize S P r0Len guards := by
-    have h1 : newHp ≤ (hdr + 4) + flatTransHeapSlot C_disk n m sLen p + C_disk * (n + m + sLen + 1) :=
-      le_trans hnewHp_le (Nat.add_le_add_right hhp1_le _)
-    rw [← e_hp0, Nat.add_assoc, Nat.add_assoc] at h1
-    exact le_trans h1 (Nat.add_le_add_left (by simpa [Nat.add_assoc] using hsp_le') curHp)
-  have htime := ccSingle_time_le C_disk p n m sLen txLen r0Len gdLen
-  have hscan_le : stripScanBlocksCost (8 * p ^ 3) n m sLen Q_orig.encode.length ≤
-      stripScanBlocksCost (8 * p ^ 3) n m sLen txLen := by
-    simp only [stripScanBlocksCost, stripExtractCost]
-    have : 500 * Q_orig.encode.length ≤ 500 * txLen := Nat.mul_le_mul_left _ hQall_enc
-    have h1 := Nat.mul_le_mul_left (8 * p ^ 3 + 1) (show 1100 * n + 600 * m + 400 * sLen +
-      500 * Q_orig.encode.length + 2500 + 60 * n + 140 ≤
-      1100 * n + 600 * m + 400 * sLen + 500 * txLen + 2500 + 60 * n + 140 by wr_omega)
-    wr_omega
-  have hemit_le : stripEmitDrawnCost C_disk n m sLen Q_orig.encode.length ≤
-      stripEmitDrawnCost C_disk n m sLen txLen := by
-    simp only [stripEmitDrawnCost, stripExtractCost]; wr_omega
-  have hft_le : flatTransFactor C_disk p * (S.size + txLen + r0Len + 1) ≤
-      flatTransFactor C_disk p * (n + m + sLen + txLen + r0Len + 1) :=
-    Nat.mul_le_mul_left _ (by simp only [Society.size, Graph.size, n, m]; wr_omega)
-  clear houtAll hftWs hincBuf hmG hblkHit hscrOut hextWs hdrawWs hhdr hhp_ws_exp
-    hgfit hspfit hxpfit hypfit htxfit hr0fit hmcifit hgdfit hmzfit hqoutfit houtfit hhpfit hpwfit
-    e_hp0 hextraHp hfree_total hsp_le' hhp1_le hnewHp_le hXQ_le hYQrev_le hwinLo_lt hwinHi_lt hwinHi_le
-    hwin_lt hwin_zero hyallPtr hp2_lt_w hp3_lt_w hw'_lt_w hw3 hw1 hGenc_len hG0 hG1 htx_pos htx0
-    hp3_eq hp3_mul_lt hPre hFTPost hQall_len hYQrev_win
-  sep_run
-  dsimp only [stripSingleInputSize, ftIn, scanIn, emitIn, Sflip, letterFlipSociety,
-    n, m, sLen, pw, txLen, r0Len, gdLen] at htime hft_le hscan_le hemit_le hQall_enc hMarks_len ⊢
-  wr_omega
+  refine ⟨_, hp, fun x args => ?_⟩
+  let r0Verts := (x.C ⟨0, by simp [lemma106L]⟩).verts
+  let FTPre : ℕ → Prop := fun rem' =>
+    CcFlatTransPre ⟨⟨⟨x.S, x.R, x.T, x.hR, x.arcChoice, lemma106L x.p, by simp [lemma106L],
+      x.C, x.hN, x.P, x.X, x.Y, x.D⟩, x.p, (8 * x.p ^ 3 + 1) * x.nTarget, x.M_CI0⟩, rem'⟩
+  let FTPost : List ℕ → Transaction → List ℕ → List ℕ → Prop := fun M_Z Q_orig XQ YQ =>
+    CcFlatTransPost ⟨⟨⟨x.S, x.R, x.T, x.hR, x.arcChoice, lemma106L x.p, by simp [lemma106L],
+      x.C, x.hN, x.P, x.X, x.Y, x.D⟩, x.p, (8 * x.p ^ 3 + 1) * x.nTarget, x.M_CI0⟩, 0⟩ M_Z Q_orig XQ YQ
+  have hft' : Meets w prog findFlatP ((stripSingleCoreFtSpec w C_disk x.S
+      (letterFlipSites x.S.sites x.X x.Y) x.X x.Y.reverse x.P r0Verts x.M_CI0 x.p x.nTarget
+      FTPre FTPost List.reverse).withCost fun _ _ =>
+        flatTransFactor C_disk x.p * (x.S.size + x.P.encode.length + r0Verts.length + 1)) :=
+    sc_meets_reindex
+      (fun rem' => (⟨⟨⟨x.S, x.R, x.T, x.hR, x.arcChoice, lemma106L x.p, by simp [lemma106L],
+        x.C, x.hN, x.P, x.X, x.Y, x.D⟩, x.p, (8 * x.p ^ 3 + 1) * x.nTarget, x.M_CI0⟩, rem'⟩ : CcFlatTransInput))
+      (fun _ _ => by
+        dsimp only [Spec.withCost, stripSingleCoreFtSpec, ccStripFlatTransSpec, flatTransCoreSpec,
+          letterFlipSociety, r0Verts, FTPre]
+        exact le_rfl)
+      (fun _ _ _ => by
+        dsimp only [Spec.withCost, stripSingleCoreFtSpec, ccStripFlatTransSpec, flatTransCoreSpec,
+          letterFlipSociety, r0Verts, FTPost]
+        refine iSup_le fun g => iSup_le fun sp => iSup_le fun xp => iSup_le fun yp =>
+          iSup_le fun tx => iSup_le fun r0Ptr => iSup_le fun mci => iSup_le fun mzOut =>
+          iSup_le fun qOut => iSup_le fun outBuf => iSup_le fun ws => iSup_le fun hp =>
+          iSup_le fun M_Z => iSup_le fun Q_orig => iSup_le fun XQ => iSup_le fun YQ =>
+            Assn.le_iSup_of g (Assn.le_iSup_of sp (Assn.le_iSup_of xp (Assn.le_iSup_of yp
+              (Assn.le_iSup_of tx (Assn.le_iSup_of r0Ptr (Assn.le_iSup_of mci (Assn.le_iSup_of mzOut
+                (Assn.le_iSup_of qOut (Assn.le_iSup_of outBuf (Assn.le_iSup_of ws (Assn.le_iSup_of hp
+                  (Assn.le_iSup_of M_Z (Assn.le_iSup_of Q_orig (Assn.le_iSup_of XQ (Assn.le_iSup_of YQ ?_)))))))))))))))
+        repeat refine Assn.mul_le_mul_of_le ?_ le_rfl
+        exact sc_pure_mono fun ⟨h1, h2, h3⟩ => ⟨h1, ⟨h2.holds⟩, h3⟩)
+      hft
+  have hhyp : StripSingleCoreHyp x.S (letterFlipSites x.S.sites x.X x.Y) x.P x.guards x.p x.nTarget
+      (CcStripCutsSinglePre x) FTPre FTPost (CcStripCutsSinglePost x) List.reverse :=
+    ⟨fun hPre => by
+        obtain ⟨hS, _, hp5, hn2, _, hord, _, hgd, _, _, _, _, _⟩ := hPre.holds
+        exact ⟨hS.1, hp5, hn2, hord, fun g hg v hv => (hgd g hg).1.2.2.2.1 v hv⟩,
+      fun rem' hPre => ccSingle_ftPre hPre rem',
+      fun _ _ _ _ hFT => ⟨hFT.holds.2.2.2.1, hFT.holds.2.2.2.2.1⟩,
+      fun _ _ _ _ hPre hFT => ccSingle_scanPre hPre hFT,
+      fun _ _ _ _ _ hPre hFT hScan => ccSingle_exZero hPre hFT hScan,
+      fun _ _ _ _ _ _ hPre hFT hScan hlt hzero =>
+        let ⟨hYQrev_win, hPost, hEmit⟩ := ccSingle_build_post hPre hFT hScan (hScan.holds.1.symm ▸ hlt) hzero
+        ⟨_, hPost, hEmit, fun outBuf newHp => by
+          rw [hYQrev_win]
+          exact ccStrip_flatBlockHitOut_flip_eq hPre.holds.1 hPre.holds.2.2.2.2.1.1.2.2.1
+            hPre.holds.2.2.2.2.1.1.2.2.2.1 hPre.holds.2.2.2.2.1.1.2.2.2.2.1 _ _ _⟩⟩
+  have hcore := stripCutsSingle_meets_core (rem := x.rem) hp hft' hinc hmv hscan hgsc hext hemit
+    (sc_boxSingleBounds_of C_disk (CFac := ccStripSingleFactor C_disk) fun p => by
+      dsimp only [ccStripSingleFactor]
+      exact Nat.mul_le_mul_right (p ^ 3 + 1) (by wr_omega))
+    hhyp
+  exact sc_tri_of_unit_meets x args hp
+    (by
+      dsimp only [ccStripCutsSingleSpec, stripSingleCoreSpec, StripSingleCoreFit, r0Verts]
+      simp only [List.length_reverse]
+      refine iSup_le fun g => iSup_le fun sp => iSup_le fun xp => iSup_le fun yp =>
+        iSup_le fun tx => iSup_le fun r0Ptr => iSup_le fun mci => iSup_le fun gd =>
+        iSup_le fun mzOut => iSup_le fun qOut => iSup_le fun outBuf => iSup_le fun curHp =>
+          Assn.le_iSup_of g (Assn.le_iSup_of sp (Assn.le_iSup_of xp (Assn.le_iSup_of yp
+            (Assn.le_iSup_of tx (Assn.le_iSup_of r0Ptr (Assn.le_iSup_of mci (Assn.le_iSup_of gd
+              (Assn.le_iSup_of mzOut (Assn.le_iSup_of qOut (Assn.le_iSup_of outBuf (Assn.le_iSup_of curHp ?_)))))))))))
+      repeat refine Assn.mul_le_mul_of_le ?_ le_rfl
+      exact sc_pure_mono fun ⟨h1, h2, h3⟩ => ⟨h1, h2, h3.holds⟩)
+    (fun _ => by
+      dsimp only [ccStripCutsSingleSpec, stripSingleCoreSpec, r0Verts]
+      simp only [List.length_reverse]; exact le_rfl)
+    hcore
 
 end
 

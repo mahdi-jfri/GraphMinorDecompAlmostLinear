@@ -6,6 +6,7 @@ public import MinorDecomp.Statement.Surface
 import MinorDecomp.Maps.Surfaces
 import Mathlib.Data.Fintype.Card
 import Mathlib.Logic.Equiv.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Splitting a sphere map along a simple separating cycle

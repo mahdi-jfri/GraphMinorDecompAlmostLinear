@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Flpsz.Album
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 13.2 (Part 1) of `[FLPSZ]`: Zoom, Miniatures, Observation 13.2, and Lemma 13.3 (Patch Existence)

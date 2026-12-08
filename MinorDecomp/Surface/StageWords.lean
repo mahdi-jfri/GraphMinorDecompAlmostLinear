@@ -6,6 +6,7 @@ public import MinorDecomp.Surface.LetterCrop
 public import MinorDecomp.Surface.PasteContract
 public import MinorDecomp.Surface.Lemma101Contracts
 public import MinorDecomp.Nest.Lemma102Contract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The stages of Lemma 10.1 as words

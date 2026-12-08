@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostBridgeB
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Top-Level Bridge, Part C (`BandAlgoLetterHandleRunHostBridgeC`)
@@ -205,48 +206,78 @@ noncomputable def LhRunHostCtx.doPasteRoCore (c : LhRunHostCtx) : Assn :=
   Assn.list c.ptSp.pXbA (c.sp.Xb 0) *
   Assn.list c.ptSp.pXbB (c.sp.Xb 1)
 
+private lemma mul_split_sp_paste (d cd xa m1 xb m2 w4p w4n sa1p sa1n m3 sb1p sb1n m4 t : Assn) :
+    d * cd * xa * m1 * xb * m2 * (w4p * w4n) * (sa1p * sa1n) * m3 * (sb1p * sb1n) * m4 * t =
+    (d * cd * w4n * sa1n * sb1n * xa * xb) * (m1 * m2 * w4p * sa1p * m3 * sb1p * m4 * t) := by
+  ac_rfl
+
+private lemma mul_pull_last (a b c d e f : Assn) :
+    a * b * c * d * (e * f) = e * (a * b * c * d * f) := by ac_rfl
+
 /-- Split `c.allTabs` into `c.doPasteRoCore` and an opaque framed remainder. -/
 theorem LhRunHostCtx.allTabs_split_doPaste (c : LhRunHostCtx) :
     ∃ R : Assn, c.allTabs = c.doPasteRoCore * R := by
-  have hHead : ∃ T, lhRunSphereTabs c.idx c.cr c.rc c.rfA c.rfR c.ptSp =
+  let m1 : Assn := Assn.list c.ptSp.pYbA (c.sp.Yb 0) * Assn.list c.ptSp.pLamA (c.sp.Λ 0)
+  let m2 : Assn :=
+    Assn.list c.ptSp.pYbB (c.sp.Yb 1) * Assn.list c.ptSp.pLamB (c.sp.Λ 1) *
+    Assn.list c.ptSp.pOmC c.sp.Ωc *
+    Assn.list c.ptSp.pInG1 c.sp.inG1 * Assn.list c.ptSp.pInG2 c.sp.inG2 *
+    Assn.list c.ptSp.pInG3 c.sp.inG3 * Assn.list c.ptSp.pInG4 c.sp.inG4 *
+    lhRunChordTabs c.sp.W1 c.ptSp.w1 * lhRunChordTabs c.sp.W2 c.ptSp.w2 *
+    lhRunChordTabs c.sp.W3 c.ptSp.w3
+  let spTail : Assn :=
+    let sps := c.sp.sphCells.map Cell.ports
+    let svs := c.sp.sphCells.map Cell.verts
+    let ses := c.sp.sphCells.map Cell.edges
+    let dvs := c.sp.D.map Cycle.verts
+    let des := c.sp.D.map Cycle.edges
+    Assn.list c.ptSp.pSphT0 (mapT0Table c.sp.A_sph.toMap) *
+    Assn.list c.ptSp.pSphT1 (mapT1Table c.sp.A_sph.toMap) *
+    Assn.list c.ptSp.pSphT2 (mapT2Table c.sp.A_sph.toMap) *
+    Assn.list c.ptSp.pSphLb (nodeMapLabEnc c.sp.A_sph) *
+    Assn.list c.ptSp.pSphLabTab (nodeMapLabTable c.sp.A_sph) *
+    Assn.list c.ptSp.pSphIsNode (lcNodeMaskDet c.sp.A_sph c.idx.S.graph.n) *
+    Assn.list c.ptSp.pSCFace (c.sp.sphCells.map Cell.face) *
+    Assn.list c.ptSp.pSCNp (c.sp.sphCells.map fun cl => cl.ports.length) *
+    Assn.list c.ptSp.pSCPF sps.flatten * Assn.list c.ptSp.pSCPO (csrListOffs sps) *
+    Assn.list c.ptSp.pSCVF svs.flatten * Assn.list c.ptSp.pSCVO (csrListOffs svs) *
+    Assn.list c.ptSp.pSCEF ses.flatten * Assn.list c.ptSp.pSCEO (csrListOffs ses) *
+    Assn.list c.ptSp.pSCFA c.sp.sphFaceAs * Assn.list c.ptSp.pSCFB c.sp.sphFaceBs *
+    Assn.list c.ptSp.pSCCh (lhRunSphChordTab c.cr c.rc c.rfA c.rfR c.sp) *
+    Assn.list c.ptSp.pSphEdgeCell (lcEdgeCellTabDet c.sp.sphCells c.idx.S.graph.m) *
+    Assn.list c.ptSp.pDVFlat dvs.flatten * Assn.list c.ptSp.pDVOffs (csrListOffs dvs) *
+    Assn.list c.ptSp.pDEFlat des.flatten * Assn.list c.ptSp.pDEOffs (csrListOffs des) *
+    Assn.list c.ptSp.pGamFlat c.sp.lv.Γ.flatten * Assn.list c.ptSp.pGamOffs (csrListOffs c.sp.lv.Γ) *
+    Assn.list c.ptSp.pInV c.sp.lv.insideV.flatten * Assn.list c.ptSp.pInE c.sp.lv.insideE.flatten *
+    Assn.list c.ptSp.pCoreE c.sp.lv.coreE.flatten * Assn.list c.ptSp.pCoreVTop c.sp.lv.coreVTop *
+    Assn.list c.ptSp.pCoreETop c.sp.lv.coreETop *
+    Assn.list c.ptSp.pGamTop (c.sp.lv.Γ.getD (3 * c.idx.n + 1) []) *
+    Assn.list c.ptSp.pDTopV (c.sp.D.getD (3 * c.idx.n + 1) ⟨[], []⟩).verts
+  have hHead : lhRunSphereTabs c.idx c.cr c.rc c.rfA c.rfR c.ptSp =
       Assn.list c.ptSp.pDesc (c.ptSp.desc c.idx c.sp) *
       Assn.list c.ptSp.pChDesc (c.ptSp.chDesc c.sp) *
-      Assn.list c.ptSp.pXbA (c.sp.Xb 0) * Assn.list c.ptSp.pYbA (c.sp.Yb 0) *
-      Assn.list c.ptSp.pLamA (c.sp.Λ 0) * Assn.list c.ptSp.pXbB (c.sp.Xb 1) *
-      Assn.list c.ptSp.pYbB (c.sp.Yb 1) * Assn.list c.ptSp.pLamB (c.sp.Λ 1) *
-      Assn.list c.ptSp.pOmC c.sp.Ωc *
-      Assn.list c.ptSp.pInG1 c.sp.inG1 * Assn.list c.ptSp.pInG2 c.sp.inG2 *
-      Assn.list c.ptSp.pInG3 c.sp.inG3 * Assn.list c.ptSp.pInG4 c.sp.inG4 *
-      lhRunChordTabs c.sp.W1 c.ptSp.w1 * lhRunChordTabs c.sp.W2 c.ptSp.w2 *
-      lhRunChordTabs c.sp.W3 c.ptSp.w3 * lhRunChordTabs c.sp.W4 c.ptSp.w4 *
+      Assn.list c.ptSp.pXbA (c.sp.Xb 0) * m1 *
+      Assn.list c.ptSp.pXbB (c.sp.Xb 1) * m2 *
+      lhRunChordTabs c.sp.W4 c.ptSp.w4 *
       lhRunChordTabs (c.sp.S1 0) c.ptSp.sA1 * lhRunChordTabs (c.sp.S2 0) c.ptSp.sA2 *
-      lhRunChordTabs (c.sp.S1 1) c.ptSp.sB1 * lhRunChordTabs (c.sp.S2 1) c.ptSp.sB2 * T := by
-    refine ⟨?_, ?_⟩; swap
-    unfold lhRunSphereTabs; dsimp only; simp only [mul_assoc]; rfl
-  rcases hHead with ⟨T, hT⟩
+      lhRunChordTabs (c.sp.S1 1) c.ptSp.sB1 * lhRunChordTabs (c.sp.S2 1) c.ptSp.sB2 * spTail := by
+    unfold lhRunSphereTabs; dsimp only [m1, m2, spTail]; simp only [← mul_assoc]
   have hSp : ∃ R, lhRunSphereTabs c.idx c.cr c.rc c.rfA c.rfR c.ptSp = c.doPasteRoCore * R := by
-    rw [hT]
-    unfold doPasteRoCore lhRunChordTabs
-    refine ⟨Assn.list c.ptSp.pYbA (c.sp.Yb 0) * Assn.list c.ptSp.pLamA (c.sp.Λ 0) *
-      Assn.list c.ptSp.pYbB (c.sp.Yb 1) * Assn.list c.ptSp.pLamB (c.sp.Λ 1) *
-      Assn.list c.ptSp.pOmC c.sp.Ωc *
-      Assn.list c.ptSp.pInG1 c.sp.inG1 * Assn.list c.ptSp.pInG2 c.sp.inG2 *
-      Assn.list c.ptSp.pInG3 c.sp.inG3 * Assn.list c.ptSp.pInG4 c.sp.inG4 *
-      Assn.list c.ptSp.w1.pPhi c.sp.W1.Φ * Assn.list c.ptSp.w1.pNds c.sp.W1.nds *
-      Assn.list c.ptSp.w2.pPhi c.sp.W2.Φ * Assn.list c.ptSp.w2.pNds c.sp.W2.nds *
-      Assn.list c.ptSp.w3.pPhi c.sp.W3.Φ * Assn.list c.ptSp.w3.pNds c.sp.W3.nds *
+    refine ⟨m1 * m2 *
       Assn.list c.ptSp.w4.pPhi c.sp.W4.Φ *
       Assn.list c.ptSp.sA1.pPhi (c.sp.S1 0).Φ *
-      Assn.list c.ptSp.sA2.pPhi (c.sp.S2 0).Φ * Assn.list c.ptSp.sA2.pNds (c.sp.S2 0).nds *
+      lhRunChordTabs (c.sp.S2 0) c.ptSp.sA2 *
       Assn.list c.ptSp.sB1.pPhi (c.sp.S1 1).Φ *
-      Assn.list c.ptSp.sB2.pPhi (c.sp.S2 1).Φ * Assn.list c.ptSp.sB2.pNds (c.sp.S2 1).nds * T, ?_⟩
-    ac_rfl
+      lhRunChordTabs (c.sp.S2 1) c.ptSp.sB2 * spTail, ?_⟩
+    rw [hHead]; unfold doPasteRoCore
+    exact mul_split_sp_paste _ _ _ m1 _ m2 _ _ _ _ (lhRunChordTabs (c.sp.S2 0) c.ptSp.sA2) _ _
+      (lhRunChordTabs (c.sp.S2 1) c.ptSp.sB2) spTail
   rcases hSp with ⟨Rsp, hRsp⟩
   refine ⟨lhRunCropTabs c.idx c.ptCrop * lhRunRectTabs c.idx.S.graph (c.rc 0) c.pr0 *
     lhRunRectTabs c.idx.S.graph (c.rc 1) c.pr1 * lhRunRefineTabs c.idx c.cr c.rc c.ptRef * Rsp, ?_⟩
   unfold allTabs
   rw [hRsp]
-  ac_rfl
+  exact mul_pull_last _ _ _ _ _ _
 
 private lemma csrListOffs_slice8 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : List ℕ) :
     let es := [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11]

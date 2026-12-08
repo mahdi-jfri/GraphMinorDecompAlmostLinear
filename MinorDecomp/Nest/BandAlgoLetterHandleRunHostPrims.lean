@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostDefs
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereHelpers
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Base Table Writers (`BandAlgoLetterHandleRunHostPrims`)

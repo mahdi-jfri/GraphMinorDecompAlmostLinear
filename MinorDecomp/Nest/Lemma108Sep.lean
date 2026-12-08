@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma108Cross
 public import MinorDecomp.Nest.DiskSplitPrep
 public import MinorDecomp.Surface.Miss
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Separate the two openings

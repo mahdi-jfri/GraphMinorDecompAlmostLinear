@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramPrefixData
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The bags of the prefix in the names of the torso, for `refRefine`

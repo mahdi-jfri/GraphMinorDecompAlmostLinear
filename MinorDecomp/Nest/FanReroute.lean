@@ -7,6 +7,7 @@ public import MinorDecomp.Crooked.CyclicOrder
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Fan tail rerouting, backwards status selection, and Menger bridge for Lemma 10.2

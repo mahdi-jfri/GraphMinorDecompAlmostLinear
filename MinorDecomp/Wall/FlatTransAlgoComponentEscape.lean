@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoComponentPath
 public import MinorDecomp.Wall.Claim13AEscapeAlgo
 public import MinorDecomp.Wall.FlatTransAlgoAllAttachmentTrace
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Escape paths between component attachments

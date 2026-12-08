@@ -11,6 +11,7 @@ import MinorDecomp.Lean.TangleUnbrAlgoSplitStep
 import MinorDecomp.Lean.TangleUnbrAlgoPairQueue
 import MinorDecomp.Lean.TangleUnbrAlgoEnqueueEdges
 import MinorDecomp.Lean.TangleUnbrAlgoCopyBudget
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified chipping-split step (`connChipCopyList` and `connChipDoSplit`) for Korhonen's Lemma 11.4

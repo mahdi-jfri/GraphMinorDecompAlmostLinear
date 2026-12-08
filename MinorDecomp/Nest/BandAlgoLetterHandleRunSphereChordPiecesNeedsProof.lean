@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesNeeds
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesNeedsA
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesNeedsB
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesNeedsOk
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1: Proof of `LhRunChordPiecesNeedsOfPre`

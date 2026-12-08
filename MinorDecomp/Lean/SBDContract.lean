@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDContractValid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contracting a tree edge: the move loop (Korhonen, Lemma 8.1)

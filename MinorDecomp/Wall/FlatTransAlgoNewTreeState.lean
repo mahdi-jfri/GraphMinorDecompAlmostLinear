@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoGrowState
 public import MinorDecomp.Wall.FlatTransAlgoDisjointPath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preserving represented state after a disjoint new tree

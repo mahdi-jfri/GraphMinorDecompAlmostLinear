@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.Stage
 public import MinorDecomp.Nest.Lemma109
 public import MinorDecomp.Nest.CylGrid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # No stage reaches a surface that admits `H`

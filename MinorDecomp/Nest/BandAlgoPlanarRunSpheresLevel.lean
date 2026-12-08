@@ -9,6 +9,7 @@ import MinorDecomp.Nest.BandAlgoGluePiece
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts4
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Masks of One Level (`lpRunSpheresLevel`)

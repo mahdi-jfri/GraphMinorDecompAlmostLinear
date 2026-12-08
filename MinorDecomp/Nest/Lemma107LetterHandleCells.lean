@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterHandleRingEx
 public import MinorDecomp.Nest.Lemma107LetterCrossCells
 import all MinorDecomp.Nest.Lemma107LetterOfChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cells of the child sphere of a handle band

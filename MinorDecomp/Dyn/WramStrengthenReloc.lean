@@ -8,6 +8,7 @@ public import MinorDecomp.Dyn.WramPlaceEdgeH
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Edge Relocation & Annotated-TD Lifting for `dynStrengthen` (`WramStrengthenReloc`, `[Dyn2023, §7.1]`)

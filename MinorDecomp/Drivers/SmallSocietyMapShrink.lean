@@ -7,6 +7,7 @@ import MinorDecomp.Maps.Faces
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Nat.Find
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shrinking sphere node maps by edge deletion and contraction

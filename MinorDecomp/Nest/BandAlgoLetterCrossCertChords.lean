@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.Lemma107LetterOfChords
 import all MinorDecomp.Nest.BandAlgoLetterCrossDet
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 4b Certification for Crosscap Lemma 10.7 (`BandAlgoLetterCrossCertChords`)

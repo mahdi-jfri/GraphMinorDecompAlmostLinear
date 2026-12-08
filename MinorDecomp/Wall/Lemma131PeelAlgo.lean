@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131PeelHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Map Peeling Driver for Lemma 13.1

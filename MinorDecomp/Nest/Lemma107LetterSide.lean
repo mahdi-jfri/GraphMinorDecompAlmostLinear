@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Plane.CycleSides
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Paths that leave a corner of a cycle

@@ -7,6 +7,7 @@ public import MinorDecomp.Lean.Contract
 public import WordRAM.Module
 public import WordRAM.Sep.Layouts
 public import WordRAM.Sep.Spec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Module contract for `RootedMinor` (Lemma 14.1)

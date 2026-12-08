@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Superbranch
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical foundations for Section 8 and Main Lemma 4.2

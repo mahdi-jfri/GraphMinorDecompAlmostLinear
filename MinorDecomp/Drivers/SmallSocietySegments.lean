@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Drivers.SmallSocietyChecker
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking segments of a cyclic order

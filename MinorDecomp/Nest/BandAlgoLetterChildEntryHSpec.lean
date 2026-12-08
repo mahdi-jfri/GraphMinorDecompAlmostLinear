@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunTabs2
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertDiag
 public import MinorDecomp.Nest.BandAlgoGluePlanarRef
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The child cylinder call of the handle program (`lhRunChildCylSpec`)

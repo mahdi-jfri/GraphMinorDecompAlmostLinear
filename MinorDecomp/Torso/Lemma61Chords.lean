@@ -6,6 +6,7 @@ public import MinorDecomp.Wram.Module
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM base-map chord drawing for Lemma 6.1

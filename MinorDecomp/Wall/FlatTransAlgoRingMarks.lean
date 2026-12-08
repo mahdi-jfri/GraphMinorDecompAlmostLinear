@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.Claim13ASubwallAlgo
 public import WordRAM.Std.Array
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preparing a reusable cycle membership array
@@ -114,11 +116,11 @@ theorem flatRingMarksMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   apply flatMarkRing_meets
   · exact hp.get (n := "flat_mark_ring")
       (b := fun idx => flatMarkRing (idx "flat_ring_fill") (idx "flat_ring_mark"))
-      (by simp [flatRingMarksMod])
+      (by first | mem_step | simp [flatRingMarksMod])
   · exact WordRAM.Std.fill_meets (hp.get (n := "flat_ring_fill")
-      (b := fun _ => WordRAM.Std.fill) (by simp [flatRingMarksMod]))
+      (b := fun _ => WordRAM.Std.fill) (by first | mem_step | simp [flatRingMarksMod]))
   · exact markSlice_meets (hp.get (n := "flat_ring_mark")
-      (b := fun _ => markSlice) (by simp [flatRingMarksMod]))
+      (b := fun _ => markSlice) (by first | mem_step | simp [flatRingMarksMod]))
 
 /-- The cycle-marking module has no random instructions or repeated names. -/
 theorem flatRingMarksMod_deterministic : flatRingMarksMod.NoRand ∧ flatRingMarksMod.names.Nodup := by

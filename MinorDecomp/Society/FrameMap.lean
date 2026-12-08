@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Plane.NonAlternating
 public import MinorDecomp.Society.Peel
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sphere-map block-face and cycle-side peeling for Lemma 8.7 (Steps 4 & 6–7)

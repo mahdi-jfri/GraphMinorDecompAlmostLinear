@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleArcs
 public import MinorDecomp.Nest.Lemma107LetterHandleLayers
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The level cycles of a handle computed by the letter program

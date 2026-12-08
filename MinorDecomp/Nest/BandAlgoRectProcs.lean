@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.BandAlgoRectCutMath
 public import MinorDecomp.Surface.PasteMaps
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Linear-Time Word-RAM Non-Vortex Cell Refinement (P2 Procs)

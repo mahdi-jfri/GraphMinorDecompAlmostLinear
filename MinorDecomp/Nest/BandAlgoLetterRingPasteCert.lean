@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterRing
 public import MinorDecomp.Nest.BandAlgoLetterHostCert
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cycle paste of the program (Lemma 10.7 for one letter)

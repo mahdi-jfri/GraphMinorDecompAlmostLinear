@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoGrowDegrees
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Preserving the Gallai forest conditions under a graft

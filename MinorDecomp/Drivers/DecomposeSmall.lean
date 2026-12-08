@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.DecomposeMain
 public import MinorDecomp.Drivers.SmallDecompMinorSearch
 import Mathlib.Computability.Primrec.List
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Small-input driver `decomposeSmall` for Theorem 2.1

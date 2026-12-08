@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallLeanBig
 public import MinorDecomp.Lean.SmallLeanSearch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The test of one pair of nodes (Lemma 15.22)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandLegs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Extending child subgraphs by legs

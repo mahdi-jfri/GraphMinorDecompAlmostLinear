@@ -7,6 +7,8 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MinorDecomp.Dyn.WramDynOpsUnifCl1
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lazy Top-Down Profile DFS Completion & Module (`WramRefineDFS4`)
@@ -882,19 +884,19 @@ private theorem refineDfsMod_meetsO_of (Kf Ko Ka Kc Kfl Kfw Kchk : ℕ)
         fun d _ => (K + 90) * (d.maxSteps * refComputeProfCost d.ro.c d.ro.ell + 1))) := by
   intro K
   have hpush := cqDfsPushChildren_meets (ws := ws)
-    (hpdfs "cqDfsPushChildren" (fun _ => cqDfsPushChildren) (by simp [profileDfsMod]))
+    (hpdfs "cqDfsPushChildren" (fun _ => cqDfsPushChildren) (by first | mem_step | simp [profileDfsMod]))
   have hzd := refZeroDiag_meets (ws := ws)
-    (href "refZeroDiag" (fun _ => refZeroDiag) (by simp [refineDfsMod]))
+    (href "refZeroDiag" (fun _ => refZeroDiag) (by first | mem_step | simp [refineDfsMod]))
   have hce := refProfCopyEdges_meets
-    (href "refProfCopyEdges" (fun i => refProfCopyEdges (i "refCopyStrideMat")) (by simp [refineDfsMod])) hcpMat'
+    (href "refProfCopyEdges" (fun i => refProfCopyEdges (i "refCopyStrideMat")) (by first | mem_step | simp [refineDfsMod])) hcpMat'
   have horIn := refProfOrParentInner_meets
-    (href "refProfOrParentInner" (fun i => refProfOrParentInner (i "tdAdhesion") (i "refOrSubAdj")) (by simp [refineDfsMod]))
+    (href "refProfOrParentInner" (fun i => refProfOrParentInner (i "tdAdhesion") (i "refOrSubAdj")) (by first | mem_step | simp [refineDfsMod]))
     hadh' horSub'
   have horP := refProfOrParent_meets
-    (href "refProfOrParent" (fun i => refProfOrParent (i "refProfOrParentInner")) (by simp [refineDfsMod])) horIn
+    (href "refProfOrParent" (fun i => refProfOrParent (i "refProfOrParentInner")) (by first | mem_step | simp [refineDfsMod])) horIn
   have hstepCore := cqProfileDfsStep_meets (Tchk := fun n => Kchk * (n * (n + 1) + 1))
     (hpdfs "cqProfileDfsStep" (fun i => cqProfileDfsStep (i "cqCheckBlockage") (i "cqDfsPushChildren"))
-      (by simp [profileDfsMod]))
+      (by first | mem_step | simp [profileDfsMod]))
     hchk' (fun a b h => Nat.mul_le_mul_left Kchk (by wr_nlinarith)) hpush
   have mkStep : ∀ (V : Type u) [Fintype V] [DecidableEq V],
       Meets ws prog (idx "refLazyDfsStep")
@@ -902,17 +904,17 @@ private theorem refineDfsMod_meetsO_of (Kf Ko Ka Kc Kfl Kfw Kchk : ℕ)
           K * refComputeProfCost d.ro.c d.ro.ell) := by
     intro V _ _
     have hfind := refOrChildFind_meets (V := V)
-      (href "refOrChildFind" (fun i => refOrChildFind (i "cqFindLocalTorso")) (by simp [refineDfsMod])) hfl'
+      (href "refOrChildFind" (fun i => refOrChildFind (i "cqFindLocalTorso")) (by first | mem_step | simp [refineDfsMod])) hfl'
     have hor := refOrChildOr_meets (V := V)
-      (href "refOrChildOr" (fun i => refOrChildOr (i "refOrSubAdj")) (by simp [refineDfsMod])) horSub'
+      (href "refOrChildOr" (fun i => refOrChildOr (i "refOrSubAdj")) (by first | mem_step | simp [refineDfsMod])) horSub'
     have happ := refOrChildApply_meets (V := V)
-      (href "refOrChildApply" (fun i => refOrChildApply (i "refOrChildFind") (i "refOrChildOr")) (by simp [refineDfsMod]))
+      (href "refOrChildApply" (fun i => refOrChildApply (i "refOrChildFind") (i "refOrChildOr")) (by first | mem_step | simp [refineDfsMod]))
       hfind hor
     have hch := refOrChildTorso_meets (V := V)
-      (href "refOrChildTorso" (fun i => refOrChildTorso (i "tdAdhesion") (i "refOrChildApply")) (by simp [refineDfsMod]))
+      (href "refOrChildTorso" (fun i => refOrChildTorso (i "tdAdhesion") (i "refOrChildApply")) (by first | mem_step | simp [refineDfsMod]))
       hadh' happ
     have hopt := refOrOptChild_meets (V := V)
-      (href "refOrOptChild" (fun i => refOrOptChild (i "refOrChildTorso")) (by simp [refineDfsMod])) hch
+      (href "refOrOptChild" (fun i => refOrOptChild (i "refOrChildTorso")) (by first | mem_step | simp [refineDfsMod])) hch
     have hopt' : Meets ws prog (idx "refOrOptChild") ((refOrOptChildSpec (V := V) ws).withCost fun (d, _, _) _ =>
         (Ka + (Kf + 60 + (Ko + 60) + 50) + 140 + 30) * refOrChildCost d.ro.c d.ro.ell) :=
       hopt.withCost_mono fun (d, _, _) _ => by
@@ -924,20 +926,20 @@ private theorem refineDfsMod_meetsO_of (Kf Ko Ka Kc Kfl Kfw Kchk : ℕ)
             30 * refOrChildCost d.ro.c d.ro.ell := by ring
         wr_omega
     have hinitP := refProfInitParent_meets (V := V)
-      (href "refProfInitParent" (fun i => refProfInitParent (i "refProfCopyEdges") (i "refProfOrParent")) (by simp [refineDfsMod]))
+      (href "refProfInitParent" (fun i => refProfInitParent (i "refProfCopyEdges") (i "refProfOrParent")) (by first | mem_step | simp [refineDfsMod]))
       hce horP
     have hchFw := refProfChildrenFw_meets (V := V)
       (href "refProfChildrenFw" (fun i => refProfChildrenFw (i "refOrOptChild") (i "refZeroDiag")
-        (i "cqFilterInX") (i "clFwAll")) (by simp [refineDfsMod])) hopt' hzd hfil' hfw'
+        (i "cqFilterInX") (i "clFwAll")) (by first | mem_step | simp [refineDfsMod])) hopt' hzd hfil' hfw'
     have hcomp := refComputeNodeProf_meets (V := V)
-      (href "refComputeNodeProf" (fun i => refComputeNodeProf (i "refProfInitParent") (i "refProfChildrenFw")) (by simp [refineDfsMod]))
+      (href "refComputeNodeProf" (fun i => refComputeNodeProf (i "refProfInitParent") (i "refProfChildrenFw")) (by first | mem_step | simp [refineDfsMod]))
       hinitP hchFw
     exact refLazyDfsStep_meets (V := V)
       (href "refLazyDfsStep" (fun i => refLazyDfsStep (i "refComputeNodeProf") (i "cqProfileDfsStep"))
-        (by simp [refineDfsMod])) hcomp hstepCore
+        (by first | mem_step | simp [refineDfsMod])) hcomp hstepCore
   refine ⟨mkStep, fun V _ _ => ?_⟩
   have hdfs := refLazyProfileDFS_meets (V := V)
-    (href "refLazyProfileDFS" (fun i => refLazyProfileDFS (i "refLazyDfsStep")) (by simp [refineDfsMod]))
+    (href "refLazyProfileDFS" (fun i => refLazyProfileDFS (i "refLazyDfsStep")) (by first | mem_step | simp [refineDfsMod]))
     (mkStep V)
   refine hdfs.withCost_mono fun d _ => ?_
   have hpos : 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by unfold refComputeProfCost; dsimp only; wr_omega
@@ -984,23 +986,23 @@ theorem refineDfsMod_meetsO :
   have hinter' : Meets ws prog (idx "tdSortedInter")
       ((tdSortedInterSpec ws).withCost fun (as, bs, _) _ => 80 * (as.length + bs.length + 1)) :=
     (tdSortedInter_meets
-      (hpd "tdSortedInter" (fun _ => tdSortedInter) (by simp [prefixDataMod]))).withCost_mono
+      (hpd "tdSortedInter" (fun _ => tdSortedInter) (by first | mem_step | simp [prefixDataMod]))).withCost_mono
       fun (as, bs, _) _ => by dsimp only; wr_omega
   have hadh' : Meets ws prog (idx "tdAdhesion")
       ((tdAdhesionSpec ws).withCost fun (_, B, _, _, _, _, _, _) _ => Ka * (B + 1)) :=
     (tdAdhesion_meets (Tinter := fun a b => 80 * (a + b + 1))
-      (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by simp [prefixDataMod]))
+      (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by first | mem_step | simp [prefixDataMod]))
       hinter' (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by wr_omega))).withCost_mono
       fun (_, B, _, _, _, _, _, _) _ => by dsimp only [Ka]; wr_omega
   have hidx' : Meets ws prog (idx "clIdxOf")
       ((clIdxOfSpec ws).withCost fun (xs, _) _ => Kidx * (xs.length + 1)) :=
-    (clIdxOf_meets (hcl "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
+    (clIdxOf_meets (hcl "clIdxOf" (fun _ => clIdxOf) (by first | mem_step | simp [clCoreMod]))).withCost_mono
       fun (xs, _) _ => by dsimp only [Kidx]; wr_omega
   have hchkV' : Meets ws prog (idx "cqCheckVertsInX")
       ((cqCheckVertsInXSpec ws).withCost fun (vs, _, adhList) _ =>
         (Kidx + 100) * (vs.length * (adhList.length + 1) + 1)) :=
     (cqCheckVertsInX_meets (Tidx := fun l => Kidx * (l + 1))
-      (hblk "cqCheckVertsInX" (fun i => cqCheckVertsInX (i "clIdxOf")) (by simp [blockageMod]))
+      (hblk "cqCheckVertsInX" (fun i => cqCheckVertsInX (i "clIdxOf")) (by first | mem_step | simp [blockageMod]))
       hidx').withCost_mono fun (vs, _, adhList) _ => by
       dsimp only
       have h1 : Kidx * (adhList.length + 1) + 70 ≤ (Kidx + 70) * (adhList.length + 1) := by
@@ -1016,7 +1018,7 @@ theorem refineDfsMod_meetsO :
         Kf * (qs.length * (clMaxVerts c ell * (adh.card + 1) + 1) + 1)) :=
     (cqFindLocalTorso_meets (Tchk := fun a b => (Kidx + 100) * (a * (b + 1) + 1))
       (hblk "cqFindLocalTorso" (fun i => cqFindLocalTorso (i "cqCheckVertsInX"))
-        (by simp [blockageMod]))
+        (by first | mem_step | simp [blockageMod]))
       hchkV' (fun _ _ _ h => Nat.mul_le_mul_left (Kidx + 100) (by wr_nlinarith))).withCost_mono
       fun (c, ell, adh, qs, _) _ => by
       dsimp only [Kf]
@@ -1028,19 +1030,19 @@ theorem refineDfsMod_meetsO :
   have hfil' : Meets ws prog (idx "cqFilterInX")
       ((cqFilterInXSpec ws).withCost fun (bs, _, _) _ => Kfl * (bs.length + 1)) :=
     (cqFilterInX_meets
-      (hblk "cqFilterInX" (fun _ => cqFilterInX) (by simp [blockageMod]))).withCost_mono
+      (hblk "cqFilterInX" (fun _ => cqFilterInX) (by first | mem_step | simp [blockageMod]))).withCost_mono
       fun (bs, _, _) _ => by dsimp only [Kfl]; wr_omega
   have hrow' : Meets ws prog (idx "cqRowAllAdj")
       ((cqRowAllAdjSpec ws).withCost fun (kB, _, _) _ => 60 * (kB + 1)) :=
     (cqRowAllAdj_meets
-      (hblk "cqRowAllAdj" (fun _ => cqRowAllAdj) (by simp [blockageMod]))).withCost_mono
+      (hblk "cqRowAllAdj" (fun _ => cqRowAllAdj) (by first | mem_step | simp [blockageMod]))).withCost_mono
       fun (kB, _, _) _ => by dsimp only; wr_omega
   have hchk' : Meets ws prog (idx "cqCheckBlockage")
       ((cqCheckBlockageSpec ws).withCost fun (bs, _, _) _ =>
         Kchk * (bs.length * (bs.length + 1) + 1)) :=
     (cqCheckBlockage_meets (Trow := fun kB => 60 * (kB + 1))
       (hblk "cqCheckBlockage" (fun i => cqCheckBlockage (i "cqRowAllAdj"))
-        (by simp [blockageMod]))
+        (by first | mem_step | simp [blockageMod]))
       hrow').withCost_mono fun (bs, _, _) _ => by
       dsimp only [Kchk]
       have h1 : 60 * (bs.length + 1) + 90 ≤ 150 * (bs.length + 1) := by wr_nlinarith
@@ -1050,19 +1052,19 @@ theorem refineDfsMod_meetsO :
       ((refCopyStrideRowSpec ws).withCost fun d _ => 45 * (d.k + 1)) :=
     (refCopyStrideRow_meets (ws := ws)
       (hhelp "refCopyStrideRow" (fun _ => refCopyStrideRow)
-        (by simp [refineDfsHelpMod]))).withCost_mono fun d _ => by wr_omega
+        (by first | mem_step | simp [refineDfsHelpMod]))).withCost_mono fun d _ => by wr_omega
   have hcpMat' : Meets ws prog (idx "refCopyStrideMat")
       ((refCopyStrideMatSpec ws).withCost fun (_, k, _) _ => Kc * (k * (k + 1) + 1)) :=
     (refCopyStrideMat_meets
       (hhelp "refCopyStrideMat" (fun i => refCopyStrideMat (i "refCopyStrideRow"))
-        (by simp [refineDfsHelpMod]))
+        (by first | mem_step | simp [refineDfsHelpMod]))
       hcrow').withCost_mono fun (_, k, _) _ => by dsimp only [Kc]; wr_nlinarith
   have horRow' : Meets ws prog (idx "refOrSubAdjRow")
       ((refOrSubAdjRowSpec ws).withCost fun d _ =>
         (2 * Kidx + 120) * ((d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1))) :=
     (refOrSubAdjRow_meets
       (hhelp "refOrSubAdjRow" (fun i => refOrSubAdjRow (i "clIdxOf"))
-        (by simp [refineDfsHelpMod]))
+        (by first | mem_step | simp [refineDfsHelpMod]))
       hidx').withCost_mono fun d _ => by
       wr_set L := d.srcV.length + d.dstV.length + 1
       have hL : 1 ≤ L := by wr_omega
@@ -1077,7 +1079,7 @@ theorem refineDfsMod_meetsO :
         Ko * (d.sub.length * ((d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1)) + 1)) :=
     (refOrSubAdj_meets
       (hhelp "refOrSubAdj" (fun i => refOrSubAdj (i "refOrSubAdjRow"))
-        (by simp [refineDfsHelpMod]))
+        (by first | mem_step | simp [refineDfsHelpMod]))
       horRow').withCost_mono fun d _ => by
       dsimp only [Ko]
       wr_set U := (d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1)

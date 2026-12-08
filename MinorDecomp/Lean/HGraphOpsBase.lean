@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.HGraphDelBd
 public import MinorDecomp.Lean.TangleUnbr
 public import MinorDecomp.Wram.Components
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # In-place contraction of an edge set in a stored hypergraph (Korhonen, Lemma 3.12)

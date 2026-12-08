@@ -1,8 +1,9 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitHelpers
-import MinorDecomp.Lean.TangleUnbrAlgoCopyLabelData
+import MinorDecomp.Lean.TangleUnbrAlgoCopyTorso
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Arena labels returned by the stored chipping split

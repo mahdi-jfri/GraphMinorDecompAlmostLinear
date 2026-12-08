@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresDescTail
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresCap
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Descriptor of Stage (e) (`lpRunSpheresDescAt`)

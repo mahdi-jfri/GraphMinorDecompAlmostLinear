@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.MultiChordColor
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cyclic Switch Vertices and Alternating-Run Endpoint Permutations (Lemma 10.7)

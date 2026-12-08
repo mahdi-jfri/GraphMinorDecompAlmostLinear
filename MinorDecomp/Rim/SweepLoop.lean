@@ -5,6 +5,8 @@ public import MinorDecomp.Rim.SquareDyn
 public import MinorDecomp.Rim.Theorem91
 public import MinorDecomp.Dyn.Contract
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 9.1 clearing sweep on the Word RAM
@@ -3547,14 +3549,14 @@ theorem sweepLoopMod_meets
     Meets w P (idx "clearingSweep") (clearingSweepSpec w d b c₀) := by
   have hDelStep : Meets w P (idx "sweepDelete")
       (sweepDeleteSpec w (planarForcingBound ((2 * rimParam d b * (hParam (rimParam d b) + 2)) ^ 2)) c₀ Rep) :=
-    sweepDelete_meets (hp "sweepDelete" (fun idx => sweepDelete (idx delName)) (by simp [sweepLoopMod])) hDel
+    sweepDelete_meets (hp "sweepDelete" (fun idx => sweepDelete (idx delName)) (by first | mem_step | simp [sweepLoopMod])) hDel
   have hExpStep : Meets w P (idx "sweepExpose")
       (sweepExposeSpec w (planarForcingBound ((2 * rimParam d b * (hParam (rimParam d b) + 2)) ^ 2)) c₀ Rep) :=
     sweepExpose_meets (hp "sweepExpose" (fun idx => sweepExpose (idx addName) (idx delName))
-      (by simp [sweepLoopMod])) hAdd hDel
+      (by first | mem_step | simp [sweepLoopMod])) hAdd hDel
   exact clearingSweep_meets hRep_block
     (hp "clearingSweep" (fun idx => clearingSweep (idx initName) (idx flipName) (idx queryName)
-      (idx "sweepDelete") (idx "sweepExpose")) (by simp [sweepLoopMod]))
+      (idx "sweepDelete") (idx "sweepExpose")) (by first | mem_step | simp [sweepLoopMod]))
     hInit hFlip hQuery hDelStep hExpStep
 
 end

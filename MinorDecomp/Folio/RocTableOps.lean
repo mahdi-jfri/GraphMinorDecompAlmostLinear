@@ -4,6 +4,7 @@ public import MinorDecomp.Folio.RowsOrCliqueDefs
 public import MinorDecomp.Folio.Preserver
 public import MinorDecomp.Folio.Exchange
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Table operations interface for the rows-or-clique step of Lemma 14.1 (`TableOpsContract`)

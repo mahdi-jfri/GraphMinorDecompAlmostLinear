@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostFoot
 import MinorDecomp.Nest.BandAlgoLetterHandleCertChild
 import MinorDecomp.Nest.BandAlgoLetterHandleCertSkel
 import MinorDecomp.Nest.BandAlgoLetterHandleCertStrip
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Handle Stage (d)–(e) Footprint Upgrades and Stage (f) Budget Bounds (`BandAlgoLetterHandleRunOutFootprint`)

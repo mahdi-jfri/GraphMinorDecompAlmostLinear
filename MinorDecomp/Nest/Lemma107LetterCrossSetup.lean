@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107LetterCrossPrep
 public import MinorDecomp.Nest.Lemma107LetterLayers
 public import MinorDecomp.Nest.Lemma107LetterMaps
 import all MinorDecomp.Nest.Lemma107PlanarTop
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The pieces of a crosscap band

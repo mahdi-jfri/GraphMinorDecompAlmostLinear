@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterInput
 import MinorDecomp.Nest.LetterCrossInputGraph
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The host input of a crosscap band

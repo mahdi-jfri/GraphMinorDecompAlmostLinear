@@ -1,7 +1,9 @@
 module
 
 public import MinorDecomp.Nest.LetterHandleHostPaste
+import MinorDecomp.Nest.LetterCrossHostCells
 import all MinorDecomp.Nest.CycleSplit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cell assembly and face/edge separation for the handle host (Lemma 10.7)
@@ -176,42 +178,24 @@ theorem farACellOf_face (k : Fin I.Ma.cells.length) (hk : ¬ IsKeptA I k) :
       (∃ hA : onChosenSide I.Ma.M.toMap (farA I).C (farA I).side (I.Ma.refs k).faceA,
         (⟨(D.farACellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarA (I.Ma.refs k).faceA hA) ∨
       (∃ hB : onChosenSide I.Ma.M.toMap (farA I).C (farA I).side (I.Ma.refs k).faceB,
-        (⟨(D.farACellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarA (I.Ma.refs k).faceB hB) := by
-  by_cases hA : onChosenSide I.Ma.M.toMap (farA I).C (farA I).side (I.Ma.refs k).faceA
-  · have hEq : (D.farACellOf k).face = (D.embFarA (I.Ma.refs k).faceA hA).1 := by simp [farACellOf, hA]
-    exact ⟨hEq ▸ (D.embFarA _ _).2, Or.inl ⟨hA, Fin.ext hEq⟩⟩
-  · have hB : onChosenSide I.Ma.M.toMap (farA I).C (farA I).side (I.Ma.refs k).faceB :=
-      (farA_side hk).resolve_left hA
-    have hEq : (D.farACellOf k).face = (D.embFarA (I.Ma.refs k).faceB hB).1 := by simp [farACellOf, hA, hB]
-    exact ⟨hEq ▸ (D.embFarA _ _).2, Or.inr ⟨hB, Fin.ext hEq⟩⟩
+        (⟨(D.farACellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarA (I.Ma.refs k).faceB hB) :=
+  hostFarCell_face D.embFarA (farA_side hk)
 
 theorem farRACellOf_face (k : Fin I.MA.cells.length) (hk : ¬ IsKeptRA I k) :
     ∃ hlt : (D.farRACellOf k).face < D.M.F,
       (∃ hA : onChosenSide I.MA.M.toMap (farRA I).C (farRA I).side (I.MA.refs k).faceA,
         (⟨(D.farRACellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarRA (I.MA.refs k).faceA hA) ∨
       (∃ hB : onChosenSide I.MA.M.toMap (farRA I).C (farRA I).side (I.MA.refs k).faceB,
-        (⟨(D.farRACellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarRA (I.MA.refs k).faceB hB) := by
-  by_cases hA : onChosenSide I.MA.M.toMap (farRA I).C (farRA I).side (I.MA.refs k).faceA
-  · have hEq : (D.farRACellOf k).face = (D.embFarRA (I.MA.refs k).faceA hA).1 := by simp [farRACellOf, hA]
-    exact ⟨hEq ▸ (D.embFarRA _ _).2, Or.inl ⟨hA, Fin.ext hEq⟩⟩
-  · have hB : onChosenSide I.MA.M.toMap (farRA I).C (farRA I).side (I.MA.refs k).faceB :=
-      (farRA_side hk).resolve_left hA
-    have hEq : (D.farRACellOf k).face = (D.embFarRA (I.MA.refs k).faceB hB).1 := by simp [farRACellOf, hA, hB]
-    exact ⟨hEq ▸ (D.embFarRA _ _).2, Or.inr ⟨hB, Fin.ext hEq⟩⟩
+        (⟨(D.farRACellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarRA (I.MA.refs k).faceB hB) :=
+  hostFarCell_face D.embFarRA (farRA_side hk)
 
 theorem farRBCellOf_face (k : Fin I.MB.cells.length) (hk : ¬ IsKeptRB I k) :
     ∃ hlt : (D.farRBCellOf k).face < D.M.F,
       (∃ hA : onChosenSide I.MB.M.toMap (farRB I).C (farRB I).side (I.MB.refs k).faceA,
         (⟨(D.farRBCellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarRB (I.MB.refs k).faceA hA) ∨
       (∃ hB : onChosenSide I.MB.M.toMap (farRB I).C (farRB I).side (I.MB.refs k).faceB,
-        (⟨(D.farRBCellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarRB (I.MB.refs k).faceB hB) := by
-  by_cases hA : onChosenSide I.MB.M.toMap (farRB I).C (farRB I).side (I.MB.refs k).faceA
-  · have hEq : (D.farRBCellOf k).face = (D.embFarRB (I.MB.refs k).faceA hA).1 := by simp [farRBCellOf, hA]
-    exact ⟨hEq ▸ (D.embFarRB _ _).2, Or.inl ⟨hA, Fin.ext hEq⟩⟩
-  · have hB : onChosenSide I.MB.M.toMap (farRB I).C (farRB I).side (I.MB.refs k).faceB :=
-      (farRB_side hk).resolve_left hA
-    have hEq : (D.farRBCellOf k).face = (D.embFarRB (I.MB.refs k).faceB hB).1 := by simp [farRBCellOf, hA, hB]
-    exact ⟨hEq ▸ (D.embFarRB _ _).2, Or.inr ⟨hB, Fin.ext hEq⟩⟩
+        (⟨(D.farRBCellOf k).face, hlt⟩ : Fin D.M.F) = D.embFarRB (I.MB.refs k).faceB hB) :=
+  hostFarCell_face D.embFarRB (farRB_side hk)
 
 theorem idx_classify (i : Fin D.allCells.length) :
     (i.1 = 0 ∧ D.allCells[i] = D.holeCell) ∨
@@ -285,24 +269,19 @@ theorem nodes_V : ∀ v, D.M.IsNode v → v ∈ bandHostV S.graph Z Vout (fun _ 
       fun hvo => not_farRB_isNode_of_ports I (I.Vout_src v hvo (Or.inr (Or.inr (Or.inl hMB)))) hRB,
       fun _ hc => absurd hc (farRB_isNode_not_coreV I hRB)⟩
   · have hsph := nearMap_isNode_imp I hN
+    have hch : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch : LetterChord M f Ω),
+        ch.piece.IsNode v → M.IsNode v := fun ch h =>
+      let ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff ch.hM ch.hχ ch.isCycle v).mp h; ⟨z, hl⟩
     have hZ : v ∉ Z := by
       rcases sph_isNode_imp I hsph with h | h | h | h | h | h | h | h
-      · obtain ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff I.W1.hM I.W1.hχ I.W1.isCycle v).mp h
-        exact I.src_Z v (Or.inl (Or.inl ⟨z, hl⟩))
-      · obtain ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff I.SB1.hM I.SB1.hχ I.SB1.isCycle v).mp h
-        exact I.src_Z v (Or.inr (Or.inr (Or.inl ⟨z, hl⟩)))
-      · obtain ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff I.W4.hM I.W4.hχ I.W4.isCycle v).mp h
-        exact I.src_Z v (Or.inl (Or.inl ⟨z, hl⟩))
-      · obtain ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff I.SA1.hM I.SA1.hχ I.SA1.isCycle v).mp h
-        exact I.src_Z v (Or.inr (Or.inl (Or.inl ⟨z, hl⟩)))
-      · obtain ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff I.W3.hM I.W3.hχ I.W3.isCycle v).mp h
-        exact I.src_Z v (Or.inl (Or.inl ⟨z, hl⟩))
-      · obtain ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff I.SB2.hM I.SB2.hχ I.SB2.isCycle v).mp h
-        exact I.src_Z v (Or.inr (Or.inr (Or.inl ⟨z, hl⟩)))
-      · obtain ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff I.W2.hM I.W2.hχ I.W2.isCycle v).mp h
-        exact I.src_Z v (Or.inl (Or.inl ⟨z, hl⟩))
-      · obtain ⟨z, _, hl⟩ := (NodeMap.splitSide_isNode_iff I.SA2.hM I.SA2.hχ I.SA2.isCycle v).mp h
-        exact I.src_Z v (Or.inr (Or.inl (Or.inl ⟨z, hl⟩)))
+      · exact I.src_Z v (Or.inl (Or.inl (hch I.W1 h)))
+      · exact I.src_Z v (Or.inr (Or.inr (Or.inl (hch I.SB1 h))))
+      · exact I.src_Z v (Or.inl (Or.inl (hch I.W4 h)))
+      · exact I.src_Z v (Or.inr (Or.inl (Or.inl (hch I.SA1 h))))
+      · exact I.src_Z v (Or.inl (Or.inl (hch I.W3 h)))
+      · exact I.src_Z v (Or.inr (Or.inr (Or.inl (hch I.SB2 h))))
+      · exact I.src_Z v (Or.inl (Or.inl (hch I.W2 h)))
+      · exact I.src_Z v (Or.inr (Or.inl (Or.inl (hch I.SA2 h))))
     exact ⟨sph.nodes_lt v hsph, hZ,
       fun hvo => nearMap_isNode_not_ports I hN (I.Vout_sph v hvo (Or.inl hsph)),
       fun _ hc => nearMap_isNode_coreV_imp_topList I hN hc⟩
@@ -343,123 +322,65 @@ theorem cell_verts_V : ∀ c ∈ D.allCells, ∀ v ∈ c.verts,
 
 /-! ## Edge disjointness between distinct cells -/
 
-private theorem cell_edisj_near_left (ti : Fin sph.cells.length) (pi : Fin D.nearIdx.length)
-    (hpi : D.nearIdx[pi] = ti) {i j : Fin D.allCells.length} (hne : i.1 ≠ j.1)
-    (hi1 : i.1 = 1 + pi.1) {e : ℕ} (hei : e ∈ sph.cells[ti].edges) (hej : e ∈ D.allCells[j].edges) :
-    False := by
-  rcases D.idx_classify j with ⟨_, hjEq⟩ | ⟨tj, pj, hpj, hj1, hjEq, _⟩ |
-      ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩
-  · rw [hjEq] at hej; simp [holeCell] at hej
-  · rw [hjEq, (D.nearCellOf_pve tj).2.2] at hej
-    have htne : ti ≠ tj := fun h => hne (by
-      have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.nearIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      wr_omega)
-    exact sph.cell_edisj ti tj htne e hei hej
-  · rw [hjEq, (D.farACellOf_pve kj).2.2] at hej
-    rcases sph_cell_src I ti with ⟨k', hk', hcs⟩ | ⟨k', _, hcs⟩ | ⟨k', _, hcs⟩
-    · rw [hcs] at hei; exact I.Ma.cell_edisj k' kj (fun h => hkj (h ▸ hk')) e hei hej
-    · rw [hcs] at hei
-      exact I.shared_edges _ (List.getElem_mem kj.2) _ (List.mem_append_left _ (List.getElem_mem k'.2)) e hej hei
-    · rw [hcs] at hei
-      exact I.shared_edges _ (List.getElem_mem kj.2) _ (List.mem_append_right _ (List.getElem_mem k'.2)) e hej hei
-  · rw [hjEq, (D.farRACellOf_pve kj).2.2] at hej
-    rcases sph_cell_src I ti with ⟨k', _, hcs⟩ | ⟨k', hk', hcs⟩ | ⟨k', _, hcs⟩
-    · rw [hcs] at hei
-      exact I.shared_edges _ (List.getElem_mem k'.2) _ (List.mem_append_left _ (List.getElem_mem kj.2)) e hei hej
-    · rw [hcs] at hei; exact I.MA.cell_edisj k' kj (fun h => hkj (h ▸ hk')) e hei hej
-    · rw [hcs] at hei; exact I.shared_edges_AB _ (List.getElem_mem kj.2) _ (List.getElem_mem k'.2) e hej hei
-  · rw [hjEq, (D.farRBCellOf_pve kj).2.2] at hej
-    rcases sph_cell_src I ti with ⟨k', _, hcs⟩ | ⟨k', _, hcs⟩ | ⟨k', hk', hcs⟩
-    · rw [hcs] at hei
-      exact I.shared_edges _ (List.getElem_mem k'.2) _ (List.mem_append_right _ (List.getElem_mem kj.2)) e hei hej
-    · rw [hcs] at hei; exact I.shared_edges_AB _ (List.getElem_mem k'.2) _ (List.getElem_mem kj.2) e hei hej
-    · rw [hcs] at hei; exact I.MB.cell_edisj k' kj (fun h => hkj (h ▸ hk')) e hei hej
-
-private theorem cell_edisj_farA_left (ki : Fin I.Ma.cells.length) (pi : Fin D.farAIdx.length)
-    (hpi : D.farAIdx[pi] = ki) (hki : ¬ IsKeptA I ki) {i j : Fin D.allCells.length} (hne : i.1 ≠ j.1)
-    (hi1 : i.1 = 1 + D.nearIdx.length + pi.1) {e : ℕ} (hei : e ∈ I.Ma.cells[ki].edges)
-    (hej : e ∈ D.allCells[j].edges) : False := by
-  rcases D.idx_classify j with ⟨_, hjEq⟩ | ⟨tj, _, _, _, hjEq, _⟩ |
-      ⟨kj, pj, hpj, hj1, hjEq, _⟩ | ⟨kj, _, _, _, hjEq, _⟩ | ⟨kj, _, _, _, hjEq, _⟩
-  · rw [hjEq] at hej; simp [holeCell] at hej
-  · rw [hjEq, (D.nearCellOf_pve tj).2.2] at hej
-    rcases sph_cell_src I tj with ⟨k', hk', hcs⟩ | ⟨k', _, hcs⟩ | ⟨k', _, hcs⟩
-    · rw [hcs] at hej; exact I.Ma.cell_edisj ki k' (fun h => hki (h.symm ▸ hk')) e hei hej
-    · rw [hcs] at hej
-      exact I.shared_edges _ (List.getElem_mem ki.2) _ (List.mem_append_left _ (List.getElem_mem k'.2)) e hei hej
-    · rw [hcs] at hej
-      exact I.shared_edges _ (List.getElem_mem ki.2) _ (List.mem_append_right _ (List.getElem_mem k'.2)) e hei hej
-  · rw [hjEq, (D.farACellOf_pve kj).2.2] at hej
-    have hkne : ki ≠ kj := fun h => hne (by
-      have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      wr_omega)
-    exact I.Ma.cell_edisj ki kj hkne e hei hej
-  · rw [hjEq, (D.farRACellOf_pve kj).2.2] at hej
-    exact I.shared_edges _ (List.getElem_mem ki.2) _ (List.mem_append_left _ (List.getElem_mem kj.2)) e hei hej
-  · rw [hjEq, (D.farRBCellOf_pve kj).2.2] at hej
-    exact I.shared_edges _ (List.getElem_mem ki.2) _ (List.mem_append_right _ (List.getElem_mem kj.2)) e hei hej
-
-private theorem cell_edisj_farRA_left (ki : Fin I.MA.cells.length) (pi : Fin D.farRAIdx.length)
-    (hpi : D.farRAIdx[pi] = ki) (hki : ¬ IsKeptRA I ki) {i j : Fin D.allCells.length} (hne : i.1 ≠ j.1)
-    (hi1 : i.1 = 1 + D.nearIdx.length + D.farAIdx.length + pi.1) {e : ℕ} (hei : e ∈ I.MA.cells[ki].edges)
-    (hej : e ∈ D.allCells[j].edges) : False := by
-  rcases D.idx_classify j with ⟨_, hjEq⟩ | ⟨tj, _, _, _, hjEq, _⟩ |
-      ⟨kj, _, _, _, hjEq, _⟩ | ⟨kj, pj, hpj, hj1, hjEq, _⟩ | ⟨kj, _, _, _, hjEq, _⟩
-  · rw [hjEq] at hej; simp [holeCell] at hej
-  · rw [hjEq, (D.nearCellOf_pve tj).2.2] at hej
-    rcases sph_cell_src I tj with ⟨k', _, hcs⟩ | ⟨k', hk', hcs⟩ | ⟨k', _, hcs⟩
-    · rw [hcs] at hej
-      exact I.shared_edges _ (List.getElem_mem k'.2) _ (List.mem_append_left _ (List.getElem_mem ki.2)) e hej hei
-    · rw [hcs] at hej; exact I.MA.cell_edisj ki k' (fun h => hki (h.symm ▸ hk')) e hei hej
-    · rw [hcs] at hej; exact I.shared_edges_AB _ (List.getElem_mem ki.2) _ (List.getElem_mem k'.2) e hei hej
-  · rw [hjEq, (D.farACellOf_pve kj).2.2] at hej
-    exact I.shared_edges _ (List.getElem_mem kj.2) _ (List.mem_append_left _ (List.getElem_mem ki.2)) e hej hei
-  · rw [hjEq, (D.farRACellOf_pve kj).2.2] at hej
-    have hkne : ki ≠ kj := fun h => hne (by
-      have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      wr_omega)
-    exact I.MA.cell_edisj ki kj hkne e hei hej
-  · rw [hjEq, (D.farRBCellOf_pve kj).2.2] at hej
-    exact I.shared_edges_AB _ (List.getElem_mem ki.2) _ (List.getElem_mem kj.2) e hei hej
-
-private theorem cell_edisj_farRB_left (ki : Fin I.MB.cells.length) (pi : Fin D.farRBIdx.length)
-    (hpi : D.farRBIdx[pi] = ki) (hki : ¬ IsKeptRB I ki) {i j : Fin D.allCells.length} (hne : i.1 ≠ j.1)
-    (hi1 : i.1 = 1 + D.nearIdx.length + D.farAIdx.length + D.farRAIdx.length + pi.1) {e : ℕ}
-    (hei : e ∈ I.MB.cells[ki].edges) (hej : e ∈ D.allCells[j].edges) : False := by
-  rcases D.idx_classify j with ⟨_, hjEq⟩ | ⟨tj, _, _, _, hjEq, _⟩ |
-      ⟨kj, _, _, _, hjEq, _⟩ | ⟨kj, _, _, _, hjEq, _⟩ | ⟨kj, pj, hpj, hj1, hjEq, _⟩
-  · rw [hjEq] at hej; simp [holeCell] at hej
-  · rw [hjEq, (D.nearCellOf_pve tj).2.2] at hej
-    rcases sph_cell_src I tj with ⟨k', _, hcs⟩ | ⟨k', _, hcs⟩ | ⟨k', hk', hcs⟩
-    · rw [hcs] at hej
-      exact I.shared_edges _ (List.getElem_mem k'.2) _ (List.mem_append_right _ (List.getElem_mem ki.2)) e hej hei
-    · rw [hcs] at hej; exact I.shared_edges_AB _ (List.getElem_mem k'.2) _ (List.getElem_mem ki.2) e hej hei
-    · rw [hcs] at hej; exact I.MB.cell_edisj ki k' (fun h => hki (h.symm ▸ hk')) e hei hej
-  · rw [hjEq, (D.farACellOf_pve kj).2.2] at hej
-    exact I.shared_edges _ (List.getElem_mem kj.2) _ (List.mem_append_right _ (List.getElem_mem ki.2)) e hej hei
-  · rw [hjEq, (D.farRACellOf_pve kj).2.2] at hej
-    exact I.shared_edges_AB _ (List.getElem_mem kj.2) _ (List.getElem_mem ki.2) e hej hei
-  · rw [hjEq, (D.farRBCellOf_pve kj).2.2] at hej
-    have hkne : ki ≠ kj := fun h => hne (by
-      have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRBIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      wr_omega)
-    exact I.MB.cell_edisj ki kj hkne e hei hej
-
 theorem cell_edisj (i j : Fin D.allCells.length) (hij : i ≠ j)
     {e : ℕ} (hei : e ∈ D.allCells[i].edges) : e ∉ D.allCells[j].edges := by
   intro hej
-  have hne : i.1 ≠ j.1 := fun h => hij (Fin.ext h)
-  rcases D.idx_classify i with ⟨_, hiEq⟩ | ⟨ti, pi, hpi, hi1, hiEq, _⟩ |
-      ⟨ki, pi, hpi, hi1, hiEq, hki⟩ | ⟨ki, pi, hpi, hi1, hiEq, hki⟩ | ⟨ki, pi, hpi, hi1, hiEq, hki⟩
-  · rw [hiEq] at hei; simp [holeCell] at hei
-  · rw [hiEq, (D.nearCellOf_pve ti).2.2] at hei
-    exact D.cell_edisj_near_left ti pi hpi hne hi1 hei hej
-  · rw [hiEq, (D.farACellOf_pve ki).2.2] at hei
-    exact D.cell_edisj_farA_left ki pi hpi hki hne hi1 hei hej
-  · rw [hiEq, (D.farRACellOf_pve ki).2.2] at hei
-    exact D.cell_edisj_farRA_left ki pi hpi hki hne hi1 hei hej
-  · rw [hiEq, (D.farRBCellOf_pve ki).2.2] at hei
-    exact D.cell_edisj_farRB_left ki pi hpi hki hne hi1 hei hej
+  refine hostPair_of_lt (P := fun a b => e ∈ D.allCells[a].edges → e ∈ D.allCells[b].edges → False)
+    (fun _ _ h h1 h2 => h h2 h1) (fun a b hlt ha hb => ?_) i j hij hei hej
+  rcases D.idx_classify a with ⟨ha0, haEq⟩ | ⟨ti, pi, hpi, ha1, haEq, _⟩ |
+      ⟨ki, pi, hpi, ha1, haEq, _⟩ | ⟨ki, pi, hpi, ha1, haEq, _⟩ | ⟨ki, pi, hpi, ha1, haEq, _⟩
+  · rw [haEq] at ha; simp [holeCell] at ha
+  · rw [haEq, (D.nearCellOf_pve ti).2.2] at ha
+    rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨tj, pj, hpj, hb1, hbEq, _⟩ |
+        ⟨kj, _, _, _, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩
+    · wr_omega
+    · rw [hbEq, (D.nearCellOf_pve tj).2.2] at hb
+      exact sph.cell_edisj ti tj (hostIdx_ne_of_nodup D.nearIdx_nd hpi hpj (Nat.ne_of_lt hlt) ha1 hb1) e ha hb
+    · rw [hbEq, (D.farACellOf_pve kj).2.2] at hb
+      rcases sph_cell_src I ti with ⟨k', hk', hcs⟩ | ⟨k', _, hcs⟩ | ⟨k', _, hcs⟩
+      · rw [hcs] at ha; exact I.Ma.cell_edisj k' kj (fun h => hkj (h ▸ hk')) e ha hb
+      · rw [hcs] at ha; exact I.shared_edges _ (List.getElem_mem kj.2) _ (List.mem_append_left _ (List.getElem_mem k'.2)) e hb ha
+      · rw [hcs] at ha; exact I.shared_edges _ (List.getElem_mem kj.2) _ (List.mem_append_right _ (List.getElem_mem k'.2)) e hb ha
+    · rw [hbEq, (D.farRACellOf_pve kj).2.2] at hb
+      rcases sph_cell_src I ti with ⟨k', _, hcs⟩ | ⟨k', hk', hcs⟩ | ⟨k', _, hcs⟩
+      · rw [hcs] at ha; exact I.shared_edges _ (List.getElem_mem k'.2) _ (List.mem_append_left _ (List.getElem_mem kj.2)) e ha hb
+      · rw [hcs] at ha; exact I.MA.cell_edisj k' kj (fun h => hkj (h ▸ hk')) e ha hb
+      · rw [hcs] at ha; exact I.shared_edges_AB _ (List.getElem_mem kj.2) _ (List.getElem_mem k'.2) e hb ha
+    · rw [hbEq, (D.farRBCellOf_pve kj).2.2] at hb
+      rcases sph_cell_src I ti with ⟨k', _, hcs⟩ | ⟨k', _, hcs⟩ | ⟨k', hk', hcs⟩
+      · rw [hcs] at ha; exact I.shared_edges _ (List.getElem_mem k'.2) _ (List.mem_append_right _ (List.getElem_mem kj.2)) e ha hb
+      · rw [hcs] at ha; exact I.shared_edges_AB _ (List.getElem_mem k'.2) _ (List.getElem_mem kj.2) e ha hb
+      · rw [hcs] at ha; exact I.MB.cell_edisj k' kj (fun h => hkj (h ▸ hk')) e ha hb
+  · rw [haEq, (D.farACellOf_pve ki).2.2] at ha
+    rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨_, pj, _, hb1, _, _⟩ |
+        ⟨kj, pj, hpj, hb1, hbEq, _⟩ | ⟨kj, _, _, _, hbEq, _⟩ | ⟨kj, _, _, _, hbEq, _⟩
+    · wr_omega
+    · have := pj.2; wr_omega
+    · rw [hbEq, (D.farACellOf_pve kj).2.2] at hb
+      exact I.Ma.cell_edisj ki kj (hostIdx_ne_of_nodup D.farAIdx_nd hpi hpj (Nat.ne_of_lt hlt) ha1 hb1) e ha hb
+    · rw [hbEq, (D.farRACellOf_pve kj).2.2] at hb
+      exact I.shared_edges _ (List.getElem_mem ki.2) _ (List.mem_append_left _ (List.getElem_mem kj.2)) e ha hb
+    · rw [hbEq, (D.farRBCellOf_pve kj).2.2] at hb
+      exact I.shared_edges _ (List.getElem_mem ki.2) _ (List.mem_append_right _ (List.getElem_mem kj.2)) e ha hb
+  · rw [haEq, (D.farRACellOf_pve ki).2.2] at ha
+    rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨_, pj, _, hb1, _, _⟩ |
+        ⟨_, pj, _, hb1, _, _⟩ | ⟨kj, pj, hpj, hb1, hbEq, _⟩ | ⟨kj, _, _, _, hbEq, _⟩
+    · wr_omega
+    · have := pj.2; wr_omega
+    · have := pj.2; wr_omega
+    · rw [hbEq, (D.farRACellOf_pve kj).2.2] at hb
+      exact I.MA.cell_edisj ki kj (hostIdx_ne_of_nodup D.farRAIdx_nd hpi hpj (Nat.ne_of_lt hlt) ha1 hb1) e ha hb
+    · rw [hbEq, (D.farRBCellOf_pve kj).2.2] at hb
+      exact I.shared_edges_AB _ (List.getElem_mem ki.2) _ (List.getElem_mem kj.2) e ha hb
+  · rw [haEq, (D.farRBCellOf_pve ki).2.2] at ha
+    rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨_, pj, _, hb1, _, _⟩ |
+        ⟨_, pj, _, hb1, _, _⟩ | ⟨_, pj, _, hb1, _, _⟩ | ⟨kj, pj, hpj, hb1, hbEq, _⟩
+    · wr_omega
+    · have := pj.2; wr_omega
+    · have := pj.2; wr_omega
+    · have := pj.2; wr_omega
+    · rw [hbEq, (D.farRBCellOf_pve kj).2.2] at hb
+      exact I.MB.cell_edisj ki kj (hostIdx_ne_of_nodup D.farRBIdx_nd hpi hpj (Nat.ne_of_lt hlt) ha1 hb1) e ha hb
 
 /-! ## Cell validity, non-outer, and face separation -/
 
@@ -476,268 +397,121 @@ theorem cell_valid : ∀ c ∈ D.allCells,
     exact ⟨topList_nodup I, fun _ h => h, hEq ▸ hV_c, ⟨D.hole.2, D.hole_app⟩⟩
   · rw [Fin.getElem_fin] at hEq
     obtain ⟨hlt, hfeq⟩ := D.nearCellOf_face t ht
-    refine ⟨by rw [hEq, (D.nearCellOf_pve t).1]; exact (sph.cell_nd _ (List.getElem_mem t.2)).1,
-      fun v hv => by
-        rw [hEq, (D.nearCellOf_pve t).1] at hv; rw [hEq, (D.nearCellOf_pve t).2.1]
-        exact (sph.cell_nd _ (List.getElem_mem t.2)).2.1 v hv,
-      hV_c, hEq ▸ hlt, ?_⟩
-    have hfin : (⟨D.allCells[i].face, hEq ▸ hlt⟩ : Fin D.M.F) =
-        D.embNear (sph.refs t).faceA ht (sph_cell_ne_fOut I t).1 := by
-      rw [← hfeq]; exact Fin.ext (congrArg Cell.face hEq)
-    rw [hfin, hEq, (D.nearCellOf_pve t).1]
-    exact D.embNear_cell_app t ht
+    have hnd := sph.cell_nd _ (List.getElem_mem t.2)
+    exact hostCell_valid_of hEq (D.nearCellOf_pve t) ⟨hnd.1, hnd.2.1⟩ hV_c hlt hfeq (D.embNear_cell_app t ht)
   · rw [Fin.getElem_fin] at hEq
+    have hnd := I.Ma.cell_nd _ (List.getElem_mem k.2)
     obtain ⟨hlt, ⟨hA, hfeq⟩ | ⟨hB, hfeq⟩⟩ := D.farACellOf_face k hk
-    · refine ⟨by rw [hEq, (D.farACellOf_pve k).1]; exact (I.Ma.cell_nd _ (List.getElem_mem k.2)).1,
-        fun v hv => by
-          rw [hEq, (D.farACellOf_pve k).1] at hv; rw [hEq, (D.farACellOf_pve k).2.1]
-          exact (I.Ma.cell_nd _ (List.getElem_mem k.2)).2.1 v hv,
-        hV_c, hEq ▸ hlt, ?_⟩
-      have hfin : (⟨D.allCells[i].face, hEq ▸ hlt⟩ : Fin D.M.F) = D.embFarA (I.Ma.refs k).faceA hA := by
-        rw [← hfeq]; exact Fin.ext (congrArg Cell.face hEq)
-      rw [hfin, hEq, (D.farACellOf_pve k).1]; exact D.embFarA_cell_appA k hA
-    · refine ⟨by rw [hEq, (D.farACellOf_pve k).1]; exact (I.Ma.cell_nd _ (List.getElem_mem k.2)).1,
-        fun v hv => by
-          rw [hEq, (D.farACellOf_pve k).1] at hv; rw [hEq, (D.farACellOf_pve k).2.1]
-          exact (I.Ma.cell_nd _ (List.getElem_mem k.2)).2.1 v hv,
-        hV_c, hEq ▸ hlt, ?_⟩
-      have hfin : (⟨D.allCells[i].face, hEq ▸ hlt⟩ : Fin D.M.F) = D.embFarA (I.Ma.refs k).faceB hB := by
-        rw [← hfeq]; exact Fin.ext (congrArg Cell.face hEq)
-      rw [hfin, hEq, (D.farACellOf_pve k).1]; exact D.embFarA_cell_appB k hB
+    · exact hostCell_valid_of hEq (D.farACellOf_pve k) ⟨hnd.1, hnd.2.1⟩ hV_c hlt hfeq (D.embFarA_cell_appA k hA)
+    · exact hostCell_valid_of hEq (D.farACellOf_pve k) ⟨hnd.1, hnd.2.1⟩ hV_c hlt hfeq (D.embFarA_cell_appB k hB)
   · rw [Fin.getElem_fin] at hEq
+    have hnd := I.MA.cell_nd _ (List.getElem_mem k.2)
     obtain ⟨hlt, ⟨hA, hfeq⟩ | ⟨hB, hfeq⟩⟩ := D.farRACellOf_face k hk
-    · refine ⟨by rw [hEq, (D.farRACellOf_pve k).1]; exact (I.MA.cell_nd _ (List.getElem_mem k.2)).1,
-        fun v hv => by
-          rw [hEq, (D.farRACellOf_pve k).1] at hv; rw [hEq, (D.farRACellOf_pve k).2.1]
-          exact (I.MA.cell_nd _ (List.getElem_mem k.2)).2.1 v hv,
-        hV_c, hEq ▸ hlt, ?_⟩
-      have hfin : (⟨D.allCells[i].face, hEq ▸ hlt⟩ : Fin D.M.F) = D.embFarRA (I.MA.refs k).faceA hA := by
-        rw [← hfeq]; exact Fin.ext (congrArg Cell.face hEq)
-      rw [hfin, hEq, (D.farRACellOf_pve k).1]; exact D.embFarRA_cell_appA k hA
-    · refine ⟨by rw [hEq, (D.farRACellOf_pve k).1]; exact (I.MA.cell_nd _ (List.getElem_mem k.2)).1,
-        fun v hv => by
-          rw [hEq, (D.farRACellOf_pve k).1] at hv; rw [hEq, (D.farRACellOf_pve k).2.1]
-          exact (I.MA.cell_nd _ (List.getElem_mem k.2)).2.1 v hv,
-        hV_c, hEq ▸ hlt, ?_⟩
-      have hfin : (⟨D.allCells[i].face, hEq ▸ hlt⟩ : Fin D.M.F) = D.embFarRA (I.MA.refs k).faceB hB := by
-        rw [← hfeq]; exact Fin.ext (congrArg Cell.face hEq)
-      rw [hfin, hEq, (D.farRACellOf_pve k).1]; exact D.embFarRA_cell_appB k hB
+    · exact hostCell_valid_of hEq (D.farRACellOf_pve k) ⟨hnd.1, hnd.2.1⟩ hV_c hlt hfeq (D.embFarRA_cell_appA k hA)
+    · exact hostCell_valid_of hEq (D.farRACellOf_pve k) ⟨hnd.1, hnd.2.1⟩ hV_c hlt hfeq (D.embFarRA_cell_appB k hB)
   · rw [Fin.getElem_fin] at hEq
+    have hnd := I.MB.cell_nd _ (List.getElem_mem k.2)
     obtain ⟨hlt, ⟨hA, hfeq⟩ | ⟨hB, hfeq⟩⟩ := D.farRBCellOf_face k hk
-    · refine ⟨by rw [hEq, (D.farRBCellOf_pve k).1]; exact (I.MB.cell_nd _ (List.getElem_mem k.2)).1,
-        fun v hv => by
-          rw [hEq, (D.farRBCellOf_pve k).1] at hv; rw [hEq, (D.farRBCellOf_pve k).2.1]
-          exact (I.MB.cell_nd _ (List.getElem_mem k.2)).2.1 v hv,
-        hV_c, hEq ▸ hlt, ?_⟩
-      have hfin : (⟨D.allCells[i].face, hEq ▸ hlt⟩ : Fin D.M.F) = D.embFarRB (I.MB.refs k).faceA hA := by
-        rw [← hfeq]; exact Fin.ext (congrArg Cell.face hEq)
-      rw [hfin, hEq, (D.farRBCellOf_pve k).1]; exact D.embFarRB_cell_appA k hA
-    · refine ⟨by rw [hEq, (D.farRBCellOf_pve k).1]; exact (I.MB.cell_nd _ (List.getElem_mem k.2)).1,
-        fun v hv => by
-          rw [hEq, (D.farRBCellOf_pve k).1] at hv; rw [hEq, (D.farRBCellOf_pve k).2.1]
-          exact (I.MB.cell_nd _ (List.getElem_mem k.2)).2.1 v hv,
-        hV_c, hEq ▸ hlt, ?_⟩
-      have hfin : (⟨D.allCells[i].face, hEq ▸ hlt⟩ : Fin D.M.F) = D.embFarRB (I.MB.refs k).faceB hB := by
-        rw [← hfeq]; exact Fin.ext (congrArg Cell.face hEq)
-      rw [hfin, hEq, (D.farRBCellOf_pve k).1]; exact D.embFarRB_cell_appB k hB
+    · exact hostCell_valid_of hEq (D.farRBCellOf_pve k) ⟨hnd.1, hnd.2.1⟩ hV_c hlt hfeq (D.embFarRB_cell_appA k hA)
+    · exact hostCell_valid_of hEq (D.farRBCellOf_pve k) ⟨hnd.1, hnd.2.1⟩ hV_c hlt hfeq (D.embFarRB_cell_appB k hB)
 
 theorem cell_ne_outer : ∀ c ∈ D.allCells, ∀ (hcf : c.face < D.M.F) (ho : D.outer.1 < D.M.F),
     ¬ D.M.SameFace ⟨c.face, hcf⟩ ⟨D.outer.1, ho⟩ := by
   intro c hc hcf ho
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hc
-  have hou : (⟨D.outer.1, ho⟩ : Fin D.M.F) = D.outer := Fin.ext rfl
-  rw [hou]
+  rw [show (⟨D.outer.1, ho⟩ : Fin D.M.F) = D.outer from Fin.ext rfl]
   rcases D.idx_classify ⟨i, hi⟩ with ⟨_, hEq⟩ | ⟨t, _, _, _, hEq, ht⟩ |
       ⟨k, _, _, _, hEq, hk⟩ | ⟨k, _, _, _, hEq, hk⟩ | ⟨k, _, _, _, hEq, hk⟩
   · rw [Fin.getElem_fin] at hEq
-    have hf : (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.hole := Fin.ext (congrArg Cell.face hEq)
-    rw [hf]; exact D.hole_ne_outer
+    rw [show (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hEq)]
+    exact D.hole_ne_outer
   · rw [Fin.getElem_fin] at hEq
     obtain ⟨_, hfeq⟩ := D.nearCellOf_face t ht
-    have hf : (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.embNear (sph.refs t).faceA ht (sph_cell_ne_fOut I t).1 :=
-      (Fin.ext (congrArg Cell.face hEq)).trans hfeq
-    rw [hf]; exact D.embNear_ne_outer _ _ _
+    rw [hostCell_face_eq hEq hfeq]; exact D.embNear_ne_outer _ _ _
   · rw [Fin.getElem_fin] at hEq
     obtain ⟨_, ⟨hA, hfeq⟩ | ⟨hB, hfeq⟩⟩ := D.farACellOf_face k hk
-    · have hf : (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.embFarA (I.Ma.refs k).faceA hA :=
-        (Fin.ext (congrArg Cell.face hEq)).trans hfeq
-      rw [hf]; exact D.embFarA_ne_outer _ _ (I.Ma_off.2 k).1
-    · have hf : (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.embFarA (I.Ma.refs k).faceB hB :=
-        (Fin.ext (congrArg Cell.face hEq)).trans hfeq
-      rw [hf]; exact D.embFarA_ne_outer _ _ (I.Ma_off.2 k).2.1
+    · rw [hostCell_face_eq hEq hfeq]; exact D.embFarA_ne_outer _ _ (I.Ma_off.2 k).1
+    · rw [hostCell_face_eq hEq hfeq]; exact D.embFarA_ne_outer _ _ (I.Ma_off.2 k).2.1
   · rw [Fin.getElem_fin] at hEq
-    obtain ⟨_, ⟨hA, hfeq⟩ | ⟨hB, hfeq⟩⟩ := D.farRACellOf_face k hk
-    · have hf : (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.embFarRA (I.MA.refs k).faceA hA :=
-        (Fin.ext (congrArg Cell.face hEq)).trans hfeq
-      rw [hf]; exact D.embFarRA_ne_outer _ _
-    · have hf : (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.embFarRA (I.MA.refs k).faceB hB :=
-        (Fin.ext (congrArg Cell.face hEq)).trans hfeq
-      rw [hf]; exact D.embFarRA_ne_outer _ _
+    obtain ⟨_, ⟨hA, hfeq⟩ | ⟨hB, hfeq⟩⟩ := D.farRACellOf_face k hk <;>
+    · rw [hostCell_face_eq hEq hfeq]; exact D.embFarRA_ne_outer _ _
   · rw [Fin.getElem_fin] at hEq
-    obtain ⟨_, ⟨hA, hfeq⟩ | ⟨hB, hfeq⟩⟩ := D.farRBCellOf_face k hk
-    · have hf : (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.embFarRB (I.MB.refs k).faceA hA :=
-        (Fin.ext (congrArg Cell.face hEq)).trans hfeq
-      rw [hf]; exact D.embFarRB_ne_outer _ _
-    · have hf : (⟨D.allCells[i].face, hcf⟩ : Fin D.M.F) = D.embFarRB (I.MB.refs k).faceB hB :=
-        (Fin.ext (congrArg Cell.face hEq)).trans hfeq
-      rw [hf]; exact D.embFarRB_ne_outer _ _
-
-private theorem face_eq {c c' : Cell} {h : c.face < D.M.F} {h' : c'.face < D.M.F} {f : Fin D.M.F}
-    (heq : c = c') (hf : (⟨c'.face, h'⟩ : Fin D.M.F) = f) : (⟨c.face, h⟩ : Fin D.M.F) = f :=
-  (Fin.ext (congrArg Cell.face heq)).trans hf
-
-private theorem cell_faces_farA_left (ki : Fin I.Ma.cells.length) (pi : Fin D.farAIdx.length)
-    (hpi : D.farAIdx[pi] = ki) (hki : ¬ IsKeptA I ki)
-    {i j : Fin D.allCells.length} (hne : i.1 ≠ j.1)
-    (hi1 : i.1 = 1 + D.nearIdx.length + pi.1) (hiEq : D.allCells[i] = D.farACellOf ki)
-    (hi : D.allCells[i].face < D.M.F) (hj : D.allCells[j].face < D.M.F) :
-    ¬ D.M.SameFace ⟨D.allCells[i].face, hi⟩ ⟨D.allCells[j].face, hj⟩ := by
-  have hfi_cases := D.farACellOf_face ki hki
-  rcases D.idx_classify j with ⟨_, hjEq⟩ | ⟨tj, _, _, _, hjEq, htj⟩ |
-      ⟨kj, pj, hpj, hj1, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩
-  · obtain ⟨_, ⟨hA, hfi⟩ | ⟨hB, hfi⟩⟩ := hfi_cases <;>
-    · rw [D.face_eq hiEq hfi,
-        show (⟨D.allCells[j].face, hj⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hjEq)]
-      exact D.embFarA_ne_hole _ _
-  · obtain ⟨_, hfj⟩ := D.nearCellOf_face tj htj
-    obtain ⟨_, ⟨hA, hfi⟩ | ⟨hB, hfi⟩⟩ := hfi_cases <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact fun h => D.embNear_ne_embFarA _ _ _ _ _ h.symm
-  · have hkne : ki ≠ kj := fun h => hne (by
-      have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      wr_omega)
-    obtain ⟨hf1, hf2, hf3, hf4⟩ := I.Ma.cell_faces ki kj hkne
-    obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farACellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj, D.embFarA_sameFace]
-      first | exact hf1 | exact hf2 | exact hf3 | exact hf4
-  · obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farRACellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact D.embFarA_ne_embFarRA _ _ _ _
-  · obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farRBCellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact D.embFarA_ne_embFarRB _ _ _ _
-
-private theorem cell_faces_farRA_left (ki : Fin I.MA.cells.length) (pi : Fin D.farRAIdx.length)
-    (hpi : D.farRAIdx[pi] = ki) (hki : ¬ IsKeptRA I ki)
-    {i j : Fin D.allCells.length} (hne : i.1 ≠ j.1)
-    (hi1 : i.1 = 1 + D.nearIdx.length + D.farAIdx.length + pi.1) (hiEq : D.allCells[i] = D.farRACellOf ki)
-    (hi : D.allCells[i].face < D.M.F) (hj : D.allCells[j].face < D.M.F) :
-    ¬ D.M.SameFace ⟨D.allCells[i].face, hi⟩ ⟨D.allCells[j].face, hj⟩ := by
-  have hfi_cases := D.farRACellOf_face ki hki
-  rcases D.idx_classify j with ⟨_, hjEq⟩ | ⟨tj, _, _, _, hjEq, htj⟩ |
-      ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, pj, hpj, hj1, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩
-  · obtain ⟨_, ⟨hA, hfi⟩ | ⟨hB, hfi⟩⟩ := hfi_cases <;>
-    · rw [D.face_eq hiEq hfi,
-        show (⟨D.allCells[j].face, hj⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hjEq)]
-      exact D.embFarRA_ne_hole _ _
-  · obtain ⟨_, hfj⟩ := D.nearCellOf_face tj htj
-    obtain ⟨_, ⟨hA, hfi⟩ | ⟨hB, hfi⟩⟩ := hfi_cases <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact fun h => D.embNear_ne_embFarRA _ _ _ _ _ h.symm
-  · obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farACellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact fun h => D.embFarA_ne_embFarRA _ _ _ _ h.symm
-  · have hkne : ki ≠ kj := fun h => hne (by
-      have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      wr_omega)
-    obtain ⟨hf1, hf2, hf3, hf4⟩ := I.MA.cell_faces ki kj hkne
-    obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farRACellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj, D.embFarRA_sameFace]
-      first | exact hf1 | exact hf2 | exact hf3 | exact hf4
-  · obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farRBCellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact D.embFarRA_ne_embFarRB _ _ _ _
-
-private theorem cell_faces_farRB_left (ki : Fin I.MB.cells.length) (pi : Fin D.farRBIdx.length)
-    (hpi : D.farRBIdx[pi] = ki) (hki : ¬ IsKeptRB I ki)
-    {i j : Fin D.allCells.length} (hne : i.1 ≠ j.1)
-    (hi1 : i.1 = 1 + D.nearIdx.length + D.farAIdx.length + D.farRAIdx.length + pi.1)
-    (hiEq : D.allCells[i] = D.farRBCellOf ki)
-    (hi : D.allCells[i].face < D.M.F) (hj : D.allCells[j].face < D.M.F) :
-    ¬ D.M.SameFace ⟨D.allCells[i].face, hi⟩ ⟨D.allCells[j].face, hj⟩ := by
-  have hfi_cases := D.farRBCellOf_face ki hki
-  rcases D.idx_classify j with ⟨_, hjEq⟩ | ⟨tj, _, _, _, hjEq, htj⟩ |
-      ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, pj, hpj, hj1, hjEq, hkj⟩
-  · obtain ⟨_, ⟨hA, hfi⟩ | ⟨hB, hfi⟩⟩ := hfi_cases <;>
-    · rw [D.face_eq hiEq hfi,
-        show (⟨D.allCells[j].face, hj⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hjEq)]
-      exact D.embFarRB_ne_hole _ _
-  · obtain ⟨_, hfj⟩ := D.nearCellOf_face tj htj
-    obtain ⟨_, ⟨hA, hfi⟩ | ⟨hB, hfi⟩⟩ := hfi_cases <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact fun h => D.embNear_ne_embFarRB _ _ _ _ _ h.symm
-  · obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farACellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact fun h => D.embFarA_ne_embFarRB _ _ _ _ h.symm
-  · obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farRACellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-      exact fun h => D.embFarRA_ne_embFarRB _ _ _ _ h.symm
-  · have hkne : ki ≠ kj := fun h => hne (by
-      have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRBIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      wr_omega)
-    obtain ⟨hf1, hf2, hf3, hf4⟩ := I.MB.cell_faces ki kj hkne
-    obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
-    obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farRBCellOf_face kj hkj <;>
-    · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj, D.embFarRB_sameFace]
-      first | exact hf1 | exact hf2 | exact hf3 | exact hf4
+    obtain ⟨_, ⟨hA, hfeq⟩ | ⟨hB, hfeq⟩⟩ := D.farRBCellOf_face k hk <;>
+    · rw [hostCell_face_eq hEq hfeq]; exact D.embFarRB_ne_outer _ _
 
 theorem cell_faces (i j : Fin D.allCells.length) (hij : i ≠ j)
     (hi : D.allCells[i].face < D.M.F) (hj : D.allCells[j].face < D.M.F) :
     ¬ D.M.SameFace ⟨D.allCells[i].face, hi⟩ ⟨D.allCells[j].face, hj⟩ := by
-  have hne : i.1 ≠ j.1 := fun h => hij (Fin.ext h)
-  rcases D.idx_classify i with ⟨hi0, hiEq⟩ | ⟨ti, pi, hpi, hi1, hiEq, hti⟩ |
-      ⟨ki, pi, hpi, hi1, hiEq, hki⟩ | ⟨ki, pi, hpi, hi1, hiEq, hki⟩ | ⟨ki, pi, hpi, hi1, hiEq, hki⟩
-  · rcases D.idx_classify j with ⟨hj0, _⟩ | ⟨tj, _, _, _, hjEq, htj⟩ |
-        ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩
-    · exact absurd (by wr_omega) hne
-    · obtain ⟨_, hfj⟩ := D.nearCellOf_face tj htj
-      rw [show (⟨D.allCells[i].face, hi⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hiEq),
-        D.face_eq hjEq hfj]
-      exact fun h => D.embNear_ne_hole _ _ _ h.symm
-    · obtain ⟨_, ⟨hA, hfj⟩ | ⟨hB, hfj⟩⟩ := D.farACellOf_face kj hkj <;>
-      · rw [show (⟨D.allCells[i].face, hi⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hiEq),
-          D.face_eq hjEq hfj]
-        exact fun h => D.embFarA_ne_hole _ _ h.symm
-    · obtain ⟨_, ⟨hA, hfj⟩ | ⟨hB, hfj⟩⟩ := D.farRACellOf_face kj hkj <;>
-      · rw [show (⟨D.allCells[i].face, hi⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hiEq),
-          D.face_eq hjEq hfj]
-        exact fun h => D.embFarRA_ne_hole _ _ h.symm
-    · obtain ⟨_, ⟨hA, hfj⟩ | ⟨hB, hfj⟩⟩ := D.farRBCellOf_face kj hkj <;>
-      · rw [show (⟨D.allCells[i].face, hi⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hiEq),
-          D.face_eq hjEq hfj]
-        exact fun h => D.embFarRB_ne_hole _ _ h.symm
-  · obtain ⟨_, hfi⟩ := D.nearCellOf_face ti hti
-    rcases D.idx_classify j with ⟨_, hjEq⟩ | ⟨tj, pj, hpj, hj1, hjEq, htj⟩ |
-        ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩
-    · rw [D.face_eq hiEq hfi,
-        show (⟨D.allCells[j].face, hj⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hjEq)]
-      exact D.embNear_ne_hole _ _ _
-    · obtain ⟨_, hfj⟩ := D.nearCellOf_face tj htj
-      have htne : ti ≠ tj := fun h => hne (by
-        have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.nearIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-        wr_omega)
-      rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj, D.embNear_sameFace]
-      exact (sph.cell_faces ti tj htne).1
-    · obtain ⟨_, ⟨hA, hfj⟩ | ⟨hB, hfj⟩⟩ := D.farACellOf_face kj hkj <;>
-      · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-        exact D.embNear_ne_embFarA _ _ _ _ _
-    · obtain ⟨_, ⟨hA, hfj⟩ | ⟨hB, hfj⟩⟩ := D.farRACellOf_face kj hkj <;>
-      · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-        exact D.embNear_ne_embFarRA _ _ _ _ _
-    · obtain ⟨_, ⟨hA, hfj⟩ | ⟨hB, hfj⟩⟩ := D.farRBCellOf_face kj hkj <;>
-      · rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj]
-        exact D.embNear_ne_embFarRB _ _ _ _ _
-  · exact D.cell_faces_farA_left ki pi hpi hki hne hi1 hiEq hi hj
-  · exact D.cell_faces_farRA_left ki pi hpi hki hne hi1 hiEq hi hj
-  · exact D.cell_faces_farRB_left ki pi hpi hki hne hi1 hiEq hi hj
+  refine hostPair_of_lt
+    (P := fun a b => ∀ (ha : D.allCells[a].face < D.M.F) (hb : D.allCells[b].face < D.M.F),
+      ¬ D.M.SameFace ⟨D.allCells[a].face, ha⟩ ⟨D.allCells[b].face, hb⟩)
+    (fun _ _ h ha hb hsf => h hb ha hsf.symm) (fun a b hlt ha hb => ?_) i j hij hi hj
+  rcases D.idx_classify a with ⟨ha0, haEq⟩ | ⟨ti, pi, hpi, ha1, haEq, hti⟩ |
+      ⟨ki, pi, hpi, ha1, haEq, hki⟩ | ⟨ki, pi, hpi, ha1, haEq, hki⟩ | ⟨ki, pi, hpi, ha1, haEq, hki⟩
+  · have hfa : (⟨D.allCells[a].face, ha⟩ : Fin D.M.F) = D.hole := Fin.ext (congrArg Cell.face haEq)
+    rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨tj, _, _, _, hbEq, htj⟩ |
+        ⟨kj, _, _, _, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩
+    · wr_omega
+    · obtain ⟨_, hfb⟩ := D.nearCellOf_face tj htj
+      rw [hfa, hostCell_face_eq hbEq hfb]; exact fun h => D.embNear_ne_hole _ _ _ h.symm
+    · obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farACellOf_face kj hkj <;>
+      · rw [hfa, hostCell_face_eq hbEq hfb]; exact fun h => D.embFarA_ne_hole _ _ h.symm
+    · obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farRACellOf_face kj hkj <;>
+      · rw [hfa, hostCell_face_eq hbEq hfb]; exact fun h => D.embFarRA_ne_hole _ _ h.symm
+    · obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farRBCellOf_face kj hkj <;>
+      · rw [hfa, hostCell_face_eq hbEq hfb]; exact fun h => D.embFarRB_ne_hole _ _ h.symm
+  · obtain ⟨_, hfa⟩ := D.nearCellOf_face ti hti
+    rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨tj, pj, hpj, hb1, hbEq, htj⟩ |
+        ⟨kj, _, _, _, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩
+    · wr_omega
+    · obtain ⟨_, hfb⟩ := D.nearCellOf_face tj htj
+      rw [hostCell_face_eq haEq hfa, hostCell_face_eq hbEq hfb, D.embNear_sameFace]
+      exact (sph.cell_faces ti tj (hostIdx_ne_of_nodup D.nearIdx_nd hpi hpj (Nat.ne_of_lt hlt) ha1 hb1)).1
+    · obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farACellOf_face kj hkj <;>
+      · rw [hostCell_face_eq haEq hfa, hostCell_face_eq hbEq hfb]; exact D.embNear_ne_embFarA _ _ _ _ _
+    · obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farRACellOf_face kj hkj <;>
+      · rw [hostCell_face_eq haEq hfa, hostCell_face_eq hbEq hfb]; exact D.embNear_ne_embFarRA _ _ _ _ _
+    · obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farRBCellOf_face kj hkj <;>
+      · rw [hostCell_face_eq haEq hfa, hostCell_face_eq hbEq hfb]; exact D.embNear_ne_embFarRB _ _ _ _ _
+  · rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨_, pj, _, hb1, _, _⟩ |
+        ⟨kj, pj, hpj, hb1, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩
+    · wr_omega
+    · have := pj.2; wr_omega
+    · obtain ⟨_, hfa⟩ := D.farACellOf_face ki hki; obtain ⟨_, hfb⟩ := D.farACellOf_face kj hkj
+      exact hostFarCell_same_faces D.embFarA (fun _ _ _ _ => D.embFarA_sameFace _ _ _ _)
+        (I.Ma.cell_faces ki kj (hostIdx_ne_of_nodup D.farAIdx_nd hpi hpj (Nat.ne_of_lt hlt) ha1 hb1))
+        (hfa.imp (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq haEq hf⟩) (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq haEq hf⟩))
+        (hfb.imp (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq hbEq hf⟩) (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq hbEq hf⟩))
+    · obtain ⟨_, ⟨_, hfa⟩ | ⟨_, hfa⟩⟩ := D.farACellOf_face ki hki <;>
+      obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farRACellOf_face kj hkj <;>
+      · rw [hostCell_face_eq haEq hfa, hostCell_face_eq hbEq hfb]; exact D.embFarA_ne_embFarRA _ _ _ _
+    · obtain ⟨_, ⟨_, hfa⟩ | ⟨_, hfa⟩⟩ := D.farACellOf_face ki hki <;>
+      obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farRBCellOf_face kj hkj <;>
+      · rw [hostCell_face_eq haEq hfa, hostCell_face_eq hbEq hfb]; exact D.embFarA_ne_embFarRB _ _ _ _
+  · rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨_, pj, _, hb1, _, _⟩ |
+        ⟨_, pj, _, hb1, _, _⟩ | ⟨kj, pj, hpj, hb1, hbEq, hkj⟩ | ⟨kj, _, _, _, hbEq, hkj⟩
+    · wr_omega
+    · have := pj.2; wr_omega
+    · have := pj.2; wr_omega
+    · obtain ⟨_, hfa⟩ := D.farRACellOf_face ki hki; obtain ⟨_, hfb⟩ := D.farRACellOf_face kj hkj
+      exact hostFarCell_same_faces D.embFarRA (fun _ _ _ _ => D.embFarRA_sameFace _ _ _ _)
+        (I.MA.cell_faces ki kj (hostIdx_ne_of_nodup D.farRAIdx_nd hpi hpj (Nat.ne_of_lt hlt) ha1 hb1))
+        (hfa.imp (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq haEq hf⟩) (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq haEq hf⟩))
+        (hfb.imp (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq hbEq hf⟩) (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq hbEq hf⟩))
+    · obtain ⟨_, ⟨_, hfa⟩ | ⟨_, hfa⟩⟩ := D.farRACellOf_face ki hki <;>
+      obtain ⟨_, ⟨_, hfb⟩ | ⟨_, hfb⟩⟩ := D.farRBCellOf_face kj hkj <;>
+      · rw [hostCell_face_eq haEq hfa, hostCell_face_eq hbEq hfb]; exact D.embFarRA_ne_embFarRB _ _ _ _
+  · rcases D.idx_classify b with ⟨hb0, _⟩ | ⟨_, pj, _, hb1, _, _⟩ |
+        ⟨_, pj, _, hb1, _, _⟩ | ⟨_, pj, _, hb1, _, _⟩ | ⟨kj, pj, hpj, hb1, hbEq, hkj⟩
+    · wr_omega
+    · have := pj.2; wr_omega
+    · have := pj.2; wr_omega
+    · have := pj.2; wr_omega
+    · obtain ⟨_, hfa⟩ := D.farRBCellOf_face ki hki; obtain ⟨_, hfb⟩ := D.farRBCellOf_face kj hkj
+      exact hostFarCell_same_faces D.embFarRB (fun _ _ _ _ => D.embFarRB_sameFace _ _ _ _)
+        (I.MB.cell_faces ki kj (hostIdx_ne_of_nodup D.farRBIdx_nd hpi hpj (Nat.ne_of_lt hlt) ha1 hb1))
+        (hfa.imp (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq haEq hf⟩) (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq haEq hf⟩))
+        (hfb.imp (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq hbEq hf⟩) (fun ⟨h, hf⟩ => ⟨h, hostCell_face_eq hbEq hf⟩))
 
 end HandleHostMapData
 

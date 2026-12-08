@@ -2,6 +2,9 @@ module
 
 public import MinorDecomp.Flow.BfsProof
 public import MinorDecomp.Flow.AugWriteProof
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.StdLink
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verification of `disjointPaths` and `flowMod`
@@ -57,15 +60,7 @@ private theorem split_flow_mem (h n usedA nextVA nextEA prevVA visA parA parEA :
       List.replicate (n + n) 0 ++ List.replicate n 0 := by
     simp only [← List.replicate_add]; congr 1; wr_omega
   rw [hrep]
-  simp only [Assn.list_append, List.length_append, List.length_replicate,
-    show h + (3 * n + 3 + n) = h + (3 * n + 3) + n by wr_omega,
-    show h + (3 * n + 3 + n + n) = h + (3 * n + 3) + n + n by wr_omega,
-    show h + (3 * n + 3 + n + n + n) = h + (3 * n + 3) + n + n + n by wr_omega,
-    show h + (3 * n + 3 + n + n + n + n) = h + (3 * n + 3) + n + n + n + n by wr_omega,
-    show h + (3 * n + 3 + n + n + n + n + (n + n)) =
-      h + (3 * n + 3) + n + n + n + n + (n + n) by wr_omega,
-    show h + (3 * n + 3 + n + n + n + n + (n + n) + (n + n)) =
-      h + (3 * n + 3) + n + n + n + n + (n + n) + (n + n) by wr_omega]
+  simp only [Assn.list_append, List.length_append, List.length_replicate, ← Nat.add_assoc]
   have hb : Assn.list h (List.replicate (3 * n + 3) 0) ≤ Assn.block h (3 * n + 3) :=
     Assn.list_le_block (List.length_replicate)
   gcongr
@@ -118,22 +113,7 @@ private theorem collapse_flow_mem (h n outLen usedA nextVA nextEA prevVA visA pa
     _ = Assn.block (h + outLen) (flowSpace n - outLen) := by
         have hstep1 : h + outLen + (3 * n + 3 - outLen) = h + (3 * n + 3) := by wr_omega
         rw [← hstep1, ← Assn.block_add]
-        simp only [show h + outLen + (3 * n + 3 - outLen) + n =
-            h + outLen + (3 * n + 3 - outLen + n) by wr_omega, ← Assn.block_add]
-        simp only [show h + outLen + (3 * n + 3 - outLen + n) + n =
-            h + outLen + (3 * n + 3 - outLen + n + n) by wr_omega, ← Assn.block_add]
-        simp only [show h + outLen + (3 * n + 3 - outLen + n + n) + n =
-            h + outLen + (3 * n + 3 - outLen + n + n + n) by wr_omega, ← Assn.block_add]
-        simp only [show h + outLen + (3 * n + 3 - outLen + n + n + n) + n =
-            h + outLen + (3 * n + 3 - outLen + n + n + n + n) by wr_omega, ← Assn.block_add]
-        simp only [show h + outLen + (3 * n + 3 - outLen + n + n + n + n) + (n + n) =
-            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n)) by wr_omega, ← Assn.block_add]
-        simp only [show h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n)) + (n + n) =
-            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n) + (n + n)) by wr_omega,
-          ← Assn.block_add]
-        simp only [show h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n) + (n + n)) + n =
-            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n) + (n + n) + n) by wr_omega,
-          ← Assn.block_add]
+        repeat rw [Nat.add_assoc (h + outLen), ← Assn.block_add]
         congr 1
         simp only [flowSpace]
         wr_omega
@@ -174,11 +154,69 @@ theorem disjointPathsCost_le (n m k : ℕ) :
     have hkn' : k * n ≤ k * (n + m) := by wr_nlinarith
     wr_nlinarith
 
+private lemma fl_step_lt {a k r m : ℕ} (h : a + (k + r) < m) :
+    a + k < m ∧ (a + k) + r < m := by
+  rw [← Nat.add_assoc] at h
+  exact ⟨Nat.lt_of_le_of_lt (Nat.le_add_right _ _) h, h⟩
+
+private lemma fl_step_lt2 {a k1 k2 r m : ℕ} (h : a + ((k1 + k2) + r) < m) :
+    a + k1 < m ∧ (a + k1) + k2 < m ∧ (a + k1 + k2) + r < m := by
+  rw [← Nat.add_assoc, ← Nat.add_assoc] at h
+  exact ⟨Nat.lt_of_le_of_lt (Nat.le_add_right _ _) (Nat.lt_of_le_of_lt (Nat.le_add_right _ _) h),
+    Nat.lt_of_le_of_lt (Nat.le_add_right _ _) h, h⟩
+
+private lemma fl_step_lt3 {a k1 k2 k3 r m : ℕ} (h : a + ((k1 + k2 + k3) + r) < m) :
+    a + k1 < m ∧ (a + k1) + k2 < m ∧ (a + k1 + k2) + k3 < m ∧ (a + k1 + k2 + k3) + r < m := by
+  rw [← Nat.add_assoc, ← Nat.add_assoc, ← Nat.add_assoc] at h
+  have h3 := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) h
+  have h2 := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) h3
+  exact ⟨Nat.lt_of_le_of_lt (Nat.le_add_right _ _) h2, h2, h3, h⟩
+
+/-- Parameterized answer of `disjointPaths`: as `IsDisjointPathsAnswer`, with an extra
+separator-case predicate `Extra G V A B S A_side` (used e.g. for `L108Closest`). -/
+def IsDisjointPathsAnswerWith
+    (Extra : Graph → Set ℕ → Set ℕ → Set ℕ → List ℕ → List ℕ → Prop)
+    (G : Graph) (V A B : Set ℕ) (k : ℕ) (out : List ℕ) : Prop :=
+  (∃ ps : List Path, IsDisjointABPaths G V A B ps ∧ ps.length = k ∧
+      out = 0 :: ps.length :: ps.flatMap Path.encode) ∨
+    (∃ (S A_side : List ℕ), S.Nodup ∧ A_side.Nodup ∧ S.length < k ∧
+      IsABSeparator G V A B {v | v ∈ S} ∧
+      (∃ ps : List Path, IsDisjointABPaths G V A B ps ∧ ps.length = S.length) ∧
+      IsReachableSide G V A B {v | v ∈ S} {v | v ∈ A_side} ∧
+      Extra G V A B S A_side ∧
+      out = 1 :: encList S ++ encList A_side)
+
+/-- Parameterized specification of `disjointPaths` carrying an extra separator-case predicate
+`Extra` (definitionally equal to `l108DisjointPathsSpecX` when `Extra = L108Closest`). -/
+def disjointPathsSpecWith (w : ℕ)
+    (Extra : Graph → Set ℕ → Set ℕ → Set ℕ → List ℕ → List ℕ → Prop) : Spec FlowInput where
+  pre := (disjointPathsSpec w).pre
+  post x args v :=
+    ⨆ (o : ℕ) (b : ℕ) (e : ℕ) (mA : ℕ) (mB : ℕ) (mV : ℕ) (h : ℕ) (out : List ℕ),
+      ⌜args = [o, b, e, x.G.n, mA, mB, mV, x.k, h] ∧
+        v = h + flowSpace x.G.n ∧
+        out.length ≤ 3 * x.G.n + 3 ∧
+        IsDisjointPathsAnswerWith Extra x.G (markSet x.markV) (markSet x.markA)
+          (markSet x.markB) x.k out⌝ *
+      Wram.incAssn o b e x.G *
+      Assn.list mA x.markA * Assn.list mB x.markB * Assn.list mV x.markV *
+      Assn.list h out * Assn.block (h + out.length) (flowSpace x.G.n - out.length) *
+      Assn.tank (h + flowSpace x.G.n) x.r
+
 set_option maxHeartbeats 2000000 in
-/-- **Correctness and explicit cost of `disjointPaths`**: finds either `k` vertex-disjoint `A–B`
-paths in `G[V]` or a minimum `A–B` separator of `< k` vertices together with its reachable side in
-`disjointPathsCost G.n G.m k` steps. -/
-theorem disjointPaths_meets {w : ℕ} {p : Program}
+/-- **Parameterized correctness and explicit cost of `disjointPaths`**: finds either `k`
+vertex-disjoint `A–B` paths in `G[V]` or a minimum `A–B` separator of `< k` vertices together with
+its reachable side and any `Extra` property implied by the final BFS search. -/
+theorem disjointPaths_meets_with
+    {Extra : Graph → Set ℕ → Set ℕ → Set ℕ → List ℕ → List ℕ → Prop}
+    (hExtra_empty : ∀ {G : Graph} {V A B : Set ℕ},
+      G.n = 0 → (∀ v ∈ V, v < G.n) → Extra G V A B [] [])
+    (hExtra_bfs : ∀ {G : Graph} {V A B : Set ℕ} {f : FlowState} {Qs vis par parE : List ℕ},
+      IsUnitFlow G V A B f → (∀ v ∈ V, v < G.n) →
+      FlowBfsInv G V A B f G.n Qs.length Qs vis par parE (G.n + G.n) →
+      (cutList G.n V (visPred G.n vis)).length = flowVal G.n A f →
+      Extra G V A B (cutList G.n V (visPred G.n vis)) (reachList G.n V (visPred G.n vis)))
+    {w : ℕ} {p : Program}
     {f fillP qnewP bfsP augRemP augAddP wPathsP wSepP : ℕ}
     (hp : p.procs[f]? = some (disjointPaths fillP qnewP bfsP augRemP augAddP wPathsP wSepP))
     (hfill : Meets w p fillP ((fillSpec w).withCost fun x _ => 14 * x.1.length + 10))
@@ -189,16 +227,36 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
     (hadd : Meets w p augAddP ((flowAugAddSpec w).withCost fun x _ => 140 * x.G.n + 30))
     (hwP : Meets w p wPathsP ((flowWritePathsSpec w).withCost fun x _ => 200 * x.G.n + 60))
     (hwS : Meets w p wSepP ((flowWriteSepSpec w).withCost fun x _ => 120 * x.n + 60)) :
-    Meets w p f ((disjointPathsSpec w).withCost fun x _ =>
+    Meets w p f ((disjointPathsSpecWith w Extra).withCost fun x _ =>
       disjointPathsCost x.G.n x.G.m x.k) := by
   sep_enter ⟨G, markA, markB, markV, k, r⟩ with hG hmA hmB hmV hhw
   have hfs : flowSpace G.n = 14 * G.n + 5 := rfl
   have hV : ∀ v ∈ markSet markV, v < G.n := fun v hv => hmV ▸ hv.1
   have hinc : IsIncidence G (Wram.incidences G) := isIncidence_wram_incidences hG
   have hinc_le : start (incNbr (Wram.incidences G)) G.n ≤ 2 * G.m := hinc.2.2
-  -- Execute the 11 address computations (keeping atomic variables!)
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step
+  -- Execute the 11 address computations with a running tail bound (no multi-eq `wr_omega`)
+  have hnn_lt : G.n + G.n < 2 ^ w := by wr_linarith only [hhw, hfs]
+  sep_step -- nn
+  have htail : h + ((nn + G.n + 3) + (G.n + (G.n + (G.n + (G.n +
+      (nn + (nn + (G.n + ((nn + 2) + 0))))))))) < 2 ^ w := by
+    wr_linarith only [hhw, hfs, hnn]
+  obtain ⟨h1, h2, h3, htail⟩ := fl_step_lt3 htail; sep_step; rw [← houtEnd] at htail; clear h1 h2 h3 -- outEnd
+  sep_step -- usedA
+  obtain ⟨h1, htail⟩ := fl_step_lt htail; sep_step; rw [← hnextVA] at htail; clear h1 -- nextVA
+  obtain ⟨h1, htail⟩ := fl_step_lt htail; sep_step; rw [← hnextEA] at htail; clear h1 -- nextEA
+  obtain ⟨h1, htail⟩ := fl_step_lt htail; sep_step; rw [← hprevVA] at htail; clear h1 -- prevVA
+  obtain ⟨h1, htail⟩ := fl_step_lt htail; sep_step; rw [← hvisA] at htail; clear h1 -- visA
+  obtain ⟨h1, htail⟩ := fl_step_lt htail; sep_step; clear h1 -- parA (`visA + nn`)
+  obtain ⟨h1, htail⟩ := fl_step_lt htail; sep_step; rw [← hparEA] at htail; clear h1 -- parEA
+  obtain ⟨h1, htail⟩ := fl_step_lt htail; sep_step; rw [← hqA] at htail; clear h1 -- qA
+  obtain ⟨h1, h2, _⟩ := fl_step_lt2 htail; sep_step; clear h1 h2 htail -- endH
+  have houtEnd_eq : outEnd = h + (3 * G.n + 3) := by wr_linarith only [hnn, houtEnd]
+  have hparA_eq : visA + nn = visA + (G.n + G.n) := by rw [hnn]
+  have hqA_eq : qA = h + (12 * G.n + 3) := by
+    wr_linarith only [hnn, houtEnd_eq, hnextVA, hnextEA, hprevVA, hvisA, hparEA, hqA]
+  have hendH_eq : endH = h + flowSpace G.n := by
+    wr_linarith only [hfs, hnn, hqA_eq, hendH]
+  have hw2 : 2 < 2 ^ w := by wr_linarith only [hhw, hfs]
   -- Branch `if k == 0`
   sep_step
   · -- `k = 0`: return empty family of 0 paths `[0, 0]`
@@ -245,7 +303,8 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
         ⟨fun _ hv => by simp at hv, fun P hP => ?_⟩,
         ⟨[], ⟨fun _ h => by simp at h, fun i => Fin.elim0 i⟩, rfl⟩,
         ⟨fun _ hv => hv, fun _ hv => by simp at hv, fun v hv => by have := hV v hv.1; wr_omega,
-          fun v hv _ _ => by have := hV v hv; wr_omega, fun u hu => by simp at hu⟩, rfl⟩
+          fun v hv _ _ => by have := hV v hv; wr_omega, fun u hu => by simp at hu⟩,
+        hExtra_empty hn0 hV, rfl⟩
       have hpos : 0 < P.verts.length := List.length_pos_of_ne_nil hP.1.1
       have hvV := hP.1.2.2.2.1 (P.verts[0]'hpos) (List.getElem_mem hpos)
       have := hV _ hvV; wr_omega
@@ -262,10 +321,9 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
         congr 1; simp only [flowSpace]; wr_omega
       sep_apply htank_rw
       sep_apply Assn.tank_take h (12 * G.n + 3) (G.n + G.n + 2 + r)
-      have hqA_addr : h + (12 * G.n + 3) = qA := by wr_omega
-      sep_apply (congrArg (fun a => Assn.tank a (G.n + G.n + 2 + r)) hqA_addr)
+      sep_apply (congrArg (fun a => Assn.tank a (G.n + G.n + 2 + r)) hqA_eq.symm)
       sep_apply split_flow_mem h G.n outEnd nextVA nextEA prevVA visA (visA + nn) parEA
-        (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+        houtEnd_eq hnextVA hnextEA hprevVA hvisA hparA_eq (by rw [hparEA, hparA_eq, hnn])
       -- Call `fillP(nextVA, n, n)` and `fillP(prevVA, n, n)`
       sep_step from (List.replicate G.n 0, G.n)
       sep_apply (congrArg (Assn.list nextVA) (nextVList_empty G.n)).symm
@@ -274,7 +332,8 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
       -- Call `qnewP(qA, nn)` and collapse empty queue to block `Assn.block qA (nn + 2)`
       sep_step from (G.n + G.n, r)
       sep_apply queue_le_block qA (G.n + G.n) 0 []
-      have htank_end : qA + (G.n + G.n + 2) = h + flowSpace G.n := by wr_omega
+      have htank_end : qA + (G.n + G.n + 2) = h + flowSpace G.n := by
+        rw [← hendH_eq, hendH, hnn, ← Nat.add_assoc]
       sep_apply (congrArg (fun a => Assn.tank a r) htank_end)
       -- `j := 0; done := 0`
       sep_step
@@ -388,7 +447,7 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
             (0 :: (extractPaths G.n (markSet markA) fl).length ::
               (extractPaths G.n (markSet markA) fl).flatMap Path.encode).length
             outEnd nextVA nextEA prevVA visA (visA + nn) parEA qA hout_le3
-            (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+            houtEnd_eq hnextVA hnextEA hprevVA hvisA hparA_eq (by rw [hparEA, hparA_eq, hnn]) hqA
             (usedList G.n fl) (nextVList G.n fl) (nextEList G.n fl) (prevVList G.n fl)
             vis par parE
             (length_usedList G.n fl) (length_nextVList G.n fl) (length_nextEList G.n fl)
@@ -411,7 +470,7 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
           have hout_le3 : (1 :: encList S ++ encList A_side).length ≤ 3 * G.n + 3 := by wr_omega
           sep_apply collapse_flow_mem h G.n (1 :: encList S ++ encList A_side).length
             outEnd nextVA nextEA prevVA visA (visA + nn) parEA qA hout_le3
-            (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+            houtEnd_eq hnextVA hnextEA hprevVA hvisA hparA_eq (by rw [hparEA, hparA_eq, hnn]) hqA
             (usedList G.n fl) (nextVList G.n fl) (nextEList G.n fl) (prevVList G.n fl)
             vis par parE
             (length_usedList G.n fl) (length_nextVList G.n fl) (length_nextEList G.n fl)
@@ -425,14 +484,111 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
           have hA_set : {v | v ∈ A_side} = reachOfClosed (markSet markV) (visPred G.n vis) := by
             rw [← hA_eq]; ext v; exact mem_reachList hV
           refine ⟨S, A_side, hS_eq ▸ cutList_nodup G.n _ _, hA_eq ▸ reachList_nodup G.n _ _,
-            by wr_omega, ?_, ?_, ?_, rfl⟩
+            by wr_omega, ?_, ?_, ?_, ?_, rfl⟩
           · rw [hS_set]; exact cutOfClosed_isABSeparator hclosed
           · exact ⟨extractPaths G.n (markSet markA) fl,
               extractPaths_isDisjointABPaths hinv_3 hV,
               by rw [length_extractPaths, hinv_4, hS_len]⟩
           · rw [hS_set, hA_set]; exact isReachableSide_reachOfClosed hclosed
+          · rw [← hS_eq, ← hA_eq]
+            exact hExtra_bfs hinv_3 hV hbfs_none (by rw [hS_eq, hS_len, hinv_4])
       · -- Entry to `while`: remaining initial invariant goals
         exact isUnitFlow_empty G _ _ _
       · exact flowVal_empty G.n _
+
+/-- **Correctness and explicit cost of `disjointPaths`**: finds either `k` vertex-disjoint `A–B`
+paths in `G[V]` or a minimum `A–B` separator of `< k` vertices together with its reachable side in
+`disjointPathsCost G.n G.m k` steps. -/
+theorem disjointPaths_meets {w : ℕ} {p : Program}
+    {f fillP qnewP bfsP augRemP augAddP wPathsP wSepP : ℕ}
+    (hp : p.procs[f]? = some (disjointPaths fillP qnewP bfsP augRemP augAddP wPathsP wSepP))
+    (hfill : Meets w p fillP ((fillSpec w).withCost fun x _ => 14 * x.1.length + 10))
+    (hqnew : Meets w p qnewP ((queueNewSpec w).withCost fun _ _ => 10))
+    (hbfs : Meets w p bfsP ((flowBfsRoundSpec w).withCost fun x _ =>
+      bfsRoundCost x.G.n (start (incNbr x.inc) x.G.n)))
+    (hrem : Meets w p augRemP ((flowAugRemoveSpec w).withCost fun x _ => 120 * x.G.n + 30))
+    (hadd : Meets w p augAddP ((flowAugAddSpec w).withCost fun x _ => 140 * x.G.n + 30))
+    (hwP : Meets w p wPathsP ((flowWritePathsSpec w).withCost fun x _ => 200 * x.G.n + 60))
+    (hwS : Meets w p wSepP ((flowWriteSepSpec w).withCost fun x _ => 120 * x.n + 60)) :
+    Meets w p f ((disjointPathsSpec w).withCost fun x _ =>
+      disjointPathsCost x.G.n x.G.m x.k) := by
+  refine (disjointPaths_meets_with (Extra := fun _ _ _ _ _ _ => True)
+    (fun _ _ => trivial) (fun _ _ _ _ => trivial)
+    hp hfill hqnew hbfs hrem hadd hwP hwS).conseq
+    (fun _ _ => Assn.le_mul_gc _) (fun x args v => ?_)
+  refine iSup_le fun o => iSup_le fun b => iSup_le fun e => iSup_le fun mA =>
+    iSup_le fun mB => iSup_le fun mV => iSup_le fun h => iSup_le fun out => ?_
+  have hpure :
+      (⌜args = [o, b, e, x.G.n, mA, mB, mV, x.k, h] ∧
+        v = h + flowSpace x.G.n ∧ out.length ≤ 3 * x.G.n + 3 ∧
+        IsDisjointPathsAnswerWith (fun _ _ _ _ _ _ => True) x.G (markSet x.markV)
+          (markSet x.markA) (markSet x.markB) x.k out⌝ : Assn) ≤
+      ⌜args = [o, b, e, x.G.n, mA, mB, mV, x.k, h] ∧
+        v = h + flowSpace x.G.n ∧ out.length ≤ 3 * x.G.n + 3 ∧
+        IsDisjointPathsAnswer x.G (markSet x.markV) (markSet x.markA)
+          (markSet x.markB) x.k out⌝ := by
+    intro c s ⟨⟨h1, h2, h3, h4⟩, h5, h6⟩
+    refine ⟨⟨h1, h2, h3, ?_⟩, h5, h6⟩
+    rcases h4 with h | ⟨S, A_side, h1', h2', h3', h4', h5', h6', _, h8'⟩
+    · exact Or.inl h
+    · exact Or.inr ⟨S, A_side, h1', h2', h3', h4', h5', h6', h8'⟩
+  refine (show _ ≤ _ by gcongr).trans
+    ((le_iSup_of_le o <| le_iSup_of_le b <| le_iSup_of_le e <| le_iSup_of_le mA <|
+      le_iSup_of_le mB <| le_iSup_of_le mV <| le_iSup_of_le h <| le_iSup_of_le out le_rfl).trans
+      (Assn.le_mul_gc _))
+
+/-- **Module theorem for `flowMod` (parameterized)**: wires `arrayMod`, `stackMod`, and `flowMod`
+once using `get_proc`. -/
+theorem flowMod_meets_with
+    {Extra : Graph → Set ℕ → Set ℕ → Set ℕ → List ℕ → List ℕ → Prop}
+    (hExtra_empty : ∀ {G : Graph} {V A B : Set ℕ},
+      G.n = 0 → (∀ v ∈ V, v < G.n) → Extra G V A B [] [])
+    (hExtra_bfs : ∀ {G : Graph} {V A B : Set ℕ} {f : FlowState} {Qs vis par parE : List ℕ},
+      IsUnitFlow G V A B f → (∀ v ∈ V, v < G.n) →
+      FlowBfsInv G V A B f G.n Qs.length Qs vis par parE (G.n + G.n) →
+      (cutList G.n V (visPred G.n vis)).length = flowVal G.n A f →
+      Extra G V A B (cutList G.n V (visPred G.n vis)) (reachList G.n V (visPred G.n vis)))
+    {w : ℕ} {p : Program} {idx : String → ℕ}
+    (harr : arrayMod.Placed p idx) (hstk : stackMod.Placed p idx)
+    (hfl : flowMod.Placed p idx) :
+    Meets w p (idx "disjointPaths") ((disjointPathsSpecWith w Extra).withCost fun x _ =>
+      disjointPathsCost x.G.n x.G.m x.k) := by
+  have hfill := Wram.arrayMod_fill_meets (w := w) harr
+  have hqnew := queueNew_meets (w := w) (get_proc hstk "queueNew")
+  have henq := enqueue_meets (w := w) (get_proc hstk "enqueue")
+  have hdeq := dequeue_meets (w := w) (get_proc hstk "dequeue")
+  have hqsz := queueSize_meets (w := w) (get_proc hstk "queueSize")
+  have hscan := flowBfsScanOut_meets (w := w) (get_proc hfl "flowBfsScanOut") henq
+  have hbfs := flowBfsRound_meets (w := w) (get_proc hfl "flowBfsRound")
+    hfill henq hdeq hqsz hscan
+  have hrem := flowAugRemove_meets (w := w) (get_proc hfl "flowAugRemove")
+  have hadd := flowAugAdd_meets (w := w) (get_proc hfl "flowAugAdd")
+  have hwP := flowWritePaths_meets (w := w) (get_proc hfl "flowWritePaths")
+    (flowWriteOnePath_meets (w := w) (get_proc hfl "flowWriteOnePath"))
+  have hwS := flowWriteSep_meets (w := w) (get_proc hfl "flowWriteSep")
+  exact disjointPaths_meets_with hExtra_empty hExtra_bfs
+    (get_proc hfl "disjointPaths") hfill hqnew hbfs hrem hadd hwP hwS
+
+/-- **Module theorem for `flowMod`**: in any program placing `arrayMod`, `stackMod`, and `flowMod`,
+`idx "disjointPaths"` meets `disjointPathsSpec w`. -/
+theorem flowMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
+    (harr : arrayMod.Placed p idx) (hstk : stackMod.Placed p idx)
+    (hfl : flowMod.Placed p idx) :
+    Meets w p (idx "disjointPaths") ((disjointPathsSpec w).withCost fun x _ =>
+      disjointPathsCost x.G.n x.G.m x.k) := by
+  have hfill := Wram.arrayMod_fill_meets (w := w) harr
+  have hqnew := queueNew_meets (w := w) (get_proc hstk "queueNew")
+  have henq := enqueue_meets (w := w) (get_proc hstk "enqueue")
+  have hdeq := dequeue_meets (w := w) (get_proc hstk "dequeue")
+  have hqsz := queueSize_meets (w := w) (get_proc hstk "queueSize")
+  have hscan := flowBfsScanOut_meets (w := w) (get_proc hfl "flowBfsScanOut") henq
+  have hbfs := flowBfsRound_meets (w := w) (get_proc hfl "flowBfsRound")
+    hfill henq hdeq hqsz hscan
+  have hrem := flowAugRemove_meets (w := w) (get_proc hfl "flowAugRemove")
+  have hadd := flowAugAdd_meets (w := w) (get_proc hfl "flowAugAdd")
+  have hwP := flowWritePaths_meets (w := w) (get_proc hfl "flowWritePaths")
+    (flowWriteOnePath_meets (w := w) (get_proc hfl "flowWriteOnePath"))
+  have hwS := flowWriteSep_meets (w := w) (get_proc hfl "flowWriteSep")
+  exact disjointPaths_meets (get_proc hfl "disjointPaths") hfill hqnew hbfs hrem hadd hwP hwS
 
 end MinorDecomp.Flow

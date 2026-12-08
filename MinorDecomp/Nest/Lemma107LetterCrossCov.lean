@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossCells
 public import MinorDecomp.Nest.Lemma107LetterCrossData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The level cycles of a crosscap band run in the kept cells

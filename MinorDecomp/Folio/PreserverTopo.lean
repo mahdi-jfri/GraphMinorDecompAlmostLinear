@@ -5,6 +5,7 @@ public import MinorDecomp.Flpsz.Section9Folio
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bridging `RowModel` and `RootedTopoMinor` (Part C of `[KPS, Lemma 6.13]`)

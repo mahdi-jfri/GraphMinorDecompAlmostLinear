@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoColumnLabels
 public import WordRAM.Std.Array
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Aligning the outer cycle `C 0` to `OrthTransData`'s cyclic contact order
@@ -824,19 +826,19 @@ theorem flatAlignRingMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   · exact hp.get (n := "flat_align_ring") (b := fun idx => flatAlignRing
       (idx "flat_align_copy") (idx "flat_find_pos") (idx "flat_is_cyclic_ord3")
       (idx "flat_align_reverse") (idx "flat_scan_prefix_start") (idx "flat_align_copy_slice"))
-      (by simp [flatAlignRingMod])
+      (by first | mem_step | simp [flatAlignRingMod])
   · exact copy_meets (hp.get (n := "flat_align_copy") (b := fun _ => copy)
-      (by simp [flatAlignRingMod]))
+      (by first | mem_step | simp [flatAlignRingMod]))
   · exact flatFindPos_meets (hp.get (n := "flat_find_pos") (b := fun _ => flatFindPos)
-      (by simp [flatAlignRingMod]))
+      (by first | mem_step | simp [flatAlignRingMod]))
   · exact flatIsCyclicOrd3_meets (hp.get (n := "flat_is_cyclic_ord3")
-      (b := fun _ => flatIsCyclicOrd3) (by simp [flatAlignRingMod]))
+      (b := fun _ => flatIsCyclicOrd3) (by first | mem_step | simp [flatAlignRingMod]))
   · exact reverse_meets (hp.get (n := "flat_align_reverse") (b := fun _ => reverse)
-      (by simp [flatAlignRingMod]))
+      (by first | mem_step | simp [flatAlignRingMod]))
   · exact flatScanPrefixStart_meets (hp.get (n := "flat_scan_prefix_start")
-      (b := fun _ => flatScanPrefixStart) (by simp [flatAlignRingMod]))
+      (b := fun _ => flatScanPrefixStart) (by first | mem_step | simp [flatAlignRingMod]))
   · exact copySlice_meets (hp.get (n := "flat_align_copy_slice") (b := fun _ => copySlice)
-      (by simp [flatAlignRingMod]))
+      (by first | mem_step | simp [flatAlignRingMod]))
 
 theorem flatAlignRingMod_deterministic :
     flatAlignRingMod.NoRand ∧ flatAlignRingMod.names.Nodup := by

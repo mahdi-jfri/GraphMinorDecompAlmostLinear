@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDContract
 public import MinorDecomp.Lean.SmallAdhesionTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 1 of Main Lemma 4.4 as a program

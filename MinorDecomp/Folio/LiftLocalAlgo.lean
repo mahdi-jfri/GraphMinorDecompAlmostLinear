@@ -8,6 +8,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Local Piece-Row Extraction (`extractLocalRowSpec`, Lemma 14.2)

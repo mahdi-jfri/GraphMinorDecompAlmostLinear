@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma108Band
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of Lemma 10.7 in the proof of Lemma 10.8

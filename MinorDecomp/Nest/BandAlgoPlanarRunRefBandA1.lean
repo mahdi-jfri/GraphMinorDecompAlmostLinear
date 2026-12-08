@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunRefBandStep
 public import MinorDecomp.Nest.BandAlgoPlanarRunRefBandFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Stage (c) Part A1 (`BandAlgoPlanarRunRefBandA1`)

@@ -6,6 +6,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Graph-theoretic and combinatorial lemmas for Lemma 10.8 (`lem:disk-split`)

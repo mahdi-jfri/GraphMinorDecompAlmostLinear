@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterHandleSphere
 public import MinorDecomp.Nest.Lemma107LetterTraceCycle
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The parts of the traced sphere of a handle band, as statements

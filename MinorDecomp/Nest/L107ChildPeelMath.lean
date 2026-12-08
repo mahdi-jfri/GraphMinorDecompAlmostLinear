@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildIsoMath
 public import MinorDecomp.Nest.Lemma107BandChild
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic 1-Cut / 2-Cut Sphere Peeling (`L107ChildPeelMath`)

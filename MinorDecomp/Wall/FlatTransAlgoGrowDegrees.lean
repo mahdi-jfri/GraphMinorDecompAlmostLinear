@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoGrowForest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Degrees after a forest path extension

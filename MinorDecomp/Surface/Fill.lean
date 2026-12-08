@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.Stage
 public import MinorDecomp.Nest.Lemma102
 import MinorDecomp.Maps.Surfaces
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The fill of the last disk

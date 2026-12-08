@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.UpWLCase1
 public import MinorDecomp.Lean.UpWLCase2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One turn of the loop of Main Lemma 4.4

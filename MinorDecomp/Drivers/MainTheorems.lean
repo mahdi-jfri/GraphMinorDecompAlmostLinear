@@ -30,6 +30,7 @@ import MinorDecomp.Nest.Lemma108Discharge
 import MinorDecomp.Nest.Lemma108Module
 import MinorDecomp.Wall.Lemma131ContractProof
 import MinorDecomp.Nest.Lemma107PlanarContractProof
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorems 2.1 and 2.2 from the Module Contracts

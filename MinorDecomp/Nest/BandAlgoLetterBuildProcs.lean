@@ -6,6 +6,7 @@ public import WordRAM.Sep.Spec
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Word-RAM Building Blocks for the letter build (`BandAlgoLetterBuildProcs`)

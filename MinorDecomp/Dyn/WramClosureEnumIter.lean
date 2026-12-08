@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureEnumStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Single-Iteration Body (`clEnumIter`) for `clEnumSubsets`

@@ -4,6 +4,7 @@ public import MinorDecomp.Mso.RpnSpec
 public import WordRAM.Module
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM RPN macro emitters (`emitInstr`, `emitOwnerBag`, `emitBagAlive`, `emitInc`)

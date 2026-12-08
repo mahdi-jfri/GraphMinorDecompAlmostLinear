@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoSeedScan
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Searching for a chip through one queued edge in Lemma 11.4

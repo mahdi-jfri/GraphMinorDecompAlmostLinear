@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoAllAttachmentTrace
 public import MinorDecomp.Wall.FlatTransAlgoFindComponent
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Searching component attachments
@@ -112,12 +114,12 @@ theorem flatAttachmentSearchMod_meets {w : ℕ} {p : Program} {idx : String → 
   · exact hp.get (n := "flat_search_attachments")
       (b := fun idx => flatSearchAttachments (idx "flat_attachment_fill")
         (idx "flat_all_attachments") (idx "flat_find_wide_component"))
-      (by simp [flatAttachmentSearchMod])
+      (by first | mem_step | simp [flatAttachmentSearchMod])
   · exact fill_meets (hp.get (n := "flat_attachment_fill")
-      (b := fun _ => fill) (by simp [flatAttachmentSearchMod]))
+      (b := fun _ => fill) (by first | mem_step | simp [flatAttachmentSearchMod]))
   · exact flatAllAttachmentsMod_meets hscan
   · exact flatFindWideComponent_meets (hp.get (n := "flat_find_wide_component")
-      (b := fun _ => flatFindWideComponent) (by simp [flatAttachmentSearchMod]))
+      (b := fun _ => flatFindWideComponent) (by first | mem_step | simp [flatAttachmentSearchMod]))
 
 /-- The search module has no random instructions and has distinct names. -/
 theorem flatAttachmentSearchMod_deterministic :

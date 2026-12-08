@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalChipLeaf
 public import MinorDecomp.Lean.LocalChipAppend
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The set of the second recursive call of Korhonen's Lemma 7.3

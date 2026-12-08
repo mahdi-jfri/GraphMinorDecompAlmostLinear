@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereTopFactsA
 import MinorDecomp.Nest.BandAlgoPlanarRunSpheresDefs
 import MinorDecomp.Wall.Lemma131PeelMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Top-Level Levels, WriteDesc & Fits Bridges (`BandAlgoLetterCrossRunSphereTopFactsB`)

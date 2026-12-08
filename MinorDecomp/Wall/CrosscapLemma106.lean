@@ -7,6 +7,7 @@ import MinorDecomp.Wall.CrosscapStrip
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.6 (`lem:strip-cuts`, "Disjoint rural strips") for one crosscap family

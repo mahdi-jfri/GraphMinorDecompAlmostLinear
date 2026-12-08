@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarCertStrip
 public import MinorDecomp.Nest.BandAlgoStripRectCert
 public import MinorDecomp.Nest.Lemma107PlanarCore
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 2 Rectangle Certification for Planar Lemma 10.7 (`BandAlgoPlanarCertRect`)

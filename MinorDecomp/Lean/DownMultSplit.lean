@@ -7,6 +7,7 @@ import MinorDecomp.Lean.SBDContractHelpers
 import MinorDecomp.Lean.SBDSplitHelpers
 import MinorDecomp.Lean.SBDSplitValid
 import MinorDecomp.Lean.SBDSplitFamily
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One split of Lemma 9.4, by node numbers

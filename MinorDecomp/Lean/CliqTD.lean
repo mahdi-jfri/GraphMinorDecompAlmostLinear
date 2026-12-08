@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.CliqTDMath
 public import MinorDecomp.Lean.Centroid
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Finding a bag that contains a given set (Korhonen, Lemma 3.16)

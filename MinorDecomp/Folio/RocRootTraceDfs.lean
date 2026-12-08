@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.RocRootTraceMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-down DFS lift loop and root-table scan for the rows-or-clique step of Lemma 14.1

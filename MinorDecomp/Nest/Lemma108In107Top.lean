@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108In107Prog
 public import MinorDecomp.Nest.Lemma108SubTx
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of Lemma 10.7 as words (a step of `splitEntry`)

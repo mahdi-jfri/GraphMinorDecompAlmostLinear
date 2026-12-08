@@ -5,6 +5,7 @@ public import MinorDecomp.Society.Peel
 public import MinorDecomp.Statement.Society
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Disk renditions, face pasting, and disks with two holes (Lemmas 10.2 and 10.8)

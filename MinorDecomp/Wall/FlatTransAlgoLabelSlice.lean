@@ -2,6 +2,7 @@ module
 
 public import WordRAM.Std.Array
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Assigning a column label to a path or cycle slice

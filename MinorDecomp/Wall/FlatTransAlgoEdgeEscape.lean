@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoPairTest
 public import MinorDecomp.Wall.Claim13AEscapeAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A selected direct edge is an escape-path witness

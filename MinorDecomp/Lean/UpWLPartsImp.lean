@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.UpWLPartsOk
 import MinorDecomp.Lean.TDToSBDTree
 import MinorDecomp.Lean.SBDTreeMath
 import MinorDecomp.Lean.SmallAdhesionStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2.2 of Main Lemma 4.4 with the last part left in place

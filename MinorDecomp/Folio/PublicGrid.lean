@@ -9,6 +9,7 @@ public import MinorDecomp.Flpsz.Workspace
 public import MinorDecomp.Society.Disk
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Public Grid and `B`-Free Workspace Block (the apex-or-folio step of Lemma 14.1)

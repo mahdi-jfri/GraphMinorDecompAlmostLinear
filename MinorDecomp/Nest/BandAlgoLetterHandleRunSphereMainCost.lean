@@ -9,7 +9,8 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereMainSpace
 import MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 import MinorDecomp.Nest.BandAlgoLetterHandleCertLevels
 import MinorDecomp.Nest.BandAlgoLetterHandleRunMainAux
-import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereCellsMath
+import MinorDecomp.Nest.BandAlgoLetterRunSphereCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Handle Main Pure Lemmas — Part 3: Level Contacts and Linear Cost Bounds

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L108OutMath
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM helper builders for the output of `splitEntry`

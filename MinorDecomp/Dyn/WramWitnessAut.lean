@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramPrefixData
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Deterministic Word-RAM Witness Automaton Primitives

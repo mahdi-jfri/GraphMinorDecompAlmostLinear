@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.SplitWallExtractFillMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Horizontal and vertical wall-edge recording loops (`SplitWallExtractFill`)
@@ -18,6 +19,84 @@ tables (`WallEdgeRecInv`) in `O(Q^2)` time.
 namespace MinorDecomp
 
 open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Wram
+
+/-- Input bundle for `weFillHorizRow` / `weFillVertRow`. -/
+structure WeFillRowInput where
+  base : WeFillBase
+  i : ℕ
+  k : ℕ
+  st : WeIncState
+  joinIds : List ℕ
+  c1Of : ℕ → ℕ
+  c2Of : ℕ → ℕ
+
+abbrev weFillHeap (base : WeFillBase) (jPtr joinPtr boP cntP eP sdP cP joinIdsP : ℕ)
+    (st : WeIncState) (joinIds : List ℕ) : Assn :=
+  Assn.list jPtr base.J.encode * Assn.list joinPtr base.W_row.joinEdges *
+  Assn.list boP base.bo * Assn.list cntP st.incCnt * Assn.list eP st.incE *
+  Assn.list sdP st.incSide * Assn.list cP st.incC * Assn.list joinIdsP joinIds
+
+abbrev weFillRowSpecGen (w : ℕ) (iBound : ℕ → ℕ) (kPre kPost : ℕ → ℕ → ℕ) :
+    Spec WeFillRowInput where
+  pre := fun s args =>
+    ⨆ (jPtr : ℕ) (joinPtr : ℕ) (boP : ℕ) (cntP : ℕ) (eP : ℕ) (sdP : ℕ) (cP : ℕ) (joinIdsP : ℕ),
+      ⌜args = [s.base.Q, s.i, s.k, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP] ∧
+        s.base.Valid w ∧ s.i < iBound s.base.Q ∧ s.k = kPre s.base.Q s.i ∧
+        WallEdgeRecInv s.base.J s.base.W_row s.base.Q s.k s.st s.joinIds s.c1Of s.c2Of ∧
+        jPtr + s.base.J.encode.length < 2 ^ w⌝ *
+      weFillHeap s.base jPtr joinPtr boP cntP eP sdP cP joinIdsP s.st s.joinIds
+  post := fun s args k' =>
+    ⨆ (jPtr : ℕ) (joinPtr : ℕ) (boP : ℕ) (cntP : ℕ) (eP : ℕ) (sdP : ℕ) (cP : ℕ) (joinIdsP : ℕ)
+      (incCnt' : List ℕ) (incE' : List ℕ) (incSide' : List ℕ) (incC' : List ℕ) (joinIds' : List ℕ),
+      ⌜args = [s.base.Q, s.i, s.k, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP] ∧
+        k' = kPost s.base.Q s.i ∧
+        ∃ c1Of' c2Of', WallEdgeRecInv s.base.J s.base.W_row s.base.Q k' ⟨incCnt', incE', incSide', incC'⟩ joinIds' c1Of' c2Of'⌝ *
+      weFillHeap s.base jPtr joinPtr boP cntP eP sdP cP joinIdsP ⟨incCnt', incE', incSide', incC'⟩ joinIds'
+
+/-- Shared pure bounds and incidence facts for recording one wall edge `(u, v)` at index `k1`. -/
+private lemma we_fill_edge_prep {w k1 u v gIdx : ℕ} {base : WeFillBase} {st1 : WeIncState}
+    {jIds1 : List ℕ} {c1 c2 : ℕ → ℕ}
+    (hb : base.Valid w)
+    (hw1_inv : WallEdgeRecInv base.J base.W_row base.Q k1 st1 jIds1 c1 c2)
+    (hk1_lt : k1 < (elemWallEdgePairs base.Q).length)
+    (hk1_eq : (elemWallEdgePairs base.Q)[k1]'hk1_lt = (u, v))
+    (hgIdx_lt : gIdx < (grid (2 * base.Q) (2 * base.Q)).m)
+    (hgIdx_eq : (grid (2 * base.Q) (2 * base.Q)).edges.getD gIdx (0, 0) = (u, v)) :
+    u < 2 * base.Q * base.Q ∧ v < 2 * base.Q * base.Q ∧
+    gIdx < base.W_row.joinEdges.length ∧ base.W_row.joinEdges.getD gIdx 0 < base.J.m ∧
+    (let e := base.J.edges.getD (base.W_row.joinEdges.getD gIdx 0) (0, 0);
+      (base.bo.getD e.1 0 = u ∧ base.bo.getD e.2 0 = v) ∨
+      (base.bo.getD e.1 0 = v ∧ base.bo.getD e.2 0 = u)) ∧
+    st1.incCnt.getD u 0 < 3 ∧ st1.incCnt.getD v 0 < 3 ∧
+    k1 < jIds1.length ∧ u < st1.incCnt.length ∧ v < st1.incCnt.length ∧
+    st1.incE.length = 3 * st1.incCnt.length ∧
+    st1.incSide.length = 3 * st1.incCnt.length ∧
+    st1.incC.length = 3 * st1.incCnt.length ∧
+    3 * st1.incCnt.length < 2 ^ w ∧ k1 + 1 < 2 ^ w := by
+  have hQ : 2 ≤ base.Q := hb.2.1
+  have h8Q : 8 * base.Q * base.Q < 2 ^ w := hb.2.2.2.2.2.2.2
+  have huv2 := elemWallEdgePairs_lt_2QQ ⟨k1, hk1_lt⟩
+  simp only [Fin.getElem_fin] at huv2
+  rw [hk1_eq] at huv2
+  obtain ⟨hg_join, hjEid_m, hbo_uv⟩ := we_join_edge_valid hb hgIdx_lt hgIdx_eq huv2.1 huv2.2
+  have hk1_3QQ : k1 < 3 * base.Q * base.Q := lt_of_lt_of_le hk1_lt (elemWallEdgePairs_length_le_3QQ base.Q)
+  have hcu_lt : st1.incCnt.getD u 0 < 3 := by
+    rw [hw1_inv.2.2.2.2.2.2.1 _ huv2.1]
+    have h3 := weIncList_length_le_three hQ (by wr_omega : k1 + 1 ≤ (elemWallEdgePairs base.Q).length) u
+    rw [weIncList_succ, we_getD_lt hk1_lt, hk1_eq] at h3; simp at h3; wr_omega
+  have hcv_lt : st1.incCnt.getD v 0 < 3 := by
+    rw [hw1_inv.2.2.2.2.2.2.1 _ huv2.2]
+    have h3 := weIncList_length_le_three hQ (by wr_omega : k1 + 1 ≤ (elemWallEdgePairs base.Q).length) v
+    rw [weIncList_succ, we_getD_lt hk1_lt, hk1_eq] at h3; simp at h3; wr_omega
+  refine ⟨huv2.1, huv2.2, hg_join, hjEid_m, hbo_uv, hcu_lt, hcv_lt,
+    by rw [hw1_inv.2.2.2.2.2.1]; exact hk1_3QQ,
+    by rw [hw1_inv.2.1]; exact huv2.1, by rw [hw1_inv.2.1]; exact huv2.2,
+    by rw [hw1_inv.2.2.1, hw1_inv.2.1], by rw [hw1_inv.2.2.2.1, hw1_inv.2.1],
+    by rw [hw1_inv.2.2.2.2.1, hw1_inv.2.1],
+    by rw [hw1_inv.2.1]; have : 3 * (2 * base.Q * base.Q) ≤ 8 * base.Q * base.Q := by wr_nlinarith only
+       wr_omega,
+    by have : 3 * base.Q * base.Q ≤ 8 * base.Q * base.Q := by wr_nlinarith only
+       wr_omega⟩
 
 /-- Record all horizontal wall edges in row `i < Q`. Returns updated edge count `k'`. -/
 wram_def weFillHorizRow (cornerP recP : ℕ)
@@ -45,54 +124,16 @@ wram_def weFillHorizRow (cornerP recP : ℕ)
   return k
 }
 
-/-- Input bundle for `weFillHorizRow` / `weFillVertRow`. -/
-structure WeFillRowInput where
-  base : WeFillBase
-  i : ℕ
-  k : ℕ
-  st : WeIncState
-  joinIds : List ℕ
-  c1Of : ℕ → ℕ
-  c2Of : ℕ → ℕ
-
 /-- Specification of `weFillHorizRow`. -/
-def weFillHorizRowSpec (w : ℕ) : Spec WeFillRowInput where
-  pre := fun s args =>
-    ⨆ (jPtr : ℕ) (joinPtr : ℕ) (boP : ℕ) (cntP : ℕ) (eP : ℕ) (sdP : ℕ) (cP : ℕ) (joinIdsP : ℕ),
-      ⌜args = [s.base.Q, s.i, s.k, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP] ∧
-        s.base.Valid w ∧ s.i < s.base.Q ∧
-        s.k = (weHorizPrefix s.base.Q s.i).length ∧
-        WallEdgeRecInv s.base.J s.base.W_row s.base.Q s.k s.st s.joinIds s.c1Of s.c2Of ∧
-        jPtr + s.base.J.encode.length < 2 ^ w⌝ *
-      Assn.list jPtr s.base.J.encode *
-      Assn.list joinPtr s.base.W_row.joinEdges *
-      Assn.list boP s.base.bo *
-      Assn.list cntP s.st.incCnt *
-      Assn.list eP s.st.incE *
-      Assn.list sdP s.st.incSide *
-      Assn.list cP s.st.incC *
-      Assn.list joinIdsP s.joinIds
-  post := fun s args k' =>
-    ⨆ (jPtr : ℕ) (joinPtr : ℕ) (boP : ℕ) (cntP : ℕ) (eP : ℕ) (sdP : ℕ) (cP : ℕ) (joinIdsP : ℕ)
-      (incCnt' : List ℕ) (incE' : List ℕ) (incSide' : List ℕ) (incC' : List ℕ)
-      (joinIds' : List ℕ),
-      ⌜args = [s.base.Q, s.i, s.k, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP] ∧
-        k' = (weHorizPrefix s.base.Q (s.i + 1)).length ∧
-        ∃ c1Of' c2Of', WallEdgeRecInv s.base.J s.base.W_row s.base.Q k' ⟨incCnt', incE', incSide', incC'⟩ joinIds' c1Of' c2Of'⌝ *
-      Assn.list jPtr s.base.J.encode *
-      Assn.list joinPtr s.base.W_row.joinEdges *
-      Assn.list boP s.base.bo *
-      Assn.list cntP incCnt' *
-      Assn.list eP incE' *
-      Assn.list sdP incSide' *
-      Assn.list cP incC' *
-      Assn.list joinIdsP joinIds'
+def weFillHorizRowSpec (w : ℕ) : Spec WeFillRowInput :=
+  weFillRowSpecGen w (fun Q => Q) (fun Q i => (weHorizPrefix Q i).length) (fun Q i => (weHorizPrefix Q (i + 1)).length)
 
 theorem weFillHorizRow_meets {w : ℕ} {p : Program} {f cornerP recP : ℕ}
     (hp : p.procs[f]? = some (weFillHorizRow cornerP recP))
     (hcor : Meets w p cornerP ((weIsCornerSpec w).withCost fun _ _ => 70))
     (hrec : Meets w p recP ((weRecordEdgeSpec w).withCost fun _ _ => 180)) :
     Meets w p f ((weFillHorizRowSpec w).withCost fun s _ => 900 * s.base.Q + 80) := by
+  unfold weFillHorizRowSpec weFillRowSpecGen weFillHeap
   sep_enter s with hb hi hk0 hinv0 hjFit
   have hQ : 2 ≤ s.base.Q := hb.2.1
   have h8Q : 8 * s.base.Q * s.base.Q < 2 ^ w := hb.2.2.2.2.2.2.2
@@ -100,11 +141,9 @@ theorem weFillHorizRow_meets {w : ℕ} {p : Program} {f cornerP recP : ℕ}
   have h2Q : 2 * s.base.Q < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hw4 : 4 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hw1 : 1 < 2 ^ w := by wr_omega
-  wr_set Q := s.base.Q
-  wr_set g := 2 * Q
-  wr_set g1 := 2 * Q - 1
-  sep_step; rw [show Q + Q = g by wr_omega] -- g := Q + Q
-  sep_step -- g1 := g - 1
+  wr_set Q := s.base.Q; wr_set g := 2 * Q; wr_set g1 := 2 * Q - 1
+  sep_step; rw [show Q + Q = g by wr_omega]
+  sep_step
   have hk0' : s.k = (weHorizPrefix Q s.i).length + (weHorizRow Q s.i 0).length := by
     simp [weHorizRow, hk0]
   sep_for (fun j (st : ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ) =>
@@ -121,86 +160,50 @@ theorem weFillHorizRow_meets {w : ℕ} {p : Program} {f cornerP recP : ℕ}
     with ⟨k1, ic1, ie1, isd1, icc1, jIds1⟩
   · have hk1 := hinv_1; rcases hinv_2 with ⟨c1_1, c2_1, hw1_inv⟩
     wr_set st1 : WeIncState := ⟨ic1, ie1, isd1, icc1⟩
-    sep_step from (Q, s.i, j) -- c1 := cornerP(Q, i, j)
-    sep_step -- if c1 == 0
+    sep_step from (Q, s.i, j)
+    sep_step
     · have hc1f : isElemWallCorner Q Q s.i j = false := by
         cases h : isElemWallCorner Q Q s.i j <;> simp_all
       have hj1_fit : j + 1 < 2 ^ w := by wr_omega
-      sep_step; sep_step from (Q, s.i, j + 1) -- seq_assoc; c2 := cornerP(Q, i, j + 1)
-      sep_step; sep_step -- seq_assoc; if c2 == 0
+      sep_step; sep_step from (Q, s.i, j + 1)
+      sep_step; sep_step
       · have hc2f : isElemWallCorner Q Q s.i (j + 1) = false := by
           cases h : isElemWallCorner Q Q s.i (j + 1) <;> simp_all
         obtain ⟨hk_lt, hk_eq⟩ := weHorizRow_getElem hi hhi hc1f hc2f
         have hk1_lt : k1 < (elemWallEdgePairs Q).length := by wr_omega
         have hk1_eq : (elemWallEdgePairs Q)[k1]'hk1_lt =
-            (gridVertex g s.i j, gridVertex g s.i (j + 1)) := by
-          simpa [hk1, g] using hk_eq
-        have huv2 := elemWallEdgePairs_lt_2QQ ⟨k1, hk1_lt⟩
-        simp only [Fin.getElem_fin] at huv2
-        rw [hk1_eq] at huv2
-        have hgIdx_lt : weGridHorizIdx g s.i j < (grid g g).m := weGridHorizIdx_lt (by wr_omega) (by wr_omega)
-        have hgIdx_eq : (grid g g).edges.getD (weGridHorizIdx g s.i j) (0, 0) =
-            (gridVertex g s.i j, gridVertex g s.i (j + 1)) :=
-          grid_edges_getD_horiz (by wr_omega) (by wr_omega)
-        obtain ⟨hg_join, hjEid_m, hbo_uv⟩ := we_join_edge_valid hb hgIdx_lt hgIdx_eq huv2.1 huv2.2
-        have hk1_3QQ : k1 < 3 * Q * Q := lt_of_lt_of_le hk1_lt (elemWallEdgePairs_length_le_3QQ Q)
-        have huv_ne : gridVertex g s.i j ≠ gridVertex g s.i (j + 1) := by unfold gridVertex; wr_omega
-        have hinc_u : weIncList Q (k1 + 1) (gridVertex g s.i j) =
-            weIncList Q k1 (gridVertex g s.i j) ++ [k1] := by
-          rw [weIncList_succ, we_getD_lt hk1_lt, hk1_eq]; simp
-        have hinc_v : weIncList Q (k1 + 1) (gridVertex g s.i (j + 1)) =
-            weIncList Q k1 (gridVertex g s.i (j + 1)) ++ [k1] := by
-          rw [weIncList_succ, we_getD_lt hk1_lt, hk1_eq]; simp
-        have hcu_lt : st1.incCnt.getD (gridVertex g s.i j) 0 < 3 := by
-          rw [hw1_inv.2.2.2.2.2.2.1 _ huv2.1]
-          have h3 := weIncList_length_le_three hQ (by wr_omega : k1 + 1 ≤ (elemWallEdgePairs Q).length)
-            (gridVertex g s.i j)
-          rw [hinc_u, List.length_append] at h3; simp at h3; wr_omega
-        have hcv_lt : st1.incCnt.getD (gridVertex g s.i (j + 1)) 0 < 3 := by
-          rw [hw1_inv.2.2.2.2.2.2.1 _ huv2.2]
-          have h3 := weIncList_length_le_three hQ (by wr_omega : k1 + 1 ≤ (elemWallEdgePairs Q).length)
-            (gridVertex g s.i (j + 1))
-          rw [hinc_v, List.length_append] at h3; simp at h3; wr_omega
-        have hu_fit : s.i * g + j < 2 ^ w := lt_trans huv2.1 h2QQ
+            (gridVertex g s.i j, gridVertex g s.i (j + 1)) := by simpa [hk1, g] using hk_eq
+        obtain ⟨hu_2QQ, hv_2QQ, hg_join, hjEid_m, hbo_uv, hcu_lt, hcv_lt, hk1_jIds,
+          hrec_u, hrec_v, hrec_e, hrec_sd, hrec_c, hrec_pre_3, hk1_fit⟩ :=
+          we_fill_edge_prep hb hw1_inv hk1_lt hk1_eq
+            (weGridHorizIdx_lt (by wr_omega) (by wr_omega))
+            (grid_edges_getD_horiz (by wr_omega) (by wr_omega))
+        have hu_fit : s.i * g + j < 2 ^ w := lt_trans hu_2QQ h2QQ
         have hg_fit : s.i * g1 + j < 2 ^ w := by
           have : s.i * g1 + j ≤ gridVertex g s.i j := by
             unfold gridVertex; exact Nat.add_le_add_right (Nat.mul_le_mul_left s.i (by wr_omega)) j
-          exact lt_of_le_of_lt this (lt_trans huv2.1 h2QQ)
+          exact lt_of_le_of_lt this (lt_trans hu_2QQ h2QQ)
         have hv_fit : gridVertex g s.i j + 1 < 2 ^ w := by
           have : gridVertex g s.i j + 1 = gridVertex g s.i (j + 1) := by unfold gridVertex; wr_omega
-          rw [this]; exact lt_trans huv2.2 h2QQ
+          rw [this]; exact lt_trans hv_2QQ h2QQ
         sep_step; sep_step with hu_s
         rw [show s.i * g + j = gridVertex g s.i j from rfl] at hu_s; subst hu_s
-        sep_step; sep_step with hv_s -- v := u + 1
+        sep_step; sep_step with hv_s
         rw [show gridVertex g s.i j + 1 = gridVertex g s.i (j + 1) by unfold gridVertex; wr_omega] at hv_s; subst hv_s
-        sep_step; sep_step with hgIdx_s -- gIdx := i * g1 + j
+        sep_step; sep_step with hgIdx_s
         rw [show s.i * g1 + j = weGridHorizIdx g s.i j from rfl] at hgIdx_s; subst hgIdx_s
         sep_step; sep_step with hjE_s; rw [← we_getD_lt (d := 0) hg_join] at hjE_s; subst hjE_s
-        have hk1_jIds : k1 < jIds1.length := by rw [hw1_inv.2.2.2.2.2.1]; exact hk1_3QQ
-        sep_step; sep_step -- mem[joinIdsP + k] := jEid
+        sep_step; sep_step
         wr_set recIn : WeRecordEdgeInput :=
           ⟨s.base.J, s.base.W_row.joinEdges, s.base.bo, st1, k1,
            gridVertex g s.i j, gridVertex g s.i (j + 1), weGridHorizIdx g s.i j⟩
         have hrec_J : recIn.J.IsValid := hb.1.1
         have hrec_bo : recIn.bo.length = recIn.J.n := hb.2.2.2.2.1
-        have hrec_u : recIn.u < recIn.st.incCnt.length := by rw [hw1_inv.2.1]; exact huv2.1
-        have hrec_v : recIn.v < recIn.st.incCnt.length := by rw [hw1_inv.2.1]; exact huv2.2
-        have hrec_e : recIn.st.incE.length = 3 * recIn.st.incCnt.length := by
-          dsimp [recIn]; rw [hw1_inv.2.2.1, hw1_inv.2.1]
-        have hrec_sd : recIn.st.incSide.length = 3 * recIn.st.incCnt.length := by
-          dsimp [recIn]; rw [hw1_inv.2.2.2.1, hw1_inv.2.1]
-        have hrec_c : recIn.st.incC.length = 3 * recIn.st.incCnt.length := by
-          dsimp [recIn]; rw [hw1_inv.2.2.2.2.1, hw1_inv.2.1]
-        have hrec_pre_3 : 3 * st1.incCnt.length < 2 ^ w := by
-          rw [hw1_inv.2.1]; have : 3 * (2 * Q * Q) ≤ 8 * Q * Q := by wr_nlinarith only
-          wr_omega
+        have huv_ne : gridVertex g s.i j ≠ gridVertex g s.i (j + 1) := by unfold gridVertex; wr_omega
         sep_step; sep_step from recIn with hc1_lt hc2_lt hbo_c1 hbo_c2 hjo_rec
         have hstep := wallEdgeRecInv_step hQ hw1_inv hk1_lt hk1_eq hjEid_m hc1_lt hc2_lt
-          (we_mem_branch_of_bo hb hc1_lt huv2.1 hbo_c1)
-          (we_mem_branch_of_bo hb hc2_lt huv2.2 hbo_c2) hjo_rec
-        have hk1_fit : k1 + 1 < 2 ^ w := by
-          have : 3 * Q * Q ≤ 8 * Q * Q := by wr_nlinarith only
-          wr_omega
+          (we_mem_branch_of_bo hb hc1_lt hu_2QQ hbo_c1)
+          (we_mem_branch_of_bo hb hc2_lt hv_2QQ hbo_c2) hjo_rec
         sep_run
         · rw [weHorizRow_succ, hc1f, hc2f]; simp [hk1]; wr_omega
         · exact ⟨_, _, hstep.2.2.2.2.2⟩
@@ -249,39 +252,26 @@ def weFillHorizSpec (w : ℕ) : Spec WeFillAllInput where
         s.base.Valid w ∧ s.k = 0 ∧
         WallEdgeRecInv s.base.J s.base.W_row s.base.Q 0 s.st s.joinIds s.c1Of s.c2Of ∧
         jPtr + s.base.J.encode.length < 2 ^ w⌝ *
-      Assn.list jPtr s.base.J.encode *
-      Assn.list joinPtr s.base.W_row.joinEdges *
-      Assn.list boP s.base.bo *
-      Assn.list cntP s.st.incCnt *
-      Assn.list eP s.st.incE *
-      Assn.list sdP s.st.incSide *
-      Assn.list cP s.st.incC *
-      Assn.list joinIdsP s.joinIds
+      weFillHeap s.base jPtr joinPtr boP cntP eP sdP cP joinIdsP s.st s.joinIds
   post := fun s args k' =>
     ⨆ (jPtr : ℕ) (joinPtr : ℕ) (boP : ℕ) (cntP : ℕ) (eP : ℕ) (sdP : ℕ) (cP : ℕ) (joinIdsP : ℕ)
-      (incCnt' : List ℕ) (incE' : List ℕ) (incSide' : List ℕ) (incC' : List ℕ)
-      (joinIds' : List ℕ),
+      (incCnt' : List ℕ) (incE' : List ℕ) (incSide' : List ℕ) (incC' : List ℕ) (joinIds' : List ℕ),
       ⌜args = [s.base.Q, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP] ∧
         k' = (elemWallHorizEdges s.base.Q).length ∧
         ∃ c1Of' c2Of', WallEdgeRecInv s.base.J s.base.W_row s.base.Q k' ⟨incCnt', incE', incSide', incC'⟩ joinIds' c1Of' c2Of'⌝ *
-      Assn.list jPtr s.base.J.encode *
-      Assn.list joinPtr s.base.W_row.joinEdges *
-      Assn.list boP s.base.bo *
-      Assn.list cntP incCnt' *
-      Assn.list eP incE' *
-      Assn.list sdP incSide' *
-      Assn.list cP incC' *
-      Assn.list joinIdsP joinIds'
+      weFillHeap s.base jPtr joinPtr boP cntP eP sdP cP joinIdsP ⟨incCnt', incE', incSide', incC'⟩ joinIds'
 
 theorem weFillHoriz_meets {w : ℕ} {p : Program} {f rowP : ℕ}
     (hp : p.procs[f]? = some (weFillHoriz rowP))
     (hrow : Meets w p rowP ((weFillHorizRowSpec w).withCost fun s _ => 900 * s.base.Q + 80)) :
     Meets w p f ((weFillHorizSpec w).withCost fun s _ => 1100 * (s.base.Q * s.base.Q) + 120) := by
+  unfold weFillHorizRowSpec weFillRowSpecGen weFillHeap at hrow
+  unfold weFillHorizSpec weFillHeap
   sep_enter s with hb hk0 hinv0 hjFit
   have hQ : 2 ≤ s.base.Q := hb.2.1
   have hw1 : 1 < 2 ^ w := by have := hb.2.2.2.2.2.2.2; wr_nlinarith
   wr_set Q := s.base.Q
-  sep_step -- k := 0
+  sep_step
   sep_for (fun i (st : ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ) =>
       ⟨[Q, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP, st.1, i],
         i ≤ Q ∧ st.1 = (weHorizPrefix Q i).length ∧
@@ -306,7 +296,6 @@ theorem weFillHoriz_meets {w : ℕ} {p : Program} {f rowP : ℕ}
     sep_run
     exact ⟨c1_1, c2_1, hw1_inv⟩
   · simp only [Nat.sub_zero, Int.ofNat_zero, sub_zero]
-    have h1 : (900 * Q + 110) * Q = 900 * (Q * Q) + 110 * Q := by ring
     have h2 : 119 * Q ≤ 200 * (Q * Q) := by wr_nlinarith
     have h3 : (900 * (Q : ℤ) + 110) * (Q : ℤ) = 900 * ((Q * Q : ℕ) : ℤ) + 110 * (Q : ℤ) := by
       push_cast; ring
@@ -345,43 +334,17 @@ wram_def weFillVertRow (cornerP recP : ℕ)
 }
 
 /-- Specification of `weFillVertRow`. -/
-def weFillVertRowSpec (w : ℕ) : Spec WeFillRowInput where
-  pre := fun s args =>
-    ⨆ (jPtr : ℕ) (joinPtr : ℕ) (boP : ℕ) (cntP : ℕ) (eP : ℕ) (sdP : ℕ) (cP : ℕ) (joinIdsP : ℕ),
-      ⌜args = [s.base.Q, s.i, s.k, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP] ∧
-        s.base.Valid w ∧ s.i < s.base.Q - 1 ∧
-        s.k = (elemWallHorizEdges s.base.Q).length + (weVertPrefix s.base.Q s.i).length ∧
-        WallEdgeRecInv s.base.J s.base.W_row s.base.Q s.k s.st s.joinIds s.c1Of s.c2Of ∧
-        jPtr + s.base.J.encode.length < 2 ^ w⌝ *
-      Assn.list jPtr s.base.J.encode *
-      Assn.list joinPtr s.base.W_row.joinEdges *
-      Assn.list boP s.base.bo *
-      Assn.list cntP s.st.incCnt *
-      Assn.list eP s.st.incE *
-      Assn.list sdP s.st.incSide *
-      Assn.list cP s.st.incC *
-      Assn.list joinIdsP s.joinIds
-  post := fun s args k' =>
-    ⨆ (jPtr : ℕ) (joinPtr : ℕ) (boP : ℕ) (cntP : ℕ) (eP : ℕ) (sdP : ℕ) (cP : ℕ) (joinIdsP : ℕ)
-      (incCnt' : List ℕ) (incE' : List ℕ) (incSide' : List ℕ) (incC' : List ℕ)
-      (joinIds' : List ℕ),
-      ⌜args = [s.base.Q, s.i, s.k, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP] ∧
-        k' = (elemWallHorizEdges s.base.Q).length + (weVertPrefix s.base.Q (s.i + 1)).length ∧
-        ∃ c1Of' c2Of', WallEdgeRecInv s.base.J s.base.W_row s.base.Q k' ⟨incCnt', incE', incSide', incC'⟩ joinIds' c1Of' c2Of'⌝ *
-      Assn.list jPtr s.base.J.encode *
-      Assn.list joinPtr s.base.W_row.joinEdges *
-      Assn.list boP s.base.bo *
-      Assn.list cntP incCnt' *
-      Assn.list eP incE' *
-      Assn.list sdP incSide' *
-      Assn.list cP incC' *
-      Assn.list joinIdsP joinIds'
+def weFillVertRowSpec (w : ℕ) : Spec WeFillRowInput :=
+  weFillRowSpecGen w (· - 1)
+    (fun Q i => (elemWallHorizEdges Q).length + (weVertPrefix Q i).length)
+    (fun Q i => (elemWallHorizEdges Q).length + (weVertPrefix Q (i + 1)).length)
 
 theorem weFillVertRow_meets {w : ℕ} {p : Program} {f cornerP recP : ℕ}
     (hp : p.procs[f]? = some (weFillVertRow cornerP recP))
     (hcor : Meets w p cornerP ((weIsCornerSpec w).withCost fun _ _ => 70))
     (hrec : Meets w p recP ((weRecordEdgeSpec w).withCost fun _ _ => 180)) :
     Meets w p f ((weFillVertRowSpec w).withCost fun s _ => 960 * s.base.Q + 90) := by
+  unfold weFillVertRowSpec weFillRowSpecGen weFillHeap
   sep_enter s with hb hi hk0 hinv0 hjFit
   have hQ : 2 ≤ s.base.Q := hb.2.1
   have h8Q : 8 * s.base.Q * s.base.Q < 2 ^ w := hb.2.2.2.2.2.2.2
@@ -389,11 +352,9 @@ theorem weFillVertRow_meets {w : ℕ} {p : Program} {f cornerP recP : ℕ}
   have h2Q : 2 * s.base.Q < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hw4 : 4 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hw1 : 1 < 2 ^ w := by wr_omega
-  wr_set Q := s.base.Q
-  wr_set g := 2 * Q
-  wr_set g1 := 2 * Q - 1
-  sep_step; rw [show Q + Q = g by wr_omega] -- g := Q + Q
-  sep_step -- g1 := g - 1
+  wr_set Q := s.base.Q; wr_set g := 2 * Q; wr_set g1 := 2 * Q - 1
+  sep_step; rw [show Q + Q = g by wr_omega]
+  sep_step
   sep_step with hip_s; rw [show s.i - (s.i / 2 + s.i / 2) = s.i % 2 by wr_omega] at hip_s; subst hip_s
   have hk0' : s.k = (elemWallHorizEdges Q).length + (weVertPrefix Q s.i).length + (weVertRow Q s.i 0).length := by
     simp [weVertRow, hk0]
@@ -413,63 +374,37 @@ theorem weFillVertRow_meets {w : ℕ} {p : Program} {f cornerP recP : ℕ}
   · have hk1 := hinv_1; rcases hinv_2 with ⟨c1_1, c2_1, hw1_inv⟩
     wr_set st1 : WeIncState := ⟨ic1, ie1, isd1, icc1⟩
     sep_step with hjp_s; rw [show j - (j / 2 + j / 2) = j % 2 by wr_omega] at hjp_s; subst hjp_s
-    sep_step -- if ip == jp
+    sep_step
     · have hpar : s.i % 2 = j % 2 := hcond
-      sep_step; sep_step from (Q, s.i, j) -- seq_assoc; c1 := cornerP(Q, i, j)
-      sep_step; sep_step -- seq_assoc; if c1 == 0
+      sep_step; sep_step from (Q, s.i, j)
+      sep_step; sep_step
       · have hc1f : isElemWallCorner Q Q s.i j = false := by
           cases h : isElemWallCorner Q Q s.i j <;> simp_all
         have hi1_fit : s.i + 1 < 2 ^ w := by wr_omega
-        sep_step; sep_step from (Q, s.i + 1, j) -- seq_assoc; c2 := cornerP(Q, i + 1, j)
-        sep_step; sep_step -- seq_assoc; if c2 == 0
+        sep_step; sep_step from (Q, s.i + 1, j)
+        sep_step; sep_step
         · have hc2f : isElemWallCorner Q Q (s.i + 1) j = false := by
             cases h : isElemWallCorner Q Q (s.i + 1) j <;> simp_all
           obtain ⟨hk_lt, hk_eq⟩ := weVertRow_getElem hi hhi hpar hc1f hc2f
           have hk1_lt : k1 < (elemWallEdgePairs Q).length := by wr_omega
           have hk1_eq : (elemWallEdgePairs Q)[k1]'hk1_lt =
-              (gridVertex g s.i j, gridVertex g (s.i + 1) j) := by
-            simpa [hk1, g] using hk_eq
-          have huv2 := elemWallEdgePairs_lt_2QQ ⟨k1, hk1_lt⟩
-          simp only [Fin.getElem_fin] at huv2
-          rw [hk1_eq] at huv2
+              (gridVertex g s.i j, gridVertex g (s.i + 1) j) := by simpa [hk1, g] using hk_eq
           have hgIdx_lt : weGridVertIdx g s.i j < (grid g g).m := weGridVertIdx_lt (by wr_omega) hhi
-          have hgIdx_eq : (grid g g).edges.getD (weGridVertIdx g s.i j) (0, 0) =
-              (gridVertex g s.i j, gridVertex g (s.i + 1) j) :=
-            grid_edges_getD_vert (by wr_omega) hhi
-          obtain ⟨hg_join, hjEid_m, hbo_uv⟩ := we_join_edge_valid hb hgIdx_lt hgIdx_eq huv2.1 huv2.2
-          have hk1_3QQ : k1 < 3 * Q * Q := lt_of_lt_of_le hk1_lt (elemWallEdgePairs_length_le_3QQ Q)
-          have huv_ne : gridVertex g s.i j ≠ gridVertex g (s.i + 1) j := by
-            unfold gridVertex; rw [Nat.add_mul, one_mul]; wr_omega
-          have hinc_u : weIncList Q (k1 + 1) (gridVertex g s.i j) =
-              weIncList Q k1 (gridVertex g s.i j) ++ [k1] := by
-            rw [weIncList_succ, we_getD_lt hk1_lt, hk1_eq]; simp
-          have hinc_v : weIncList Q (k1 + 1) (gridVertex g (s.i + 1) j) =
-              weIncList Q k1 (gridVertex g (s.i + 1) j) ++ [k1] := by
-            rw [weIncList_succ, we_getD_lt hk1_lt, hk1_eq]; simp
-          have hcu_lt : st1.incCnt.getD (gridVertex g s.i j) 0 < 3 := by
-            rw [hw1_inv.2.2.2.2.2.2.1 _ huv2.1]
-            have h3 := weIncList_length_le_three hQ (by wr_omega : k1 + 1 ≤ (elemWallEdgePairs Q).length)
-              (gridVertex g s.i j)
-            rw [hinc_u, List.length_append] at h3; simp at h3; wr_omega
-          have hcv_lt : st1.incCnt.getD (gridVertex g (s.i + 1) j) 0 < 3 := by
-            rw [hw1_inv.2.2.2.2.2.2.1 _ huv2.2]
-            have h3 := weIncList_length_le_three hQ (by wr_omega : k1 + 1 ≤ (elemWallEdgePairs Q).length)
-              (gridVertex g (s.i + 1) j)
-            rw [hinc_v, List.length_append] at h3; simp at h3; wr_omega
+          obtain ⟨hu_2QQ, hv_2QQ, hg_join, hjEid_m, hbo_uv, hcu_lt, hcv_lt, hk1_jIds,
+            hrec_u, hrec_v, hrec_e, hrec_sd, hrec_c, hrec_pre_3, hk1_fit⟩ :=
+            we_fill_edge_prep hb hw1_inv hk1_lt hk1_eq hgIdx_lt (grid_edges_getD_vert (by wr_omega) hhi)
           have hu_eq : s.i * g + j = gridVertex g s.i j := rfl
           have hv_eq : gridVertex g s.i j + g = gridVertex g (s.i + 1) j := by
             unfold gridVertex; rw [Nat.add_mul, one_mul]; wr_omega
           have hg_eq : g * g1 + gridVertex g s.i j = weGridVertIdx g s.i j := by
             unfold weGridVertIdx gridVertex; exact (Nat.add_assoc (g * g1) (s.i * g) j).symm
-          have hu_fit : s.i * g + j < 2 ^ w := by rw [hu_eq]; exact lt_trans huv2.1 h2QQ
-          have hv_fit : gridVertex g s.i j + g < 2 ^ w := by rw [hv_eq]; exact lt_trans huv2.2 h2QQ
+          have hu_fit : s.i * g + j < 2 ^ w := by rw [hu_eq]; exact lt_trans hu_2QQ h2QQ
+          have hv_fit : gridVertex g s.i j + g < 2 ^ w := by rw [hv_eq]; exact lt_trans hv_2QQ h2QQ
           have hg_fit : g * g1 + gridVertex g s.i j < 2 ^ w := by
             rw [hg_eq]
-            have hgm := weGrid_m_eq g
-            have : weGridVertIdx g s.i j < 2 * g * (g - 1) := by rw [← hgm]; exact hgIdx_lt
+            have : weGridVertIdx g s.i j < 2 * g * (g - 1) := by rw [← weGrid_m_eq g]; exact hgIdx_lt
             have : 2 * g * (g - 1) ≤ 8 * Q * Q := by
-              have : g - 1 ≤ g := Nat.sub_le _ _
-              have : 2 * g * (g - 1) ≤ 2 * g * g := Nat.mul_le_mul_left (2 * g) this
+              have : 2 * g * (g - 1) ≤ 2 * g * g := Nat.mul_le_mul_left (2 * g) (Nat.sub_le _ _)
               have : 2 * g * g = 8 * Q * Q := by dsimp [g]; ring
               wr_omega
             wr_omega
@@ -477,31 +412,18 @@ theorem weFillVertRow_meets {w : ℕ} {p : Program} {f cornerP recP : ℕ}
           sep_step; sep_step with hv_s; rw [hv_eq] at hv_s; subst hv_s
           sep_step; sep_step with hg_s; rw [hg_eq] at hg_s; subst hg_s
           sep_step; sep_step with hjE_s; rw [← we_getD_lt (d := 0) hg_join] at hjE_s; subst hjE_s
-          have hk1_jIds : k1 < jIds1.length := by rw [hw1_inv.2.2.2.2.2.1]; exact hk1_3QQ
-          sep_step; sep_step -- mem[joinIdsP + k] := jEid
+          sep_step; sep_step
           wr_set recIn : WeRecordEdgeInput :=
             ⟨s.base.J, s.base.W_row.joinEdges, s.base.bo, st1, k1,
              gridVertex g s.i j, gridVertex g (s.i + 1) j, weGridVertIdx g s.i j⟩
           have hrec_J : recIn.J.IsValid := hb.1.1
           have hrec_bo : recIn.bo.length = recIn.J.n := hb.2.2.2.2.1
-          have hrec_u : recIn.u < recIn.st.incCnt.length := by rw [hw1_inv.2.1]; exact huv2.1
-          have hrec_v : recIn.v < recIn.st.incCnt.length := by rw [hw1_inv.2.1]; exact huv2.2
-          have hrec_e : recIn.st.incE.length = 3 * recIn.st.incCnt.length := by
-            dsimp [recIn]; rw [hw1_inv.2.2.1, hw1_inv.2.1]
-          have hrec_sd : recIn.st.incSide.length = 3 * recIn.st.incCnt.length := by
-            dsimp [recIn]; rw [hw1_inv.2.2.2.1, hw1_inv.2.1]
-          have hrec_c : recIn.st.incC.length = 3 * recIn.st.incCnt.length := by
-            dsimp [recIn]; rw [hw1_inv.2.2.2.2.1, hw1_inv.2.1]
-          have hrec_pre_3 : 3 * st1.incCnt.length < 2 ^ w := by
-            rw [hw1_inv.2.1]; have : 3 * (2 * Q * Q) ≤ 8 * Q * Q := by wr_nlinarith only
-            wr_omega
+          have huv_ne : gridVertex g s.i j ≠ gridVertex g (s.i + 1) j := by
+            unfold gridVertex; rw [Nat.add_mul, one_mul]; wr_omega
           sep_step; sep_step from recIn with hc1_lt hc2_lt hbo_c1 hbo_c2 hjo_rec
           have hstep := wallEdgeRecInv_step hQ hw1_inv hk1_lt hk1_eq hjEid_m hc1_lt hc2_lt
-            (we_mem_branch_of_bo hb hc1_lt huv2.1 hbo_c1)
-            (we_mem_branch_of_bo hb hc2_lt huv2.2 hbo_c2) hjo_rec
-          have hk1_fit : k1 + 1 < 2 ^ w := by
-            have : 3 * Q * Q ≤ 8 * Q * Q := by wr_nlinarith only
-            wr_omega
+            (we_mem_branch_of_bo hb hc1_lt hu_2QQ hbo_c1)
+            (we_mem_branch_of_bo hb hc2_lt hv_2QQ hbo_c2) hjo_rec
           sep_run
           · rw [weVertRow_succ, show (s.i % 2 == j % 2) = true from beq_iff_eq.mpr hpar, hc1f, hc2f]
             simp [hk1]; wr_omega
@@ -548,40 +470,26 @@ def weFillVertSpec (w : ℕ) : Spec WeFillAllInput where
         s.base.Valid w ∧ s.k = (elemWallHorizEdges s.base.Q).length ∧
         WallEdgeRecInv s.base.J s.base.W_row s.base.Q s.k s.st s.joinIds s.c1Of s.c2Of ∧
         jPtr + s.base.J.encode.length < 2 ^ w⌝ *
-      Assn.list jPtr s.base.J.encode *
-      Assn.list joinPtr s.base.W_row.joinEdges *
-      Assn.list boP s.base.bo *
-      Assn.list cntP s.st.incCnt *
-      Assn.list eP s.st.incE *
-      Assn.list sdP s.st.incSide *
-      Assn.list cP s.st.incC *
-      Assn.list joinIdsP s.joinIds
+      weFillHeap s.base jPtr joinPtr boP cntP eP sdP cP joinIdsP s.st s.joinIds
   post := fun s args k' =>
     ⨆ (jPtr : ℕ) (joinPtr : ℕ) (boP : ℕ) (cntP : ℕ) (eP : ℕ) (sdP : ℕ) (cP : ℕ) (joinIdsP : ℕ)
-      (incCnt' : List ℕ) (incE' : List ℕ) (incSide' : List ℕ) (incC' : List ℕ)
-      (joinIds' : List ℕ),
+      (incCnt' : List ℕ) (incE' : List ℕ) (incSide' : List ℕ) (incC' : List ℕ) (joinIds' : List ℕ),
       ⌜args = [s.base.Q, s.k, jPtr, joinPtr, boP, cntP, eP, sdP, cP, joinIdsP] ∧
         k' = (elemWallEdgePairs s.base.Q).length ∧
         ∃ c1Of' c2Of', WallEdgeRecInv s.base.J s.base.W_row s.base.Q k' ⟨incCnt', incE', incSide', incC'⟩ joinIds' c1Of' c2Of'⌝ *
-      Assn.list jPtr s.base.J.encode *
-      Assn.list joinPtr s.base.W_row.joinEdges *
-      Assn.list boP s.base.bo *
-      Assn.list cntP incCnt' *
-      Assn.list eP incE' *
-      Assn.list sdP incSide' *
-      Assn.list cP incC' *
-      Assn.list joinIdsP joinIds'
+      weFillHeap s.base jPtr joinPtr boP cntP eP sdP cP joinIdsP ⟨incCnt', incE', incSide', incC'⟩ joinIds'
 
 theorem weFillVert_meets {w : ℕ} {p : Program} {f rowP : ℕ}
     (hp : p.procs[f]? = some (weFillVert rowP))
     (hrow : Meets w p rowP ((weFillVertRowSpec w).withCost fun s _ => 960 * s.base.Q + 90)) :
     Meets w p f ((weFillVertSpec w).withCost fun s _ => 1100 * (s.base.Q * s.base.Q) + 120) := by
+  unfold weFillVertRowSpec weFillRowSpecGen weFillHeap at hrow
+  unfold weFillVertSpec weFillHeap
   sep_enter s with hb hk0 hinv0 hjFit
   have hQ : 2 ≤ s.base.Q := hb.2.1
   have hw1 : 1 < 2 ^ w := by have := hb.2.2.2.2.2.2.2; wr_nlinarith
-  wr_set Q := s.base.Q
-  wr_set q1 := Q - 1
-  sep_step -- q1 := Q - 1
+  wr_set Q := s.base.Q; wr_set q1 := Q - 1
+  sep_step
   have hk0' : s.k = (elemWallHorizEdges Q).length + (weVertPrefix Q 0).length := by
     simp [weVertPrefix, hk0]
   sep_for (fun i (st : ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ) =>
@@ -611,14 +519,12 @@ theorem weFillVert_meets {w : ℕ} {p : Program} {f rowP : ℕ}
     · dsimp only [q1, Q] at hk1 htot ⊢; wr_omega
     · exact ⟨c1_1, c2_1, hw1_inv⟩
   · simp only [Nat.sub_zero, Int.ofNat_zero, sub_zero]
-    have hq1_le : q1 ≤ Q := Nat.sub_le Q 1
-    have h1 : (960 * Q + 120) * q1 ≤ (960 * Q + 120) * Q := Nat.mul_le_mul_left _ hq1_le
-    have h2 : (960 * (Q : ℤ) + 120) * (q1 : ℤ) ≤ (960 * (Q : ℤ) + 120) * (Q : ℤ) := by exact_mod_cast h1
+    have h2 : (960 * (Q : ℤ) + 120) * (q1 : ℤ) ≤ (960 * (Q : ℤ) + 120) * (Q : ℤ) := by
+      exact_mod_cast Nat.mul_le_mul_left _ (Nat.sub_le Q 1)
     have h3 : (960 * (Q : ℤ) + 120) * (Q : ℤ) = 960 * ((Q * Q : ℕ) : ℤ) + 120 * (Q : ℤ) := by
       push_cast; ring
     have h4 : 129 * Q ≤ 140 * (Q * Q) := by wr_nlinarith
     wr_omega
   · exact ⟨s.c1Of, s.c2Of, hinv0⟩
-
 
 end MinorDecomp

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossRuns
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sides of the traces of a crosscap

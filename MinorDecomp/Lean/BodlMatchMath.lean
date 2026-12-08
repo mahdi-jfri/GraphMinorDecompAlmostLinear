@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Bodlaender
 public import MinorDecomp.Wram.Incidence
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 5.8: the greedy matching and the graph `G★`

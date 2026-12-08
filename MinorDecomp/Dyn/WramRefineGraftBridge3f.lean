@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineGraftBridge3e
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3b Pure Semantic Bridge (Part 3): Single-Leaf Weighted Tree (`WramRefineGraftBridge3f`)

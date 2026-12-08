@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Lean.LeanFits
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `LeanContract` from Main Lemmas 4.4, 4.5, 4.7 and 4.8
@@ -48,11 +50,15 @@ private theorem leanMod_names (c44 c45 c47 c48 : ℕ) (m44 m45 m47 m48 : Module 
         ["leanEntry", "leanFits", "leanMulPow"] := by
   simp [leanMod, leanEntryMod, Module.names, linkProcs]
 
-set_option maxRecDepth 20000 in
 private theorem leanEntryMod_names_fresh :
     ∀ s ∈ ["leanEntry", "leanFits", "leanMulPow"],
       s.toList.head?.all Char.isAlpha = true ∧ s ∉ thm12BaseNames := by
-  decide
+  intro s hs
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
+  rcases hs with rfl | rfl | rfl
+  · exact ⟨by decide, by fast_names_not_mem⟩
+  · exact ⟨by decide, by fast_names_not_mem⟩
+  · exact ⟨by decide, by fast_names_not_mem⟩
 
 theorem leanMod_names_nodup {c44 c45 c47 c48 : ℕ} {m44 m45 m47 m48 : Module String}
     {e44 e45 e47 e48 : String} (h44 : m44.names.Nodup) (h45 : m45.names.Nodup)

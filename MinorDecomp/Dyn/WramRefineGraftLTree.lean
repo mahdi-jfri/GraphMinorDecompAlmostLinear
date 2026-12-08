@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineGraftMath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Complete Binary Heap `LTree` & Capped-Bucket Weighted `LTree` (`WramRefineGraftLTree`)

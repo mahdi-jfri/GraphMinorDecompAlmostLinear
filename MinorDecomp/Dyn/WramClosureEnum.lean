@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramClosureEnumIter
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Subset Enumerator (`clEnumSubsets`) for `closureAutomaton`
@@ -117,6 +118,29 @@ def clEnumSubsetsCost (c ell : ℕ) : ℕ :=
   let S := clMaxStates c ell
   2 ^ M * ((S + 1) * clFixBndIsoCost c ell M + M * M * M + 1) + 1
 
+private irreducible_def ClEnumPad (pscrEnum kBsub M N : ℕ) : Assn :=
+  Assn.block (pscrEnum + kBsub) (M - kBsub) *
+  Assn.block (pscrEnum + M + kBsub) (M - kBsub) *
+  Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + N * N) (9 * M * M - N * N)
+
+private lemma ce_se_hide_Q {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Qpost : Outcome → Regs → Assn, Qpost = Q → SE ws p names l c Hs s Qpost) :
+    SE ws p names l c Hs s Q :=
+  h Q rfl
+
+private lemma ce_se_hide_Hs {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ F : Assn, F = Hs.prod → SE ws p names l c [F] s Q) :
+    SE ws p names l c Hs s Q :=
+  (h Hs.prod rfl).tri.mono_pre fun _ => by simp only [List.prod_cons, List.prod_nil, mul_one]; exact le_rfl
+
+private lemma ce_se_unhide_Hs {ws : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {F : Assn} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hF : F = Hs.prod) (h : SE ws p names l c Hs s Q) :
+    SE ws p names l c [F] s Q :=
+  h.tri.mono_pre fun _ => by simp only [List.prod_cons, List.prod_nil, mul_one, hF]; exact le_rfl
+
 set_option maxHeartbeats 800000 in
 theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
     {f fillP iterP odoP : ℕ}
@@ -133,6 +157,7 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
       2 * Tfill M + 2 ^ M * step + 180) := by
   sep_enter ⟨c, ell, HB, X, Y_adh, Z_adh, qy, qz, Cprev, qsIn, capOut⟩ with
     hXsub hBcard hYcard hZcard hdepth_ws hCprev_sub hrepIn huniq hcapOut hws
+  refine ce_se_hide_Q fun Qpost hQpost => ?_
   sep_apply (show Assn.block pscrEnum (clEnumScrWords c ell) =
     ⨆ initS : List ℕ, ⌜initS.length = clEnumScrWords c ell⌝ * Assn.list pscrEnum initS from rfl)
   sep_words
@@ -187,16 +212,15 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
   have hp7_ws : pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M + E < 2 ^ ws := by rw [h9MM_eq]; wr_omega
   have hsplit_scr : Assn.block pscrEnum (clEnumScrWords c ell) =
       Assn.block pscrEnum (HB.verts \ X).card *
-      Assn.block (pscrEnum + (HB.verts \ X).card) (M - (HB.verts \ X).card) *
       Assn.block (pscrEnum + M) (HB.verts \ X).card *
-      Assn.block (pscrEnum + M + (HB.verts \ X).card) (M - (HB.verts \ X).card) *
       Assn.block (pscrEnum + M + M) M *
       Assn.block (pscrEnum + M + M + M) (3 * M) *
       Assn.block (pscrEnum + M + M + M + 3 * M) (2 * M) *
       Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M) (vList.length * vList.length) *
-      Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + vList.length * vList.length) (9 * M * M - vList.length * vList.length) *
       Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M) E *
-      Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M + E) (clFixBndIsoScrWords M) := by
+      Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M + E) (clFixBndIsoScrWords M) *
+      ClEnumPad pscrEnum (HB.verts \ X).card M vList.length := by
+    rw [ClEnumPad_def]
     unfold clEnumScrWords clFixBndIsoScrWords
     have hsum : 14 * clMaxVerts c ell + 9 * clMaxVerts c ell * clMaxVerts c ell + clEntryWords c ell =
         M + M + M + 3 * M + 2 * M + 9 * M * M + E + 6 * M := by dsimp only [M, E]; wr_omega
@@ -207,7 +231,7 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
       block_prefix_split_ca (pscrEnum + M) (HB.verts \ X).card M hBsub_le,
       block_prefix_split_ca (pscrEnum + M + M + M + 3 * M + 2 * M) (vList.length * vList.length) (9 * M * M) hNN_le]
     ac_rfl
-  sep_apply hsplit_scr
+  refine ce_se_hide_Hs fun F0 hF0 => ?_
   sep_step -- pmask := pscrEnum
   sep_step; try subst pbounds
   sep_step; try subst pXset
@@ -216,6 +240,8 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
   sep_step; try subst pR
   sep_step; try subst pcand
   sep_step; try subst pscrIns
+  refine ce_se_unhide_Hs hF0 ?_
+  sep_apply hsplit_scr
   sep_apply (show Assn.block pscrEnum (HB.verts \ X).card =
     ⨆ initMask : List ℕ, ⌜initMask.length = (HB.verts \ X).card⌝ * Assn.list pscrEnum initMask from rfl)
   have hinitMask_len : initMask.length = (HB.verts \ X).card := by assumption
@@ -264,16 +290,14 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
        Assn.list pOut (encodeClState c ell st.2.2.1),
        Assn.block (pOut + st.2.2.1.length * E) ((capOut - st.2.2.1.length) * E),
        Assn.list pscrEnum st.2.1,
-       Assn.block (pscrEnum + (HB.verts \ X).card) (M - (HB.verts \ X).card),
        Assn.list (pscrEnum + M) bs,
-       Assn.block (pscrEnum + M + (HB.verts \ X).card) (M - (HB.verts \ X).card),
        Assn.block (pscrEnum + M + M) M,
        Assn.block (pscrEnum + M + M + M) (3 * M),
        Assn.block (pscrEnum + M + M + M + 3 * M) (2 * M),
        Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M) (vList.length * vList.length),
-       Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + vList.length * vList.length) (9 * M * M - vList.length * vList.length),
        Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M) E,
-       Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M + E) (clFixBndIsoScrWords M)]⟩ : SInv))
+       Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M + E) (clFixBndIsoScrWords M),
+       ClEnumPad pscrEnum (HB.verts \ X).card M vList.length]⟩ : SInv))
     (fun st => if st.1 = 1 then bs.prod - odoVal st.2.1 bs else 0)
     from (1, List.replicate (HB.verts \ X).card 0, qsIn, 0)
     with ⟨more, mask, qsCur, r0⟩
@@ -336,6 +360,7 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
     sep_apply (Assn.list_le_block (a := pscrEnum) hmask_len)
     sep_apply (Assn.list_le_block (a := pscrEnum + M) hbs_len)
     sep_apply hsplit_scr.symm
+    subst hQpost
     sep_step -- return lenOut
   · simp only [↓reduceIte, hinit_val, Nat.sub_zero, ← hsc_def]
     have h2pow_mul' : ((bs.prod * stepC : ℕ) : ℤ) ≤ ((2 ^ M * stepC : ℕ) : ℤ) :=

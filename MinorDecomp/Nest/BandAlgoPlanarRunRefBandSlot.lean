@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Chord Words of the Refined Cells (`BandAlgoPlanarRunRefBandSlot`)

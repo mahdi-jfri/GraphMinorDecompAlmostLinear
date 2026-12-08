@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossDet
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The deterministic pipeline of a handle band

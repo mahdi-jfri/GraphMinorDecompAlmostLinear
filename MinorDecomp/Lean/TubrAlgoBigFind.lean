@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.TubrAlgoBigMath
 
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Chiplet Finder for Korhonen, Lemma 13.11 (`lem:tubrtoubralgremovebigchipsalg`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.LocalKWLCollect
 public import MinorDecomp.Lean.LocalKWLSel
 public import MinorDecomp.Lean.LocalChip
 public import MinorDecomp.Lean.LocalSearchMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The mathematics of the search of Korhonen's Lemma 7.4

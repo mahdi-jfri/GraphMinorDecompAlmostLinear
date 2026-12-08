@@ -17,6 +17,7 @@ import MinorDecomp.Nest.Orientation
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 1 Certification for Planar Lemma 10.7 (`BandAlgoPlanarCertCrop`)

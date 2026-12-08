@@ -6,6 +6,7 @@ public import WordRAM.Sep.CostSpec
 public import WordRAM.Syntax
 public import WordRAM.Module
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Marking the neighbourhood of a candidate set (for Korhonen, Lemma 15.17)

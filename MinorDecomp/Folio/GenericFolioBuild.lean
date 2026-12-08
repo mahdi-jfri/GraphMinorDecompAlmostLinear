@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioCliqueData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2d of `[KPS, Lemma 8.1]`: `gfAssembleClique` and `gfBuildMod`

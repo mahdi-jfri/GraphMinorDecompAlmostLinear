@@ -11,6 +11,8 @@ public import MinorDecomp.Nest.BandAlgoLayersOutProcs
 import MinorDecomp.Surface.PasteScan
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # General Word-RAM Primitives for Stages (d)–(f) (`BandAlgoLetterCrossRunSphereHelpers`)

@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.UpWLWork
 public import MinorDecomp.Lean.SBDSplitPartition
 public import MinorDecomp.Lean.SmallAdhesionMain
 public import MinorDecomp.Lean.DownWLMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The end of Case 2 of Main Lemma 4.4 as a program
@@ -196,7 +197,42 @@ lemma sbdSplitPartBufAssn_eq (I : SplitPartIn)
     (ohP ↦ a0') * (ohP + 1 ↦ a1') * (o2P ↦ b0') * (o2P + 1 ↦ b1') * (om2P ↦ c0') *
     (om2P + 1 ↦ c1') := rfl
 
-set_option maxHeartbeats 8000000 in
+@[irreducible] private def finHold (A : Assn) : Assn := A
+private lemma finHold_eq (A : Assn) : finHold A = A := by unfold finHold; rfl
+
+private lemma SE.fin_repack {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs Hs' : List Assn} (heq : Hs.prod = Hs'.prod) {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : SE w p names l c Hs' s Q) : SE w p names l c Hs s Q := by
+  unfold SE at h ⊢; rwa [heq]
+
+private lemma fin_rot4 (a1 a2 a3 a4 : Assn) :
+    a1 * (a2 * (a3 * a4)) = a3 * finHold (a1 * (a2 * a4)) := by
+  rw [finHold_eq]; ac_rfl
+
+private lemma wd_desc_len (wd : UpWd) : wd.desc.length = 43 := rfl
+
+local macro "wd_load " v:ident ", " val:term : tactic =>
+  `(tactic| (
+    sep_step
+    rename_i hEq
+    change $v = $val at hEq
+    subst hEq))
+
+private lemma areasK_pack_v1 (wd : UpWd) (E a0 : ℕ) (la lm : List ℕ) (o0 o1 : ℕ) (lf : List ℕ) :
+    wd.areasK E a0 la lm o0 o1 lf =
+      Assn.list wd.mP lm * wd.sharedBufs * wd.splitCommonBufs *
+      finHold ((wd.aP ↦ a0) * Assn.list (wd.aP + 1) la * (wd.offP ↦ o0) * ((wd.offP + 1) ↦ o1) *
+        Assn.list (wd.offP + 2) lf * wd.kpOnlyBufs E * wd.partOnlyBufs) := by
+  rw [wd.areasK_parts, finHold_eq]; ac_rfl
+
+private lemma areasK_pack_v3 (wd : UpWd) (E a0 : ℕ) (la lm : List ℕ) (o0 o1 : ℕ) (lf : List ℕ) :
+    wd.areasK E a0 la lm o0 o1 lf =
+      (wd.aP ↦ a0) * Assn.list (wd.aP + 1) la * (wd.offP ↦ o0) * ((wd.offP + 1) ↦ o1) *
+      Assn.list (wd.offP + 2) lf * wd.sharedBufs * wd.splitCommonBufs * wd.partOnlyBufs *
+      finHold (Assn.list wd.mP lm * wd.kpOnlyBufs E) := by
+  rw [wd.areasK_parts, finHold_eq]; ac_rfl
+
+set_option maxHeartbeats 1200000 in
 theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
     (hp : pr.procs[f]? = some (upC2Fin splitP partP))
     (hsplit : Meets w pr splitP ((sbdSplitSpec w).withCost fun x _ =>
@@ -242,27 +278,41 @@ theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
   have hwdW := hOk.wdW
   have hmPW := hOk.mPW; have haPW := hOk.aPW; have hoffW := hOk.offPW
   have hnoW := hOk.nodeOutPW; have hmo2W := hOk.mo2PW
-  sep_apply (wd.desc_eq wdP)
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_apply (wd.desc_eq wdP).symm
-  sep_apply (wd.areasK_eq S.hg.capE (S.hTorsoE.getD (S.parHalf t) 0) (Es.flatten ++ ar) mb o0 o1
-    fo)
-  have l1 := h; have l2 := h_1; have l3 := h_2; have l4 := h_3; have l5 := h_4; have l6 := h_5
-  have l7 := h_6; have l8 := h_7; have l9 := h_8; have l10 := h_9; have l11 := h_10
-  have l12 := h_11; have l13 := h_12; have l14 := h_13; have l15 := h_14; have l16 := h_15
-  have l17 := h_16; have l18 := h_17; have l19 := h_18; have l20 := h_19
   have hvOW := hOk.vOutPW; have hbdOW := hOk.bdOutPW; have hgbW := hOk.gbPW
   have htcW := hOk.tcPW; have hmo1W := hOk.mo1PW; have hohW := hOk.ohPW; have ho2W := hOk.o2PW
   have hom2W := hOk.om2PW
+  have hWDL : wd.desc.length = 43 := wd_desc_len wd
+  -- Read all 13 descriptor fields directly from `Assn.list wdP wd.desc` at index 0 (`Hs` = 2 atoms!)
+  apply SE.fin_repack (Hs' :=
+    [Assn.list wdP wd.desc,
+     finHold (sbdAssn L S * (Assn.list psP ps *
+       wd.areasK S.hg.capE (S.hTorsoE.getD (S.parHalf t) 0) (Es.flatten ++ ar) mb o0 o1 fo))])
+    (by simp only [List.prod_cons, List.prod_nil, mul_one]; exact fin_rot4 _ _ _ _)
+  wd_load vOutP, wd.vOutP; wd_load bdOutP, wd.bdOutP; wd_load gbP, wd.gbP
+  wd_load tcP, wd.tcP; wd_load mo1P, wd.mo1P; wd_load ohP, wd.ohP
+  wd_load o2P, wd.o2P; wd_load om2P, wd.om2P; wd_load mP, wd.mP
+  wd_load aP, wd.aP; wd_load offP, wd.offP; wd_load nodeOutP, wd.nodeOutP
+  wd_load mo2P, wd.mo2P
+  apply SE.fin_repack (Hs' :=
+    [sbdAssn L S, Assn.list psP ps, Assn.list wdP wd.desc,
+     wd.areasK S.hg.capE (S.hTorsoE.getD (S.parHalf t) 0) (Es.flatten ++ ar) mb o0 o1 fo])
+    (by simp only [List.prod_cons, List.prod_nil, mul_one]; exact (fin_rot4 _ _ _ _).symm)
   sep_step
-  · -- `v = 1`: a violator (Case 2.3).
+  · -- `v = 1`: a violator (Case 2.3). Unpack ONLY the 12 `sbdSplit` atoms!
     have hv1 : v = 1 := by simpa using hcond
     obtain ⟨-, hnd, hviol, hmR⟩ : v = 1 ∧ mb.Nodup ∧ S.hg.toHGraph.IsMultViolator 3 mb.toFinset ∧
         ∀ e ∈ mb, e ∈ kpR S.eToH S.hNode (S.parNode t) := by
       rcases hkp with h | h
       · exact h
       · wr_omega
+    sep_apply (areasK_pack_v1 wd S.hg.capE (S.hTorsoE.getD (S.parHalf t) 0) (Es.flatten ++ ar) mb o0 o1 fo)
+    sep_apply wd.sharedBufs_eq
+    sep_apply wd.splitCommonBufs_eq
+    have l6 : wvOut.length = wd.nvS := by assumption
+    have l7 : wbdOut.length = wd.nvS := by assumption
+    have l17 : wgb.length = wd.nvS := by assumption
+    have l18 : wtc.length = 2 * wd.nvS := by assumption
+    have l19 : wmo1.length = wd.AM := by assumption
     have hmb2 : (mb.take 2).length = 2 := by simp [hmb]
     sep_apply (list_take_drop_eq wd.mP mb (n := 2) (by wr_omega))
     have hCe : ∀ e ∈ mb.take 2, e ∈ S.hg.toHGraph.edges := fun e he =>
@@ -287,12 +337,11 @@ theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
       refine ⟨‹L.AddrsOk S' w›, hSp.capTE_eq, hSp.capA_eq, ‹_›, ‹_›, ‹_›, by wr_omega, by wr_omega,
         by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hSp.capN_eq⟩
     sep_apply (list_take_drop_eq wd.mP mb (n := 2) (by wr_omega)).symm
-    sep_apply (wd.le_areasK (E := S.hg.capE) (a0 := S.hTorsoE.getD (S.parHalf t) 0)
-      (la := Es.flatten ++ ar) (lm := mb) (o0 := o0) (o1 := o1) (lf := fo)
-      ⟨l1, l2, l3, l4, l5, (by wr_omega : vOut'.length = wd.nvS),
-        (by wr_omega : bdOut'.length = wd.nvS), l8, l9, l10, l11, l12, l13, l14, l15, l16,
-        (by wr_omega : gBdOut'.length = wd.nvS), (by wr_omega : touched'.length = 2 * wd.nvS),
-        (by wr_omega : mapOut'.length = wd.AM), l20⟩)
+    sep_apply (wd.le_sharedBufs (wvOut := vOut') (wbdOut := bdOut') ⟨by wr_omega, by wr_omega⟩)
+    sep_apply (wd.le_splitCommonBufs (wgb := gBdOut') (wtc := touched') (wmo1 := mapOut')
+      (wc0 := a0') (wc1 := a1') (wd0 := b0') (wd1 := b1') (wg0 := c0') (wg1 := c1')
+      ⟨by wr_omega, by wr_omega, by wr_omega⟩)
+    sep_apply (areasK_pack_v1 wd S.hg.capE (S.hTorsoE.getD (S.parHalf t) 0) (Es.flatten ++ ar) mb o0 o1 fo).symm
     sep_apply (wd.le_areas (E := S.hg.capE) ⟨by simp only [List.length_append]; wr_omega, hmb,
       hfol⟩)
     sep_run
@@ -308,7 +357,7 @@ theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
       · wr_omega
       · exact h
     sep_step
-    · -- `v = 2`: no parts (Case 2.1).
+    · -- `v = 2`: no parts (Case 2.1). `wd.areasK` stays COMPLETELY FOLDED! (`Hs` = 4 atoms!)
       have hv2' : v = 2 := by simpa using hcond_1
       have hEs0 : Es = [] := List.length_eq_zero_iff.mp (by wr_omega)
       subst hEs0
@@ -316,15 +365,11 @@ theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
       have hRes : DwRes L w S (6 * (wd.AM * wd.r) + 2 * wd.AM + 2 * wd.L + 10) S :=
         (DwRes.init hAd).mono (Nat.zero_le _)
       sep_step
-      sep_apply (wd.le_areasK (E := S.hg.capE) (a0 := S.hTorsoE.getD (S.parHalf t) 0)
-        (la := ([] : List (List ℕ)).flatten ++ ar) (lm := mb) (o0 := o0) (o1 := o1) (lf := fo)
-        ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13, l14, l15, l16, l17, l18, l19,
-          l20⟩)
       sep_apply (wd.le_areas (E := S.hg.capE) ⟨by simp only [List.length_append]; wr_omega, hmb,
         hfol⟩)
       sep_run
       unfold upFinCost; wr_omega
-    · -- `v ≥ 3`: the parts of Case 2.2.
+    · -- `v ≥ 3`: the parts of Case 2.2. Unpack ONLY the 18 partition atoms!
       have hv3 : v ≠ 2 := by simpa using hcond_1
       have hEs1 : 1 ≤ Es.length := by wr_omega
       wr_set e_t := S.hTorsoE.getD (S.parHalf t) 0 with he_t
@@ -347,7 +392,6 @@ theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
         wr_omega
       obtain ⟨hCSR, hnd, hsub, hsl, hlt⟩ := hV.kp_part_pre pN hpd heT hK
       have hedL : (e_t :: Es.flatten).length ≤ wd.AM := by simp only [List.length_cons]; wr_omega
-      -- split edge count is strictly below parent node degree
       have hlt' : Es.flatten.length + 1 < S.nDeg.getD (S.parNode t) 0 := by
         simp only [List.length_cons] at hlt; exact hlt
       have hedE : ∀ e ∈ e_t :: Es.flatten, e ∈ S.hg.toHGraph.edges := fun e he => hTE e (hsub e he)
@@ -359,6 +403,17 @@ theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
         have h1 := edgeSetWork_le_of_rank (fun e he => hrk e (hedE e he))
         exact h1.trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ hedL) _)
       have hfoT : fo.take Es.length = pwEnds 1 Es := hfo hv1
+      sep_apply (areasK_pack_v3 wd S.hg.capE e_t (Es.flatten ++ ar) mb o0 o1 fo)
+      sep_apply wd.sharedBufs_eq
+      sep_apply wd.splitCommonBufs_eq
+      sep_apply wd.partOnlyBufs_eq
+      have l16 : wnodeOut.length = wd.L := by assumption
+      have l6 : wvOut.length = wd.nvS := by assumption
+      have l7 : wbdOut.length = wd.nvS := by assumption
+      have l17 : wgb.length = wd.nvS := by assumption
+      have l18 : wtc.length = 2 * wd.nvS := by assumption
+      have l19 : wmo1.length = wd.AM := by assumption
+      have l20 : wmo2.length = wd.AM := by assumption
       sep_step; sep_step; sep_step; sep_step; sep_step
       sep_apply (cell_list_split wd.aP e_t Es.flatten ar)
       sep_apply (cells_list_split wd.offP 0 1 fo (n := Es.length) (by wr_omega))
@@ -375,7 +430,7 @@ theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
           2 * (Es.length + 1 + 1) + 3 < 2 ^ w :=
         fun lv hlv => by have := hvdeg lv hlv; wr_omega
       sep_step
-      try rw [hn]
+      rw [hn]
       sep_step from (⟨G, L, S, S.parNode t, 0 :: 1 :: pwEnds 1 Es, e_t :: Es.flatten,
         Es.length + 1, wnodeOut, wvOut, wbdOut, wgb, wtc, wmo1, wmo2⟩ : SplitPartIn)
       have hPost : SplitPartPost ⟨G, L, S, S.parNode t, 0 :: 1 :: pwEnds 1 Es, e_t :: Es.flatten,
@@ -410,13 +465,13 @@ theorem upC2Fin_meets {w : ℕ} {pr : Program} {f splitP partP : ℕ}
       rw [← hfoT]
       sep_apply (cells_list_split wd.offP 0 1 fo (n := Es.length) (by wr_omega)).symm
       sep_apply (cell_list_split wd.aP e_t Es.flatten ar).symm
-      sep_apply (wd.le_areasK (E := S.hg.capE) (a0 := e_t) (la := Es.flatten ++ ar) (lm := mb)
-        (o0 := 0) (o1 := 1) (lf := fo)
-        ⟨l1, l2, l3, l4, l5, (by wr_omega : vOut'.length = wd.nvS),
-          (by wr_omega : bdOut'.length = wd.nvS), l8, l9, l10, l11, l12, l13, l14, l15,
-          (by have := hPost.nodeOut_len; simp only at this; wr_omega : nodeOut'.length = wd.L),
-          (by wr_omega : gBdOut'.length = wd.nvS), (by wr_omega : touched'.length = 2 * wd.nvS),
-          (by wr_omega : mapOut1'.length = wd.AM), (by wr_omega : mapOut2'.length = wd.AM)⟩)
+      sep_apply (wd.le_sharedBufs (wvOut := vOut') (wbdOut := bdOut') ⟨by wr_omega, by wr_omega⟩)
+      sep_apply (wd.le_splitCommonBufs (wgb := gBdOut') (wtc := touched') (wmo1 := mapOut1')
+        (wc0 := a0') (wc1 := a1') (wd0 := b0') (wd1 := b1') (wg0 := c0') (wg1 := c1')
+        ⟨by wr_omega, by wr_omega, by wr_omega⟩)
+      sep_apply (wd.le_partOnlyBufs (wnodeOut := nodeOut') (wmo2 := mapOut2')
+        ⟨by have := hPost.nodeOut_len; simp only at this; wr_omega, by wr_omega⟩)
+      sep_apply (areasK_pack_v3 wd S.hg.capE e_t (Es.flatten ++ ar) mb 0 1 fo).symm
       sep_apply (wd.le_areas (E := S.hg.capE) ⟨by simp only [List.length_append]; wr_omega, hmb,
         hfol⟩)
       sep_run

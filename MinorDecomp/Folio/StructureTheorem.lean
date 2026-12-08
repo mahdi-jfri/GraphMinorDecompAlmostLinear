@@ -4,6 +4,7 @@ public import MinorDecomp.Statement.Surface
 public import MinorDecomp.Planar.Statement
 import MinorDecomp.Maps.Surfaces
 import MinorDecomp.Maps.BaseOps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Global structure theorem for `K_h`-minor-free graphs (`[KTW, Theorem 16.3]`)

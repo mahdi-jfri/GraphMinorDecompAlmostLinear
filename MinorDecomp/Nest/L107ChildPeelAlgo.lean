@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildPeelLabN
 public import MinorDecomp.Nest.L107ChildPeelBuild
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic 1-Cut / 2-Cut Sphere Peeling Driver (`L107ChildPeelAlgo`)

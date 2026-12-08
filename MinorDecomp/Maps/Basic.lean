@@ -4,6 +4,7 @@ public import MinorDecomp.Statement.Surface
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Quotient
 import Mathlib.Logic.Relation
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Basic properties of combinatorial maps

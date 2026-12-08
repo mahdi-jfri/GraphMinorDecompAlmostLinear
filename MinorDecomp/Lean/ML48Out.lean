@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.ML48One
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The output of Main Lemma 4.8 as `D.encode`

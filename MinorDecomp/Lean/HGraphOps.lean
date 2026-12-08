@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphOpsCompl
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Internal components of an edge set, and the module of Lemmas 3.9–3.13 (Korhonen, Section 3.6)

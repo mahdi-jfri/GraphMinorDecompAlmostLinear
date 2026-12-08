@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TDToSBDStar
 public import MinorDecomp.Lean.TDToSBDAff
 import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tree arrays of the star

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131RunPhase4A
 public import MinorDecomp.Wall.Lemma131Phase4B
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Phase-4B Glue Coordinators (Working Edges, Society, and Working Rendition) for Lemma 13.1

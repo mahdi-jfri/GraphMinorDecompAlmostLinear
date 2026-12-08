@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterRingColor
 public import MinorDecomp.Nest.Lemma107LetterPiece
 public import MinorDecomp.Nest.BandCycleColor
 import all MinorDecomp.Nest.BandCycleColor
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Colorings of the pieces for a cycle that runs through several pieces

@@ -8,6 +8,7 @@ public import WordRAM.Sep.Tactic
 public import WordRAM.Syntax
 public import WordRAM.Module
 public import WordRAM.Cost.Dominated
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time Brandes constraint solver on the word RAM

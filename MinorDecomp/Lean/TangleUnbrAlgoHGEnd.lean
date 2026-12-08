@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the end of a copied hypergraph allocation

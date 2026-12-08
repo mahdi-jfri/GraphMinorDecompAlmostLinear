@@ -9,6 +9,8 @@ public import Mathlib.Computability.PartrecCode
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Deterministic Word-RAM Compiler for `Computable` Functions (`WramPartrec`)
@@ -1066,12 +1068,12 @@ theorem wram_of_computable (f : ℕ → ℕ) (hf : Computable f) :
     (primrec_codeEvalBound code).to_comp.comp hsFun_comp,
     (primrec_codeEvalCost code).to_comp.comp hsFun_comp, ?_⟩
   intro ws prog idx hpl
-  have hsq := prSqrt_meets (ws := ws) (hpl "prSqrt" (fun _ => prSqrt) (by simp [partrecMod]))
-  have hpa := prPair_meets (ws := ws) (hpl "prPair" (fun _ => prPair) (by simp [partrecMod]))
-  have hle := prLeft_meets (hpl "prLeft" (fun i => prLeft (i "prSqrt")) (by simp [partrecMod])) hsq
-  have hri := prRight_meets (hpl "prRight" (fun i => prRight (i "prSqrt")) (by simp [partrecMod])) hsq
+  have hsq := prSqrt_meets (ws := ws) (hpl "prSqrt" (fun _ => prSqrt) (by first | mem_step | simp [partrecMod]))
+  have hpa := prPair_meets (ws := ws) (hpl "prPair" (fun _ => prPair) (by first | mem_step | simp [partrecMod]))
+  have hle := prLeft_meets (hpl "prLeft" (fun i => prLeft (i "prSqrt")) (by first | mem_step | simp [partrecMod])) hsq
+  have hri := prRight_meets (hpl "prRight" (fun i => prRight (i "prSqrt")) (by first | mem_step | simp [partrecMod])) hsq
   have hentry := compileCodeEntries_meets hle hri hpa hsq code "prEntry"
-    (fun e he => hpl e.1 e.2 (by simp [partrecMod, he]))
+    (fun e he => hpl e.1 e.2 (by first | mem_step | simp [partrecMod, he]))
   obtain ⟨body, hbody, htri⟩ := hentry
   refine ⟨body, hbody, fun x args => (htri (sFun x, x) args).conseq (fun ρ => ?_) (fun o _ => ?_)⟩
   · simp only [Spec.withCost, codeEvalSpec, B, T]

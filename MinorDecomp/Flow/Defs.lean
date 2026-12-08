@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Statement.Society
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Disjoint `A–B` paths and `A–B` separators

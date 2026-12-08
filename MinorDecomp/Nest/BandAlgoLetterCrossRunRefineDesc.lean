@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunTabs
 public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bridging `lhRunRefOneTabs` to `lcRunRefineTabs` (`BandAlgoLetterCrossRunRefineDesc`)

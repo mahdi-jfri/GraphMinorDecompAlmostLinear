@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.RefineSteps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Weighted Trees, Interface Bounds, and the Potential (`[Dyn2023, §5.1–§5.3]`)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildHostMath
 public import WordRAM.Std.Array
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # W4: Deterministic Host Fill Sub-Procedures (`L107ChildHostProcs`)

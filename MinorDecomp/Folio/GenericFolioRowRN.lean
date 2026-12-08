@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.GenericFolioRowStep
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime row-table single-`rN` inner loop (`gfGenRowTableRN`)

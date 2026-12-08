@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.BandAlgoGlueMap
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Cycle-4 Paste and Sphere Map Unpacking (`BandAlgoLetterCrossRunSpherePaste`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108SplitB
 public import MinorDecomp.Nest.Lemma108SplitA
 public import MinorDecomp.Nest.Lemma108LegsMath
 public import MinorDecomp.Nest.L108Out
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The time of the separation and of the side cuts

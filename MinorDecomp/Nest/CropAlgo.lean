@@ -5,6 +5,9 @@ public import MinorDecomp.Drivers.AlmostLinear
 public import MinorDecomp.Drivers.Contracts
 import Mathlib.Data.Fintype.Perm
 import Mathlib.Data.Fintype.BigOperators
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM programs for `par:crooked-fixed-banks`, `par:surface-crop`, and Lemma 10.4
@@ -2200,7 +2203,7 @@ private theorem pref_ne_nest_crop (a b : String) : "nest." ++ a ≠ "crop." ++ b
 
 private theorem nest_base_names_nodup :
     (arrayMod.names ++ incMod.names ++ nestScanMod.names ++ trimMod.names).Nodup := by
-  decide
+  fast_names_nodup
 
 private theorem cropAlgoMod_names_nodup (q : String) : (cropAlgoMod q).names.Nodup := by
   simp only [cropAlgoMod, Module.names, List.map_cons, List.map_nil]
@@ -2323,28 +2326,28 @@ theorem lemma104_contract (hRM : RootedMinorContract) :
     have hQ := (hrm_meets w p (idx ∘ ("rm." ++ ·)) hpl_rm).2.1
     have hTrim := trimMod_meets hw hpl_trim hpl_inc hpl_arr
     have hCropG := buildCropGraph_meets h1
-      (hpl_scan.get (n := "buildCropGraph") (b := fun _ => buildCropGraph) (by simp [nestScanMod]))
+      (hpl_scan.get (n := "buildCropGraph") (b := fun _ => buildCropGraph) (by first | mem_step | simp [nestScanMod]))
     have hPairs := pathsOnAllowedPairs_meets
       (hpl_crop.get (n := "crop.pathsOnAllowedPairs") (b := fun i => pathsOnAllowedPairs
         (i "nest.encodeMatchingRows") (i ("rm." ++ queryEntry)) (i "nest.trimWitnessToPaths"))
-        (by simp [cropAlgoMod]))
+        (by first | mem_step | simp [cropAlgoMod]))
       hTrim.1 hQ hTrim.2.1
     have hCropTest := cropTest_meets
       (hpl_crop.get (n := "crop.cropTest") (b := fun i => cropTest
         (i "nest.buildCropGraph") (i "crop.pathsOnAllowedPairs") (i "nest.remapTxEdges"))
-        (by simp [cropAlgoMod]))
+        (by first | mem_step | simp [cropAlgoMod]))
       hCropG hPairs hTrim.2.2
     have hUnr := unrankOnePerm_meets h1
-      (hpl_crop.get (n := "crop.unrankOnePerm") (b := fun _ => unrankOnePerm) (by simp [cropAlgoMod]))
+      (hpl_crop.get (n := "crop.unrankOnePerm") (b := fun _ => unrankOnePerm) (by first | mem_step | simp [cropAlgoMod]))
     have hEmit := emitCrookedPerm_meets h1
-      (hpl_crop.get (n := "crop.emitCrookedPerm") (b := fun _ => emitCrookedPerm) (by simp [cropAlgoMod]))
+      (hpl_crop.get (n := "crop.emitCrookedPerm") (b := fun _ => emitCrookedPerm) (by first | mem_step | simp [cropAlgoMod]))
     have hGen := genCrookedMatchings_meets h1
       (hpl_crop.get (n := "crop.genCrookedMatchings") (b := fun i => genCrookedMatchings
-        (i "crop.unrankOnePerm") (i "crop.emitCrookedPerm")) (by simp [cropAlgoMod]))
+        (i "crop.unrankOnePerm") (i "crop.emitCrookedPerm")) (by first | mem_step | simp [cropAlgoMod]))
       hUnr hEmit
     have hMain := lemma104Main_meets
       (hpl_crop.get (n := "crop.lemma104Main") (b := fun i => lemma104Main
-        (i "crop.genCrookedMatchings") (i "crop.cropTest")) (by simp [cropAlgoMod]))
+        (i "crop.genCrookedMatchings") (i "crop.cropTest")) (by first | mem_step | simp [cropAlgoMod]))
       hGen hCropTest
     exact ⟨hPairs, hCropTest, hMain⟩
 

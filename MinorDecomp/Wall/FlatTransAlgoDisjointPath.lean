@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoGrowDegrees
 public import MinorDecomp.Wall.FlatTransAlgoForestRoot
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Adding a disjoint path component to a forest

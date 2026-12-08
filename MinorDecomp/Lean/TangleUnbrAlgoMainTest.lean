@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoGeometry
 public import MinorDecomp.Lean.TangleUnbrAlgoCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Korhonen's Lemma 11.2 as a program

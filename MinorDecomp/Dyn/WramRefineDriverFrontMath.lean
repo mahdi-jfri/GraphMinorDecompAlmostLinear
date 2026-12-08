@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineDriverTorso
 public import MinorDecomp.Dyn.WramRefineDriverClosure
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The facts that join the first three phases of `refRefine`

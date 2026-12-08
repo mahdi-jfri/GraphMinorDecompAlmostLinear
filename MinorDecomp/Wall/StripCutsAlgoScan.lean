@@ -1,6 +1,8 @@
 module
 
 public import WordRAM.Std.Search
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Choosing a strip that misses the guards
@@ -65,9 +67,9 @@ theorem stripGuardScanMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       ((stripGuardScanSpec w).withCost fun marks _ => 20 * marks.length + 40) := by
   apply stripGuardScan_meets
   · exact hp.get (n := "strip_guard_scan")
-      (b := fun idx => stripGuardScan (idx "strip_guard_find")) (by simp [stripGuardScanMod])
+      (b := fun idx => stripGuardScan (idx "strip_guard_find")) (by first | mem_step | simp [stripGuardScanMod])
   · exact WordRAM.Std.find_meets (hp.get (n := "strip_guard_find")
-      (b := fun _ => WordRAM.Std.find) (by simp [stripGuardScanMod]))
+      (b := fun _ => WordRAM.Std.find) (by first | mem_step | simp [stripGuardScanMod]))
 
 /-- The scan module is deterministic and its procedure names are distinct. -/
 theorem stripGuardScanMod_deterministic :

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.DiskPaste
 public import Mathlib.Logic.Equiv.Fin.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The paste of two maps along a face, as words

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.InnerCrop
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Child traced-map builder (`ChildTraced`)

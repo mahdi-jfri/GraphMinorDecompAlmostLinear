@@ -7,6 +7,8 @@ public import WordRAM.Sep.Layouts
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time 1-Pass Bucket Edge Deduplicator (`WramRefineDedup`)
@@ -1224,15 +1226,15 @@ theorem refineDedupMod_meetsO (Kfill : ℕ) :
   refine ⟨2 * Kfill + 220, fun {ws prog idx} hpl hKfill => ?_⟩
   have hfill' : Meets ws prog (idx "fill") ((fillSpec ws).withCost fun x _ => Kfill * x.1.length + Kfill) :=
     hKfill.withCost_mono fun x _ => by wr_nlinarith
-  have hcnt := refDedupCount_meets (ws := ws) (hpl "refDedupCount" (fun _ => refDedupCount) (by simp [refineDedupMod]))
-  have hpref := refDedupPrefix_meets (ws := ws) (hpl "refDedupPrefix" (fun _ => refDedupPrefix) (by simp [refineDedupMod]))
-  have hscat := refDedupScatter_meets (ws := ws) (hpl "refDedupScatter" (fun _ => refDedupScatter) (by simp [refineDedupMod]))
-  have hrow := refDedupEmitRow_meets (ws := ws) (hpl "refDedupEmitRow" (fun _ => refDedupEmitRow) (by simp [refineDedupMod]))
+  have hcnt := refDedupCount_meets (ws := ws) (hpl "refDedupCount" (fun _ => refDedupCount) (by first | mem_step | simp [refineDedupMod]))
+  have hpref := refDedupPrefix_meets (ws := ws) (hpl "refDedupPrefix" (fun _ => refDedupPrefix) (by first | mem_step | simp [refineDedupMod]))
+  have hscat := refDedupScatter_meets (ws := ws) (hpl "refDedupScatter" (fun _ => refDedupScatter) (by first | mem_step | simp [refineDedupMod]))
+  have hrow := refDedupEmitRow_meets (ws := ws) (hpl "refDedupEmitRow" (fun _ => refDedupEmitRow) (by first | mem_step | simp [refineDedupMod]))
   have hall := refDedupEmitAll_meets (hpl "refDedupEmitAll" (fun idx => refDedupEmitAll (idx "refDedupEmitRow"))
-    (by simp [refineDedupMod])) hrow
+    (by first | mem_step | simp [refineDedupMod])) hrow
   have hgr := refDedupGraph_meets (hpl "refDedupGraph"
     (fun idx => refDedupGraph (idx "fill") (idx "refDedupCount") (idx "refDedupPrefix")
-      (idx "refDedupScatter") (idx "refDedupEmitAll")) (by simp [refineDedupMod]))
+      (idx "refDedupScatter") (idx "refDedupEmitAll")) (by first | mem_step | simp [refineDedupMod]))
     hfill' hcnt hpref hscat hall
   exact hgr.withCost_mono fun d _ => by wr_nlinarith
 

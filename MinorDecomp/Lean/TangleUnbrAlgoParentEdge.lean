@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoTorsoEdges
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Looking up a torso's parent edge in the arena

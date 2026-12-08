@@ -2,10 +2,12 @@ module
 
 public import MinorDecomp.Dyn.WramZetaTrace2
 
+import MinorDecomp.Dyn.WramSepHelpers
 import Mathlib.Tactic.ClearExcept
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unary and Binary Per-Node `zetaDP` Traceback Wrappers (`WramZetaTrace3`)
@@ -274,6 +276,7 @@ theorem zetaTraceNodeOneCore_meets {ws : ℕ} {prog : Program} {f traceOneP : �
     hHBcan, hHBcard, hBW, hblu, hbagu, hedgeu, hpar_le, hpar_data, hpar_y, hbly, hby_B, hbagy,
     hesU_cap, htabU_take, hleny, hesY_cap, hesY_W, htabY_take, ⟨heIdx_lt, htW, hey_ex⟩, hws⟩
   sep_words
+  refine dyn_se_hide_Q fun Qpost hQpost => ?_
   wr_set B := d.cfg.ell + 1
   wr_set X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.HB.verts ∩ d.bp
   wr_set Y : Finset ℕ := d.by_ ∩ d.HB.verts
@@ -355,7 +358,7 @@ theorem zetaTraceNodeOneCore_meets {ws : ℕ} {prog : Program} {f traceOneP : �
     Assn.block pEvalScr (zetaEvalScrWords d.cfg.tw d.cfg.W) from by rw [hEvWeq])
   sep_apply (show Assn.block pInsScr d.cfg.insScrW =
     Assn.block pInsScr (zetaInsScrWords d.cfg.tw d.cfg.W) from by rw [hInsWeq])
-  clear * - htr hAfter hBW hHBcan hHBcard hXB hYB hesY_cap hesY_W htW hcapOut_le hZeq hqWeq hpIns_ws' hws_tr heIdx_lt
+  clear * - htr hAfter hBW hHBcan hHBcard hXB hYB hesY_cap hesY_W htW hcapOut_le hZeq hqWeq hpIns_ws' hws_tr heIdx_lt hQpost
   sep_step from (⟨d.cfg.tw, d.cfg.W, d.cfg.ell, d.HB, X, Y, d.esY,
     d.esU[eIdx]'heIdx_lt, d.cfg.tabCap, d.cfg.capOut, d.cfg.cap + 1⟩ : ZetaTraceOneIn)
   obtain ⟨hqWeq, hEvWeq, hInsWeq, hFbag, hFedg, hFtab, hedgeu, hey_ex, hZ_pos, hsellen, hy, heIdx_lt, htabZ_ws⟩ := hAfter ()
@@ -376,6 +379,7 @@ theorem zetaTraceNodeOneCore_meets {ws : ℕ} {prog : Program} {f traceOneP : �
   have hpost : d.Post iy := ⟨hy_lt, fun _ => hmatch⟩
   clear hFbag hFedg hFtab hws_tr hpIns_ws'
   sep_step -- mem[pSelIdx + y] := iy
+  subst hQpost
   sep_step -- return 0
 
 private lemma zetaTraceNodeOneCfg_prep {ws : ℕ} (d : ZetaTraceNodeOneIn) (pTabs pScr : ℕ)
@@ -418,42 +422,27 @@ private lemma zetaTraceNodeOneCfg_prep {ws : ℕ} (d : ZetaTraceNodeOneIn) (pTab
   rcases hpre with ⟨hdims, hu, hy, huy, hplen, hbllen, hbaglen, hedgelen, htablen, _, _,
     _, hHBcard, _, hblu, hbagu, _, hpar_le, hpar_data, hpar_y, hbly, hby_B, hbagy,
     _, _, _, _, _, _, _, hws⟩
-  wr_set B := d.cfg.ell + 1
-  have hcap_pos : 1 ≤ d.cfg.cap := by wr_omega
-  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; wr_omega
-  have hcapTab_pos : 1 ≤ d.cfg.tabCap := le_trans (by
-    unfold zetaMaxEntries
-    exact Nat.mul_pos (Nat.two_pow_pos _) (bkMaxStates_pos _ _)) hdims.2.2.2.2.2.2.2
-  have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
-  have hcapB_le : d.cfg.cap * B ≤ d.cfg.cap * (B * B) := Nat.mul_le_mul_left d.cfg.cap hB_le_BB
-  have hpTabs_end : pTabs + d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) ≤ 2 ^ ws := by
-    have := hpTab_end (List.ne_nil_of_length_pos (by rw [htablen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hcapTab_pos hZ_pos)))
-    rwa [htablen] at this
-  have htabZ_ws : d.cfg.tabCap * d.cfg.Z < 2 ^ ws := by
-    have : 1 * (d.cfg.tabCap * d.cfg.Z) ≤ d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) := Nat.mul_le_mul_right _ hcap_pos
-    unfold zetaCfgScrWords at hws; wr_omega
-  have huB : d.u * B < d.cfg.cap * B := Nat.mul_lt_mul_of_pos_right hu (by wr_omega)
-  have huBB : d.u * (B * B) < d.cfg.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hu (Nat.mul_pos (by wr_omega) (by wr_omega))
-  have huTab : d.u * (d.cfg.tabCap * d.cfg.Z) < d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) :=
-    Nat.mul_lt_mul_of_pos_right hu (Nat.mul_pos hcapTab_pos hZ_pos)
-  have hyTab : d.y * (d.cfg.tabCap * d.cfg.Z) < d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) :=
-    Nat.mul_lt_mul_of_pos_right hy (Nat.mul_pos hcapTab_pos hZ_pos)
-  have hpBag_u : d.cfg.pBag + d.u * B < 2 ^ ws := by
-    have := hpBag_end (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos (by wr_omega))); wr_omega
-  have hpEdges_u : d.cfg.pEdges + d.u * (B * B) < 2 ^ ws := by
-    have := hpEdg_end (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos (by wr_omega) (by wr_omega)))); wr_omega
-  unfold zetaCfgScrWords at hws hpScr_ws
-  dsimp only [B] at hcapB_le hws hpScr_ws huB huBB hpBag_u hpEdges_u ⊢
-  refine ⟨hu, hy, hplen, hbllen, hbaglen, by wr_omega, by wr_omega,
+  obtain ⟨h1_ws, hB_ws, h3B_ws, hBB_ws, hpAdhY_ws, _, hpWOut_ws, hpQOut_ws, hpCand_ws,
+      hpEval_ws, hpIns0_ws, hws_adh, _⟩ :=
+    zetaCfg_scr_ws_bounds d.cfg pScr hdims (by wr_omega) (le_of_lt hpScr_ws)
+  obtain ⟨huB_ws, huBB_ws, hpBag_u, hpEdges_u⟩ :=
+    zetaCfg_bag_slot_ws d.cfg d.u d.bagFlat d.edgesFlat hu hbaglen hedgelen hpBag_end hpEdg_end (by wr_omega)
+  obtain ⟨htabZ_ws, huTab_ws, hpTab_u⟩ :=
+    zetaCfg_tab_slot_ws d.cfg pTabs d.u d.tabsFlat hdims hu htablen hpTab_end (by wr_omega)
+  obtain ⟨_, hyTab_ws, hpTab_y⟩ :=
+    zetaCfg_tab_slot_ws d.cfg pTabs d.y d.tabsFlat hdims hy htablen hpTab_end (by wr_omega)
+  have hpIns_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW < 2 ^ ws := by
+    unfold zetaCfgScrWords at hpScr_ws; wr_omega
+  refine ⟨hu, hy, hplen, hbllen, hbaglen, h1_ws, hws_adh,
     by split_ifs <;> [exact Nat.zero_le _; exact le_trans (Finset.card_le_card Finset.inter_subset_left) hHBcard],
     le_trans (Finset.card_le_card Finset.inter_subset_left) hby_B,
     by rw [hpar_y]; exact ite_eq_right_iff.mpr (fun h => by wr_omega),
     hpar_le, by rw [hpar_y]; wr_omega,
     fun hlt => by obtain ⟨h1, h2, h3, h4⟩ := hpar_data hlt; exact ⟨h1, hblu, hHBcard, hbagu, h2, h3, h4⟩,
     fun _ => by rw [hpar_y]; exact ⟨huy, hbly, hby_B, hbagy, hblu, hHBcard, hbagu⟩,
-    hpBag_u, hpEdges_u, by wr_omega, by wr_omega, htabZ_ws,
-    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
-    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
+    hpBag_u, hpEdges_u, hpTab_u, hpTab_y, htabZ_ws, huB_ws, huBB_ws, huTab_ws, hyTab_ws,
+    hB_ws, h3B_ws, hBB_ws, hpAdhY_ws, hpWOut_ws, hpQOut_ws, hpCand_ws, hpEval_ws, hpIns0_ws, hpIns_ws⟩
 
 theorem zetaTraceNodeOneCfg_meets {ws : ℕ} {prog : Program} {f adhP oneCoreP : ℕ}
     {Tadh : ℕ → ℕ} {Tcore : ZetaTraceNodeOneIn → ℕ}
@@ -464,6 +453,7 @@ theorem zetaTraceNodeOneCfg_meets {ws : ℕ} {prog : Program} {f adhP oneCoreP :
       2 * Tadh (d.cfg.ell + 1) + Tcore d + 260) := by
   sep_enter d with hpScr_ws hpre
   sep_words
+  refine dyn_se_hide_Q fun Qpost hQpost => ?_
   let X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.HB.verts ∩ d.bp
   let Y : Finset ℕ := d.by_ ∩ d.HB.verts
   have hcfg_len : (encodeZetaCfg d.cfg).length = 22 := encodeZetaCfg_length d.cfg
@@ -482,10 +472,10 @@ theorem zetaTraceNodeOneCfg_meets {ws : ℕ} {prog : Program} {f adhP oneCoreP :
       (And.intro hpBag_u (And.intro hpEdges_u (And.intro hpTab_u (And.intro hpTab_y
         (And.intro htabZ_ws (And.intro huB_ws (And.intro huBB_ws
           (And.intro huTab_ws (And.intro hyTab_ws hpIns_ws))))))))))))
-  sep_apply (assn_zetaCfgScr_split pScr d.cfg)
   clear * - hadh hAfterCfg hcfg_len hcfg_end hu hy hplen hbllen hbaglen h1_ws hws_adh
     hY_ite hpar_le hpar_y_le hpar_u_data hpar_y_data hB_ws h3B_ws hBB_ws
-    hpAdhY_ws hpWOut_ws hpQOut_ws hpCand_ws hpEval_ws hpIns0_ws X Y
+    hpAdhY_ws hpWOut_ws hpQOut_ws hpCand_ws hpEval_ws hpIns0_ws X Y hQpost
+  refine dyn_se_focus1 fun Frest hFrest => ?_
   sep_step -- tw
   sep_step -- W
   sep_step -- ell
@@ -515,6 +505,8 @@ theorem zetaTraceNodeOneCfg_meets {ws : ℕ} {prog : Program} {f adhP oneCoreP :
   subst pEvalScr
   sep_step -- pInsScr := pEvalScr + evalScrW
   subst pInsScr
+  refine dyn_se_unfocus1 hFrest ?_
+  sep_apply (assn_zetaCfgScr_split pScr d.cfg)
   sep_step from (d.cfg.cap, d.cfg.ell + 1, d.u, d.parList, d.blList, d.bagFlat, d.HB.verts, d.bp)
   sep_step from (d.cfg.cap, d.cfg.ell + 1, d.y, d.parList, d.blList, d.bagFlat, d.by_, d.HB.verts)
   rw [hY_ite] at hkY
@@ -528,7 +520,8 @@ theorem zetaTraceNodeOneCfg_meets {ws : ℕ} {prog : Program} {f adhP oneCoreP :
   obtain ⟨hcore, hpre_save, hXleB, hYleB, hpBag_u, hpEdges_u, hpTab_u, hpTab_y,
     htabZ_ws, huB_ws, huBB_ws, huTab_ws, hyTab_ws, hpIns_ws⟩ := hAfterCfg ()
   clear * - hcore hpre_save hXleB hYleB hpBag_u hpEdges_u hpTab_u hpTab_y
-    htabZ_ws huB_ws huBB_ws huTab_ws hyTab_ws hpIns_ws X Y hkX hkY
+    htabZ_ws huB_ws huBB_ws huTab_ws hyTab_ws hpIns_ws X Y hkX hkY hQpost
+  refine dyn_se_hide_Hs fun Fmid hFmid => ?_
   sep_step -- pBagU
   subst pBagU
   sep_step -- pEdgesU
@@ -539,25 +532,12 @@ theorem zetaTraceNodeOneCfg_meets {ws : ℕ} {prog : Program} {f adhP oneCoreP :
   subst pTabU
   sep_step -- pTabY
   subst pTabY
+  refine dyn_se_unhide_Hs hFmid ?_
   have hpre_unpacked : d.Pre ws := hpre_save ()
-  clear * - hcore hpre_unpacked hpIns_ws hXleB hYleB X Y hkX hkY
+  clear * - hcore hpre_unpacked hpIns_ws hXleB hYleB X Y hkX hkY hQpost
   sep_step from d
-  sep_apply (show Assn.list pScr (X.sort (· ≤ ·)) * Assn.block (pScr + X.card) (d.cfg.ell + 1 - X.card) *
-      (Assn.list (pScr + (d.cfg.ell + 1)) (Y.sort (· ≤ ·)) *
-        Assn.block (pScr + (d.cfg.ell + 1) + Y.card) (d.cfg.ell + 1 - Y.card)) *
-      Assn.block (pScr + (d.cfg.ell + 1) + (d.cfg.ell + 1)) (d.cfg.ell + 1) *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1)) ((d.cfg.ell + 1) * (d.cfg.ell + 1)) *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1)) (d.cfg.capOut * d.cfg.qW) *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) + d.cfg.capOut * d.cfg.qW) d.cfg.Z *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) + d.cfg.capOut * d.cfg.qW + d.cfg.Z) d.cfg.evalScrW *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) + d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW) d.cfg.insScrW ≤
-    Assn.block pScr (zetaCfgScrWords d.cfg) from by
-    rw [assn_zetaCfgScr_split pScr d.cfg]
-    exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-        (repack_adh_block pScr (d.cfg.ell + 1) hXleB)
-        (repack_adh_block (pScr + (d.cfg.ell + 1)) (d.cfg.ell + 1) hYleB))
-        le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl)
+  sep_apply (zetaCfgScr_repack2 pScr d.cfg hXleB hYleB)
+  subst hQpost
   sep_step -- return 0
 
 /-! ## Section 2: 2-Child Traceback Wrapper (`zetaTraceNodeTwoCore` & `zetaTraceNodeTwoCfg`) -/
@@ -838,6 +818,7 @@ theorem zetaTraceNodeTwoCore_meets {ws : ℕ} {prog : Program} {f traceTwoP : �
     hesU_cap, htabU_take, hleny, hesY_cap, hlenz, hesZ_cap, hesY_W, hesZ_W, hsum_ws,
     htabY_take, htabZ_take, ⟨heIdx_lt, htW, hey_ex⟩, hws⟩
   sep_words
+  refine dyn_se_hide_Q fun Qpost hQpost => ?_
   wr_set B := d.cfg.ell + 1
   wr_set X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.HB.verts ∩ d.bp
   wr_set Y : Finset ℕ := d.by_ ∩ d.HB.verts
@@ -933,7 +914,7 @@ theorem zetaTraceNodeTwoCore_meets {ws : ℕ} {prog : Program} {f traceTwoP : �
   sep_apply (show Assn.block pInsScr d.cfg.insScrW =
     Assn.block pInsScr (zetaInsScrWords d.cfg.tw d.cfg.W) from by rw [hInsWeq])
   clear * - htr hAfter hBW hHBcan hHBcard hXB hYB hZB hesY_cap hesZ_cap hesY_W hesZ_W hsum_ws htW hcapOut_le
-    hZeq hqWeq hpIns_ws' hws_tr heIdx_lt
+    hZeq hqWeq hpIns_ws' hws_tr heIdx_lt hQpost
   sep_step from (⟨d.cfg.tw, d.cfg.W, d.cfg.ell, d.HB, X, Y, Zs, d.esY, d.esZ,
     d.esU[eIdx]'heIdx_lt, d.cfg.tabCap, d.cfg.capOut, d.cfg.cap + 1⟩ : ZetaTraceTwoIn)
   obtain ⟨hqWeq, hEvWeq, hInsWeq, hFbag, hFedg, hFtab, hedgeu, hey_ex, hZ_pos, hsellen, hy, hz,
@@ -967,6 +948,7 @@ theorem zetaTraceNodeTwoCore_meets {ws : ℕ} {prog : Program} {f traceTwoP : �
   clear hFbag hFedg hFtab hws_tr hpIns_ws'
   sep_step -- mem[pSelIdx + y] := iy
   sep_step -- mem[pSelIdx + z] := iz
+  subst hQpost
   sep_step -- return 0
 
 private lemma zetaTraceNodeTwoCfg_prep {ws : ℕ} (d : ZetaTraceNodeTwoIn) (pTabs pScr : ℕ)
@@ -1021,36 +1003,22 @@ private lemma zetaTraceNodeTwoCfg_prep {ws : ℕ} (d : ZetaTraceNodeTwoIn) (pTab
     _, _, _, hHBcard, _, hblu, hbagu, _, hpar_le, hpar_data,
     hpar_y, hbly, hby_B, hbagy, hpar_z, hblz, hbz_B, hbagz,
     _, _, _, _, _, _, _, _, _, _, _, _, hws⟩
-  wr_set B := d.cfg.ell + 1
-  have hcap_pos : 1 ≤ d.cfg.cap := by wr_omega
   have hZ_ge2 : 2 ≤ d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; wr_omega
-  have hZ_pos : 0 < d.cfg.Z := by wr_omega
-  have hcapTab_pos : 1 ≤ d.cfg.tabCap := le_trans (by
-    unfold zetaMaxEntries
-    exact Nat.mul_pos (Nat.two_pow_pos _) (bkMaxStates_pos _ _)) hdims.2.2.2.2.2.2.2
-  have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
-  have hcapB_le : d.cfg.cap * B ≤ d.cfg.cap * (B * B) := Nat.mul_le_mul_left d.cfg.cap hB_le_BB
-  have hpTabs_end : pTabs + d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) ≤ 2 ^ ws := by
-    have := hpTab_end (List.ne_nil_of_length_pos (by rw [htablen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hcapTab_pos hZ_pos)))
-    rwa [htablen] at this
-  have htabZ_ws : d.cfg.tabCap * d.cfg.Z < 2 ^ ws := by
-    have : 1 * (d.cfg.tabCap * d.cfg.Z) ≤ d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) := Nat.mul_le_mul_right _ hcap_pos
-    unfold zetaCfgScrWords at hws; wr_omega
-  have huB : d.u * B < d.cfg.cap * B := Nat.mul_lt_mul_of_pos_right hu (by wr_omega)
-  have huBB : d.u * (B * B) < d.cfg.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hu (Nat.mul_pos (by wr_omega) (by wr_omega))
-  have huTab : d.u * (d.cfg.tabCap * d.cfg.Z) < d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) :=
-    Nat.mul_lt_mul_of_pos_right hu (Nat.mul_pos hcapTab_pos hZ_pos)
-  have hyTab : d.y * (d.cfg.tabCap * d.cfg.Z) < d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) :=
-    Nat.mul_lt_mul_of_pos_right hy (Nat.mul_pos hcapTab_pos hZ_pos)
-  have hzTab : d.z * (d.cfg.tabCap * d.cfg.Z) < d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) :=
-    Nat.mul_lt_mul_of_pos_right hz (Nat.mul_pos hcapTab_pos hZ_pos)
-  have hpBag_u : d.cfg.pBag + d.u * B < 2 ^ ws := by
-    have := hpBag_end (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos (by wr_omega))); wr_omega
-  have hpEdges_u : d.cfg.pEdges + d.u * (B * B) < 2 ^ ws := by
-    have := hpEdg_end (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos (by wr_omega) (by wr_omega)))); wr_omega
-  unfold zetaCfgScrWords at hws hpScr_ws
-  dsimp only [B] at hcapB_le hws hpScr_ws huB huBB hpBag_u hpEdges_u ⊢
-  refine ⟨hu, hy, hz, hplen, hbllen, hbaglen, by wr_omega, hZ_ge2, by wr_omega,
+  obtain ⟨h1_ws, hB_ws, h3B_ws, hBB_ws, hpAdhY_ws, hpAdhZ_ws, hpWOut_ws, hpQOut_ws, hpOut2_ws,
+      hpEval_ws, hpIns0_ws, hws_adh, _⟩ :=
+    zetaCfg_scr_ws_bounds d.cfg pScr hdims (by wr_omega) (le_of_lt hpScr_ws)
+  obtain ⟨huB_ws, huBB_ws, hpBag_u, hpEdges_u⟩ :=
+    zetaCfg_bag_slot_ws d.cfg d.u d.bagFlat d.edgesFlat hu hbaglen hedgelen hpBag_end hpEdg_end (by wr_omega)
+  obtain ⟨htabZ_ws, huTab_ws, hpTab_u⟩ :=
+    zetaCfg_tab_slot_ws d.cfg pTabs d.u d.tabsFlat hdims hu htablen hpTab_end (by wr_omega)
+  obtain ⟨_, hyTab_ws, hpTab_y⟩ :=
+    zetaCfg_tab_slot_ws d.cfg pTabs d.y d.tabsFlat hdims hy htablen hpTab_end (by wr_omega)
+  obtain ⟨_, hzTab_ws, hpTab_z⟩ :=
+    zetaCfg_tab_slot_ws d.cfg pTabs d.z d.tabsFlat hdims hz htablen hpTab_end (by wr_omega)
+  have hpIns_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW < 2 ^ ws := by
+    unfold zetaCfgScrWords at hpScr_ws; wr_omega
+  refine ⟨hu, hy, hz, hplen, hbllen, hbaglen, h1_ws, hZ_ge2, hws_adh,
     by split_ifs <;> [exact Nat.zero_le _; exact le_trans (Finset.card_le_card Finset.inter_subset_left) hHBcard],
     le_trans (Finset.card_le_card Finset.inter_subset_left) hby_B,
     le_trans (Finset.card_le_card Finset.inter_subset_left) hbz_B,
@@ -1060,9 +1028,9 @@ private lemma zetaTraceNodeTwoCfg_prep {ws : ℕ} (d : ZetaTraceNodeTwoIn) (pTab
     fun hlt => by obtain ⟨h1, h2, h3, h4⟩ := hpar_data hlt; exact ⟨h1, hblu, hHBcard, hbagu, h2, h3, h4⟩,
     fun _ => by rw [hpar_y]; exact ⟨huy, hbly, hby_B, hbagy, hblu, hHBcard, hbagu⟩,
     fun _ => by rw [hpar_z]; exact ⟨huz, hblz, hbz_B, hbagz, hblu, hHBcard, hbagu⟩,
-    hpBag_u, hpEdges_u, by wr_omega, by wr_omega, by wr_omega, htabZ_ws,
-    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
-    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
+    hpBag_u, hpEdges_u, hpTab_u, hpTab_y, hpTab_z, htabZ_ws, huB_ws, huBB_ws,
+    huTab_ws, hyTab_ws, hzTab_ws, hB_ws, h3B_ws, hBB_ws,
+    hpAdhY_ws, hpAdhZ_ws, hpWOut_ws, hpQOut_ws, hpOut2_ws, hpEval_ws, hpIns0_ws, hpIns_ws⟩
 
 theorem zetaTraceNodeTwoCfg_meets {ws : ℕ} {prog : Program} {f adhP twoCoreP : ℕ}
     {Tadh : ℕ → ℕ} {Tcore : ZetaTraceNodeTwoIn → ℕ}
@@ -1073,6 +1041,7 @@ theorem zetaTraceNodeTwoCfg_meets {ws : ℕ} {prog : Program} {f adhP twoCoreP :
       3 * Tadh (d.cfg.ell + 1) + Tcore d + 300) := by
   sep_enter d with hpScr_ws hpre
   sep_words
+  refine dyn_se_hide_Q fun Qpost hQpost => ?_
   let X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.HB.verts ∩ d.bp
   let Y : Finset ℕ := d.by_ ∩ d.HB.verts
   let Zs : Finset ℕ := d.bz_ ∩ d.HB.verts
@@ -1101,11 +1070,10 @@ theorem zetaTraceNodeTwoCfg_meets {ws : ℕ} {prog : Program} {f adhP twoCoreP :
         (And.intro hpTab_u (And.intro hpTab_y (And.intro hpTab_z (And.intro htabZ_ws
           (And.intro huB_ws (And.intro huBB_ws (And.intro huTab_ws
             (And.intro hyTab_ws (And.intro hzTab_ws hpIns_ws))))))))))))))))
-  sep_apply (assn_zetaCfgScr_split pScr d.cfg)
-  sep_apply hcand_split
   clear * - hadh hAfterCfg hcfg_len hcfg_end hu hy hz hplen hbllen hbaglen h1_ws hL_ws
     hws_adh hY_ite hZ_ite hpar_le hpar_y_le hpar_z_le hpar_u_data hpar_y_data hpar_z_data
-    hB_ws h3B_ws hBB_ws hpAdhY_ws hpAdhZ_ws hpWOut_ws hpQOut_ws hpOut2_ws hpEval_ws hpIns0_ws X Y Zs
+    hB_ws h3B_ws hBB_ws hpAdhY_ws hpAdhZ_ws hpWOut_ws hpQOut_ws hpOut2_ws hpEval_ws hpIns0_ws X Y Zs hQpost
+  refine dyn_se_focus1 fun Frest hFrest => ?_
   sep_step -- tw
   sep_step -- W
   sep_step -- ell
@@ -1140,6 +1108,8 @@ theorem zetaTraceNodeTwoCfg_meets {ws : ℕ} {prog : Program} {f adhP twoCoreP :
   subst pEvalScr
   sep_step -- pInsScr := pEvalScr + evalScrW
   subst pInsScr
+  refine dyn_se_unfocus1 hFrest ?_
+  sep_apply (assn_zetaCfgScr_split pScr d.cfg)
   sep_step from (d.cfg.cap, d.cfg.ell + 1, d.u, d.parList, d.blList, d.bagFlat, d.HB.verts, d.bp)
   sep_step from (d.cfg.cap, d.cfg.ell + 1, d.y, d.parList, d.blList, d.bagFlat, d.by_, d.HB.verts)
   rw [hY_ite] at hkY
@@ -1162,7 +1132,8 @@ theorem zetaTraceNodeTwoCfg_meets {ws : ℕ} {prog : Program} {f adhP twoCoreP :
   obtain ⟨hcore, hpre_save, hcand_split, hXleB, hYleB, hZleB, hpBag_u, hpEdges_u,
     hpTab_u, hpTab_y, hpTab_z, htabZ_ws, huB_ws, huBB_ws, huTab_ws, hyTab_ws, hzTab_ws, hpIns_ws⟩ := hAfterCfg ()
   clear * - hcore hpre_save hcand_split hXleB hYleB hZleB hpBag_u hpEdges_u hL_ws
-    hpTab_u hpTab_y hpTab_z htabZ_ws huB_ws huBB_ws huTab_ws hyTab_ws hzTab_ws hpIns_ws X Y Zs hkX hkY hkZ
+    hpTab_u hpTab_y hpTab_z htabZ_ws huB_ws huBB_ws huTab_ws hyTab_ws hzTab_ws hpIns_ws X Y Zs hkX hkY hkZ hQpost
+  refine dyn_se_hide_Hs fun Fmid hFmid => ?_
   sep_step -- pBagU
   subst pBagU
   sep_step -- pEdgesU
@@ -1175,28 +1146,14 @@ theorem zetaTraceNodeTwoCfg_meets {ws : ℕ} {prog : Program} {f adhP twoCoreP :
   subst pTabY
   sep_step -- pTabZ
   subst pTabZ
+  refine dyn_se_unhide_Hs hFmid ?_
+  sep_apply hcand_split
   have hpre_unpacked : d.Pre ws := hpre_save ()
-  clear * - hcore hpre_unpacked hpIns_ws hcand_split hXleB hYleB hZleB X Y Zs hkX hkY hkZ hL_ws
+  clear * - hcore hpre_unpacked hpIns_ws hcand_split hXleB hYleB hZleB X Y Zs hkX hkY hkZ hL_ws hQpost
   sep_step from d
-  sep_apply (show Assn.list pScr (X.sort (· ≤ ·)) * Assn.block (pScr + X.card) (d.cfg.ell + 1 - X.card) *
-      (Assn.list (pScr + (d.cfg.ell + 1)) (Y.sort (· ≤ ·)) *
-        Assn.block (pScr + (d.cfg.ell + 1) + Y.card) (d.cfg.ell + 1 - Y.card)) *
-      (Assn.list (pScr + (d.cfg.ell + 1) + (d.cfg.ell + 1)) (Zs.sort (· ≤ ·)) *
-        Assn.block (pScr + (d.cfg.ell + 1) + (d.cfg.ell + 1) + Zs.card) (d.cfg.ell + 1 - Zs.card)) *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1)) ((d.cfg.ell + 1) * (d.cfg.ell + 1)) *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1)) (d.cfg.capOut * d.cfg.qW) *
-      (Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) + d.cfg.capOut * d.cfg.qW) 2 *
-        Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) + d.cfg.capOut * d.cfg.qW + 2) (d.cfg.Z - 2)) *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) + d.cfg.capOut * d.cfg.qW + d.cfg.Z) d.cfg.evalScrW *
-      Assn.block (pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) + d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW) d.cfg.insScrW ≤
-    Assn.block pScr (zetaCfgScrWords d.cfg) from by
-    rw [← hcand_split, assn_zetaCfgScr_split pScr d.cfg]
-    exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-        (repack_adh_block pScr (d.cfg.ell + 1) hXleB)
-        (repack_adh_block (pScr + (d.cfg.ell + 1)) (d.cfg.ell + 1) hYleB))
-        (repack_adh_block (pScr + (d.cfg.ell + 1) + (d.cfg.ell + 1)) (d.cfg.ell + 1) hZleB))
-        le_rfl) le_rfl) le_rfl) le_rfl) le_rfl)
+  sep_apply hcand_split.symm
+  sep_apply (zetaCfgScr_repack3 pScr d.cfg hXleB hYleB hZleB)
+  subst hQpost
   sep_step -- return 0
 
 end ZetaTraceOneTwoWrap

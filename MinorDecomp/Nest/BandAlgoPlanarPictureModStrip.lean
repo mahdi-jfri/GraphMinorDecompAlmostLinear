@@ -9,6 +9,7 @@ public import MinorDecomp.Drivers.Contracts
 import MinorDecomp.Wall.StripCutsContract
 import MinorDecomp.Society.DiskAlgo
 import MinorDecomp.Lean.TubrAlgoLeanContract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 2a Sub-Module for the Planar Picture Program (`lpRunStripMod`)

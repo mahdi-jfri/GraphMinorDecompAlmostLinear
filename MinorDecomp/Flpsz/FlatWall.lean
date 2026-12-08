@@ -7,6 +7,7 @@ public import MinorDecomp.Maps.Faces
 public import MinorDecomp.Lean.Defs
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flat walls, `C`-flat graphs, flaps, flatness tuples, and Observation 3.7

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoSplitStepDefs
 import MinorDecomp.Lean.TangleUnbrAlgoSplitData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Correctness of the stored split and local-label update

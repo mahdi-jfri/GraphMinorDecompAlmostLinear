@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Lemma131ReadMath
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reading the wall words of Lemma 13.1: the passes

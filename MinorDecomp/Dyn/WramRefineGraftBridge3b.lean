@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineGraftBridge3a
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 3a Pure Semantic Bridge (Part 2): `D_X` Local Copy Bundle & `D_s` BFS (`WramRefineGraftBridge3b`)

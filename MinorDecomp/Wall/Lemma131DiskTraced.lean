@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131RefineCell
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concrete `TracedMap` from `IsDiskMap` chord-refinement fold for Lemma 13.1

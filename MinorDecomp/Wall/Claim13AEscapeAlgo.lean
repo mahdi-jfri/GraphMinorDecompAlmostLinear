@@ -5,6 +5,7 @@ import WordRAM.Std.Bfs
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-Time Word-RAM Escape-Path BFS for Claim 13.A (`[RS95, (9.4)]`)

@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.BandAlgoLayersTraceMath
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
 import MinorDecomp.Nest.BandAlgoGlueMap
 import MinorDecomp.Nest.BandAlgoPasteSkelMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Chord-Table and Trace-Congruence Helpers (`BandAlgoLetterCrossRunSphereFacts2`)
@@ -22,7 +23,7 @@ abstract refined-cell chord functions used by `letterCrossSphereDet`.
 
 namespace MinorDecomp
 
-open MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram
+open MinorDecomp.Nest MinorDecomp.Wall MinorDecomp.Wram MinorDecomp.LetterKind
 
 /-! ## 1. Chord-Table, Trace-Congruence, and Size Helpers -/
 

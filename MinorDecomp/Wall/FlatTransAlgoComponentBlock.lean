@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wram.ComponentsOff
 public import WordRAM.Sep.Layouts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reclaiming a component computation's owned workspace

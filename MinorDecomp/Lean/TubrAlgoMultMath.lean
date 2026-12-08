@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TubrAlgoTrivMath
 public import MinorDecomp.Lean.TangleLemmas
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure mathematical lemmas for Korhonen, Lemma 13.10 (`lem:algdecompmultihyperedges`)

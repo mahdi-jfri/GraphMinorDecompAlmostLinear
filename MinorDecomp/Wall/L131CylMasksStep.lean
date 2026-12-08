@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylMasksAux
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Single-Cycle Iteration Proof for `l131CylMasks` (`l131CylMasks_ring_step`)

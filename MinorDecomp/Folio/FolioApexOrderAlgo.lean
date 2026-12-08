@@ -13,6 +13,9 @@ public import WordRAM.Sep.Spec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Suffix-Quotient BFS Exposure Order and `lastNbr` Precomputation (Lemma 11.4 / the apex-or-folio
@@ -1242,23 +1245,23 @@ public def folioApexOrderMod : Module String :=
 public theorem folioApexOrderMod_noRand : folioApexOrderMod.NoRand := by
   unfold folioApexOrderMod; wram_no_rand
 
-public theorem folioApexOrderMod_names_nodup : folioApexOrderMod.names.Nodup :=
-  nodup_of_check (by decide)
+public theorem folioApexOrderMod_names_nodup : folioApexOrderMod.names.Nodup := by
+  fast_names_nodup
 
 /-- Every program linking `folioApexOrderMod` meets `folioApexPrepareSweepSpec` at
 `"folioApexPrepareSweep"`. -/
 public theorem folioApexOrderMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
     (h : folioApexOrderMod.Placed prog idx) :
     Meets w prog (idx "folioApexPrepareSweep") (folioApexPrepareSweepSpec w) := by
-  have hInit := folioApexBfsInit_meets (w := w) (h "folioApexBfsInit" (fun _ => folioApexBfsInit) (by simp [folioApexOrderMod]))
-  have hScan := folioApexBfsScan_meets (w := w) (h "folioApexBfsScan" (fun _ => folioApexBfsScan) (by simp [folioApexOrderMod]))
-  have hLoop := folioApexBfsLoop_meets (w := w) (h "folioApexBfsLoop" (fun i => folioApexBfsLoop (i "folioApexBfsScan")) (by simp [folioApexOrderMod])) hScan
-  have hRev := folioApexReverseOrder_meets (w := w) (h "folioApexReverseOrder" (fun _ => folioApexReverseOrder) (by simp [folioApexOrderMod]))
-  have hVert := folioApexLastNbrVert_meets (w := w) (h "folioApexLastNbrVert" (fun _ => folioApexLastNbrVert) (by simp [folioApexOrderMod]))
-  have hLnAll := folioApexLastNbrAll_meets (w := w) (h "folioApexLastNbrAll" (fun i => folioApexLastNbrAll (i "folioApexLastNbrVert")) (by simp [folioApexOrderMod])) hVert
+  have hInit := folioApexBfsInit_meets (w := w) (h "folioApexBfsInit" (fun _ => folioApexBfsInit) (by first | mem_step | simp [folioApexOrderMod]))
+  have hScan := folioApexBfsScan_meets (w := w) (h "folioApexBfsScan" (fun _ => folioApexBfsScan) (by first | mem_step | simp [folioApexOrderMod]))
+  have hLoop := folioApexBfsLoop_meets (w := w) (h "folioApexBfsLoop" (fun i => folioApexBfsLoop (i "folioApexBfsScan")) (by first | mem_step | simp [folioApexOrderMod])) hScan
+  have hRev := folioApexReverseOrder_meets (w := w) (h "folioApexReverseOrder" (fun _ => folioApexReverseOrder) (by first | mem_step | simp [folioApexOrderMod]))
+  have hVert := folioApexLastNbrVert_meets (w := w) (h "folioApexLastNbrVert" (fun _ => folioApexLastNbrVert) (by first | mem_step | simp [folioApexOrderMod]))
+  have hLnAll := folioApexLastNbrAll_meets (w := w) (h "folioApexLastNbrAll" (fun i => folioApexLastNbrAll (i "folioApexLastNbrVert")) (by first | mem_step | simp [folioApexOrderMod])) hVert
   exact folioApexPrepareSweep_meets (w := w) (h "folioApexPrepareSweep" (fun i =>
     folioApexPrepareSweep (i "folioApexBfsInit") (i "folioApexBfsLoop") (i "folioApexReverseOrder") (i "folioApexLastNbrAll"))
-    (by simp [folioApexOrderMod])) hInit hLoop hRev hLnAll
+    (by first | mem_step | simp [folioApexOrderMod])) hInit hLoop hRev hLnAll
 
 end FolioApexOrder
 

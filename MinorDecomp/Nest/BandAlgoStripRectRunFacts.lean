@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunCycle
 public import MinorDecomp.Nest.BandAlgoStripRectRunRim
 public import MinorDecomp.Nest.BandAlgoStripRectRunTrace
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The facts of the rectangle of a strip (`BandStripRectInput.CutFacts`)

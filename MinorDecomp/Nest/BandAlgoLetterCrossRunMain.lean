@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunMainBC
 import MinorDecomp.Nest.BandAlgoLetterCrossRunOutFootprint
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Crosscap Letter Program (`bandLetterCrossRun`)

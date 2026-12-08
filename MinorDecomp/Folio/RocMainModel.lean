@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Folio.RocRootTracePass
 public import MinorDecomp.Folio.RocEarlyClique
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-level model-mode entry, monotone budget envelope, and spec weakening (`RocMainModel`)
@@ -81,19 +82,35 @@ theorem almostLinear_exists_threshold3 {T : ℕ × ℕ × ℕ → ℕ → ℕ} (
 
 /-! ## Section 2: Budget weakening for the rows-or-clique specs -/
 
-theorem rowsOrCliqueValSpec_mono {w : ℕ} {p : Program} {f : ℕ}
+private def rocAnsSpec (w : ℕ) (Ans : Graph → List ℕ → ℕ → ℕ → List ℕ → Prop)
+    (T : ℕ × ℕ × ℕ → ℕ → ℕ) : Spec (Graph × List ℕ × ℕ × ℕ × ℕ) where
+  pre := fun (G, X, d, h, r) args => ⨆ g, ⨆ xPtr, ⨆ hp,
+    ⌜args = [h, d, g, xPtr, X.length, hp] ∧ 2 ≤ h ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
+      g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
+      hp + T (h, X.length, d) G.size + r < 2 ^ w⌝ *
+    Assn.list g G.encode * Assn.list xPtr X *
+    Assn.free hp (T (h, X.length, d) G.size + r) * $ (T (h, X.length, d) G.size : ℤ)
+  post := fun (G, X, d, h, r) args v => ⨆ g, ⨆ xPtr, ⨆ hp, ⨆ outPtr, ⨆ out,
+    ⌜args = [h, d, g, xPtr, X.length, hp] ∧ hp + 2 ≤ outPtr ∧ outPtr + out.length ≤ v ∧
+      v ≤ hp + T (h, X.length, d) G.size ∧ Ans G X d h out⌝ *
+    Assn.list g G.encode * Assn.list xPtr X * (hp ↦ outPtr) * (hp + 1 ↦ out.length) *
+    Assn.block (hp + 2) (outPtr - (hp + 2)) * Assn.list outPtr out *
+    Assn.block (outPtr + out.length) (v - (outPtr + out.length)) * Assn.free v r
+
+private lemma rocAnswerSpec_mono {w : ℕ} {p : Program} {f : ℕ}
+    {Ans : Graph → List ℕ → ℕ → ℕ → List ℕ → Prop}
     {T₁ T₂ : ℕ × ℕ × ℕ → ℕ → ℕ}
     (hle : ∀ q N, T₁ q N ≤ T₂ q N)
-    (hm : Meets w p f (rowsOrCliqueValSpec w T₁)) :
-    Meets w p f (rowsOrCliqueValSpec w T₂) := by
+    (hm : Meets w p f (rocAnsSpec w Ans T₁)) :
+    Meets w p f (rocAnsSpec w Ans T₂) := by
   obtain ⟨body, hbody, htri⟩ := hm
   refine ⟨body, hbody, fun ⟨G, X, d, h, r⟩ args => ?_⟩
   have hd : T₁ (h, X.length, d) G.size ≤ T₂ (h, X.length, d) G.size := hle _ _
   let gap := T₂ (h, X.length, d) G.size - T₁ (h, X.length, d) G.size
   refine Tri.conseq (htri (G, X, d, h, gap + r) args) (fun ρ => ?_) (fun o ρ => ?_)
-  · simp only [rowsOrCliqueValSpec, Assn.mul_iSup, Assn.iSup_mul]
-    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp => ?_
-    refine le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp ?_))
+  · simp only [rocAnsSpec, Assn.mul_iSup, Assn.iSup_mul]
+    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp =>
+      le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp ?_))
     simp only [mul_assoc]
     refine Assn.pure_mul_le.mpr fun hρ => Assn.pure_mul_le.mpr fun hpre => ?_
     have hpre' : args = [h, d, g, xPtr, X.length, hp] ∧
@@ -103,31 +120,24 @@ theorem rowsOrCliqueValSpec_mono {w : ℕ} {p : Program} {f : ℕ}
       ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.1, hpre.2.2.2.2.1,
         hpre.2.2.2.2.2.1, hpre.2.2.2.2.2.2.1, by dsimp only [gap]; wr_omega⟩
     rw [rt_pure_eq_one hρ, one_mul, rt_pure_eq_one hpre', one_mul,
-      show T₂ (h, X.length, d) G.size + r = T₁ (h, X.length, d) G.size + (gap + r) by
-        dsimp only [gap]; wr_omega,
-      show (T₂ (h, X.length, d) G.size : ℤ) =
-        (T₁ (h, X.length, d) G.size : ℤ) + (gap : ℤ) by dsimp only [gap]; wr_omega,
+      show T₂ (h, X.length, d) G.size + r = T₁ (h, X.length, d) G.size + (gap + r) by dsimp only [gap]; wr_omega,
+      show (T₂ (h, X.length, d) G.size : ℤ) = (T₁ (h, X.length, d) G.size : ℤ) + (gap : ℤ) by dsimp only [gap]; wr_omega,
       Assn.credits_add]
     have hcr : $ (gap : ℤ) ≤ Assn.gc := Assn.credits_le_gc (Nat.cast_nonneg _)
     calc Assn.list g G.encode * (Assn.list xPtr X *
-          (Assn.free hp (T₁ (h, X.length, d) G.size + (gap + r)) *
-          ($ (T₁ (h, X.length, d) G.size : ℤ) * $ (gap : ℤ))))
+          (Assn.free hp (T₁ (h, X.length, d) G.size + (gap + r)) * ($ (T₁ (h, X.length, d) G.size : ℤ) * $ (gap : ℤ))))
         = (Assn.list g G.encode * (Assn.list xPtr X *
-            (Assn.free hp (T₁ (h, X.length, d) G.size + (gap + r)) *
-            $ (T₁ (h, X.length, d) G.size : ℤ)))) * $ (gap : ℤ) := by ac_rfl
+            (Assn.free hp (T₁ (h, X.length, d) G.size + (gap + r)) * $ (T₁ (h, X.length, d) G.size : ℤ)))) * $ (gap : ℤ) := by ac_rfl
       _ ≤ _ * Assn.gc := Assn.mul_le_mul_of_le le_rfl hcr
       _ = _ := by ac_rfl
-  · simp only [rowsOrCliqueValSpec, Assn.iSup_mul]
-    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp =>
-      iSup_le fun outPtr => iSup_le fun out => ?_
-    refine le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp
-      (le_iSup_of_le outPtr (le_iSup_of_le out ?_))))
+  · simp only [rocAnsSpec, Assn.iSup_mul]
+    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp => iSup_le fun outPtr => iSup_le fun out =>
+      le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp (le_iSup_of_le outPtr (le_iSup_of_le out ?_))))
     simp only [mul_assoc]
     refine Assn.pure_mul_le.mpr fun hpost => ?_
     have hpost' : args = [h, d, g, xPtr, X.length, hp] ∧
         hp + 2 ≤ outPtr ∧ outPtr + out.length ≤ o.value ∧
-        o.value ≤ hp + T₂ (h, X.length, d) G.size ∧
-        IsRowsOrCliqueValAnswer G X d h out :=
+        o.value ≤ hp + T₂ (h, X.length, d) G.size ∧ Ans G X d h out :=
       ⟨hpost.1, hpost.2.1, hpost.2.2.1, by wr_omega, hpost.2.2.2.2⟩
     rw [rt_pure_eq_one hpost', one_mul]
     have hfree : Assn.free o.value (gap + r) ≤ Assn.free o.value r * Assn.gc := by
@@ -135,59 +145,19 @@ theorem rowsOrCliqueValSpec_mono {w : ℕ} {p : Program} {f : ℕ}
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
     gcongr
 
+theorem rowsOrCliqueValSpec_mono {w : ℕ} {p : Program} {f : ℕ}
+    {T₁ T₂ : ℕ × ℕ × ℕ → ℕ → ℕ}
+    (hle : ∀ q N, T₁ q N ≤ T₂ q N)
+    (hm : Meets w p f (rowsOrCliqueValSpec w T₁)) :
+    Meets w p f (rowsOrCliqueValSpec w T₂) :=
+  rocAnswerSpec_mono (Ans := IsRowsOrCliqueValAnswer) hle hm
+
 theorem rocPassModelSpec_mono {w : ℕ} {p : Program} {f : ℕ}
     {T₁ T₂ : ℕ × ℕ × ℕ → ℕ → ℕ}
     (hle : ∀ q N, T₁ q N ≤ T₂ q N)
     (hm : Meets w p f (rocPassModelSpec w T₁)) :
-    Meets w p f (rocPassModelSpec w T₂) := by
-  obtain ⟨body, hbody, htri⟩ := hm
-  refine ⟨body, hbody, fun ⟨G, X, d, h, r⟩ args => ?_⟩
-  have hd : T₁ (h, X.length, d) G.size ≤ T₂ (h, X.length, d) G.size := hle _ _
-  let gap := T₂ (h, X.length, d) G.size - T₁ (h, X.length, d) G.size
-  refine Tri.conseq (htri (G, X, d, h, gap + r) args) (fun ρ => ?_) (fun o ρ => ?_)
-  · simp only [rocPassModelSpec, Assn.mul_iSup, Assn.iSup_mul]
-    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp => ?_
-    refine le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp ?_))
-    simp only [mul_assoc]
-    refine Assn.pure_mul_le.mpr fun hρ => Assn.pure_mul_le.mpr fun hpre => ?_
-    have hpre' : args = [h, d, g, xPtr, X.length, hp] ∧
-        2 ≤ h ∧ G.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < G.n) ∧
-        g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
-        hp + T₁ (h, X.length, d) G.size + (gap + r) < 2 ^ w :=
-      ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.1, hpre.2.2.2.2.1,
-        hpre.2.2.2.2.2.1, hpre.2.2.2.2.2.2.1, by dsimp only [gap]; wr_omega⟩
-    rw [rt_pure_eq_one hρ, one_mul, rt_pure_eq_one hpre', one_mul,
-      show T₂ (h, X.length, d) G.size + r = T₁ (h, X.length, d) G.size + (gap + r) by
-        dsimp only [gap]; wr_omega,
-      show (T₂ (h, X.length, d) G.size : ℤ) =
-        (T₁ (h, X.length, d) G.size : ℤ) + (gap : ℤ) by dsimp only [gap]; wr_omega,
-      Assn.credits_add]
-    have hcr : $ (gap : ℤ) ≤ Assn.gc := Assn.credits_le_gc (Nat.cast_nonneg _)
-    calc Assn.list g G.encode * (Assn.list xPtr X *
-          (Assn.free hp (T₁ (h, X.length, d) G.size + (gap + r)) *
-          ($ (T₁ (h, X.length, d) G.size : ℤ) * $ (gap : ℤ))))
-        = (Assn.list g G.encode * (Assn.list xPtr X *
-            (Assn.free hp (T₁ (h, X.length, d) G.size + (gap + r)) *
-            $ (T₁ (h, X.length, d) G.size : ℤ)))) * $ (gap : ℤ) := by ac_rfl
-      _ ≤ _ * Assn.gc := Assn.mul_le_mul_of_le le_rfl hcr
-      _ = _ := by ac_rfl
-  · simp only [rocPassModelSpec, Assn.iSup_mul]
-    refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp =>
-      iSup_le fun outPtr => iSup_le fun out => ?_
-    refine le_iSup_of_le g (le_iSup_of_le xPtr (le_iSup_of_le hp
-      (le_iSup_of_le outPtr (le_iSup_of_le out ?_))))
-    simp only [mul_assoc]
-    refine Assn.pure_mul_le.mpr fun hpost => ?_
-    have hpost' : args = [h, d, g, xPtr, X.length, hp] ∧
-        hp + 2 ≤ outPtr ∧ outPtr + out.length ≤ o.value ∧
-        o.value ≤ hp + T₂ (h, X.length, d) G.size ∧
-        IsRowsOrCliquePassAnswer G X d h out :=
-      ⟨hpost.1, hpost.2.1, hpost.2.2.1, by wr_omega, hpost.2.2.2.2⟩
-    rw [rt_pure_eq_one hpost', one_mul]
-    have hfree : Assn.free o.value (gap + r) ≤ Assn.free o.value r * Assn.gc := by
-      rw [Nat.add_comm gap r, Assn.free_add']
-      exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
-    gcongr
+    Meets w p f (rocPassModelSpec w T₂) :=
+  rocAnswerSpec_mono (Ans := IsRowsOrCliquePassAnswer) hle hm
 
 /-! ## Section 3: Top-level model-mode driver (`rocMainModel`) -/
 

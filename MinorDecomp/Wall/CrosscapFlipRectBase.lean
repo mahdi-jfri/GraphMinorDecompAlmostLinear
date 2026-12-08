@@ -7,6 +7,7 @@ import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]` for crosscap transactions: rectangle boundary cycles in `M_rim`

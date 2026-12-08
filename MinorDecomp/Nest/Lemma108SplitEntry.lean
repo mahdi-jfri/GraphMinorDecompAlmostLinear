@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma108SplitCost
 public import MinorDecomp.Nest.Lemma108SplitW
 public import MinorDecomp.Nest.Lemma108Build
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `splitEntry`: the split step of the program of Lemma 10.8

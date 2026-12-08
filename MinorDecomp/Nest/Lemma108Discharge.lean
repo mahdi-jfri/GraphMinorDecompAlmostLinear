@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108Proof
 public import MinorDecomp.Nest.Lemma108ToDiskSplit
 public import MinorDecomp.Nest.Lemma102Algo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The hypothesis `DiskSplitHyp` from Lemma 10.7

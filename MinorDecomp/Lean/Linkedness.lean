@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Tangle
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linkedness (Korhonen, Section 6.2)

@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.ML48Conv
 public import MinorDecomp.Lean.ML48Out
 public import MinorDecomp.Lean.DownWLRoot
 public import MinorDecomp.Lean.UpWLSplitInv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The input of `combineMain` from the input of Main Lemma 4.8

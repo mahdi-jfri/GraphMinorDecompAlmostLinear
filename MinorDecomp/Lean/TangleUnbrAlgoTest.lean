@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.ConnChip
 public import MinorDecomp.Lean.LocalKWL
 public import MinorDecomp.Lean.LocalSearchWl
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The tests in Korhonen's Lemma 11.2

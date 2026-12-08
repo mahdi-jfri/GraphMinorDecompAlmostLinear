@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Perm.Basic
 import Mathlib.Data.List.Perm.Basic
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Logic.Equiv.List
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crooked bijections on two consecutive ordered boundaries

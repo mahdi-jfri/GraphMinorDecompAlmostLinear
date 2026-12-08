@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.MainLemmaSpecs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: Main Lemmas 4.3 to 4.7 on the stored decomposition
@@ -221,8 +222,12 @@ private lemma th_free_four (a : ℕ) :
   simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil,
     mul_one, mul_assoc]
 
-/-- The zero area of `thDwStage` cut into the work areas of Main Lemma 4.3. -/
-private lemma dw_carve {sc capN M k ps ps2 buf hpA hp2 hp3 a f t st out h no vo bo gbo tc mo oh
+private lemma dw_carve_reassoc (hPre hBuf hHp hC3A hTc hC3B hO2 hOm2 hMu : Assn) :
+    hPre * hBuf * hHp * hC3A * hTc * hC3B * hO2 * hOm2 * hMu =
+      (hPre * hHp) * (hBuf * ((hTc * hO2) * (hC3A * hC3B * hOm2))) * hMu := by
+  ac_rfl
+
+private lemma dw_carve_le {sc capN M k ps ps2 buf hpA hp2 hp3 a f t st out h no vo bo gbo tc mo oh
     o2 om2 c vq bq gq tq mq oq o2q om2q : ℕ}
     (e1 : ps = sc + capN) (e2 : ps2 = ps + capN) (e3 : buf = ps2 + capN) (e4 : hpA = buf + M)
     (e5 : hp2 = hpA + 1 + M) (e6 : hp3 = hp2 + 1 + M) (e7 : a = hp3 + 1 + M) (e8 : f = a + M)
@@ -232,45 +237,82 @@ private lemma dw_carve {sc capN M k ps ps2 buf hpA hp2 hp3 a f t st out h no vo 
     (e21 : om2 = o2 + 2) (e22 : c = om2 + 2) (e23 : vq = c + 2) (e24 : bq = vq + 4 * k)
     (e25 : gq = bq + 4 * k) (e26 : tq = gq + 4 * k) (e27 : mq = tq + 8 * k) (e28 : oq = mq + 2)
     (e29 : o2q = oq + 2) (e30 : om2q = o2q + 2) :
-    Assn.free sc (thDwZ capN M k) =
-      Assn.free sc capN * Assn.free ps capN * Assn.free ps2 capN * Assn.free buf M *
-      (hpA ↦ 0) * Assn.free (hpA + 1) M * (hp2 ↦ 0) * Assn.free (hp2 + 1) M *
-      (hp3 ↦ 0) * Assn.free (hp3 + 1) M *
-      Assn.free a M * Assn.free f M * Assn.free t M * Assn.free st M *
-      (out ↦ 0) * Assn.free (out + 1) M *
-      ((h ↦ 0) * (h + 1 ↦ 0) * (h + 2 ↦ 0) * (h + 3 ↦ 0)) *
-      Assn.free no M * Assn.free vo M * Assn.free bo M * Assn.free gbo M *
-      Assn.free tc (2 * M) * Assn.free mo M *
-      ((oh ↦ 0) * (oh + 1 ↦ 0)) * ((o2 ↦ 0) * (o2 + 1 ↦ 0)) * ((om2 ↦ 0) * (om2 + 1 ↦ 0)) *
-      (Assn.free c 2 * Assn.free vq (4 * k) * Assn.free bq (4 * k) * Assn.free gq (4 * k) *
-        Assn.free tq (8 * k) * Assn.free mq 2 * Assn.free oq 2 * Assn.free o2q 2 *
-        Assn.free om2q 2) := by
-  subst e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14 e15 e16 e17 e18 e19 e20 e21 e22 e23 e24
-    e25 e26 e27 e28 e29 e30
-  rw [← th_free_one, ← th_free_one, ← th_free_one, ← th_free_one, ← th_free_four, ← th_free_two,
-    ← th_free_two, ← th_free_two]
-  rw [show thDwZ capN M k = capN + capN + capN + M + 1 + M + 1 + M + 1 + M + M + M + M + M + 1 +
-    M + 4 + M + M + M + M + 2 * M + M + 2 + 2 + 2 + 2 + 4 * k + 4 * k + 4 * k + 8 * k + 2 + 2 +
-    2 + 2 by unfold thDwZ; wr_omega]
-  simp only [Assn.free_add', ← Nat.add_assoc, mul_assoc]
-
-/-- The scratch areas of Lemma 9.4, cut from clear cells. -/
-private lemma dw_muscr_le (c vq bq gq tq mq oq o2q om2q k : ℕ) :
-    Assn.free c 2 * Assn.free vq (4 * k) * Assn.free bq (4 * k) * Assn.free gq (4 * k) *
-        Assn.free tq (8 * k) * Assn.free mq 2 * Assn.free oq 2 * Assn.free o2q 2 *
-        Assn.free om2q 2 ≤
+    Assn.free sc (thDwZ capN M k) ≤
+      (Assn.free sc capN * Assn.free ps capN * Assn.free ps2 capN *
+        ((hpA ↦ 0) * Assn.free (hpA + 1) M * (hp2 ↦ 0) * Assn.free (hp2 + 1) M *
+         (hp3 ↦ 0) * Assn.free (hp3 + 1) M)) *
+      DwScr.assn ⟨M, buf, a, f, t, st, out, h, no, vo, bo, gbo, tc, mo, oh, o2, om2⟩ *
       MuScr.assn ⟨c, vq, bq, gq, tq, mq, oq, o2q, om2q, 4 * k⟩ := by
+  have heq : Assn.free sc (thDwZ capN M k) =
+      (Assn.free sc capN * Assn.free ps capN * Assn.free ps2 capN) *
+      Assn.free buf M *
+      ((hpA ↦ 0) * Assn.free (hpA + 1) M * (hp2 ↦ 0) * Assn.free (hp2 + 1) M *
+       (hp3 ↦ 0) * Assn.free (hp3 + 1) M) *
+      (Assn.free a M * Assn.free f M * Assn.free t M * Assn.free st M *
+       Assn.free out 1 * Assn.free (out + 1) M * Assn.free h 4 *
+       Assn.free no M * Assn.free vo M * Assn.free bo M * Assn.free gbo M) *
+      Assn.free tc (2 * M) *
+      (Assn.free mo M * Assn.free oh 2) *
+      Assn.free o2 2 *
+      Assn.free om2 2 *
+      (Assn.free c 2 * Assn.free vq (4 * k) * Assn.free bq (4 * k) * Assn.free gq (4 * k) *
+        Assn.free tq (2 * (4 * k)) * Assn.free mq 2 * Assn.free oq 2 * Assn.free o2q 2 *
+        Assn.free om2q 2) := by
+    subst e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 e12 e13 e14 e15 e16 e17 e18 e19 e20 e21 e22 e23 e24
+      e25 e26 e27 e28 e29 e30
+    rw [show 2 * (4 * k) = 8 * k by ring, ← th_free_one, ← th_free_one, ← th_free_one]
+    rw [show thDwZ capN M k = capN + capN + capN + M + 1 + M + 1 + M + 1 + M + M + M + M + M + 1 +
+      M + 4 + M + M + M + M + 2 * M + M + 2 + 2 + 2 + 2 + 4 * k + 4 * k + 4 * k + 8 * k + 2 + 2 +
+      2 + 2 by unfold thDwZ; wr_omega]
+    simp only [Assn.free_add', ← Nat.add_assoc, mul_assoc]
+  rw [heq, dw_carve_reassoc, DwScr.assn_eq, DwScr.c3Assn_eq, DwScr.kidsAssn_eq, DwScr.c3RestAssn_eq]
   unfold MuScr.assn
-  simp only
-  rw [show 8 * k = 2 * (4 * k) by ring]
-  refine Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-    (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
-    (Assn.mul_le_mul_of_le (Assn.free_le_block _ _) (Assn.free_le_block _ _))
-    (Assn.free_le_block _ _)) (Assn.free_le_block _ _)) (Assn.free_le_block _ _))
-    (Assn.free_le_block _ _)) (Assn.free_le_block _ _)) (Assn.free_le_block _ _))
-    (Assn.free_le_block _ _)
+  dsimp only
+  have h1 :
+      Assn.free a M * Assn.free f M * Assn.free t M * Assn.free st M *
+        Assn.free out 1 * Assn.free (out + 1) M * Assn.free h 4 *
+        Assn.free no M * Assn.free vo M * Assn.free bo M * Assn.free gbo M ≤
+      Assn.block a M * Assn.block f M * Assn.block t M * Assn.block st M *
+        Assn.block out 1 * Assn.block (out + 1) M * Assn.block h 4 *
+        Assn.block no M * Assn.block vo M * Assn.block bo M * Assn.block gbo M :=
+    Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+        (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.free_le_block _ _)
+          (Assn.free_le_block _ _)) (Assn.free_le_block _ _)) (Assn.free_le_block _ _))
+        (Assn.free_le_block _ _)) (Assn.free_le_block _ _)) (Assn.free_le_block _ _))
+      (Assn.free_le_block _ _)) (Assn.free_le_block _ _)) (Assn.free_le_block _ _))
+      (Assn.free_le_block _ _)
+  have hc3 :
+      (Assn.free a M * Assn.free f M * Assn.free t M * Assn.free st M *
+        Assn.free out 1 * Assn.free (out + 1) M * Assn.free h 4 *
+        Assn.free no M * Assn.free vo M * Assn.free bo M * Assn.free gbo M) *
+        (Assn.free mo M * Assn.free oh 2) * Assn.free om2 2 ≤
+      Assn.block a M * Assn.block f M * Assn.block t M * Assn.block st M *
+        Assn.block out 1 * Assn.block (out + 1) M * Assn.block h 4 *
+        Assn.block no M * Assn.block vo M * Assn.block bo M * Assn.block gbo M *
+        Assn.block mo M * Assn.block oh 2 * Assn.block om2 2 := by
+    have h2 := Assn.mul_le_mul_of_le
+      (Assn.mul_le_mul_of_le h1 (Assn.mul_le_mul_of_le (Assn.free_le_block mo M)
+        (Assn.free_le_block oh 2))) (Assn.free_le_block om2 2)
+    simpa only [mul_assoc] using h2
+  have hmu :
+      Assn.free c 2 * Assn.free vq (4 * k) * Assn.free bq (4 * k) * Assn.free gq (4 * k) *
+        Assn.free tq (2 * (4 * k)) * Assn.free mq 2 * Assn.free oq 2 * Assn.free o2q 2 *
+        Assn.free om2q 2 ≤
+      Assn.block c 2 * Assn.block vq (4 * k) * Assn.block bq (4 * k) * Assn.block gq (4 * k) *
+        Assn.block tq (2 * (4 * k)) * Assn.block mq 2 * Assn.block oq 2 * Assn.block o2q 2 *
+        Assn.block om2q 2 :=
+    Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
+        (Assn.mul_le_mul_of_le (Assn.free_le_block _ _) (Assn.free_le_block _ _))
+        (Assn.free_le_block _ _)) (Assn.free_le_block _ _)) (Assn.free_le_block _ _))
+      (Assn.free_le_block _ _)) (Assn.free_le_block _ _)) (Assn.free_le_block _ _))
+      (Assn.free_le_block _ _)
+  exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
+    (Assn.mul_le_mul_of_le (Assn.free_le_block _ _)
+      (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.free_le_block _ _)
+        (Assn.free_le_block _ _)) hc3))) hmu
 
-set_option maxHeartbeats 2000000 in
 theorem thDwStage_meets {w : ℕ} {p : Program} {f dwP : ℕ}
     (hp : p.procs[f]? = some (thDwStage dwP))
     (hdw : Meets w p dwP ((dw43Spec w).withCost fun x _ =>
@@ -281,7 +323,7 @@ theorem thDwStage_meets {w : ℕ} {p : Program} {f dwP : ℕ}
   sep_enter ⟨G, L, k, S, M⟩ with hnb hk hpre h3 hcap hdT hmU hmT hAd hsc
   have hsc' : sc + (3 * S.capN + 16 * M + 20 * k + 24) < 2 ^ w := hsc
   iterate 30 sep_step
-  sep_apply (dw_carve (sc := sc) (capN := S.capN) (M := M) (k := k) (ps := psP) (ps2 := ps2P)
+  sep_apply (dw_carve_le (sc := sc) (capN := S.capN) (M := M) (k := k) (ps := psP) (ps2 := ps2P)
     (buf := bufP) (hpA := bufP + M) (hp2 := hp2P) (hp3 := hp3P) (a := aP) (f := aP + M) (t := tP)
     (st := tP + M) (out := outP) (h := hP) (no := hP + 4) (vo := vOutP) (bo := vOutP + M)
     (gbo := gBdOutP) (tc := gBdOutP + M) (mo := moP) (oh := moP + M) (o2 := o2P) (om2 := o2P + 2)
@@ -290,7 +332,6 @@ theorem thDwStage_meets {w : ℕ} {p : Program} {f dwP : ℕ}
     (by wr_omega) rfl (by wr_omega) rfl (by wr_omega) (by wr_omega) rfl (by wr_omega) rfl (by wr_omega) rfl
     (by wr_omega) rfl (by wr_omega) rfl (by wr_omega) rfl (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
     rfl (by wr_omega) rfl)
-  sep_apply (dw_muscr_le cQ (cQ + 2) bQ gQ tQ mQ (mQ + 2) o2Q (o2Q + 2) k)
   th_tank (bufP + M + 1) M
   th_tank (hp2P + 1) M
   th_tank (hp3P + 1) M
@@ -298,25 +339,24 @@ theorem thDwStage_meets {w : ℕ} {p : Program} {f dwP : ℕ}
   sep_step
   sep_step
   sep_step
-  have hAr : DwAreas w M (List.replicate S.capN 0) S.capN (List.replicate M 0)
-      (List.replicate M 0) (List.replicate M 0) (List.replicate M 0) (List.replicate M 0)
-      (List.replicate M 0) (List.replicate M 0) (List.replicate M 0) (List.replicate M 0)
-      (List.replicate M 0) (List.replicate (2 * M) 0) (List.replicate M 0) sc psP bufP
-      (bufP + M) aP (aP + M) tP (tP + M) outP hP (hP + 4) vOutP (vOutP + M) gBdOutP
-      (gBdOutP + M) moP (moP + M) o2P (o2P + 2) := by
-    unfold DwAreas; simp only [List.length_replicate]; wr_omega
+  have hdwOk : DwScr.Ok w ⟨M, bufP, aP, aP + M, tP, tP + M, outP, hP, hP + 4, vOutP, vOutP + M,
+      gBdOutP, gBdOutP + M, moP, moP + M, o2P, o2P + 2⟩ := by
+    unfold DwScr.Ok; dsimp only; wr_omega
   have hMu : MuScr.Ok w ⟨cQ, cQ + 2, bQ, gQ, tQ, mQ, mQ + 2, o2Q, o2Q + 2, 4 * k⟩ := by
     unfold MuScr.Ok; dsimp only; wr_omega
+  have hqP : sc + S.capN < 2 ^ w := by wr_omega
+  have hpsP : psP + S.capN < 2 ^ w := by wr_omega
   have hps2 : ps2P + S.capN < 2 ^ w := by wr_omega
+  have hhpP : bufP + M < 2 ^ w := by wr_omega
   have hhp3 : hp3P < 2 ^ w := by wr_omega
   have hb1 : bufP + M + 1 + M < 2 ^ w := by wr_omega
   have hb2 : hp2P + 1 + M < 2 ^ w := by wr_omega
   have hb3 : hp3P + 1 + M < 2 ^ w := by wr_omega
-  sep_step from (⟨G, L, k, S, M, bufP + M + 1, M, hp2P + 1, M, hp3P + 1, M,
-    List.replicate S.capN 0, List.replicate M 0, List.replicate M 0, List.replicate M 0,
-    List.replicate M 0, List.replicate M 0, List.replicate M 0, List.replicate M 0,
-    List.replicate M 0, List.replicate M 0, List.replicate M 0, List.replicate (2 * M) 0,
-    List.replicate M 0, ⟨cQ, cQ + 2, bQ, gQ, tQ, mQ, mQ + 2, o2Q, o2Q + 2, 4 * k⟩⟩ : Dw43In)
+  sep_step from (⟨G, L, k, S, bufP + M + 1, M, hp2P + 1, M, hp3P + 1, M,
+    List.replicate S.capN 0,
+    ⟨M, bufP, aP, aP + M, tP, tP + M, outP, hP, hP + 4, vOutP, vOutP + M, gBdOutP, gBdOutP + M,
+      moP, moP + M, o2P, o2P + 2⟩,
+    ⟨cQ, cQ + 2, bQ, gQ, tQ, mQ, mQ + 2, o2Q, o2Q + 2, 4 * k⟩⟩ : Dw43In)
   sep_run
 
 /-! ## The five stages -/

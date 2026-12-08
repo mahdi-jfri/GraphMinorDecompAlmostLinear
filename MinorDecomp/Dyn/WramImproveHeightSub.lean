@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramImproveHeightMath
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Overflow-Safe Sequence Fill, In-Place Reversal, and Live-Node `hiLongestPath` (`[Dyn2023, §6]`)

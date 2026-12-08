@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelSpecs
 public import MinorDecomp.Nest.BandAlgoPlanarRunSpheresDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d): facts for the level loop (`lhRunSphereLevels`)

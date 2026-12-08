@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.DiskSplitPrep
 public import MinorDecomp.Nest.Defs
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Graph tools for Lemma 10.8

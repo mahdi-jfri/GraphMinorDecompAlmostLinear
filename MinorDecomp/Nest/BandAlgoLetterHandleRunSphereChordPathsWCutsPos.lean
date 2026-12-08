@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLayersOutProcs
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1f-c: Radial Cuts and Cycle Contact Indices (`lhRunSphChordPathsWCutsPos`)

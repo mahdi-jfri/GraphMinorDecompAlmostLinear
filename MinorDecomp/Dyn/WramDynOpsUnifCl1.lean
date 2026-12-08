@@ -4,6 +4,8 @@ public import MinorDecomp.Dyn.WramClosureTorso
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Uniform-Constant Closure Core and Torso Verification (`WramDynOpsUnifCl1`)
@@ -41,21 +43,21 @@ theorem fill_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
     (ha : arrayMod.Placed prog idx) :
     Meets ws prog (idx "fill")
       ((fillSpec ws).withCost fun x _ => kUnifFill * (x.1.length + 1)) :=
-  (fill_meets (ha "fill" (fun _ => WordRAM.Std.fill) (by simp [arrayMod]))).withCost_mono
+  (fill_meets (ha "fill" (fun _ => WordRAM.Std.fill) (by first | mem_step | simp [arrayMod]))).withCost_mono
     fun x _ => by dsimp only [kUnifFill]; wr_omega
 
 theorem copy_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
     (ha : arrayMod.Placed prog idx) :
     Meets ws prog (idx "copy")
       ((copySpec ws).withCost fun x _ => kUnifCopy * (x.1.length + 1)) :=
-  (copy_meets (ha "copy" (fun _ => WordRAM.Std.copy) (by simp [arrayMod]))).withCost_mono
+  (copy_meets (ha "copy" (fun _ => WordRAM.Std.copy) (by first | mem_step | simp [arrayMod]))).withCost_mono
     fun x _ => by dsimp only [kUnifCopy]; wr_omega
 
 theorem odoNext_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
     (ht : typSeqMod.Placed prog idx) :
     Meets ws prog (idx "odoNext")
       ((odoNextSpec ws).withCost fun x _ => kUnifOdo * (x.1.length + 1)) :=
-  (odoNext_meets (ht "odoNext" (fun _ => odoNext) (by simp [typSeqMod]))).withCost_mono
+  (odoNext_meets (ht "odoNext" (fun _ => odoNext) (by first | mem_step | simp [typSeqMod]))).withCost_mono
     fun x _ => by dsimp only [kUnifOdo]; wr_omega
 
 end LeafUnif
@@ -344,29 +346,29 @@ theorem clCoreMod_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
         kClFixBndIso * clFixBndIsoCost c ell X.card) := by
   have hfill := fill_meets_unif (ws := ws) ha
   have hodo := odoNext_meets_unif (ws := ws) ht
-  have hidx := clIdxOf_meets_const (ws := ws) (hc "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))
+  have hidx := clIdxOf_meets_const (ws := ws) (hc "clIdxOf" (fun _ => clIdxOf) (by first | mem_step | simp [clCoreMod]))
   have hdiff := clSortedDiff_meets_const (ws := ws)
-    (hc "clSortedDiff" (fun i => clSortedDiff (i "clIdxOf")) (by simp [clCoreMod])) hidx
+    (hc "clSortedDiff" (fun i => clSortedDiff (i "clIdxOf")) (by first | mem_step | simp [clCoreMod])) hidx
   have hunion := clSortedUnion2_meets_const (ws := ws)
-    (hc "clSortedUnion2" (fun _ => clSortedUnion2) (by simp [clCoreMod]))
+    (hc "clSortedUnion2" (fun _ => clSortedUnion2) (by first | mem_step | simp [clCoreMod]))
   have hlex := clListLexLe_meets_const (ws := ws)
-    (hc "clListLexLe" (fun _ => clListLexLe) (by simp [clCoreMod]))
+    (hc "clListLexLe" (fun _ => clListLexLe) (by first | mem_step | simp [clCoreMod]))
   have hcle := clCandLe_meets_const (ws := ws)
-    (hc "clCandLe" (fun i => clCandLe (i "clSortedDiff") (i "clListLexLe")) (by simp [clCoreMod]))
+    (hc "clCandLe" (fun i => clCandLe (i "clSortedDiff") (i "clListLexLe")) (by first | mem_step | simp [clCoreMod]))
     hdiff hlex
   have hbp := clBuildPos_meets_const (ws := ws)
-    (hc "clBuildPos" (fun i => clBuildPos (i "clIdxOf")) (by simp [clCoreMod])) hidx
+    (hc "clBuildPos" (fun i => clBuildPos (i "clIdxOf")) (by first | mem_step | simp [clCoreMod])) hidx
   have hnd := clCheckNodup_meets_const (ws := ws)
-    (hc "clCheckNodup" (fun i => clCheckNodup (i "clIdxOf")) (by simp [clCoreMod])) hidx
+    (hc "clCheckNodup" (fun i => clCheckNodup (i "clIdxOf")) (by first | mem_step | simp [clCoreMod])) hidx
   have hrow := clCheckIsoRow_meets_const (ws := ws)
-    (hc "clCheckIsoRow" (fun _ => clCheckIsoRow) (by simp [clCoreMod]))
+    (hc "clCheckIsoRow" (fun _ => clCheckIsoRow) (by first | mem_step | simp [clCoreMod]))
   have hcp := clCheckIsoPerm_meets_const (ws := ws)
     (hc "clCheckIsoPerm" (fun i => clCheckIsoPerm (i "clCheckNodup") (i "clCheckIsoRow"))
-      (by simp [clCoreMod]))
+      (by first | mem_step | simp [clCoreMod]))
     hnd hrow
   have hiso := clFixBndIso_meets_const (ws := ws)
     (hc "clFixBndIso" (fun i => clFixBndIso (i "fill") (i "clSortedDiff") (i "clBuildPos")
-      (i "clCheckIsoPerm") (i "odoNext")) (by simp [clCoreMod]))
+      (i "clCheckIsoPerm") (i "odoNext")) (by first | mem_step | simp [clCoreMod]))
     hfill hdiff hbp hcp hodo
   exact ⟨hidx, hdiff, hunion, hlex, hcle, hiso⟩
 
@@ -670,29 +672,29 @@ theorem clTorsoMod_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
   have hcle := hcore.2.2.2.2.1
   have hiso := hcore.2.2.2.2.2
   have haddRow := clAddGraphRow_meets_const (ws := ws)
-    (hto "clAddGraphRow" (fun i => clAddGraphRow (i "clIdxOf")) (by simp [clTorsoMod])) hidx
+    (hto "clAddGraphRow" (fun i => clAddGraphRow (i "clIdxOf")) (by first | mem_step | simp [clTorsoMod])) hidx
   have haddAdj := clAddGraphAdj_meets_const (ws := ws)
-    (hto "clAddGraphAdj" (fun i => clAddGraphAdj (i "clAddGraphRow")) (by simp [clTorsoMod])) haddRow
+    (hto "clAddGraphAdj" (fun i => clAddGraphAdj (i "clAddGraphRow")) (by first | mem_step | simp [clTorsoMod])) haddRow
   have hfillComb := clFillCombAdj_meets_const (ws := ws)
     (hto "clFillCombAdj" (fun i => clFillCombAdj (i "fill") (i "clAddGraphAdj"))
-      (by simp [clTorsoMod]))
+      (by first | mem_step | simp [clTorsoMod]))
     hfill haddAdj
   have hfwRow := clFwRelaxRow_meets_const (ws := ws)
-    (hto "clFwRelaxRow" (fun _ => clFwRelaxRow) (by simp [clTorsoMod]))
+    (hto "clFwRelaxRow" (fun _ => clFwRelaxRow) (by first | mem_step | simp [clTorsoMod]))
   have hfwStep := clFwRelaxStep_meets_const (ws := ws)
-    (hto "clFwRelaxStep" (fun i => clFwRelaxStep (i "clFwRelaxRow")) (by simp [clTorsoMod])) hfwRow
+    (hto "clFwRelaxStep" (fun i => clFwRelaxStep (i "clFwRelaxRow")) (by first | mem_step | simp [clTorsoMod])) hfwRow
   have hfwAll := clFwAll_meets_const (ws := ws)
-    (hto "clFwAll" (fun i => clFwAll (i "clIdxOf") (i "clFwRelaxStep")) (by simp [clTorsoMod]))
+    (hto "clFwAll" (fun i => clFwAll (i "clIdxOf") (i "clFwRelaxStep")) (by first | mem_step | simp [clTorsoMod]))
     hidx hfwStep
   have hextRow := clExtractRow_meets_const (ws := ws)
-    (hto "clExtractRow" (fun i => clExtractRow (i "clIdxOf")) (by simp [clTorsoMod])) hidx
+    (hto "clExtractRow" (fun i => clExtractRow (i "clIdxOf")) (by first | mem_step | simp [clTorsoMod])) hidx
   have hextTorso := clExtractTorso_meets_const (ws := ws)
     (hto "clExtractTorso" (fun i => clExtractTorso (i "copy") (i "fill") (i "clExtractRow"))
-      (by simp [clTorsoMod]))
+      (by first | mem_step | simp [clTorsoMod]))
     hcopy hfill hextRow
   have hcandIns := clCandInsert_meets_const (ws := ws)
     (hto "clCandInsert" (fun i => clCandInsert (i "clFixBndIso") (i "clCandLe") (i "copy"))
-      (by simp [clTorsoMod]))
+      (by first | mem_step | simp [clTorsoMod]))
     hiso hcle hcopy
   exact ⟨hfillComb, hfwAll, hextTorso, hcandIns⟩
 

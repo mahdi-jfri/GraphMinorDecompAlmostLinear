@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131WallCycles
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Wall Row-Subpath Extraction and Radial Trimming Procedures for Lemma 13.1

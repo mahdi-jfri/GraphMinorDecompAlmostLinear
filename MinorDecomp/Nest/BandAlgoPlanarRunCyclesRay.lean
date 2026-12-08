@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesFetch
 public import MinorDecomp.Nest.BandAlgoCropProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A Radial path and its Last Contact with a Cycle (`lpRunCyclesRay`)

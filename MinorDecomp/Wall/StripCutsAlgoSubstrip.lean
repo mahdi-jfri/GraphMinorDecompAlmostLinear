@@ -9,6 +9,8 @@ public import MinorDecomp.Wram.Module
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time substrip extraction and mask-overlap test for Lemma 10.6 (`lem:strip-cuts`)
@@ -1157,87 +1159,87 @@ theorem stripSubstripCoreMod_meets {w : ℕ} {prog : Program} {idx : String → 
     Meets w prog (idx "sc_ss_hp_flat_je_union_mask")
       ((flatUnionMaskSpec w).withCost fun x _ => 60 * x.1.length + 40) := by
   have hpTop : stripSubstripTopMod.Placed prog idx := fun n b hb =>
-    hpCore n b (by simp [stripSubstripCoreMod, hb])
+    hpCore n b (by first | mem_step | simp [stripSubstripCoreMod, hb])
   have hpSH : flatStripHelpersMod.Placed prog (idx ∘ fun s => "sc_ss_sh_" ++ s) :=
-    placed_of_renameModule (fun n b hb => hpCore n b (by simp [stripSubstripCoreMod, ssSHMod, hb]))
+    placed_of_renameModule (fun n b hb => hpCore n b (by first | mem_step | simp [stripSubstripCoreMod, ssSHMod, hb]))
   have hpTX : flatTxSliceMod.Placed prog (idx ∘ fun s => "sc_ss_tx_" ++ s) :=
-    placed_of_renameModule (fun n b hb => hpCore n b (by simp [stripSubstripCoreMod, ssTXMod, hb]))
+    placed_of_renameModule (fun n b hb => hpCore n b (by first | mem_step | simp [stripSubstripCoreMod, ssTXMod, hb]))
   have hpHP : flatJumpElimHelpersMod.Placed prog (idx ∘ fun s => "sc_ss_hp_" ++ s) :=
-    placed_of_renameModule (fun n b hb => hpCore n b (by simp [stripSubstripCoreMod, ssHPMod, hb]))
+    placed_of_renameModule (fun n b hb => hpCore n b (by first | mem_step | simp [stripSubstripCoreMod, ssHPMod, hb]))
   have hovl := stripCheckMasksOverlap_meets (w := w)
-    (hpTop.get (n := "sc_ss_check_overlap") (b := fun _ => stripCheckMasksOverlap) (by simp [stripSubstripTopMod]))
+    (hpTop.get (n := "sc_ss_check_overlap") (b := fun _ => stripCheckMasksOverlap) (by first | mem_step | simp [stripSubstripTopMod]))
   have hmb := stripMarkHitBankComps_meets (w := w)
-    (hpTop.get (n := "sc_ss_mark_bank") (b := fun _ => stripMarkHitBankComps) (by simp [stripSubstripTopMod]))
-  have hfill := fill_meets (w := w) (arrayMod_get hpArr (n := "fill") (s := fill) (by simp [arrayMod]))
+    (hpTop.get (n := "sc_ss_mark_bank") (b := fun _ => stripMarkHitBankComps) (by first | mem_step | simp [stripSubstripTopMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get hpArr (n := "fill") (s := fill) (by first | mem_step | simp [arrayMod]))
   have hco_hw : 1 < 2 ^ w → Meets w prog (idx "compOff")
       ((compOffSpec w).withCost fun x _ => 260 * x.1.n + 150 * x.1.m + 130) := fun hw1 => by
     have hpCO := wramGraphMod_placed_compOff hpWram
     exact compOff_meets hw1
-      (hpCO.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop")) (by simp [compOffMod]))
+      (hpCO.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop")) (by first | mem_step | simp [compOffMod]))
       (compOffLoop_meets hw1
-        (hpCO.get (n := "compOffLoop") (b := fun idx => compOffLoop (idx "compOffBfs")) (by simp [compOffMod]))
+        (hpCO.get (n := "compOffLoop") (b := fun idx => compOffLoop (idx "compOffBfs")) (by first | mem_step | simp [compOffMod]))
         (compOffBfs_meets hw1
-          (hpCO.get (n := "compOffBfs") (b := fun idx => compOffBfs (idx "compOffScan")) (by simp [compOffMod]))
+          (hpCO.get (n := "compOffBfs") (b := fun idx => compOffBfs (idx "compOffScan")) (by first | mem_step | simp [compOffMod]))
           (compOffScan_meets hw1
-            (hpCO.get (n := "compOffScan") (b := fun _ => compOffScan) (by simp [compOffMod])))))
+            (hpCO.get (n := "compOffScan") (b := fun _ => compOffScan) (by first | mem_step | simp [compOffMod])))))
   have hunion := flatUnionMaskProc_meets (w := w)
-    (hpHP.get (n := "flat_je_union_mask") (b := fun _ => flatUnionMaskProc) (by simp [flatJumpElimHelpersMod]))
+    (hpHP.get (n := "flat_je_union_mask") (b := fun _ => flatUnionMaskProc) (by first | mem_step | simp [flatJumpElimHelpersMod]))
   have hsh_find := flatFindPos_meets (w := w)
-    (hpSH.get (n := "flat_sh_find_pos") (b := fun _ => flatFindPos) (by simp [flatStripHelpersMod]))
+    (hpSH.get (n := "flat_sh_find_pos") (b := fun _ => flatFindPos) (by first | mem_step | simp [flatStripHelpersMod]))
   have hsh_cs := copySlice_meets (w := w)
-    (hpSH.get (n := "flat_sh_copy_slice") (b := fun _ => copySlice) (by simp [flatStripHelpersMod]))
+    (hpSH.get (n := "flat_sh_copy_slice") (b := fun _ => copySlice) (by first | mem_step | simp [flatStripHelpersMod]))
   have hextBank := flatExtractBankSlice_meets (w := w)
     (hpSH.get (n := "flat_sh_extract_bank")
       (b := fun idx => flatExtractBankSlice (idx "flat_sh_find_pos") (idx "flat_sh_copy_slice"))
-      (by simp [flatStripHelpersMod])) hsh_find hsh_cs
+      (by first | mem_step | simp [flatStripHelpersMod])) hsh_find hsh_cs
   have hvm := flatBuildStripVertMaskProc_meets (w := w)
     (hpSH.get (n := "flat_sh_build_vert_mask") (b := fun _ => flatBuildStripVertMaskProc)
-      (by simp [flatStripHelpersMod]))
+      (by first | mem_step | simp [flatStripHelpersMod]))
   have hem := flatBuildStripEdgeMaskProc_meets (w := w)
     (hpSH.get (n := "flat_sh_build_edge_mask") (b := fun _ => flatBuildStripEdgeMaskProc)
-      (by simp [flatStripHelpersMod]))
+      (by first | mem_step | simp [flatStripHelpersMod]))
   have htx_hdr := flatPathHeader_meets (w := w)
-    (hpTX.get (n := "flat_ts_path_header") (b := fun _ => flatPathHeader) (by simp [flatTxSliceMod]))
+    (hpTX.get (n := "flat_ts_path_header") (b := fun _ => flatPathHeader) (by first | mem_step | simp [flatTxSliceMod]))
   have htx_ms := markSlice_meets (w := w)
-    (hpTX.get (n := "flat_ts_mark_slice") (b := fun _ => markSlice) (by simp [flatTxSliceMod]))
+    (hpTX.get (n := "flat_ts_mark_slice") (b := fun _ => markSlice) (by first | mem_step | simp [flatTxSliceMod]))
   have htx_cp := copy_meets (w := w)
-    (hpTX.get (n := "flat_ts_copy") (b := fun _ => copy) (by simp [flatTxSliceMod]))
+    (hpTX.get (n := "flat_ts_copy") (b := fun _ => copy) (by first | mem_step | simp [flatTxSliceMod]))
   have htx_skip := flatSkipPaths_meets (w := w)
     (hpTX.get (n := "flat_ts_skip_paths") (b := fun idx => flatSkipPaths (idx "flat_ts_path_header"))
-      (by simp [flatTxSliceMod])) htx_hdr
+      (by first | mem_step | simp [flatTxSliceMod])) htx_hdr
   have htx_ext := flatExtractTxSlice_meets (w := w)
     (hpTX.get (n := "flat_ts_extract_slice")
       (b := fun idx => flatExtractTxSlice (idx "flat_ts_skip_paths") (idx "flat_ts_copy"))
-      (by simp [flatTxSliceMod])) htx_skip htx_cp
+      (by first | mem_step | simp [flatTxSliceMod])) htx_skip htx_cp
   have htx_step := flatMarkPathStep_meets (w := w)
     (hpTX.get (n := "flat_ts_mark_path_step")
       (b := fun idx => flatMarkPathStep (idx "flat_ts_path_header") (idx "flat_ts_mark_slice"))
-      (by simp [flatTxSliceMod])) htx_hdr htx_ms
+      (by first | mem_step | simp [flatTxSliceMod])) htx_hdr htx_ms
   have htx_vo := flatMarkPathVertsOnly_meets (w := w)
     (hpTX.get (n := "flat_ts_mark_path_verts")
       (b := fun idx => flatMarkPathVertsOnly (idx "flat_ts_path_header") (idx "flat_ts_mark_slice"))
-      (by simp [flatTxSliceMod])) htx_hdr htx_ms
+      (by first | mem_step | simp [flatTxSliceMod])) htx_hdr htx_ms
   have htx_allV := flatMarkAllPathsVerts_meets (w := w)
     (hpTX.get (n := "flat_ts_mark_all_verts")
       (b := fun idx => flatMarkAllPathsVerts (idx "flat_ts_mark_path_verts"))
-      (by simp [flatTxSliceMod])) htx_vo
+      (by first | mem_step | simp [flatTxSliceMod])) htx_vo
   have htx_bd := flatMarkBoundaryPath_meets (w := w)
     (hpTX.get (n := "flat_ts_mark_bd_path")
       (b := fun idx => flatMarkBoundaryPath (idx "flat_ts_path_header") (idx "flat_ts_mark_slice"))
-      (by simp [flatTxSliceMod])) htx_hdr htx_ms
+      (by first | mem_step | simp [flatTxSliceMod])) htx_hdr htx_ms
   have htx_mark := flatMarkTxSlice_meets (w := w)
     (hpTX.get (n := "flat_ts_mark_slice_tx")
       (b := fun idx => flatMarkTxSlice (idx "flat_ts_skip_paths") (idx "flat_ts_mark_bd_path")
         (idx "flat_ts_mark_path_step"))
-      (by simp [flatTxSliceMod])) htx_skip htx_bd htx_step
+      (by first | mem_step | simp [flatTxSliceMod])) htx_skip htx_bd htx_step
   have htx_chk := flatCheckPathMissesMask_meets (w := w)
     (hpTX.get (n := "flat_ts_check_path_mask")
       (b := fun idx => flatCheckPathMissesMask (idx "flat_ts_path_header"))
-      (by simp [flatTxSliceMod])) htx_hdr
+      (by first | mem_step | simp [flatTxSliceMod])) htx_hdr
   have htx_surv := flatSelectSurvivingTx_meets (w := w)
     (hpTX.get (n := "flat_ts_select_surviving")
       (b := fun idx => flatSelectSurvivingTx (idx "flat_ts_check_path_mask") (idx "flat_ts_copy"))
-      (by simp [flatTxSliceMod])) htx_chk htx_cp
+      (by first | mem_step | simp [flatTxSliceMod])) htx_chk htx_cp
   have hss : Meets w prog (idx "sc_ss_extract_substrip")
       ((stripExtractSubstripSpec w).withCost fun x _ =>
         stripExtractCost x.S.graph.n x.S.graph.m x.sLen x.P.encode.length) := by
@@ -1248,14 +1250,14 @@ theorem stripSubstripCoreMod_meets {w : ℕ} {prog : Program} {idx : String → 
             (idx "sc_ss_sh_flat_sh_extract_bank") (idx "sc_ss_hp_flat_je_union_mask") (idx "compOff")
             (idx "sc_ss_mark_bank") (idx "sc_ss_sh_flat_sh_build_vert_mask")
             (idx "sc_ss_sh_flat_sh_build_edge_mask"))
-          (by simp [stripSubstripTopMod]))
+          (by first | mem_step | simp [stripSubstripTopMod]))
         hfill htx_mark hextBank hunion (hco_hw hw1) hmb hvm hem
     · have hproc := hpTop.get (n := "sc_ss_extract_substrip")
         (b := fun idx => stripExtractSubstrip (idx "fill") (idx "sc_ss_tx_flat_ts_mark_slice_tx")
           (idx "sc_ss_sh_flat_sh_extract_bank") (idx "sc_ss_hp_flat_je_union_mask") (idx "compOff")
           (idx "sc_ss_mark_bank") (idx "sc_ss_sh_flat_sh_build_vert_mask")
           (idx "sc_ss_sh_flat_sh_build_edge_mask"))
-        (by simp [stripSubstripTopMod])
+        (by first | mem_step | simp [stripSubstripTopMod])
       sep_enter _ with _ hFit
       exact absurd hFit.holds.2.2.2.2.2.2.2.2.2.2.2.2.2 hw1
   exact ⟨hovl, hss, htx_allV, htx_ext, htx_surv, hunion⟩

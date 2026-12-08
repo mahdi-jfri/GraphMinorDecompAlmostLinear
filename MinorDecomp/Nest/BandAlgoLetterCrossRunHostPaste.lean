@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePaste
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereHelpers
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Crosscap Host Cycle Paste (`BandAlgoLetterCrossRunHostPaste`)

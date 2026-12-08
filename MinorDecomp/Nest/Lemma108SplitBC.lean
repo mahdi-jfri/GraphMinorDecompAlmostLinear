@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108SplitCM
 public import MinorDecomp.Nest.Lemma108SplitCost
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phases B and C of `splitEntry`

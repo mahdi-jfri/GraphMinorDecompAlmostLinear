@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Grid.WallFlat
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Constructing walls from subdivisions and extracting proper subwalls

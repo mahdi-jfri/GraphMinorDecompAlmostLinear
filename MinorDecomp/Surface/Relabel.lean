@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Surface.Lemma101Hyps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bordered renditions: relabeling, and disk renditions

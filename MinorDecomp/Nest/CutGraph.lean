@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.SurfaceWord
 public import MinorDecomp.Maps.Surfaces
 import Mathlib.Data.Fintype.Card
 import Mathlib.Logic.Equiv.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cut-graphs on closed maps and polygonal boundary decompositions

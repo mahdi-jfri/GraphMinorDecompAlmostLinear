@@ -11,6 +11,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts2
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Slice 1, Shared Far-Peel Slice, & Slice 2 Wrappers (`BandAlgoLetterHandleRunHostDoA`)

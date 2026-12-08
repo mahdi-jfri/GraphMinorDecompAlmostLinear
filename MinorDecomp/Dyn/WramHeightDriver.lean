@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramHeightImprove
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Outer Unbalanced-Prefix Driver (`[Dyn2023, §6.2, Claim 6.3]`)

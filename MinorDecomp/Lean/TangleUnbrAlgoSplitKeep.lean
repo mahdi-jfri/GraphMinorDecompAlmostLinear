@@ -1,10 +1,8 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoParentLabels
-public import MinorDecomp.Lean.TangleUnbrAlgoChildLabels
-import MinorDecomp.Lean.TangleUnbrAlgoSplitIncidence
-import MinorDecomp.Lean.TangleUnbrAlgoLocalTorso
-import MinorDecomp.Lean.TangleUnbrAlgoCopyLabelData
+import MinorDecomp.Lean.TangleUnbrAlgoCopyTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Full local-to-arena label preservation across a chipping split

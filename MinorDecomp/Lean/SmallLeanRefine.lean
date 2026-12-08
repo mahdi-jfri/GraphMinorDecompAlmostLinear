@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.SmallLeanHalf
 public import MinorDecomp.Lean.SmallLeanStore
 import MinorDecomp.Drivers.GrowCorrect
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The refined tree decomposition (Korhonen, Lemmas 15.25 and 15.26)

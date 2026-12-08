@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Grid.ApexGridEmitEdges
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2d emission procedures (`agEmitTopApex`) and `agEmitMod` for `[KPS, Lemma 5.7]`

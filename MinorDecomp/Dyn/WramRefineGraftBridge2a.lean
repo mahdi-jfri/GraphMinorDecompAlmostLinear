@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineGraftPot
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1 → `refGraftUnits` & Phase 2a → `refGraftUnitIface` Bridge (`WramRefineGraftBridge2a`)

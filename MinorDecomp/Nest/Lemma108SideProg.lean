@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108SideW
 public import WordRAM.Std.ListFacts
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The side words, as a program (a step of `splitEntry`)

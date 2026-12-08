@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleCertRectCut
 import MinorDecomp.Nest.BandAlgoPlanarCertBand
 import MinorDecomp.Nest.Lemma107LetterHandleOrd
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The front of the handle sphere program, read on the pieces

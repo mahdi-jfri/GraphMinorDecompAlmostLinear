@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramLeanBinStage
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The configuration block of the closure stage (`refZetaCfgBuild`)
@@ -127,51 +128,56 @@ lemma zetaEvalScrWords_eq (tw W : ℕ) :
     bkWorkScrWords, bkProjScratchWords, bkCharScrWords, bkJoinScrWords, bkValidScrWords]
   ring
 
-lemma refBlock22 (p : ℕ) :
-    Assn.block p 22 =
-      (⨆ v, p ↦ v) *
-      (⨆ v, p + 1 ↦ v) *
-      (⨆ v, p + 2 ↦ v) *
-      (⨆ v, p + 3 ↦ v) *
-      (⨆ v, p + 4 ↦ v) *
-      (⨆ v, p + 5 ↦ v) *
-      (⨆ v, p + 6 ↦ v) *
-      (⨆ v, p + 7 ↦ v) *
-      (⨆ v, p + 8 ↦ v) *
-      (⨆ v, p + 9 ↦ v) *
-      (⨆ v, p + 10 ↦ v) *
-      (⨆ v, p + 11 ↦ v) *
-      (⨆ v, p + 12 ↦ v) *
-      (⨆ v, p + 13 ↦ v) *
-      (⨆ v, p + 14 ↦ v) *
-      (⨆ v, p + 15 ↦ v) *
-      (⨆ v, p + 16 ↦ v) *
-      (⨆ v, p + 17 ↦ v) *
-      (⨆ v, p + 18 ↦ v) *
-      (⨆ v, p + 19 ↦ v) *
-      (⨆ v, p + 20 ↦ v) *
-      (⨆ v, p + 21 ↦ v) := by
-  have h22 : (22 : ℕ) = ((((((((((((((((((((1 + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) +
-      1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1 := rfl
-  conv_lhs => rw [h22]
-  simp only [Assn.block_add, block_one_lb]
-
 /-- A fact kept out of sight of `omega` and of the side goals of `sep_step`. -/
 structure RefKeep (p : Prop) : Prop where
   intro ::
   get : p
 
-/-- The 22 cells of a configuration, in the order of `encodeZetaCfg`, form its list. -/
-lemma refCells22 (p : ℕ) (cfg : ZetaCfg) :
-    (p ↦ cfg.tw) * (p + 1 ↦ cfg.W) * (p + 2 ↦ cfg.c) * (p + 3 ↦ cfg.ell) *
-      (p + 4 ↦ cfg.cap) * (p + 5 ↦ cfg.tabCap) * (p + 6 ↦ cfg.Z) *
-      (p + 7 ↦ 3 + (cfg.ell + 1) * (cfg.ell + 1)) * (p + 8 ↦ cfg.qW) * (p + 9 ↦ cfg.E) *
-      (p + 10 ↦ cfg.clRowW) * (p + 11 ↦ cfg.capOut * cfg.qW) * (p + 12 ↦ cfg.evalScrW) *
-      (p + 13 ↦ cfg.pPar) * (p + 14 ↦ cfg.pLeft) * (p + 15 ↦ cfg.pRight) *
-      (p + 16 ↦ cfg.pBagLen) * (p + 17 ↦ cfg.pBag) * (p + 18 ↦ cfg.pEdges) *
-      (p + 19 ↦ cfg.pDep) * (p + 20 ↦ cfg.pClState) * (p + 21 ↦ cfg.pIsApp) =
-    Assn.list p (encodeZetaCfg cfg) := by
-  simp [encodeZetaCfg, Assn.list, mul_assoc]
+/-- Hide the postcondition `Q` of `SE` behind a 1-node fvar across intermediate `sep_step`s. -/
+lemma ref_se_hide_Q {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ Q' : Outcome → Regs → Assn, (Q' = Q ∧ True) → SE w p names l c Hs s Q') :
+    SE w p names l c Hs s Q :=
+  h Q ⟨rfl, trivial⟩
+
+/-- Hide the entire heap list `Hs` of `SE` behind a single 1-node fvar `[H]` across pure steps. -/
+lemma ref_se_hide_Hs {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ H : Assn, (H = Hs.prod ∧ True) → SE w p names l c [H] s Q) :
+    SE w p names l c Hs s Q := by
+  have := h Hs.prod ⟨rfl, trivial⟩
+  simpa only [SE, List.prod_cons, List.prod_nil, mul_one] using this
+
+/-- Restore the original heap list `Hs` after `ref_se_hide_Hs`. -/
+lemma ref_se_unhide_Hs {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {H : Assn} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hEq : H = Hs.prod ∧ True) (h : SE w p names l c Hs s Q) :
+    SE w p names l c [H] s Q := by
+  simpa only [SE, List.prod_cons, List.prod_nil, mul_one, hEq.1] using h
+
+/-- Focus on the first atom `a`, hiding `bs` behind a 1-node fvar `F`. -/
+lemma ref_se_focus1 {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {a : Assn} {bs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ F : Assn, (F = bs.prod ∧ True) → SE w p names l c [a, F] s Q) :
+    SE w p names l c (a :: bs) s Q := by
+  have := h bs.prod ⟨rfl, trivial⟩
+  simpa only [SE, List.prod_cons, List.prod_nil, mul_one] using this
+
+/-- Restore `a :: bs` after `ref_se_focus1`. -/
+lemma ref_se_unfocus1 {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {a F : Assn} {bs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (hF : F = bs.prod ∧ True) (h : SE w p names l c (a :: bs) s Q) :
+    SE w p names l c [a, F] s Q := by
+  simpa only [SE, List.prod_cons, List.prod_nil, mul_one, hF.1] using h
+
+/-- Open a leading `Assn.block a n` into a single `Assn.list a xs` with `xs.length = n`. -/
+lemma ref_se_block_head {w : ℕ} {p : Program} {names : List String} {l : List ℕ} {c : ℤ}
+    {a n : ℕ} {rest : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
+    (h : ∀ xs : List ℕ, xs.length = n → SE w p names l c (Assn.list a xs :: rest) s Q) :
+    SE w p names l c (Assn.block a n :: rest) s Q := by
+  rw [Assn.block]
+  exact SE.norm_iSup (pre := []) fun xs =>
+    SE.norm_mul (pre := []) (SE.norm_pure (pre := []) (h xs))
 
 /-! ## The scratch size of the DP -/
 
@@ -283,7 +289,44 @@ def refZetaCfgBuildSpec (ws : ℕ) : Spec RefZetaCfgIn where
           d.pEdges, d.pDep, d.pClState, d.pIsApp, pCfg] ∧ r = zetaCfgScrWords d.cfg⌝ *
       Assn.list pCfg (encodeZetaCfg d.cfg)
 
-set_option maxHeartbeats 2000000 in
+private lemma refCfg_list22 {l : List ℕ} (h : l.length = 22) :
+    l = [l.getD 0 0, l.getD 1 0, l.getD 2 0, l.getD 3 0, l.getD 4 0, l.getD 5 0,
+      l.getD 6 0, l.getD 7 0, l.getD 8 0, l.getD 9 0, l.getD 10 0, l.getD 11 0,
+      l.getD 12 0, l.getD 13 0, l.getD 14 0, l.getD 15 0, l.getD 16 0, l.getD 17 0,
+      l.getD 18 0, l.getD 19 0, l.getD 20 0, l.getD 21 0] := by
+  iterate 22 (rcases l with _ | ⟨_, l⟩ <;>
+    first | cases h | simp only [List.length_cons, Nat.succ.injEq] at h)
+  rcases l with _ | _ <;> first | rfl | cases h
+
+private lemma cfg_capEq (k c ell : ℕ) :
+    bkMaxStates (2 * k + 1) (c + ell) =
+      (bkMaxNodes (c + ell) + 1) *
+        ((bkMaxNodes (c + ell) + 1) * 2 ^ (c + ell + 1) * 2 ^ (2 * (2 * k + 1) + 4)) ^
+          bkMaxNodes (c + ell) := rfl
+
+private lemma cfg_tabEq (k c ell : ℕ) :
+    zetaMaxEntries (2 * k + 1) (c + ell) ell =
+      2 ^ ((ell + 1) * (ell + 1)) * bkMaxStates (2 * k + 1) (c + ell) := rfl
+
+private lemma cfg_scrEq (d : RefZetaCfgIn) :
+    zetaCfgScrWords d.cfg = 3 * (d.ell + 1) + (d.ell + 1) * (d.ell + 1) +
+      bkMaxStates (2 * d.k + 1) (d.c + d.ell) * bkStateWords (2 * d.k + 1) (d.c + d.ell) +
+      zetaEntryWords (2 * d.k + 1) (d.c + d.ell) d.ell +
+      zetaEvalScrWords (2 * d.k + 1) (d.c + d.ell) +
+      zetaInsScrWords (2 * d.k + 1) (d.c + d.ell) := rfl
+
+private lemma cfg_encodeEq (d : RefZetaCfgIn) :
+    [2 * d.k + 1, d.c + d.ell, d.c, d.ell, d.cap,
+      zetaMaxEntries (2 * d.k + 1) (d.c + d.ell) d.ell,
+      zetaEntryWords (2 * d.k + 1) (d.c + d.ell) d.ell, 3 + (d.ell + 1) * (d.ell + 1),
+      bkStateWords (2 * d.k + 1) (d.c + d.ell), clEntryWords d.c d.ell, d.scl,
+      bkMaxStates (2 * d.k + 1) (d.c + d.ell) * bkStateWords (2 * d.k + 1) (d.c + d.ell),
+      zetaEvalScrWords (2 * d.k + 1) (d.c + d.ell), d.pPar, d.pLeft, d.pRight,
+      d.pBagLen, d.pBag, d.pEdges, d.pDep, d.pClState, d.pIsApp] = encodeZetaCfg d.cfg := rfl
+
+section BuildMeets
+attribute [local irreducible] bkMaxStates zetaMaxEntries zetaCfgScrWords
+
 /-- `refZetaCfgBuild` meets its specification. Its cost is one call of `refPow` and a constant. -/
 theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {Kpow : ℕ}
     (hf : prog.procs[f]? = some (refZetaCfgBuild powP evalP))
@@ -293,7 +336,7 @@ theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {
       Kpow * (bkMaxNodes (d.c + d.ell) + 1) + 450) := by
   sep_enter d with hscl hbig hpC
   sep_words
-  sep_apply refBlock22 pCfg
+  apply ref_se_hide_Q; intro Qpost hQpost
   -- The sizes as sums of a few products, so that `omega` bounds every value from `hbig`.
   have hM : bkMaxNodes (d.c + d.ell) =
       2 * ((d.c + d.ell + 1) * (d.c + d.ell + 1)) + 7 * (d.c + d.ell + 1) := by
@@ -301,11 +344,7 @@ theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {
   have hN : bkNodeWords (2 * d.k + 1) (d.c + d.ell) = d.c + d.ell + 2 * (2 * d.k + 1) + 6 := rfl
   have hQ : bkStateWords (2 * d.k + 1) (d.c + d.ell) =
       1 + bkMaxNodes (d.c + d.ell) * bkNodeWords (2 * d.k + 1) (d.c + d.ell) := rfl
-  have hX : zetaCfgScrWords d.cfg = 3 * (d.ell + 1) + (d.ell + 1) * (d.ell + 1) +
-      bkMaxStates (2 * d.k + 1) (d.c + d.ell) * bkStateWords (2 * d.k + 1) (d.c + d.ell) +
-      zetaEntryWords (2 * d.k + 1) (d.c + d.ell) d.ell +
-      zetaEvalScrWords (2 * d.k + 1) (d.c + d.ell) +
-      zetaInsScrWords (2 * d.k + 1) (d.c + d.ell) := rfl
+  have hX := cfg_scrEq d
   have hZ : zetaEntryWords (2 * d.k + 1) (d.c + d.ell) d.ell =
       3 + (d.ell + 1) * (d.ell + 1) + bkStateWords (2 * d.k + 1) (d.c + d.ell) := rfl
   have hIns : zetaInsScrWords (2 * d.k + 1) (d.c + d.ell) = 3 * bkMaxNodes (d.c + d.ell) +
@@ -318,12 +357,8 @@ theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {
     wr_omega
   have hM1 : 1 ≤ bkMaxNodes (d.c + d.ell) := by rw [hM]; wr_omega
   -- The chain of the exponential sizes.
-  have hcapEq : bkMaxStates (2 * d.k + 1) (d.c + d.ell) =
-      (bkMaxNodes (d.c + d.ell) + 1) *
-        ((bkMaxNodes (d.c + d.ell) + 1) * 2 ^ (d.c + d.ell + 1) * 2 ^ (2 * (2 * d.k + 1) + 4)) ^
-          bkMaxNodes (d.c + d.ell) := rfl
-  have htabEq : zetaMaxEntries (2 * d.k + 1) (d.c + d.ell) d.ell =
-      2 ^ ((d.ell + 1) * (d.ell + 1)) * bkMaxStates (2 * d.k + 1) (d.c + d.ell) := rfl
+  have hcapEq := cfg_capEq d.k d.c d.ell
+  have htabEq := cfg_tabEq d.k d.c d.ell
   have hpos1 : 0 < 2 ^ (d.c + d.ell + 1) := Nat.two_pow_pos _
   have hpos2 : 0 < 2 ^ (2 * (2 * d.k + 1) + 4) := Nat.two_pow_pos _
   have hpos3 : 0 < 2 ^ ((d.ell + 1) * (d.ell + 1)) := Nat.two_pow_pos _
@@ -418,11 +453,6 @@ theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {
   have hYb : zetaCfgScrWords d.cfg + bkMaxNodes (d.c + d.ell) + 64 < 2 ^ ws := by wr_omega
   clear hT1a hT1b hBa hBb hBpow hPowCap hCapTab hP3Tab hcapEq htabEq hpos1 hpos2 hpos3 hM0 hEle
     hsh1 hsh2 hsh3 hbig hscl
-  with_reducible generalize hYdef : zetaCfgScrWords d.cfg = Y at *
-  with_reducible generalize hTdef : zetaMaxEntries (2 * d.k + 1) (d.c + d.ell) d.ell = T at *
-  with_reducible generalize hSdef : bkMaxStates (2 * d.k + 1) (d.c + d.ell) = S at *
-  have hdefs := RefKeep.intro (And.intro hYdef (And.intro hTdef hSdef))
-  clear hYdef hTdef hSdef
   sep_step from ((2 * d.k + 1, d.c + d.ell) : ℕ × ℕ) with hevW
   subst hevW
   sep_step -- s
@@ -432,26 +462,19 @@ theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {
   subst hins
   sep_step -- capQ
   subst hcapQ
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  sep_step; sep_step; sep_step; sep_step
-  sep_apply (show (pCfg ↦ 2 * d.k + 1) * (pCfg + 1 ↦ d.c + d.ell) * (pCfg + 2 ↦ d.c) *
-      (pCfg + 3 ↦ d.ell) * (pCfg + 4 ↦ d.cap) * (pCfg + 5 ↦ T) *
-      (pCfg + 6 ↦ zetaEntryWords (2 * d.k + 1) (d.c + d.ell) d.ell) *
-      (pCfg + 7 ↦ 3 + (d.ell + 1) * (d.ell + 1)) *
-      (pCfg + 8 ↦ bkStateWords (2 * d.k + 1) (d.c + d.ell)) *
-      (pCfg + 9 ↦ clEntryWords d.c d.ell) * (pCfg + 10 ↦ d.scl) *
-      (pCfg + 11 ↦ S * bkStateWords (2 * d.k + 1) (d.c + d.ell)) *
-      (pCfg + 12 ↦ zetaEvalScrWords (2 * d.k + 1) (d.c + d.ell)) * (pCfg + 13 ↦ d.pPar) *
-      (pCfg + 14 ↦ d.pLeft) * (pCfg + 15 ↦ d.pRight) * (pCfg + 16 ↦ d.pBagLen) *
-      (pCfg + 17 ↦ d.pBag) * (pCfg + 18 ↦ d.pEdges) * (pCfg + 19 ↦ d.pDep) *
-      (pCfg + 20 ↦ d.pClState) * (pCfg + 21 ↦ d.pIsApp) =
-      Assn.list pCfg (encodeZetaCfg d.cfg) by
-    rw [← hdefs.get.2.1, ← hdefs.get.2.2]
-    exact refCells22 pCfg d.cfg)
+  have hKeep := RefKeep.intro (And.intro hX hYb)
+  clear * - hpC hKeep hQpost
+  apply ref_se_block_head; intro xs hxs
+  rw [refCfg_list22 hxs]
+  sep_step
+  simp only [List.set_cons_zero]
+  iterate 21 (sep_step; simp only [List.set_cons_succ, List.set_cons_zero])
+  rw [cfg_encodeEq d]
+  obtain ⟨hX, hYb⟩ := hKeep.get
+  rw [hQpost.1]; clear hQpost hKeep
   sep_step -- return
-  rw [hdefs.get.1]
-  exact hX.symm
+
+end BuildMeets
 
 /-- The cost of `refZetaCfgBuild` up to a constant: the call of `refPow` with the exponent
 `bkMaxNodes (c + ℓ)`. The constant is the same for every word size and program. -/

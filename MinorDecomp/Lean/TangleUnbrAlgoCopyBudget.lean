@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.TangleUnbrAlgoCopyRoom
 public import MinorDecomp.Lean.SBDReplaceHelpers
 import MinorDecomp.Lean.SBDSplitHelpers
 import MinorDecomp.Lean.DownWLSplitMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Incidence headroom of the local stores in Lemma 11.4

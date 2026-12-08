@@ -6,6 +6,7 @@ public import MinorDecomp.Dyn.WramRefineDFS2
 public import MinorDecomp.Dyn.WramRefineGraftPot
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The specification of the graft (`refGraftComponentsSpec`)

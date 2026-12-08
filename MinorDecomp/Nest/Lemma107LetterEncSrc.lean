@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterEncChain
 public import MinorDecomp.Nest.Lemma107BandData
 import all MinorDecomp.Nest.Lemma107LetterOfChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The closed inside of a level, read from the sources

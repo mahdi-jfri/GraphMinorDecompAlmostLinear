@@ -5,6 +5,7 @@ public import WordRAM.Sep.CostSpec
 public import WordRAM.Sep.Layout
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Skipping the lists in a rooted-minor witness

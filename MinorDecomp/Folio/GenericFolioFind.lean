@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.GenericFolioSpec
 public import MinorDecomp.Wram.Module
 public import MinorDecomp.Flow.MainProof
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Witnessing-clique search for `[KPS, Lemma 8.1]` (Word-RAM)

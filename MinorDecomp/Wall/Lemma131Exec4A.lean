@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131Exec4AMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Stage-4A Executor Proofs (`l131Stage4AHi`, `l131Stage4A`) for Lemma 13.1

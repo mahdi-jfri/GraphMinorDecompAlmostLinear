@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostBridgeC
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostDoEmit
 import MinorDecomp.Surface.PasteMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Top-Level Bridge, Part D (`BandAlgoLetterHandleRunHostBridgeD`)

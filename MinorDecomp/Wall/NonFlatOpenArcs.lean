@@ -5,6 +5,7 @@ public import MinorDecomp.Wall.BlockSubtrans
 public import MinorDecomp.Wall.NonFlatRawCross
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Case 2 of `[GSW, Lemma 7.1]`: crossing pair from an isolated non-flat block

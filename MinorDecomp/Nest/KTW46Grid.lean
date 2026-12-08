@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.GridNoCross
 import MinorDecomp.Bridge.Menger
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Abstract cylindrical grid routing for `[KTW, Lemma 4.6]`

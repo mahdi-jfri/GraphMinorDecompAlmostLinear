@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphOpsCompl
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Capacities of the copied local stores in Lemma 11.4

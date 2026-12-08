@@ -4,6 +4,7 @@ public import MinorDecomp.Flpsz.FrameDefs
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crossing Grids, Column Intersection, and Concentric 4-Wall Cycles (`[FLPSZ]` Lemmas 11.1–11.2)

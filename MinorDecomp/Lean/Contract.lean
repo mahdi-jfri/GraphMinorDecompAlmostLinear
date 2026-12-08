@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.Contracts
 public import MinorDecomp.Lean.Defs
 import MinorDecomp.Lean.Existence
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Module contract for `[Lean]` (Korhonen's linear-time `h`-lean tree decomposition)

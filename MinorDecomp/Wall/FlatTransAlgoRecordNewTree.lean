@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoRecordGraft
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The graph specification for recording a new tree
@@ -104,10 +106,10 @@ theorem flatRecordExtensionMod_newTree_meets {w : ℕ} {prog : Program} {idx : S
   apply flatRecordNewTree_meets
   · exact hp.get (n := "flat_record_extension")
       (b := fun idx => flatRecordExtension (idx "flat_attach_path") (idx "flat_extension_mark"))
-      (by simp [flatRecordExtensionMod])
+      (by first | mem_step | simp [flatRecordExtensionMod])
   · exact flatAttachPathMod_meets hattach
   · exact markSlice_meets (hp.get (n := "flat_extension_mark")
-      (b := fun _ => markSlice) (by simp [flatRecordExtensionMod]))
+      (b := fun _ => markSlice) (by first | mem_step | simp [flatRecordExtensionMod]))
 
 end
 

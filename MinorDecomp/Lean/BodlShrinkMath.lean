@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.CliqTD
 public import MinorDecomp.Lean.BodlTree
 public import MinorDecomp.Lean.SmallLeanTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The decomposition of Lemma 5.11

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLean
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lean tree decompositions under a renaming of the nodes

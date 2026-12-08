@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoRecordExtension
 public import MinorDecomp.Wall.FlatTransAlgoGrowForest
 public import MinorDecomp.Wall.FlatTransAlgoForestRoot
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Agreement of extension marks with the forest vertices

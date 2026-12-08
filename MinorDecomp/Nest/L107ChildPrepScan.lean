@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildPrepHelpers
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Surviving-Cell Scan for W2 Opening Sets (`L107ChildPrepScan`)

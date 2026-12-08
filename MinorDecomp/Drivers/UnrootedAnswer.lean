@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.UnrootedProgram
 public import MinorDecomp.Drivers.SkipEncodedLists
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing the minor-model answer

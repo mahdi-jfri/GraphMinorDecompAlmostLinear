@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalKWLOne
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The scan of the listed sets (for Korhonen's Lemma 7.4)

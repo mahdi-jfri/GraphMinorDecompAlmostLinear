@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueChordsPartA
 public import MinorDecomp.Nest.BandAlgoGlueChordsPartB
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue Procedures for Chord Pieces: Main Driver (`lcBuildChordPieces`)

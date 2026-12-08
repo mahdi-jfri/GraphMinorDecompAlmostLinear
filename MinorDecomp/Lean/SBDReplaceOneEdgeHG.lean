@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDReplaceOneEdge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Copying the torso hyperedges of one internal tree edge of `𝒯_t` (Korhonen, Lemma 8.5)

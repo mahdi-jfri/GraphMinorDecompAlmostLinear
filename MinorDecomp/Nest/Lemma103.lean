@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Orientation
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 10.3 (Parts 1–3): Cycle separation, prefixes, cyclic order, and pendant radial paths

@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.UnbrLeanLeafPrep
 public import MinorDecomp.Lean.UnbrLeanMergeTD
 import MinorDecomp.Lean.Bodlaender
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One leaf of Main Lemma 4.9

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineDriverDfsBridge
 public import MinorDecomp.Dyn.WramRefineDriverCfg
 public import MinorDecomp.Dyn.WramRefineDriverPrep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The context of the closure stage of `refRefine`

@@ -6,9 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostCycle
 public import MinorDecomp.Nest.BandAlgoPasteProcs
-import MinorDecomp.Nest.BandAlgoGlueMap
+import MinorDecomp.Nest.BandAlgoLetterRunHostPeel
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Far-Side Two-Chord Peel (`BandAlgoLetterCrossRunHostPeelFar`)
@@ -118,29 +119,13 @@ def lcRunHostPeelFarSpec (w : ℕ) : Spec LcRunHostTwoChordIn where
 
 end
 
-private lemma lcFlagsFin_len_of_lt (M : NodeMap) (Φ : List ℕ) (hΦ : ∀ z ∈ Φ, z < M.F) :
-    (lcFlagsFin M Φ).length = Φ.length := by
-  induction Φ with
-  | nil => simp [lcFlagsFin]
-  | cons a tl _ =>
-    have ha : a < M.F := hΦ a (by simp)
-    have htl : ∀ z ∈ tl, z < M.F := fun z hz => hΦ z (by simp [hz])
-    simp [lcFlagsFin, ha]; exact htl
-
 private lemma tc_cyc_len (x : LcRunHostTwoChordIn)
     (h1 : ∀ z ∈ x.Φ1, z < x.M.F) (h2 : ∀ z ∈ x.Φ2, z < x.M.F) :
     (lcTwoChordCycleDet x.M ⟨x.f, x.hf⟩ x.len x.s1 x.e1 x.s2 x.e2 x.Φ1 x.Φ2).1.length =
       x.cycLen := by
   simp only [lcTwoChordCycleDet, LcRunHostTwoChordIn.cycLen, List.length_append, List.length_map,
-    List.length_range, List.length_reverse, lcFlagsFin_len_of_lt x.M x.Φ1 h1,
-    lcFlagsFin_len_of_lt x.M x.Φ2 h2]
-
-private lemma peel_F_le' (M : NodeMap) (C : List (Fin M.F)) (f : Fin M.F) :
-    (lcPeelDet M C f).1.F ≤ M.F := by
-  unfold lcPeelDet; dsimp only [concretePeelMap, keptFlagsBySide]
-  calc ((List.finRange M.F).filter _).length ≤ (List.finRange M.F).length :=
-        List.length_filter_le _ _
-    _ = M.F := List.length_finRange
+    List.length_range, List.length_reverse, letterRunHost_flags_len x.M x.Φ1 h1,
+    letterRunHost_flags_len x.M x.Φ2 h2]
 
 set_option maxHeartbeats 2400000 in
 public theorem lcRunHostPeelFar_meets {w : ℕ} {p : Program}
@@ -159,104 +144,46 @@ public theorem lcRunHostPeelFar_meets {w : ℕ} {p : Program}
   wr_set pl := lcPeelDet x.M tc.1 tc.2
   wr_set cl := x.cycLen
   have htcL : tc.1.length = cl := tc_cyc_len x hΦ1 hΦ2
-  have hplF : pl.1.F ≤ F := peel_F_le' x.M tc.1 tc.2
-  have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := by
-    simp [NodeMap.encode, Map.encode]; wr_omega
-  -- Split `Assn.free pScr (x.len + 2 * cl + 4 * F)` into its 7 scratch sub-buffers
+  have hplF : pl.1.F ≤ F := letterRunHost_peel_F_le x.M tc.1 tc.2
+  have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := letterRunHost_peel_enc_len pl.1
   sep_apply (show Assn.free pScr (lcRunHostPeelFarScrSize x) =
-      Assn.free pScr x.len *
-      Assn.free (pScr + x.len) cl *
-      Assn.free (pScr + x.len + cl) cl *
-      Assn.free (pScr + x.len + cl + cl) F *
-      Assn.free (pScr + x.len + cl + cl + F) F *
-      Assn.free (pScr + x.len + cl + cl + F + F) F *
-      Assn.free (pScr + x.len + cl + cl + F + F + F) F by
-    have hsz : lcRunHostPeelFarScrSize x = x.len + cl + cl + F + F + F + F := by
-      simp [lcRunHostPeelFarScrSize, cl, F]; wr_omega
-    rw [hsz]
-    simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate, Nat.add_assoc]
-    ac_rfl)
-  -- Convert `Assn.free pSide (F + F)` into `Assn.tank pSide (F + F + 0)`
-  sep_apply (show Assn.free pSide (F + F) = Assn.tank pSide (F + F + 0) * $ (-((F + F : ℕ) : ℤ)) by
-    rw [Nat.add_zero, Assn.tank, mul_assoc, Assn.credits_mul_credits_neg, mul_one])
-  -- Split `Assn.free pEnc (1 + 4 * F)` into `1 + 4 * pl.1.F` + tail
-  sep_apply (show Assn.free pEnc (1 + 4 * F) =
-      Assn.free pEnc (1 + 4 * pl.1.F) *
-      Assn.free (pEnc + (1 + 4 * pl.1.F)) (1 + 4 * F - (1 + 4 * pl.1.F)) by
-    have hsz : 1 + 4 * F = (1 + 4 * pl.1.F) + (1 + 4 * F - (1 + 4 * pl.1.F)) := by wr_omega
-    conv_lhs => rw [hsz]
-    simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate,
-      List.length_append])
-  -- 1. Compute offsets & call `twoChordCycle`
+      Assn.free pScr x.len * Assn.free (pScr + x.len) cl *
+      Assn.free (pScr + x.len + cl) cl * Assn.free (pScr + x.len + cl + cl) (4 * F) by
+    rw [show lcRunHostPeelFarScrSize x = x.len + cl + cl + 4 * F by
+      simp [lcRunHostPeelFarScrSize, cl, F]; wr_omega,
+      Assn.free_add', Assn.free_add', Assn.free_add']
+    simp only [Nat.add_assoc])
+  sep_apply letterRunHost_peel4F_split (pScr + x.len + cl + cl) F
+  sep_apply letterRunHost_free_to_tank pSide F
+  sep_apply letterRunHost_free_split_le pEnc (1 + 4 * pl.1.F) (1 + 4 * F) (by wr_omega)
   have hScrUnf : lcRunHostPeelFarScrSize x = x.len + 2 * cl + 4 * F := rfl
   have hclDef : cl = (x.e1 + x.len - x.s2) % x.len + x.Φ1.length +
       (x.e2 + x.len - x.s1) % x.len + x.Φ2.length := rfl
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  subst pCyc pOnC pNT2
   sep_step from x
-  -- 2. Call `peelCycle`
   sep_step from (⟨x.M, tc.1, tc.2, 0⟩ : PeelMapInput)
-  -- Drop empty `Assn.tank _ 0`
-  sep_apply (show Assn.tank (pSide + (F + F)) 0 = 1 by simp [Assn.tank, Assn.free])
-  -- Convert `mapT*Table pl.1.toMap` to `tab pl.1.F pl.1.t*N`
-  sep_apply (show Assn.list pNT0 (mapT0Table pl.1.toMap) = Assn.list pNT0 (tab pl.1.F pl.1.t0N) by
-    rw [mapT0Table_eq_tab])
-  sep_apply (show Assn.list pNT1 (mapT1Table pl.1.toMap) = Assn.list pNT1 (tab pl.1.F pl.1.t1N) by
-    rw [mapT1Table_eq_tab])
-  sep_apply (show Assn.list pNT2 (mapT2Table pl.1.toMap) = Assn.list pNT2 (tab pl.1.F pl.1.t2N) by
-    rw [mapT2Table_eq_tab])
-  sep_apply (show Assn.list (pNT2 + F) (nodeMapLabEnc pl.1) =
-      Assn.list (pNT2 + F) (tab pl.1.F pl.1.labN) from rfl)
-  -- 3. Call `emitMap`
+  sep_apply letterRunHost_tank_zero (pSide + (F + F))
+  sep_apply letterRunHost_peel_tabs_to_tab pNT0 pNT1
+    (pScr + x.len + cycLen + cycLen + F + F) (pScr + x.len + cycLen + cycLen + F + F + F) pl.1
   sep_step from (pl.1, pl.1.F)
-  -- Fold kept free tails into `Assn.block`
-  have hfb : ∀ a n, Assn.free a n ≤ Assn.block a n := fun a n =>
-    Assn.list_le_block (a := a) (l := List.replicate n 0) List.length_replicate
-  sep_apply (hfb (pNT0 + pl.1.F) (F - pl.1.F))
-  sep_apply (hfb (pNT1 + pl.1.F) (F - pl.1.F))
-  sep_apply (show Assn.free (pEnc + (1 + 4 * pl.1.F)) (1 + 4 * F - (1 + 4 * pl.1.F)) ≤
-      Assn.block (pEnc + pl.1.encode.length) (1 + 4 * F - pl.1.encode.length) by
-    rw [hEncL]; exact hfb _ _)
-  -- Fold all 7 scratch buffers back into `Assn.block pScr (lcRunHostPeelFarScrSize x)`
-  have hringL : (lcFaceRing x.M.toMap ⟨x.f, x.hf⟩ x.len).length = x.len :=
-    lcFaceRing_length _ _ _
-  have hcycAL : ((alignCycleBySideDet x.M.toMap tc.1 pl.2.1).map Fin.val).length = cl := by
-    simp only [List.length_map, alignCycleBySideDet]; exact htcL
-  have honCL : (cycleMarkArray x.M.toMap tc.1).length = F := by
-    simp [cycleMarkArray, F]
-  have hkeptL : ((keptFlagsBySide x.M.toMap pl.2.1).map Fin.val).length = pl.1.F := by
-    simp [pl, lcPeelDet, concretePeelMap]
-  sep_apply (Assn.list_le_block (a := pScr) (n := x.len) hringL)
-  sep_apply (Assn.list_le_block (a := pCyc) (n := cl) (by simp [htcL]))
-  sep_apply (Assn.list_le_block (a := pCyc + cycLen) (n := cl) hcycAL)
-  sep_apply (Assn.list_le_block (a := pOnC) (n := F) honCL)
-  sep_apply (Assn.list_le_block (a := pOnC + F) (n := pl.1.F) hkeptL)
-  sep_apply (hfb (pOnC + F + pl.1.F) (F - pl.1.F))
-  sep_apply (Assn.list_le_block (a := pNT2) (n := pl.1.F) (surf_length_tab _ _))
-  sep_apply (hfb (pNT2 + pl.1.F) (F - pl.1.F))
-  sep_apply (Assn.list_le_block (a := pNT2 + F) (n := pl.1.F) (surf_length_tab _ _))
-  sep_apply (hfb (pNT2 + F + pl.1.F) (F - pl.1.F))
-  sep_apply (show Assn.block (pOnC + F) pl.1.F * Assn.block (pOnC + F + pl.1.F) (F - pl.1.F) =
-      Assn.block (pOnC + F) F by rw [← Assn.block_add]; congr 1; wr_omega)
-  sep_apply (show Assn.block pNT2 pl.1.F * Assn.block (pNT2 + pl.1.F) (F - pl.1.F) =
-      Assn.block pNT2 F by rw [← Assn.block_add]; congr 1; wr_omega)
-  sep_apply (show Assn.block (pNT2 + F) pl.1.F * Assn.block (pNT2 + F + pl.1.F) (F - pl.1.F) =
-      Assn.block (pNT2 + F) F by rw [← Assn.block_add]; congr 1; wr_omega)
-  sep_apply (show
-      Assn.block pScr x.len *
-      Assn.block pCyc cl *
-      Assn.block (pCyc + cycLen) cl *
-      Assn.block pOnC F *
-      Assn.block (pOnC + F) F *
-      Assn.block pNT2 F *
-      Assn.block (pNT2 + F) F =
+  sep_apply letterRunHost_free_le_block (pNT0 + pl.1.F) (F - pl.1.F)
+  sep_apply letterRunHost_free_le_block (pNT1 + pl.1.F) (F - pl.1.F)
+  sep_apply letterRunHost_enc_tail_le_block (p := pEnc) (F := F) hEncL
+  sep_apply (Assn.list_le_block (a := pScr) (n := x.len) (lcFaceRing_length _ _ _))
+  sep_apply (Assn.list_le_block (a := pScr + x.len) (n := cl) (by simp [htcL]))
+  sep_apply (Assn.list_le_block (a := pScr + x.len + cycLen)
+    (l := (alignCycleBySideDet x.M.toMap tc.1 pl.2.1).map Fin.val) (n := cl)
+    (by simp [alignCycleBySideDet, htcL]))
+  sep_apply letterRunHost_peel4F_fold (p := pScr + x.len + cycLen + cycLen) x.M tc.1 tc.2
+  sep_apply (show Assn.block pScr x.len * Assn.block (pScr + x.len) cl *
+      Assn.block (pScr + x.len + cycLen) cl *
+      Assn.block (pScr + x.len + cycLen + cycLen) (4 * F) =
       Assn.block pScr (lcRunHostPeelFarScrSize x) by
-    rw [hpNT2, hpOnC, hpCyc, h_6, htcL]
-    rw [← Assn.block_add pScr x.len cl,
-      Nat.add_assoc pScr x.len cl, ← Assn.block_add pScr _ cl,
-      Nat.add_assoc pScr _ cl, ← Assn.block_add pScr _ F,
-      Nat.add_assoc pScr _ F, ← Assn.block_add pScr _ F,
-      Nat.add_assoc pScr _ F, ← Assn.block_add pScr _ F,
-      Nat.add_assoc pScr _ F, ← Assn.block_add pScr _ F]
+    rw [show cycLen = cl by wr_omega,
+      letterRunHost_block_merge pScr x.len cl rfl,
+      letterRunHost_block_merge pScr (x.len + cl) cl (by wr_omega),
+      letterRunHost_block_merge pScr (x.len + cl + cl) (4 * F) (by wr_omega)]
     congr 1; simp [lcRunHostPeelFarScrSize, cl, F]; wr_omega)
   dsimp only [lcRunHostPeelFarSpec, LcRunHostTwoChordIn.peel, lcRunHostPeelFarCost]
   sep_run

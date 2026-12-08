@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylSpec
 public import MinorDecomp.Wall.Lemma131UnpackCells
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Table Bridges, Node Indicators, and Size Bounds for the Lemma 13.1 Cylinder Tables

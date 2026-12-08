@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.WellLinked
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Tangle lemmas (Korhonen, Section 6.3)

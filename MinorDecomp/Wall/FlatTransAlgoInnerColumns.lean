@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransDisj
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Finite vertex sets for the inner columns

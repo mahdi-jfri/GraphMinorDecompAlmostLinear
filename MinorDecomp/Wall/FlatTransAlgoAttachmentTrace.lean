@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoAttachmentScan
 public import MinorDecomp.Wall.FlatTransAlgoExtremaRep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Recorded component attachments

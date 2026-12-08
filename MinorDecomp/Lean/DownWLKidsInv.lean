@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownWLChain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The invariant of the contractions into one node (Lemma 9.9, Case 2)

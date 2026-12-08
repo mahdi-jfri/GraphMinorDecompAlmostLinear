@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.FlatTransAlgoFindExtension
 public import MinorDecomp.Wall.FlatTransAlgoStoreExtension
 public import MinorDecomp.Wall.FlatTransAlgoForestState
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One search-and-store iteration of the Gallai forest construction

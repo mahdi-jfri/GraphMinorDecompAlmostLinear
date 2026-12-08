@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.DownMultChainProg
 public import MinorDecomp.Lean.DownMultClass
 import WordRAM.Std.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One round of Lemma 9.4 as a program

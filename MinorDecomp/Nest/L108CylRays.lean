@@ -5,6 +5,8 @@ public import MinorDecomp.Surface.LetterAlgo
 public import WordRAM.Std.Array
 public import WordRAM.Module
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cylinder radial path reindexing on the Word-RAM (a step of `splitEntry`)
@@ -765,16 +767,16 @@ theorem l108CylRaysMod_meetsW {w : ℕ} {p : Program} {idx : String → ℕ}
     Meets w p (idx "l108cr:w")
       ((l108CylRaysWSpec w).withCost fun I _ => l108CylRaysWCost I.outEnc.length) := by
   have hcopy := copySlice_meets (w := w)
-    (hpl.get (n := "l108cr:copy") (b := fun _ => copySlice) (by simp [l108CylRaysMod]))
+    (hpl.get (n := "l108cr:copy") (b := fun _ => copySlice) (by first | mem_step | simp [l108CylRaysMod]))
   have hshift := l108CylRaysShift_meets (w := w)
-    (hpl.get (n := "l108cr:shift") (b := fun _ => l108CylRaysShift) (by simp [l108CylRaysMod]))
+    (hpl.get (n := "l108cr:shift") (b := fun _ => l108CylRaysShift) (by first | mem_step | simp [l108CylRaysMod]))
   have hrays := l108CylRaysCopy_meets
     (hpl.get (n := "l108cr:rays") (b := fun i => l108CylRaysCopy (i "l108cr:copy"))
-      (by simp [l108CylRaysMod])) hcopy
+      (by first | mem_step | simp [l108CylRaysMod])) hcopy
   exact l108CylRaysW_meets
     (hpl.get (n := "l108cr:w")
       (b := fun i => l108CylRaysW (i "l108cr:copy") (i "l108cr:shift") (i "l108cr:rays"))
-      (by simp [l108CylRaysMod])) hcopy hshift hrays
+      (by first | mem_step | simp [l108CylRaysMod])) hcopy hshift hrays
 
 /-- When `l108CylRaysMod` is placed in `p`, `"l108cr:entry"` meets `l108CylRaysSpec`. -/
 theorem l108CylRaysMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -783,7 +785,7 @@ theorem l108CylRaysMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       ((l108CylRaysSpec w).withCost fun ⟨I, _⟩ _ => l108CylRaysCost I.outEnc.length) :=
   l108CylRays_meets
     (hpl.get (n := "l108cr:entry") (b := fun i => l108CylRays (i "l108cr:w"))
-      (by simp [l108CylRaysMod])) (l108CylRaysMod_meetsW hpl)
+      (by first | mem_step | simp [l108CylRaysMod])) (l108CylRaysMod_meetsW hpl)
 
 end
 

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueHost
 public import MinorDecomp.Nest.BandAlgoLetterBuildProcs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crosscap Stage (f) Helper 4: Hole Lists, Host Fill, and 5-Part Answer Emit (`BandAlgoLetterCrossRunOutEmit`)

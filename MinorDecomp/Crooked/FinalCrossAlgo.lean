@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Crooked.FinalMath
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM `finalizeCross` for Lemma 12.1

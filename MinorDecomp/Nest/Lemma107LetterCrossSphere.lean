@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterCrossSides
 public import MinorDecomp.Nest.Lemma107LetterSphere
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The traced sphere of a crosscap band

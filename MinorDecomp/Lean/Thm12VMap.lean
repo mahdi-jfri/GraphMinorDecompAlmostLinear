@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.BodlLiftBag
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The vertex map of a torso (for Theorem 1.2)

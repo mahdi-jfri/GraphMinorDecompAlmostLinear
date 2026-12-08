@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPiecesLeafSpecs
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordPathsWAux
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1f: Extra-Level Chord Paths `W1, …, W4` (`lhRunSphChordPathsW`)

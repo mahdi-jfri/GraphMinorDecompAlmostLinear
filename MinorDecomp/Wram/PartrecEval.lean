@@ -4,6 +4,8 @@ public import MinorDecomp.Wram.PartrecMachine
 public import MinorDecomp.Folio.ApexGridDefs
 public import WordRAM.Std.Array
 public import WordRAM.Module
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Universal deterministic Word-RAM evaluator for computable functions and threshold testers
@@ -1759,14 +1761,14 @@ theorem partrecCoreMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
     ∀ (c : Code) {f : ℕ → ℕ} (hcf : ∀ n, c.eval n = Part.some (f n)),
       Meets w prog (idx "prRunDoubling") ((prRunDoublingSpec w c hcf).withCost fun x _ =>
         prDoublingCost (codeCap c (fun n => ⟨f n, by rw [hcf]; exact Part.mem_some _⟩) x.1)) := by
-  have h1 := prSqrt_meets (w := w) (hp "prSqrt" (fun _ => prSqrt) (by simp [partrecCoreMod]))
-  have h2 := prPairCap_meets (w := w) (hp "prPairCap" (fun _ => prPairCap) (by simp [partrecCoreMod]))
-  have h3 := prUnpair_meets (w := w) (hp "prUnpair" (fun i => prUnpair (i "prSqrt")) (by simp [partrecCoreMod])) h1
-  have h4 := prStep0_meets (w := w) (hp "prStep0" (fun i => prStep0 (i "prPairCap") (i "prUnpair")) (by simp [partrecCoreMod])) h2 h3
-  have h5 := prStep1_meets (w := w) (hp "prStep1" (fun i => prStep1 (i "prPairCap") (i "prUnpair")) (by simp [partrecCoreMod])) h2 h3
-  have h6 := prRunCapped_meets (w := w) (hp "prRunCapped" (fun i => prRunCapped (i "prStep0") (i "prStep1")) (by simp [partrecCoreMod])) h4 h5
+  have h1 := prSqrt_meets (w := w) (hp "prSqrt" (fun _ => prSqrt) (by first | mem_step | simp [partrecCoreMod]))
+  have h2 := prPairCap_meets (w := w) (hp "prPairCap" (fun _ => prPairCap) (by first | mem_step | simp [partrecCoreMod]))
+  have h3 := prUnpair_meets (w := w) (hp "prUnpair" (fun i => prUnpair (i "prSqrt")) (by first | mem_step | simp [partrecCoreMod])) h1
+  have h4 := prStep0_meets (w := w) (hp "prStep0" (fun i => prStep0 (i "prPairCap") (i "prUnpair")) (by first | mem_step | simp [partrecCoreMod])) h2 h3
+  have h5 := prStep1_meets (w := w) (hp "prStep1" (fun i => prStep1 (i "prPairCap") (i "prUnpair")) (by first | mem_step | simp [partrecCoreMod])) h2 h3
+  have h6 := prRunCapped_meets (w := w) (hp "prRunCapped" (fun i => prRunCapped (i "prStep0") (i "prStep1")) (by first | mem_step | simp [partrecCoreMod])) h4 h5
   exact ⟨h1, h2, h3, h4, h5, h6, fun c _ hcf =>
-    prRunDoubling_meets (w := w) (hp "prRunDoubling" (fun i => prRunDoubling (i "prRunCapped")) (by simp [partrecCoreMod])) h6 c hcf⟩
+    prRunDoubling_meets (w := w) (hp "prRunDoubling" (fun i => prRunDoubling (i "prRunCapped")) (by first | mem_step | simp [partrecCoreMod])) h6 c hcf⟩
 
 /-- Deterministic straight-line `Stmt` writing a fixed constant list `xs` at `mem[reg + off ..]`. -/
 def writeConstListAux (reg : ℕ) : ℕ → List ℕ → Stmt
@@ -2167,13 +2169,13 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
     exact nodup_of_check (by decide)
   · simp [fitsMod, Module.names, partrecCoreMod]
   · intro w prog idx hpl
-    have hcore := partrecCoreMod_meets (w := w) (fun n b hq => hpl n b (by simp [fitsMod, hq]))
+    have hcore := partrecCoreMod_meets (w := w) (fun n b hq => hpl n b (by first | mem_step | simp [fitsMod, hq]))
     have hpair := hcore.2.1
     have hcap := hcore.2.2.2.2.2.1
-    have hshr := shrPow2Proc_meets (w := w) kBits (hp := hpl "prFits3Shr" (fun _ => shrPow2Proc kBits) (by simp [fitsMod]))
-    have hemit := partrecEmitConstProc_meets (w := w) (hp := hpl "prFits3Tbl" (fun _ => partrecEmitConstProc tbl) (by simp [fitsMod]))
+    have hshr := shrPow2Proc_meets (w := w) kBits (hp := hpl "prFits3Shr" (fun _ => shrPow2Proc kBits) (by first | mem_step | simp [fitsMod]))
+    have hemit := partrecEmitConstProc_meets (w := w) (hp := hpl "prFits3Tbl" (fun _ => partrecEmitConstProc tbl) (by first | mem_step | simp [fitsMod]))
     have hproc := hpl "prFits3" (fun i => prFits3Body (i "prFits3Shr") (i "prPairCap")
-      (i "prRunCapped") (i "prFits3Tbl") tbl.length) (by simp [fitsMod])
+      (i "prRunCapped") (i "prFits3Tbl") tbl.length) (by first | mem_step | simp [fitsMod])
     sep_enter ⟨p, a, d, N, r⟩ with hspW
     have hsp_ge8 : 8 ≤ fitsSpace3 2 p a d N := by
       unfold fitsSpace3
@@ -2484,10 +2486,10 @@ theorem partrecEval1_of_computable {f : ℕ → ℕ} (hf : Computable f) :
     exact nodup_of_check (by decide)
   · simp [evalMod, Module.names, partrecCoreMod]
   · intro w prog idx hpl
-    have hcore := partrecCoreMod_meets (w := w) (fun n b hq => hpl n b (by simp [evalMod, hq]))
+    have hcore := partrecCoreMod_meets (w := w) (fun n b hq => hpl n b (by first | mem_step | simp [evalMod, hq]))
     have hdbl := hcore.2.2.2.2.2.2 c hcf
-    have hemit := partrecEmitConstProc_meets (w := w) (hp := hpl "prEval1Tbl" (fun _ => partrecEmitConstProc tbl) (by simp [evalMod]))
-    have hproc := hpl "prEval1" (fun i => prEval1Body (i "prEval1Tbl") (i "prRunDoubling") tbl.length) (by simp [evalMod])
+    have hemit := partrecEmitConstProc_meets (w := w) (hp := hpl "prEval1Tbl" (fun _ => partrecEmitConstProc tbl) (by first | mem_step | simp [evalMod]))
+    have hproc := hpl "prEval1" (fun i => prEval1Body (i "prEval1Tbl") (i "prRunDoubling") tbl.length) (by first | mem_step | simp [evalMod])
     sep_enter ⟨x, r⟩ with hhpW
     have hTf_vals : ∀ y ∈ tbl, y < 2 ^ w := fun y hy => by
       have h1 := list_le_foldr_max tbl y hy

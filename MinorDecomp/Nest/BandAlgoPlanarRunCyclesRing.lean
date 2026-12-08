@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesFetch
 public import MinorDecomp.Nest.BandAlgoGlueAlign
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Cycle of a Level and its Mask (`lpRunCyclesRing`)

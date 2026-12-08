@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.WramRefineGraftInstall3a
 import Mathlib.Tactic.GCongr
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The fourth stage of the graft, part one (`refGraftStage4a`)
@@ -214,63 +215,66 @@ noncomputable def refGraftStage4aSpec (ws : ℕ) : Spec (RefGraftRun ws) where
         Assn.block (pScr + 49 * R.d.bufLen) R.d.bufLen *
         Assn.block (pScr + 50 * R.d.bufLen) R.d.bufLen)
 
-/-- The spec of `refGraftStage4a` with the arrays in the bundles of `refGraftInstallGeomSpec`
-and the buffers `46` to `50` cut, and with the post that the installation gives. -/
-noncomputable def refGraftStage4aRawSpec (ws : ℕ) : Spec (RefGraftRun ws) where
+private irreducible_def stage4aLivePre {ws : ℕ} (R : RefGraftRun ws) (pBlk pScr : ℕ) : Assn :=
+  RefGraftGeomFreeAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
+    R.d.h.pEdges R.d.h.pFree R.d.a.toGeom R.d.a.freeStack *
+  RefGraftLocReadAssn (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen)
+    (pScr + 26 * R.d.bufLen) (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen)
+    R.out3b.locPar R.out3b.locLeft R.out3b.locRight R.out3b.locBL R.out3b.locBag *
+  Assn.list pScr R.p1.expOrd * Assn.list pBlk R.d.blkL *
+  RefGraftPhase4aScrAssn (pScr + 46 * R.d.bufLen) (pScr + 47 * R.d.bufLen)
+    (pScr + 48 * R.d.bufLen) (pScr + 49 * R.d.bufLen) (pScr + 50 * R.d.bufLen)
+    ((R.s 46).take R.out3b.kNew) ((R.s 47).take R.out3b.kNew) ((R.s 48).take R.out3b.kNew)
+    ((R.s 49).take R.out3b.kNew) ((R.s 50).take R.d.BV.length)
+
+private irreducible_def stage4aLivePost {ws : ℕ} (R : RefGraftRun ws) (pBlk pScr : ℕ) : Assn :=
+  RefGraftGeomFreeAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
+    R.d.h.pEdges R.d.h.pFree (refGraftGeomOut R.dGeomr) (refGraftGeomFree R.dGeomr) *
+  RefGraftLocReadAssn (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen)
+    (pScr + 26 * R.d.bufLen) (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen)
+    R.out3b.locPar R.out3b.locLeft R.out3b.locRight R.out3b.locBL R.out3b.locBag *
+  Assn.list pScr R.p1.expOrd * Assn.list pBlk R.d.blkL *
+  RefGraftPhase4aScrAssn (pScr + 46 * R.d.bufLen) (pScr + 47 * R.d.bufLen)
+    (pScr + 48 * R.d.bufLen) (pScr + 49 * R.d.bufLen) (pScr + 50 * R.d.bufLen)
+    (refGraftGeomAlloc R.dGeomr) (refGraftGeomRemap R.dGeomr R.out3b.locPar)
+    (refGraftGeomRemap R.dGeomr R.out3b.locLeft) (refGraftGeomRemap R.dGeomr R.out3b.locRight)
+    (refGraftGeomAppPar R.dGeomr)
+
+private irreducible_def stage4aDrops {ws : ℕ} (R : RefGraftRun ws) (pScr : ℕ) : Assn :=
+  Assn.list (pScr + 46 * R.d.bufLen + R.out3b.kNew) ((R.s 46).drop R.out3b.kNew) *
+  Assn.list (pScr + 47 * R.d.bufLen + R.out3b.kNew) ((R.s 47).drop R.out3b.kNew) *
+  Assn.list (pScr + 48 * R.d.bufLen + R.out3b.kNew) ((R.s 48).drop R.out3b.kNew) *
+  Assn.list (pScr + 49 * R.d.bufLen + R.out3b.kNew) ((R.s 49).drop R.out3b.kNew) *
+  Assn.list (pScr + 50 * R.d.bufLen + R.d.BV.length) ((R.s 50).drop R.d.BV.length)
+
+/-- The spec of `refGraftStage4a` with the arrays bundled into 3 opaque atoms. -/
+private noncomputable def refGraftStage4aRawSpec (ws : ℕ) : Spec (RefGraftRun ws) where
   pre := fun R args =>
     ⨆ (pBlk : ℕ) (pScr : ℕ),
       ⌜args = [R.d.mX, R.cn.nCN, R.p1.numComps, R.d.rootX, R.d.BV.length,
           R.d.sBase, R.d.localCap, dynBagCap R.d.k, R.d.h.cap, R.d.h.nFree, R.d.h.pPar,
           R.d.h.pLeft, R.d.h.pRight, R.d.h.pBagLen, R.d.h.pBag, R.d.h.pEdges, R.d.h.pFree, pBlk,
           pScr, R.d.bufLen] ∧ pScr + 53 * R.d.bufLen < 2 ^ ws⌝ *
-      RefGraftGeomFreeAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pFree R.d.a.toGeom R.d.a.freeStack *
-      RefGraftLocReadAssn (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen)
-        (pScr + 26 * R.d.bufLen) (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen)
-        R.out3b.locPar R.out3b.locLeft R.out3b.locRight R.out3b.locBL R.out3b.locBag *
-      Assn.list pScr R.p1.expOrd * Assn.list pBlk R.d.blkL *
       Assn.list (pScr + 15 * R.d.bufLen) [R.d.nTot, R.p1.numV, R.p1.nEdges] *
-      (RefGraftPhase4aScrAssn (pScr + 46 * R.d.bufLen) (pScr + 47 * R.d.bufLen)
-        (pScr + 48 * R.d.bufLen) (pScr + 49 * R.d.bufLen) (pScr + 50 * R.d.bufLen)
-        ((R.s 46).take R.out3b.kNew) ((R.s 47).take R.out3b.kNew) ((R.s 48).take R.out3b.kNew)
-        ((R.s 49).take R.out3b.kNew) ((R.s 50).take R.d.BV.length) *
-        Assn.list (pScr + 46 * R.d.bufLen + R.out3b.kNew) ((R.s 46).drop R.out3b.kNew) *
-        Assn.list (pScr + 47 * R.d.bufLen + R.out3b.kNew) ((R.s 47).drop R.out3b.kNew) *
-        Assn.list (pScr + 48 * R.d.bufLen + R.out3b.kNew) ((R.s 48).drop R.out3b.kNew) *
-        Assn.list (pScr + 49 * R.d.bufLen + R.out3b.kNew) ((R.s 49).drop R.out3b.kNew) *
-        Assn.list (pScr + 50 * R.d.bufLen + R.d.BV.length) ((R.s 50).drop R.d.BV.length))
+      stage4aLivePre R pBlk pScr *
+      stage4aDrops R pScr
   post := fun R args o =>
     ⨆ (pBlk : ℕ) (pScr : ℕ),
       ⌜args = [R.d.mX, R.cn.nCN, R.p1.numComps, R.d.rootX, R.d.BV.length,
           R.d.sBase, R.d.localCap, dynBagCap R.d.k, R.d.h.cap, R.d.h.nFree, R.d.h.pPar,
           R.d.h.pLeft, R.d.h.pRight, R.d.h.pBagLen, R.d.h.pBag, R.d.h.pEdges, R.d.h.pFree, pBlk,
           pScr, R.d.bufLen] ∧ o = (refGraftGeomAlloc R.dGeomr).getD R.out3b.rootLoc.1 0⌝ *
-      RefGraftGeomFreeAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pFree (refGraftGeomOut R.dGeomr) (refGraftGeomFree R.dGeomr) *
-      RefGraftLocReadAssn (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen)
-        (pScr + 26 * R.d.bufLen) (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen)
-        R.out3b.locPar R.out3b.locLeft R.out3b.locRight R.out3b.locBL R.out3b.locBag *
-      Assn.list pScr R.p1.expOrd * Assn.list pBlk R.d.blkL *
       Assn.list (pScr + 15 * R.d.bufLen) [R.d.nTot, R.p1.numV, R.p1.nEdges] *
-      (RefGraftPhase4aScrAssn (pScr + 46 * R.d.bufLen) (pScr + 47 * R.d.bufLen)
-        (pScr + 48 * R.d.bufLen) (pScr + 49 * R.d.bufLen) (pScr + 50 * R.d.bufLen)
-        (refGraftGeomAlloc R.dGeomr) (refGraftGeomRemap R.dGeomr R.out3b.locPar)
-        (refGraftGeomRemap R.dGeomr R.out3b.locLeft) (refGraftGeomRemap R.dGeomr R.out3b.locRight)
-        (refGraftGeomAppPar R.dGeomr) *
-        Assn.list (pScr + 46 * R.d.bufLen + R.out3b.kNew) ((R.s 46).drop R.out3b.kNew) *
-        Assn.list (pScr + 47 * R.d.bufLen + R.out3b.kNew) ((R.s 47).drop R.out3b.kNew) *
-        Assn.list (pScr + 48 * R.d.bufLen + R.out3b.kNew) ((R.s 48).drop R.out3b.kNew) *
-        Assn.list (pScr + 49 * R.d.bufLen + R.out3b.kNew) ((R.s 49).drop R.out3b.kNew) *
-        Assn.list (pScr + 50 * R.d.bufLen + R.d.BV.length) ((R.s 50).drop R.d.BV.length))
+      stage4aLivePost R pBlk pScr *
+      stage4aDrops R pScr
 
 /-- The cost of the installation on a run. -/
 noncomputable abbrev RefGraftRun.cost4a {ws : ℕ} (R : RefGraftRun ws) : ℕ :=
   R.out3b.kNew * (dynBagCap R.d.k * dynBagCap R.d.k + 1) + R.d.BV.length + R.d.nTot + 1
 
-set_option maxHeartbeats 1000000 in
 /-- `refGraftStage4a` meets `refGraftStage4aRawSpec`, for an installation with the constant
 `Kg`. -/
-theorem refGraftStage4aRaw_meets {ws : ℕ} {prog : Program} {f geomP Kg : ℕ}
+private theorem refGraftStage4aRaw_meets {ws : ℕ} {prog : Program} {f geomP Kg : ℕ}
     (hp : prog.procs[f]? = some (refGraftStage4a geomP))
     (hgeom : Meets ws prog geomP ((refGraftInstallGeomSpec ws).withCost fun d _ =>
       Kg * (d.kNew * (d.B * d.B + 1) + d.nBlk + d.nTot + 1))) :
@@ -299,10 +303,17 @@ theorem refGraftStage4aRaw_meets {ws : ℕ} {prog : Program} {f geomP Kg : ℕ}
   obtain ⟨hm48, ha48⟩ := refGraftMod_addr_lt (i := 48) (by norm_num) hws
   obtain ⟨hm49, ha49⟩ := refGraftMod_addr_lt (i := 49) (by norm_num) hws
   obtain ⟨hm50, ha50⟩ := refGraftMod_addr_lt (i := 50) (by norm_num) hws
-  iterate 13 sep_step
+  apply se_hide_Q; intro Qpost hQpost
+  sep_step
+  subst_vars
+  sep_step
+  apply se_hide_Hs; intro Hpre hHpre
+  iterate 11 sep_step
   obtain ⟨hL0, -⟩ := hL0
   subst hL0
   subst_vars
+  apply se_unhide_Hs hHpre; clear hHpre
+  sep_apply stage4aLivePre_def R pBlk pScr
   -- The facts for the call come after the steps above, so that the steps do not look through
   -- them.
   have hv : RefGraftInstallGeomValid ws R.dGeomr := R.validGeom
@@ -315,6 +326,8 @@ theorem refGraftStage4aRaw_meets {ws : ℕ} {prog : Program} {f geomP Kg : ℕ}
       R.d.nTot + 1) = Kg * R.cost4a := rfl
   rw [hkN, hrl]
   sep_step from R.dGeomr
+  sep_apply (stage4aLivePost_def R pBlk pScr).symm
+  rw [hQpost.1]; clear hQpost
   sep_step
 
 /-! ## From the raw spec to the spec -/
@@ -359,7 +372,7 @@ lemma RefGraftRun.BV_le_bufLen {ws : ℕ} (R : RefGraftRun ws) : R.d.BV.length �
 
 /-- The pre of `refGraftStage4aSpec` is the pre of `refGraftStage4aRawSpec`: the arrays are put
 in the bundles of the installation, and the buffers `46` to `50` are cut. -/
-lemma RefGraftRun.stage4a_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ) (pBlk pScr : ℕ) :
+private lemma RefGraftRun.stage4a_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ) (pBlk pScr : ℕ) :
     (⌜args = [R.d.mX, R.cn.nCN, R.p1.numComps, R.d.rootX, R.d.BV.length,
           R.d.sBase, R.d.localCap, dynBagCap R.d.k, R.d.h.cap, R.d.h.nFree, R.d.h.pPar,
           R.d.h.pLeft, R.d.h.pRight, R.d.h.pBagLen, R.d.h.pBag, R.d.h.pEdges, R.d.h.pFree, pBlk,
@@ -383,22 +396,9 @@ lemma RefGraftRun.stage4a_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List �
           R.d.sBase, R.d.localCap, dynBagCap R.d.k, R.d.h.cap, R.d.h.nFree, R.d.h.pPar,
           R.d.h.pLeft, R.d.h.pRight, R.d.h.pBagLen, R.d.h.pBag, R.d.h.pEdges, R.d.h.pFree, pBlk,
           pScr, R.d.bufLen] ∧ pScr + 53 * R.d.bufLen < 2 ^ ws⌝ *
-      RefGraftGeomFreeAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pFree R.d.a.toGeom R.d.a.freeStack *
-      RefGraftLocReadAssn (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen)
-        (pScr + 26 * R.d.bufLen) (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen)
-        R.out3b.locPar R.out3b.locLeft R.out3b.locRight R.out3b.locBL R.out3b.locBag *
-      Assn.list pScr R.p1.expOrd * Assn.list pBlk R.d.blkL *
       Assn.list (pScr + 15 * R.d.bufLen) [R.d.nTot, R.p1.numV, R.p1.nEdges] *
-      (RefGraftPhase4aScrAssn (pScr + 46 * R.d.bufLen) (pScr + 47 * R.d.bufLen)
-        (pScr + 48 * R.d.bufLen) (pScr + 49 * R.d.bufLen) (pScr + 50 * R.d.bufLen)
-        ((R.s 46).take R.out3b.kNew) ((R.s 47).take R.out3b.kNew) ((R.s 48).take R.out3b.kNew)
-        ((R.s 49).take R.out3b.kNew) ((R.s 50).take R.d.BV.length) *
-        Assn.list (pScr + 46 * R.d.bufLen + R.out3b.kNew) ((R.s 46).drop R.out3b.kNew) *
-        Assn.list (pScr + 47 * R.d.bufLen + R.out3b.kNew) ((R.s 47).drop R.out3b.kNew) *
-        Assn.list (pScr + 48 * R.d.bufLen + R.out3b.kNew) ((R.s 48).drop R.out3b.kNew) *
-        Assn.list (pScr + 49 * R.d.bufLen + R.out3b.kNew) ((R.s 49).drop R.out3b.kNew) *
-        Assn.list (pScr + 50 * R.d.bufLen + R.d.BV.length) ((R.s 50).drop R.d.BV.length))) := by
+      stage4aLivePre R pBlk pScr *
+      stage4aDrops R pScr) := by
   have hk := R.kNew_le.2.2.1
   have hb := R.BV_le_bufLen
   have h46 : R.out3b.kNew ≤ (R.s 46).length := by rw [R.sL 46 (by norm_num)]; exact hk
@@ -406,8 +406,13 @@ lemma RefGraftRun.stage4a_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List �
   have h48 : R.out3b.kNew ≤ (R.s 48).length := by rw [R.sL 48 (by norm_num)]; exact hk
   have h49 : R.out3b.kNew ≤ (R.s 49).length := by rw [R.sL 49 (by norm_num)]; exact hk
   have h50 : R.d.BV.length ≤ (R.s 50).length := by rw [R.sL 50 (by norm_num)]; exact hb
-  rw [refGraftMod_split5 h46 h47 h48 h49 h50, RefGraftGeomFreeAssn_def, RefGraftLocReadAssn_def]
-  rfl
+  rw [refGraftMod_split5 h46 h47 h48 h49 h50, stage4aLivePre_def, stage4aDrops_def,
+    RefGraftGeomFreeAssn_def, RefGraftLocReadAssn_def]
+  have h : ∀ P A B C D E F d1 d2 d3 d4 d5 : Assn,
+      P * A * B * C * D * E * (F * d1 * d2 * d3 * d4 * d5) =
+      P * E * (A * B * C * D * F) * (d1 * d2 * d3 * d4 * d5) :=
+    fun _ _ _ _ _ _ _ _ _ _ _ _ => by ac_rfl
+  exact h ..
 
 /-- The slots of the new nodes: there are `kNew` of them. -/
 lemma RefGraftRun.geomAlloc_len {ws : ℕ} (R : RefGraftRun ws) :
@@ -422,29 +427,15 @@ lemma RefGraftRun.geomAlloc_len {ws : ℕ} (R : RefGraftRun ws) :
 /-- The post of `refGraftStage4aRawSpec` gives the post of `refGraftStage4aSpec`: the outputs of
 the installation are `RefGraftRun.g2`, `RefGraftRun.free2` and `RefGraftRun.rootG`, and the
 buffers `46` to `50` are blocks again. -/
-lemma RefGraftRun.stage4a_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ)
+private lemma RefGraftRun.stage4a_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ)
     (o pBlk pScr : ℕ) :
     (⌜args = [R.d.mX, R.cn.nCN, R.p1.numComps, R.d.rootX, R.d.BV.length,
           R.d.sBase, R.d.localCap, dynBagCap R.d.k, R.d.h.cap, R.d.h.nFree, R.d.h.pPar,
           R.d.h.pLeft, R.d.h.pRight, R.d.h.pBagLen, R.d.h.pBag, R.d.h.pEdges, R.d.h.pFree, pBlk,
           pScr, R.d.bufLen] ∧ o = (refGraftGeomAlloc R.dGeomr).getD R.out3b.rootLoc.1 0⌝ *
-      RefGraftGeomFreeAssn R.d.h.pPar R.d.h.pLeft R.d.h.pRight R.d.h.pBagLen R.d.h.pBag
-        R.d.h.pEdges R.d.h.pFree (refGraftGeomOut R.dGeomr) (refGraftGeomFree R.dGeomr) *
-      RefGraftLocReadAssn (pScr + 24 * R.d.bufLen) (pScr + 25 * R.d.bufLen)
-        (pScr + 26 * R.d.bufLen) (pScr + 27 * R.d.bufLen) (pScr + 28 * R.d.bufLen)
-        R.out3b.locPar R.out3b.locLeft R.out3b.locRight R.out3b.locBL R.out3b.locBag *
-      Assn.list pScr R.p1.expOrd * Assn.list pBlk R.d.blkL *
       Assn.list (pScr + 15 * R.d.bufLen) [R.d.nTot, R.p1.numV, R.p1.nEdges] *
-      (RefGraftPhase4aScrAssn (pScr + 46 * R.d.bufLen) (pScr + 47 * R.d.bufLen)
-        (pScr + 48 * R.d.bufLen) (pScr + 49 * R.d.bufLen) (pScr + 50 * R.d.bufLen)
-        (refGraftGeomAlloc R.dGeomr) (refGraftGeomRemap R.dGeomr R.out3b.locPar)
-        (refGraftGeomRemap R.dGeomr R.out3b.locLeft) (refGraftGeomRemap R.dGeomr R.out3b.locRight)
-        (refGraftGeomAppPar R.dGeomr) *
-        Assn.list (pScr + 46 * R.d.bufLen + R.out3b.kNew) ((R.s 46).drop R.out3b.kNew) *
-        Assn.list (pScr + 47 * R.d.bufLen + R.out3b.kNew) ((R.s 47).drop R.out3b.kNew) *
-        Assn.list (pScr + 48 * R.d.bufLen + R.out3b.kNew) ((R.s 48).drop R.out3b.kNew) *
-        Assn.list (pScr + 49 * R.d.bufLen + R.out3b.kNew) ((R.s 49).drop R.out3b.kNew) *
-        Assn.list (pScr + 50 * R.d.bufLen + R.d.BV.length) ((R.s 50).drop R.d.BV.length))) ≤
+      stage4aLivePost R pBlk pScr *
+      stage4aDrops R pScr) ≤
     (⌜args = [R.d.mX, R.cn.nCN, R.p1.numComps, R.d.rootX, R.d.BV.length,
           R.d.sBase, R.d.localCap, dynBagCap R.d.k, R.d.h.cap, R.d.h.nFree, R.d.h.pPar,
           R.d.h.pLeft, R.d.h.pRight, R.d.h.pBagLen, R.d.h.pBag, R.d.h.pEdges, R.d.h.pFree, pBlk,
@@ -474,7 +465,12 @@ lemma RefGraftRun.stage4a_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List �
     rw [refGraftGeomAppPar, List.length_map, List.length_range]
   have x : ∀ i, i < 53 → ∀ k ≤ R.d.bufLen, k + ((R.s i).drop k).length = R.d.bufLen :=
     fun i hi k hk' => by rw [List.length_drop, R.sL i hi]; exact Nat.add_sub_cancel' hk'
-  rw [e1, e2, e3, RefGraftLocReadAssn_def]
+  rw [stage4aLivePost_def, stage4aDrops_def, e1, e2, e3, RefGraftLocReadAssn_def]
+  have h : ∀ P A B C D E F d1 d2 d3 d4 d5 : Assn,
+      P * E * (A * B * C * D * F) * (d1 * d2 * d3 * d4 * d5) =
+      P * A * B * C * D * E * (F * d1 * d2 * d3 * d4 * d5) :=
+    fun _ _ _ _ _ _ _ _ _ _ _ _ => by ac_rfl
+  rw [h]
   exact Assn.mul_le_mul_of_le le_rfl (refGraftMod_join5 R.geomAlloc_len (hl _) (hl _) (hl _) ha
     (x 46 (by norm_num) _ hk) (x 47 (by norm_num) _ hk) (x 48 (by norm_num) _ hk)
     (x 49 (by norm_num) _ hk) (x 50 (by norm_num) _ hb))

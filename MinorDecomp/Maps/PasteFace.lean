@@ -4,6 +4,7 @@ public import MinorDecomp.Maps.Faces
 import Mathlib.Basic.Finite.Sum
 import Mathlib.Data.Fintype.Card
 import Mathlib.Logic.Equiv.Sum
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pasting a map into a face

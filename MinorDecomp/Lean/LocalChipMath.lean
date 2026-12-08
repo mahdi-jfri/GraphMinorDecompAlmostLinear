@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.LocalSearchMath
 public import MinorDecomp.Lean.HGraphStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematics for the program of Korhonen's Lemma 7.3

@@ -7,6 +7,7 @@ public import MinorDecomp.Dyn.DynMSO2Factors
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Tower bounds for the constants of `dynInit`
@@ -70,10 +71,11 @@ theorem dynMSO2KBound_facts (M k : ℕ) :
 
 /-! ## 2. The middle tower -/
 
-/-- The tower of height `|code| + 13` over the base of `dynMSO2C g K`. The sizes of `dynInit`
-that do not grow with `n` are at most this tower (`dynMSO2Mid_facts`). -/
+/-- The middle tower of height `dynMSO2MidHeight q.2.1 q.2.2.length` over the base of
+`dynMSO2C g K`. The sizes of `dynInit` that do not grow with `n` are at most this tower
+(`dynMSO2Mid_facts`). -/
 def dynMSO2Mid (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) : ℕ :=
-  tower2 (q.2.2.length + 13) (dynMSO2Base g K q)
+  tower2 (dynMSO2MidHeight q.2.1 q.2.2.length) (dynMSO2Base g K q)
 
 theorem sixtyFour_le_dynMSO2Base (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) :
     64 ≤ dynMSO2Base g K q := by
@@ -83,15 +85,23 @@ theorem dynMSO2Base_le_mid (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List �
     dynMSO2Base g K q ≤ dynMSO2Mid g K q :=
   le_tower2 _ _
 
-/-- **The eighth power of the middle tower is at most `dynMSO2C g K q`**, since two more levels
-of the tower bound it (`pow_le_tower2_add_two`) and `|code| + 15 ≤ 16 * |code| + 64`. -/
-theorem dynMSO2Mid_pow_le (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) :
-    dynMSO2Mid g K q ^ 8 ≤ dynMSO2C g K q := by
+/-- **Any power `p ≤ 64` of the middle tower is at most `dynMSO2C g K q`**, since two more levels
+of the tower bound it (`pow_le_tower2_add_two`) and `dynMSO2Height = dynMSO2MidHeight + 8`. -/
+theorem dynMSO2Mid_pow_le_of_le (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ)
+    {p : ℕ} (hp : p ≤ 64) :
+    dynMSO2Mid g K q ^ p ≤ dynMSO2C g K q := by
   have hb := sixtyFour_le_dynMSO2Base g K q
-  have h8 : 8 ≤ dynMSO2Mid g K q := le_trans (by wr_omega) (dynMSO2Base_le_mid g K q)
-  calc dynMSO2Mid g K q ^ 8 ≤ tower2 (q.2.2.length + 13 + 2) (dynMSO2Base g K q) :=
-        pow_le_tower2_add_two (by wr_omega) h8
+  have hT : 64 ≤ dynMSO2Mid g K q := le_trans hb (dynMSO2Base_le_mid g K q)
+  have hpT : p ≤ dynMSO2Mid g K q := le_trans hp hT
+  calc dynMSO2Mid g K q ^ p
+      ≤ tower2 (dynMSO2MidHeight q.2.1 q.2.2.length + 2) (dynMSO2Base g K q) :=
+        pow_le_tower2_add_two (by wr_omega) hpT
     _ ≤ dynMSO2C g K q := tower2_mono_left (by unfold dynMSO2Height; wr_omega)
+
+/-- **The eighth power of the middle tower is at most `dynMSO2C g K q`**. -/
+theorem dynMSO2Mid_pow_le (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) :
+    dynMSO2Mid g K q ^ 8 ≤ dynMSO2C g K q :=
+  dynMSO2Mid_pow_le_of_le g K q (by wr_omega)
 
 variable {g : ℕ → ℕ} {K M k numColors : ℕ}
 
@@ -117,20 +127,20 @@ theorem dynMSO2Mid_facts (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula numC
       compileWitHeapNeed ℓ numColors φ ≤ T ∧ compileWitWsNeed ℓ numColors φ ≤ T := by
   intro T ℓ
   have hbase : dynMSO2Base g K (k, numColors, φ.encode) ≤ T := dynMSO2Base_le_mid g K _
-  have hx : tower2 (φ.encode.length + 13) (dynFormulaBase ℓ numColors φ.encode.length 0) ≤ T :=
+  have hx : tower2 (dynMSO2MidHeight numColors φ.encode.length)
+      (dynFormulaBase ℓ numColors φ.encode.length 0) ≤ T :=
     tower2_mono_right (dynFormulaBase_le_dynMSO2Base hg (Nat.zero_le K) φ)
   have hgk : 64 + K + g k ≤ dynMSO2Base g K (k, numColors, φ.encode) := by
     unfold dynMSO2Base; dsimp only; wr_omega
   have hQ := witnessDTA_numStates_le ℓ numColors 0 φ
-  have hσ := queryBase_le ℓ numColors 0 φ
+  have hσ := treeAlphabetSize_le_formulaBase2 ℓ numColors 0 φ
   have hP := (dynFormulaBase_facts ℓ numColors φ.encode.length 0).2.2.2.2.2.1
   have hH := compileWitHeapNeed_le ℓ numColors 0 φ
   have hW := compileWitWsNeed_le ℓ numColors 0 φ
   generalize dynFormulaBase ℓ numColors φ.encode.length 0 = x at *
   have h1 : 2 ^ x ≤ tower2 2 x := tower2_le_succ 1 x
-  have h2 : tower2 2 x ≤ tower2 (φ.encode.length + 13) x := tower2_mono_left (by wr_omega)
-  have h11 : tower2 (φ.encode.length + 11) x ≤ tower2 (φ.encode.length + 13) x :=
-    tower2_mono_left (by wr_omega)
+  have h2 : tower2 2 x ≤ tower2 (dynMSO2MidHeight numColors φ.encode.length) x :=
+    tower2_mono_left (by unfold dynMSO2MidHeight; wr_omega)
   generalize (witnessDTA ℓ numColors φ).numStates = Q at *
   generalize 2 ^ numColors = P at *
   refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩

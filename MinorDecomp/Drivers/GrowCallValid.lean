@@ -7,6 +7,7 @@ public import MinorDecomp.Drivers.GrowEmit
 public import MinorDecomp.Drivers.GrowTraversal
 public import MinorDecomp.Drivers.GrowProcedureLink
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Invariant and local accounting for recursive Grow calls

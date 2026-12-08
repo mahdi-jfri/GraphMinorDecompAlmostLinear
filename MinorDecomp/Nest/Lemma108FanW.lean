@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma108FanRail
 public import MinorDecomp.Nest.Lemma108Build
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The fan witness of Lemma 10.8

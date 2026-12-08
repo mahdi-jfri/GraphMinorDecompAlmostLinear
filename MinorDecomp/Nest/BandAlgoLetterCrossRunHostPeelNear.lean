@@ -11,6 +11,7 @@ import MinorDecomp.Nest.BandAlgoGlueMap
 import MinorDecomp.Nest.BandAlgoGlueCells
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Near-Side Peel (`BandAlgoLetterCrossRunHostPeelNear`)

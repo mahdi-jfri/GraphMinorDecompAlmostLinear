@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDSplitSetup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The program of a single split and its last step (Korhonen, Lemma 8.2)

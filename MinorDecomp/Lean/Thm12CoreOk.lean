@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Thm12Store
 public import MinorDecomp.Lean.Thm12Rest
 public import MinorDecomp.Lean.Thm12Units
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the sizes of `thPar` meet the needs of Main Lemmas 4.2 to 4.9

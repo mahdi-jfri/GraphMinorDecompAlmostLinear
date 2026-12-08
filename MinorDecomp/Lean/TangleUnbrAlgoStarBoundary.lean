@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.HGraphDelBd
 import MinorDecomp.Lean.TangleUnbrAlgoStarCost
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Computing one leaf adhesion of the initial star

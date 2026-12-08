@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107PlanarTop
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rectangle of a crosscap strip and the inputs of its level cycles

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.Lemma107BandWords
 public import MinorDecomp.Nest.Lemma108Contract
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage 6 Complete Certification for Planar Lemma 10.7 (`BandAlgoPlanarCertMain`)

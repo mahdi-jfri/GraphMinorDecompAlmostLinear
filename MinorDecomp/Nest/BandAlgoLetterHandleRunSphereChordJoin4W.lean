@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereLevelB
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordJoin1W
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1f-i: Four Extra-Level Chord Paths Joiner (`lhRunSphChordJoin4W`)

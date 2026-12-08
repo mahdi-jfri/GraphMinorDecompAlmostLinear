@@ -19,6 +19,7 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 12 (Part 1) of `[FLPSZ]`: Canonical Snapshots, Partial Solutions, Camera, Observations 12.1–12.2

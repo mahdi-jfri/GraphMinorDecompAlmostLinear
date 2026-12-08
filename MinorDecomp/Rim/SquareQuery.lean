@@ -10,6 +10,7 @@ import MinorDecomp.Bridge.Wagner
 import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Claims 9.C and 9.D: Square-grid MSO₂ query, pocket lifting, and concentric perimeters

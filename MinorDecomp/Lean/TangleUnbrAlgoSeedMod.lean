@@ -103,6 +103,8 @@ import all MinorDecomp.Lean.TangleUnbrAlgoLinked
 import all MinorDecomp.Lean.TangleUnbrAlgoGeometry
 import all MinorDecomp.Lean.TangleUnbrAlgoConnected
 import all MinorDecomp.Lean.TangleUnbrAlgoPair
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linked deterministic module for Lemma 11.2 and Claim 2 of Lemma 11.4 (`connChipSeedMod`)
@@ -197,118 +199,103 @@ def connChipSeedMod : Module String :=
 theorem connChipSeedMod_noRand : connChipSeedMod.NoRand := by
   wram_no_rand
 
-private lemma seed_lcChip_meets {w : ℕ} {p : Program} {idx : String → ℕ}
+local macro "lmod" h:ident m:ident n:str : term =>
+  `(($h).get (n := $n) (by unfold $m; wram_module_mem))
+
+/-- Linked `lcChip`, `lcViol`, and `kwMain` on any closed set `R` (reused by `ML44Mod`). -/
+lemma seed_kwMain_meetsOn {w : ℕ} {p : Program} {idx : String → ℕ} (R : Set ℕ)
     (harr : arrayMod.Placed p idx) (hhg : hgOpsMod.Placed p idx)
     (hp : connChipSeedMod.Placed p idx) :
-    Meets w p (idx "lcChip") ((lcChipSpec w).withCost fun x _ =>
-      30000 * lcChipBound x.I.length x.X.length x.s x.kB x.r x.p) ∧
+    Meets w p (idx "kwMain") ((kwMainSpecOn w R).withCost fun x _ =>
+      kwMainCost x.A.length (x.S.toHGraph.lam x.A.toFinset) x.s x.k x.r x.p) ∧
     Meets w p (idx "lcViol") ((lcViolSpec w).withCost fun x _ =>
-      lcViolCost x.2.1.toHGraph x.2.2.1 x.2.2.2.2.2.2.2.1 x.2.2.2.2.2.2.2.2.1 x.2.2.2.2.2.2.2.2.2) := by
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
-  have hmk := hgMarkEdge_meets (w := w) (hhg.get (n := "hgMarkEdge") (by unfold hgOpsMod; wram_module_mem))
-  have hcb := hgCollectBd_meets (w := w) (hhg.get (n := "hgCollectBd") (by unfold hgOpsMod; wram_module_mem))
-  have hbd := hgComputeBd_meets (hhg.get (n := "hgComputeBd") (by unfold hgOpsMod; wram_module_mem)) hmk hcb
-  have hmc := hgMarkCompact_meets (w := w) (hhg.get (n := "hgMarkCompact") (by unfold hgOpsMod; wram_module_mem))
-  have hcl := hgClearMarks_meets (w := w) (hhg.get (n := "hgClearMarks") (by unfold hgOpsMod; wram_module_mem))
-  have hpow := lcPow_meets (w := w) (hp.get (n := "lcPow") (by unfold connChipSeedMod; wram_module_mem))
-  have hfind := lcFindNotIn_meets (w := w) (hp.get (n := "lcFindNotIn") (by unfold connChipSeedMod; wram_module_mem))
-  have hemit := lcEmit_meets (w := w) (hp.get (n := "lcEmit") (by unfold connChipSeedMod; wram_module_mem))
-  have hpick := lcPick_meets (hp.get (n := "lcPick") (by unfold connChipSeedMod; wram_module_mem)) hfind hemit
-  have hml := lcMarkList_meets (w := w) (hp.get (n := "lcMarkList") (by unfold connChipSeedMod; wram_module_mem))
-  have hdeg := lcDeg_meets (w := w) (hp.get (n := "lcDeg") (by unfold connChipSeedMod; wram_module_mem))
-  have hpref := lcIncPrefix_meets (w := w) (hp.get (n := "lcIncPrefix") (by unfold connChipSeedMod; wram_module_mem))
-  have happ := lcAppendInc_meets (hp.get (n := "lcAppendInc") (by unfold connChipSeedMod; wram_module_mem)) hml
-  have hnxt := lcNext_meets (w := w) (hp.get (n := "lcNext") (by unfold connChipSeedMod; wram_module_mem))
-  have hcnt := lcCount_meets (hp.get (n := "lcCount") (by unfold connChipSeedMod; wram_module_mem)) hnxt
-  have harg := lcArgMax_meets (w := w) (hp.get (n := "lcArgMax") (by unfold connChipSeedMod; wram_module_mem))
-  have hflt := lcFilter_meets (hp.get (n := "lcFilter") (by unfold connChipSeedMod; wram_module_mem)) hnxt
-  have hrnd := lcRounds_meets (hp.get (n := "lcRounds") (by unfold connChipSeedMod; wram_module_mem)) hcnt harg hflt
-  have hviol := lcViol_meets (hp.get (n := "lcViol") (by unfold connChipSeedMod; wram_module_mem)) hbd hmc hcl hcopy hrnd
-  have hleaf := lcLeaf_meets (hp.get (n := "lcLeaf") (by unfold connChipSeedMod; wram_module_mem)) hbd hviol hpick
-  have hsec := lcSecond_meets (hp.get (n := "lcSecond") (by unfold connChipSeedMod; wram_module_mem)) hdeg hpref hviol happ
-  have hrec := lcRec_meets (hp.get (n := "lcRec") (by unfold connChipSeedMod; wram_module_mem))
-    (hp.get (n := "lcTail") (by unfold connChipSeedMod; wram_module_mem)) hleaf hsec
-  exact ⟨lcChip_meets (hp.get (n := "lcChip") (by unfold connChipSeedMod; wram_module_mem)) hpow hrec, hviol⟩
+      lcViolCost x.2.1.toHGraph x.2.2.1 x.2.2.2.2.2.2.2.1 x.2.2.2.2.2.2.2.2.1 x.2.2.2.2.2.2.2.2.2) ∧
+    Meets w p (idx "lcChip") ((lcChipSpecOn w R).withCost fun x _ =>
+      30000 * lcChipBound x.I.length x.X.length x.s x.kB x.r x.p) := by
+  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
+  have hmk := hgMarkEdge_meets (w := w) (lmod hhg hgOpsMod "hgMarkEdge")
+  have hcb := hgCollectBd_meets (w := w) (lmod hhg hgOpsMod "hgCollectBd")
+  have hbd := hgComputeBd_meets (lmod hhg hgOpsMod "hgComputeBd") hmk hcb
+  have hmc := hgMarkCompact_meets (w := w) (lmod hhg hgOpsMod "hgMarkCompact")
+  have hcl := hgClearMarks_meets (w := w) (lmod hhg hgOpsMod "hgClearMarks")
+  have hpow := lcPow_meets (w := w) (lmod hp connChipSeedMod "lcPow")
+  have hfind := lcFindNotIn_meets (w := w) (lmod hp connChipSeedMod "lcFindNotIn")
+  have hemit := lcEmit_meets (w := w) (lmod hp connChipSeedMod "lcEmit")
+  have hpick := lcPick_meets (lmod hp connChipSeedMod "lcPick") hfind hemit
+  have hml := lcMarkList_meets (w := w) (lmod hp connChipSeedMod "lcMarkList")
+  have hdeg := lcDeg_meets (w := w) (lmod hp connChipSeedMod "lcDeg")
+  have hpref := lcIncPrefix_meets (w := w) (lmod hp connChipSeedMod "lcIncPrefix")
+  have happ := lcAppendInc_meets (lmod hp connChipSeedMod "lcAppendInc") hml
+  have hnxt := lcNext_meets (w := w) (lmod hp connChipSeedMod "lcNext")
+  have hcnt := lcCount_meets (lmod hp connChipSeedMod "lcCount") hnxt
+  have harg := lcArgMax_meets (w := w) (lmod hp connChipSeedMod "lcArgMax")
+  have hflt := lcFilter_meets (lmod hp connChipSeedMod "lcFilter") hnxt
+  have hrnd := lcRounds_meets (lmod hp connChipSeedMod "lcRounds") hcnt harg hflt
+  have hviol := lcViol_meets (lmod hp connChipSeedMod "lcViol") hbd hmc hcl hcopy hrnd
+  have hleaf := lcLeaf_meetsOn R (lmod hp connChipSeedMod "lcLeaf") hbd hviol hpick
+  have hsec := lcSecond_meetsOn R (lmod hp connChipSeedMod "lcSecond") hdeg hpref hviol happ
+  have hrec := lcRec_meetsOn R (lmod hp connChipSeedMod "lcRec") (lmod hp connChipSeedMod "lcTail") hleaf hsec
+  have hchip := lcChip_meetsOn R (lmod hp connChipSeedMod "lcChip") hpow hrec
+  have hodo := lsOdoNext_meets (w := w) (lmod hp connChipSeedMod "lsOdoNext")
+  have hsel := kwSel_meets (w := w) (lmod hp connChipSeedMod "kwSel")
+  have hwlk := kwWalk_meets (w := w) (lmod hp connChipSeedMod "kwWalk")
+  have hstp := kwStep_meets (lmod hp connChipSeedMod "kwStep") hwlk hml
+  have hcol := kwCollect_meets (lmod hp connChipSeedMod "kwCollect") hstp hml
+  have hdsj := kwDisj_meets (w := w) (lmod hp connChipSeedMod "kwDisj")
+  have hchk := kwCheck_meets (lmod hp connChipSeedMod "kwCheck") hdsj hbd
+  have hone := kwOne_meets (lmod hp connChipSeedMod "kwOne") hcopy hchk
+  have hscn := kwScan_meets (lmod hp connChipSeedMod "kwScan") hone
+  have hrun := kwRun_meetsOn R (lmod hp connChipSeedMod "kwRun") hchip hscn
+  have hgss := kwGuess_meetsOn R (lmod hp connChipSeedMod "kwGuess") hsel hcol hviol hrun
+  have hlp := kwLoop_meetsOn R (lmod hp connChipSeedMod "kwLoop") hfill hgss hodo
+  exact ⟨kwMain_meetsOn R (lmod hp connChipSeedMod "kwMain") hbd hml hpow hlp, hviol, hchip⟩
 
-private lemma seed_lsWl_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^ w)
+/-- Linked `lsWl` (reused by `ML44Mod` and `Thm12Link`). -/
+lemma seed_lsWl_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^ w)
     (harr : arrayMod.Placed p idx) (hstk : stackMod.Placed p idx)
     (hinc : MinorDecomp.Wram.incMod.Placed p idx) (hfl : Flow.flowMod.Placed p idx)
     (hhg : hgOpsMod.Placed p idx) (hp : connChipSeedMod.Placed p idx) :
     Meets w p (idx "lsWl") ((lsWlSpec w).withCost fun x _ =>
       lsWlCost x.2.1.toHGraph x.2.2.1 x.2.2.2.2.2.2.2) := by
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod]))
-  have hqnew := queueNew_meets (w := w) (hstk.get (n := "queueNew") (b := fun _ => queueNew) (by simp [stackMod]))
-  have henq := enqueue_meets (w := w) (hstk.get (n := "enqueue") (b := fun _ => enqueue) (by simp [stackMod]))
-  have hdeq := dequeue_meets (w := w) (hstk.get (n := "dequeue") (b := fun _ => dequeue) (by simp [stackMod]))
-  have hqsz := queueSize_meets (w := w) (hstk.get (n := "queueSize") (b := fun _ => queueSize) (by simp [stackMod]))
-  have hincCnt := MinorDecomp.Wram.incCount_meets hw
-    (hinc.get (n := "incCount") (b := fun _ => MinorDecomp.Wram.incCount) (by simp [MinorDecomp.Wram.incMod]))
-  have hincFill := MinorDecomp.Wram.incFill_meets hw
-    (hinc.get (n := "incFill") (b := fun _ => MinorDecomp.Wram.incFill) (by simp [MinorDecomp.Wram.incMod]))
-  have hincB := MinorDecomp.Wram.incBuild_meets hw
-    (hinc.get (n := "incBuild")
-      (b := fun idx => MinorDecomp.Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-      (by simp [MinorDecomp.Wram.incMod])) hincCnt hpre hincFill
-  have hscan := Flow.flowBfsScanOut_meets (w := w)
-    (hfl.get (n := "flowBfsScanOut") (by unfold Flow.flowMod; wram_module_mem)) henq
-  have hbfs := Flow.flowBfsRound_meets (w := w)
-    (hfl.get (n := "flowBfsRound") (by unfold Flow.flowMod; wram_module_mem)) hfill henq hdeq hqsz hscan
-  have hrem := Flow.flowAugRemove_meets (w := w) (hfl.get (n := "flowAugRemove") (by unfold Flow.flowMod; wram_module_mem))
-  have hadd := Flow.flowAugAdd_meets (w := w) (hfl.get (n := "flowAugAdd") (by unfold Flow.flowMod; wram_module_mem))
-  have hwo := Flow.flowWriteOnePath_meets (w := w) (hfl.get (n := "flowWriteOnePath") (by unfold Flow.flowMod; wram_module_mem))
-  have hwP := Flow.flowWritePaths_meets (w := w) (hfl.get (n := "flowWritePaths") (by unfold Flow.flowMod; wram_module_mem)) hwo
-  have hwS := Flow.flowWriteSep_meets (w := w) (hfl.get (n := "flowWriteSep") (by unfold Flow.flowMod; wram_module_mem))
-  have hdp := Flow.disjointPaths_meets (hfl.get (n := "disjointPaths") (by unfold Flow.flowMod; wram_module_mem))
-    hfill hqnew hbfs hrem hadd hwP hwS
-  have hmk := hgMarkEdge_meets (w := w) (hhg.get (n := "hgMarkEdge") (by unfold hgOpsMod; wram_module_mem))
-  have hcb := hgCollectBd_meets (w := w) (hhg.get (n := "hgCollectBd") (by unfold hgOpsMod; wram_module_mem))
-  have hbd := hgComputeBd_meets (hhg.get (n := "hgComputeBd") (by unfold hgOpsMod; wram_module_mem)) hmk hcb
-  have hmc := hgMarkCompact_meets (w := w) (hhg.get (n := "hgMarkCompact") (by unfold hgOpsMod; wram_module_mem))
-  have hcl := hgClearMarks_meets (w := w) (hhg.get (n := "hgClearMarks") (by unfold hgOpsMod; wram_module_mem))
-  have hrow := lsEmitRow_meets (w := w) (hp.get (n := "lsEmitRow") (by unfold connChipSeedMod; wram_module_mem))
-  have hclq := lsEmitClique_meets (hp.get (n := "lsEmitClique") (by unfold connChipSeedMod; wram_module_mem)) hrow
-  have hpri := lsPrimal_meets (hp.get (n := "lsPrimal") (by unfold connChipSeedMod; wram_module_mem)) hbd hmc hclq hincB
-  have hbdi := lsBdIdx_meets (w := w) (hp.get (n := "lsBdIdx") (by unfold connChipSeedMod; wram_module_mem))
-  have hprep := lsPrep_meets (hp.get (n := "lsPrep") (by unfold connChipSeedMod; wram_module_mem)) hpri hbdi
-  have hodo := lsOdoNext_meets (w := w) (hp.get (n := "lsOdoNext") (by unfold connChipSeedMod; wram_module_mem))
-  have hsm := lsSetMarks_meets (hp.get (n := "lsSetMarks") (by unfold connChipSeedMod; wram_module_mem)) hfill
-  have htry := lsTrySplit_meets (hp.get (n := "lsTrySplit") (by unfold connChipSeedMod; wram_module_mem)) hsm hdp hfill
-  have hsrh := lsSearch_meets (hp.get (n := "lsSearch") (by unfold connChipSeedMod; wram_module_mem)) htry hodo hfill
-  have hms := lsMarkSide_meets (w := w) (hp.get (n := "lsMarkSide") (by unfold connChipSeedMod; wram_module_mem))
-  have hei := lsEdgeInside_meets (w := w) (hp.get (n := "lsEdgeInside") (by unfold connChipSeedMod; wram_module_mem))
-  have hflg := lsFlags_meets (hp.get (n := "lsFlags") (by unfold connChipSeedMod; wram_module_mem)) hei
-  have hcor := lsBipCore_meets (hp.get (n := "lsBipCore") (by unfold connChipSeedMod; wram_module_mem)) hsrh hms hflg hfill
-  have hwlr := lsWlRow_meets (hp.get (n := "lsWlRow") (by unfold connChipSeedMod; wram_module_mem)) hcor
-  have hwll := lsWlLoop_meets (hp.get (n := "lsWlLoop") (by unfold connChipSeedMod; wram_module_mem)) hwlr
-  exact lsWl_meets (hp.get (n := "lsWl") (by unfold connChipSeedMod; wram_module_mem)) hprep hwll hcl
-
-private lemma seed_kwMain_meets {w : ℕ} {p : Program} {idx : String → ℕ}
-    (harr : arrayMod.Placed p idx) (hhg : hgOpsMod.Placed p idx)
-    (hp : connChipSeedMod.Placed p idx) :
-    Meets w p (idx "kwMain") ((kwMainSpec w).withCost fun x _ =>
-      kwMainCost x.A.length (x.S.toHGraph.lam x.A.toFinset) x.s x.k x.r x.p) := by
-  have ⟨hchip, hviol⟩ := seed_lcChip_meets (w := w) harr hhg hp
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
-  have hmk := hgMarkEdge_meets (w := w) (hhg.get (n := "hgMarkEdge") (by unfold hgOpsMod; wram_module_mem))
-  have hcb := hgCollectBd_meets (w := w) (hhg.get (n := "hgCollectBd") (by unfold hgOpsMod; wram_module_mem))
-  have hbd := hgComputeBd_meets (hhg.get (n := "hgComputeBd") (by unfold hgOpsMod; wram_module_mem)) hmk hcb
-  have hpow := lcPow_meets (w := w) (hp.get (n := "lcPow") (by unfold connChipSeedMod; wram_module_mem))
-  have hml := lcMarkList_meets (w := w) (hp.get (n := "lcMarkList") (by unfold connChipSeedMod; wram_module_mem))
-  have hodo := lsOdoNext_meets (w := w) (hp.get (n := "lsOdoNext") (by unfold connChipSeedMod; wram_module_mem))
-  have hsel := kwSel_meets (w := w) (hp.get (n := "kwSel") (by unfold connChipSeedMod; wram_module_mem))
-  have hwlk := kwWalk_meets (w := w) (hp.get (n := "kwWalk") (by unfold connChipSeedMod; wram_module_mem))
-  have hstp := kwStep_meets (hp.get (n := "kwStep") (by unfold connChipSeedMod; wram_module_mem)) hwlk hml
-  have hcol := kwCollect_meets (hp.get (n := "kwCollect") (by unfold connChipSeedMod; wram_module_mem)) hstp hml
-  have hdsj := kwDisj_meets (w := w) (hp.get (n := "kwDisj") (by unfold connChipSeedMod; wram_module_mem))
-  have hchk := kwCheck_meets (hp.get (n := "kwCheck") (by unfold connChipSeedMod; wram_module_mem)) hdsj hbd
-  have hone := kwOne_meets (hp.get (n := "kwOne") (by unfold connChipSeedMod; wram_module_mem)) hcopy hchk
-  have hscn := kwScan_meets (hp.get (n := "kwScan") (by unfold connChipSeedMod; wram_module_mem)) hone
-  have hrun := kwRun_meets (hp.get (n := "kwRun") (by unfold connChipSeedMod; wram_module_mem)) hchip hscn
-  have hgss := kwGuess_meets (hp.get (n := "kwGuess") (by unfold connChipSeedMod; wram_module_mem)) hsel hcol hviol hrun
-  have hlp := kwLoop_meets (hp.get (n := "kwLoop") (by unfold connChipSeedMod; wram_module_mem)) hfill hgss hodo
-  exact kwMain_meets (hp.get (n := "kwMain") (by unfold connChipSeedMod; wram_module_mem)) hbd hml hpow hlp
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
+  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (by first | mem_step | simp [arrayMod]))
+  have hqnew := queueNew_meets (w := w) (lmod hstk stackMod "queueNew")
+  have henq := enqueue_meets (w := w) (lmod hstk stackMod "enqueue")
+  have hdeq := dequeue_meets (w := w) (lmod hstk stackMod "dequeue")
+  have hqsz := queueSize_meets (w := w) (lmod hstk stackMod "queueSize")
+  have hincCnt := MinorDecomp.Wram.incCount_meets hw (lmod hinc MinorDecomp.Wram.incMod "incCount")
+  have hincFill := MinorDecomp.Wram.incFill_meets hw (lmod hinc MinorDecomp.Wram.incMod "incFill")
+  have hincB := MinorDecomp.Wram.incBuild_meets hw (lmod hinc MinorDecomp.Wram.incMod "incBuild") hincCnt hpre hincFill
+  have hscan := Flow.flowBfsScanOut_meets (w := w) (lmod hfl Flow.flowMod "flowBfsScanOut") henq
+  have hbfs := Flow.flowBfsRound_meets (w := w) (lmod hfl Flow.flowMod "flowBfsRound") hfill henq hdeq hqsz hscan
+  have hrem := Flow.flowAugRemove_meets (w := w) (lmod hfl Flow.flowMod "flowAugRemove")
+  have hadd := Flow.flowAugAdd_meets (w := w) (lmod hfl Flow.flowMod "flowAugAdd")
+  have hwo := Flow.flowWriteOnePath_meets (w := w) (lmod hfl Flow.flowMod "flowWriteOnePath")
+  have hwP := Flow.flowWritePaths_meets (w := w) (lmod hfl Flow.flowMod "flowWritePaths") hwo
+  have hwS := Flow.flowWriteSep_meets (w := w) (lmod hfl Flow.flowMod "flowWriteSep")
+  have hdp := Flow.disjointPaths_meets (lmod hfl Flow.flowMod "disjointPaths") hfill hqnew hbfs hrem hadd hwP hwS
+  have hmk := hgMarkEdge_meets (w := w) (lmod hhg hgOpsMod "hgMarkEdge")
+  have hcb := hgCollectBd_meets (w := w) (lmod hhg hgOpsMod "hgCollectBd")
+  have hbd := hgComputeBd_meets (lmod hhg hgOpsMod "hgComputeBd") hmk hcb
+  have hmc := hgMarkCompact_meets (w := w) (lmod hhg hgOpsMod "hgMarkCompact")
+  have hcl := hgClearMarks_meets (w := w) (lmod hhg hgOpsMod "hgClearMarks")
+  have hrow := lsEmitRow_meets (w := w) (lmod hp connChipSeedMod "lsEmitRow")
+  have hclq := lsEmitClique_meets (lmod hp connChipSeedMod "lsEmitClique") hrow
+  have hpri := lsPrimal_meets (lmod hp connChipSeedMod "lsPrimal") hbd hmc hclq hincB
+  have hbdi := lsBdIdx_meets (w := w) (lmod hp connChipSeedMod "lsBdIdx")
+  have hprep := lsPrep_meets (lmod hp connChipSeedMod "lsPrep") hpri hbdi
+  have hodo := lsOdoNext_meets (w := w) (lmod hp connChipSeedMod "lsOdoNext")
+  have hsm := lsSetMarks_meets (lmod hp connChipSeedMod "lsSetMarks") hfill
+  have htry := lsTrySplit_meets (lmod hp connChipSeedMod "lsTrySplit") hsm hdp hfill
+  have hsrh := lsSearch_meets (lmod hp connChipSeedMod "lsSearch") htry hodo hfill
+  have hms := lsMarkSide_meets (w := w) (lmod hp connChipSeedMod "lsMarkSide")
+  have hei := lsEdgeInside_meets (w := w) (lmod hp connChipSeedMod "lsEdgeInside")
+  have hflg := lsFlags_meets (lmod hp connChipSeedMod "lsFlags") hei
+  have hcor := lsBipCore_meets (lmod hp connChipSeedMod "lsBipCore") hsrh hms hflg hfill
+  have hwlr := lsWlRow_meets (lmod hp connChipSeedMod "lsWlRow") hcor
+  have hwll := lsWlLoop_meets (lmod hp connChipSeedMod "lsWlLoop") hwlr
+  exact lsWl_meets (lmod hp connChipSeedMod "lsWl") hprep hwll hcl
 
 /-- **Claim 2 of Korhonen, Lemma 11.4** (and **Lemma 11.2**), fully linked in every program placing
 `connChipSeedMod` together with `arrayMod`, `stackMod`, `Wram.incMod`, `Wram.compMod`,
@@ -319,45 +306,37 @@ theorem connChipSeedMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw
     (hfl : Flow.flowMod.Placed p idx) (hhg : hgOpsMod.Placed p idx)
     (hp : connChipSeedMod.Placed p idx) :
     Meets w p (idx "connChipSeed") ((connChipSeedSpec w).withCost fun x _ => connChipSeedCost x) := by
-  have ⟨hchip, _⟩ := seed_lcChip_meets (w := w) harr hhg hp
+  have ⟨hkw, _, hchip⟩ := seed_kwMain_meetsOn (w := w) Set.univ harr hhg hp
+  rw [kwMainSpecOn_univ] at hkw; rw [lcChipSpecOn_univ] at hchip
   have hwl := seed_lsWl_meets hw harr hstk hinc hfl hhg hp
-  have hkw := seed_kwMain_meets (w := w) harr hhg hp
-  have hcs := copySlice_meets (w := w) (arrayMod_get harr (n := "copySlice") (by simp [arrayMod]))
-  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod]))
-  have hincCnt := MinorDecomp.Wram.incCount_meets hw
-    (hinc.get (n := "incCount") (b := fun _ => MinorDecomp.Wram.incCount) (by simp [MinorDecomp.Wram.incMod]))
-  have hincFill := MinorDecomp.Wram.incFill_meets hw
-    (hinc.get (n := "incFill") (b := fun _ => MinorDecomp.Wram.incFill) (by simp [MinorDecomp.Wram.incMod]))
-  have hincB := MinorDecomp.Wram.incBuild_meets hw
-    (hinc.get (n := "incBuild")
-      (b := fun idx => MinorDecomp.Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
-      (by simp [MinorDecomp.Wram.incMod])) hincCnt hpre hincFill
-  have hcompScan := MinorDecomp.Wram.compScan_meets (w := w)
-    (hcomp.get (n := "compScan") (b := fun _ => MinorDecomp.Wram.compScan) (by simp [MinorDecomp.Wram.compMod]))
-  have hcompB := MinorDecomp.Wram.components_meets hw
-    (hcomp.get (n := "components") (by unfold MinorDecomp.Wram.compMod; wram_module_mem)) hcompScan
-  have hmk := hgMarkEdge_meets (w := w) (hhg.get (n := "hgMarkEdge") (by unfold hgOpsMod; wram_module_mem))
-  have hcb := hgCollectBd_meets (w := w) (hhg.get (n := "hgCollectBd") (by unfold hgOpsMod; wram_module_mem))
-  have hbd := hgComputeBd_meets (hhg.get (n := "hgComputeBd") (by unfold hgOpsMod; wram_module_mem)) hmk hcb
-  have hcl := hgClearMarks_meets (w := w) (hhg.get (n := "hgClearMarks") (by unfold hgOpsMod; wram_module_mem))
-  have hmi := hgMarkInternalVerts_meets (w := w) (hhg.get (n := "hgMarkInternalVerts") (by unfold hgOpsMod; wram_module_mem))
-  have hem := hgEmitBipEdge_meets (w := w) (hhg.get (n := "hgEmitBipEdge") (by unfold hgOpsMod; wram_module_mem))
-  have hic := hgInternalComps_meets hw (hhg.get (n := "hgInternalComps") (by unfold hgOpsMod; wram_module_mem))
-    hbd hmi hem hcl hincB hcompB
-  have hsz := connChipSizes_meets (w := w) (hp.get (n := "connChipSizes") (by unfold connChipSeedMod; wram_module_mem))
-  have hlb := connChipLabels_meets (w := w) (hp.get (n := "connChipLabels") (by unfold connChipSeedMod; wram_module_mem))
-  have hcon := connChipConnected_meets hw (hp.get (n := "connChipConnected") (by unfold connChipSeedMod; wram_module_mem)) hic hlb
-  have hgeo := connChipGeometry_meets (hp.get (n := "connChipGeometry") (by unfold connChipSeedMod; wram_module_mem)) hbd hsz hcon
-  have hssz := connChipSmallSizes_meets (w := w) (hp.get (n := "connChipSmallSizes") (by unfold connChipSeedMod; wram_module_mem))
-  have hsst := connChipSmallStore_meets (hp.get (n := "connChipSmallStore") (by unfold connChipSeedMod; wram_module_mem)) hssz
-  have hone := connChipOne_meets (hp.get (n := "connChipOne") (by unfold connChipSeedMod; wram_module_mem)) hsst hgeo
-  have hlnk := connChipLinked_meets (hp.get (n := "connChipLinked") (by unfold connChipSeedMod; wram_module_mem)) hkw hwl
-  have htst := lemma_11_2 (hp.get (n := "connChipTest") (by unfold connChipSeedMod; wram_module_mem)) hgeo hlnk
-  have hall := connChipTestAll_meets (hp.get (n := "connChipTestAll") (by unfold connChipSeedMod; wram_module_mem)) hone htst
-  have hrc := connChipRunCandidate_meets (hp.get (n := "connChipRunCandidate") (by unfold connChipSeedMod; wram_module_mem)) hcs hall
-  have hpr := connChipViolatorPair_meets (hp.get (n := "connChipViolatorPair") (by unfold connChipSeedMod; wram_module_mem)) hcs
-  have hsc := connChipScan_meets (hp.get (n := "connChipScan") (by unfold connChipSeedMod; wram_module_mem)) hrc hpr
-  have hssc := connChipSeedScan_meets (hp.get (n := "connChipSeedScan") (by unfold connChipSeedMod; wram_module_mem)) hsc
-  exact connChipSeed_meets (hp.get (n := "connChipSeed") (by unfold connChipSeedMod; wram_module_mem)) hchip hssc hpr
+  have hcs := copySlice_meets (w := w) (arrayMod_get harr (n := "copySlice") (by first | mem_step | simp [arrayMod]))
+  have hpre := prefixSums_meets (w := w) (arrayMod_get harr (n := "prefixSums") (by first | mem_step | simp [arrayMod]))
+  have hincCnt := MinorDecomp.Wram.incCount_meets hw (lmod hinc MinorDecomp.Wram.incMod "incCount")
+  have hincFill := MinorDecomp.Wram.incFill_meets hw (lmod hinc MinorDecomp.Wram.incMod "incFill")
+  have hincB := MinorDecomp.Wram.incBuild_meets hw (lmod hinc MinorDecomp.Wram.incMod "incBuild") hincCnt hpre hincFill
+  have hcompScan := MinorDecomp.Wram.compScan_meets (w := w) (lmod hcomp MinorDecomp.Wram.compMod "compScan")
+  have hcompB := MinorDecomp.Wram.components_meets hw (lmod hcomp MinorDecomp.Wram.compMod "components") hcompScan
+  have hmk := hgMarkEdge_meets (w := w) (lmod hhg hgOpsMod "hgMarkEdge")
+  have hcb := hgCollectBd_meets (w := w) (lmod hhg hgOpsMod "hgCollectBd")
+  have hbd := hgComputeBd_meets (lmod hhg hgOpsMod "hgComputeBd") hmk hcb
+  have hcl := hgClearMarks_meets (w := w) (lmod hhg hgOpsMod "hgClearMarks")
+  have hmi := hgMarkInternalVerts_meets (w := w) (lmod hhg hgOpsMod "hgMarkInternalVerts")
+  have hem := hgEmitBipEdge_meets (w := w) (lmod hhg hgOpsMod "hgEmitBipEdge")
+  have hic := hgInternalComps_meets hw (lmod hhg hgOpsMod "hgInternalComps") hbd hmi hem hcl hincB hcompB
+  have hsz := connChipSizes_meets (w := w) (lmod hp connChipSeedMod "connChipSizes")
+  have hlb := connChipLabels_meets (w := w) (lmod hp connChipSeedMod "connChipLabels")
+  have hcon := connChipConnected_meets hw (lmod hp connChipSeedMod "connChipConnected") hic hlb
+  have hgeo := connChipGeometry_meets (lmod hp connChipSeedMod "connChipGeometry") hbd hsz hcon
+  have hssz := connChipSmallSizes_meets (w := w) (lmod hp connChipSeedMod "connChipSmallSizes")
+  have hsst := connChipSmallStore_meets (lmod hp connChipSeedMod "connChipSmallStore") hssz
+  have hone := connChipOne_meets (lmod hp connChipSeedMod "connChipOne") hsst hgeo
+  have hlnk := connChipLinked_meets (lmod hp connChipSeedMod "connChipLinked") hkw hwl
+  have htst := lemma_11_2 (lmod hp connChipSeedMod "connChipTest") hgeo hlnk
+  have hall := connChipTestAll_meets (lmod hp connChipSeedMod "connChipTestAll") hone htst
+  have hrc := connChipRunCandidate_meets (lmod hp connChipSeedMod "connChipRunCandidate") hcs hall
+  have hpr := connChipViolatorPair_meets (lmod hp connChipSeedMod "connChipViolatorPair") hcs
+  have hsc := connChipScan_meets (lmod hp connChipSeedMod "connChipScan") hrc hpr
+  have hssc := connChipSeedScan_meets (lmod hp connChipSeedMod "connChipSeedScan") hsc
+  exact connChipSeed_meets (lmod hp connChipSeedMod "connChipSeed") hchip hssc hpr
 
 end MinorDecomp

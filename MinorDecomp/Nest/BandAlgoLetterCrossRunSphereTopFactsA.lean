@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereMainFacts
 import MinorDecomp.Nest.BandAlgoGluePiece2
 import MinorDecomp.Nest.BandAlgoLetterCrossRunCropMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) Top-Level Chords & Map Bridges (`BandAlgoLetterCrossRunSphereTopFactsA`)

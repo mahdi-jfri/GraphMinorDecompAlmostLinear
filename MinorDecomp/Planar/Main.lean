@@ -11,6 +11,7 @@ import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Leaf and Seymour (2015), Theorem 1.2 (Section 5 and derived forms)

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Sparsifier
 public import MinorDecomp.Wram.Module
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time Nagamochi–Ibaraki `k`-sparsifier on a Word RAM (Korhonen, Lemma 3.7)

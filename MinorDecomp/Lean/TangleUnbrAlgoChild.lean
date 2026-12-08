@@ -2,8 +2,9 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoCopyCaps
 public import MinorDecomp.Lean.TangleUnbrAlgoHGEnd
-import MinorDecomp.Lean.TangleUnbrAlgoChildData
+import MinorDecomp.Lean.TangleUnbrAlgoParentLabels
 import MinorDecomp.Lean.TangleUnbrAlgoCopyTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Copying the new child torso of a chipping split

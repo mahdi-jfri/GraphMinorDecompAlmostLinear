@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.WramRefineGraftSpec
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bridges from the graft forms to the graft specification

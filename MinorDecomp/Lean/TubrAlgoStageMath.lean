@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TubrAlgoMain
 public import MinorDecomp.Lean.MainLemmaSpecs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Arithmetic, Invariant Bridge, and Tank Splitting for the Main Lemma 4.7 Stage
@@ -38,12 +39,9 @@ def tubrStageC : ℕ := 64
 /-- Uniform scratch-buffer slot size `R / 64` (`R >>> 6`). -/
 def tubrStageSlot (R : ℕ) : ℕ := R / 64
 
-/-- Construct the `TubrMainIn` input bundle from a `StageIn` and scratch base address `sc`,
-assigning `q` length `x.S.capN`, `iBuf` length `2 * T + 1`, `mb` length `4`, all remaining
-scratch arrays length `R / 64`, and bump-pointer tank `[sc + 48 * sl, sc + 63 * sl)`. -/
+/-- Construct the `TubrMainIn` input bundle from a `StageIn` and scratch base address `sc`. -/
 def tubrStageMainIn (x : StageIn) (sc : ℕ) : TubrMainIn :=
   let sl := tubrStageSlot x.R
-  let T := tubrEnumT (chipH x.k) (max 2 x.k)
   { G := x.G
     L := x.L
     S0 := x.S
@@ -51,42 +49,8 @@ def tubrStageMainIn (x : StageIn) (sc : ℕ) : TubrMainIn :=
     r := 2
     hPtr := sc + 48 * sl
     tankRem := 15 * sl
-    q := List.replicate x.S.capN 0
-    l2a := List.replicate sl 0
-    edgeIds := List.replicate sl 0
-    lvBuf := List.replicate sl 0
-    nodeMap := List.replicate sl 0
-    qBuf := List.replicate sl 0
-    iBuf := List.replicate (2 * T + 1) 0
-    xBuf := List.replicate sl 0
-    vOut := List.replicate sl 0
-    bdOut := List.replicate sl 0
-    cb := List.replicate sl 0
-    mb := List.replicate 4 0
-    qb := List.replicate sl 0
-    out := List.replicate sl 0
-    keys := List.replicate sl 0
-    pVerts := List.replicate sl 0
-    pOff := List.replicate sl 0
-    pEdges := List.replicate sl 0
-    ord := List.replicate sl 0
-    tmp := List.replicate sl 0
-    cnt := List.replicate sl 0
-    vList := List.replicate sl 0
-    accBuf := List.replicate sl 0
-    off := List.replicate sl 0
-    edges := List.replicate sl 0
-    elig := List.replicate sl 0
-    nodeOut := List.replicate sl 0
-    gBdOut := List.replicate sl 0
-    touched := List.replicate sl 0
-    mapOut := List.replicate sl 0
-    cBuf := List.replicate sl 0
-    h0ToS := List.replicate sl 0
-    qArr := List.replicate sl 0
-    cBufS := List.replicate sl 0
-    vOutS := List.replicate sl 0
-    bdOutS := List.replicate sl 0 }
+    sc := sc
+    slot := sl }
 
 /-! ## Pure hypergraph and exponential domination lemmas -/
 
@@ -212,7 +176,7 @@ lemma tubrMainCost_add_le_ml47Bound (x : StageIn) (hk : 1 ≤ x.k) :
       _ ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.G.size + 1) := Nat.mul_le_mul_left _ (by wr_omega)
   calc tubrMainCost x.G.edges.card x.k 2 + 1000
       ≤ 2 * ((x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.G.size + 1)) := by wr_omega
-    _ = (2 * (x.k + 1) ^ (30 * (x.k + 1) ^ 2)) * (x.G.size + 1) := by ring
+    _ = (2 * (x.k + 1) ^ (30 * (x.k + 1) ^ 2)) * (x.G.size + 1) := (Nat.mul_assoc ..).symm
     _ ≤ ((x.k + 1) ^ 1 * (x.k + 1) ^ (30 * (x.k + 1) ^ 2)) * (x.G.size + 1) :=
         Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by simp; wr_omega))
     _ = (x.k + 1) ^ (1 + 30 * (x.k + 1) ^ 2) * (x.G.size + 1) := by rw [← pow_add]
@@ -231,13 +195,13 @@ lemma stageU_le_slot (x : StageIn) (hk : 1 ≤ x.k)
       _ ≤ (x.k + 1) ^ (4 * (x.k + 1) ^ 2) := pow_succ_mono (by wr_omega)
   have hmul : 64 * ((x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1)) ≤ x.R := by
     calc 64 * ((x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1))
-        = (64 * (x.k + 1) ^ (60 * (x.k + 1) ^ 2)) * (x.G.size + 1) := by ring
+        = (64 * (x.k + 1) ^ (60 * (x.k + 1) ^ 2)) * (x.G.size + 1) := (Nat.mul_assoc ..).symm
       _ ≤ ((x.k + 1) ^ (4 * (x.k + 1) ^ 2) * (x.k + 1) ^ (60 * (x.k + 1) ^ 2)) * (x.G.size + 1) :=
           Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ h64)
       _ = (x.k + 1) ^ (64 * (x.k + 1) ^ 2) * (x.G.size + 1) := by
-          rw [← pow_add]; congr 2; ring
-      _ ≤ x.R := by wr_omega
-  wr_omega
+          rw [← pow_add, ← Nat.add_mul]
+      _ ≤ x.R := Nat.le_trans (Nat.le_add_right _ _) hR
+  exact (Nat.le_div_iff_mul_le (by decide)).mpr (by rw [Nat.mul_comm]; exact hmul)
 
 /-- Auxiliary: `10 ^ 5 * (k + 1) ^ 2 * (‖G‖ + 1) ≤ (k + 1) ^ (20 * (k + 1) ^ 2) * (‖G‖ + 1)`. -/
 private lemma poly_le_stageU {k s : ℕ} (hk : 1 ≤ k) :
@@ -535,6 +499,18 @@ lemma tubrStageMainIn_ok {w : ℕ} {x : StageIn} {sc : ℕ}
   have h3mE_U : 3 * mE ≤ U := by wr_omega
   have h3mE1_U : 3 * mE + 1 ≤ U := by wr_omega
   have h6mE_U : 6 * mE ≤ U := by wr_omega
+  have hcapN_sl : x.S.capN ≤ sl := by wr_omega
+  have hcapV_sl : x.S.hg.capV ≤ sl := by wr_omega
+  have h12mE_sl : 12 * mE ≤ sl := by
+    have : 12 * mE ≤ 10 ^ 5 * P := by wr_omega
+    wr_omega
+  have h3mE_sl : 3 * mE ≤ sl := by wr_omega
+  have hiLen_sl : 2 * T + 1 ≤ sl := (h2T1_le.trans hr2T_U).trans hU_sl
+  have hch2_sl : chipH x.k + 1 + 1 ≤ sl := by
+    have : chipH x.k + 1 + 1 ≤ 6 * chipH x.k + 10 := by wr_omega
+    exact this.trans (h6h.trans hU_sl)
+  have hsl64 : sc + 64 * sl < 2 ^ w := by wr_omega
+  have hwSc_p : sc + 48 * sl < 2 ^ w := by wr_omega
   refine {
     hk := hk
     hnorm := hPre.2.2.1
@@ -550,48 +526,22 @@ lemma tubrStageMainIn_ok {w : ℕ} {x : StageIn} {sc : ℕ}
     capE := (Nat.add_le_add_left ((Nat.le_trans (Nat.le_add_right _ 10) hlin5).trans hU_M) _).trans hCap.eCap
     capI := (Nat.add_le_add_left ((Nat.le_trans (Nat.le_add_right _ 10) hlin2).trans hU_M) _).trans hCap.iCap
     tank := (Nat.le_trans (Nat.le_add_right _ 100) hlin1).trans (hU_sl.trans (Nat.le_mul_of_pos_left sl (by decide)))
-    hqL := List.length_replicate
-    hl2aL := (hlin12.trans hU_sl).trans_eq List.length_replicate.symm
-    heiL := (h3mE_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hlvL := (hlin12.trans hU_sl).trans_eq List.length_replicate.symm
-    hnmL := (h6mE1.trans hU_sl).trans_eq List.length_replicate.symm
-    hqbL := (h6mE1.trans hU_sl).trans_eq List.length_replicate.symm
-    hiBufL := List.length_replicate.symm.le
-    hxBufL := (hlin14.trans hU_sl).trans_eq List.length_replicate.symm
-    hvO_lc := by
-      simp only [tubrStageMainIn, List.length_replicate]
-      exact hr2T_U.trans hU_sl
-    hbO_lc := by
-      simp only [tubrStageMainIn, List.length_replicate]
-      exact hr2T_U.trans hU_sl
-    hvO_sf := (hlin12.trans hU_sl).trans_eq List.length_replicate.symm
-    hbO_sf := (hlin12.trans hU_sl).trans_eq List.length_replicate.symm
-    hcbL := (hT1_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hmbL := List.length_replicate
-    hqLcL := (hT1_U.trans hU_sl).trans_eq List.length_replicate.symm
-    houtL := (hB_T1.trans hU_sl).trans_eq List.length_replicate.symm
-    hkeysL := (hBk_mE.trans hU_sl).trans_eq List.length_replicate.symm
-    hpvL := (h3mEB.trans hU_sl).trans_eq List.length_replicate.symm
-    hpoffL := (h3mEB1.trans hU_sl).trans_eq List.length_replicate.symm
-    hpeL := (hBT_mE.trans hU_sl).trans_eq List.length_replicate.symm
-    hordL := (h3mEB.trans hU_sl).trans_eq List.length_replicate.symm
-    htmpL := (h3mEB.trans hU_sl).trans_eq List.length_replicate.symm
-    hcntL := (hlin9.trans hU_sl).trans_eq List.length_replicate.symm
-    hvlL := (hvl_U.trans hU_sl).trans_eq List.length_replicate.symm
-    haccL := (h3mE_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hoffL := (h3mE1_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hedgesL := (h3mE_U.trans hU_sl).trans_eq List.length_replicate.symm
-    heligL := (h3mE_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hnoL := (h3mE_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hgbdL := (hlin11.trans hU_sl).trans_eq List.length_replicate.symm
-    htcL := ((Nat.le_trans (Nat.le_add_right _ 10) hlin10).trans hU_sl).trans_eq List.length_replicate.symm
-    hmoL := (hmo_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hcBufL := (hmax2T_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hh0ToSL := (h6mE_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hqArrL := (h6mE_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hcBufSL := (hmax2T_U.trans hU_sl).trans_eq List.length_replicate.symm
-    hvOSL := (hlin11.trans hU_sl).trans_eq List.length_replicate.symm
-    hbOSL := (hlin11.trans hU_sl).trans_eq List.length_replicate.symm
+    h17 := Nat.le_trans (by decide) h100_sl
+    hcapN_sl := hcapN_sl
+    hcapV_sl := hcapV_sl
+    hiLen_sl := hiLen_sl
+    hvO_lc := hr2T_U.trans hU_sl
+    hxBufL := hlin14.trans hU_sl
+    hnmL := h6mE1.trans hU_sl
+    houtL := hB_T1.trans hU_sl
+    hkeysL := hBk_mE.trans hU_sl
+    hpoffL := h3mEB1.trans hU_sl
+    hpeL := hBT_mE.trans hU_sl
+    hcntL := hlin9.trans hU_sl
+    hvlL := hvl_U.trans hU_sl
+    htcL := (Nat.le_trans (Nat.le_add_right _ 10) hlin10).trans hU_sl
+    hmoL := hmo_U.trans hU_sl
+    wSc := hwSc_p
     wTank := hwTank_p
     wN := hwN_p
     wTE := hwTE_p
@@ -614,13 +564,9 @@ lemma tubrStageMainIn_ok {w : ℕ} {x : StageIn} {sc : ℕ}
     wH6 := lt_of_le_of_lt h6h (lt_trans (Nat.lt_add_of_pos_right (by decide)) hU_lt)
     wTankSz := lt_of_le_of_lt hlin13 (lt_trans (Nat.lt_add_of_pos_right (by decide)) hU_lt)
     wSZ := lt_of_le_of_lt hlin4 (lt_trans (Nat.lt_add_of_pos_right (by decide)) hU_lt)
-    wIBuf := by
-      simp only [tubrStageMainIn, List.length_replicate]
-      exact lt_of_le_of_lt (Nat.add_le_add_right (h2T1_le.trans hr2T_U) 2)
-        (lt_of_le_of_lt (Nat.add_le_add_left (by decide) U) hU_lt)
-    wOut := by
-      simp only [tubrStageMainIn, List.length_replicate]
-      exact hwOut_p
+    wIBuf := lt_of_le_of_lt (Nat.add_le_add_right (h2T1_le.trans hr2T_U) 2)
+      (lt_of_le_of_lt (Nat.add_le_add_left (by decide) U) hU_lt)
+    wOut := hwOut_p
     wRT := lt_of_le_of_lt (Nat.add_le_add_right hvl_U 2)
       (lt_of_le_of_lt (Nat.add_le_add_left (by decide) U) hU_lt)
     wM := lt_of_le_of_lt (Nat.add_le_add_right h3mEB 2)
@@ -718,78 +664,31 @@ lemma tank_to_list {h n m : ℕ} (hnm : m ≤ n) :
     _ ≤ Assn.list h (List.replicate m 0) * Assn.gc :=
         Assn.mul_le_mul_of_le le_rfl ((Assn.noDebt_tank _ _).mul Assn.noDebt_gc)
 
-/-- Extract 1 zero word from a tank of size `n ≥ 1`. -/
-private lemma tank_to_one {h n : ℕ} (hn : 1 ≤ n) :
-    Assn.tank h n ≤ (h ↦ 0) * Assn.gc := by
-  have h1 := tank_to_list (h := h) hn
-  simpa [List.replicate, Assn.list] using h1
+/-- Extract an uninitialized block of length `m ≤ n` from a tank of size `n`. -/
+lemma tank_to_block {h n m : ℕ} (hnm : m ≤ n) :
+    Assn.tank h n ≤ Assn.block h m * Assn.gc :=
+  (tank_to_list hnm).trans (Assn.mul_le_mul_of_le (Assn.list_le_block List.length_replicate) le_rfl)
 
-/-- Extract 2 zero words from a tank of size `n ≥ 2`. -/
-private lemma tank_to_two {h n : ℕ} (hn : 2 ≤ n) :
-    Assn.tank h n ≤ ((h ↦ 0) * (h + 1 ↦ 0)) * Assn.gc := by
-  have h1 := tank_to_list (h := h) hn
-  simpa [List.replicate, Assn.list, mul_assoc] using h1
-
-/-- Extract 3 zero words from a tank of size `n ≥ 3`. -/
-private lemma tank_to_three {h n : ℕ} (hn : 3 ≤ n) :
-    Assn.tank h n ≤ (((h ↦ 0) * (h + 1 ↦ 0)) * (h + 2 ↦ 0)) * Assn.gc := by
-  have h1 := tank_to_list (h := h) hn
-  simpa [List.replicate, Assn.list, mul_assoc, Nat.add_assoc] using h1
-
-/-- Left-associated induction step for peeling one slot off a tank. -/
-private lemma tank_peel_right {h m sl : ℕ} {P Q : Assn}
-    (hP : Assn.tank h m ≤ P * Assn.gc)
-    (hQ : Assn.tank (h + m) sl ≤ Q * Assn.gc) :
-    Assn.tank h (m + sl) ≤ (P * Q) * Assn.gc := by
+/-- Combine two tank-to-assertion splits on adjacent chunks. -/
+private lemma tank_combine {h a b : ℕ} {P Q : Assn}
+    (hP : Assn.tank h a ≤ P * Assn.gc) (hQ : Assn.tank (h + a) b ≤ Q * Assn.gc) :
+    Assn.tank h (a + b) ≤ (P * Q) * Assn.gc := by
   rw [tank_split_add]
-  calc Assn.tank h m * Assn.tank (h + m) sl
+  calc Assn.tank h a * Assn.tank (h + a) b
       ≤ (P * Assn.gc) * (Q * Assn.gc) := Assn.mul_le_mul_of_le hP hQ
     _ = (P * Q) * (Assn.gc * Assn.gc) := by ac_rfl
     _ ≤ (P * Q) * Assn.gc := Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_gc.mul Assn.noDebt_gc)
 
-/-- Peel a 2-word cell pair while keeping left-associativity `((P * (a ↦ 0)) * (a + 1 ↦ 0))`. -/
-private lemma tank_peel_two {h m sl : ℕ} {P : Assn} (hsl : 2 ≤ sl)
-    (hP : Assn.tank h m ≤ P * Assn.gc) :
-    Assn.tank h (m + sl) ≤ ((P * (h + m ↦ 0)) * (h + m + 1 ↦ 0)) * Assn.gc := by
-  have h1 := tank_peel_right hP (tank_to_two (h := h + m) hsl)
-  simpa only [mul_assoc] using h1
-
-/-- Peel a 3-word cell triple while keeping left-associativity. -/
-private lemma tank_peel_three {h m sl : ℕ} {P : Assn} (hsl : 3 ≤ sl)
-    (hP : Assn.tank h m ≤ P * Assn.gc) :
-    Assn.tank h (m + sl) ≤ (((P * (h + m ↦ 0)) * (h + m + 1 ↦ 0)) * (h + m + 2 ↦ 0)) * Assn.gc := by
-  have h1 := tank_peel_right hP (tank_to_three (h := h + m) hsl)
-  simpa only [mul_assoc] using h1
-
 /-- Slice the stage scratch tank `Assn.tank sc x.R` into the bump-pointer tank
-`Assn.tank (sc + 48 * sl) (15 * sl)` plus `tubrMainScrAssn` on the 48 uniform slots
-`sc, sc + sl, …, sc + 47 * sl` (with `emP` placed in slot 7 and `iP .. qLcP` in slots 8..16 so
-that the factors of `tubrMainScrAssn` match slots `0, 1, …, 47` in order). -/
+`Assn.tank I.hPtr I.tankRem` plus the unified 48-slot scratch `tubrMainScr`. -/
 lemma tank_split_tubrMain (x : StageIn) (sc : ℕ) (hk : 1 ≤ x.k)
     (hR : ml47Bound tubrStageC x + tubrStageC * (x.S.capSum + 1) ≤ x.R) :
-    let sl := tubrStageSlot x.R
     let I := tubrStageMainIn x sc
     Assn.tank sc x.R ≤
       Assn.tank I.hPtr I.tankRem *
-      tubrMainScrAssn
-        sc (sc + 1 * sl) (sc + 2 * sl) (sc + 3 * sl) (sc + 4 * sl) (sc + 5 * sl) (sc + 6 * sl)
-        (sc + 8 * sl) (sc + 9 * sl) (sc + 10 * sl) (sc + 11 * sl) (sc + 12 * sl) (sc + 13 * sl)
-        (sc + 14 * sl) (sc + 15 * sl) (sc + 16 * sl) (sc + 7 * sl) (sc + 17 * sl) (sc + 18 * sl)
-        (sc + 19 * sl) (sc + 20 * sl) (sc + 21 * sl) (sc + 22 * sl) (sc + 23 * sl)
-        (sc + 24 * sl) (sc + 25 * sl) (sc + 26 * sl) (sc + 27 * sl) (sc + 28 * sl) (sc + 29 * sl)
-        (sc + 30 * sl) (sc + 31 * sl) (sc + 32 * sl) (sc + 33 * sl)
-        (sc + 34 * sl) (sc + 35 * sl) (sc + 36 * sl) (sc + 37 * sl) (sc + 38 * sl) (sc + 39 * sl)
-        (sc + 40 * sl)
-        (sc + 41 * sl) (sc + 42 * sl) (sc + 43 * sl) (sc + 44 * sl) (sc + 45 * sl) (sc + 46 * sl)
-        (sc + 47 * sl)
-        I.S0.hg.capV I.G.edges.card I.k
-        I.q I.l2a I.edgeIds I.lvBuf I.nodeMap I.qBuf
-        I.iBuf I.xBuf I.vOut I.bdOut I.cb I.mb I.qb I.out
-        I.keys I.pVerts I.pOff I.pEdges I.ord I.tmp I.cnt I.vList I.accBuf I.off I.edges I.elig
-        I.nodeOut I.gBdOut I.touched I.mapOut I.cBuf I.h0ToS I.qArr I.cBufS I.vOutS I.bdOutS
-        0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 *
-      Assn.gc := by
-  intro sl I
+      tubrMainScr I.sc I.slot I.S0.hg.capV I.G.edges.card I.k * Assn.gc := by
+  intro I
+  wr_set sl := tubrStageSlot x.R
   wr_set U := (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1)
   have hU_sl : U ≤ sl := stageU_le_slot x hk hR
   have hsl_64 : 64 * sl ≤ x.R := by dsimp [sl, tubrStageSlot]; wr_omega
@@ -799,228 +698,83 @@ lemma tank_split_tubrMain (x : StageIn) (sc : ℕ) (hk : 1 ≤ x.k)
       x.S.capSum := rfl
   have hmE_le : x.G.edges.card ≤ x.G.size := x.G.edges_card_le_size
   have hpoly : 10 ^ 5 * (x.k + 1) ^ 2 * (x.G.size + 1) ≤ U := poly_le_stageU hk
-  have hST : chipS x.k + max 2 x.k * (2 * tubrEnumT (chipH x.k) (max 2 x.k) + 1) + 100 ≤ U :=
-    chipS_T_le_stageU hk
-  have hcapN : x.S.capN ≤ sl := by wr_omega
   have hcapV : x.S.hg.capV ≤ sl := by wr_omega
   have h12mE : 12 * x.G.edges.card ≤ sl := by
     have : 12 * x.G.edges.card ≤ 10 ^ 5 * (x.k + 1) ^ 2 * (x.G.size + 1) :=
       Nat.mul_le_mul (by wr_nlinarith only [hk]) (by wr_omega)
     wr_omega
   have h3mE : 3 * x.G.edges.card ≤ sl := by wr_omega
-  have hiBuf : 2 * tubrEnumT (chipH x.k) (max 2 x.k) + 1 ≤ sl := by
-    have : 2 * tubrEnumT (chipH x.k) (max 2 x.k) + 1 ≤
-        max 2 x.k * (2 * tubrEnumT (chipH x.k) (max 2 x.k) + 1) :=
-      Nat.le_mul_of_pos_left _ (by wr_omega)
-    wr_omega
-  have hch2 : chipH x.k + 1 + 1 ≤ sl := by
-    have hsq : 4 ≤ (x.k + 1) ^ 2 := four_le_sq_succ hk
+  have hch2 : chipH x.k + 2 ≤ sl := by
     have h1 := chipH_add_two_le_pow hk
     have h2 : (x.k + 1) ^ (2 * (x.k + 1)) ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) :=
       pow_succ_mono (by wr_nlinarith only [hk])
     have h3 : (x.k + 1) ^ (60 * (x.k + 1) ^ 2) ≤ U := Nat.le_mul_of_pos_right _ (by wr_omega)
     wr_omega
-  have hsl4 : 4 ≤ sl := by wr_omega
-  have hsl3 : 3 ≤ sl := by wr_omega
-  have hsl2 : 2 ≤ sl := by wr_omega
-  have hsl1 : 1 ≤ sl := by wr_omega
-  -- Peel slots 0 through 47 sequentially into left-associated `tubrMainScrAssn`
-  have s0 : Assn.tank sc (1 * sl) ≤ Assn.list sc I.q * Assn.gc := by
-    simpa only [one_mul, I, tubrStageMainIn] using tank_to_list (h := sc) hcapN
-  have s1 : Assn.tank sc (2 * sl) ≤
-      (Assn.list sc I.q * Assn.list (sc + 1 * sl) I.l2a) * Assn.gc := by
-    rw [show 2 * sl = 1 * sl + sl by ring]
-    exact tank_peel_right s0 (tank_to_list (h := sc + 1 * sl) le_rfl)
-  have s2 : Assn.tank sc (3 * sl) ≤
-      (Assn.list sc I.q * Assn.list (sc + 1 * sl) I.l2a * Assn.list (sc + 2 * sl) I.edgeIds) *
-        Assn.gc := by
-    rw [show 3 * sl = 2 * sl + sl by ring]
-    exact tank_peel_right s1 (tank_to_list (h := sc + 2 * sl) le_rfl)
-  have s3 := tank_peel_right s2 (tank_to_list (h := sc + 3 * sl) (m := sl) le_rfl)
-  rw [show 3 * sl + sl = 4 * sl by ring] at s3
-  have s4 := tank_peel_right s3 (tank_to_list (h := sc + 4 * sl) hcapV)
-  rw [show 4 * sl + sl = 5 * sl by ring] at s4
-  have s5 := tank_peel_right s4 (tank_to_list (h := sc + 5 * sl) (m := sl) le_rfl)
-  rw [show 5 * sl + sl = 6 * sl by ring] at s5
-  have s6 := tank_peel_right s5 (tank_to_list (h := sc + 6 * sl) (m := sl) le_rfl)
-  rw [show 6 * sl + sl = 7 * sl by ring] at s6
-  have s7 := tank_peel_right s6 (tank_to_list (h := sc + 7 * sl) h12mE)
-  rw [show 7 * sl + sl = 8 * sl by ring] at s7
-  have s8 := tank_peel_right s7 (tank_to_list (h := sc + 8 * sl) hiBuf)
-  rw [show 8 * sl + sl = 9 * sl by ring] at s8
-  have s9 := tank_peel_right s8 (tank_to_list (h := sc + 9 * sl) (m := sl) le_rfl)
-  rw [show 9 * sl + sl = 10 * sl by ring] at s9
-  have s10 := tank_peel_right s9 (tank_to_list (h := sc + 10 * sl) (m := sl) le_rfl)
-  rw [show 10 * sl + sl = 11 * sl by ring] at s10
-  have s11 := tank_peel_right s10 (tank_to_list (h := sc + 11 * sl) (m := sl) le_rfl)
-  rw [show 11 * sl + sl = 12 * sl by ring] at s11
-  have s12 := tank_peel_two hsl2 s11
-  rw [show 12 * sl + sl = 13 * sl by ring] at s12
-  have s13 := tank_peel_right s12 (tank_to_list (h := sc + 13 * sl) (m := sl) le_rfl)
-  rw [show 13 * sl + sl = 14 * sl by ring] at s13
-  have s14 := tank_peel_right s13 (tank_to_list (h := sc + 14 * sl) hch2)
-  rw [show 14 * sl + sl = 15 * sl by ring] at s14
-  have s15 := tank_peel_right s14 (tank_to_list (h := sc + 15 * sl) hsl4)
-  rw [show 15 * sl + sl = 16 * sl by ring] at s15
-  have s16 := tank_peel_right s15 (tank_to_list (h := sc + 16 * sl) (m := sl) le_rfl)
-  rw [show 16 * sl + sl = 17 * sl by ring] at s16
-  have s17 := tank_peel_right s16 (tank_to_list (h := sc + 17 * sl) (m := sl) le_rfl)
-  rw [show 17 * sl + sl = 18 * sl by ring] at s17
-  have s18 := tank_peel_right s17 (tank_to_one (h := sc + 18 * sl) hsl1)
-  rw [show 18 * sl + sl = 19 * sl by ring] at s18
-  have s19 := tank_peel_right s18 (tank_to_list (h := sc + 19 * sl) (m := sl) le_rfl)
-  rw [show 19 * sl + sl = 20 * sl by ring] at s19
-  have s20 := tank_peel_right s19 (tank_to_list (h := sc + 20 * sl) (m := sl) le_rfl)
-  rw [show 20 * sl + sl = 21 * sl by ring] at s20
-  have s21 := tank_peel_right s20 (tank_to_list (h := sc + 21 * sl) (m := sl) le_rfl)
-  rw [show 21 * sl + sl = 22 * sl by ring] at s21
-  have s22 := tank_peel_right s21 (tank_to_list (h := sc + 22 * sl) (m := sl) le_rfl)
-  rw [show 22 * sl + sl = 23 * sl by ring] at s22
-  have s23 := tank_peel_two hsl2 s22
-  rw [show 23 * sl + sl = 24 * sl by ring] at s23
-  have s24 := tank_peel_right s23 (tank_to_list (h := sc + 24 * sl) (m := sl) le_rfl)
-  rw [show 24 * sl + sl = 25 * sl by ring] at s24
-  have s25 := tank_peel_right s24 (tank_to_list (h := sc + 25 * sl) (m := sl) le_rfl)
-  rw [show 25 * sl + sl = 26 * sl by ring] at s25
-  have s26 := tank_peel_right s25 (tank_to_list (h := sc + 26 * sl) (m := sl) le_rfl)
-  rw [show 26 * sl + sl = 27 * sl by ring] at s26
-  have s27 := tank_peel_right s26 (tank_to_list (h := sc + 27 * sl) h3mE)
-  rw [show 27 * sl + sl = 28 * sl by ring] at s27
-  have s28 := tank_peel_right s27 (tank_to_list (h := sc + 28 * sl) (m := sl) le_rfl)
-  rw [show 28 * sl + sl = 29 * sl by ring] at s28
-  have s29 := tank_peel_right s28 (tank_to_list (h := sc + 29 * sl) (m := sl) le_rfl)
-  rw [show 29 * sl + sl = 30 * sl by ring] at s29
-  have s30 := tank_peel_right s29 (tank_to_list (h := sc + 30 * sl) (m := sl) le_rfl)
-  rw [show 30 * sl + sl = 31 * sl by ring] at s30
-  have s31 := tank_peel_right s30 (tank_to_list (h := sc + 31 * sl) (m := sl) le_rfl)
-  rw [show 31 * sl + sl = 32 * sl by ring] at s31
-  have s32 := tank_peel_two hsl2 s31
-  rw [show 32 * sl + sl = 33 * sl by ring] at s32
-  have s33 := tank_peel_right s32 (tank_to_list (h := sc + 33 * sl) (m := sl) le_rfl)
-  rw [show 33 * sl + sl = 34 * sl by ring] at s33
-  have s34 := tank_peel_right s33 (tank_to_list (h := sc + 34 * sl) (m := sl) le_rfl)
-  rw [show 34 * sl + sl = 35 * sl by ring] at s34
-  have s35 := tank_peel_right s34 (tank_to_list (h := sc + 35 * sl) (m := sl) le_rfl)
-  rw [show 35 * sl + sl = 36 * sl by ring] at s35
-  have s36 := tank_peel_right s35 (tank_to_list (h := sc + 36 * sl) (m := sl) le_rfl)
-  rw [show 36 * sl + sl = 37 * sl by ring] at s36
-  have s37 := tank_peel_right s36 (tank_to_list (h := sc + 37 * sl) (m := sl) le_rfl)
-  rw [show 37 * sl + sl = 38 * sl by ring] at s37
-  have s38 := tank_peel_two hsl2 s37
-  rw [show 38 * sl + sl = 39 * sl by ring] at s38
-  have s39 := tank_peel_two hsl2 s38
-  rw [show 39 * sl + sl = 40 * sl by ring] at s39
-  have s40 := tank_peel_two hsl2 s39
-  rw [show 40 * sl + sl = 41 * sl by ring] at s40
-  have s41 := tank_peel_right s40 (tank_to_list (h := sc + 41 * sl) (m := sl) le_rfl)
-  rw [show 41 * sl + sl = 42 * sl by ring] at s41
-  have s42 := tank_peel_three hsl3 s41
-  rw [show 42 * sl + sl = 43 * sl by ring] at s42
-  have s43 := tank_peel_right s42 (tank_to_list (h := sc + 43 * sl) (m := sl) le_rfl)
-  rw [show 43 * sl + sl = 44 * sl by ring] at s43
-  have s44 := tank_peel_right s43 (tank_to_list (h := sc + 44 * sl) (m := sl) le_rfl)
-  rw [show 44 * sl + sl = 45 * sl by ring] at s44
-  have s45 := tank_peel_right s44 (tank_to_list (h := sc + 45 * sl) (m := sl) le_rfl)
-  rw [show 45 * sl + sl = 46 * sl by ring] at s45
-  have s46 := tank_peel_right s45 (tank_to_list (h := sc + 46 * sl) (m := sl) le_rfl)
-  rw [show 46 * sl + sl = 47 * sl by ring] at s46
-  have s47 := tank_peel_right s46 (tank_to_list (h := sc + 47 * sl) (m := sl) le_rfl)
-  rw [show 47 * sl + sl = 48 * sl by ring] at s47
-  -- Now split `x.R = 48 * sl + 15 * sl + (x.R - 63 * sl)`
+  -- Split 48*sl into slots 0, 1, 2, 3 (each sl), slots 4..8 (5*sl), and slots 9..47 (39*sl)
+  have hs0 : Assn.tank sc sl ≤ Assn.list sc (List.replicate x.S.hg.capV 0) * Assn.gc :=
+    tank_to_list hcapV
+  have hs1 : Assn.tank (sc + 1 * sl) sl ≤
+      Assn.list (sc + 1 * sl) (List.replicate (12 * x.G.edges.card) 0) * Assn.gc :=
+    tank_to_list h12mE
+  have hs2 : Assn.tank (sc + 2 * sl) sl ≤
+      Assn.list (sc + 2 * sl) (List.replicate (chipH x.k + 2) 0) * Assn.gc :=
+    tank_to_list hch2
+  have hs3 : Assn.tank (sc + 3 * sl) sl ≤
+      Assn.list (sc + 3 * sl) (List.replicate (3 * x.G.edges.card) 0) * Assn.gc :=
+    tank_to_list h3mE
+  have hs48 : Assn.tank (sc + 4 * sl) (5 * sl) ≤ Assn.block (sc + 4 * sl) (5 * sl) * Assn.gc :=
+    tank_to_block le_rfl
+  have hs947 : Assn.tank (sc + 9 * sl) (39 * sl) ≤ Assn.block (sc + 9 * sl) (39 * sl) * Assn.gc :=
+    tank_to_block le_rfl
+  have hc01 : Assn.tank sc (2 * sl) ≤
+      (Assn.list sc (List.replicate x.S.hg.capV 0) *
+       Assn.list (sc + 1 * sl) (List.replicate (12 * x.G.edges.card) 0)) * Assn.gc := by
+    rw [show 2 * sl = sl + sl by wr_omega]
+    exact tank_combine hs0 (by rwa [show sc + sl = sc + 1 * sl by wr_omega])
+  have hc02 : Assn.tank sc (3 * sl) ≤
+      ((Assn.list sc (List.replicate x.S.hg.capV 0) *
+        Assn.list (sc + 1 * sl) (List.replicate (12 * x.G.edges.card) 0)) *
+       Assn.list (sc + 2 * sl) (List.replicate (chipH x.k + 2) 0)) * Assn.gc := by
+    rw [show 3 * sl = 2 * sl + sl by wr_omega]
+    exact tank_combine hc01 hs2
+  have hc03 : Assn.tank sc (4 * sl) ≤
+      (((Assn.list sc (List.replicate x.S.hg.capV 0) *
+         Assn.list (sc + 1 * sl) (List.replicate (12 * x.G.edges.card) 0)) *
+        Assn.list (sc + 2 * sl) (List.replicate (chipH x.k + 2) 0)) *
+       Assn.list (sc + 3 * sl) (List.replicate (3 * x.G.edges.card) 0)) * Assn.gc := by
+    rw [show 4 * sl = 3 * sl + sl by wr_omega]
+    exact tank_combine hc02 hs3
+  have hc08 : Assn.tank sc (9 * sl) ≤
+      ((((Assn.list sc (List.replicate x.S.hg.capV 0) *
+          Assn.list (sc + 1 * sl) (List.replicate (12 * x.G.edges.card) 0)) *
+         Assn.list (sc + 2 * sl) (List.replicate (chipH x.k + 2) 0)) *
+        Assn.list (sc + 3 * sl) (List.replicate (3 * x.G.edges.card) 0)) *
+       Assn.block (sc + 4 * sl) (5 * sl)) * Assn.gc := by
+    rw [show 9 * sl = 4 * sl + 5 * sl by wr_omega]
+    exact tank_combine hc03 hs48
+  have h48 : Assn.tank sc (48 * sl) ≤
+      tubrMainScr I.sc I.slot I.S0.hg.capV I.G.edges.card I.k * Assn.gc := by
+    have hc := tank_combine hc08 hs947
+    rw [show 9 * sl + 39 * sl = 48 * sl by wr_omega] at hc
+    have heq :
+        ((((Assn.list sc (List.replicate x.S.hg.capV 0) *
+            Assn.list (sc + 1 * sl) (List.replicate (12 * x.G.edges.card) 0)) *
+           Assn.list (sc + 2 * sl) (List.replicate (chipH x.k + 2) 0)) *
+          Assn.list (sc + 3 * sl) (List.replicate (3 * x.G.edges.card) 0)) *
+         Assn.block (sc + 4 * sl) (5 * sl)) *
+        Assn.block (sc + 9 * sl) (39 * sl) =
+        tubrMainScr I.sc I.slot I.S0.hg.capV I.G.edges.card I.k := by
+      dsimp only [I, tubrStageMainIn, tubrMainScr, tubrSweepScr, tubrWorkAssn]; ac_rfl
+    rwa [heq] at hc
   have hRsplit : x.R = 48 * sl + (15 * sl + (x.R - 63 * sl)) := by wr_omega
   conv_lhs => rw [hRsplit, tank_split_add, tank_split_add]
-  have hscr : Assn.tank sc (48 * sl) ≤
-      tubrMainScrAssn
-        sc (sc + 1 * sl) (sc + 2 * sl) (sc + 3 * sl) (sc + 4 * sl) (sc + 5 * sl) (sc + 6 * sl)
-        (sc + 8 * sl) (sc + 9 * sl) (sc + 10 * sl) (sc + 11 * sl) (sc + 12 * sl) (sc + 13 * sl)
-        (sc + 14 * sl) (sc + 15 * sl) (sc + 16 * sl) (sc + 7 * sl) (sc + 17 * sl) (sc + 18 * sl)
-        (sc + 19 * sl) (sc + 20 * sl) (sc + 21 * sl) (sc + 22 * sl) (sc + 23 * sl)
-        (sc + 24 * sl) (sc + 25 * sl) (sc + 26 * sl) (sc + 27 * sl) (sc + 28 * sl) (sc + 29 * sl)
-        (sc + 30 * sl) (sc + 31 * sl) (sc + 32 * sl) (sc + 33 * sl)
-        (sc + 34 * sl) (sc + 35 * sl) (sc + 36 * sl) (sc + 37 * sl) (sc + 38 * sl) (sc + 39 * sl)
-        (sc + 40 * sl)
-        (sc + 41 * sl) (sc + 42 * sl) (sc + 43 * sl) (sc + 44 * sl) (sc + 45 * sl) (sc + 46 * sl)
-        (sc + 47 * sl)
-        I.S0.hg.capV I.G.edges.card I.k
-        I.q I.l2a I.edgeIds I.lvBuf I.nodeMap I.qBuf
-        I.iBuf I.xBuf I.vOut I.bdOut I.cb I.mb I.qb I.out
-        I.keys I.pVerts I.pOff I.pEdges I.ord I.tmp I.cnt I.vList I.accBuf I.off I.edges I.elig
-        I.nodeOut I.gBdOut I.touched I.mapOut I.cBuf I.h0ToS I.qArr I.cBufS I.vOutS I.bdOutS
-        0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 *
-      Assn.gc := by
-    exact s47
   calc Assn.tank sc (48 * sl) * (Assn.tank (sc + 48 * sl) (15 * sl) *
           Assn.tank (sc + 48 * sl + 15 * sl) (x.R - 63 * sl))
-      ≤ (tubrMainScrAssn
-          sc (sc + 1 * sl) (sc + 2 * sl) (sc + 3 * sl) (sc + 4 * sl) (sc + 5 * sl) (sc + 6 * sl)
-          (sc + 8 * sl) (sc + 9 * sl) (sc + 10 * sl) (sc + 11 * sl) (sc + 12 * sl) (sc + 13 * sl)
-          (sc + 14 * sl) (sc + 15 * sl) (sc + 16 * sl) (sc + 7 * sl) (sc + 17 * sl) (sc + 18 * sl)
-          (sc + 19 * sl) (sc + 20 * sl) (sc + 21 * sl) (sc + 22 * sl) (sc + 23 * sl)
-          (sc + 24 * sl) (sc + 25 * sl) (sc + 26 * sl) (sc + 27 * sl) (sc + 28 * sl) (sc + 29 * sl)
-          (sc + 30 * sl) (sc + 31 * sl) (sc + 32 * sl) (sc + 33 * sl)
-          (sc + 34 * sl) (sc + 35 * sl) (sc + 36 * sl) (sc + 37 * sl) (sc + 38 * sl) (sc + 39 * sl)
-          (sc + 40 * sl)
-          (sc + 41 * sl) (sc + 42 * sl) (sc + 43 * sl) (sc + 44 * sl) (sc + 45 * sl) (sc + 46 * sl)
-          (sc + 47 * sl)
-          x.S.hg.capV x.G.edges.card x.k
-          I.q I.l2a I.edgeIds I.lvBuf I.nodeMap I.qBuf
-          I.iBuf I.xBuf I.vOut I.bdOut I.cb I.mb I.qb I.out
-          I.keys I.pVerts I.pOff I.pEdges I.ord I.tmp I.cnt I.vList I.accBuf I.off I.edges I.elig
-          I.nodeOut I.gBdOut I.touched I.mapOut I.cBuf I.h0ToS I.qArr I.cBufS I.vOutS I.bdOutS
-          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 * Assn.gc) *
+      ≤ (tubrMainScr I.sc I.slot I.S0.hg.capV I.G.edges.card I.k * Assn.gc) *
         (Assn.tank I.hPtr I.tankRem * Assn.gc) :=
-        Assn.mul_le_mul_of_le hscr
-          (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_tank _ _))
+        Assn.mul_le_mul_of_le h48 (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_tank _ _))
     _ = Assn.tank I.hPtr I.tankRem *
-        tubrMainScrAssn
-          sc (sc + 1 * sl) (sc + 2 * sl) (sc + 3 * sl) (sc + 4 * sl) (sc + 5 * sl) (sc + 6 * sl)
-          (sc + 8 * sl) (sc + 9 * sl) (sc + 10 * sl) (sc + 11 * sl) (sc + 12 * sl) (sc + 13 * sl)
-          (sc + 14 * sl) (sc + 15 * sl) (sc + 16 * sl) (sc + 7 * sl) (sc + 17 * sl) (sc + 18 * sl)
-          (sc + 19 * sl) (sc + 20 * sl) (sc + 21 * sl) (sc + 22 * sl) (sc + 23 * sl)
-          (sc + 24 * sl) (sc + 25 * sl) (sc + 26 * sl) (sc + 27 * sl) (sc + 28 * sl) (sc + 29 * sl)
-          (sc + 30 * sl) (sc + 31 * sl) (sc + 32 * sl) (sc + 33 * sl)
-          (sc + 34 * sl) (sc + 35 * sl) (sc + 36 * sl) (sc + 37 * sl) (sc + 38 * sl) (sc + 39 * sl)
-          (sc + 40 * sl)
-          (sc + 41 * sl) (sc + 42 * sl) (sc + 43 * sl) (sc + 44 * sl) (sc + 45 * sl) (sc + 46 * sl)
-          (sc + 47 * sl)
-          x.S.hg.capV x.G.edges.card x.k
-          I.q I.l2a I.edgeIds I.lvBuf I.nodeMap I.qBuf
-          I.iBuf I.xBuf I.vOut I.bdOut I.cb I.mb I.qb I.out
-          I.keys I.pVerts I.pOff I.pEdges I.ord I.tmp I.cnt I.vList I.accBuf I.off I.edges I.elig
-          I.nodeOut I.gBdOut I.touched I.mapOut I.cBuf I.h0ToS I.qArr I.cBufS I.vOutS I.bdOutS
-          0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 * (Assn.gc * Assn.gc) := by ac_rfl
+        tubrMainScr I.sc I.slot I.S0.hg.capV I.G.edges.card I.k * (Assn.gc * Assn.gc) := by ac_rfl
     _ ≤ _ := Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_gc.mul Assn.noDebt_gc)
-
-/-- All scratch arrays and scalar cells of `tubrMainScrAssn` have no credit debt and can be
-discarded into `Assn.gc` after `tubrMain` returns. -/
-lemma tubrMainScrAssn_le_gc
-    (qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
-     iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
-     keysP pVertsP pOffP pEdgesP mPosP
-     ordP tmpP cntP usedP vListP accBufP offP edgesP npP eligP
-     nodeOutP gBdOutP tcP moP ohP o2P om2P
-     cBufP resP h0ToSP qArrP cBufSP vOutSP bdOutSP : ℕ)
-    (capV_S mE k : ℕ)
-    (q l2a edgeIds lvBuf nodeMap qBuf
-     iBuf xBuf vOut bdOut cb mb qb out
-     keys pVerts pOff pEdges
-     ord tmp cnt vList accBuf off edges elig
-     nodeOut gBdOut touched mapOut
-     cBuf h0ToS qArr cBufS vOutS bdOutS : List ℕ)
-    (a0 a1 z m0 m1 n0 n1 r0 r1 r2 b0 b1 c0 c1 d0 d1 : ℕ) :
-    tubrMainScrAssn qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
-      iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
-      keysP pVertsP pOffP pEdgesP mPosP
-      ordP tmpP cntP usedP vListP accBufP offP edgesP npP eligP
-      nodeOutP gBdOutP tcP moP ohP o2P om2P
-      cBufP resP h0ToSP qArrP cBufSP vOutSP bdOutSP capV_S mE k
-      q l2a edgeIds lvBuf nodeMap qBuf
-      iBuf xBuf vOut bdOut cb mb qb out
-      keys pVerts pOff pEdges ord tmp cnt vList accBuf off edges elig
-      nodeOut gBdOut touched mapOut cBuf h0ToS qArr cBufS vOutS bdOutS
-      a0 a1 z m0 m1 n0 n1 r0 r1 r2 b0 b1 c0 c1 d0 d1 ≤ Assn.gc := by
-  refine Assn.NoDebt.le_gc ?_
-  unfold tubrMainScrAssn
-  repeat (first | apply Assn.NoDebt.mul | apply Assn.noDebt_list | apply Assn.noDebt_pointsTo)
 
 end MinorDecomp

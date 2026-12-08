@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Crooked.GridAug
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Arm trimming, segment decomposition, and cap laminarity (Lemma 12.1)

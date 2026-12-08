@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDSplitFinish
 public import MinorDecomp.Lean.TangleUnbrAlgoSplitLabels
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stored chipping split with its local edge-label update

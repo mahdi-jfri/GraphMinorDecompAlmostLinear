@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildPeelMath
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Peel-1 Intermediate Data for 2-Cut Sphere Peeling (`L107ChildPeelStep1`)

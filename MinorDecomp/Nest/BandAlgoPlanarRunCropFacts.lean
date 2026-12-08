@@ -10,6 +10,7 @@ import all MinorDecomp.Nest.InnerCropRing
 import all MinorDecomp.Nest.Lemma107PlanarData
 import all MinorDecomp.Nest.BandAlgoPlanarCertStrip
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (a) Path, Boundary, and Strip Precondition Facts (`BandAlgoPlanarRunCropFacts`)

@@ -8,6 +8,8 @@ public import MinorDecomp.Nest.BandAlgoGlueHandle
 public import MinorDecomp.Nest.BandAlgoGlueHandle2
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueChords
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueHost
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Handle-Specific Glue Sub-Module (`lhGlueMod`)
@@ -82,71 +84,71 @@ theorem lhGlueMod_hostAppendInner_meets {w : ℕ} {p : Program} {idx : String �
     (hpl : lhGlueMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lhHostAppendInner") ((lhHostAppendInnerSpec w).withCost fun x _ =>
       lhHostAppendInnerCost x.bank.length) :=
-  lhHostAppendInner_meets (hpl.get (n := "lhHostAppendInner") (by simp [lhGlueMod]; rfl))
-    (layerCopyOff_meets (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)))
+  lhHostAppendInner_meets (get_proc hpl "lhHostAppendInner")
+    (layerCopyOff_meets (get_proc hBL "bl.copyOff"))
 
 theorem lhGlueMod_hostAppendSide_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw1 : 1 < 2 ^ w) (hpl : lhGlueMod.Placed p idx) (hGH : lcGlueHostMod.Placed p idx)
     (hBC : bandCropMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lhHostAppendSide") ((lhHostAppendSideSpec w).withCost fun x _ =>
       lhHostAppendSideCost x.bank1.length x.nds.length x.bank2.length) := by
-  have hfi := cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl))
+  have hfi := cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx")
   have hcp := layerCopyOff_meets (w := w)
-    (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl))
+    (get_proc hBL "bl.copyOff")
   have hcr := lcCopyRevOff_meets (w := w)
-    (hGH.get (n := "lcCopyRevOff") (by simp [lcGlueHostMod]; rfl))
+    (get_proc hGH "lcCopyRevOff")
   have hbs := lcWriteBankSeg_meets
-    (hGH.get (n := "lcWriteBankSeg") (by simp [lcGlueHostMod]; rfl)) hfi hcp hcr
+    (get_proc hGH "lcWriteBankSeg") hfi hcp hcr
   have hhs := lcWriteHostSide_meets
-    (hGH.get (n := "lcWriteHostSide") (by simp [lcGlueHostMod]; rfl)) hbs hcr
+    (get_proc hGH "lcWriteHostSide") hbs hcr
   exact lhHostAppendSide_meets
-    (hpl.get (n := "lhHostAppendSide") (by simp [lhGlueMod]; rfl)) hhs
+    (get_proc hpl "lhHostAppendSide") hhs
 
 theorem lhGlueMod_hostLists_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw1 : 1 < 2 ^ w) (hpl : lhGlueMod.Placed p idx) (hGH : lcGlueHostMod.Placed p idx)
     (hBC : bandCropMod.Placed p idx) :
     Meets w p (idx "lhHostLists") ((lhHostListsSpec w).withCost fun x _ =>
       lhHostListsCost x) := by
-  have hfi := cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl))
+  have hfi := cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx")
   have hci := lcBankCornerIdx_meets
-    (hGH.get (n := "lcBankCornerIdx") (by simp [lcGlueHostMod]; rfl)) hfi
+    (get_proc hGH "lcBankCornerIdx") hfi
   have hcp := lhHostCornerPair_meets
-    (hpl.get (n := "lhHostCornerPair") (by simp [lhGlueMod]; rfl)) hci
-  exact lhHostLists_meets (hpl.get (n := "lhHostLists") (by simp [lhGlueMod]; rfl)) hcp
+    (get_proc hpl "lhHostCornerPair") hci
+  exact lhHostLists_meets (get_proc hpl "lhHostLists") hcp
 
 theorem lhGlueMod_hostFlags_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw1 : 1 < 2 ^ w) (hpl : lhGlueMod.Placed p idx) (hGH : lcGlueHostMod.Placed p idx)
     (hBC : bandCropMod.Placed p idx) :
     Meets w p (idx "lhHostFlags") ((lhHostFlagsSpec w).withCost fun x _ =>
       lhHostFlagsCost x.XbA.length x.XbB.length x.nearM.F) := by
-  have hfi := cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl))
+  have hfi := cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx")
   have hsl := lcBankSegLen_meets
-    (hGH.get (n := "lcBankSegLen") (by simp [lcGlueHostMod]; rfl)) hfi
+    (get_proc hGH "lcBankSegLen") hfi
   have hfp := lcFaceStepPow_meets (w := w)
-    (hGH.get (n := "lcFaceStepPow") (by simp [lcGlueHostMod]; rfl))
+    (get_proc hGH "lcFaceStepPow")
   have hfr := lcFindFaceRotProc_meets (w := w)
-    (hGH.get (n := "lcFindFaceRotProc") (by simp [lcGlueHostMod]; rfl))
+    (get_proc hGH "lcFindFaceRotProc")
   have haf := lcAlignFlagProc_meets
-    (hGH.get (n := "lcAlignFlagProc") (by simp [lcGlueHostMod]; rfl)) hfr hfp
-  exact lhHostFlags_meets (hpl.get (n := "lhHostFlags") (by simp [lhGlueMod]; rfl)) hsl hfp haf
+    (get_proc hGH "lcAlignFlagProc") hfr hfp
+  exact lhHostFlags_meets (get_proc hpl "lhHostFlags") hsl hfp haf
 
 theorem lhGlueMod_buildBankLambda_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : lhGlueMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lhBuildBankLambda") ((lhBuildBankLambdaSpec w).withCost fun x _ =>
       lhBuildBankLambdaCost x.rc) :=
-  lhBuildBankLambda_meets (hpl.get (n := "lhBuildBankLambda") (by simp [lhGlueMod]; rfl))
-    (layerCopyOff_meets (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)))
+  lhBuildBankLambda_meets (get_proc hpl "lhBuildBankLambda")
+    (layerCopyOff_meets (get_proc hBL "bl.copyOff"))
 
 theorem lhGlueMod_buildOmegaGaps_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw1 : 1 < 2 ^ w) (hpl : lhGlueMod.Placed p idx) (hGH : lcGlueHostMod.Placed p idx)
     (hBC : bandCropMod.Placed p idx) (hBL : bandLayersMod.Placed p idx) :
     Meets w p (idx "lhBuildOmegaGaps") ((lhBuildOmegaGapsSpec w).withCost fun x _ =>
       lhBuildOmegaGapsCost x.Ω_g.length) :=
-  lhBuildOmegaGaps_meets (hpl.get (n := "lhBuildOmegaGaps") (by simp [lhGlueMod]; rfl))
-    (cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))
-    (cropRotateCopy_meets hw1 (hBC.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl)))
-    (layerCopyOff_meets (hBL.get (n := "bl.copyOff") (by simp [bandLayersMod]; rfl)))
-    (lcFaceStepPow_meets (hGH.get (n := "lcFaceStepPow") (by simp [lcGlueHostMod]; rfl)))
+  lhBuildOmegaGaps_meets (get_proc hpl "lhBuildOmegaGaps")
+    (cropFindIdx_meets hw1 (get_proc hBC "bc.findIdx"))
+    (cropRotateCopy_meets hw1 (get_proc hBC "bc.rotateCopy"))
+    (layerCopyOff_meets (get_proc hBL "bl.copyOff"))
+    (lcFaceStepPow_meets (get_proc hGH "lcFaceStepPow"))
 
 end
 

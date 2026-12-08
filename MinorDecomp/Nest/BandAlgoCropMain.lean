@@ -6,6 +6,8 @@ public import WordRAM.Module
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Self-Contained Deterministic Word-RAM Module for Piece 1 (Restriction and Compaction)
@@ -750,32 +752,32 @@ entry `"bandCrop"` meets `bandCropSpec w` in linear time `bandCropCost x` (`O(F 
 public theorem bandCropMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : bandCropMod.Placed p idx) :
     Meets w p (idx "bandCrop") ((bandCropSpec w).withCost fun x _ => bandCropCost x) := by
-  refine bandCropMain_meets (hpl.get (n := "bandCrop") (by simp [bandCropMod]; rfl)) ?_ ?_ ?_ ?_ ?_ ?_
+  refine bandCropMain_meets (get_proc hpl "bandCrop") ?_ ?_ ?_ ?_ ?_ ?_
   · intro hw2
     have hw1 : 1 < 2 ^ w := by wr_omega
-    refine peelMapSide_meets (hpl.get (n := "bc.peelMapSide") (by simp [bandCropMod]; rfl)) ?_ ?_
-    · refine peelMapScan_meets (hpl.get (n := "bc.peelMapScan") (by simp [bandCropMod]; rfl))
-        (markCycleFlags_meets hw2 (hpl.get (n := "bc.markCycleFlags") (by simp [bandCropMod]; rfl)))
-        (traceSideScan_meets hw1 (hpl.get (n := "bc.traceSideScan") (by simp [bandCropMod]; rfl))
-          (traceRelaxFlag_meets hw1 (hpl.get (n := "bc.traceRelaxFlag") (by simp [bandCropMod]; rfl))))
-        (alignCycleBySide_meets hw2 (hpl.get (n := "bc.alignCycleBySide") (by simp [bandCropMod]; rfl)))
-    · refine peelMapBuild_meets hw2 (hpl.get (n := "bc.peelMapBuild") (by simp [bandCropMod]; rfl))
-        (collectKeptFlags_meets hw2 (hpl.get (n := "bc.collectKeptFlags") (by simp [bandCropMod]; rfl)))
-        (copyPeeledTables_meets hw1 (hpl.get (n := "bc.copyPeeledTables") (by simp [bandCropMod]; rfl)))
-        (rewirePeelT1_meets hw1 (hpl.get (n := "bc.rewirePeelT1") (by simp [bandCropMod]; rfl)))
+    refine peelMapSide_meets (get_proc hpl "bc.peelMapSide") ?_ ?_
+    · refine peelMapScan_meets (get_proc hpl "bc.peelMapScan")
+        (markCycleFlags_meets hw2 (get_proc hpl "bc.markCycleFlags"))
+        (traceSideScan_meets hw1 (get_proc hpl "bc.traceSideScan")
+          (traceRelaxFlag_meets hw1 (get_proc hpl "bc.traceRelaxFlag")))
+        (alignCycleBySide_meets hw2 (get_proc hpl "bc.alignCycleBySide"))
+    · refine peelMapBuild_meets hw2 (get_proc hpl "bc.peelMapBuild")
+        (collectKeptFlags_meets hw2 (get_proc hpl "bc.collectKeptFlags"))
+        (copyPeeledTables_meets hw1 (get_proc hpl "bc.copyPeeledTables"))
+        (rewirePeelT1_meets hw1 (get_proc hpl "bc.rewirePeelT1"))
   · intro hw2
-    exact cropAscCompact_meets (by wr_omega) (hpl.get (n := "bc.ascCompact") (by simp [bandCropMod]; rfl))
+    exact cropAscCompact_meets (by wr_omega) (get_proc hpl "bc.ascCompact")
   · intro hw2
-    exact cropCompactGraph_meets (by wr_omega) (hpl.get (n := "bc.compactGraph") (by simp [bandCropMod]; rfl))
+    exact cropCompactGraph_meets (by wr_omega) (get_proc hpl "bc.compactGraph")
   · intro hw2
-    exact cropMapIdxSlice_meets (by wr_omega) (hpl.get (n := "bc.mapIdxSlice") (by simp [bandCropMod]; rfl))
+    exact cropMapIdxSlice_meets (by wr_omega) (get_proc hpl "bc.mapIdxSlice")
   · intro hw2
     have hw1 : 1 < 2 ^ w := by wr_omega
-    exact cropExtractBanks_meets (hpl.get (n := "bc.extractBanks") (by simp [bandCropMod]; rfl))
-      (cropFindIdx_meets hw1 (hpl.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))
-      (cropRotateCopy_meets hw1 (hpl.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl)))
-      (cropMapIdxSlice_meets hw1 (hpl.get (n := "bc.mapIdxSlice") (by simp [bandCropMod]; rfl)))
+    exact cropExtractBanks_meets (get_proc hpl "bc.extractBanks")
+      (cropFindIdx_meets hw1 (get_proc hpl "bc.findIdx"))
+      (cropRotateCopy_meets hw1 (get_proc hpl "bc.rotateCopy"))
+      (cropMapIdxSlice_meets hw1 (get_proc hpl "bc.mapIdxSlice"))
   · intro hw2
-    exact cropPullVertMask_meets (by wr_omega) (hpl.get (n := "bc.pullVertMask") (by simp [bandCropMod]; rfl))
+    exact cropPullVertMask_meets (by wr_omega) (get_proc hpl "bc.pullVertMask")
 
 end MinorDecomp.Nest

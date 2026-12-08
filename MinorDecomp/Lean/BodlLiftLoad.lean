@@ -5,6 +5,7 @@ public import MinorDecomp.Lean.CliqTD
 public import MinorDecomp.Lean.UnbrLeanSolveAdj
 public import MinorDecomp.Lean.BodlTree
 public import MinorDecomp.Lean.BodlUnc
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Loading a tree decomposition into the structure of Lemma 3.16

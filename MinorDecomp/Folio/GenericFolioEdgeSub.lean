@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.GenericFolioSubTable
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime canonical row-table generator for `[KPS, Lemma 8.1]`

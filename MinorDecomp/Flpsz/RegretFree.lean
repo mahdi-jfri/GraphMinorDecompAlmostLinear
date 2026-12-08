@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Flpsz.RegretReroute
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Section 11.3 of `[FLPSZ]`: Regret-Free Frames (Claim 11.3, Lemmas 11.4 and 11.5)

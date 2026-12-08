@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoPlanarDet
 public import MinorDecomp.Nest.BandAlgoLetterHandleDet
 import MinorDecomp.Nest.BandAlgoStripRectRim
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Equality Between Planar and Generic Strip Rectangle Pipelines (`BandAlgoPlanarRunRectEq`)

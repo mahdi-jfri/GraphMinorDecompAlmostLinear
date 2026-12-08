@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphOpsBase
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Keeping local-store reservations through a chipping contraction

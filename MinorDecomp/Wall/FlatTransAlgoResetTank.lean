@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoFillBlock
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reusing allocation workspace between forest passes

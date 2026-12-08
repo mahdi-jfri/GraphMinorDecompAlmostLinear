@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.BandAlgoRectProcs
 public import MinorDecomp.Wall.Lemma131MapTables
 public import MinorDecomp.Surface.CylEncode
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cylinder words of Lemma 13.1: the spec and the fixed traced map

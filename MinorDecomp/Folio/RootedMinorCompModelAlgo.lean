@@ -7,6 +7,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Model-Mode Component Loop and Gluing Bridge for Lemma 14.1 (`RootedMinorCompModelAlgo`)

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunRefineDesc
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunRefineFacts
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (c) of the Crosscap Lemma 10.7 Program (`lcRunRefine`)

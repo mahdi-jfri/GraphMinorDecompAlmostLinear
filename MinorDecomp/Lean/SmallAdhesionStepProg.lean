@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SmallAdhesionLoopInv
 public import MinorDecomp.Lean.SBDContract
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One turn of the contraction loop (Main Lemma 4.6)

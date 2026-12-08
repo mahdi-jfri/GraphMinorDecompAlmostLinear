@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterGivenHandle
 public import MinorDecomp.Nest.Lemma107LetterCrossData
 import all MinorDecomp.Nest.Lemma107BandResult
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sphere data of a handle band

@@ -5,6 +5,7 @@ public import WordRAM.Sep.CostSpec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
 import WordRAM.Std.Bfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Counting the vertices of a bag

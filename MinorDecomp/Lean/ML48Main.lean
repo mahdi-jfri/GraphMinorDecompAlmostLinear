@@ -1,6 +1,9 @@
 module
 
 public import MinorDecomp.Lean.ML48Wrap
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.8 as a module
@@ -59,12 +62,12 @@ theorem ml48Module_noRand : ml48Module.NoRand := by
   exact h q hqm idx
 
 set_option maxRecDepth 20000 in
-theorem ml48Module_names_nodup : ml48Module.names.Nodup :=
-  nodup_of_check (by decide)
+theorem ml48Module_names_nodup : ml48Module.names.Nodup := by
+  fast_names_nodup
 
 set_option maxRecDepth 20000 in
 theorem ml48_mem_names : "ml48" ∈ ml48Module.names := by
-  decide
+  fast_names_mem
 
 /-- **Main Lemma 4.8** (`the:highlevel:leanimplication`) as a
 module, with the constant `5000`. -/
@@ -74,9 +77,9 @@ theorem mainLemma48 : MainLemma48 := by
   intro w p idx hP
   have hpl : ∀ m ∈ ml48Mods, m.Placed p idx :=
     fun m hm n b hq => hP n b (List.mem_flatMap.mpr ⟨m, hm, hq⟩)
-  have hlib := hpl ml48LibMod (by simp [ml48Mods])
-  have hcm := hpl combineMainMod (by simp [ml48Mods])
-  have hst := hpl ml48StageMod (by simp [ml48Mods])
+  have hlib := hpl ml48LibMod (by first | mem_step | simp [ml48Mods])
+  have hcm := hpl combineMainMod (by first | mem_step | simp [ml48Mods])
+  have hst := hpl ml48StageMod (by first | mem_step | simp [ml48Mods])
   have hsl := copySlice_meets (w := w)
     (hlib.get (n := "copySlice") (by unfold ml48LibMod; wram_module_mem))
   have hone := ml48One_meets (w := w)

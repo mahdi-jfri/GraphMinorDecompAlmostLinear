@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.WidthScan
 import WordRAM.Syntax
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Scanning all bags for the width test

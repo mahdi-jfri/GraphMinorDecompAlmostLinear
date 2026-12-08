@@ -1,7 +1,8 @@
 module
 
 public import MinorDecomp.Nest.LetterCrossRaysSide
-import MinorDecomp.Nest.PlanarGapRadials
+import MinorDecomp.Nest.LetterRaysSideCommon
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Join-node existence, equivalence, and cell coverage for crosscap gap radial paths
@@ -170,197 +171,28 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
     ∃ j < su.cyc.fg2 k,
       (radG2 k).verts.getD j 0 ∈ (sph.D (BandSphere.top n)).verts ∧
       sph.M.IsNode ((radG2 k).verts.getD j 0) := by
-  classical
   have hfg := su.cyc.hfg2 k
-  have hA := letterAnnulus_props su.ext.rc su.msA
-  have hC := letterAnnulus_cells su.ext.rc su.msA
   obtain ⟨hΩ_fg, -, hpre_fg, hPout, -⟩ := su.cyc.hG2_trim k
   have hinG2 : (radG2 k).verts[su.cyc.fg2 k]'hfg ∈ su.prep.inG2 :=
     su.prep.hG2_mem_inG2 k _ (List.getElem_mem hfg) hΩ_fg
-  obtain ⟨d, hd0, hd_lt, hd_eq⟩ := inG2_arc_pos su ch hinG2
-  let Pout := (radG2 k).subpath 0 (su.cyc.fg2 k)
-  let Prev := Pout.reverse
-  have hfg_pos : 0 < su.cyc.fg2 k := by
-    by_contra h0
-    have hfg0 : su.cyc.fg2 k = 0 := by wr_omega
-    have hfirst_eq : (radG2 k).first = (radG2 k).verts[su.cyc.fg2 k]'hfg := by
-      rw [letterPath_first_eq (by wr_omega)]; simp [hfg0]
-    have hsite : (radG2 k).verts[su.cyc.fg2 k]'hfg ∈ S.sites :=
-      hfirst_eq ▸ (su.hG2_orth k).1.2.1
-    obtain ⟨ro, hro, poso, _, _, hlabo⟩ := hA.2.2.2.2.2.2.1
-    obtain ⟨io, hio, hio_eq⟩ := List.mem_iff_getElem.mp hsite
-    let zo := su.msA.M'.faceStep^[poso ⟨io, hio⟩] ro
-    have hzo_f : su.msA.M'.SameFace (letterOuter su.ext.rc su.msA) zo :=
-      hro.trans (su.msA.M'.toMap.sameFace_faceStep_iterate ro _)
-    have hzo_lab : su.msA.M'.lab zo = some (su.Ωc.getD ((ch.W2.i₂ + d) % su.Ωc.length) 0) :=
-      (hlabo ⟨io, hio⟩).trans (congrArg some (hio_eq.trans hd_eq.symm))
-    have hzo_not_fa : ¬ su.msA.M'.SameFace su.fa zo := fun h =>
-      hA.2.2.2.2.2.2.2 (((su.msA.M'.toMap.sameFace_faceStep_iterate _ _).trans h).trans hzo_f.symm)
-    have hzo_side := ch.W2.corner_side d hd0 hd_lt hzo_lab hzo_not_fa
-    exact outer_not_W2_side su ch
-      (Relation.EqvGen.trans _ _ _ (LetterChord.sameFaceSide_of_sameFace hzo_f) hzo_side)
-  have hPout_path : Pout.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} :=
-    Path.subpath_isPathIn (su.hG2_orth k).1.1 (Nat.zero_le _) hfg
-  have hPrev_path : Prev.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} :=
-    Path.reverse_isPathIn hPout_path
-  have hPout_vlen : Pout.verts.length = su.cyc.fg2 k + 1 := by
-    simpa using Path.subpath_verts_length (radG2 k) 0 (su.cyc.fg2 k)
-  have hPrev_vlen : Prev.verts.length = su.cyc.fg2 k + 1 := by
-    simp [Prev, Path.reverse, hPout_vlen]
-  have hPrev_len : 2 ≤ Prev.verts.length := by wr_omega
-  have hPrev_first : Prev.first = (radG2 k).verts[su.cyc.fg2 k]'hfg := by
-    rw [Path.reverse_first hPout_path.1, Path.subpath_last (Nat.zero_le _) hfg]
-  have hPrev_last : Prev.last = (radG2 k).first := by
-    rw [Path.reverse_last hPout_path.1, Path.subpath_first (Nat.zero_le _) hfg]
-    exact (letterPath_first_eq (by wr_omega)).symm
-  have hPrev_first_n : su.msA.M'.IsNode Prev.first := by
-    rw [hPrev_first]
-    have hm : some ((radG2 k).verts[su.cyc.fg2 k]'hfg) ∈ su.msA.M'.toNodeMap.faceLabs su.fa := by
-      rw [su.hole_labs]; exact List.mem_map_of_mem (su.mem_Ωc.mpr hΩ_fg)
-    simp only [NodeMap.faceLabs, Map.faceFlags, List.mem_map, List.mem_ofFn] at hm
-    obtain ⟨z, -, hlab⟩ := hm; exact ⟨z, hlab⟩
-  have hPrev_last_n : su.msA.M'.IsNode Prev.last := by
-    rw [hPrev_last]
-    obtain ⟨ro, _, poso, _, _, hlabo⟩ := hA.2.2.2.2.2.2.1
-    obtain ⟨io, hio, hio_eq⟩ := List.mem_iff_getElem.mp (su.hG2_orth k).1.2.1
-    exact ⟨_, (hlabo ⟨io, hio⟩).trans (congrArg some hio_eq)⟩
-  have hPrev_edges : ∀ e ∈ Prev.edges, ∃ c ∈ su.ext.rc.outerCells, e ∈ c.edges := fun e he =>
-    hC.2.2.2.2 e (letterPath_edge_mem hPout e (List.mem_reverse.mp he))
-  obtain ⟨Ψ, nds, hΨ_pos, hnds_len, hnds_nd, hhead, hlast, hnds_iff, hΨ_props, _, _, _,
-      hΨ_link, _, _⟩ :=
-    traceSimplePath_in_cells hA.1 su.msA.refs hC.1 hC.2.1 hC.2.2.1 hC.2.2.2.1
-      su.msA.chords_disjoint hPrev_path hPrev_len hPrev_first_n hPrev_last_n hPrev_edges
-  have hnds0 : nds[0]'(by wr_omega) = (radG2 k).verts[su.cyc.fg2 k]'hfg := by
-    rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)] at hhead
-    exact (Option.some.inj hhead).trans hPrev_first
-  have hndsL : nds[Ψ.length]'(by wr_omega) = (radG2 k).first := by
-    rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)] at hlast
-    have hidx : nds[nds.length - 1]'(by wr_omega) = nds[Ψ.length]'(by wr_omega) := by congr 1; wr_omega
-    exact (hidx.symm.trans (Option.some.inj hlast)).trans hPrev_last
-  -- Some `m < Ψ.length` has `nds[m + 1] ∈ ch.W2.ν`; otherwise `letterOuter` is on `ch.W2.side`.
-  have hex_hit : ∃ (m : ℕ) (_hm : m < Ψ.length), nds[m + 1]'(by wr_omega) ∈ ch.W2.ν := by
-    by_contra hnone
-    push Not at hnone
-    have hΨ_side : ∀ c ∈ Ψ, onChosenSide su.msA.M'.toMap ch.W2.C ch.W2.side c := by
-      let f0 : Fin Ψ.length := ⟨0, hΨ_pos⟩
-      have h0_eq : Ψ[0]'hΨ_pos = Ψ[f0] := rfl
-      apply ch.W2.path_side d hd0 hd_lt hΨ_pos
-      · rw [h0_eq, (hΨ_props f0).1]
-        change some (nds[0]'(by wr_omega)) = _
-        rw [hnds0, hd_eq]
-      · obtain ⟨i₀, -, ha₀, hb₀, hch₀⟩ := (hΨ_props f0).2.2
-        have hne₀ : nds[0]'(by wr_omega) ≠ nds[1]'(by wr_omega) := fun h => by
-          have := (List.Nodup.getElem_inj_iff hnds_nd).mp h; wr_omega
-        have hfa_hole : su.msA.M'.SameFace (letterHole su.ext.rc su.msA) su.fa :=
-          su.msA.M'.toMap.sameFace_faceStep_iterate _ _
-        rw [h0_eq, hch₀]
-        intro hsf
-        exact (letterAnnulus_chord_off su.ext.rc su.msA i₀ ha₀ hb₀ hne₀).1 (hfa_hole.trans hsf)
-      · intro m hm; exact hΨ_link ⟨m, by wr_omega⟩ hm
-      · intro m hm; exact ⟨nds[m + 1]'(by wr_omega), (hΨ_props ⟨m, by wr_omega⟩).2.1, hnone m (by wr_omega)⟩
-    have hlast_not_ν : (radG2 k).first ∉ ch.W2.ν := by
-      have h := hnone (Ψ.length - 1) (by wr_omega)
-      have hidx : nds[Ψ.length - 1 + 1]'(by wr_omega) = (radG2 k).first := by
-        convert hndsL using 2; wr_omega
-      exact hidx ▸ h
-    have hlast_side : onChosenSide su.msA.M'.toMap ch.W2.C ch.W2.side
-        (su.msA.M'.t0 (Ψ[Ψ.length - 1]'(by wr_omega))) :=
-      Relation.EqvGen.trans _ _ _
-        (LetterChord.sameFaceSide_of_sameFace (su.msA.M'.toMap.sameFace_t0 _).symm)
-        (hΨ_side _ (List.getElem_mem _))
-    have hlast_lab : su.msA.M'.lab (su.msA.M'.t0 (Ψ[Ψ.length - 1]'(by wr_omega))) =
-        some (radG2 k).first := by
-      have h := (hΨ_props ⟨Ψ.length - 1, by wr_omega⟩).2.1
-      dsimp only at h
-      have hidx : nds[Ψ.length - 1 + 1]'(by wr_omega) = (radG2 k).first := by
-        convert hndsL using 2; wr_omega
-      exact h.trans (congrArg some hidx)
-    have hfirst_piece : ch.W2.piece.IsNode (radG2 k).first := ch.W2.node_of hlast_side hlast_lab
-    obtain ⟨ro, hro, poso, _, _, hlabo⟩ := hA.2.2.2.2.2.2.1
-    obtain ⟨io, hio, hio_eq⟩ := List.mem_iff_getElem.mp (su.hG2_orth k).1.2.1
-    let zo := su.msA.M'.faceStep^[poso ⟨io, hio⟩] ro
-    have hzo_side := ch.W2.node_off hfirst_piece hlast_not_ν
-      ((hlabo ⟨io, hio⟩).trans (congrArg some hio_eq))
-    have hzo_f : su.msA.M'.SameFace (letterOuter su.ext.rc su.msA) zo :=
-      hro.trans (su.msA.M'.toMap.sameFace_faceStep_iterate ro _)
-    exact outer_not_W2_side su ch
-      (Relation.EqvGen.trans _ _ _ (LetterChord.sameFaceSide_of_sameFace hzo_f) hzo_side)
-  -- Take the largest `t₀ < su.cyc.fg2 k` with `(radG2 k)[t₀] ∈ ch.W2.ν`.
-  let hitSet := (Finset.range (su.cyc.fg2 k)).filter fun t =>
-    ∃ ht : t < su.cyc.fg2 k, (radG2 k).verts[t]'(lt_trans ht hfg) ∈ ch.W2.ν
-  have hhit_ne : hitSet.Nonempty := by
-    obtain ⟨m, hm, hm_ν⟩ := hex_hit
-    have hv_sub : nds[m + 1]'(by wr_omega) ∈ Pout.verts :=
-      List.mem_reverse.mp ((hnds_iff _).mp (List.getElem_mem _)).1
-    obtain ⟨t, -, ht_le, ht_lt, hteq⟩ := (Path.mem_subpath_verts_iff (Nat.zero_le _) hfg _).mp hv_sub
-    have ht_ne : t ≠ su.cyc.fg2 k := by
-      rintro rfl
-      have h1 : nds[m + 1]'(by wr_omega) = nds[0]'(by wr_omega) := hteq.symm.trans hnds0.symm
-      have := (List.Nodup.getElem_inj_iff hnds_nd).mp h1
-      wr_omega
-    exact ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by wr_omega), by wr_omega, hteq ▸ hm_ν⟩⟩
-  let t₀ := hitSet.max' hhit_ne
-  have ht₀_mem := Finset.mem_filter.mp (Finset.max'_mem hitSet hhit_ne)
-  have ht₀_lt : t₀ < su.cyc.fg2 k := Finset.mem_range.mp ht₀_mem.1
-  have ht₀_ν : (radG2 k).verts[t₀]'(lt_trans ht₀_lt hfg) ∈ ch.W2.ν := ht₀_mem.2.2
-  have ht₀_max : ∀ t (ht : t < su.cyc.fg2 k), t₀ < t →
-      (radG2 k).verts[t]'(lt_trans ht hfg) ∉ ch.W2.ν := by
-    intro t ht hgt hvν
-    have hle := Finset.le_max' hitSet t (Finset.mem_filter.mpr
-      ⟨Finset.mem_range.mpr ht, ht, hvν⟩)
-    wr_omega
-  have ht₀_mid : (radG2 k).verts[t₀]'(lt_trans ht₀_lt hfg) ∈ ch.W2.mid := by
-    have hnotΩ := hpre_fg t₀ ht₀_lt
-    have hν := ht₀_ν
-    rw [ch.W2_ν] at hν
-    simp only [List.mem_append, List.mem_singleton] at hν
-    rcases hν with (h1 | hmid) | ((hY | hG2) | hXt)
-    · exact (hnotΩ (h1 ▸ su.wX_Ω su.aS)).elim
-    · exact hmid
-    · exact (hnotΩ (su.Yb_Ω (List.mem_of_mem_drop hY))).elim
-    · exact (hnotΩ (su.mem_Ωc.mp (by rw [su.Ωc_eq]; simp [hG2]))).elim
-    · exact (hnotΩ (su.Xb_Ω (List.mem_of_mem_take hXt))).elim
-  have ht₀_ann : su.msA.M'.IsNode ((radG2 k).verts[t₀]'(lt_trans ht₀_lt hfg)) :=
-    ch.W2.src_node_of_ν ht₀_ν
-  have hkept := (trace_subpath_kept_W2 su ch k ht₀_lt ht₀_ann ht₀_max).2
-  -- Apply `path_hits_cycle_of_sep` on `sph` to `Pseg := (radG2 k).subpath t₀ (su.cyc.fg2 k)`.
-  let Pseg := (radG2 k).subpath t₀ (su.cyc.fg2 k)
-  have hPseg_path : Pseg.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} :=
-    Path.subpath_isPathIn (su.hG2_orth k).1.1 (le_of_lt ht₀_lt) hfg
-  have hPseg_cov : ∀ e ∈ Pseg.edges, ∃ k' : Fin sph.cells.length, e ∈ sph.cells[k'].edges := by
-    intro e he
-    obtain ⟨i, hei, hfA, hfB⟩ := hkept e he
-    obtain ⟨t, ht_eq⟩ := keptW2_mem_sph X sph hsM hsft hscs i ⟨hfA, hfB⟩
-    exact ⟨t, ht_eq ▸ hei⟩
-  obtain ⟨zs, hzs_f, hzs_lab⟩ := fOut_lab_of_W2_mid X sph hsM hsft hscs ht₀_mid
-  obtain ⟨ze, hze_f, hze_lab⟩ := fOpen_lab_of_inG2 sph hports hinG2
-  have hPseg_first : Pseg.first = (radG2 k).verts[t₀]'(lt_trans ht₀_lt hfg) :=
-    Path.subpath_first (le_of_lt ht₀_lt) hfg
-  have hPseg_last : Pseg.last = (radG2 k).verts[su.cyc.fg2 k]'hfg :=
-    Path.subpath_last (le_of_lt ht₀_lt) hfg
-  have hsep : ¬ sph.M.SameFaceSide (sph.Γ (BandSphere.top n)) sph.fOut sph.fOpen := fun h =>
-    sph.Γ_sep (BandSphere.top n) (Relation.EqvGen.symm _ _ h)
-  obtain ⟨idx, c_top, hc_top, hlc_top⟩ := path_hits_cycle_of_sep sph.valid sph.refs
-    sph.cell_edges sph.cell_edisj sph.cell_np sph.cell_sh sph.cell_chords
-    (sph.Γ_cyc (BandSphere.top n))
-    (fun c hc => let ⟨⟨v, _, hl⟩, _⟩ := sph.Γ_lab (BandSphere.top n) c hc; ⟨v, hl⟩)
-    hsep hPseg_path hPseg_cov hzs_f (hzs_lab.trans (congrArg some hPseg_first.symm))
-    hze_f (hze_lab.trans (congrArg some hPseg_last.symm))
-  have hPseg_vlen : Pseg.verts.length = su.cyc.fg2 k - t₀ + 1 :=
-    Path.subpath_verts_length (radG2 k) t₀ (su.cyc.fg2 k)
-  have hget : Pseg.verts[idx] = (radG2 k).verts[t₀ + idx.1]'(by wr_omega) :=
-    Path.subpath_verts_getElem (by wr_omega) (by wr_omega)
-  rw [hget] at hlc_top
-  obtain ⟨hD_top, hnode_top⟩ := (sph.Γ_nodes (BandSphere.top n) _).mp ⟨c_top, hc_top, hlc_top⟩
-  have hj_le : t₀ + idx.1 ≤ su.cyc.fg2 k := by wr_omega
-  have hj_vlt : t₀ + idx.1 < (radG2 k).verts.length := lt_of_le_of_lt hj_le hfg
-  have hj_D_getD : (radG2 k).verts.getD (t₀ + idx.1) 0 ∈ (sph.D (BandSphere.top n)).verts := by
-    rw [List.getD_eq_getElem _ _ hj_vlt]; exact hD_top
-  have hj_C := ((contacts su sph hD k (BandSphere.top n)).1 (t₀ + idx.1) hj_le).mp hj_D_getD
-  have hj_lt : t₀ + idx.1 < su.cyc.fg2 k :=
-    (contacts su sph hD k (BandSphere.top n)).2 (t₀ + idx.1) hj_vlt hj_C
-  refine ⟨t₀ + idx.1, hj_lt, hj_D_getD, ?_⟩
-  rw [List.getD_eq_getElem _ _ hj_vlt]; exact hnode_top
+  exact letter_exists_sph_node_on_top (hn := hn) (hc_room := hc_room) su.ext.rc su.msA ch.W2
+    (su.msA.M'.toMap.sameFace_faceStep_iterate _ _) su.hole_labs (outer_not_W2_side su ch) sph
+    hfg (su.hG2_orth k).1.1 (su.hG2_orth k).1.2.1 (su.mem_Ωc.mpr hΩ_fg)
+    (inG2_arc_pos su ch hinG2) (fun e he => letterPath_edge_mem hPout e he)
+    (fun t ht hν => by
+      have hnotΩ := hpre_fg t ht
+      rw [ch.W2_ν] at hν; simp only [List.mem_append, List.mem_singleton] at hν
+      rcases hν with (h1 | hmid) | ((hY | hG2) | hXt)
+      · exact (hnotΩ (h1 ▸ su.wX_Ω su.aS)).elim
+      · exact hmid
+      · exact (hnotΩ (su.Yb_Ω (List.mem_of_mem_drop hY))).elim
+      · exact (hnotΩ (su.mem_Ωc.mp (by rw [su.Ωc_eq]; simp [hG2]))).elim
+      · exact (hnotΩ (su.Xb_Ω (List.mem_of_mem_take hXt))).elim)
+    (fun ht₀ ht₀_ann ht₀_max => (trace_subpath_kept_W2 su ch k ht₀ ht₀_ann ht₀_max).2)
+    (fun i hi => keptW2_mem_sph X sph hsM hsft hscs i hi)
+    (fun hv => fOut_lab_of_W2_mid X sph hsM hsft hscs hv)
+    (fOpen_lab_of_inG2 sph hports hinG2)
+    (contacts su sph hD k (BandSphere.top n))
 
 end
 

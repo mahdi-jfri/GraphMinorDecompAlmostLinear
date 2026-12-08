@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.ScanAlgo
 public import MinorDecomp.Nest.Lemma104
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.List.Perm.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematics of `par:crooked-fixed-banks`, `par:surface-crop`, and the Lemma 10.4 restriction test

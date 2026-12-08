@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.ML44Bound
 public import MinorDecomp.Lean.MainLemmaSpecs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.4 in the form of a stage
@@ -84,7 +85,7 @@ lemma ml44_tank_split (sc a n H Rt R : ℕ) (hR : 44 + a + n + n + 2 + H + Rt = 
 /-- The work areas hold no debt. -/
 instance Affine.upWdAreas {wd : UpWd} {E : ℕ} : Affine (wd.areas E) := by
   constructor
-  unfold UpWd.areas UpWd.areasK
+  unfold UpWd.areas UpWd.areasK UpWd.sharedBufs UpWd.kpOnlyBufs UpWd.splitCommonBufs UpWd.partOnlyBufs
   repeat' (first
     | (apply Assn.noDebt_iSup; intro _)
     | apply Assn.NoDebt.mul

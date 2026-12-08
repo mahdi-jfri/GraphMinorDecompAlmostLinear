@@ -5,6 +5,8 @@ public import MinorDecomp.Folio.GenericFolioBuild
 public import MinorDecomp.Wram.Induced
 public import MinorDecomp.Wram.Incidence
 public import MinorDecomp.Mso.Contract
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Labelled induced tree-decomposition setup and BFS witness extraction for the rows-or-clique step

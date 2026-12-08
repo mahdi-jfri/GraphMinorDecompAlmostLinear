@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.LocalSearchSide
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The search of Korhonen's Lemma 7.1 on a built primal graph

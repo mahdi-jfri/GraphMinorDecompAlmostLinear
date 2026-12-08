@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma108AsgW
 public import MinorDecomp.Nest.Lemma108SplitA
 public import MinorDecomp.Nest.Lemma107BandResult
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase B of `splitEntry`, second half: the cuts and the assignment

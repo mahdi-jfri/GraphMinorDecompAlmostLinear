@@ -5,6 +5,7 @@ public import MinorDecomp.Society.FrameMap
 public import MinorDecomp.Society.Disk
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Peeling a traced map to one side of a simple cycle

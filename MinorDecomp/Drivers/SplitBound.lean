@@ -6,6 +6,7 @@ public import MinorDecomp.Drivers.DecomposeContracts
 public import MinorDecomp.Torso.Lemma51
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime bound evaluator for Lemma 5.1 (`SplitBound`)

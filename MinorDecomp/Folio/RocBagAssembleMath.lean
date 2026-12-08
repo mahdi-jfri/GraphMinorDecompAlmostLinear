@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Folio.RocTableOps
 public import MinorDecomp.Folio.RocBagLoop
 public import MinorDecomp.Folio.RowsOrClique
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Bag assembly mathematics for the rows-or-clique step of Lemma 14.1 (`RocBagAssembleMath`)

@@ -4,6 +4,7 @@ public import MinorDecomp.Lean.TubrAlgoBigFind
 public import MinorDecomp.Lean.HGraphDelBd
 
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shadow Torso Hypergraph Helpers for Korhonen, Lemma 13.11 (`lem:tubrtoubralgremovebigchipsalg`)

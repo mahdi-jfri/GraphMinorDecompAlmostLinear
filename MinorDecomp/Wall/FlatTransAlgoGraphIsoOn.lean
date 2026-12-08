@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoPathMapOn
 public import Mathlib.Combinatorics.SimpleGraph.Maps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Using an induced-graph isomorphism on RAM vertex names

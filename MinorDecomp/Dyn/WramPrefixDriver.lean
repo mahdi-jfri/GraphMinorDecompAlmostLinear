@@ -1,6 +1,8 @@
 module
 
 public import MinorDecomp.Dyn.WramPrefixList
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Top-Level Prefix-Rebuilding and Strengthening Drivers (`[Dyn2023, Lemma A.6 & Lemma 3.7]`)
@@ -595,12 +597,12 @@ theorem prefixDriverMod_meetsO_core :
   refine ⟨2 * 30 + 160 + 40, 2 * 40 + 120 + 50, fun {ws prog idx recompName} hc he hd => ?_⟩
   have hidx : Meets ws prog (idx "clIdxOf")
       ((clIdxOfSpec ws).withCost fun (xs, _) _ => 30 * (xs.length + 1)) :=
-    (clIdxOf_meets (hc "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
+    (clIdxOf_meets (hc "clIdxOf" (fun _ => clIdxOf) (by first | mem_step | simp [clCoreMod]))).withCost_mono
       fun (xs, _) _ => by dsimp only; wr_omega
   have htop1 : Meets ws prog (idx "tdUpdateTopOne")
       ((tdUpdateTopOneSpec ws).withCost fun d _ => (2 * 30 + 160) * (d.B * d.B + 1)) :=
     (tdUpdateTopOne_meets (Tidx := fun l => 30 * (l + 1))
-      (he "tdUpdateTopOne" (fun i => tdUpdateTopOne (i "clIdxOf")) (by simp [prefixEngineMod]))
+      (he "tdUpdateTopOne" (fun i => tdUpdateTopOne (i "clIdxOf")) (by first | mem_step | simp [prefixEngineMod]))
       hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by wr_omega))).withCost_mono fun d _ => by
         have hB : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
         wr_nlinarith
@@ -613,11 +615,11 @@ theorem prefixDriverMod_meetsO_core :
   have hmarks : Meets ws prog (idx "tdSetMarks")
       ((tdSetMarksSpec ws).withCost fun (nodes, _, _) _ => 40 * (nodes.length + 1)) :=
     (tdSetMarks_meets (he "tdSetMarks" (fun _ => tdSetMarks)
-      (by simp [prefixEngineMod]))).withCost_mono fun (nodes, _, _) _ => by dsimp only; wr_omega
+      (by first | mem_step | simp [prefixEngineMod]))).withCost_mono fun (nodes, _, _) _ => by dsimp only; wr_omega
   have hscan : Meets ws prog (idx "tdScanApps")
       ((tdScanAppsSpec ws).withCost fun (_, prefNodes, _, _, _, _) _ => 120 * (prefNodes.length + 1)) :=
     (tdScanApps_meets (he "tdScanApps" (fun _ => tdScanApps)
-      (by simp [prefixEngineMod]))).withCost_mono fun (_, prefNodes, _, _, _, _) _ => by
+      (by first | mem_step | simp [prefixEngineMod]))).withCost_mono fun (_, prefNodes, _, _, _, _) _ => by
         dsimp only; wr_omega
   have h2 : Meets ws prog (idx "tdCollectApps")
       ((tdCollectAppsSpec ws).withCost fun (_, prefNodes, _, _, _) _ =>

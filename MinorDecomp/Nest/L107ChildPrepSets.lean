@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildPrepSetsV
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # W2 Edge Opening-Set Loop Builders (`L107ChildPrepSets`)

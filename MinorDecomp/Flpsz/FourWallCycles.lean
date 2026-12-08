@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Flpsz.FourWall
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # 4-Wall Strip Cycles, Chord-Cutting Induction, and Concentric Cycles (`FourWallCycles.lean`)

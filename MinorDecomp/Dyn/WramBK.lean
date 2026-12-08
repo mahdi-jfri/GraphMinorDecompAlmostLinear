@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.BKAutomaton
 public import MinorDecomp.Dyn.WramTypicalSeq
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Core Primitives for the Bodlaender–Kloks Treewidth Automaton (`[Dyn2023, Lemma A.3]`)

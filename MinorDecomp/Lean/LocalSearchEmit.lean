@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphOps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Writing the edges of the primal graph of a hyperedge (for Korhonen, Lemma 7.1)

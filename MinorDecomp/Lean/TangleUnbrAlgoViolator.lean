@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.ConnChip
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Chipping a pair from a multiplicity violator

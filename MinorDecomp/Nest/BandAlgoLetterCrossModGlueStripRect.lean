@@ -7,6 +7,8 @@ module
 public import MinorDecomp.Nest.BandAlgoStripRectRunMod
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueBase
 public import MinorDecomp.Nest.BandAlgoLetterCrossModGlueChords
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Strip-Decode and Rect-Filter Glue Sub-Module (`lcGlueStripRectMod`)
@@ -79,29 +81,29 @@ theorem lcGlueStripRectMod_decodeStrip_meets {w : ℕ} {p : Program} {idx : Stri
     Meets w p (idx "lcDecodeStrip")
       ((lcDecodeStripSpec w).withCost fun x _ => lcDecodeStripCost x) := by
   have hasc := cropAscCompact_meets hw1
-    (hBC.get (n := "bc.ascCompact") (by simp [bandCropMod]; rfl))
+    (get_proc hBC "bc.ascCompact")
   have hmap := cropMapIdxSlice_meets hw1
-    (hBC.get (n := "bc.mapIdxSlice") (by simp [bandCropMod]; rfl))
+    (get_proc hBC "bc.mapIdxSlice")
   have hfi := cropFindIdx_meets hw1
-    (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl))
+    (get_proc hBC "bc.findIdx")
   have hset := lcGlueBaseMod_setSlice_meets (w := w) hGB
   have hst := lcStripTables_meets
-    (hpl.get (n := "lcStripTables") (by simp [lcGlueStripRectMod]; rfl)) hasc hmap hset
+    (get_proc hpl "lcStripTables") hasc hmap hset
   have hori := lcOrientTx_meets
-    (hpl.get (n := "lcOrientTx") (by simp [lcGlueStripRectMod]; rfl))
+    (get_proc hpl "lcOrientTx")
     (lcGlueChordsMod_copyRevSlice_meets (w := w) hGC)
   have htxOff := lcTxPathOff_meets (w := w)
-    (hpl.get (n := "lcTxPathOff") (by simp [lcGlueStripRectMod]; rfl))
+    (get_proc hpl "lcTxPathOff")
   have hpul := lcPullTxPath_meets
-    (hpl.get (n := "lcPullTxPath") (by simp [lcGlueStripRectMod]; rfl)) htxOff
+    (get_proc hpl "lcPullTxPath") htxOff
     (lcMapRevSlice_meets (w := w)
-      (hpl.get (n := "lcMapRevSlice") (by simp [lcGlueStripRectMod]; rfl)))
+      (get_proc hpl "lcMapRevSlice"))
   have hend := lcStripEnds_meets
-    (hpl.get (n := "lcStripEnds") (by simp [lcGlueStripRectMod]; rfl)) htxOff hfi hmap
+    (get_proc hpl "lcStripEnds") htxOff hfi hmap
   exact lcDecodeStrip_meets
-    (hpl.get (n := "lcDecodeStrip") (by simp [lcGlueStripRectMod]; rfl))
+    (get_proc hpl "lcDecodeStrip")
     hst hset hori (lcGlueBaseMod_packCropTx_meets (w := w) hGB)
-    (lcSelAll_meets (w := w) (hpl.get (n := "lcSelAll") (by simp [lcGlueStripRectMod]; rfl)))
+    (lcSelAll_meets (w := w) (get_proc hpl "lcSelAll"))
     hpul hend
 
 theorem lcGlueStripRectMod_filterRectCells_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -112,17 +114,17 @@ theorem lcGlueStripRectMod_filterRectCells_meets {w : ℕ} {p : Program} {idx : 
     Meets w p (idx "lcFilterRectCells")
       ((lcFilterRectCellsSpec w).withCost fun x _ => lcFilterRectCellsCost x) := by
   have hmc := lcMapCsrItem_meets
-    (hpl.get (n := "lcMapCsrItem") (by simp [lcGlueStripRectMod]; rfl))
+    (get_proc hpl "lcMapCsrItem")
     (lcGlueBaseMod_mapSliceOff_meets (w := w) hGB)
   have hfc := lcFilterRectCellsCore_meets
-    (hpl.get (n := "lcFilterRectCellsCore") (by simp [lcGlueStripRectMod]; rfl)) hmc
+    (get_proc hpl "lcFilterRectCellsCore") hmc
   have hma := lcRectMasksAndIn_meets
-    (hpl.get (n := "lcRectMasksAndIn") (by simp [lcGlueStripRectMod]; rfl))
+    (get_proc hpl "lcRectMasksAndIn")
     (lcGlueBaseMod_nodeMask_meets (w := w) hGB)
     (lcGlueBaseMod_setSlice_meets (w := w) hGB)
-    (cropMapIdxSlice_meets hw1 (hBC.get (n := "bc.mapIdxSlice") (by simp [bandCropMod]; rfl)))
+    (cropMapIdxSlice_meets hw1 (get_proc hBC "bc.mapIdxSlice"))
   exact lcFilterRectCells_meets
-    (hpl.get (n := "lcFilterRectCells") (by simp [lcGlueStripRectMod]; rfl)) hfc hma
+    (get_proc hpl "lcFilterRectCells") hfc hma
 
 /-- **Unconditional verification of `"bandStripRect"` from its placed modules:** discharges
 `2 < 2 ^ w` internally from `hp + bandStripRectSpace x < 2 ^ w` in `bandStripRectSpec.pre`. -/
@@ -143,7 +145,7 @@ theorem lcGlueStripRectMod_bandStripRect_meets {w : ℕ} {p : Program} {idx : St
       (lcGlueBaseMod_readCells_meets hGB hBL)
       (lcGlueBaseMod_bandRefineMap_meets hGB hBL hBR)
       (lcGlueStripRectMod_filterRectCells_meets hw1 hGSR hGB hBC)
-  · refine ⟨_, hBSR.get (n := "bandStripRect") (by simp [bandStripRectMod]; rfl), fun x args => ?_⟩
+  · refine ⟨_, get_proc hBSR "bandStripRect", fun x args => ?_⟩
     have hSp : 2 < bandStripRectSpace x := by
       unfold bandStripRectSpace bandStripRectSize; wr_omega
     have hbot : ((bandStripRectSpec w).withCost fun x _ => bandStripRectCost x).pre x args ≤ ⊥ := by

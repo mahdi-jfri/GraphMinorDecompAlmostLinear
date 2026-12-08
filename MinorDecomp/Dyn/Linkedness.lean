@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.Pulling
 public import MinorDecomp.Dyn.PrefixUpdate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closure Linkedness Lemma (`[Dyn2023, §4.2, Lemma 4.7]`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131SphereMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Concrete working-cylinder assembly (`buildWallSphereDataConcrete`) for Lemma 13.1

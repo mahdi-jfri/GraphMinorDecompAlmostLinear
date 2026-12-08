@@ -1,20 +1,122 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoPrepareStarDefs
-public import MinorDecomp.Lean.TangleUnbrAlgoStarCopyTorsoData
+public import MinorDecomp.Lean.TangleUnbrAlgoStarValid
+public import MinorDecomp.Lean.TangleUnbrAlgoCopyTorso
+import MinorDecomp.Lean.LocalChipPick
+import MinorDecomp.Lean.TDToSBDStarFin
+import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
-# Semantic input of the copying-and-star caller
-
-The copied torso's edge and inverse vertex arrays determine the labels of
-its initial star. This file applies the stored-torso correspondence to the
-concrete input assembled by the caller, deriving the semantic conditions
-from the copy's postcondition and destination capacity bounds.
+# Copy-torso and prepare-star semantic data for `connChipPrepareStar`
 -/
 
 public section
 
 namespace MinorDecomp
+/-! ## StarCopyData -/
+
+/-- The actual torso-copy arrays and a fresh destination store satisfy the
+semantic input condition of the initial-star builder. -/
+theorem connChipStarSemanticData_of_copy {G : HGraph ℕ ℕ} {x : ConnChipStarInitIn}
+    {vs : List ℕ} {n : ℕ} (hS : x.loop.S.StructValid)
+    (hFresh : x.loop.S = emptySBDState x.loop.S.capN x.loop.S.capTE x.loop.S.capA
+      x.loop.S.hg.capV x.loop.S.hg.capE x.loop.S.hg.capI x.loop.S.capVG)
+    (hlabels : x.edgeLabels.length = x.loop.m) (hcover : x.edgeLabels.toFinset = G.edges)
+    (hnd : x.edgeLabels.Nodup)
+    (hKC : x.loop.src.toHGraph.edges = Finset.range x.edgeLabels.length)
+    (hv : (vs.take n).Nodup) (hvlen : n ≤ vs.length)
+    (hvset : (vs.take n).toFinset = G.verts) (hn : n = G.verts.card)
+    (hverts : ∀ e ∈ x.loop.src.toHGraph.edges, ∀ v ∈ x.loop.src.toHGraph.inc e, v < n)
+    (hinc : ∀ i (hi : i < x.edgeLabels.length),
+      (x.loop.src.toHGraph.inc i).image (fun j => vs.getD j 0) = G.inc (x.edgeLabels[i]'hi))
+    (hvertexLabels : x.vertexLabels = vs.take n)
+    (hN : x.loop.m+1 ≤ x.loop.S.capN) (hTE : x.loop.m+2 ≤ x.loop.S.capTE)
+    (hE : x.loop.m ≤ x.loop.S.hg.capE) (hm : 3 ≤ x.loop.m)
+    (hGbound : ∀ v ∈ G.verts, v < x.loop.S.capVG) : connChipStarSemanticData G x := by
+  have hcompact := connChipCopy_compact_vertices hKC hcover hv hvlen hn hverts hinc
+  have hsrcE : x.loop.src.toHGraph.edges = Finset.range x.loop.m := by rw [hKC,hlabels]
+  have hvinj : Set.InjOn (fun v => x.vertexLabels.getD v 0) x.loop.src.toHGraph.verts := by
+    rw [hvertexLabels,hcompact]
+    have hi := connChipCopy_getD_injOn hv
+    simpa only [List.length_take,Nat.min_eq_left hvlen] using hi
+  have hbound : ∀ v ∈ x.loop.src.toHGraph.verts,
+      v < x.vertexLabels.length ∧ x.vertexLabels.getD v 0 < x.loop.S.capVG := by
+    intro v hvK
+    have hvn : v < n := by rw [hcompact,Finset.mem_range] at hvK; exact hvK
+    have hmV : vs.getD v 0 ∈ G.verts :=
+      hvset ▸ List.mem_toFinset.mpr (getD_mem_take hvn hvlen)
+    rw [hvertexLabels,connChipCopy_prefix_getD hvlen hcompact hvK,
+      List.length_take,Nat.min_eq_left hvlen]
+    exact ⟨hvn,hGbound _ hmV⟩
+  have hinc' : ∀ e < x.loop.m,
+      (x.loop.src.toHGraph.inc e).image (fun v => x.vertexLabels.getD v 0) =
+        G.inc (x.edgeLabels.getD e 0) := by
+    intro e he
+    have he' : e < x.edgeLabels.length := by wr_omega
+    have heK : e ∈ x.loop.src.toHGraph.edges := by rw [hKC,Finset.mem_range]; exact he'
+    rw [hvertexLabels,List.getD_eq_getElem x.edgeLabels 0 he',← hinc e he']
+    apply Finset.image_congr
+    intro v hvK
+    exact connChipCopy_prefix_getD hvlen hcompact (x.loop.src.toHGraph.inc_subset_verts heK hvK)
+  have hlength : x.vertexLabels.length = x.loop.src.toHGraph.verts.card := by
+    rw [hvertexLabels]
+    exact connChipCopy_prefix_length hvlen hcompact
+  refine ⟨hS,hlabels,hcover,hnd,hsrcE,hN,hTE,hE,hm,?_,?_,?_,?_,?_,?_,hvinj,hbound,hinc',hlength⟩
+  all_goals rw [hFresh]; first | rfl | exact getD_replicate_zero _ _
+
+/-! ## StarCopyTorsoData -/
+
+/-- Copying one stored torso supplies the semantic data of its initial star.
+The fresh destination's original-label capacity covers the source arena IDs. -/
+theorem connChipStarSemanticData_of_torso_copy {S : SBDState} {t : ℕ}
+    {x : ConnChipStarInitIn} {vs : List ℕ} {n : ℕ} (hS : x.loop.S.StructValid)
+    (hFresh : x.loop.S = emptySBDState x.loop.S.capN x.loop.S.capTE x.loop.S.capA
+      x.loop.S.hg.capV x.loop.S.hg.capE x.loop.S.hg.capI x.loop.S.capVG)
+    (hsource : S.hg.Valid) (hCS : x.edgeLabels.toFinset = S.torsoEdgeSet t)
+    (hCsub : ∀ e ∈ x.edgeLabels, e ∈ S.hg.toHGraph.edges)
+    (hlabels : x.edgeLabels.length = x.loop.m) (hnd : x.edgeLabels.Nodup)
+    (hKC : x.loop.src.toHGraph.edges = Finset.range x.edgeLabels.length)
+    (hv : (vs.take n).Nodup)
+    (hvset : (vs.take n).toFinset = S.hg.toHGraph.edgeVerts x.edgeLabels.toFinset)
+    (hn : n = (S.hg.toHGraph.edgeVerts x.edgeLabels.toFinset).card)
+    (hverts : ∀ e ∈ x.loop.src.toHGraph.edges, ∀ v ∈ x.loop.src.toHGraph.inc e, v < n)
+    (hinc : ∀ i (hi : i < x.edgeLabels.length),
+      (x.loop.src.toHGraph.inc i).image (fun j => vs.getD j 0) = S.hg.toHGraph.inc (x.edgeLabels[i]'hi))
+    (hvertexLabels : x.vertexLabels = vs.take n)
+    (hN : x.loop.m+1 ≤ x.loop.S.capN) (hTE : x.loop.m+2 ≤ x.loop.S.capTE)
+    (hE : x.loop.m ≤ x.loop.S.hg.capE) (hm : 3 ≤ x.loop.m)
+    (hVG : S.hg.capV ≤ x.loop.S.capVG) : connChipStarSemanticData (S.torsoHGraph t) x := by
+  have hvlen := connChipCopy_vertex_length hv hvset hn
+  have hVertEq : S.hg.toHGraph.edgeVerts x.edgeLabels.toFinset = (S.torsoHGraph t).verts := by
+    rw [hCS,SBDState.torsoHGraph_verts]
+    rfl
+  have hcover : x.edgeLabels.toFinset = (S.torsoHGraph t).edges := hCS
+  have hvset' := hvset.trans hVertEq
+  have hn' := hn.trans (congrArg Finset.card hVertEq)
+  have hinc' : ∀ i (hi : i < x.edgeLabels.length),
+      (x.loop.src.toHGraph.inc i).image (fun j => vs.getD j 0) =
+        (S.torsoHGraph t).inc (x.edgeLabels[i]'hi) := by
+    intro i hi
+    have he : x.edgeLabels[i] ∈ S.torsoEdgeSet t :=
+      hCS ▸ List.mem_toFinset.mpr (List.getElem_mem hi)
+    rw [SBDState.torsoHGraph_inc_of_mem he]
+    exact hinc i hi
+  apply connChipStarSemanticData_of_copy hS hFresh hlabels hcover hnd hKC hv hvlen hvset' hn'
+    hverts hinc' hvertexLabels hN hTE hE hm
+  intro v hvG
+  obtain ⟨e,he,hve⟩ := HGraph.mem_verts.mp hvG
+  have heC : e ∈ x.edgeLabels := List.mem_toFinset.mp (hCS.symm ▸ he)
+  have heHG := hCsub e heC
+  obtain ⟨heLt,ha⟩ := hsource.mem_edges_iff.mp heHG
+  rw [SBDState.torsoHGraph_inc_of_mem he] at hve
+  change v ∈ ((S.hg.eSlots e).map (fun s => S.hg.incV.getD s 0)).toFinset at hve
+  obtain ⟨s,hs,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hve)
+  have hvLt := (((hsource.eSLL e (lt_of_lt_of_le heLt hsource.edgeNext_le)).1 ha).2.2.2 s hs).2
+  exact lt_of_lt_of_le hvLt hVG
+
+/-! ## PrepareStarData -/
 
 /-- The actual copied arrays satisfy the semantic precondition of the
 star allocation called by `connChipPrepareStar`. -/

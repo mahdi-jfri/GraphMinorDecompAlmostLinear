@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Claim13ASpiderCore
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Spider-Forest Extension (`spiderExtend`, Cases 1–4 of `[RS95, (9.4)]`)

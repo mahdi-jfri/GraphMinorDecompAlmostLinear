@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.L107ChildPrepMath
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Surviving-Cell, Boundary-Index, and Inner-Mask Prefixes (`L107ChildPrepMath2`)

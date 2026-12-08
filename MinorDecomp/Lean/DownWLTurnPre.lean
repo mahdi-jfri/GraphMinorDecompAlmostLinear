@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownWLCase3
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The hypotheses of the calls in one turn of the loop of Lemma 9.9
@@ -25,7 +26,8 @@ open DownWL
 namespace SBDState
 
 variable {G : HGraph ℕ ℕ} {L : SBDLayout} {w k : ℕ} {S0 : SBDState} {q : List ℕ} {M i : ℕ}
-  {S : SBDState} {ps : List ℕ}
+  {S : SBDState} {ps : List ℕ} {sideP : Finset ℕ → Prop} {unbrA : ℕ}
+  {psProp : SBDState → ℕ → Prop}
 
 /-- The sizes at the start of the turn of `y = q[i]`, for an internal node `y`. -/
 structure TurnSizes (G : HGraph ℕ ℕ) (k : ℕ) (S0 S : SBDState) (y : ℕ) (ps : List ℕ) : Prop where
@@ -47,8 +49,9 @@ where
       dwSum S0 k (q.drop i) ≤ dwSum S0 k q := by
     have := dwSum_take_add_drop S0 k q i; wr_omega
 
-/-- **The sizes at the start of the turn.** -/
-theorem DwInv.turnSizes (hP : DwPre G k S0 q) (hI : DwInv G k S0 q (i + 1) S ps)
+/-- **Generic sizes at the start of the turn.** -/
+theorem LoopInv.turnSizes (hP : LoopPre G k S0 q)
+    (hI : LoopInv G k S0 q (i + 1) S ps sideP unbrA psProp)
     (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) :
     TurnSizes G k S0 S (q.getD i 0) ps := by
   wr_set y := q.getD i 0 with hy_def
@@ -66,8 +69,6 @@ theorem DwInv.turnSizes (hP : DwPre G k S0 q) (hI : DwInv G k S0 q (i + 1) S ps)
   have hds : S.nDeg.getD y 0 ≤ saF S0 y := by rw [← hs]; exact nDeg_le_nSize hV yN hyl'
   have hkl : (S.psKids y ps).length ≤ saF S0 y :=
     (psKids_length_le hV hyc hya ps).trans hds
-  -- The children in `P_s`.
-  have hok := psKids_ok hV hyc hya ps (fun c hc hpc => (hI.ps_node c hc.1 hc.2.1 hpc).1)
   have hkid : ∀ h ∈ S.psKids y ps, S.nDeg.getD (S.kidOf h) 0 ≤ 2 ^ (2 * k) + 1 ∧
       S.nSize.getD (S.kidOf h) 0 ≤ (2 * k + 1) * (2 ^ (2 * k) + 1) := by
     intro h hh
@@ -88,13 +89,14 @@ theorem DwInv.turnSizes (hP : DwPre G k S0 q) (hI : DwInv G k S0 q (i + 1) S ps)
     Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by wr_omega))
   exact ⟨hs, hdl ▸ hds, hkl, by wr_omega, by wr_omega⟩
 
-/-- **The hypotheses of `dwKids`** in the turn of `y = q[i]`. -/
-theorem DwInv.kidsCtx (hP : DwPre G k S0 q) (hC : DwCtx w k S0 q M)
-    (hI : DwInv G k S0 q (i + 1) S ps) (hR : DwRes L w S0 (dwSum S0 k (q.drop (i + 1))) S)
+/-- **Generic hypotheses of `dwKids`** in the turn of `y = q[i]`. -/
+theorem LoopInv.kidsCtx (hP : LoopPre G k S0 q) (hC : DwCtx w k S0 q M)
+    (hI : LoopInv G k S0 q (i + 1) S ps sideP unbrA psProp)
+    (hR : DwRes L w S0 (dwSum S0 k (q.drop (i + 1))) S)
     (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) {tcLen : ℕ}
     (htc : 2 * M ≤ tcLen) :
     KidsCtx w S (q.getD i 0) (S.psKids (q.getD i 0) ps) tcLen := by
-  have hT := hI.turnSizes hP hi hint
+  have hT := LoopInv.turnSizes hP hI hi hint
   have hB := hC.budget hi
   have hc1 := dwE_le_dwStepCost k (saF S0 (q.getD i 0))
   wr_set y := q.getD i 0 with hy_def
@@ -121,15 +123,16 @@ structure Case2Sizes (k : ℕ) (S0 S1 : SBDState) (y : ℕ) : Prop where
   deg_le : (S1.nodeHalfEdges y).length ≤ dwE k (saF S0 y)
   size_le : S1.nSize.getD y 0 ≤ dwE k (saF S0 y)
 
-/-- **The sizes after Case 2.** -/
-theorem DwMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
-    (hP : DwPre G k S0 q) (hI : DwInv G k S0 q (i + 1) S ps) (hM : DwMid G k S0 q i S1 ps)
+/-- **Generic sizes after Case 2.** -/
+theorem LoopMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
+    (hP : LoopPre G k S0 q) (hI : LoopInv G k S0 q (i + 1) S ps sideP unbrA psProp)
+    (hM : LoopMid G k S0 q i S1 ps sideP unbrA psProp)
     (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0)
     (hyr : q.getD i 0 ≠ S0.root)
     (hK : KidsInv G L w S (q.getD i 0) (S.psKids (q.getD i 0) ps) tcLen
       (S.psKids (q.getD i 0) ps).length S1 tc) :
     Case2Sizes k S0 S1 (q.getD i 0) := by
-  have hT := hI.turnSizes hP hi hint
+  have hT := LoopInv.turnSizes hP hI hi hint
   wr_set y := q.getD i 0 with hy_def
   have hV1 := hM.va.1
   have hyc : y < S1.capN := hK.yc
@@ -149,10 +152,11 @@ theorem DwMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
   change lsSumInc S1.hg.toHGraph (S1.childArena y) ≤ S1.nSize.getD y 0 at h4
   exact ⟨by wr_omega, by wr_omega, by wr_omega, h1⟩
 
-/-- **The hypotheses of the split of Lemma 8.3** in Case 3 of the turn of `y = q[i]`. -/
-theorem DwMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
-    (hP : DwPre G k S0 q) (hC : DwCtx w k S0 q M) (hI : DwInv G k S0 q (i + 1) S ps)
-    (hM : DwMid G k S0 q i S1 ps) (hi : i < q.length)
+/-- **Generic hypotheses of the split of Lemma 8.3** in Case 3 of the turn of `y = q[i]`. -/
+theorem LoopMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
+    (hP : LoopPre G k S0 q) (hC : DwCtx w k S0 q M)
+    (hI : LoopInv G k S0 q (i + 1) S ps sideP unbrA psProp)
+    (hM : LoopMid G k S0 q i S1 ps sideP unbrA psProp) (hi : i < q.length)
     (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) (hyr : q.getD i 0 ≠ S0.root)
     (hK : KidsInv G L w S (q.getD i 0) (S.psKids (q.getD i 0) ps) tcLen
       (S.psKids (q.getD i 0) ps).length S1 tc)
@@ -160,8 +164,8 @@ theorem DwMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
       S.kDeg (S.psKids (q.getD i 0) ps)) S1) :
     DwFamCtx w S1 (q.getD i 0) (S1.childArena (q.getD i 0)).length
       (lsSumInc S1.hg.toHGraph (S1.childArena (q.getD i 0))) := by
-  have hT := hI.turnSizes hP hi hint
-  have hZ := hM.case2Sizes hP hI hi hint hyr hK
+  have hT := LoopInv.turnSizes hP hI hi hint
+  have hZ := LoopMid.case2Sizes hP hI hM hi hint hyr hK
   have hB := hC.budget hi
   have hc1 := dwE_le_dwStepCost k (saF S0 (q.getD i 0))
   wr_set y := q.getD i 0 with hy_def
@@ -185,6 +189,43 @@ theorem DwMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
     by wr_omega, by wr_omega, by wr_omega, fun lv hlv => ?_, by wr_omega, by wr_omega⟩
   · have := hM.va.1.adhNext_le; rw [hR1.capA] at this; wr_omega
   · have := hvd lv hlv; rw [hR1.capI] at this; wr_omega
+
+/-- **The sizes at the start of the turn** (Lemma 9.9). -/
+theorem DwInv.turnSizes (hP : DwPre G k S0 q) (hI : DwInv G k S0 q (i + 1) S ps)
+    (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) :
+    TurnSizes G k S0 S (q.getD i 0) ps :=
+  LoopInv.turnSizes hP.toLoop hI hi hint
+
+/-- **The hypotheses of `dwKids`** (Lemma 9.9). -/
+theorem DwInv.kidsCtx (hP : DwPre G k S0 q) (hC : DwCtx w k S0 q M)
+    (hI : DwInv G k S0 q (i + 1) S ps) (hR : DwRes L w S0 (dwSum S0 k (q.drop (i + 1))) S)
+    (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) {tcLen : ℕ}
+    (htc : 2 * M ≤ tcLen) :
+    KidsCtx w S (q.getD i 0) (S.psKids (q.getD i 0) ps) tcLen :=
+  LoopInv.kidsCtx hP.toLoop hC hI hR hi hint htc
+
+/-- **The sizes after Case 2** (Lemma 9.9). -/
+theorem DwMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
+    (hP : DwPre G k S0 q) (hI : DwInv G k S0 q (i + 1) S ps) (hM : DwMid G k S0 q i S1 ps)
+    (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0)
+    (hyr : q.getD i 0 ≠ S0.root)
+    (hK : KidsInv G L w S (q.getD i 0) (S.psKids (q.getD i 0) ps) tcLen
+      (S.psKids (q.getD i 0) ps).length S1 tc) :
+    Case2Sizes k S0 S1 (q.getD i 0) :=
+  LoopMid.case2Sizes hP.toLoop hI hM hi hint hyr hK
+
+/-- **The hypotheses of the split of Lemma 8.3** (Lemma 9.9). -/
+theorem DwMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
+    (hP : DwPre G k S0 q) (hC : DwCtx w k S0 q M) (hI : DwInv G k S0 q (i + 1) S ps)
+    (hM : DwMid G k S0 q i S1 ps) (hi : i < q.length)
+    (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) (hyr : q.getD i 0 ≠ S0.root)
+    (hK : KidsInv G L w S (q.getD i 0) (S.psKids (q.getD i 0) ps) tcLen
+      (S.psKids (q.getD i 0) ps).length S1 tc)
+    (hR1 : DwRes L w S0 (dwSum S0 k (q.drop (i + 1)) + S.kSize (S.psKids (q.getD i 0) ps) +
+      S.kDeg (S.psKids (q.getD i 0) ps)) S1) :
+    DwFamCtx w S1 (q.getD i 0) (S1.childArena (q.getD i 0)).length
+      (lsSumInc S1.hg.toHGraph (S1.childArena (q.getD i 0))) :=
+  LoopMid.famCtx hP.toLoop hC hI hM hi hint hyr hK hR1
 
 end SBDState
 

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.UpWLRun
 public import MinorDecomp.Lean.DownWLRoot
 public import MinorDecomp.Lean.SmallAdhesionMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.4 as a program

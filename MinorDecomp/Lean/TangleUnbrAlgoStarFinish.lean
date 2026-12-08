@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.SBDStore
 public import MinorDecomp.Lean.SBDContractHelpers
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Final header of the initial star in Lemma 11.4

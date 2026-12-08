@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Thm12PipeMath
 public import MinorDecomp.Lean.Thm12Rate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: the sizes of the work areas

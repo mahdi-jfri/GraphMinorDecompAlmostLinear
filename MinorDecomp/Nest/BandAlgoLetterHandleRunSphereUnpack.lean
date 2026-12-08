@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoGlueMap
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Part 2: Unpack Pasted Sphere Map (`lhRunSphereUnpack`)

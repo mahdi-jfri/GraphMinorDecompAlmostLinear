@@ -4,6 +4,7 @@ public import MinorDecomp.Planar.Statement
 public import WordRAM.Sep.CostSpec
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Evaluating the planar forcing bound

@@ -1,8 +1,9 @@
 module
 
 public import MinorDecomp.Drivers.SmallSocietyFlags
-public import MinorDecomp.Drivers.SmallSocietyRenditionTail
+public import MinorDecomp.Drivers.SmallSocietyOwnershipScan
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Layout of a tagged rendition candidate

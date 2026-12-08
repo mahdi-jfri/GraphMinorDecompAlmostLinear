@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.BlockageSearch
 public import MinorDecomp.Dyn.WramClosureTorso
 public import MinorDecomp.Dyn.WramPrefixData
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic Word-RAM Local Torso Recovery, Profile Recurrence & Blockage Test (`[Dyn2023, Lem 4.23]`)

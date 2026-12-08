@@ -4,6 +4,7 @@ public import MinorDecomp.Maps.Faces
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Data.Fintype.Card
 import Mathlib.GroupTheory.Perm.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Combinatorial maps from signed rotation systems

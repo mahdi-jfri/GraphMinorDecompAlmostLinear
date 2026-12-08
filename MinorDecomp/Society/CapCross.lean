@@ -7,6 +7,7 @@ import MinorDecomp.Society.Peel
 import MinorDecomp.Maps.Faces
 import MinorDecomp.Maps.KeepSurface
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cross paths and four disjoint vortex-to-boundary cycle segments (Lemma 8.7)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TDToSBDTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # One split of the center (Main Lemma 4.2)

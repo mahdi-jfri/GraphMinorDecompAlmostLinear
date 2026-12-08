@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterMaps
 public import MinorDecomp.Nest.Lemma107Full
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cycles of the nest in the refined annulus

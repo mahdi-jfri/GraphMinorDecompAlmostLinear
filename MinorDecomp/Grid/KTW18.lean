@@ -6,6 +6,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crossing-grid and grid-plus-matching clique minors (`[KTW18, Lemmas 3.2 and 4.3]`)
@@ -2257,6 +2258,42 @@ private lemma isConnectedSet_union_of_mem {G : Graph} {S T : Set ℕ}
   · exact (hR u hu).trans (hL v hv).symm
   · exact (hR u hu).trans (hR v hv).symm
 
+private lemma mono_pair_intervals_disjoint {r : ℕ} {f : Fin (2 * r) → ℕ}
+    (hmono : (∀ m₁ m₂ : Fin (2 * r), m₁ < m₂ → f m₁ < f m₂) ∨
+             (∀ m₁ m₂ : Fin (2 * r), m₁ < m₂ → f m₂ < f m₁))
+    {m₁ m₂ : Fin r} (hne : m₁ ≠ m₂) {t : ℕ}
+    (h1lo : min (f ⟨2 * m₁.1, by omega⟩) (f ⟨2 * m₁.1 + 1, by omega⟩) ≤ t)
+    (h1hi : t ≤ max (f ⟨2 * m₁.1, by omega⟩) (f ⟨2 * m₁.1 + 1, by omega⟩))
+    (h2lo : min (f ⟨2 * m₂.1, by omega⟩) (f ⟨2 * m₂.1 + 1, by omega⟩) ≤ t)
+    (h2hi : t ≤ max (f ⟨2 * m₂.1, by omega⟩) (f ⟨2 * m₂.1 + 1, by omega⟩)) : False := by
+  have hlt_case : ∀ {a b : Fin r}, a < b →
+      min (f ⟨2 * a.1, by omega⟩) (f ⟨2 * a.1 + 1, by omega⟩) ≤ t →
+      t ≤ max (f ⟨2 * a.1, by omega⟩) (f ⟨2 * a.1 + 1, by omega⟩) →
+      min (f ⟨2 * b.1, by omega⟩) (f ⟨2 * b.1 + 1, by omega⟩) ≤ t →
+      t ≤ max (f ⟨2 * b.1, by omega⟩) (f ⟨2 * b.1 + 1, by omega⟩) → False := by
+    intro a b hab ha1 ha2 hb1 hb2
+    rcases hmono with h | h <;>
+    · have h1 := h ⟨2 * a.1, by omega⟩ ⟨2 * a.1 + 1, by omega⟩ (by show 2 * a.1 < 2 * a.1 + 1; omega)
+      have h2 := h ⟨2 * a.1 + 1, by omega⟩ ⟨2 * b.1, by omega⟩ (by show 2 * a.1 + 1 < 2 * b.1; omega)
+      have h3 := h ⟨2 * b.1, by omega⟩ ⟨2 * b.1 + 1, by omega⟩ (by show 2 * b.1 < 2 * b.1 + 1; omega)
+      omega
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · exact hlt_case hlt h1lo h1hi h2lo h2hi
+  · exact hlt_case hgt h2lo h2hi h1lo h1hi
+
+private lemma isConnectedSet_attach_pair {G : Graph} {U : List ℕ} {a b a' b' : ℕ}
+    (hU : G.IsConnectedSet {v | v ∈ U}) (ha' : a' ∈ U) (hb' : b' ∈ U)
+    (hadja : G.adj.Adj a a') (hadjb : G.adj.Adj b b') :
+    G.IsConnectedSet ({a, b} ∪ {v | v ∈ U}) := by
+  have hsing : ∀ x : ℕ, G.IsConnectedSet ({x} : Set ℕ) := fun x =>
+    { preconnected := fun ⟨u, hu⟩ ⟨v, hv⟩ => by
+        rw [Set.mem_singleton_iff] at hu hv; subst hu; subst hv; exact SimpleGraph.Reachable.refl _
+      nonempty := ⟨⟨x, rfl⟩⟩ }
+  have hUa := isConnectedSet_union_of_adj hU (hsing a) ha' rfl hadja.symm
+  have hUab := isConnectedSet_union_of_adj hUa (hsing b) (Or.inl hb') rfl hadjb.symm
+  convert hUab using 1
+  ext v; simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq]; tauto
+
 /-- Bottom U-turn connector for `2 * r` jumps with monotone well-spaced bottom columns
 (`|y'_a - y'_b| ≥ 3`, either increasing or decreasing) and `x* + r + 3 ≤ x'_m < R`:
 connects `(x'_{2m}, y'_{2m})` to `(x'_{2m+1}, y'_{2m+1})` inside rows `[x* + r + 3, R - 1]`. -/
@@ -2302,72 +2339,38 @@ private lemma bottom_wide_connectors {G : Graph} {R C r xStar : ℕ}
       rcases h3 with ⟨i, hi1, hi2, rfl⟩
       exact ⟨i, y' ⟨2 * m.1 + 1, by omega⟩, by omega, by omega, Nat.min_le_right _ _, Nat.le_max_right _ _, hyb, rfl⟩
   refine ⟨U, ?_, ?_, ?_, ?_⟩
-  · intro m v hv
-    rcases hU_coords m v hv with ⟨i, j, _, hi, _, _, hj, rfl⟩
-    exact E.lt_n hi hj
+  · intro m v hv; rcases hU_coords m v hv with ⟨i, j, _, hi, _, _, hj, rfl⟩; exact E.lt_n hi hj
   · intro m v hv i hi j hj heq
     rcases hU_coords m v hv with ⟨i', j', hi'1, hi'2, _, _, hj', heq'⟩
-    have ⟨hieq, _⟩ := E.inj (by omega) hj hi'2 hj' (heq.symm.trans heq')
-    omega
+    have ⟨hieq, _⟩ := E.inj (by omega) hj hi'2 hj' (heq.symm.trans heq'); omega
   · intro m₁ m₂ hne v hv₁ hv₂
     rcases hU_coords m₁ v hv₁ with ⟨i₁, j₁, _, hi₁, hj₁_lo, hj₁_hi, hj₁_C, heq₁⟩
     rcases hU_coords m₂ v hv₂ with ⟨i₂, j₂, _, hi₂, hj₂_lo, hj₂_hi, hj₂_C, heq₂⟩
-    have ⟨_, hjeq⟩ := E.inj hi₁ hj₁_C hi₂ hj₂_C (heq₁.symm.trans heq₂)
-    subst hjeq
-    rcases lt_or_gt_of_ne hne with hlt | hgt <;> rcases hmono with hinc | hdec
-    · have h1 := hinc ⟨2 * m₁.1, by omega⟩ ⟨2 * m₁.1 + 1, by omega⟩ (by show 2 * m₁.1 < 2 * m₁.1 + 1; omega)
-      have h2 := hinc ⟨2 * m₁.1 + 1, by omega⟩ ⟨2 * m₂.1, by omega⟩ (by show 2 * m₁.1 + 1 < 2 * m₂.1; omega)
-      have h3 := hinc ⟨2 * m₂.1, by omega⟩ ⟨2 * m₂.1 + 1, by omega⟩ (by show 2 * m₂.1 < 2 * m₂.1 + 1; omega)
-      omega
-    · have h1 := hdec ⟨2 * m₁.1, by omega⟩ ⟨2 * m₁.1 + 1, by omega⟩ (by show 2 * m₁.1 < 2 * m₁.1 + 1; omega)
-      have h2 := hdec ⟨2 * m₁.1 + 1, by omega⟩ ⟨2 * m₂.1, by omega⟩ (by show 2 * m₁.1 + 1 < 2 * m₂.1; omega)
-      have h3 := hdec ⟨2 * m₂.1, by omega⟩ ⟨2 * m₂.1 + 1, by omega⟩ (by show 2 * m₂.1 < 2 * m₂.1 + 1; omega)
-      omega
-    · have h1 := hinc ⟨2 * m₂.1, by omega⟩ ⟨2 * m₂.1 + 1, by omega⟩ (by show 2 * m₂.1 < 2 * m₂.1 + 1; omega)
-      have h2 := hinc ⟨2 * m₂.1 + 1, by omega⟩ ⟨2 * m₁.1, by omega⟩ (by show 2 * m₂.1 + 1 < 2 * m₁.1; omega)
-      have h3 := hinc ⟨2 * m₁.1, by omega⟩ ⟨2 * m₁.1 + 1, by omega⟩ (by show 2 * m₁.1 < 2 * m₁.1 + 1; omega)
-      omega
-    · have h1 := hdec ⟨2 * m₂.1, by omega⟩ ⟨2 * m₂.1 + 1, by omega⟩ (by show 2 * m₂.1 < 2 * m₂.1 + 1; omega)
-      have h2 := hdec ⟨2 * m₂.1 + 1, by omega⟩ ⟨2 * m₁.1, by omega⟩ (by show 2 * m₂.1 + 1 < 2 * m₁.1; omega)
-      have h3 := hdec ⟨2 * m₁.1, by omega⟩ ⟨2 * m₁.1 + 1, by omega⟩ (by show 2 * m₁.1 < 2 * m₁.1 + 1; omega)
-      omega
+    have ⟨_, hjeq⟩ := E.inj hi₁ hj₁_C hi₂ hj₂_C (heq₁.symm.trans heq₂); subst hjeq
+    exact mono_pair_intervals_disjoint hmono hne hj₁_lo hj₁_hi hj₂_lo hj₂_hi
   · intro m
     have hxa' := hx'_hi ⟨2 * m.1, by omega⟩; have hya := hy'_hi ⟨2 * m.1, by omega⟩
     have hxb' := hx'_hi ⟨2 * m.1 + 1, by omega⟩; have hyb := hy'_hi ⟨2 * m.1 + 1, by omega⟩
-    have hC1 : G.IsConnectedSet {v | v ∈ E.colSeg (y' ⟨2 * m.1, by omega⟩) (x' ⟨2 * m.1, by omega⟩) (R - 1)} :=
-      E.isConnectedSet_colSeg (by omega) (by omega) hya
-    have hC2 : G.IsConnectedSet {v | v ∈ E.rowSeg (R - 1) (min (y' ⟨2 * m.1, by omega⟩) (y' ⟨2 * m.1 + 1, by omega⟩))
-        (max (y' ⟨2 * m.1, by omega⟩) (y' ⟨2 * m.1 + 1, by omega⟩))} :=
-      E.isConnectedSet_rowSeg (by omega) (by omega) (by omega)
-    have hC3 : G.IsConnectedSet {v | v ∈ E.colSeg (y' ⟨2 * m.1 + 1, by omega⟩) (x' ⟨2 * m.1 + 1, by omega⟩) (R - 1)} :=
-      E.isConnectedSet_colSeg (by omega) (by omega) hyb
-    have hS12 := isConnectedSet_union_of_mem hC1 hC2 (w := E.toVert (R - 1) (y' ⟨2 * m.1, by omega⟩))
+    have hS12 := isConnectedSet_union_of_mem
+      (E.isConnectedSet_colSeg (lo := x' ⟨2 * m.1, by omega⟩) (hi := R - 1) (by omega) (by omega) hya)
+      (E.isConnectedSet_rowSeg (i := R - 1)
+        (lo := min (y' ⟨2 * m.1, by omega⟩) (y' ⟨2 * m.1 + 1, by omega⟩))
+        (hi := max (y' ⟨2 * m.1, by omega⟩) (y' ⟨2 * m.1 + 1, by omega⟩))
+        (by omega) (by omega) (by omega))
+      (w := E.toVert (R - 1) (y' ⟨2 * m.1, by omega⟩))
       ((E.mem_colSeg_iff (by omega)).mpr ⟨R - 1, by omega, le_refl _, rfl⟩)
       ((E.mem_rowSeg_iff (by omega)).mpr ⟨y' ⟨2 * m.1, by omega⟩, Nat.min_le_left _ _, Nat.le_max_left _ _, rfl⟩)
-    have h123 := isConnectedSet_union_of_mem hS12 hC3 (w := E.toVert (R - 1) (y' ⟨2 * m.1 + 1, by omega⟩))
+    have h123 := isConnectedSet_union_of_mem hS12
+      (E.isConnectedSet_colSeg (lo := x' ⟨2 * m.1 + 1, by omega⟩) (hi := R - 1) (by omega) (by omega) hyb)
+      (w := E.toVert (R - 1) (y' ⟨2 * m.1 + 1, by omega⟩))
       (Or.inr ((E.mem_rowSeg_iff (by omega)).mpr ⟨y' ⟨2 * m.1 + 1, by omega⟩, Nat.min_le_right _ _, Nat.le_max_right _ _, rfl⟩))
       ((E.mem_colSeg_iff (by omega)).mpr ⟨R - 1, by omega, le_refl _, rfl⟩)
     have hUconn : G.IsConnectedSet {v | v ∈ U m} := by
       convert h123 using 1; ext v; simp only [U, Set.mem_ofPred_eq, Set.mem_union, List.mem_append, or_assoc]
-    have hsing_a : G.IsConnectedSet ({E.toVert (x ⟨2 * m.1, by omega⟩) (y ⟨2 * m.1, by omega⟩)} : Set ℕ) :=
-      { preconnected := fun ⟨u, hu⟩ ⟨v, hv⟩ => by
-          rw [Set.mem_singleton_iff] at hu hv; subst hu; subst hv; exact SimpleGraph.Reachable.refl _
-        nonempty := ⟨⟨_, rfl⟩⟩ }
-    have hsing_b : G.IsConnectedSet ({E.toVert (x ⟨2 * m.1 + 1, by omega⟩) (y ⟨2 * m.1 + 1, by omega⟩)} : Set ℕ) :=
-      { preconnected := fun ⟨u, hu⟩ ⟨v, hv⟩ => by
-          rw [Set.mem_singleton_iff] at hu hv; subst hu; subst hv; exact SimpleGraph.Reachable.refl _
-        nonempty := ⟨⟨_, rfl⟩⟩ }
-    have hUa : G.IsConnectedSet ({v | v ∈ U m} ∪ {E.toVert (x ⟨2 * m.1, by omega⟩) (y ⟨2 * m.1, by omega⟩)}) :=
-      isConnectedSet_union_of_adj hUconn hsing_a
-        (a := E.toVert (x' ⟨2 * m.1, by omega⟩) (y' ⟨2 * m.1, by omega⟩))
-        (by simp only [U, Set.mem_ofPred_eq, List.mem_append]; left; left; exact (E.mem_colSeg_iff (by omega)).mpr ⟨x' ⟨2 * m.1, by omega⟩, le_refl _, by omega, rfl⟩)
-        (b := E.toVert (x ⟨2 * m.1, by omega⟩) (y ⟨2 * m.1, by omega⟩)) rfl (hadj ⟨2 * m.1, by omega⟩).symm
-    have hUab := isConnectedSet_union_of_adj hUa hsing_b
-        (a := E.toVert (x' ⟨2 * m.1 + 1, by omega⟩) (y' ⟨2 * m.1 + 1, by omega⟩))
-        (Or.inl (by simp only [U, Set.mem_ofPred_eq, List.mem_append]; right; exact (E.mem_colSeg_iff (by omega)).mpr ⟨x' ⟨2 * m.1 + 1, by omega⟩, le_refl _, by omega, rfl⟩))
-        (b := E.toVert (x ⟨2 * m.1 + 1, by omega⟩) (y ⟨2 * m.1 + 1, by omega⟩)) rfl (hadj ⟨2 * m.1 + 1, by omega⟩).symm
-    convert hUab using 1
-    ext v; simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq]; tauto
+    exact isConnectedSet_attach_pair hUconn
+      (by simp only [U, List.mem_append]; left; left; exact (E.mem_colSeg_iff (by omega)).mpr ⟨x' ⟨2 * m.1, by omega⟩, le_refl _, by omega, rfl⟩)
+      (by simp only [U, List.mem_append]; right; exact (E.mem_colSeg_iff (by omega)).mpr ⟨x' ⟨2 * m.1 + 1, by omega⟩, le_refl _, by omega, rfl⟩)
+      (hadj ⟨2 * m.1, by omega⟩) (hadj ⟨2 * m.1 + 1, by omega⟩)
 
 /-- Bottom U-turn connector for `2 * r` jumps with bottom endpoints in a single width-3 column
 bucket `[Y_B, Y_B + 2]` (`Y_B + 3 < C`) and strictly monotone `x'_m ≥ rowBound`:
@@ -2416,72 +2419,38 @@ private lemma bottom_tall_connectors {G : Graph} {R C r rowBound YB : ℕ}
       rcases h3 with ⟨j, hj1, hj2, rfl⟩
       exact ⟨x' ⟨2 * m.1 + 1, by omega⟩, j, hxb, Nat.min_le_right _ _, Nat.le_max_right _ _, hxb', by omega, rfl⟩
   refine ⟨U, ?_, ?_, ?_, ?_⟩
-  · intro m v hv
-    rcases hU_coords m v hv with ⟨i, j, _, _, _, hi, hj, rfl⟩
-    exact E.lt_n hi hj
+  · intro m v hv; rcases hU_coords m v hv with ⟨i, j, _, _, _, hi, hj, rfl⟩; exact E.lt_n hi hj
   · intro m v hv i hi j hj heq
     rcases hU_coords m v hv with ⟨i', j', hi'1, _, _, hi'2, hj', heq'⟩
-    have ⟨hieq, _⟩ := E.inj (by omega) hj hi'2 hj' (heq.symm.trans heq')
-    omega
+    have ⟨hieq, _⟩ := E.inj (by omega) hj hi'2 hj' (heq.symm.trans heq'); omega
   · intro m₁ m₂ hne v hv₁ hv₂
     rcases hU_coords m₁ v hv₁ with ⟨i₁, j₁, _, hi₁_lo, hi₁_hi, hi₁_R, hj₁_C, heq₁⟩
     rcases hU_coords m₂ v hv₂ with ⟨i₂, j₂, _, hi₂_lo, hi₂_hi, hi₂_R, hj₂_C, heq₂⟩
-    have ⟨hieq, _⟩ := E.inj hi₁_R hj₁_C hi₂_R hj₂_C (heq₁.symm.trans heq₂)
-    subst hieq
-    rcases lt_or_gt_of_ne hne with hlt | hgt <;> rcases hmono with hinc | hdec
-    · have h1 := hinc ⟨2 * m₁.1, by omega⟩ ⟨2 * m₁.1 + 1, by omega⟩ (by show 2 * m₁.1 < 2 * m₁.1 + 1; omega)
-      have h2 := hinc ⟨2 * m₁.1 + 1, by omega⟩ ⟨2 * m₂.1, by omega⟩ (by show 2 * m₁.1 + 1 < 2 * m₂.1; omega)
-      have h3 := hinc ⟨2 * m₂.1, by omega⟩ ⟨2 * m₂.1 + 1, by omega⟩ (by show 2 * m₂.1 < 2 * m₂.1 + 1; omega)
-      omega
-    · have h1 := hdec ⟨2 * m₁.1, by omega⟩ ⟨2 * m₁.1 + 1, by omega⟩ (by show 2 * m₁.1 < 2 * m₁.1 + 1; omega)
-      have h2 := hdec ⟨2 * m₁.1 + 1, by omega⟩ ⟨2 * m₂.1, by omega⟩ (by show 2 * m₁.1 + 1 < 2 * m₂.1; omega)
-      have h3 := hdec ⟨2 * m₂.1, by omega⟩ ⟨2 * m₂.1 + 1, by omega⟩ (by show 2 * m₂.1 < 2 * m₂.1 + 1; omega)
-      omega
-    · have h1 := hinc ⟨2 * m₂.1, by omega⟩ ⟨2 * m₂.1 + 1, by omega⟩ (by show 2 * m₂.1 < 2 * m₂.1 + 1; omega)
-      have h2 := hinc ⟨2 * m₂.1 + 1, by omega⟩ ⟨2 * m₁.1, by omega⟩ (by show 2 * m₂.1 + 1 < 2 * m₁.1; omega)
-      have h3 := hinc ⟨2 * m₁.1, by omega⟩ ⟨2 * m₁.1 + 1, by omega⟩ (by show 2 * m₁.1 < 2 * m₁.1 + 1; omega)
-      omega
-    · have h1 := hdec ⟨2 * m₂.1, by omega⟩ ⟨2 * m₂.1 + 1, by omega⟩ (by show 2 * m₂.1 < 2 * m₂.1 + 1; omega)
-      have h2 := hdec ⟨2 * m₂.1 + 1, by omega⟩ ⟨2 * m₁.1, by omega⟩ (by show 2 * m₂.1 + 1 < 2 * m₁.1; omega)
-      have h3 := hdec ⟨2 * m₁.1, by omega⟩ ⟨2 * m₁.1 + 1, by omega⟩ (by show 2 * m₁.1 < 2 * m₁.1 + 1; omega)
-      omega
+    have ⟨hieq, _⟩ := E.inj hi₁_R hj₁_C hi₂_R hj₂_C (heq₁.symm.trans heq₂); subst hieq
+    exact mono_pair_intervals_disjoint hmono hne hi₁_lo hi₁_hi hi₂_lo hi₂_hi
   · intro m
     have hxa' := hx'_hi ⟨2 * m.1, by omega⟩; have hya := hy'_in ⟨2 * m.1, by omega⟩
     have hxb' := hx'_hi ⟨2 * m.1 + 1, by omega⟩; have hyb := hy'_in ⟨2 * m.1 + 1, by omega⟩
-    have hC1 : G.IsConnectedSet {v | v ∈ E.rowSeg (x' ⟨2 * m.1, by omega⟩) (y' ⟨2 * m.1, by omega⟩) (YB + 3)} :=
-      E.isConnectedSet_rowSeg hxa' (by omega) hYB
-    have hC2 : G.IsConnectedSet {v | v ∈ E.colSeg (YB + 3) (min (x' ⟨2 * m.1, by omega⟩) (x' ⟨2 * m.1 + 1, by omega⟩))
-        (max (x' ⟨2 * m.1, by omega⟩) (x' ⟨2 * m.1 + 1, by omega⟩))} :=
-      E.isConnectedSet_colSeg (by omega) (by omega) hYB
-    have hC3 : G.IsConnectedSet {v | v ∈ E.rowSeg (x' ⟨2 * m.1 + 1, by omega⟩) (y' ⟨2 * m.1 + 1, by omega⟩) (YB + 3)} :=
-      E.isConnectedSet_rowSeg hxb' (by omega) hYB
-    have hS12 := isConnectedSet_union_of_mem hC1 hC2 (w := E.toVert (x' ⟨2 * m.1, by omega⟩) (YB + 3))
+    have hS12 := isConnectedSet_union_of_mem
+      (E.isConnectedSet_rowSeg (lo := y' ⟨2 * m.1, by omega⟩) (hi := YB + 3) hxa' (by omega) hYB)
+      (E.isConnectedSet_colSeg (j := YB + 3)
+        (lo := min (x' ⟨2 * m.1, by omega⟩) (x' ⟨2 * m.1 + 1, by omega⟩))
+        (hi := max (x' ⟨2 * m.1, by omega⟩) (x' ⟨2 * m.1 + 1, by omega⟩))
+        (by omega) (by omega) hYB)
+      (w := E.toVert (x' ⟨2 * m.1, by omega⟩) (YB + 3))
       ((E.mem_rowSeg_iff (by omega)).mpr ⟨YB + 3, by omega, le_refl _, rfl⟩)
       ((E.mem_colSeg_iff (by omega)).mpr ⟨x' ⟨2 * m.1, by omega⟩, Nat.min_le_left _ _, Nat.le_max_left _ _, rfl⟩)
-    have h123 := isConnectedSet_union_of_mem hS12 hC3 (w := E.toVert (x' ⟨2 * m.1 + 1, by omega⟩) (YB + 3))
+    have h123 := isConnectedSet_union_of_mem hS12
+      (E.isConnectedSet_rowSeg (lo := y' ⟨2 * m.1 + 1, by omega⟩) (hi := YB + 3) hxb' (by omega) hYB)
+      (w := E.toVert (x' ⟨2 * m.1 + 1, by omega⟩) (YB + 3))
       (Or.inr ((E.mem_colSeg_iff (by omega)).mpr ⟨x' ⟨2 * m.1 + 1, by omega⟩, Nat.min_le_right _ _, Nat.le_max_right _ _, rfl⟩))
       ((E.mem_rowSeg_iff (by omega)).mpr ⟨YB + 3, by omega, le_refl _, rfl⟩)
     have hUconn : G.IsConnectedSet {v | v ∈ U m} := by
       convert h123 using 1; ext v; simp only [U, Set.mem_ofPred_eq, Set.mem_union, List.mem_append, or_assoc]
-    have hsing_a : G.IsConnectedSet ({E.toVert (x ⟨2 * m.1, by omega⟩) (y ⟨2 * m.1, by omega⟩)} : Set ℕ) :=
-      { preconnected := fun ⟨u, hu⟩ ⟨v, hv⟩ => by
-          rw [Set.mem_singleton_iff] at hu hv; subst hu; subst hv; exact SimpleGraph.Reachable.refl _
-        nonempty := ⟨⟨_, rfl⟩⟩ }
-    have hsing_b : G.IsConnectedSet ({E.toVert (x ⟨2 * m.1 + 1, by omega⟩) (y ⟨2 * m.1 + 1, by omega⟩)} : Set ℕ) :=
-      { preconnected := fun ⟨u, hu⟩ ⟨v, hv⟩ => by
-          rw [Set.mem_singleton_iff] at hu hv; subst hu; subst hv; exact SimpleGraph.Reachable.refl _
-        nonempty := ⟨⟨_, rfl⟩⟩ }
-    have hUa : G.IsConnectedSet ({v | v ∈ U m} ∪ {E.toVert (x ⟨2 * m.1, by omega⟩) (y ⟨2 * m.1, by omega⟩)}) :=
-      isConnectedSet_union_of_adj hUconn hsing_a
-        (a := E.toVert (x' ⟨2 * m.1, by omega⟩) (y' ⟨2 * m.1, by omega⟩))
-        (by simp only [U, Set.mem_ofPred_eq, List.mem_append]; left; left; exact (E.mem_rowSeg_iff (by omega)).mpr ⟨y' ⟨2 * m.1, by omega⟩, le_refl _, by omega, rfl⟩)
-        (b := E.toVert (x ⟨2 * m.1, by omega⟩) (y ⟨2 * m.1, by omega⟩)) rfl (hadj ⟨2 * m.1, by omega⟩).symm
-    have hUab := isConnectedSet_union_of_adj hUa hsing_b
-        (a := E.toVert (x' ⟨2 * m.1 + 1, by omega⟩) (y' ⟨2 * m.1 + 1, by omega⟩))
-        (Or.inl (by simp only [U, Set.mem_ofPred_eq, List.mem_append]; right; exact (E.mem_rowSeg_iff (by omega)).mpr ⟨y' ⟨2 * m.1 + 1, by omega⟩, le_refl _, by omega, rfl⟩))
-        (b := E.toVert (x ⟨2 * m.1 + 1, by omega⟩) (y ⟨2 * m.1 + 1, by omega⟩)) rfl (hadj ⟨2 * m.1 + 1, by omega⟩).symm
-    convert hUab using 1
-    ext v; simp only [Set.mem_union, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq]; tauto
+    exact isConnectedSet_attach_pair hUconn
+      (by simp only [U, List.mem_append]; left; left; exact (E.mem_rowSeg_iff (by omega)).mpr ⟨y' ⟨2 * m.1, by omega⟩, le_refl _, by omega, rfl⟩)
+      (by simp only [U, List.mem_append]; right; exact (E.mem_rowSeg_iff (by omega)).mpr ⟨y' ⟨2 * m.1 + 1, by omega⟩, le_refl _, by omega, rfl⟩)
+      (hadj ⟨2 * m.1, by omega⟩) (hadj ⟨2 * m.1 + 1, by omega⟩)
 
 /-! ### 2.6 `[KTW18, Lemma 4.3]` -/
 

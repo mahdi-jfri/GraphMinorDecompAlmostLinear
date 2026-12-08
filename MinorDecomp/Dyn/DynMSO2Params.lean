@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.CappedFitsDyn
 public import MinorDecomp.Dyn.LeanShrinkLin
 public import MinorDecomp.Mso.Fits
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The constants of the dynamic MSO₂ structure
@@ -37,8 +38,15 @@ open WordRAM WordRAM.Sep MinorDecomp.Mso
 
 /-! ## The constant `c` -/
 
-/-- Height of the tower of `dynMSO2C`, from the length of the code of the formula. -/
-def dynMSO2Height (codeLen : ℕ) : ℕ := 16 * codeLen + 64
+/-- Height of the middle tower (`dynMSO2Mid`), large enough for the runtime MSO₂-to-DTA compiler
+on a formula with `numColors` colors and code length `codeLen`. -/
+def dynMSO2MidHeight (numColors codeLen : ℕ) : ℕ :=
+  8 * (26 + codeLen * (7 * 2 ^ numColors + 2)) + 24
+
+/-- Height of the tower of `dynMSO2C`, from the number of colors and the length of the code of the
+formula. -/
+def dynMSO2Height (numColors codeLen : ℕ) : ℕ :=
+  dynMSO2MidHeight numColors codeLen + 8
 
 /-- Base of the tower of `dynMSO2C`: the number `K`, the value `g k`, the number of colors, and
 the length and the largest entry of the code. -/
@@ -47,7 +55,7 @@ def dynMSO2Base (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) : ℕ :
 
 /-- The constant `c` of `DynMSO2Contract`, for the input `q = (k, numColors, code)`. -/
 def dynMSO2C (g : ℕ → ℕ) (K : ℕ) (q : ℕ × ℕ × List ℕ) : ℕ :=
-  tower2 (dynMSO2Height q.2.2.length) (dynMSO2Base g K q)
+  tower2 (dynMSO2Height q.2.1 q.2.2.length) (dynMSO2Base g K q)
 
 theorem computable_dynMSO2C {g : ℕ → ℕ} (hg : Computable g) (K : ℕ) :
     Computable (dynMSO2C g K) := by
@@ -58,10 +66,21 @@ theorem computable_dynMSO2C {g : ℕ → ℕ} (hg : Computable g) (K : ℕ) :
     (Primrec.list_foldr hcode (Primrec.const 0)
       (Primrec.nat_max.comp (Primrec.fst.comp Primrec.snd)
         (Primrec.snd.comp Primrec.snd)).to₂).of_eq fun _ => rfl
-  have hH : Primrec (fun q : ℕ × ℕ × List ℕ => dynMSO2Height q.2.2.length) :=
-    Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 16) hlen) (Primrec.const 64)
+  have hcolP : Primrec (fun q : ℕ × ℕ × List ℕ => q.2.1) := Primrec.fst.comp Primrec.snd
+  have hpow2C : Primrec (fun q : ℕ × ℕ × List ℕ => 2 ^ q.2.1) :=
+    (primrec_tower2.comp (Primrec.const 1) hcolP).of_eq fun _ => rfl
+  have hH : Primrec (fun q : ℕ × ℕ × List ℕ => dynMSO2Height q.2.1 q.2.2.length) :=
+    Primrec.nat_add.comp
+      (Primrec.nat_add.comp
+        (Primrec.nat_mul.comp (Primrec.const 8)
+          (Primrec.nat_add.comp (Primrec.const 26)
+            (Primrec.nat_mul.comp hlen
+              (Primrec.nat_add.comp (Primrec.nat_mul.comp (Primrec.const 7) hpow2C)
+                (Primrec.const 2)))))
+        (Primrec.const 24))
+      (Primrec.const 8)
   have hgk : Computable (fun q : ℕ × ℕ × List ℕ => g q.1) := hg.comp Computable.fst
-  have hcol : Computable (fun q : ℕ × ℕ × List ℕ => q.2.1) := Computable.fst.comp Computable.snd
+  have hcol : Computable (fun q : ℕ × ℕ × List ℕ => q.2.1) := hcolP.to_comp
   have h1 : Computable (fun q : ℕ × ℕ × List ℕ => 64 + K + g q.1) :=
     Primrec.nat_add.to_comp.comp (Computable.const (64 + K)) hgk
   have h2 := Primrec.nat_add.to_comp.comp h1 hcol

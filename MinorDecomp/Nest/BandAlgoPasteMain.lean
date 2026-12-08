@@ -8,6 +8,8 @@ public import MinorDecomp.Nest.BandAlgoPasteTwo
 public import MinorDecomp.Nest.BandAlgoPasteMath
 public import WordRAM.Module
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.LinkAuto
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Self-Contained Deterministic Word-RAM Module for Band Skeletons & Multi-Face Pasting (P3)
@@ -96,11 +98,11 @@ public theorem bandPasteMod_skel_meets {w : ℕ} {p : Program} {idx : String →
     Meets w p (idx "bandBuildSkel")
       ((bandBuildSkelMainSpec w).withCost fun x _ =>
         1100 * x.2.1 + 900 * x.2.2.2.2.2.2.2.length + 200) := by
-  have hSub1 := bandSubdivideOne_meets (w := w) (hpl.get (n := "bp.subOne") (by simp [bandPasteMod]; rfl))
-  have hSubE := bandSubdivideEdge_meets (w := w) (hpl.get (n := "bp.subEdge") (by simp [bandPasteMod]; rfl)) hSub1
-  have hInit := bandInitBase_meets (w := w) (hpl.get (n := "bp.initBase") (by simp [bandPasteMod]; rfl))
-  have hBld := bandBuildSkelTables_meets (w := w) (hpl.get (n := "bp.buildTables") (by simp [bandPasteMod]; rfl)) hInit hSubE
-  have hEmi := bandEmitEncodedMap_meets (w := w) (hpl.get (n := "bp.emitMap") (by simp [bandPasteMod]; rfl))
-  exact bandBuildSkelMain_meets (w := w) (hpl.get (n := "bandBuildSkel") (by simp [bandPasteMod]; rfl)) hBld hEmi
+  have hSub1 := bandSubdivideOne_meets (w := w) (get_proc hpl "bp.subOne")
+  have hSubE := bandSubdivideEdge_meets (w := w) (get_proc hpl "bp.subEdge") hSub1
+  have hInit := bandInitBase_meets (w := w) (get_proc hpl "bp.initBase")
+  have hBld := bandBuildSkelTables_meets (w := w) (get_proc hpl "bp.buildTables") hInit hSubE
+  have hEmi := bandEmitEncodedMap_meets (w := w) (get_proc hpl "bp.emitMap")
+  exact bandBuildSkelMain_meets (w := w) (get_proc hpl "bandBuildSkel") hBld hEmi
 
 end MinorDecomp

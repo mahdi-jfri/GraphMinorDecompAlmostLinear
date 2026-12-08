@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Dyn.Closure
 public import MinorDecomp.Bridge.Menger
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pulling Lemma (`[KL22, Lemma 4.8]` / `[Dyn2023, Lemma 4.8]`)

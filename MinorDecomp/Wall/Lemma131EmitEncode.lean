@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131Math
 public import MinorDecomp.Wall.Lemma131MapTables
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reusable Word-RAM Encoding Emitters for Lemma 13.1

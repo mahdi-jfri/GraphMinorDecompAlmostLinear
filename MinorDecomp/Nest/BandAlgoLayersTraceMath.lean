@@ -10,6 +10,7 @@ public import MinorDecomp.Nest.ChildMapLemmas
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Fintype.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Row 4 Uniqueness Lemma & Deterministic Level-Cycle Splicing / Tracing (Lemma 10.7)

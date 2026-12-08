@@ -7,6 +7,7 @@ import MinorDecomp.Maps.Basic
 import MinorDecomp.Maps.Faces
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Bridges for the Word-RAM Algorithm of Lemma 13.1

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.CentroidMath
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear-time weighted centroid on a Word RAM (`centroidMod`)

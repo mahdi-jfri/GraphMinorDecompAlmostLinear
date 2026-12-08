@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108PasteAns
 public import MinorDecomp.Nest.DiskSplitHyp
 public import MinorDecomp.Surface.CylEncode
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The glue of the paste of Lemma 10.8, as a surface rendition

@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleCertChild
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertStrip
 public import MinorDecomp.Nest.BandAlgoLetterHandleCertSkel
 public import MinorDecomp.Nest.BandAlgoLetterBuildMain
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The handle program answers Lemma 10.7

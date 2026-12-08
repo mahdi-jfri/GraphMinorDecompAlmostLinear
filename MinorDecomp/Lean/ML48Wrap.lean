@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.ML48Math
 public import MinorDecomp.Lean.BodlTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.8 as a stage

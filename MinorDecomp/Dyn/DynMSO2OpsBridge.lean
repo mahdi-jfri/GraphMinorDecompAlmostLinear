@@ -9,6 +9,7 @@ public import MinorDecomp.Dyn.WramDynQuery
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Contract Bridges for `dynDelEdge`, `dynFlipColor`, and `dynQuery`
@@ -119,13 +120,8 @@ theorem dynFlipColorCost_le_dynAmortizedCost {M k numColors K c₀ : ℕ} (hM : 
 
 private theorem dynMSO2Mid_pow_le_dynMSO2C (g : ℕ → ℕ) (Ktot : ℕ) (q : ℕ × ℕ × List ℕ)
     {e : ℕ} (he : e ≤ 64) :
-    dynMSO2Mid g Ktot q ^ e ≤ dynMSO2C g Ktot q := by
-  have hb := sixtyFour_le_dynMSO2Base g Ktot q
-  have hle : e ≤ dynMSO2Mid g Ktot q := le_trans he (le_trans hb (dynMSO2Base_le_mid g Ktot q))
-  calc dynMSO2Mid g Ktot q ^ e
-      ≤ tower2 (q.2.2.length + 13 + 2) (dynMSO2Base g Ktot q) :=
-        pow_le_tower2_add_two (by wr_omega) hle
-    _ ≤ dynMSO2C g Ktot q := tower2_mono_left (by unfold dynMSO2Height; wr_omega)
+    dynMSO2Mid g Ktot q ^ e ≤ dynMSO2C g Ktot q :=
+  dynMSO2Mid_pow_le_of_le g Ktot q he
 
 private theorem witEvalCost_le_mid_pow_five {g : ℕ → ℕ} {Ktot M k numColors : ℕ}
     (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula numColors) :

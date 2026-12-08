@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131RingsAlgo
 public import MinorDecomp.Wall.Lemma131WallRadial
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Word-RAM Orthogonal Radial Extraction and Marked-Row Encoder for Lemma 13.1

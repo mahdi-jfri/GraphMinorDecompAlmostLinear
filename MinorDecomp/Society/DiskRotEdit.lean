@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.DiskRotMath
 import MinorDecomp.Maps.KeepSurface
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Surface-preserving local insertions on `PosRot`: parallel edges and loops

@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostBridgeA
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostDoPaste
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Top-Level Bridge, Part B (`BandAlgoLetterHandleRunHostBridgeB`)
@@ -219,6 +220,17 @@ theorem LhRunHostCtx.doPeels_peelN (c : LhRunHostCtx) (hf : LhRunHostFacts c.idx
 
 /-! ## 2. Table Split for Call 3 (`lhRunHostDoPeels`) -/
 
+private lemma mul_split6_doPeels (c0 aR0 rR0 aR1 rR1 aFA rFA aF0 rF0 aF1 rF1 spH spT rSp : Assn) :
+    c0 * (aR0 * rR0) * (aR1 * rR1) * ((aFA * rFA) * (aF0 * rF0) * (aF1 * rF1)) * ((spH * spT) * rSp) =
+    (spH * aFA * aF0 * aF1 * aR0 * aR1 * spT) * (c0 * rR0 * rR1 * rFA * rF0 * rF1 * rSp) := by ac_rfl
+
+private lemma mul_split_sp_peels (p1 p2 pre w1p w1n w2p w2n w3p w3n w4p w4n
+    sa1p sa1n sa2p sa2n sb1p sb1n sb2p sb2n mp mid gt dt : Assn) :
+    p1 * p2 * pre * (w1p * w1n) * (w2p * w2n) * (w3p * w3n) * (w4p * w4n) *
+      (sa1p * sa1n) * (sa2p * sa2n) * (sb1p * sb1n) * (sb2p * sb2n) * mp * mid * gt * dt =
+    ((p1 * p2) * (w1p * w2p * w3p * w4p * sa2p * sa1p * sb2p * sb1p * mp * gt)) *
+      (pre * w1n * w2n * w3n * w4n * sa1n * sa2n * sb1n * sb2n * mid * dt) := by ac_rfl
+
 /-- Split `c.allTabs` into the read-only tables of Call 3 (`lhRunHostDoPeels`) and an opaque
 framed remainder. -/
 theorem LhRunHostCtx.allTabs_split_doPeels (c : LhRunHostCtx) (hf : LhRunHostFacts c.idx c.st) :
@@ -226,30 +238,65 @@ theorem LhRunHostCtx.allTabs_split_doPeels (c : LhRunHostCtx) (hf : LhRunHostFac
   have hRef1 : ∀ (G : Graph) (M0 : NodeMap) (cells : List Cell) (pt : LhRunRefOnePtrs),
       ∃ R, lhRunRefOneTabs G M0 cells pt =
         let rf := letterRefineDet M0 cells
-        Assn.list pt.pDesc (pt.desc M0 cells) *
+        (Assn.list pt.pDesc (pt.desc M0 cells) *
         Assn.list pt.pT0 (mapT0Table rf.M.toMap) * Assn.list pt.pT1 (mapT1Table rf.M.toMap) *
-        Assn.list pt.pT2 (mapT2Table rf.M.toMap) * Assn.list pt.pLb (nodeMapLabEnc rf.M) * R := by
+        Assn.list pt.pT2 (mapT2Table rf.M.toMap) * Assn.list pt.pLb (nodeMapLabEnc rf.M)) * R := by
     intro G M0 cells pt
-    refine ⟨?_, ?_⟩; swap
-    unfold lhRunRefOneTabs; dsimp only; simp only [mul_assoc]; rfl
-  have hR0 : ∃ R, lhRunRectTabs c.idx.S.graph (c.rc 0) c.pr0 =
-      Assn.list c.pr0.pDesc (c.pr0.desc (c.rc 0)) * R := by
-    refine ⟨?_, ?_⟩; swap; unfold lhRunRectTabs; dsimp only; simp only [mul_assoc]; rfl
-  have hR1 : ∃ R, lhRunRectTabs c.idx.S.graph (c.rc 1) c.pr1 =
-      Assn.list c.pr1.pDesc (c.pr1.desc (c.rc 1)) * R := by
-    refine ⟨?_, ?_⟩; swap; unfold lhRunRectTabs; dsimp only; simp only [mul_assoc]; rfl
-  have hSp : ∃ R, lhRunSphereTabs c.idx c.cr c.rc c.rfA c.rfR c.ptSp =
-      Assn.list c.ptSp.pDesc (c.ptSp.desc c.idx c.sp) *
-      Assn.list c.ptSp.pChDesc (c.ptSp.chDesc c.sp) *
-      Assn.list c.ptSp.w1.pPhi c.sp.W1.Φ * Assn.list c.ptSp.w2.pPhi c.sp.W2.Φ *
-      Assn.list c.ptSp.w3.pPhi c.sp.W3.Φ * Assn.list c.ptSp.w4.pPhi c.sp.W4.Φ *
-      Assn.list c.ptSp.sA2.pPhi (c.sp.S2 0).Φ * Assn.list c.ptSp.sA1.pPhi (c.sp.S1 0).Φ *
-      Assn.list c.ptSp.sB2.pPhi (c.sp.S2 1).Φ * Assn.list c.ptSp.sB1.pPhi (c.sp.S1 1).Φ *
+    let rf := letterRefineDet M0 cells
+    refine ⟨Assn.list pt.pFA rf.faceAs * Assn.list pt.pFB rf.faceBs *
+      Assn.list pt.pCh (lcRefineChordTabDet M0.F rf.M cells cells.length) *
+      Assn.list pt.pIsNode (lcNodeMaskDet rf.M G.n) *
+      Assn.list pt.pEdgeCell (lcEdgeCellTabDet cells G.m), ?_⟩
+    unfold lhRunRefOneTabs; dsimp only [rf]; simp only [← mul_assoc]
+  have hRect : ∀ (G : Graph) (rc : LetterCrossRectDet) (pt : LhRunRectPtrs),
+      ∃ R, lhRunRectTabs G rc pt = Assn.list pt.pDesc (pt.desc rc) * R := by
+    intro G rc pt
+    refine ⟨Assn.list pt.pZl rc.Zl * Assn.list pt.pZMask (markListMask G.n rc.Zl) *
+      Assn.list pt.pSelAll rc.selAll * Assn.list pt.pRailsS (Transaction.mk rc.rails_S).encode *
+      Assn.list pt.pRectT0 (mapT0Table rc.M_rect.toMap) *
+      Assn.list pt.pRectT1 (mapT1Table rc.M_rect.toMap) *
+      Assn.list pt.pRectT2 (mapT2Table rc.M_rect.toMap) *
+      Assn.list pt.pRectLb (nodeMapLabEnc rc.M_rect) *
+      Assn.list pt.pRCFace (rc.rectCells.map Cell.face) *
+      Assn.list pt.pRCNp (rc.rectCells.map fun c => c.ports.length) *
+      Assn.list pt.pRCPF (rc.rectCells.map Cell.ports).flatten *
+      Assn.list pt.pRCPO (csrListOffs (rc.rectCells.map Cell.ports)) *
+      Assn.list pt.pRCVF (rc.rectCells.map Cell.verts).flatten *
+      Assn.list pt.pRCVO (csrListOffs (rc.rectCells.map Cell.verts)) *
+      Assn.list pt.pRCEF (rc.rectCells.map Cell.edges).flatten *
+      Assn.list pt.pRCEO (csrListOffs (rc.rectCells.map Cell.edges)) *
+      Assn.list pt.pRVMask rc.rectVMask * Assn.list pt.pREMask rc.rectEMask *
+      Assn.list pt.pInX rc.inX * Assn.list pt.pInR rc.inR *
+      Assn.list pt.pInY rc.inY * Assn.list pt.pInL rc.inL, ?_⟩
+    unfold lhRunRectTabs; dsimp only; simp only [← mul_assoc]
+  have hR0 := hRect c.idx.S.graph (c.rc 0) c.pr0
+  have hR1 := hRect c.idx.S.graph (c.rc 1) c.pr1
+  let spH : Assn :=
+    Assn.list c.ptSp.pDesc (c.ptSp.desc c.idx c.sp) *
+    Assn.list c.ptSp.pChDesc (c.ptSp.chDesc c.sp)
+  let spT : Assn :=
+    Assn.list c.ptSp.w1.pPhi c.sp.W1.Φ * Assn.list c.ptSp.w2.pPhi c.sp.W2.Φ *
+    Assn.list c.ptSp.w3.pPhi c.sp.W3.Φ * Assn.list c.ptSp.w4.pPhi c.sp.W4.Φ *
+    Assn.list c.ptSp.sA2.pPhi (c.sp.S2 0).Φ * Assn.list c.ptSp.sA1.pPhi (c.sp.S1 0).Φ *
+    Assn.list c.ptSp.sB2.pPhi (c.sp.S2 1).Φ * Assn.list c.ptSp.sB1.pPhi (c.sp.S1 1).Φ *
+    (Assn.list c.ptSp.pSphT0 (mapT0Table c.sp.A_sph.toMap) *
+     Assn.list c.ptSp.pSphT1 (mapT1Table c.sp.A_sph.toMap) *
+     Assn.list c.ptSp.pSphT2 (mapT2Table c.sp.A_sph.toMap) *
+     Assn.list c.ptSp.pSphLb (nodeMapLabEnc c.sp.A_sph)) *
+    Assn.list c.ptSp.pGamTop (c.sp.lv.Γ.getD (3 * c.idx.n + 1) [])
+  have hSp : ∃ R, lhRunSphereTabs c.idx c.cr c.rc c.rfA c.rfR c.ptSp = (spH * spT) * R := by
+    let spPre : Assn :=
+      Assn.list c.ptSp.pXbA (c.sp.Xb 0) * Assn.list c.ptSp.pYbA (c.sp.Yb 0) *
+      Assn.list c.ptSp.pLamA (c.sp.Λ 0) * Assn.list c.ptSp.pXbB (c.sp.Xb 1) *
+      Assn.list c.ptSp.pYbB (c.sp.Yb 1) * Assn.list c.ptSp.pLamB (c.sp.Λ 1) *
+      Assn.list c.ptSp.pOmC c.sp.Ωc *
+      Assn.list c.ptSp.pInG1 c.sp.inG1 * Assn.list c.ptSp.pInG2 c.sp.inG2 *
+      Assn.list c.ptSp.pInG3 c.sp.inG3 * Assn.list c.ptSp.pInG4 c.sp.inG4
+    let spMap : Assn :=
       Assn.list c.ptSp.pSphT0 (mapT0Table c.sp.A_sph.toMap) *
       Assn.list c.ptSp.pSphT1 (mapT1Table c.sp.A_sph.toMap) *
       Assn.list c.ptSp.pSphT2 (mapT2Table c.sp.A_sph.toMap) *
-      Assn.list c.ptSp.pSphLb (nodeMapLabEnc c.sp.A_sph) *
-      Assn.list c.ptSp.pGamTop (c.sp.lv.Γ.getD (3 * c.idx.n + 1) []) * R := by
+      Assn.list c.ptSp.pSphLb (nodeMapLabEnc c.sp.A_sph)
     let spMid : Assn :=
       let sps := c.sp.sphCells.map Cell.ports
       let svs := c.sp.sphCells.map Cell.verts
@@ -274,49 +321,54 @@ theorem LhRunHostCtx.allTabs_split_doPeels (c : LhRunHostCtx) (hf : LhRunHostFac
       Assn.list c.ptSp.pCoreETop c.sp.lv.coreETop
     have hTail : lhRunSphereTabs c.idx c.cr c.rc c.rfA c.rfR c.ptSp =
         Assn.list c.ptSp.pDesc (c.ptSp.desc c.idx c.sp) *
-        Assn.list c.ptSp.pChDesc (c.ptSp.chDesc c.sp) *
-        Assn.list c.ptSp.pXbA (c.sp.Xb 0) * Assn.list c.ptSp.pYbA (c.sp.Yb 0) *
-        Assn.list c.ptSp.pLamA (c.sp.Λ 0) * Assn.list c.ptSp.pXbB (c.sp.Xb 1) *
-        Assn.list c.ptSp.pYbB (c.sp.Yb 1) * Assn.list c.ptSp.pLamB (c.sp.Λ 1) *
-        Assn.list c.ptSp.pOmC c.sp.Ωc *
-        Assn.list c.ptSp.pInG1 c.sp.inG1 * Assn.list c.ptSp.pInG2 c.sp.inG2 *
-        Assn.list c.ptSp.pInG3 c.sp.inG3 * Assn.list c.ptSp.pInG4 c.sp.inG4 *
+        Assn.list c.ptSp.pChDesc (c.ptSp.chDesc c.sp) * spPre *
         lhRunChordTabs c.sp.W1 c.ptSp.w1 * lhRunChordTabs c.sp.W2 c.ptSp.w2 *
         lhRunChordTabs c.sp.W3 c.ptSp.w3 * lhRunChordTabs c.sp.W4 c.ptSp.w4 *
         lhRunChordTabs (c.sp.S1 0) c.ptSp.sA1 * lhRunChordTabs (c.sp.S2 0) c.ptSp.sA2 *
         lhRunChordTabs (c.sp.S1 1) c.ptSp.sB1 * lhRunChordTabs (c.sp.S2 1) c.ptSp.sB2 *
-        Assn.list c.ptSp.pSphT0 (mapT0Table c.sp.A_sph.toMap) *
-        Assn.list c.ptSp.pSphT1 (mapT1Table c.sp.A_sph.toMap) *
-        Assn.list c.ptSp.pSphT2 (mapT2Table c.sp.A_sph.toMap) *
-        Assn.list c.ptSp.pSphLb (nodeMapLabEnc c.sp.A_sph) *
-        spMid *
+        spMap * spMid *
         Assn.list c.ptSp.pGamTop (c.sp.lv.Γ.getD (3 * c.idx.n + 1) []) *
         Assn.list c.ptSp.pDTopV (c.sp.D.getD (3 * c.idx.n + 1) ⟨[], []⟩).verts := by
-      unfold lhRunSphereTabs; dsimp only [spMid]; simp only [mul_assoc]
-    rw [hTail]
-    unfold lhRunChordTabs
-    refine ⟨Assn.list c.ptSp.pXbA (c.sp.Xb 0) * Assn.list c.ptSp.pYbA (c.sp.Yb 0) *
-      Assn.list c.ptSp.pLamA (c.sp.Λ 0) * Assn.list c.ptSp.pXbB (c.sp.Xb 1) *
-      Assn.list c.ptSp.pYbB (c.sp.Yb 1) * Assn.list c.ptSp.pLamB (c.sp.Λ 1) *
-      Assn.list c.ptSp.pOmC c.sp.Ωc *
-      Assn.list c.ptSp.pInG1 c.sp.inG1 * Assn.list c.ptSp.pInG2 c.sp.inG2 *
-      Assn.list c.ptSp.pInG3 c.sp.inG3 * Assn.list c.ptSp.pInG4 c.sp.inG4 *
+      unfold lhRunSphereTabs; dsimp only [spPre, spMap, spMid]; simp only [← mul_assoc]
+    refine ⟨spPre *
       Assn.list c.ptSp.w1.pNds c.sp.W1.nds * Assn.list c.ptSp.w2.pNds c.sp.W2.nds *
       Assn.list c.ptSp.w3.pNds c.sp.W3.nds * Assn.list c.ptSp.w4.pNds c.sp.W4.nds *
       Assn.list c.ptSp.sA1.pNds (c.sp.S1 0).nds * Assn.list c.ptSp.sA2.pNds (c.sp.S2 0).nds *
       Assn.list c.ptSp.sB1.pNds (c.sp.S1 1).nds * Assn.list c.ptSp.sB2.pNds (c.sp.S2 1).nds *
       spMid * Assn.list c.ptSp.pDTopV (c.sp.D.getD (3 * c.idx.n + 1) ⟨[], []⟩).verts, ?_⟩
-    ac_rfl
+    rw [hTail]; unfold lhRunChordTabs
+    exact mul_split_sp_peels _ _ spPre _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ spMap spMid _ _
   rcases hRef1 c.idx.S.graph c.cr.ring.M_out c.cr.ring.outerCells c.ptRef.ann with ⟨Rfa, hRfa⟩
   rcases hRef1 c.idx.S.graph (c.rc 0).M_rect (c.rc 0).rectCells c.ptRef.recA with ⟨Rfr0, hRfr0⟩
   rcases hRef1 c.idx.S.graph (c.rc 1).M_rect (c.rc 1).rectCells c.ptRef.recB with ⟨Rfr1, hRfr1⟩
   rcases hR0 with ⟨Rr0, hRr0⟩; rcases hR1 with ⟨Rr1, hRr1⟩; rcases hSp with ⟨Rsp, hRsp⟩
   refine ⟨lhRunCropTabs c.idx c.ptCrop * Rr0 * Rr1 * Rfa * Rfr0 * Rfr1 * Rsp, ?_⟩
-  unfold allTabs lhRunRefineTabs doPeelsIn LhRunHostDoPeelsIn.roTabs LhRunHostPeelFarSliceIn.mapRo
-  dsimp only
+  have hRo : (c.doPeelsIn hf).roTabs =
+      spH *
+      (Assn.list c.ptRef.ann.pDesc (c.ptRef.ann.desc c.cr.ring.M_out c.cr.ring.outerCells) *
+        Assn.list c.ptRef.ann.pT0 (mapT0Table c.rfA.M.toMap) *
+        Assn.list c.ptRef.ann.pT1 (mapT1Table c.rfA.M.toMap) *
+        Assn.list c.ptRef.ann.pT2 (mapT2Table c.rfA.M.toMap) *
+        Assn.list c.ptRef.ann.pLb (nodeMapLabEnc c.rfA.M)) *
+      (Assn.list c.ptRef.recA.pDesc (c.ptRef.recA.desc (c.rc 0).M_rect (c.rc 0).rectCells) *
+        Assn.list c.ptRef.recA.pT0 (mapT0Table (c.rfR 0).M.toMap) *
+        Assn.list c.ptRef.recA.pT1 (mapT1Table (c.rfR 0).M.toMap) *
+        Assn.list c.ptRef.recA.pT2 (mapT2Table (c.rfR 0).M.toMap) *
+        Assn.list c.ptRef.recA.pLb (nodeMapLabEnc (c.rfR 0).M)) *
+      (Assn.list c.ptRef.recB.pDesc (c.ptRef.recB.desc (c.rc 1).M_rect (c.rc 1).rectCells) *
+        Assn.list c.ptRef.recB.pT0 (mapT0Table (c.rfR 1).M.toMap) *
+        Assn.list c.ptRef.recB.pT1 (mapT1Table (c.rfR 1).M.toMap) *
+        Assn.list c.ptRef.recB.pT2 (mapT2Table (c.rfR 1).M.toMap) *
+        Assn.list c.ptRef.recB.pLb (nodeMapLabEnc (c.rfR 1).M)) *
+      Assn.list c.pr0.pDesc (c.pr0.desc (c.rc 0)) *
+      Assn.list c.pr1.pDesc (c.pr1.desc (c.rc 1)) * spT := by
+    unfold doPeelsIn LhRunHostDoPeelsIn.roTabs LhRunHostPeelFarSliceIn.mapRo
+    dsimp only [spH, spT]
+    simp only [← mul_assoc]
+  rw [hRo]
+  unfold allTabs lhRunRefineTabs
   rw [hRfa, hRfr0, hRfr1, hRr0, hRr1, hRsp]
-  dsimp only
-  ac_rfl
+  exact mul_split6_doPeels _ _ Rr0 _ Rr1 _ Rfa _ Rfr0 _ Rfr1 spH spT Rsp
 
 /-! ## 3. `Ok` Proof for Call 3 (`lhRunHostDoPeels`) -/
 

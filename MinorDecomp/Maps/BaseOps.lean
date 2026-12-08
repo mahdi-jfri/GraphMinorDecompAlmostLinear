@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Maps.KeepSurface
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Surface-preserving operations on `BaseMap` and marking real edges

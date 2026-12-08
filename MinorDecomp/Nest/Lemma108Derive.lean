@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma108Statement
 public import MinorDecomp.Nest.Lemma108Sites
 public import MinorDecomp.Surface.Miss
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # `DiskSplitHyp` from Lemma 10.8 as the paper states it

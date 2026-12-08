@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.FlatTransAlgoFirstHit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Completeness of the graft search

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Drivers.SmallSocietyPathList
 public import WordRAM.Std.Array
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Checking the proper paths of a candidate transaction

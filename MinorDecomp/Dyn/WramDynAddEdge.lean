@@ -6,10 +6,10 @@ public import MinorDecomp.Dyn.WramStrengthenSpec
 public import MinorDecomp.Dyn.WramImproveHeightSpec
 
 import MinorDecomp.Dyn.DynMSO2RepWs
-import MinorDecomp.Dyn.WramDynAddEdgeFastPre
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Dynamic Edge Insertion (`dynAddEdge`, `[Dyn2023, §7]`)
@@ -336,10 +336,10 @@ theorem dynAddEdge_meets {ws M k numColors : ℕ} {C : ℕ → ℕ} {C' : ℕ}
         unfold dynWsNeed dynInitSpace; dsimp only; wr_omega
       wr_omega
     have htoList_len : d.h.toList.length = 36 := d.h.toList_length
-    sep_apply (dynAddFastHeap_hdr_split d.b d.h d.a d.s φ)
+    sep_apply (dynDelEdgeHeap_hdr_split d.b d.h d.a d.s φ)
     sep_step
     have hpScr1 : pScr = d.h.pScr := hpScr; subst hpScr1
-    sep_apply (dynAddFastHeap_hdr_split d.b d.h d.a d.s φ).symm
+    sep_apply (dynDelEdgeHeap_hdr_split d.b d.h d.a d.s φ).symm
     -- Call 2: `dynStrengthen(b, u, v, pScr)`
     let strIn : DynStrengthenIn := {
       numColors := numColors, φ := φ, s := d.s, M := M, k := k,

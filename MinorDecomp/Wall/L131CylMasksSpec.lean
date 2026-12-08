@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.L131CylMasksProcs
 public import MinorDecomp.Wall.Lemma131PrepDriver
 public import MinorDecomp.Wall.Lemma131PeelHelpers
 public import MinorDecomp.Nest.ScanAlgo
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Specification and Program of the Cycle-Mask Driver of Lemma 13.1 (`l131CylMasks`)

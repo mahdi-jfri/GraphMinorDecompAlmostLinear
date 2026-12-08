@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Surface.MeshOrderEmbed
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cylindrical mesh of Lemma 10.9 as a list of words

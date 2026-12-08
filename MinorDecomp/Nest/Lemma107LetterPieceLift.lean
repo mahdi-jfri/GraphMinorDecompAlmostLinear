@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107LetterRing
 public import MinorDecomp.Nest.Lemma107LetterPiece
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The lifts of the cells of the pieces into the child sphere

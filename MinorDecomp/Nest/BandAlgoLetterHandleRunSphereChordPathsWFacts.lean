@@ -13,6 +13,7 @@ public import MinorDecomp.Nest.BandAlgoLetterHandleRunSphereChordJoin4W
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertFront
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertLevels
 import all MinorDecomp.Nest.BandAlgoLetterHandleRunSphereFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d), Item 1f: Pure Facts and Budget Bounds for `lhRunSphChordPathsW`

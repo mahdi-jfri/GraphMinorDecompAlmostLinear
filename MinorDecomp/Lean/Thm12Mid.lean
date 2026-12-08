@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.Thm12Core
 public import MinorDecomp.Lean.Thm12StripG
 public import MinorDecomp.Lean.BodlSmallOut
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: from `G * I` back to `G`

@@ -7,6 +7,7 @@ module
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDefs
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDoPasteAux
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Step 5: Crosscap Host Cycle Paste Wrapper (`lcRunHostDoPasteSpec`,

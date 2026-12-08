@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Folio.FolioApexFormulaSound
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Soundness and Completeness of the apex-or-folio step's Dynamic MSO₂ Formula (`folioApexFormula`)

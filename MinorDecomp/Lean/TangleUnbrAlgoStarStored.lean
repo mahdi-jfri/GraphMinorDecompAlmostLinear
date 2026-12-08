@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoStarLoopDefs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reassembling the store after the initial arena loop

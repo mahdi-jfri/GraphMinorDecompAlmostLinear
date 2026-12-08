@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.LetterCrossInputFt
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Graph coverage, enclosure, and middle-path avoidance for the host input of a crosscap band

@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wram.Incidence
 public import Mathlib.Combinatorics.SimpleGraph.Maps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Induced subgraphs and the Grow subgraph

@@ -11,6 +11,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunRectEq
 import MinorDecomp.Nest.BandAlgoLetterHandleCertLevels
 import all MinorDecomp.Nest.BandAlgoLetterHandleStrip
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Crosscap Strip Facts for Stage (b) (`BandAlgoLetterCrossRunRectFacts`)

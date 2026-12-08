@@ -4,6 +4,7 @@ public import MinorDecomp.Drivers.PlanarIncidenceWords
 public import MinorDecomp.TreeDecomp.BagOwnershipSub1
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Building incidence arrays for the target

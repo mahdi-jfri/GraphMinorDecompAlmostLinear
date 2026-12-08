@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.BodlRecLoops
 public import MinorDecomp.Lean.BodlMatchTop
 public import MinorDecomp.Lean.BodlShrinkMod
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1: building the smaller graphs, and the last steps

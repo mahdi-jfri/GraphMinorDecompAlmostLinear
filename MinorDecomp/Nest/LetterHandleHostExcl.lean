@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Nest.LetterHandleHostPasteDisj
 import MinorDecomp.Nest.LetterCrossHostNodes
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Exclusions from `sph.ports` (`Vout`) and `sph.coreV` for the handle host (Lemma 10.7)

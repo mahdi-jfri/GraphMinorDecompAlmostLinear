@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Dyn.AnnotatedTD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Unique appendix ancestors (`[Dyn2023, §3]`)

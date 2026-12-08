@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.FlatTransAlgoNoJumpPacking
 public import MinorDecomp.Wall.FlatTransAlgoInnerColumnMap
 public import MinorDecomp.Wall.FlatTransAlgoInnerColumns
 public import MinorDecomp.Wall.FlatTransAlgoNativePaths
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The negative-linkage hypothesis for the native forest pass

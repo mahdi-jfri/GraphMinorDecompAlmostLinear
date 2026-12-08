@@ -4,6 +4,7 @@ public import MinorDecomp.Wall.Lemma131PeelAlgo
 public import MinorDecomp.Surface.PasteMaps
 public import MinorDecomp.Nest.L107ChildRefineMath
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Encoded-Label Map Peeling Bridge (`L107ChildPeelLabN`)

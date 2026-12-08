@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylEmitProcs2
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Fixed-Parts Emitter Helpers (Parts 0–8) for Piece c-4 of Lemma 13.1

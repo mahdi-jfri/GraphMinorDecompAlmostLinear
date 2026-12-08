@@ -6,6 +6,7 @@ public import MinorDecomp.Nest.TwoHoleDiskBuild
 public import MinorDecomp.Nest.Lemma107PlanarExt
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.OfFn
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Band Inner-Merge Split (`m_lvl = some m0`, Lemma 10.8)

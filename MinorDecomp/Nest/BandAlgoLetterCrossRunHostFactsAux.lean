@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDefs
 public import MinorDecomp.Nest.BandAlgoLetterHostCertCrossMap
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereFacts2
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Pure Mathematical Helper Lemmas (`BandAlgoLetterCrossRunHostFactsAux`)

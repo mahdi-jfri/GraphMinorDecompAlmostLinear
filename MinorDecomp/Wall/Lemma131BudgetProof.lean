@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Wall.Lemma131Phase1
 public import MinorDecomp.Wall.Lemma131RunPhase4C
 public import MinorDecomp.Wall.Lemma131OutBridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Total Heap-Space and Time-Credit Budget Verification for Lemma 13.1

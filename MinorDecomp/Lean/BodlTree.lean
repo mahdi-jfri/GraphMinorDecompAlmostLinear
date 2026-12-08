@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Defs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Trees given by their edge lists

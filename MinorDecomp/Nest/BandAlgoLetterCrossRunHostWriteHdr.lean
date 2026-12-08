@@ -9,6 +9,7 @@ public import WordRAM.Sep.Layout
 public import MinorDecomp.Nest.BandAlgoLetterCrossRunHostDefs
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Core Summary Header Writer (`lcRunHostWriteHdr`)

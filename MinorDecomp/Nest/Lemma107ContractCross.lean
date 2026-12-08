@@ -6,6 +6,7 @@ module
 
 public import MinorDecomp.Nest.Lemma107ContractAsm
 public import MinorDecomp.Nest.BandAlgoLetterCrossCertStrip
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # From the Crosscap Run Specification to `lemma107LetterSpec`

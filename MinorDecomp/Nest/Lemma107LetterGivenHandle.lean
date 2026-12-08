@@ -7,6 +7,7 @@ public import MinorDecomp.Nest.Lemma107LetterHandleSetup
 public import MinorDecomp.Nest.Lemma107LetterRingCells
 public import MinorDecomp.Nest.Lemma107BandResult
 import all MinorDecomp.Nest.Lemma107BandResult
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The sphere data of a handle band, at given level cycles, sphere, radial paths, and host
@@ -112,100 +113,12 @@ end LetterHandleSetup
 
 /-! ## 2. Given gap radial paths for a handle band -/
 
-/-- **Given gap radial path indices for a handle band**, bundling `cut`, `join`, `enter` together
-with the 11 facts required by `BandSphereData` for a given traced sphere `sph`. -/
-structure LetterHandleRaysData {S : Society} {R : Rendition} (T : TracedMap S R)
-    (hR : R.IsRendition S) (arcChoice : Fin R.cells.length → Bool) {s p n c : ℕ} (hn : 10 ≤ n)
-    (hs : 0 < s) {C : Fin s → Cycle} (hN : T.IsNest hR C) (hc_room : c + wallBandStepD p * n < s)
-    {K : ℕ} (P : Fin K → Path) (nG : Fin (BandKind.letter .handle).openings → ℕ)
-    (gap : (o : Fin (BandKind.letter .handle).openings) → Fin (nG o) → Fin K)
-    (Z : Finset ℕ) (sph : BandSphere S.graph n) where
-  cut : (o : Fin (BandKind.letter .handle).openings) → Fin (nG o) → ℕ
-  join : (o : Fin (BandKind.letter .handle).openings) → Fin (nG o) → ℕ
-  enter : (o : Fin (BandKind.letter .handle).openings) → Fin (nG o) → ℕ
-  enter_le : ∀ o k, enter o k ≤ join o k
-  join_lt_cut : ∀ o k, join o k < cut o k ∧ cut o k < (P (gap o k)).verts.length
-  cut_opening : ∀ o k, (P (gap o k)).verts.getD (cut o k) 0 ∈ sph.ports ∧
-    (P (gap o k)).verts.getD (cut o k) 0 ∈
-      (C ⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩).verts ∧
-    ∀ j < cut o k, ∀ _o' : Fin (BandKind.letter .handle).openings,
-      (P (gap o k)).verts.getD j 0 ∉ sph.ports
-  contacts : ∀ o k (i : Fin (3 * n + 2)),
-    (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ (sph.D i).verts ↔
-      (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-        have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts)) ∧
-    ∀ j < (P (gap o k)).verts.length,
-      (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-        have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts →
-      j < cut o k
-  ray_off : ∀ o k, ∀ j ≤ cut o k, (P (gap o k)).verts.getD j 0 ∉ Z ∧
-    ∀ o', o' ≠ o → (P (gap o k)).verts.getD j 0 ∉ sph.insideV (BandSphere.top n)
-  enter_out : ∀ o k, sph.M.IsNode ((P (gap o k)).verts.getD (enter o k) 0) ∧
-    ((P (gap o k)).verts.getD (enter o k) 0 ∈ (sph.D (BandSphere.top n)).verts ∨
-      ∃ z, sph.M.lab z = some ((P (gap o k)).verts.getD (enter o k) 0) ∧
-        sph.M.SameFaceSide (sph.Γ (BandSphere.top n)) z sph.fOut)
-  ray_cells : ∀ o k, ∀ e ∈ ((P (gap o k)).subpath (enter o k) (cut o k)).edges,
-    ∃ k' : Fin sph.cells.length, e ∈ sph.cells[k'].edges
-  ray_orth : ∀ o k (i : Fin (3 * n + 2)),
-    IsOrthogonalToCycle ((P (gap o k)).subpath (enter o k) (cut o k)) (sph.D i)
-  join_last : ∀ o k, (P (gap o k)).verts.getD (join o k) 0 ∈ (sph.D (BandSphere.top n)).verts ∧
-    R.map.IsNode ((P (gap o k)).verts.getD (join o k) 0) ∧
-    sph.M.IsNode ((P (gap o k)).verts.getD (join o k) 0) ∧
-    ∀ j, join o k < j → j ≤ cut o k →
-      (P (gap o k)).verts.getD j 0 ∈ (sph.D (BandSphere.top n)).verts →
-      ¬ R.map.IsNode ((P (gap o k)).verts.getD j 0) ∧
-      ¬ sph.M.IsNode ((P (gap o k)).verts.getD j 0)
-  gap_order : ∀ o (i : Fin (3 * n + 2)),
-    CyclicSublist (List.ofFn fun k => (firstContactPrefix (P (gap o k)) (sph.D i)).last)
-      (sph.D i).verts ∨
-    CyclicSublist (List.ofFn fun k => (firstContactPrefix (P (gap o k)) (sph.D i)).last)
-      (sph.D i).verts.reverse
-  leg_outside : ∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
-    v ∉ (T.ringClosedInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 3 * n + 1, by
-      have := bandStep_g_room hn hc_room; wr_omega⟩).verts
-
-namespace LetterHandleRaysData
-
-variable {S : Society} {R : Rendition} {T : TracedMap S R} {hR : R.IsRendition S}
-  {arcChoice : Fin R.cells.length → Bool} {s p n c : ℕ} {hn : 10 ≤ n} {hs : 0 < s}
-  {C : Fin s → Cycle} {hN : T.IsNest hR C} {hc_room : c + wallBandStepD p * n < s}
-  {K : ℕ} {P : Fin K → Path} {nG : Fin (BandKind.letter .handle).openings → ℕ}
-  {gap : (o : Fin (BandKind.letter .handle).openings) → Fin (nG o) → Fin K}
-  {Z : Finset ℕ}
+/-- **Given gap radial path indices for a handle band.** -/
+abbrev LetterHandleRaysData := @LetterRaysData .handle
 
 /-- Transport `LetterHandleRaysData` back across `BandSphere.transportIso`, keeping the exact same
 `cut`, `join`, `enter`. -/
-def transportIsoBack {sph : BandSphere S.graph n} {M₂ : NodeMap} (e : NodeMapIso sph.M M₂)
-    (r : LetterHandleRaysData T hR arcChoice hn hs hN hc_room P nG gap Z (sph.transportIso e)) :
-    LetterHandleRaysData T hR arcChoice hn hs hN hc_room P nG gap Z sph where
-  cut := r.cut
-  join := r.join
-  enter := r.enter
-  enter_le := r.enter_le
-  join_lt_cut := r.join_lt_cut
-  cut_opening := r.cut_opening
-  contacts := r.contacts
-  ray_off o k j hj := by
-    obtain ⟨h1, h2⟩ := r.ray_off o k j hj
-    exact ⟨h1, fun o' ho' => by rw [← BandSphere.transportIso_insideV sph e]; exact h2 o' ho'⟩
-  enter_out o k := by
-    obtain ⟨hnode, hdisj⟩ := r.enter_out o k
-    refine ⟨(e.isNode_iff _).mp hnode, ?_⟩
-    rcases hdisj with hD | ⟨y, hlab, hsfs⟩
-    · exact Or.inl hD
-    · obtain ⟨x, rfl⟩ := e.e.surjective y
-      exact Or.inr ⟨x, (e.map_lab x).symm.trans hlab,
-        (e.sameFaceSide_iff (sph.Γ (BandSphere.top n)) x sph.fOut).mp hsfs⟩
-  ray_cells := r.ray_cells
-  ray_orth := r.ray_orth
-  join_last o k := by
-    obtain ⟨hD, hR_n, hM_n, hmax⟩ := r.join_last o k
-    exact ⟨hD, hR_n, (e.isNode_iff _).mp hM_n, fun j hj1 hj2 hjD =>
-      ⟨(hmax j hj1 hj2 hjD).1, fun h => (hmax j hj1 hj2 hjD).2 ((e.isNode_iff _).mpr h)⟩⟩
-  gap_order := r.gap_order
-  leg_outside := r.leg_outside
-
-end LetterHandleRaysData
+abbrev LetterHandleRaysData.transportIsoBack := @LetterRaysData.transportIsoBack .handle
 
 /-! ## 3. Given sphere, radial paths, and host for a handle band -/
 
@@ -302,37 +215,18 @@ def letterHandleData_of_given {p n : ℕ} (hn : 10 ≤ n) {S : Society} {R : Ren
     by_contra hlt
     exact (G.rays.cut_opening ⟨0, by decide⟩ k).2.2 _ (by wr_omega) ⟨0, by decide⟩
       (G.hports ▸ su.fg_port k)
-  exact {
-    Z := su.Zs
-    Z_card := su.prep.hZ1_card.trans (by
-      have := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L p
-      unfold wallBandStepD; wr_omega)
-    Z_nonsociety := su.prep.hZ1_sub
-    g := c.1 + Wall.lemma106L p + 1
-    g_lt := bandStep_g_room hn hc
-    crop_lt := by wr_omega
-    g_le := bandStepD_ring_budget (wall_lemma106A_pos p) hn
-    Vout := su.Vout
-    Eout := su.Eout
-    Vout_sub := fun v hv => ⟨hv.1, hv.2.1⟩
-    Eout_sub := fun e he => let ⟨h, h1, h2, _⟩ := he; ⟨h, h1, h2⟩
-    sph := fun _ => G.sph
-    contact := fun e h hz1 hz2 he =>
-      let ⟨h1, h2⟩ := G.contact e h hz1 hz2 he
-      ⟨fun hv => ⟨⟨0, by decide⟩, h1 hv⟩, fun hv => ⟨⟨0, by decide⟩, h2 hv⟩⟩
-    ports_Vout := fun _ v hv => by
+  exact letterBandData_of_parts .handle ⟨0, by decide⟩ hn T hR arcChoice hs hN P c hc blk L nG gap
+    su.Zs su.prep.hZ1_card su.prep.hZ1_sub su.Vout su.Eout
+    (fun v hv => ⟨hv.1, hv.2.1⟩) (fun e he => let ⟨h, h1, h2, _⟩ := he; ⟨h, h1, h2⟩)
+    G.sph G.rays G.H G.contact
+    (fun v hv => by
       have hnode : G.sph.M.IsNode v := by
         obtain ⟨y, hy, pos, hpos, hlt, hlab⟩ := G.sph.ports_app
         obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
         exact ⟨_, hlab ⟨i, hi⟩⟩
-      exact ⟨G.sph.nodes_lt v hnode, G.sph_Z.1 v hnode, Or.inr (G.hports ▸ hv)⟩
-    sph_Z := fun _ => G.sph_Z
-    cells_Eout := fun _ => G.cells_Eout
-    Vout_meet := fun _ => G.Vout_meet
-    sites_out := fun v hv => ⟨(G.sites_out v hv).1, fun _ => (G.sites_out v hv).2⟩
-    top_disj := fun o o' h => absurd ((h01 o).trans (h01 o').symm) h
-    foreign := fun o o' h => absurd ((h01 o).trans (h01 o').symm) h
-    Dcyc_parts := fun _ i v hv => by
+      exact ⟨G.sph.nodes_lt v hnode, G.sph_Z.1 v hnode, Or.inr (G.hports ▸ hv)⟩)
+    G.sph_Z G.cells_Eout G.Vout_meet G.sites_out
+    (fun i v hv => by
       rw [G.hD i] at hv
       have hring : ∀ (Q : Path), (∀ w ∈ Q.verts, w ∈ (C ⟨c.1 + Wall.lemma106L p + 1 + 1 + i.1, by
           have := i.2; have := bandStep_g_room hn hc; wr_omega⟩).verts) → v ∈ Q.verts →
@@ -343,33 +237,16 @@ def letterHandleData_of_given {p n : ℕ} (hn : 10 ≤ n) {S : Society} {R : Ren
             have := i.2; have := bandStep_g_room hn hc; wr_omega⟩ : Fin s) =
             ⟨c.1 + Wall.lemma106L p + 1 + 1 + i.1, by
               have := i.2; have := bandStep_g_room hn hc; wr_omega⟩ := Fin.ext (by dsimp only; wr_omega)
-        rw [e]
-        exact hQ v hvQ
+        rw [e]; exact hQ v hvQ
       rcases (su.cyc.hD_verts _ v).mp hv with ⟨φ, k, -, hk⟩ | ⟨Q, hQ, hvQ⟩
       · have hfull := (su.prep.hfull_verts φ k v).mp (letterMid_mem_full (su.cyc.hax _ φ k).le
           (Nat.lt_of_succ_lt (su.ext.hbX0 _ _)) (su.cyc.hay _ φ k).le hk)
         exact Or.inr ⟨_, letter_getD_mem_of_vert hfull, hfull⟩
-      · exact Or.inl (hring Q (su.cyc.harc _ Q hQ).2.2.1 hvQ)
-    enclose := fun _ i hi => G.enclose i hi
-    enclose_out := G.enclose_out
-    cut := G.rays.cut
-    join := G.rays.join
-    enter := G.rays.enter
-    enter_le := G.rays.enter_le
-    join_lt_cut := G.rays.join_lt_cut
-    cut_opening := G.rays.cut_opening
-    contacts := G.rays.contacts
-    ray_off := G.rays.ray_off
-    enter_out := G.rays.enter_out
-    ray_cells := G.rays.ray_cells
-    ray_orth := G.rays.ray_orth
-    join_last := G.rays.join_last
-    gap_order := G.rays.gap_order
-    leg_outside := G.rays.leg_outside
-    sel := fun φ t => su.ext.sel φ ⟨3 * n + 4 + t.1, by wr_omega⟩
-    sel_mono := fun φ a b hab => su.ext.hsel_mono φ (Fin.mk_lt_mk.mpr (by
-      have : a.1 < b.1 := hab; wr_omega))
-    rail_avoid := fun φ t => by
+      · exact Or.inl (hring Q (su.cyc.harc _ Q hQ).2.2.1 hvQ))
+    G.enclose G.enclose_out
+    (fun φ t => su.ext.sel φ ⟨3 * n + 4 + t.1, by wr_omega⟩)
+    (fun φ a b hab => su.ext.hsel_mono φ (Fin.mk_lt_mk.mpr (by have : a.1 < b.1 := hab; wr_omega)))
+    (fun φ t => by
       refine ⟨fun v hv => ⟨su.prep.hfull_miss_Z1 φ _ v hv, G.mid_Vout φ t v hv, fun o =>
         ⟨G.mid_inside φ t v hv, fun k' hk' => ?_⟩⟩, fun e he hE => ?_⟩
       · obtain rfl := h01 o
@@ -383,32 +260,15 @@ def letterHandleData_of_given {p n : ℕ} (hn : 10 ≤ n) {S : Society} {R : Ren
         · have hQ := (hlink.2.1.2.1 _ (by rw [← hlink.2.1.1]; exact hlt)).1
           exact G.mid_Vout φ t _ (letter_edge_end_mem hQ he h).1 h1
         · change e ∈ (L.getD _ ⟨[], []⟩).edges at he
-          rw [List.getD_eq_default _ _ (by wr_omega)] at he
-          simp at he
-    guard_meets := fun j hj => absurd hj (Nat.not_lt_zero _)
-    host := G.H.host
-    hole := fun _ => G.H.hole
-    host_rend := G.H.host_rend
-    host_euler := G.H.host_euler
-    host_orient := G.H.host_orient
-    hole_inj := fun a b _ => (h01 a).trans (h01 b).symm
-    hole_disj := fun o₁ o₂ h => absurd ((h01 o₁).trans (h01 o₂).symm) h
-    host_ordinary := fun i hi => G.H.host_ordinary i (hi ⟨0, by decide⟩)
-    rev := fun _ => false
-    hole_ports := fun _ => by simpa using G.H.hole_ports
-    hole_verts := fun _ => G.H.hole_verts
-    hole_edges := fun _ => G.H.hole_edges
-    top_order := fun o w hw => by
-      obtain rfl := h01 o
-      rw [G.H.hole_ports]
-      refine G.top_order w fun k => ?_
+          rw [List.getD_eq_default _ _ (by wr_omega)] at he; simp at he)
+    (fun w hw => G.top_order w fun k => by
       obtain ⟨h1, h2, h3⟩ := hw k
       refine ⟨?_, by simpa [G.hD, BandSphere.top] using h2, h3⟩
       obtain ⟨q, hq1, hq2, hqlt, hwq⟩ :=
         (Path.mem_subpath_verts_iff ((G.rays.enter_le _ k).trans (G.rays.join_lt_cut _ k).1.le)
           (G.rays.join_lt_cut _ k).2 _).mp h1
       exact (Path.mem_subpath_verts_iff (Nat.zero_le _) (su.cyc.hfg k) _).mpr
-        ⟨q, Nat.zero_le _, hq2.trans (hcut_le k), hqlt, hwq⟩ }
+        ⟨q, Nat.zero_le _, hq2.trans (hcut_le k), hqlt, hwq⟩)
 
 /-! ## 4. Building `LetterHandleGiven` from a cycle isomorphism or equality -/
 
@@ -548,13 +408,7 @@ noncomputable def LetterHandleGiven.ofRing (hEnc : LetterHandleEncloseStatement)
     (eq_of_heq ((nodeMapIso_ofEq_equiv_heq hM sph.fOpen).trans hfo))
     (eq_of_heq ((nodeMapIso_ofEq_equiv_heq hM sph.fOut).trans hft))
     hcells
-    (by
-      have h1 : HEq (fun k : Fin sph.cells.length => (NodeMapIso.ofEq hM).cellRefinement (sph.refs k))
-          sph.refs := by
-        refine Function.hfunext rfl fun a b hab => ?_
-        cases hab
-        exact nodeMapIso_ofEq_cellRefinement_heq hM (sph.refs a)
-      exact h1.trans hrefs)
+    ((nodeMapIso_ofEq_refs_heq hM sph.refs).trans hrefs)
     hD hports htop rays H
 
 /-- Obtain `LetterHandleRaysData` for a sphere `sph` isomorphic (`NodeMapIso`) to a piece cycle `X`,

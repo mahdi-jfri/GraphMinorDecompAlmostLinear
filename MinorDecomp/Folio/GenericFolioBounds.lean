@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Folio.GenericFolioBuildEmit
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic linear-time Word-RAM algorithm for `[KPS, Lemma 8.1]`
@@ -41,10 +42,10 @@ lemma genericFolio_cost_le (k δ n m h : ℕ) (hh_n : h ≤ n) :
         have : (k + 1) * S = (k + 1) * (n + m) + (k + 1) := by dsimp only [S]; ring
         wr_omega
       calc 1500 * ((k + 1) * (n + m) + 1) ≤ 1500 * ((k + 1) * S) := Nat.mul_le_mul_left 1500 this
-        _ = 1500 * (k + 1) * S := by ring
+        _ = 1500 * (k + 1) * S := by first | (clear_value *; ring1) | ring
     have h2 : 120 * K ≤ 120 * K * S := Nat.le_mul_of_pos_right _ hS
     have h3 : (2000 * (k + 1) + 120 * K + 700) * S =
-        2000 * (k + 1) * S + 120 * K * S + 700 * S := by ring
+        2000 * (k + 1) * S + 120 * K * S + 700 * S := by first | (clear_value *; ring1) | ring
     have h700 : 700 * S = 700 * n + 700 * m + 700 := by dsimp only [S]; ring
     have h4 : 1500 * (k + 1) * S ≤ 2000 * (k + 1) * S :=
       Nat.mul_le_mul_right S (Nat.mul_le_mul_right (k + 1) (by wr_omega))
@@ -62,7 +63,7 @@ lemma genericFolio_cost_le (k δ n m h : ℕ) (hh_n : h ≤ n) :
     have h3 : numSub * ((120 * K + 150) * S) + numSub * ((2000 * (k + 1) + 120 * K + 700) * S) ≤
         gfNumSubBound k δ * (2000 * (k + 1) + 300 * K + 900) * S := by
       have ha : numSub * ((120 * K + 150) * S) + numSub * ((2000 * (k + 1) + 120 * K + 700) * S) =
-          numSub * (2000 * (k + 1) + 240 * K + 850) * S := by ring
+          numSub * (2000 * (k + 1) + 240 * K + 850) * S := by first | (clear_value *; ring1) | ring
       rw [ha]
       exact Nat.mul_le_mul_right S (Nat.mul_le_mul hsub_b (by wr_omega))
     wr_omega
@@ -73,7 +74,7 @@ lemma genericFolio_cost_le (k δ n m h : ℕ) (hh_n : h ≤ n) :
     have h2 : 50 * K + 60 ≤ (60 * K + 100) * S := by
       have : (60 * K + 100) * S ≥ 60 * K + 100 := Nat.le_mul_of_pos_right _ hS
       wr_omega
-    have h3 : (100 * K * K + 60 * K + 100) * S = K * K * (100 * S) + (60 * K + 100) * S := by ring
+    have h3 : (100 * K * K + 60 * K + 100) * S = K * K * (100 * S) + (60 * K + 100) * S := by first | (clear_value *; ring1) | ring
     wr_omega
   have hemit_le : gfEmitAllRowsCost k δ n ≤ gfNumRowsBound k δ * (200 * K * K + 1200 * K + 3000) * S + 160 := by
     have hea : gfEmitAllRowsCost k δ n =
@@ -83,18 +84,18 @@ lemma genericFolio_cost_le (k δ n m h : ℕ) (hh_n : h ≤ n) :
         (200 * K * K + 1200 * K + 3000) * S := by
       unfold oneRowOutCap
       have h2 : (200 * K * K + 1200 * K + 3000) * S =
-          200 * (K * K) * S + 1200 * K * S + 3000 * S := by ring
+          200 * (K * K) * S + 1200 * K * S + 3000 * S := by first | (clear_value *; ring1) | ring
       have h3 : 1200 * K ≤ 1200 * K * S := Nat.le_mul_of_pos_right _ hS
       have h4 : 200 * (K * K) ≤ 200 * (K * K) * S := Nat.le_mul_of_pos_right _ hS
       have h5 : 130 * (2 * n + 4 * K + K * K + 10) + 520 * K + 65 * K * K + 620 =
-          260 * n + 1040 * K + 195 * (K * K) + 1920 := by ring
+          260 * n + 1040 * K + 195 * (K * K) + 1920 := by first | (clear_value *; ring1) | ring
       have h6 : 260 * n + 1920 ≤ 3000 * S := by dsimp only [S]; wr_omega
       change 130 * (2 * n + 4 * K + K * K + 10) + 520 * K + 65 * K * K + 620 ≤ _
       rw [h2, h5]; wr_omega
     have h2 : numRows * (130 * oneRowOutCap k δ n + 520 * K + 65 * K * K + 620) ≤
         gfNumRowsBound k δ * (200 * K * K + 1200 * K + 3000) * S := by
       calc _ ≤ numRows * ((200 * K * K + 1200 * K + 3000) * S) := Nat.mul_le_mul_left numRows h1
-        _ = numRows * (200 * K * K + 1200 * K + 3000) * S := by ring
+        _ = numRows * (200 * K * K + 1200 * K + 3000) * S := by first | (clear_value *; ring1) | ring
         _ ≤ gfNumRowsBound k δ * (200 * K * K + 1200 * K + 3000) * S :=
             Nat.mul_le_mul_right S (Nat.mul_le_mul_right _ hrow_b)
     exact Nat.add_le_add_right h2 160
@@ -127,7 +128,7 @@ lemma genericFolio_cost_le (k δ n m h : ℕ) (hh_n : h ≤ n) :
       gfGenRowTableCost k δ * S + (gfRowGenScratch k δ + gfRowTblBound k δ + 2 ^ (K * K)) * S +
       gfNumSubBound k δ * (2000 * (k + 1) + 300 * K + 900) * S +
       gfNumRowsBound k δ * (200 * K * K + 1200 * K + 3000) * S +
-      (100 * K * K + 60 * K + 100) * S + 1140 * K * S + 4900 * S := by ring
+      (100 * K * K + 60 * K + 100) * S + 1140 * K * S + 4900 * S := by first | (clear_value *; ring1) | ring
     dsimp only [K] at hexp ⊢
     rw [hexp]
     have h0 : 0 ≤ (gfRowGenScratch k δ + gfRowTblBound k δ + 2 ^ ((k + δ) * (k + δ))) * S := Nat.zero_le _

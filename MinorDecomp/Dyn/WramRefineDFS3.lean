@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineDFS2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lazy Top-Down Profile Computation & Blockage DFS Driver (`WramRefineDFS3`)

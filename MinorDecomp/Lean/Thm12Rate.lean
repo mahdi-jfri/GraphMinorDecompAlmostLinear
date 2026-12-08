@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.Thm12Torso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The rates of Main Lemma 4.9 for Theorem 1.2

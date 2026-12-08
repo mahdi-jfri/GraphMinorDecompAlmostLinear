@@ -3,6 +3,8 @@ module
 public import MinorDecomp.Nest.SplitCellRef
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
+set_option fastArith false
 
 /-!
 # Host-Map Construction for Sphere Child-Cylinder Extraction (`SphereSplitHost`)

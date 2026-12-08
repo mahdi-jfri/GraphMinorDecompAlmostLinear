@@ -8,6 +8,7 @@ import WordRAM.Std.ListFacts
 import WordRAM.Syntax
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Bridges and Mask/Corner Word-RAM Primitives for Claim 13.A

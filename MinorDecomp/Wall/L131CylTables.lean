@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.L131CylTablesProcs
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Driver for the Cylinder-Words Tables of Lemma 13.1 (Piece c-2)

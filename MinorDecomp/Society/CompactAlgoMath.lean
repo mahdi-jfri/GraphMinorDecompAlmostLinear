@@ -6,6 +6,7 @@ public import MinorDecomp.Society.Compact
 public import MinorDecomp.Wram.Components
 public import MinorDecomp.Wram.ComponentsOff
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure mathematics for the Lemma 8.4 word-RAM algorithm replacing components by bounded graphs

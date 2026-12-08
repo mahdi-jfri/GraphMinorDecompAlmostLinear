@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma108SepCut
 public import MinorDecomp.Nest.Lemma108SideProg
 public import MinorDecomp.Wram.Components
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The side words of the split (a step of `splitEntry`, the program)

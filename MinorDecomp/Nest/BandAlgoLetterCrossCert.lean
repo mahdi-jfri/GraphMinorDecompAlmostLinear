@@ -14,6 +14,7 @@ import MinorDecomp.Nest.BandAlgoLetterCrossCertSphereMap
 import MinorDecomp.Nest.BandAlgoLetterCrossCertSphere
 import all MinorDecomp.Nest.BandAlgoLetterCrossDet
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # End-to-End Certification of the Crosscap Lemma 10.7 Pipeline (`BandAlgoLetterCrossCert`)

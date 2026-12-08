@@ -4,6 +4,7 @@ public import MinorDecomp.Surface.CellPaste
 public import MinorDecomp.Surface.Relabel
 public import MinorDecomp.Surface.Support
 public import MinorDecomp.Surface.Words
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The stages of Lemma 10.1

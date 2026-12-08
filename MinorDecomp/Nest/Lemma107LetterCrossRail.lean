@@ -5,6 +5,7 @@ public import MinorDecomp.Nest.Lemma107LetterCrossEnc
 public import MinorDecomp.Nest.Lemma107LetterCrossCov
 public import MinorDecomp.Nest.LetterCrossInput
 public import MinorDecomp.Nest.LetterCrossHostExcl
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The middle paths of a crosscap miss the top closed inside (Lemma 10.7)

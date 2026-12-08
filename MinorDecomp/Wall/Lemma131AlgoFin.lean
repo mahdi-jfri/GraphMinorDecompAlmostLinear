@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Wall.Lemma131AlgoRest
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The second half of the program of Lemma 13.1

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107BandChild
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The children of an assignment

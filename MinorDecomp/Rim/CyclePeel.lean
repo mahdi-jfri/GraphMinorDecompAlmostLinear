@@ -5,6 +5,7 @@ public import MinorDecomp.Plane.CycleSides
 public import MinorDecomp.Society.Peel
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Cycle peeling, crosscut splitting, and non-vortex cell drawing on sphere maps

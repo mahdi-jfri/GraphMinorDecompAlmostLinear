@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Mso.Fits
 public import MinorDecomp.Mso.GraphTree
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Reverse Polish Notation (RPN) intermediate representation for runtime DTA compilation

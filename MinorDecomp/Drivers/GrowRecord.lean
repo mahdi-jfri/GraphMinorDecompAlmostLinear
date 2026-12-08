@@ -1,22 +1,142 @@
 module
 
-public import MinorDecomp.Drivers.GrowNodeWords
+public import MinorDecomp.Drivers.GrowMark
+public import MinorDecomp.Drivers.GrowVertexWords
+public import MinorDecomp.Drivers.GrowSplitDrawing
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
-
-/-!
-# Saving a Grow node for output
-
-Keep each bag and drawing where the node writes it. A short header gives
-their ends, the drawing's start, the parent index, and a link word for
-the next node. The final output pass can copy the two streams separately.
--/
+import MinorDecomp.Wram.FastArithHook
 
 @[expose] public section
 
 namespace MinorDecomp
 
-open WordRAM WordRAM.Sep
+open WordRAM WordRAM.Sep MinorDecomp.Wram
+
+wram_def emitGrowCentre (collectP verticesP : ℕ) (table, mask, n, out) {
+  count := collectP(mask, n, out + 1)
+  tmp := verticesP(table, out + 1, count)
+  mem[out] := count
+  return out + 1 + count
+}
+
+def growCentreVertices (mask : List ℕ) : List ℕ :=
+  subOrigV mask.length (markPred mask)
+
+/-- The centre bag entries enumerate exactly the vertices marked for deletion. -/
+theorem growCentreVertices_toFinset (mask : List ℕ) :
+    ↑(growCentreVertices mask).toFinset = markSet mask := by
+  ext v
+  change v ∈ (growCentreVertices mask).toFinset ↔ v ∈ markSet mask
+  rw [List.mem_toFinset, growCentreVertices, mem_subOrigV_iff, markPred_eq_true_iff]
+  rfl
+
+def emitGrowCentreSpec (w : ℕ) : Spec (List ℕ × List ℕ) where
+  pre := fun (labels, mask) args => ⨆ (a : ℕ) (m : ℕ) (out : ℕ) (old : ℕ),
+    ⌜args = [a, m, mask.length, out] ∧ 1 < 2 ^ w ∧ a + labels.length < 2 ^ w ∧
+      out + 1 + mask.length < 2 ^ w ∧ mask.length ≤ labels.length⌝ *
+    Assn.list a labels * Assn.list m mask * (out ↦ old) *
+    Assn.list (out + 1) (List.replicate mask.length 0)
+  post := fun (labels, mask) args finish => ⨆ (a : ℕ) (m : ℕ) (out : ℕ),
+    let xs := growCentreVertices mask
+    let bag := encList (xs.map fun v => labels.getD v 0)
+    ⌜args = [a, m, mask.length, out] ∧ finish = out + 1 + xs.length⌝ *
+    Assn.list a labels * Assn.list m mask * Assn.list out bag *
+    Assn.block finish (mask.length - xs.length)
+
+/-- Writing the centre bag takes linear time in the local graph order. -/
+theorem emitGrowCentre_meets {w : ℕ} {p : Program} {f collectP verticesP : ℕ}
+    (hp : p.procs[f]? = some (emitGrowCentre collectP verticesP))
+    (hc : p.procs[collectP]? = some ordCollectMarked)
+    (hv : p.procs[verticesP]? = some restoreGrowVertices) :
+    Meets w p f ((emitGrowCentreSpec w).withCost fun x _ => 90 * x.2.length + 120) := by
+  have hcollect := ordCollectMarked_meets (w := w) hc
+  have hvertices := restoreGrowVertices_meets (w := w) hv
+  sep_enter ⟨labels, mask⟩ with hw ha hout hn
+  let xs := growCentreVertices mask
+  have hxs : xs.length ≤ mask.length := subOrigV_length_le _ _
+  have hxfit : out + 1 + xs.length < 2 ^ w := by wr_omega
+  have hx : ∀ v ∈ xs, v < labels.length :=
+    fun _ hv => (mem_subOrigV_iff.mp hv).1.trans_le hn
+  sep_step from mask
+  change count = xs.length at hcount
+  rw [hcount]
+  sep_step from (labels, xs)
+  sep_step
+  let g := fun v => labels.getD v 0
+  have hmerge : Assn.list out (encList (xs.map g)) =
+      (out ↦ xs.length) * Assn.list (out + 1) (xs.map g) := by
+    rw [encList, List.length_map, Assn.list_cons]
+  sep_apply hmerge.symm
+  sep_run
+  change _ * Assn.block (out + 1 + xs.length) (mask.length - xs.length) ≤
+    Assn.block (out + 1 + xs.length) (mask.length - xs.length) * Assn.gc
+  sep_entail
+
+wram_def emitGrowNode (bagP drawingP : ℕ) (table, mask, n, bag, split, len, drawing, cursors) {
+  nextBag := bagP(table, mask, n, bag)
+  nextDrawing := drawingP(table, split, drawing, len)
+  mem[cursors] := nextBag
+  mem[cursors + 1] := nextDrawing
+  return 0
+}
+
+def emitGrowNodeSpec (w : ℕ) :
+    Spec (List ℕ × List ℕ × List ℕ × List (ℕ × ℕ) × Option AlmostEmbedding × List ℕ) where
+  pre := fun (labels, marks, K, edges, E, old) args =>
+    ⨆ (a : ℕ) (m : ℕ) (b : ℕ) (s : ℕ) (d : ℕ) (c : ℕ)
+      (oldCount : ℕ) (oldBag : ℕ) (oldDrawing : ℕ),
+    ⌜args = [a, m, marks.length, b, s, (splitWords K edges E).length, d, c] ∧
+      2 < 2 ^ w ∧ a + labels.length < 2 ^ w ∧ marks.length ≤ labels.length ∧
+      b + 1 + marks.length < 2 ^ w ∧ s + (splitWords K edges E).length < 2 ^ w ∧
+      d + old.length < 2 ^ w ∧ old.length = (splitDrawingWords E).length ∧
+      (∀ v ∈ labels, v + 1 < 2 ^ w) ∧
+      (∀ A ∈ E, (∀ v ∈ A.apex, v < labels.length) ∧
+        (∀ x v, A.map.lab x = some v → v < labels.length) ∧
+        (∀ W ∈ A.vortices, W.labelsFit labels.length))⌝ *
+    Assn.list a labels * Assn.list m marks * (b ↦ oldCount) *
+    Assn.list (b + 1) (List.replicate marks.length 0) *
+    Assn.list s (splitWords K edges E) * Assn.list d old *
+    (c ↦ oldBag) * ((c + 1) ↦ oldDrawing)
+  post := fun (labels, marks, K, edges, E, _) args ret =>
+    ⨆ (a : ℕ) (m : ℕ) (b : ℕ) (s : ℕ) (d : ℕ) (c : ℕ),
+    let xs := growCentreVertices marks
+    let g := fun v => labels.getD v 0
+    let E' := E.map fun A => A.relabel g
+    ⌜args = [a, m, marks.length, b, s, (splitWords K edges E).length, d, c] ∧ ret = 0⌝ *
+    Assn.list a labels * Assn.list m marks * Assn.list b (encList (xs.map g)) *
+    Assn.block (b + 1 + xs.length) (marks.length - xs.length) *
+    Assn.list s (splitWords K edges E') * Assn.list d (splitDrawingWords E') *
+    (c ↦ (b + 1 + xs.length)) * ((c + 1) ↦ (d + (splitDrawingWords E).length))
+
+/-- The centre bag and its tagged drawing are written with linear credits. -/
+theorem emitGrowNode_meets {w : ℕ} {p : Program} {f bagP drawingP : ℕ}
+    (hp : p.procs[f]? = some (emitGrowNode bagP drawingP))
+    (hb : Meets w p bagP ((emitGrowCentreSpec w).withCost fun x _ => 90 * x.2.length + 120))
+    (hd : Meets w p drawingP ((emitSplitDrawingSpec w).withCost
+      fun x _ => 427 * (splitDrawingWords x.2.2.2.1).length + 420)) :
+    Meets w p f ((emitGrowNodeSpec w).withCost
+      fun x _ => 90 * x.2.1.length + 427 * (splitDrawingWords x.2.2.2.2.1).length + 580) := by
+  sep_enter ⟨labels, marks, K, edges, E, old⟩ with hw ha hn hbag hs hout hlen hvals hlabels
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hlenFit : (splitWords K edges E).length < 2 ^ w := by wr_omega
+  have hxs : (growCentreVertices marks).length ≤ marks.length :=
+    Wram.subOrigV_length_le _ _
+  sep_step from (labels, marks)
+  sep_step from (labels, K, edges, E, old)
+  have hnextBagFit : nextBag < 2 ^ w := by wr_omega
+  have hnextDrawingFit : nextDrawing < 2 ^ w := by wr_omega
+  rw [hnextBag, hnextDrawing]
+  sep_run
+
+/-- Write the child node and the tree edge from its parent to its root. -/
+wram_def emitGrowChildNode (nodeP : ℕ)
+    (table, mask, n, bag, split, len, drawing, cursors, edge, parent, child) {
+  tmp := nodeP(table, mask, n, bag, split, len, drawing, cursors)
+  mem[edge] := parent
+  mem[edge + 1] := child
+  return edge + 2
+}
 
 /-- Write a Grow node at the free-space cursor. -/
 wram_def saveGrowRecord (nodeP : ℕ) (labels, mask, n, split, len, out, parent) {

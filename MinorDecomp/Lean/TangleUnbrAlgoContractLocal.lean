@@ -1,8 +1,9 @@
 module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoContractKeep
-public import MinorDecomp.Lean.TangleUnbrAlgoContractMath
+public import MinorDecomp.Lean.TangleUnbrAlgoParentLabels
 import MinorDecomp.Lean.TangleUnbrAlgoCopyBudget
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The local contraction stage of Lemma 11.4

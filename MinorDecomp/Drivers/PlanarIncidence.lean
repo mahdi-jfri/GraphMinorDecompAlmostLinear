@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Planarity.Spec
 public import WordRAM.Std.Adjacency
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Target incidences in input edge order

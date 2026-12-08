@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramRefineGraftExtract1
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 1b of Refinement Grafting: Edge Collection, Sorted Intersection & Blockage Edges (`WramRefineGraftExtract2`)

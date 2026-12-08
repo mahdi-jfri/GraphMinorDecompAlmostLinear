@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildMainAns
 public import MinorDecomp.Nest.L107ChildPrepHelpers
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The masks of the planar children step

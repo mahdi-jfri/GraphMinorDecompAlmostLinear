@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Society.Peel
 import MinorDecomp.Torso.AddChords
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A boundary cycle inside a face, keeping orientability

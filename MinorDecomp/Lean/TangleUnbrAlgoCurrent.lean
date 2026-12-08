@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Recognizing current torso-edge queue entries in Lemma 11.4

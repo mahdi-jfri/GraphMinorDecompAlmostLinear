@@ -1,10 +1,11 @@
 module
 
-public import MinorDecomp.Drivers.SmallSocietyPathArrays
+public import MinorDecomp.Drivers.SmallSocietyCrooked
 public import MinorDecomp.Drivers.SmallSocietySegments
 public import MinorDecomp.Drivers.SmallSocietyDepthSearch
 public import MinorDecomp.Drivers.SmallSocietyBounds
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Testing endpoint separation for a segment pair

@@ -6,6 +6,7 @@ public import MinorDecomp.Wall.Claim13ASpiderPrune
 import WordRAM.Sep.Tactic
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Spider-Forest Apex Finder for Claim 13.A (`[RS95, (9.4), (9.6)]`)

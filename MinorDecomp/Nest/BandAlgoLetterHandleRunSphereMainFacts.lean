@@ -12,6 +12,7 @@ import all MinorDecomp.Nest.BandAlgoLetterHandleCertSphere
 import all MinorDecomp.Nest.BandAlgoLetterHandleCertCells
 import all MinorDecomp.Nest.BandAlgoLetterHandleRunSphereBase1
 import all MinorDecomp.Nest.BandAlgoLetterHandleRunSphereFacts
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (d) (`lhRunSphere`): Pure Main Facts, Input Builders, and Budget Bounds

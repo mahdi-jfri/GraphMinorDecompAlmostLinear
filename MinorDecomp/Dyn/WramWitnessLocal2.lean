@@ -5,6 +5,7 @@ public import MinorDecomp.Dyn.WramWitnessLocal
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Verified Local Witness Automaton Encoding Builders, Part 2

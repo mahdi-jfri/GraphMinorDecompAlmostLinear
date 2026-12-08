@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TangleUnbrAlgoCopy
 public import MinorDecomp.Lean.TangleUnbrAlgoCopyTorso
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Initializing an unbreakable local torso store

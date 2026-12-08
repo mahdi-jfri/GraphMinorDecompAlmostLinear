@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.DownSicGroup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Numbering the vertices of a list of hyperedges (Lemma 9.4)

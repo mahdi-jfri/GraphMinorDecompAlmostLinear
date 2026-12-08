@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.BandCycleColor
 import Mathlib.Data.List.GetD
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Planar Band (`AA^R`) Multi-Switch Seam Coloring (Lemma 10.7)

@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.Lemma107LetterCrossNodup
 public import MinorDecomp.Nest.Lemma107LetterFar
 public import MinorDecomp.Nest.Lemma107LetterSkel
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The cycle of the four pieces of a crosscap band

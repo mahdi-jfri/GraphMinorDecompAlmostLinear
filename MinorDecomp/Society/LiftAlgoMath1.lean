@@ -5,6 +5,7 @@ public import MinorDecomp.Society.Cap
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.GetD
 import Mathlib.Data.List.Nodup
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Mathematical model of Lemma 8.7 Word-RAM algorithm — Part 1 (Phase 1 & `Disk` transport)

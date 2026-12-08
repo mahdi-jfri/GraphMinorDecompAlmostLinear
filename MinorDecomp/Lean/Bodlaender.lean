@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Sparsifier
 public import MinorDecomp.Lean.Superbranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Generalized Bodlaender's technique (Korhonen, Section 5, mathematics)

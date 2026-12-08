@@ -8,6 +8,7 @@ import MinorDecomp.Planar.Main
 import MinorDecomp.Rim.GridBag
 import MinorDecomp.Maps.KeepSurface
 import Mathlib.Computability.Primrec.Basic
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The apex-grid exclusion step of Lemma 14.1 (Dominated almost-embedding exclusion)
@@ -123,100 +124,6 @@ private lemma sameFace_of_sameFace_addEdge_old {M : Map} (hM : M.IsClosed) {x y 
       · rw [Map.addEdge_t1_new3, hcls_new3, hcls_old]; exact hsfxy
   have heq := eqvGen_cls_eq cls hinv (Map.sameFace_iff_eqvGen.mp h)
   rwa [hcls_old, hcls_old] at heq
-
-/-- `Map.addLeaf` creates a new vertex `M.newFlag1` distinct from all old vertices. -/
-private lemma addLeaf_not_sameVertex_new1' {M : Map} (hM : M.IsClosed) (x u : Fin M.F) :
-    ¬ (M.addLeaf x).SameVertex (M.oldFlag u) M.newFlag1 := by
-  intro h
-  let cls : Fin (M.addLeaf x).F → Bool := fun z => decide (z.1 = M.F + 1 ∨ z.1 = M.F + 3)
-  have hcls_old : ∀ w : Fin M.F, cls (M.oldFlag w) = false := fun w => by
-    simp only [cls, Map.oldFlag, decide_eq_false_iff_not]; omega
-  have hcls_new0 : cls M.newFlag0 = false := by
-    simp only [cls, Map.newFlag0, decide_eq_false_iff_not]; omega
-  have hcls_new2 : cls M.newFlag2 = false := by
-    simp only [cls, Map.newFlag2, decide_eq_false_iff_not]; omega
-  have hcls_new1 : cls M.newFlag1 = true := by simp [cls, Map.newFlag1]
-  have hcls_new3 : cls M.newFlag3 = true := by simp [cls, Map.newFlag3]
-  have hinv : ∀ a b : Fin (M.addLeaf x).F, (M.addLeaf x).vStep a b → cls a = cls b := by
-    intro a b hab
-    rcases hab with rfl | rfl
-    · rcases M.cases_add4 a with ⟨w, rfl⟩ | rfl | rfl | rfl | rfl
-      · by_cases h1 : w = x
-        · subst h1
-          have ht1 : (M.addLeaf w).t1 (M.oldFlag w) = M.newFlag0 := by simp [Map.addLeaf, Map.oldFlag]
-          rw [ht1, hcls_old, hcls_new0]
-        · by_cases h2 : w = M.t1 x
-          · subst h2
-            have ht1 : (M.addLeaf x).t1 (M.oldFlag (M.t1 x)) = M.newFlag2 := by
-              simp [Map.addLeaf, Map.oldFlag, hM.t1_ne x]
-            rw [ht1, hcls_old, hcls_new2]
-          · have ht1 : (M.addLeaf x).t1 (M.oldFlag w) = M.oldFlag (M.t1 w) := by
-              simp [Map.addLeaf, Map.oldFlag, h1, h2]
-            rw [ht1, hcls_old, hcls_old]
-      · have ht1 : (M.addLeaf x).t1 M.newFlag0 = M.oldFlag x := by simp [Map.addLeaf, Map.newFlag0]
-        rw [ht1, hcls_new0, hcls_old]
-      · have ht1 : (M.addLeaf x).t1 M.newFlag1 = M.newFlag3 := by simp [Map.addLeaf, Map.newFlag1]
-        rw [ht1, hcls_new1, hcls_new3]
-      · have ht1 : (M.addLeaf x).t1 M.newFlag2 = M.oldFlag (M.t1 x) := by simp [Map.addLeaf, Map.newFlag2]
-        rw [ht1, hcls_new2, hcls_old]
-      · have ht1 : (M.addLeaf x).t1 M.newFlag3 = M.newFlag1 := by simp [Map.addLeaf, Map.newFlag3]
-        rw [ht1, hcls_new3, hcls_new1]
-    · rcases M.cases_add4 a with ⟨w, rfl⟩ | rfl | rfl | rfl | rfl
-      · change cls (M.oldFlag w) = cls (M.extT2 (M.oldFlag w))
-        rw [Map.extT2_old, hcls_old, hcls_old]
-      · change cls M.newFlag0 = cls (M.extT2 M.newFlag0); rw [Map.extT2_new0, hcls_new0, hcls_new2]
-      · change cls M.newFlag1 = cls (M.extT2 M.newFlag1); rw [Map.extT2_new1, hcls_new1, hcls_new3]
-      · change cls M.newFlag2 = cls (M.extT2 M.newFlag2); rw [Map.extT2_new2, hcls_new2, hcls_new0]
-      · change cls M.newFlag3 = cls (M.extT2 M.newFlag3); rw [Map.extT2_new3, hcls_new3, hcls_new1]
-  have heq := eqvGen_cls_eq cls hinv (Map.sameVertex_iff_eqvGen.mp h)
-  rw [hcls_old, hcls_new1] at heq
-  exact Bool.false_ne_true heq
-
-/-- `Map.addLeaf` step orbit along the face of `x`. -/
-private lemma addLeaf_faceStep_prefix' {M : Map} (hM : M.IsClosed) (x : Fin M.F) :
-    (∀ j ≤ M.faceLength x - 1, (M.addLeaf x).faceStep^[j] (M.oldFlag x) = M.oldFlag (M.faceStep^[j] x)) ∧
-    (M.addLeaf x).faceStep^[M.faceLength x] (M.oldFlag x) = M.newFlag2 ∧
-    (M.addLeaf x).faceStep^[M.faceLength x + 1] (M.oldFlag x) = M.newFlag1 ∧
-    (M.addLeaf x).faceStep^[M.faceLength x + 2] (M.oldFlag x) = M.oldFlag x := by
-  let L := M.faceLength x
-  have hLpos : 0 < L := hM.faceLength_pos x
-  have hpref : ∀ j ≤ L - 1, (M.addLeaf x).faceStep^[j] (M.oldFlag x) = M.oldFlag (M.faceStep^[j] x) := by
-    intro j hj
-    induction j with
-    | zero => rfl
-    | succ j ih =>
-      rw [Function.iterate_succ_apply', ih (by omega)]
-      change (M.addLeaf x).t1 (M.extT0 (M.oldFlag (M.faceStep^[j] x))) = M.oldFlag (M.faceStep^[j + 1] x)
-      rw [Map.extT0_old]
-      have hne1 : M.t0 (M.faceStep^[j] x) ≠ x := by
-        intro h; exact hM.not_sameFaceOrbit_t0 x ⟨j, hM.t0_injective (by rw [h, hM.t0_t0])⟩
-      have hne2 : M.t0 (M.faceStep^[j] x) ≠ M.t1 x := by
-        intro h
-        have h1 : M.faceStep^[j + 1] x = x := by
-          rw [Function.iterate_succ_apply']; change M.t1 (M.t0 _) = x; rw [h, hM.t1_t1]
-        have := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega : j + 1 < L) hLpos).mp h1
-        omega
-      simp [Map.addLeaf, Map.oldFlag, (M.t0 (M.faceStep^[j] x)).2, hne1, hne2, Function.iterate_succ_apply', Map.faceStep]
-  have hL0 : (M.addLeaf x).faceStep^[L] (M.oldFlag x) = M.newFlag2 := by
-    have hL1 : L = (L - 1) + 1 := by omega
-    conv_lhs => rw [hL1]
-    rw [Function.iterate_succ_apply', hpref (L - 1) le_rfl]
-    change (M.addLeaf x).t1 (M.extT0 (M.oldFlag (M.faceStep^[L - 1] x))) = M.newFlag2
-    rw [Map.extT0_old]
-    have ht0 : M.t0 (M.faceStep^[L - 1] x) = M.t1 x := by
-      have hper : M.faceStep^[L - 1 + 1] x = x := by rw [← hL1]; exact M.faceStep_iterate_faceLength x
-      rw [Function.iterate_succ_apply'] at hper
-      exact hM.t1_injective (by rw [hM.t1_t1]; exact hper)
-    rw [ht0]; simp [Map.addLeaf, Map.oldFlag, (M.t1 x).2, hM.t1_ne x]
-  have hL1 : (M.addLeaf x).faceStep^[L + 1] (M.oldFlag x) = M.newFlag1 := by
-    rw [Function.iterate_succ_apply', hL0]
-    change (M.addLeaf x).t1 (M.extT0 M.newFlag2) = M.newFlag1
-    rw [Map.extT0_new2]; simp [Map.addLeaf, Map.newFlag3]
-  have hL2 : (M.addLeaf x).faceStep^[L + 2] (M.oldFlag x) = M.oldFlag x := by
-    rw [Function.iterate_succ_apply', hL1]
-    change (M.addLeaf x).t1 (M.extT0 M.newFlag1) = M.oldFlag x
-    rw [Map.extT0_new1]; simp [Map.addLeaf, Map.newFlag0]
-  exact ⟨hpref, hL0, hL1, hL2⟩
 
 /-- One step of adding a spoke `(a₁, hub)` followed by a rim edge `(a₀, a₁)` inside a face
 `(a₀, …, a₁, …, u_hub)` where `u_hub` is at position `L - 1` (`0 < p₁ < L - 1`).
@@ -520,12 +427,12 @@ private theorem addVortexWheel {M : Map} (hM : M.IsClosed) (x : Fin M.F)
         M1.faceStep^[M.faceLength x + 1] (e1 c0) = hub1 := by
     let M1 := M.addLeaf c0
     have hM1 := Map.addLeaf_isClosed hM c0
-    have hP := addLeaf_faceStep_prefix' hM c0
+    have hP := addLeaf_faceStep_prefix hM c0
     rw [hL_c0] at hP
     refine ⟨M1, M.oldFlag, M.newFlag1, M.newFlag0, hM1, Map.eulerChar_addLeaf hM c0,
       fun u v => Map.sameVertex_addLeaf_old_iff hM c0,
       fun u => Map.extT0_old M u,
-      fun u => addLeaf_not_sameVertex_new1' hM c0 u,
+      fun u => addLeaf_not_sameVertex_new1 hM c0 u,
       fun u v hnf h => hnf ((Map.sameFace_addLeaf_old_iff hM c0).mp h),
       fun u hu => ?_,
       (show M1.t1 M.newFlag0 = M.oldFlag c0 by simp [M1, Map.addLeaf, Map.newFlag0]) ▸

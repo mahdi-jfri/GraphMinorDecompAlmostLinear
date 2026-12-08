@@ -16,6 +16,7 @@ import all MinorDecomp.Nest.BandAlgoLetterHandleCertAnnulus
 import all MinorDecomp.Nest.BandAlgoRectRefineMath
 import all MinorDecomp.Nest.PlanarBandMixed
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure Mathematical Facts for Planar Stage (c) (`BandAlgoPlanarRunRefBandFacts`)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Drivers.SplitWallExtractDeg2
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure lemmas for degree-3 wall branch extraction

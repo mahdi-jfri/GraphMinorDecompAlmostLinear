@@ -6,8 +6,10 @@ module
 
 public import MinorDecomp.Nest.BandAlgoGluePlanarChTab
 public import MinorDecomp.Nest.BandAlgoGlueAlign
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: planar sphere peeling (`lpPeelSphere`)
@@ -645,7 +647,7 @@ end
 private lemma list_set4_eq (a0 a1 a2 a3 : ℕ) :
     ((((List.replicate 4 0).set 0 a0).set 1 a1).set 2 a2).set 3 a3 = [a0, a1, a2, a3] := rfl
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 2000000 in
 /-- **`lpPeelSphere`** meets `lpPeelSphereSpec` in linear time `lpPeelSphereCost`. -/
 public theorem lpPeelSphere_meets {w : ℕ} {p : Program}
     {fn peelCycle filterCells mapTraces : ℕ}
@@ -661,6 +663,7 @@ public theorem lpPeelSphere_meets {w : ℕ} {p : Program}
     hpMP hpCP hpTP hp0 hp1 hp2 hpL hpGo hpOn hpTk hpCA hpKp hpOT hpN0 hpN1 hpN2 hpNL hpBd hpMe
     hpFA hpFB hpPF hpPO hpVF hpVO hpEF hpEO hpCh
     hqFA hqFB hqNp hqPF hqPO hqVF hqVO hqEF hqEO hqCh h10w hpGF hpGO hqGF hpTop hw
+  refine se_abstract_post fun Q' hQ => ?_
   rcases x with ⟨G, n, rb, hout, fOpenRef, ports, Ds, Γs, Γ_other, chTab, capP, capV, capE, rTank,
     pT0, pT1, pT2, pLab, pGoth, pOnC, pTank, pCycA, pKept, pOTN,
     pNT0, pNT1, pNT2, pNLab, pBdry, pMeta,
@@ -689,16 +692,29 @@ public theorem lpPeelSphere_meets {w : ℕ} {p : Program}
   have hMspF : pl.1.F ≤ F := by
     show (keptFlagsBySide M.toMap _).length ≤ M.F
     exact le_trans (List.length_filter_le _ _) (by simp)
-  sep_step; subst pT0_1; sep_step; subst pT1_1; sep_step; subst pT2_1; sep_step; subst pLab_1
-  sep_step; subst pGoth_1; sep_step; subst pOnC_1; sep_step; subst pTank_1; sep_step; subst pCycA_1
-  sep_step; subst pKept_1; sep_step; subst pOTN_1; sep_step; subst pNT0_1; sep_step; subst pNT1_1
-  sep_step; subst pNT2_1; sep_step; subst pNLab_1; sep_step; subst pBdry_1; sep_step; subst pMeta_1
+  -- Phase 1: 16 loads from `pMapPtrs` (index 0) over 2 atoms
+  refine se_hide_mask (true :: List.replicate 41 false) fun Hrest hHrest => ?_
+  dsimp only [listFilterBy, List.replicate, List.cons_append, List.nil_append] at hHrest ⊢
+  iterate 16 sep_step
+  simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpT0_1 hpT1_1 hpT2_1 hpLab_1 hpGoth_1 hpOnC_1 hpTank_1 hpCycA_1 hpKept_1 hpOTN_1 hpNT0_1 hpNT1_1 hpNT2_1 hpNLab_1 hpBdry_1 hpMeta_1
+  subst pT0_1 pT1_1 pT2_1 pLab_1 pGoth_1 pOnC_1 pTank_1 pCycA_1 pKept_1 pOTN_1 pNT0_1 pNT1_1 pNT2_1 pNLab_1 pBdry_1 pMeta_1
+  refine se_unpack_idx 1 rfl hHrest ?_; clear hHrest
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 2: Call 1 (`peelCycle`) over 16 atoms
+  refine se_hide_mask ([false, false, false] ++ List.replicate 15 true ++ List.replicate 24 false) fun H1 hH1 => ?_
+  dsimp only [listFilterBy, List.replicate, List.cons_append, List.nil_append] at hH1 ⊢
   sep_apply (show Assn.list pGoth Γ_other = Assn.list pGoth (C.map Fin.val) by rw [hCval])
   sep_apply (show Assn.free pCycA Γ_other.length = Assn.free pCycA C.length by rw [hClen])
   sep_step from (⟨M, C, ⟨rb.outer_ref, hout⟩, rTank⟩ : PeelMapInput)
   sep_apply (show Assn.list pGoth (C.map Fin.val) = Assn.list pGoth Γ_other by rw [hCval])
   have hF'eq : F' = pl.1.F := by assumption
   subst hF'eq
+  -- Hide all 19 completed peelCycle atoms into `HpeelDone`
+  refine se_hide_mask
+    [true, false, false, false, false, false, false, true,
+     false, false, false, false, false, true,
+     false, false, false, false, false, false, true, false, false] fun HpeelDone hHpeelDone => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHpeelDone ⊢
   sep_step
   have hfOpen' : fOpen = pl.2.2.1.getD fOpenRef 0 := by
     rw [hfOpen, List.getD_eq_getElem _ _ (by wr_omega)]
@@ -718,18 +734,56 @@ public theorem lpPeelSphere_meets {w : ℕ} {p : Program}
     rw [List.getD_eq_getElem _ _ (by simp [htop]), List.getElem_map] at hz
     rcases List.mem_map.mp hz with ⟨w0, _, rfl⟩
     exact hotnLt w0
+  refine se_unpack_idx 0 rfl hH1 ?_; clear hH1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 3: Call 2 (`filterCells`) over 23 atoms
+  refine se_hide_mask
+    ([false, true, false, false] ++ List.replicate 19 true ++
+     [false, false, false, false, true, true, false, false]) fun HtrMeta hHtrMeta => ?_
+  dsimp only [listFilterBy, List.replicate, List.cons_append, List.nil_append] at hHtrMeta ⊢
   sep_step from (⟨rb.surfCells, rb.surfFaceAs, rb.surfFaceBs, pl.2.1, pl.2.2.1, chTab,
     capP, capV, capE, pFA, pFB, pPF, pPO, pVF, pVO, pEF, pEO, pChTab,
     qFA, qFB, qNp, qPF, qPO, qVF, qVO, qEF, qEO, qChTab⟩ : FilterSphereCellsInput)
   subst kc
-  sep_step; subst pGF_1; sep_step; subst pGO_1; sep_step; subst qGF_1; sep_step; subst pTop_1
+  refine se_hide_mask ([true, false, false, true] ++ List.replicate 19 false) fun HcellsDone hHcellsDone => ?_
+  dsimp only [listFilterBy, List.replicate, List.cons_append, List.nil_append] at hHcellsDone ⊢
+  refine se_unpack_idx 0 rfl hHtrMeta ?_; clear hHtrMeta
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 4a: 4 loads from `pTrPtrs` over 2 atoms
+  refine se_hide_mask
+    [false, true, false, false, false, false, false, false, false, false, false] fun HpreTr hHpreTr => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHpreTr ⊢
+  iterate 4 sep_step
+  simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpGF_1 hpGO_1 hqGF_1 hpTop_1
+  subst pGF_1 pGO_1 qGF_1 pTop_1
+  refine se_unpack_idx 1 rfl hHpreTr ?_; clear hHpreTr
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 4b: Call 3 (`mapTraces`) over 7 atoms
+  refine se_hide_mask
+    [false, false, false, true, true, true, true, true, false, true, false] fun Hpm hHpm => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHpm ⊢
   sep_step from (⟨pl.1, pl.2.2.1, Γs, topIdx⟩ : MapSphereTracesInput)
+  refine se_hide_mask [true, false, false, false, false, false, false] fun HtrDone hHtrDone => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHtrDone ⊢
+  refine se_unpack_idx 0 rfl hHpm ?_; clear hHpm
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 5: 4 stores to `pMeta` over 2 atoms
+  refine se_hide_mask [false, false, true, false, false, false] fun Hfin hHfin => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hHfin ⊢
   sep_apply (show Assn.free pMeta 4 = Assn.list pMeta (List.replicate 4 0) from rfl)
   sep_step; sep_step; sep_step; sep_step
   rw [list_set4_eq]
+  refine se_unpack_idx 1 rfl hHfin ?_; clear hHfin
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  refine se_unpack_idx 5 rfl hHtrDone ?_; clear hHtrDone
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  refine se_unpack_idx 4 rfl hHcellsDone ?_; clear hHcellsDone
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  refine se_unpack_idx 3 rfl hHpeelDone ?_; clear hHpeelDone
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
   rw [← hspM, ← hspfO, ← hspOut, ← hspFA, ← hspCells, ← hspFB, ← hspG, ← hspTop]
   dsimp only [lpFilterSphereCellsCost, lpMapSphereTracesCost]
-  rw [hClen, hFdef]
+  rw [hClen, hFdef, hQ]
   sep_run
 
 end MinorDecomp

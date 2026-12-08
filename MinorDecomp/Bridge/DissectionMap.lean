@@ -11,6 +11,7 @@ import GraphMinor.Surface.TriGraph
 import GraphMinor.Surface.CapCoh
 import GraphMinor.Surface.EdgeLoop
 import MinorDecomp.Bridge.BoundaryCycle
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Flag map of a simple dissection of a closed connected surface

@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoGlueCrop
 public import MinorDecomp.Nest.BandAlgoCropMain
 public import WordRAM.Sep.Layout
 import Mathlib.Data.Finset.Card
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Shared Separation-Logic and Size-Bound Helpers for the Planar Picture Program (`BandAlgoPlanarRunBase`)

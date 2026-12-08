@@ -5,6 +5,7 @@ public import MinorDecomp.Wall.FlatTransAlgoInnerColumnMap
 public import MinorDecomp.Wall.FlatTransAlgoInnerColumns
 public import MinorDecomp.Wall.FlatTransAlgoNativePaths
 public import MinorDecomp.Wall.FlatTransAlgoRegionEmbedding
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The second forest pass has no large linkage

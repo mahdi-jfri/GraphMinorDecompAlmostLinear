@@ -9,6 +9,7 @@ public import MinorDecomp.Nest.BandAlgoStripRectRunFilterFacts
 public import MinorDecomp.Nest.BandAlgoGlueRefineFilter
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The filter phase of the rectangle of a strip: `bandStripRectFilter`

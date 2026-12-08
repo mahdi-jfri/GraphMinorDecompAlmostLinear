@@ -8,6 +8,7 @@ public import MinorDecomp.Nest.BandAlgoLayersCycleProcs
 public import MinorDecomp.Nest.BandAlgoPlanarRunBase
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # A Part of the Input Cylinder (`lpRunSpheresCylPart`)

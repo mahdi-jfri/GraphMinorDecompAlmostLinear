@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.L107ChildPeelAlgo
 import MinorDecomp.Nest.L107ChildPeelStep1
 import WordRAM.Sep.Tactic
 import WordRAM.Sep.Bridge
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Two-Cut Sphere Peeling Phases (`L107ChildPeelAlgoTwo`)

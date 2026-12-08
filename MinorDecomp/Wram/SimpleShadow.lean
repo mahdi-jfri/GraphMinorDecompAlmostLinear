@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wram.Induced
 import WordRAM.Std.Bfs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The simple shadow

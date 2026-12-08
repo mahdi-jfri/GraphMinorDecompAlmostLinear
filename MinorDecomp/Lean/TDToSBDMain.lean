@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.TDToSBDBuildMath
 public import MinorDecomp.Lean.TDToSBDPrepAll
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The builder of Main Lemma 4.2, from the attachment nodes on

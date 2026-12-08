@@ -10,6 +10,8 @@ public import WordRAM.Std.Array
 public import WordRAM.Std.Bfs
 public import WordRAM.Std.Search
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of the mesh order `M` of Lemma 10.9
@@ -75,22 +77,22 @@ theorem smallMinorMod_hasMinor_meets {w : ℕ} {P : Program} {idx : String → �
     (harr : arrayMod.Placed P idx) :
     Meets w P (idx "sm:hasMinor") (hasMinorSearchSpec w) := by
   have hfill : P.procs[idx "fill"]? = some WordRAM.Std.fill :=
-    arrayMod_get harr (by simp [arrayMod])
+    arrayMod_get harr (by first | mem_step | simp [arrayMod])
   have hchk : Meets w P (idx "sm:checkMinor") (checkTaggedMinorSpec w) :=
     smallMinorCheckMod_placed_meets hchk_mod harr
   have hadv : Meets w P (idx "sm:advanceDigit") (advanceDigitArraySpec w) :=
     advanceDigitArray_meets (hpl "sm:advanceDigit" (fun _ => advanceDigitArray)
-      (by simp [smallMinorMod]))
+      (by first | mem_step | simp [smallMinorMod]))
   have hcand := checkMinorCand_meets (w := w) (hpl "sm:checkCand"
-    (fun i => checkMinorCand (i "sm:checkMinor")) (by simp [smallMinorMod])) hchk
+    (fun i => checkMinorCand (i "sm:checkMinor")) (by first | mem_step | simp [smallMinorMod])) hchk
   have hdepth := scanFirstCandidate_meets (hpl "sm:scanDepth"
     (fun i => scanDepthCandidates (i "sm:checkCand") (i "sm:advanceDigit"))
-    (by simp [smallMinorMod])) hcand hadv
+    (by first | mem_step | simp [smallMinorMod])) hcand hadv
   have hfirst := scanFirstAnswer_meets (hpl "sm:scanFirst"
-    (fun i => scanFirstAnswer (i "fill") (i "sm:scanDepth")) (by simp [smallMinorMod]))
+    (fun i => scanFirstAnswer (i "fill") (i "sm:scanDepth")) (by first | mem_step | simp [smallMinorMod]))
     hfill hdepth
   exact hasMinorSearch_meets (hpl "sm:hasMinor" (fun i => hasMinorSearch (i "sm:scanFirst"))
-    (by simp [smallMinorMod])) hfirst
+    (by first | mem_step | simp [smallMinorMod])) hfirst
 
 /-- The embedding test of `meshOrderMod` meets `embedTestSpec`. -/
 theorem meshOrderMod_embed_meets {w : ℕ} {P : Program} {idx : String → ℕ}
@@ -99,61 +101,61 @@ theorem meshOrderMod_embed_meets {w : ℕ} {P : Program} {idx : String → ℕ}
     (hsearch : searchMod.Placed P idx) :
     Meets w P (idx "mo:embed") (embedTestSpec w) := by
   have hfill : P.procs[idx "fill"]? = some WordRAM.Std.fill :=
-    arrayMod_get harr (by simp [arrayMod])
+    arrayMod_get harr (by first | mem_step | simp [arrayMod])
   have hfind : P.procs[idx "find"]? = some WordRAM.Std.find :=
-    hsearch.get (n := "find") (b := fun _ => WordRAM.Std.find) (by simp [searchMod])
+    hsearch.get (n := "find") (b := fun _ => WordRAM.Std.find) (by first | mem_step | simp [searchMod])
   have hBfsScan := bfsScan_meets (w := w)
-    (hbfs.get (n := "bfsScan") (b := fun _ => WordRAM.Std.bfsScan) (by simp [bfsMod]))
+    (hbfs.get (n := "bfsScan") (b := fun _ => WordRAM.Std.bfsScan) (by first | mem_step | simp [bfsMod]))
   have hBfs := bfs_meets (w := w)
-    (hbfs.get (n := "bfs") (b := fun i => WordRAM.Std.bfs (i "bfsScan")) (by simp [bfsMod]))
+    (hbfs.get (n := "bfs") (b := fun i => WordRAM.Std.bfs (i "bfsScan")) (by first | mem_step | simp [bfsMod]))
     hBfsScan
   have hadv : Meets w P (idx "sm:advanceDigit") (advanceDigitArraySpec w) :=
     advanceDigitArray_meets (hsm "sm:advanceDigit" (fun _ => advanceDigitArray)
-      (by simp [smallMinorMod]))
+      (by first | mem_step | simp [smallMinorMod]))
   have hBelow := checkedBelow_meets (w := w)
-    (hpl.get (n := "mo:below") (b := fun _ => checkedBelow) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:below") (b := fun _ => checkedBelow) (by first | mem_step | simp [meshOrderMod]))
   have hOrbit := checkedFlagOrbit_meets (w := w)
-    (hpl.get (n := "mo:orbit") (b := fun _ => checkedFlagOrbit) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:orbit") (b := fun _ => checkedFlagOrbit) (by first | mem_step | simp [meshOrderMod]))
   have hLeast := checkedLeastOrbitFlag_meets (hpl.get (n := "mo:least")
-    (b := fun i => checkedLeastOrbitFlag (i "mo:orbit")) (by simp [meshOrderMod])) hOrbit
+    (b := fun i => checkedLeastOrbitFlag (i "mo:orbit")) (by first | mem_step | simp [meshOrderMod])) hOrbit
   have hCount := checkedFlagOrbitCount_meets (hpl.get (n := "mo:orbitCount")
-    (b := fun i => checkedFlagOrbitCount (i "mo:least")) (by simp [meshOrderMod])) hLeast
+    (b := fun i => checkedFlagOrbitCount (i "mo:least")) (by first | mem_step | simp [meshOrderMod])) hLeast
   have hGenus := checkedEulerGenus_meets (hpl.get (n := "mo:genus")
-    (b := fun i => checkedEulerGenus (i "mo:orbitCount")) (by simp [meshOrderMod])) hCount
+    (b := fun i => checkedEulerGenus (i "mo:orbitCount")) (by first | mem_step | simp [meshOrderMod])) hCount
   have hRow := checkedOrbitRow_meets (hpl.get (n := "mo:row")
-    (b := fun i => checkedOrbitRow (i "mo:orbit")) (by simp [meshOrderMod])) hOrbit
+    (b := fun i => checkedOrbitRow (i "mo:orbit")) (by first | mem_step | simp [meshOrderMod])) hOrbit
   have hInj := checkedOrbitInj_meets (hpl.get (n := "mo:inj")
-    (b := fun i => checkedOrbitInj (i "mo:row")) (by simp [meshOrderMod])) hRow
+    (b := fun i => checkedOrbitInj (i "mo:row")) (by first | mem_step | simp [meshOrderMod])) hRow
   have hEnds := checkedOrbitEnds_meets (hpl.get (n := "mo:ends")
-    (b := fun i => checkedOrbitEnds (i "mo:orbit")) (by simp [meshOrderMod])) hOrbit
+    (b := fun i => checkedOrbitEnds (i "mo:orbit")) (by first | mem_step | simp [meshOrderMod])) hOrbit
   have hColor := colorTest_meets (w := w)
-    (hpl.get (n := "mo:color") (b := fun _ => colorTest) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:color") (b := fun _ => colorTest) (by first | mem_step | simp [meshOrderMod]))
   have hColorScan := scanDepthCandidates_meets (hpl.get (n := "mo:colorScan")
     (b := fun i => scanDepthCandidates (i "mo:color") (i "sm:advanceDigit"))
-    (by simp [meshOrderMod])) hColor hadv
+    (by first | mem_step | simp [meshOrderMod])) hColor hadv
   have hAdj := buildFlagAdjacency_meets (w := w)
-    (hpl.get (n := "mo:adj") (b := fun _ => buildFlagAdjacency) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:adj") (b := fun _ => buildFlagAdjacency) (by first | mem_step | simp [meshOrderMod]))
   have hDist := checkedFlagDistances_meets (w := w) (hpl.get (n := "mo:dist")
-    (b := fun i => checkedFlagDistances (i "find")) (by simp [meshOrderMod])) hfind
+    (b := fun i => checkedFlagDistances (i "find")) (by first | mem_step | simp [meshOrderMod])) hfind
   have hConn := checkedFlagConnectivity_meets (hpl.get (n := "mo:conn")
     (b := fun i => checkedFlagConnectivity (i "mo:adj") (i "bfs") (i "mo:dist"))
-    (by simp [meshOrderMod])) hAdj hBfs hDist
+    (by first | mem_step | simp [meshOrderMod])) hAdj hBfs hDist
   have hMap := embedMapTest_meets (hpl.get (n := "mo:map")
     (b := fun i => embedMapTest (i "mo:below") (i "mo:genus") (i "mo:inj") (i "mo:ends")
-      (i "mo:colorScan") (i "mo:conn") (i "fill")) (by simp [meshOrderMod]))
+      (i "mo:colorScan") (i "mo:conn") (i "fill")) (by first | mem_step | simp [meshOrderMod]))
     hBelow hGenus hInj hEnds hColorScan hConn hfill
   have hInv := checkedFlagInvolution_meets (w := w)
-    (hpl.get (n := "mo:inv") (b := fun _ => checkedFlagInvolution) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:inv") (b := fun _ => checkedFlagInvolution) (by first | mem_step | simp [meshOrderMod]))
   have hPair := checkedFlagPair_meets (w := w)
-    (hpl.get (n := "mo:pair") (b := fun _ => checkedFlagPair) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:pair") (b := fun _ => checkedFlagPair) (by first | mem_step | simp [meshOrderMod]))
   have hCand := embedCandTest_meets (hpl.get (n := "mo:cand")
     (b := fun i => embedCandTest (i "mo:inv") (i "mo:pair") (i "mo:map"))
-    (by simp [meshOrderMod])) hInv hPair hMap
+    (by first | mem_step | simp [meshOrderMod])) hInv hPair hMap
   have hScanE := scanDepthCandidates_meets (hpl.get (n := "mo:scanEmbed")
     (b := fun i => scanDepthCandidates (i "mo:cand") (i "sm:advanceDigit"))
-    (by simp [meshOrderMod])) hCand hadv
+    (by first | mem_step | simp [meshOrderMod])) hCand hadv
   exact embedTest_meets (hpl.get (n := "mo:embed")
-    (b := fun i => embedTest (i "fill") (i "mo:scanEmbed")) (by simp [meshOrderMod]))
+    (b := fun i => embedTest (i "fill") (i "mo:scanEmbed")) (by first | mem_step | simp [meshOrderMod]))
     hfill hScanE
 
 /-- The writer of the mesh in `meshOrderMod` meets `writeMeshSpec`. -/
@@ -161,18 +163,18 @@ theorem meshOrderMod_mesh_meets {w : ℕ} {P : Program} {idx : String → ℕ}
     (hpl : meshOrderMod.Placed P idx) :
     Meets w P (idx "mo:mesh") (writeMeshSpec w) := by
   have hUp := writeUpPairs_meets (w := w)
-    (hpl.get (n := "mo:up") (b := fun _ => writeUpPairs) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:up") (b := fun _ => writeUpPairs) (by first | mem_step | simp [meshOrderMod]))
   have hDown := writeDownPairs_meets (w := w)
-    (hpl.get (n := "mo:down") (b := fun _ => writeDownPairs) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:down") (b := fun _ => writeDownPairs) (by first | mem_step | simp [meshOrderMod]))
   have hRing := writeRingEdges_meets (w := w)
-    (hpl.get (n := "mo:ring") (b := fun _ => writeRingEdges) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:ring") (b := fun _ => writeRingEdges) (by first | mem_step | simp [meshOrderMod]))
   have hLetter := writeLetterPairs_meets (hpl.get (n := "mo:letter")
-    (b := fun i => writeLetterPairs (i "mo:up") (i "mo:down")) (by simp [meshOrderMod]))
+    (b := fun i => writeLetterPairs (i "mo:up") (i "mo:down")) (by first | mem_step | simp [meshOrderMod]))
     hUp hDown
   have hPairs := writeMeshPairs_meets (hpl.get (n := "mo:pairs")
-    (b := fun i => writeMeshPairs (i "mo:letter")) (by simp [meshOrderMod])) hLetter
+    (b := fun i => writeMeshPairs (i "mo:letter")) (by first | mem_step | simp [meshOrderMod])) hLetter
   exact writeMesh_meets (hpl.get (n := "mo:mesh")
-    (b := fun i => writeMesh (i "mo:ring") (i "mo:up") (i "mo:pairs")) (by simp [meshOrderMod]))
+    (b := fun i => writeMesh (i "mo:ring") (i "mo:up") (i "mo:pairs")) (by first | mem_step | simp [meshOrderMod]))
     hRing hUp hPairs
 
 /-- The program of the mesh order meets `meshOrderSpec` in every program that places
@@ -183,28 +185,28 @@ theorem meshOrderMod_meets {w : ℕ} {P : Program} {idx : String → ℕ}
     (hbfs : bfsMod.Placed P idx) (hsearch : searchMod.Placed P idx) :
     Meets w P (idx "mo:order") (meshOrderSpec w) := by
   have hfill : P.procs[idx "fill"]? = some WordRAM.Std.fill :=
-    arrayMod_get harr (by simp [arrayMod])
+    arrayMod_get harr (by first | mem_step | simp [arrayMod])
   have hadv : Meets w P (idx "sm:advanceDigit") (advanceDigitArraySpec w) :=
     advanceDigitArray_meets (hsm "sm:advanceDigit" (fun _ => advanceDigitArray)
-      (by simp [smallMinorMod]))
+      (by first | mem_step | simp [smallMinorMod]))
   have hMinor := smallMinorMod_hasMinor_meets (w := w) hsm hchk harr
   have hPlanar := (smallMinorMod_placed_meets (w := w) hsm hchk harr).1
   have hEmbed := meshOrderMod_embed_meets (w := w) hpl hsm harr hbfs hsearch
   have hMesh := meshOrderMod_mesh_meets (w := w) hpl
   have hCount := countOnes_meets (w := w)
-    (hpl.get (n := "mo:count") (b := fun _ => countOnes) (by simp [meshOrderMod]))
+    (hpl.get (n := "mo:count") (b := fun _ => countOnes) (by first | mem_step | simp [meshOrderMod]))
   have hWord := wordTest_meets (hpl.get (n := "mo:word")
     (b := fun i => wordTest (i "mo:count") (i "mo:embed") (i "mo:mesh") (i "sm:hasMinor"))
-    (by simp [meshOrderMod])) hCount hEmbed hMesh hMinor
+    (by first | mem_step | simp [meshOrderMod])) hCount hEmbed hMesh hMinor
   have hScanW := scanDepthCandidates_meets (hpl.get (n := "mo:scanWord")
     (b := fun i => scanDepthCandidates (i "mo:word") (i "sm:advanceDigit"))
-    (by simp [meshOrderMod])) hWord hadv
+    (by first | mem_step | simp [meshOrderMod])) hWord hadv
   have hScanL := scanDepthLengths_meets (Cost := fun d : WordData w => wordTestCost d.H d.lim d.M)
     (hpl.get (n := "mo:scanLengths")
-      (b := fun i => scanDepthLengths (i "fill") (i "mo:scanWord")) (by simp [meshOrderMod]))
+      (b := fun i => scanDepthLengths (i "fill") (i "mo:scanWord")) (by first | mem_step | simp [meshOrderMod]))
     hfill hScanW
   exact meshOrder_meets (hpl.get (n := "mo:order")
-    (b := fun i => meshOrder (i "sm:planarTest") (i "mo:scanLengths")) (by simp [meshOrderMod]))
+    (b := fun i => meshOrder (i "sm:planarTest") (i "mo:scanLengths")) (by first | mem_step | simp [meshOrderMod]))
     hPlanar hScanL
 
 /-- The six modules of the program of the mesh order. -/

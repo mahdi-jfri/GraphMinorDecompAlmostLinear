@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Mso.RpnMacros
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Pure data structures and invariants for the runtime MSO₂-to-RPN compiler (`RpnCompileBase`)

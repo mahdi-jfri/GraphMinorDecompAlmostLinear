@@ -6,6 +6,7 @@ public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 public import Mathlib.Data.Finset.Card
 import Mathlib.Data.Nat.Find
 import Mathlib.Data.Finset.Sort
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Generalized Gallai's theorem and bounded-degree one-dimensional jumps (`[GSW, §§6.1–6.2]`)

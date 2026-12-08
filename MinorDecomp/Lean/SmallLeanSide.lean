@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.UnbrLeanLoopAux
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The reachable side of a flow answer (Lemma 15.22)

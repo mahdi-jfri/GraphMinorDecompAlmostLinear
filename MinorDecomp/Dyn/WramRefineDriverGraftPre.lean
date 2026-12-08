@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramRefineDriverMid
 public import MinorDecomp.Dyn.WramRefineDriverGraft
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The precondition of the graft, from the front and the middle of `refRefine`

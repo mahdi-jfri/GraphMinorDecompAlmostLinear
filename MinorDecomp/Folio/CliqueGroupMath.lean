@@ -7,6 +7,7 @@ public import MinorDecomp.Folio.RowsOrCliqueDefs
 public import MinorDecomp.Society.LinkedBag
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pigeonhole
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Clique branch grouping and well-linkedness for Lemma 14.1 (Section 14)

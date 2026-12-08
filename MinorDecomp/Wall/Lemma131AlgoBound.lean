@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Wall.Lemma131AlgoSpec
 public import MinorDecomp.Lean.Reclaim
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The outputs of the top of Lemma 13.1 are not longer than its budget

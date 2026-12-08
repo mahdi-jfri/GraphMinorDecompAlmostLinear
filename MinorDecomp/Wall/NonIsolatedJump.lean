@@ -7,6 +7,7 @@ public import MinorDecomp.Nest.KTW44
 import Mathlib.Data.List.GetD
 import Mathlib.Data.Finset.Max
 import Mathlib.Tactic
+import MinorDecomp.Wram.FastArithHook
 
 namespace MinorDecomp
 

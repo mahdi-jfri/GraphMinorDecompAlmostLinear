@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Lean.TubrAlgoTrivMath
 public import MinorDecomp.Lean.SBDStore
 public import MinorDecomp.Lean.HGraphStore
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Compact trivial SBD construction and vertex lifting (Word-RAM procedures)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Nest.Lemma107LetterRing
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Sides of a cycle in the child sphere (Lemma 10.7 for one letter)

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.SBDReplaceWrap
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Gluing the five phases of node replacement (Korhonen, Lemma 8.5)

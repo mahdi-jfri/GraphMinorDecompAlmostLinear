@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Grid.ApexGridEmitBranch
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Phase 2c emission procedures for `[KPS, Lemma 5.7]`

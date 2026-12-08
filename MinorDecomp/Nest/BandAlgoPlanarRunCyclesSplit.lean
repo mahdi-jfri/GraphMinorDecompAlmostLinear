@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoPlanarRunCyclesRun
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The Data of Stage (d) in the Tables of Stages (a)–(c) (`BandAlgoPlanarRunCyclesSplit`)

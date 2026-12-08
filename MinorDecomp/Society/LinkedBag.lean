@@ -7,6 +7,7 @@ import MinorDecomp.Lean.Existence
 import MinorDecomp.TreeDecomp.BagOwnership
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Lemma 8.2 (A bag linked to the boundary) — mathematical part

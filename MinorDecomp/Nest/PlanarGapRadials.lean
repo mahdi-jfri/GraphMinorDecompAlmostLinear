@@ -6,6 +6,7 @@ import MinorDecomp.Nest.PathOps
 import MinorDecomp.Nest.Lemma103
 import Mathlib.Data.List.FinRange
 import Mathlib.Data.List.GetD
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Generic Path-Cycle Separation and Cycle-Length Bound (`PlanarGapRadials`)

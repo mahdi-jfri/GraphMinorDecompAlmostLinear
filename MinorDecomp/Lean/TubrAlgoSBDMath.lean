@@ -10,6 +10,7 @@ import MinorDecomp.Lean.SBDReplaceValidTree
 import MinorDecomp.Lean.TDToSBDTree
 import MinorDecomp.Lean.UpWL
 import MinorDecomp.Lean.WellLinked
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # SBD store bridges for Section 13 (Korhonen, Lemmas 8.2, 8.3, 8.5, 8.6 and Main Lemma 4.7)

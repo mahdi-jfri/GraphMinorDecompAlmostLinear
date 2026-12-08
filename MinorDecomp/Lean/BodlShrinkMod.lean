@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Lean.BodlShrink
 public import MinorDecomp.Lean.BodlLiftMod
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The module of Lemma 5.11
@@ -43,19 +45,19 @@ theorem shMod_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^
     Meets w p (idx "shrink") ((shrinkSpec w).withCost fun x _ => shrinkCost x.D x.G.n) := by
   obtain ⟨hba, htdl⟩ := lfMod_load_meets hw harr hinc hcen hlf
   have hrow := shNecRow_meets (w := w)
-    (hp.get (n := "shNecRow") (b := fun _ => shNecRow) (by simp [shMod]))
+    (hp.get (n := "shNecRow") (b := fun _ => shNecRow) (by first | mem_step | simp [shMod]))
   have hbag := shBag_meets (w := w)
-    (hp.get (n := "shBag") (b := fun _ => shBag) (by simp [shMod]))
+    (hp.get (n := "shBag") (b := fun _ => shBag) (by first | mem_step | simp [shMod]))
   have hrid := shRid_meets
-    (hp.get (n := "shRid") (b := fun idx => shRid (idx "shNecRow")) (by simp [shMod])) hrow
+    (hp.get (n := "shRid") (b := fun idx => shRid (idx "shNecRow")) (by first | mem_step | simp [shMod])) hrow
   have hbags := shBags_meets
-    (hp.get (n := "shBags") (b := fun idx => shBags (idx "shBag")) (by simp [shMod])) hbag
+    (hp.get (n := "shBags") (b := fun idx => shBags (idx "shBag")) (by first | mem_step | simp [shMod])) hbag
   have hed := shEdges_meets (w := w)
-    (hp.get (n := "shEdges") (b := fun _ => shEdges) (by simp [shMod]))
+    (hp.get (n := "shEdges") (b := fun _ => shEdges) (by first | mem_step | simp [shMod]))
   exact shrink_meets
     (hp.get (n := "shrink")
       (b := fun idx => shrink (idx "tdLoad") (idx "tdBagArr") (idx "shRid") (idx "shBags")
         (idx "shEdges"))
-      (by simp [shMod])) htdl hba hrid hbags hed
+      (by first | mem_step | simp [shMod])) htdl hba hrid hbags hed
 
 end MinorDecomp

@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.TubrAlgoTriv
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Compact trivial star `SBDState` population (`tubrPopulateTriv`)

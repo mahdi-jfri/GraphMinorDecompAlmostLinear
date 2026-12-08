@@ -2,6 +2,7 @@ module
 
 public import WordRAM.Std.Array
 public import MinorDecomp.Wall.GallaiJumps
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Updating the leaf-column marks in the jump-search forest

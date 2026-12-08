@@ -8,9 +8,11 @@ public import MinorDecomp.Nest.BandAlgoGlueHandle
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunHostPasteA
 public import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePaste
 import MinorDecomp.Nest.BandAlgoLetterHandleRunSpherePrims
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Bridge
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Stage (e) Handle Host Cycle Paste (`BandAlgoLetterHandleRunHostPaste`)
@@ -282,6 +284,85 @@ private def lhHostFlagsDirectSpec (w : ℕ) : Spec LhRunHostPasteIn where
       ret = 0⌝ *
     x.flagTabs * Assn.list (x.pScr + 4) (x.pcs.map fun pc => pc.2.2)
 
+private lemma abstract_goal {P : Prop} (h : ∀ G : Prop, G = P → G) : P := h P rfl
+
+private lemma flagTabs_assoc (P : Prop) (y : LhRunHostPasteIn) (tail : Assn) :
+    ⌜P⌝ * Assn.list y.pXbA y.flags.XbA * Assn.list y.pXbB y.flags.XbB *
+      Assn.list y.pFlat y.flags.edgesFlat * Assn.list y.pOffs y.flags.edgesOffs *
+      Assn.list y.pAT0 (tab y.flags.capA y.flags.farA.t0N) *
+      Assn.list y.pAT1 (tab y.flags.capA y.flags.farA.t1N) *
+      Assn.list y.pRAT0 (tab y.flags.capRA y.flags.farRA.t0N) *
+      Assn.list y.pRAT1 (tab y.flags.capRA y.flags.farRA.t1N) *
+      Assn.list y.pRBT0 (tab y.flags.capRB y.flags.farRB.t0N) *
+      Assn.list y.pRBT1 (tab y.flags.capRB y.flags.farRB.t1N) *
+      Assn.list y.pNT0 (tab y.flags.capN y.flags.nearM.t0N) *
+      Assn.list y.pNT1 (tab y.flags.capN y.flags.nearM.t1N) *
+      Assn.list y.pNLb (tab y.flags.capN y.flags.nearM.labN) * tail =
+    ⌜P⌝ * (y.flagTabs * tail) := by
+  unfold LhRunHostPasteIn.flagTabs
+  rw [← mul_assoc]
+  simp only [← mul_assoc]
+
+private lemma iSup14_apply_mpr
+    {f : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Assn} {h c}
+    (x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 : ℕ)
+    (hx : f x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 h c) :
+    (⨆ a1, ⨆ a2, ⨆ a3, ⨆ a4, ⨆ a5, ⨆ a6, ⨆ a7, ⨆ a8, ⨆ a9, ⨆ a10, ⨆ a11, ⨆ a12, ⨆ a13, ⨆ a14,
+      f a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14) h c :=
+  (Assn.iSup_apply _ _ _).mpr ⟨x1, (Assn.iSup_apply _ _ _).mpr ⟨x2,
+    (Assn.iSup_apply _ _ _).mpr ⟨x3, (Assn.iSup_apply _ _ _).mpr ⟨x4,
+    (Assn.iSup_apply _ _ _).mpr ⟨x5, (Assn.iSup_apply _ _ _).mpr ⟨x6,
+    (Assn.iSup_apply _ _ _).mpr ⟨x7, (Assn.iSup_apply _ _ _).mpr ⟨x8,
+    (Assn.iSup_apply _ _ _).mpr ⟨x9, (Assn.iSup_apply _ _ _).mpr ⟨x10,
+    (Assn.iSup_apply _ _ _).mpr ⟨x11, (Assn.iSup_apply _ _ _).mpr ⟨x12,
+    (Assn.iSup_apply _ _ _).mpr ⟨x13, (Assn.iSup_apply _ _ _).mpr ⟨x14, hx⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
+
+private lemma iSup14_apply_mp
+    {f : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Assn} {h c}
+    (hx : (⨆ a1, ⨆ a2, ⨆ a3, ⨆ a4, ⨆ a5, ⨆ a6, ⨆ a7, ⨆ a8, ⨆ a9, ⨆ a10, ⨆ a11, ⨆ a12, ⨆ a13, ⨆ a14,
+      f a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14) h c) :
+    ∃ x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14,
+      f x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 h c := by
+  obtain ⟨x1, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x2, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x3, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x4, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x5, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x6, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x7, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x8, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x9, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x10, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x11, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x12, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x13, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  obtain ⟨x14, hx⟩ := (Assn.iSup_apply _ _ _).mp hx
+  exact ⟨x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, hx⟩
+
+private lemma pure_mul14 (P : Prop) (a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 : Assn) :
+    ⌜P⌝ * a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * a9 * a10 * a11 * a12 * a13 * a14 =
+    ⌜P⌝ * (a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * a9 * a10 * a11 * a12 * a13 * a14) := by
+  simp only [← mul_assoc]
+
+private lemma eq_of_flags_args {a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14
+    b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 b12 b13 b14
+    c2 c4 c5 c6 c7 c8 c9 c10 c11 c16 c19 c22 c26 c27 : ℕ}
+    (h : [a1, c2, a2, c4, c5, c6, c7, c8, c9, c10, c11, a3, a4,
+          a5, a6, c16, a7, a8, c19, a9, a10, c22, a11, a12, a13, c26, c27, a14] =
+         [b1, c2, b2, c4, c5, c6, c7, c8, c9, c10, c11, b3, b4,
+          b5, b6, c16, b7, b8, c19, b9, b10, c22, b11, b12, b13, c26, c27, b14]) :
+    a1 = b1 ∧ a2 = b2 ∧ a3 = b3 ∧ a4 = b4 ∧ a5 = b5 ∧ a6 = b6 ∧ a7 = b7 ∧
+    a8 = b8 ∧ a9 = b9 ∧ a10 = b10 ∧ a11 = b11 ∧ a12 = b12 ∧ a13 = b13 ∧ a14 = b14 := by
+  simp only [List.cons.injEq] at h
+  exact ⟨h.1, h.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    h.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
+
 private lemma lhHostFlags_direct {w : ℕ} {p : Program} {hostFlagsP : ℕ}
     (hF : Meets w p hostFlagsP ((lhHostFlagsSpec w).withCost fun x _ =>
       lhHostFlagsCost x.XbA.length x.XbB.length x.nearM.F)) :
@@ -290,56 +371,32 @@ private lemma lhHostFlags_direct {w : ℕ} {p : Program} {hostFlagsP : ℕ}
   refine Meets.weaken hF ?_
   intro y args _ h c _ hpre
   refine ⟨y.flags, ?_, ?_⟩
-  · dsimp only [Spec.withCost, lhHostFlagsDirectSpec, lhHostFlagsSpec,
-      LhRunHostPasteIn.flagTabs] at hpre ⊢
+  · dsimp only [Spec.withCost, lhHostFlagsDirectSpec, lhHostFlagsSpec] at hpre ⊢
     rw [mul_comm _ ($ _), Assn.credits_mul_apply] at hpre ⊢
-    simp only [mul_assoc] at hpre
+    rw [mul_assoc] at hpre
     obtain ⟨hP, hh⟩ := Assn.pure_mul_apply.mp hpre
-    refine (Assn.iSup_apply _ _ _).mpr ⟨y.pXbA,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pXbB,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pFlat,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pOffs,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pAT0,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pAT1,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pRAT0,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pRAT1,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pRBT0,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pRBT1,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pNT0,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pNT1,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pNLb,
-      (Assn.iSup_apply _ _ _).mpr ⟨y.pScr + 4, ?_⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
-    simp only [mul_assoc]
+    refine iSup14_apply_mpr y.pXbA y.pXbB y.pFlat y.pOffs y.pAT0 y.pAT1
+      y.pRAT0 y.pRAT1 y.pRBT0 y.pRBT1 y.pNT0 y.pNT1 y.pNLb (y.pScr + 4) ?_
+    rw [flagTabs_assoc]
     exact Assn.pure_mul_apply.mpr ⟨hP, hh⟩
   · intro v h' c' hpost
-    dsimp only [Spec.withCost, lhHostFlagsSpec, lhHostFlagsDirectSpec,
-      LhRunHostPasteIn.flagTabs, LhRunHostPasteIn.pcs] at hpre hpost ⊢
-    rw [mul_comm _ ($ _), Assn.credits_mul_apply] at hpre
-    simp only [mul_assoc] at hpre
+    refine abstract_goal fun Goal hGoal => ?_
+    dsimp only [Spec.withCost, lhHostFlagsDirectSpec] at hpre
+    dsimp only [Spec.withCost, lhHostFlagsSpec] at hpost
+    rw [mul_comm _ ($ _), Assn.credits_mul_apply, mul_assoc] at hpre
     obtain ⟨⟨hargsY, _⟩, _⟩ := Assn.pure_mul_apply.mp hpre
-    obtain ⟨p1, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p2, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p3, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p4, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p5, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p6, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p7, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p8, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p9, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p10, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p11, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p12, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p13, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    obtain ⟨p14, hpost⟩ := (Assn.iSup_apply _ _ _).mp hpost
-    simp only [mul_assoc] at hpost
+    clear hpre
+    obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, hpost⟩ :=
+      iSup14_apply_mp hpost
+    rw [pure_mul14] at hpost
     obtain ⟨⟨hargs, hret⟩, hh⟩ := Assn.pure_mul_apply.mp hpost
-    have hEq := hargs
-    rw [hargsY] at hEq
-    simp only [List.cons.injEq] at hEq
-    rcases hEq with ⟨rfl, _, rfl, _, _, _, _, _, _, _, _, rfl, rfl,
-      rfl, rfl, _, rfl, rfl, _, rfl, rfl, _, rfl, rfl, rfl, _, _, rfl, _⟩
+    have hEq := eq_of_flags_args (hargsY.symm.trans hargs)
+    clear hargs
+    obtain ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩ := hEq
+    rw [hGoal]
+    dsimp only [Spec.withCost, lhHostFlagsDirectSpec, LhRunHostPasteIn.pcs]
     refine Assn.le_mul_gc _ _ _ ?_
-    simp only [mul_assoc, List.map_cons, List.map_nil]
+    rw [mul_assoc]
     exact Assn.pure_mul_apply.mpr ⟨⟨hargsY, hret⟩, hh⟩
 
 private lemma paste_mapTabs_eq (x : LhRunHostPasteIn) :
@@ -375,12 +432,18 @@ theorem lhRunHostPaste_meets {w : ℕ} {p : Program}
   have hF' := lhHostFlags_direct hFlags
   clear hFlags
   sep_enter x with hOk
-  rcases hOk with ⟨hw4, hsa1, hc0, hsb1, hc2, hoL, hsR1, ho89, ho9F,
-    hcA, hcRA, hcRB, hcN, hRingV, hBF32,
-    hpXbA, hpXbB, hpFl, hpOf, hpAT0, hpAT1, hpEA, hpRAT0, hpRAT1, hpERA,
-    hpRBT0, hpRBT1, hpERB, hpNT0, hpNT1, hpNL, hpEN,
-    hpB, hpTr, hhp0, hpOut, hpScr, htotF,
-    hw4W, hsa1W, hsb1W, hc0W, hc1W, hc2W, hc4W, hnxW, hw32⟩
+  dsimp only [lhRunHostPasteCost]
+  refine se_abstract_post fun Q' hQ => ?_
+  dsimp only [LhRunHostPasteIn.Ok] at hOk
+  have ho1 := hOk.2.2.2.2.2.2.2.2.2
+  have ho2 := ho1.2.2.2.2.2.2.2.2.2
+  have ho3 := ho2.2.2.2.2.2.2.2.2.2
+  have ho4 := ho3.2.2.2.2.2.2.2.2.2
+  obtain ⟨hw4, hsa1, hc0, hsb1, hc2, hoL, hsR1, ho89, ho9F, -⟩ := hOk
+  obtain ⟨hcA, hcRA, hcRB, hcN, hRingV, hBF32, hpXbA, hpXbB, hpFl, -⟩ := ho1
+  obtain ⟨hpOf, hpAT0, hpAT1, hpEA, hpRAT0, hpRAT1, hpERA, hpRBT0, hpRBT1, -⟩ := ho2
+  obtain ⟨hpERB, hpNT0, hpNT1, hpNL, hpEN, hpB, hpTr, hhp0, hpOut, -⟩ := ho3
+  obtain ⟨hpScr, htotF, hw4W, hsa1W, hsb1W, hc0W, hc1W, hc2W, hc4W, hnxW, hw32⟩ := ho4
   obtain ⟨hw9, hw1, hpS4, hpS8, hpS44, hpS84⟩ := paste_scr_bounds hpScr hw32
   wr_set f := x.flags
   wr_set slots : List (List ℕ) :=
@@ -418,7 +481,6 @@ theorem lhRunHostPaste_meets {w : ℕ} {p : Program}
     simp [slots]
   let inInit : LhRunHostInitTrackIn := ⟨x.pTrack, f.farA.F, f.farRA.F, f.farRB.F, f.nearM.F⟩
   let inRing : LhRunPasteRingInput := ⟨x.B, x.pcs, [], slots, ptrs, x.rem⟩
-  dsimp only [lhRunHostPasteCost]
   sep_apply paste_scr_split x.pScr
   sep_step; sep_step; sep_step
   subst pXs pLens
@@ -481,6 +543,7 @@ theorem lhRunHostPaste_meets {w : ℕ} {p : Program}
     (by rw [List.length_map, hpcsL]))
   sep_apply (Assn.list_le_block (a := x.pScr + 8) (l := slots.map List.length) (n := 4) rfl)
   sep_apply paste_scr_merge x.pScr
+  rw [hQ]
   dsimp only [lhRunHostPasteSpec, lhRunPasteRingCost, inRing, inInit, Spec.withCost]
   rw [hpcsL, hTrLen]
   sep_run

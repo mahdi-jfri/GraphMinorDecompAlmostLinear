@@ -50,6 +50,8 @@ import all MinorDecomp.Lean.UpWLCase2Fin
 import all MinorDecomp.Lean.UpWLCase2
 import all MinorDecomp.Lean.UpWLRun
 import all MinorDecomp.Lean.UpWLMain
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The procedures of Main Lemma 4.4, linked
@@ -128,8 +130,8 @@ theorem kwMain_linkedOn {w : ℕ} {p : Program} {idx : String → ℕ}
     Meets w p (idx "lcViol") ((lcViolSpec w).withCost fun x _ =>
       lcViolCost x.2.1.toHGraph x.2.2.1 x.2.2.2.2.2.2.2.1 x.2.2.2.2.2.2.2.2.1
         x.2.2.2.2.2.2.2.2.2) := by
-  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
-  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
+  have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
+  have hfill := fill_meets (w := w) (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
   have hmk := hgMarkEdge_meets (w := w)
     (hhg.get (n := "hgMarkEdge") (by unfold hgOpsMod; wram_module_mem))
   have hcb := hgCollectBd_meets (w := w)
@@ -253,7 +255,7 @@ theorem upMain_linked {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2
   have h_hgClearMarks := hgClearMarks_meets (w := w)
       (hhg.get (n := "hgClearMarks") (by unfold hgOpsMod; wram_module_mem))
   have h_prefixSums := WordRAM.Std.prefixSums_meets (w := w)
-      (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod]))
+      (arrayMod_get harr (n := "prefixSums") (by first | mem_step | simp [arrayMod]))
   have h_incCount := Wram.incCount_meets (w := w) hw
       (hinc.get (n := "incCount") (by unfold Wram.incMod; wram_module_mem))
   have h_incFill := Wram.incFill_meets (w := w) hw
@@ -262,9 +264,9 @@ theorem upMain_linked {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2
       (hinc.get (n := "incBuild") (by unfold Wram.incMod; wram_module_mem)) h_incCount h_prefixSums
       h_incFill
   have h_copy := WordRAM.Std.copy_meets (w := w)
-      (arrayMod_get harr (n := "copy") (by simp [arrayMod]))
+      (arrayMod_get harr (n := "copy") (by first | mem_step | simp [arrayMod]))
   have h_fill := WordRAM.Std.fill_meets (w := w)
-      (arrayMod_get harr (n := "fill") (by simp [arrayMod]))
+      (arrayMod_get harr (n := "fill") (by first | mem_step | simp [arrayMod]))
   have h_sbdMapGlobList := sbdMapGlobList_meets (w := w)
       (hdec.get (n := "sbdMapGlobList") (by unfold connChipDecompMod; wram_module_mem))
   have h_sbdAddAdhList := sbdAddAdhList_meets (w := w)

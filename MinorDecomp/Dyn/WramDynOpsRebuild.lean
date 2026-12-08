@@ -4,6 +4,7 @@ public import MinorDecomp.Dyn.WramDynOpsMath
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Root-Path Rebuild Bridges (`WramDynOpsRebuild`)

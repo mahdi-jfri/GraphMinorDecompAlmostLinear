@@ -5,8 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MinorDecomp.Nest.BandAlgoGluePlanarSphere
+import MinorDecomp.Nest.BandAlgoSepPack
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Glue procedures of the band programs: planar band word parts
@@ -439,7 +441,7 @@ def lpPackBandPartsACost (b : PlanarBandPackInput) : ℕ :=
 
 end
 
-set_option maxHeartbeats 8000000 in
+set_option maxHeartbeats 1500000 in
 public theorem lpPackBandPartsA_meets {w : ℕ} {p : Program} {fn emitPart emitEnc1 : ℕ}
     (hp : p.procs[fn]? = some (lpPackBandPartsA emitPart emitEnc1))
     (hpart : Meets w p emitPart ((lpEmitEncPartSpec w).withCost fun x _ => lpEmitEncPartCost x.len))
@@ -465,47 +467,70 @@ public theorem lpPackBandPartsA_meets {w : ℕ} {p : Program} {fn emitPart emitE
   have hg12 : (b.sph1Words.drop 0).take b.sph1Words.length = ps.getD 12 [] := by simp [hpsdef, lpBandParts]
   clear_value ps
   sep_words
+  refine se_abstract_post fun Q' hQ => ?_
+  -- Phase 1: 8 loads from `pLens` (index 1) over 2 atoms.
+  refine se_hide_mask [false, true] fun H0 hH0 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH0 ⊢
   sep_apply (show Assn.list pLens (lpBandLens b) =
       Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
         b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
         b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] from rfl)
-  sep_step; subst n
-  sep_step; subst m
-  sep_step; subst g
-  sep_step; subst nG0
-  sep_step; subst nG1
-  sep_step; subst nSel
-  sep_step; subst lS0
-  sep_step; subst lS1
-  sep_step; subst p_1
+  iterate 8 sep_step
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hn hm hg_1 hnG0 hnG1 hnSel hlS0 hlS1
+  subst n m g nG0 nG1 nSel lS0 lS1
+  sep_apply (show Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
+        b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
+        b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] =
+      Assn.list pLens (lpBandLens b) from rfl)
+  refine se_unpack_idx 1 rfl hH0 ?_; clear hH0
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 2: Group 1 (parts 0..4), 9 atoms.
+  refine se_hide_mask
+    [false, true, true, true, true, true, false, false, false, false, false, false, false, false,
+     true, true, true] fun H1 hH1 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH1 ⊢
+  sep_step; simp only [List.getElem_cons_zero] at hp_1; subst p_1
   sep_step from (⟨ps, 0, b.zMask, 0, b.n⟩ : EmitEncPartInput)
   sep_step from (ps, 1, b.g)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 2, b.voutMask, 0, b.n⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 3, b.eoutMask, 0, b.m⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 4, b.cut0, 0, b.cut0.length⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  refine se_unpack_idx 1 rfl hH1 ?_; clear hH1
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 3: Group 2 (parts 5..8), 9 atoms.
+  refine se_hide_mask
+    [true, false, true, true, true, true, false, false, false, false, false, false, false, false,
+     true, true, true] fun H2 hH2 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH2 ⊢
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 5, b.cut1, 0, b.cut1.length⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 6, b.join0, 0, b.cut0.length⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 7, b.join1, 0, b.cut1.length⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 8, b.enter0, 0, b.cut0.length⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  refine se_unpack_idx 1 rfl hH2 ?_; clear hH2
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  -- Phase 4: Group 3 (parts 9..12), 9 atoms.
+  refine se_hide_mask
+    [true, false, true, true, true, true, false, false, false, false, false, false, false, false,
+     true, true, true] fun H3 hH3 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH3 ⊢
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 9, b.enter1, 0, b.cut1.length⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 10, b.sel, 0, b.sel.length⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 11, b.sph0Words, 0, b.sph0Words.length⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 12, b.sph1Words, 0, b.sph1Words.length⟩ : EmitEncPartInput)
-  sep_apply (show Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
-      b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
-      b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] = Assn.list pLens (lpBandLens b) from rfl)
-  rw [hpsdef]
+  refine se_unpack_idx 1 rfl hH3 ?_; clear hH3
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  rw [hQ, ← hpsdef]
   dsimp only [lpEmitEncPartCost, lpEmitEnc1Cost]
   sep_run
 
@@ -655,7 +680,7 @@ def lpPackBandPartsB2Cost (b : PlanarBandPackInput) : ℕ :=
 
 end
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 1000000 in
 public theorem lpPackBandPartsB1_meets {w : ℕ} {p : Program} {fn emitFixed : ℕ}
     (hp : p.procs[fn]? = some (lpPackBandPartsB1 emitFixed))
     (hfix : Meets w p emitFixed ((lpEmitEncFixedSpec w).withCost fun x _ => lpEmitEncFixedCost x.ls)) :
@@ -679,34 +704,39 @@ public theorem lpPackBandPartsB1_meets {w : ℕ} {p : Program} {fn emitFixed : �
     fun i hi => lpBandParts_getD_inE1 b hi
   clear_value ps
   sep_words
+  refine se_abstract_post fun Q' hQ => ?_
+  refine se_hide_mask [false, true] fun H0 hH0 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH0 ⊢
   sep_apply (show Assn.list pLens (lpBandLens b) =
       Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
         b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
         b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] from rfl)
-  sep_step; subst n
-  sep_step; subst m
-  sep_step; subst nL0
-  sep_step; subst nL1
+  iterate 4 sep_step
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hn hm hnL0 hnL1
+  subst n m nL0 nL1
+  sep_apply (show Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
+        b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
+        b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] =
+      Assn.list pLens (lpBandLens b) from rfl)
   sep_step
-  sep_step; subst p_1
+  refine se_unpack_idx 1 rfl hH0 ?_; clear hH0
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  sep_step; simp only [List.getElem_cons_zero] at hp_1; subst p_1
   sep_step from (⟨ps, 13, b.inV0, b.n⟩ : EmitEncFixedInput)
   sep_step
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 13 + b.inV0.length, b.inV1, b.n⟩ : EmitEncFixedInput)
   sep_step
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 13 + b.inV0.length + b.inV1.length, b.inE0, b.m⟩ : EmitEncFixedInput)
   sep_step
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, 13 + b.inV0.length + b.inV1.length + b.inE0.length, b.inE1, b.m⟩ : EmitEncFixedInput)
-  sep_apply (show Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
-      b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
-      b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] = Assn.list pLens (lpBandLens b) from rfl)
-  rw [hpsdef]
+  rw [hQ, ← hpsdef]
   dsimp only [lpEmitEncFixedCost]
   sep_run
 
-set_option maxHeartbeats 2000000 in
+set_option maxHeartbeats 1000000 in
 public theorem lpPackBandPartsB2_meets {w : ℕ} {p : Program} {fn emitPart emitEnc2 : ℕ}
     (hp : p.procs[fn]? = some (lpPackBandPartsB2 emitPart emitEnc2))
     (hpart : Meets w p emitPart ((lpEmitEncPartSpec w).withCost fun x _ => lpEmitEncPartCost x.len))
@@ -735,35 +765,36 @@ public theorem lpPackBandPartsB2_meets {w : ℕ} {p : Program} {fn emitPart emit
   have hgT6 : ps.getD (jC + 6) [] = [b.rev0, b.rev1] := by simpa [jC] using lpBandParts_getD_tail b 6
   clear_value ps jC
   sep_words
+  refine se_abstract_post fun Q' hQ => ?_
+  refine se_hide_mask [false, true] fun H0 hH0 => ?_
+  dsimp only [listFilterBy, List.cons_append, List.nil_append] at hH0 ⊢
   sep_apply (show Assn.list pLens (lpBandLens b) =
       Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
         b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
         b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] from rfl)
-  sep_step; subst n
-  sep_step; subst m
-  sep_step; subst lHost
-  sep_step; subst hole0
-  sep_step; subst hole1
-  sep_step; subst rev0
-  sep_step; subst rev1
-  sep_step; subst p_1
+  iterate 7 sep_step
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hn hm hlHost hhole0 hhole1 hrev0 hrev1
+  subst n m lHost hole0 hole1 rev0 rev1
+  sep_apply (show Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
+        b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
+        b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] =
+      Assn.list pLens (lpBandLens b) from rfl)
+  refine se_unpack_idx 1 rfl hH0 ?_; clear hH0
+  dsimp only [List.take, List.drop, List.cons_append, List.nil_append]
+  sep_step; simp only [List.getElem_cons_zero] at hp_1; subst p_1
   sep_step from (⟨ps, jC, b.coreV0, 0, b.n⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, jC + 1, b.coreV1, 0, b.n⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, jC + 2, b.coreE0, 0, b.m⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, jC + 3, b.coreE1, 0, b.m⟩ : EmitEncPartInput)
-  sep_step; subst p_1
+  sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hp_1; subst p_1
   sep_step from (⟨ps, jC + 4, b.hostEnc, 0, b.hostEnc.length⟩ : EmitEncPartInput)
   sep_step from (ps, jC + 5, b.hole0, b.hole1)
   sep_step from (ps, jC + 6, b.rev0, b.rev1)
-  sep_apply (show Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
-      b.sph0Words.length, b.sph1Words.length, b.inV0.length, b.inV1.length,
-      b.hostEnc.length, b.hole0, b.hole1, b.rev0, b.rev1] = Assn.list pLens (lpBandLens b) from rfl)
-  rw [hfin, hpsdef, hjCdef]
+  rw [hQ, ← hpsdef, ← hjCdef, ← hfin]
   dsimp only [lpEmitEncPartCost, lpEmitEnc2Cost]
   sep_run
-  rw [hcur_6, hfin, hpsdef]
 
 end MinorDecomp

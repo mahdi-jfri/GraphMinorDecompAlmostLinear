@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.BodlRecMath
 public import MinorDecomp.Lean.BodlMatchRow
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Main Lemma 4.1: the loops that build `G / M` and `G * I'`

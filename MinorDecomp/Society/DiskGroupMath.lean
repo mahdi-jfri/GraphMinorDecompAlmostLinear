@@ -6,6 +6,7 @@ public import MinorDecomp.TreeDecomp.CountSort
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Sym.Sym2
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Radix-sort cell grouping and plan validity for `Disk` (Lemma 8.3)

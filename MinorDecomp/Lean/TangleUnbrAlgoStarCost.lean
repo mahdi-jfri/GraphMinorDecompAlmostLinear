@@ -1,6 +1,7 @@
 module
 
 public import MinorDecomp.Lean.HGraphDelBd
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Linear resource bounds for the initial star of Lemma 11.4

@@ -7,6 +7,8 @@ import WordRAM.Sep.Tactic
 import WordRAM.Sep.Entry
 import WordRAM.Std.ListFacts
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The driver `Society` for Theorem 2.2
@@ -1032,20 +1034,20 @@ theorem society_run_of_parts
   have hnd : (linkNames mods).Nodup :=
     societyMods_names_nodup d_sm entryCP fitsCP entryCyl fitsCyl entrySmall hCP_nd hCyl_nd hSm_nd
   have hpl_soc : (societyMod d_sm entryCP fitsCP entryCyl fitsCyl entrySmall).Placed P (linkIndex mods) :=
-    link_placed hnd (by simp [mods, societyMods])
+    link_placed hnd (by first | mem_step | simp [mods, societyMods])
   have hpl_cp : mCP.Placed P (linkIndex mods ∘ ("cp:" ++ ·)) :=
-    placed_of_renameModule (link_placed hnd (by simp [mods, societyMods]))
+    placed_of_renameModule (link_placed hnd (by first | mem_step | simp [mods, societyMods]))
   have hpl_cyl : mCyl.Placed P (linkIndex mods ∘ ("cyl:" ++ ·)) :=
-    placed_of_renameModule (link_placed hnd (by simp [mods, societyMods]))
+    placed_of_renameModule (link_placed hnd (by first | mem_step | simp [mods, societyMods]))
   have hpl_sm : mSmall.Placed P (linkIndex mods ∘ ("sm:" ++ ·)) :=
-    placed_of_renameModule (link_placed hnd (by simp [mods, societyMods]))
+    placed_of_renameModule (link_placed hnd (by first | mem_step | simp [mods, societyMods]))
   have hproc0 : P.procs[0]? = some (societyTop (linkIndex mods "soc:main")
       (linkIndex mods "soc:small")) := by
     have hidx0 : linkIndex mods "society" = 0 := rfl
     rw [← hidx0]
     exact hpl_soc.get (n := "society")
       (b := fun idx => societyTop (idx "soc:main") (idx "soc:small"))
-      (by simp [societyMod])
+      (by first | mem_step | simp [societyMod])
   have hmain_proc : P.procs[linkIndex mods "soc:main"]? = some (societyMain
       (linkIndex mods ("cp:" ++ fitsCP)) (linkIndex mods ("cyl:" ++ fitsCyl))
       (linkIndex mods ("cp:" ++ entryCP)) (linkIndex mods ("cyl:" ++ entryCyl))
@@ -1053,17 +1055,17 @@ theorem society_run_of_parts
     hpl_soc.get (n := "soc:main")
       (b := fun idx => societyMain (idx ("cp:" ++ fitsCP)) (idx ("cyl:" ++ fitsCyl))
         (idx ("cp:" ++ entryCP)) (idx ("cyl:" ++ entryCyl)) (idx "copyUp"))
-      (by simp [societyMod])
+      (by first | mem_step | simp [societyMod])
   have hsmall_proc : P.procs[linkIndex mods "soc:small"]? = some (societySmall d_sm
       (linkIndex mods ("sm:" ++ entrySmall)) (linkIndex mods "fill")
       (linkIndex mods "copyUp")) :=
     hpl_soc.get (n := "soc:small")
       (b := fun idx => societySmall d_sm (idx ("sm:" ++ entrySmall)) (idx "fill") (idx "copyUp"))
-      (by simp [societyMod])
+      (by first | mem_step | simp [societyMod])
   have hfill_proc : P.procs[linkIndex mods "fill"]? = some WordRAM.Std.fill :=
-    hpl_soc.get (n := "fill") (b := fun _ => WordRAM.Std.fill) (by simp [societyMod])
+    hpl_soc.get (n := "fill") (b := fun _ => WordRAM.Std.fill) (by first | mem_step | simp [societyMod])
   have hcopy_proc : P.procs[linkIndex mods "copyUp"]? = some copyUp :=
-    hpl_soc.get (n := "copyUp") (b := fun _ => copyUp) (by simp [societyMod])
+    hpl_soc.get (n := "copyUp") (b := fun _ => copyUp) (by first | mem_step | simp [societyMod])
   refine ⟨c, D_sm + 4, T_tot, P, hT_tot_al, hP_det, fun q hq S hS ω w hw => ?_⟩
   let inp : List ℕ := q :: S.encode
   have hc_pos : 1 ≤ c := by wr_omega

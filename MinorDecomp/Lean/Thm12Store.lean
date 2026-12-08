@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.Thm12Build
 public import MinorDecomp.Lean.BodlLiftLoad
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Theorem 1.2: Main Lemma 4.2 with its work areas

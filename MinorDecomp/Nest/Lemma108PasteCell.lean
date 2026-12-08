@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Surface.PasteProg
 import WordRAM.Sep.Tactic
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The paste into a cell, with the words of its output
@@ -345,13 +347,13 @@ theorem cellPasteMod_meetsW {w : ℕ} {p : Program} {idx : String → ℕ}
     (hpl : cellPasteMod.Placed p idx) :
     Meets w p (idx "pc:paste") (l108CellSpec w 10000) :=
   l108Paste_meets (hpl.get (n := "pc:paste")
-    (b := fun i => pcPaste (i "pc:locate") (i "pc:max") (i "pc:back")) (by simp [cellPasteMod]))
-    (pcLocate_meets (hpl.get (n := "pc:locate") (b := fun _ => pcLocate) (by simp [cellPasteMod])))
-    (pcMax_meets (hpl.get (n := "pc:max") (b := fun _ => pcMax) (by simp [cellPasteMod])))
+    (b := fun i => pcPaste (i "pc:locate") (i "pc:max") (i "pc:back")) (by first | mem_step | simp [cellPasteMod]))
+    (pcLocate_meets (hpl.get (n := "pc:locate") (b := fun _ => pcLocate) (by first | mem_step | simp [cellPasteMod])))
+    (pcMax_meets (hpl.get (n := "pc:max") (b := fun _ => pcMax) (by first | mem_step | simp [cellPasteMod])))
     (l108Back_meets (hpl.get (n := "pc:back")
       (b := fun i => pcPasteBack (i "pc:dict") (i "pc:prepAt") (i "pc:tail"))
-      (by simp [cellPasteMod]))
-      (pcDict_meets (hpl.get (n := "pc:dict") (b := fun _ => pcDict) (by simp [cellPasteMod])))
+      (by first | mem_step | simp [cellPasteMod]))
+      (pcDict_meets (hpl.get (n := "pc:dict") (b := fun _ => pcDict) (by first | mem_step | simp [cellPasteMod])))
       (cellPasteMod_prepAt_meets hpl) (cellPasteMod_tail_meets hpl))
 
 end MinorDecomp

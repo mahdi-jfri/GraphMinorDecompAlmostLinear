@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Nest.L107ChildTracedMath
 public import MinorDecomp.Nest.ChildMapLemmas
 import Mathlib.Data.List.FinRange
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Deterministic child-cylinder builder (`L107ChildCylMath`)

@@ -2,6 +2,8 @@ module
 
 public import MinorDecomp.Wall.FlatTransAlgoAttachmentScan
 public import MinorDecomp.Wall.FlatTransAlgoBoundaryArrays
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Scanning all component boundaries
@@ -137,13 +139,13 @@ theorem flatAllAttachmentsMod_meets {w : ℕ} {p : Program} {idx : String → �
   apply flatAllAttachments_meets
   · exact hp.get (n := "flat_all_attachments")
       (b := fun idx => flatAllAttachments (idx "flat_scan_attachments"))
-      (by simp [flatAllAttachmentsMod])
+      (by first | mem_step | simp [flatAllAttachmentsMod])
   · apply flatScanAttachments_meets
     · exact hp.get (n := "flat_scan_attachments")
         (b := fun idx => flatScanAttachments (idx "flat_record_attachment"))
-        (by simp [flatAllAttachmentsMod])
+        (by first | mem_step | simp [flatAllAttachmentsMod])
     · exact flatRecordAttachment_meets (hp.get (n := "flat_record_attachment")
-        (b := fun _ => flatRecordAttachment) (by simp [flatAllAttachmentsMod]))
+        (b := fun _ => flatRecordAttachment) (by first | mem_step | simp [flatAllAttachmentsMod]))
 
 /-- All three procedures are deterministic and have distinct names. -/
 theorem flatAllAttachmentsMod_deterministic :

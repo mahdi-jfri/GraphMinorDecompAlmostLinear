@@ -9,6 +9,7 @@ import MinorDecomp.Nest.Lemma107ContractClose
 import MinorDecomp.Nest.BandAlgoLetterCrossRunSphereTopMod
 import MinorDecomp.Nest.BandAlgoLetterCrossRunHostMod
 import MinorDecomp.Nest.BandAlgoLetterCrossRunOut
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Closed Crosscap Letter Contract (`bandLetterCrossModClosed_meets`)

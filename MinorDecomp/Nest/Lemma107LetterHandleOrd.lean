@@ -4,6 +4,7 @@ public import MinorDecomp.Nest.Lemma107LetterHandleIn
 public import MinorDecomp.Nest.Lemma107LetterCrop
 import all MinorDecomp.Nest.Lemma107PlanarCrop
 import Mathlib.Data.List.Rotate
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The order of the radial paths of a handle on `Ω_g`

@@ -3,6 +3,9 @@ module
 public import MinorDecomp.Mso.RuntimeEntry
 import WordRAM.Sep.Tactic
 import WordRAM.Syntax
+import MinorDecomp.Wram.MemStep
+import MinorDecomp.Wram.FastNames
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # Runtime-parameterized `BagQuery` module (`bagQueryRuntimeMod`, `bagQueryContract_holds`)
@@ -74,168 +77,7 @@ theorem bagQueryRuntimeMod_noRand : bagQueryRuntimeMod.NoRand := by
   · exact hNew e h idx
 
 theorem bagQueryRuntimeMod_nodup : bagQueryRuntimeMod.names.Nodup := by
-  have h : bagQueryRuntimeMod.names =
-      ["prefixSums", "adjCount", "adjFill", "adjBuild", "bfsScan", "bfs",
-       "doubleEdges", "computeParents", "makeDepthPairs", "rootTree",
-       "fillConst", "findFreeColor", "packBagCode", "markInherited", "assignBorn", "colorAllBags",
-       "attachEdges", "buildCombs", "fixSentinel", "emitTreeEdges",
-       "orderBinaryTree", "buildTreeStage1A", "buildTreeStage1B", "buildTreeStage1", "buildTree",
-       "dpNode", "dpBottomUp", "findAccept", "recoverNode", "recoverTopDown",
-       "decodeOneSet", "decodeSets", "bagQueryExecAuto",
-       "cappedAdd", "cappedPow2", "readGetD", "bagQueryFits",
-       "emitInstr", "emitNeg2", "emitCloseOr", "emitCloseAll",
-       "emitOwnerBagHead", "emitOwnerBagTail", "emitOwnerBag",
-       "emitBagAliveHead", "emitBagAliveMid", "emitBagAlive",
-       "emitIncDisjHead", "emitIncDisjTail", "emitIncDisj", "emitInc",
-       "parseAtom", "parseComp", "execCloseTask", "formulaBodyToRpn", "emitBigAndLab", "formulaToRpn",
-       "pow2Proc", "pow3Proc", "evalPredWram", "fillPredArr",
-       "dtaBotWram", "dtaSubWram", "dtaLabPredWram", "dtaIsSingletonWram",
-       "childStepWram", "dtaChildRelWram",
-       "dtaNegWram", "andStepWram", "dtaAndWram", "projMaskWram", "projAccWram", "dtaProjectWram",
-       "allocAtomDtaWram", "evalRpnPushWram",
-       "evalNegWram", "evalAndWram", "evalProjWram", "evalRpnCombWram", "evalRpnWram",
-       "bagQueryCompileDta", "bagQueryExecCompiled", "bagQueryRuntime"] := rfl
-  rw [h]
-  exact nodup_of_check (by decide)
-
-private theorem placed_sub {m₁ m₂ : Module String} {p : Program} {idx : String → ℕ}
-    (hP : m₂.Placed p idx) (hsub : ∀ q ∈ m₁.procs, q ∈ m₂.procs) : m₁.Placed p idx :=
-  fun n b hq => hP n b (hsub (n, b) hq)
-
-private theorem rpnCompileMod_placed_meets {w : ℕ} {p : Program} {idx : String → ℕ}
-    (hP : rpnCompileMod.Placed p idx) :
-    Meets w p (idx "formulaToRpn") (formulaToRpnSpec w) := by
-  have hM : rpnMacrosMod.Placed p idx :=
-    placed_sub hP fun q hq => by simp [rpnCompileMod, hq]
-  have hEmit := emitInstr_meets (w := w)
-    (hM.get (n := "emitInstr") (b := fun _ => emitInstr) (by simp [rpnMacrosMod]))
-  have hNeg2 := emitNeg2_meets (w := w)
-    (hM.get (n := "emitNeg2") (b := fun idx => emitNeg2 (idx "emitInstr")) (by simp [rpnMacrosMod]))
-    hEmit
-  have hCloseOr := emitCloseOr_meets (w := w)
-    (hM.get (n := "emitCloseOr") (b := fun idx => emitCloseOr (idx "emitInstr")) (by simp [rpnMacrosMod]))
-    hEmit
-  have hCloseAll := emitCloseAll_meets (w := w)
-    (hM.get (n := "emitCloseAll") (b := fun idx => emitCloseAll (idx "emitInstr")) (by simp [rpnMacrosMod]))
-    hEmit
-  have hOBH := emitOwnerBagHead_meets (w := w)
-    (hM.get (n := "emitOwnerBagHead") (b := fun idx => emitOwnerBagHead (idx "emitInstr") (idx "emitNeg2")) (by simp [rpnMacrosMod]))
-    hEmit hNeg2
-  have hOBT := emitOwnerBagTail_meets (w := w)
-    (hM.get (n := "emitOwnerBagTail") (b := fun idx => emitOwnerBagTail (idx "emitInstr") (idx "emitNeg2") (idx "emitCloseOr") (idx "emitCloseAll")) (by simp [rpnMacrosMod]))
-    hEmit hNeg2 hCloseOr hCloseAll
-  have hOB := emitOwnerBag_meets (w := w)
-    (hM.get (n := "emitOwnerBag") (b := fun idx => emitOwnerBag (idx "emitOwnerBagHead") (idx "emitOwnerBagTail")) (by simp [rpnMacrosMod]))
-    hOBH hOBT
-  have hBAH := emitBagAliveHead_meets (w := w)
-    (hM.get (n := "emitBagAliveHead") (b := fun idx => emitBagAliveHead (idx "emitInstr") (idx "emitNeg2") (idx "emitCloseOr")) (by simp [rpnMacrosMod]))
-    hEmit hNeg2 hCloseOr
-  have hBAM := emitBagAliveMid_meets (w := w)
-    (hM.get (n := "emitBagAliveMid") (b := fun idx => emitBagAliveMid (idx "emitInstr") (idx "emitNeg2") (idx "emitCloseOr")) (by simp [rpnMacrosMod]))
-    hEmit hNeg2 hCloseOr
-  have hBA := emitBagAlive_meets (w := w)
-    (hM.get (n := "emitBagAlive") (b := fun idx => emitBagAlive (idx "emitBagAliveHead") (idx "emitBagAliveMid") (idx "emitOwnerBagTail")) (by simp [rpnMacrosMod]))
-    hBAH hBAM hOBT
-  have hIDH := emitIncDisjHead_meets (w := w)
-    (hM.get (n := "emitIncDisjHead") (b := fun idx => emitIncDisjHead (idx "emitInstr") (idx "emitOwnerBag") (idx "emitBagAlive")) (by simp [rpnMacrosMod]))
-    hEmit hOB hBA
-  have hIDT := emitIncDisjTail_meets (w := w)
-    (hM.get (n := "emitIncDisjTail") (b := fun idx => emitIncDisjTail (idx "emitInstr") (idx "emitCloseOr")) (by simp [rpnMacrosMod]))
-    hEmit hCloseOr
-  have hID := emitIncDisj_meets (w := w)
-    (hM.get (n := "emitIncDisj") (b := fun idx => emitIncDisj (idx "emitIncDisjHead") (idx "emitIncDisjTail")) (by simp [rpnMacrosMod]))
-    hIDH hIDT
-  have hInc := emitInc_meets (w := w)
-    (hM.get (n := "emitInc") (b := fun idx => emitInc (idx "emitInstr") (idx "emitCloseOr") (idx "emitIncDisj")) (by simp [rpnMacrosMod]))
-    hEmit hCloseOr hID
-  have hAtom := parseAtom_meets (w := w)
-    (hP.get (n := "parseAtom") (b := fun idx => parseAtom (idx "emitInstr") (idx "emitInc")) (by simp [rpnCompileMod]))
-    hEmit hInc
-  have hComp := parseComp_meets (w := w)
-    (hP.get (n := "parseComp") (b := fun idx => parseComp (idx "emitInstr")) (by simp [rpnCompileMod]))
-    hEmit
-  have hClose := execCloseTask_meets (w := w)
-    (hP.get (n := "execCloseTask") (b := fun idx => execCloseTask (idx "emitInstr")) (by simp [rpnCompileMod]))
-    hEmit
-  have hBody := formulaBodyToRpn_meets (w := w)
-    (hP.get (n := "formulaBodyToRpn") (b := fun idx => formulaBodyToRpn (idx "parseAtom") (idx "parseComp") (idx "execCloseTask")) (by simp [rpnCompileMod]))
-    hAtom hComp hClose
-  have hBig := emitBigAndLab_meets (w := w)
-    (hP.get (n := "emitBigAndLab") (b := fun idx => emitBigAndLab (idx "emitInstr")) (by simp [rpnCompileMod]))
-    hEmit
-  exact formulaToRpn_meets
-    (hP.get (n := "formulaToRpn") (b := fun idx => formulaToRpn (idx "emitInstr") (idx "emitBigAndLab") (idx "formulaBodyToRpn")) (by simp [rpnCompileMod]))
-    hEmit hBig hBody
-
-private theorem dtaCompileMod_placed_meets {w : ℕ} {p : Program} {idx : String → ℕ}
-    (hP : dtaCompileMod.Placed p idx) :
-    Meets w p (idx "pow3Proc") (pow3Spec w) ∧
-    Meets w p (idx "evalRpnWram") (evalRpnSpec w) := by
-  have hC : dtaCombMod.Placed p idx :=
-    placed_sub hP fun q hq => by simp [dtaCompileMod, hq]
-  have hA : dtaAtomicMod.Placed p idx :=
-    placed_sub hC fun q hq => by simp [dtaCombMod, hq]
-  have hPow2 := pow2Proc_meets (w := w)
-    (hA.get (n := "pow2Proc") (b := fun _ => pow2Proc) (by simp [dtaAtomicMod]))
-  have hPow3 := pow3Proc_meets (w := w)
-    (hA.get (n := "pow3Proc") (b := fun _ => pow3Proc) (by simp [dtaAtomicMod]))
-  have hEvalPred := evalPredWram_meets (w := w)
-    (hA.get (n := "evalPredWram") (b := fun _ => evalPredWram) (by simp [dtaAtomicMod]))
-  have hFill := fillPredArr_meets (w := w)
-    (hA.get (n := "fillPredArr") (b := fun idx => fillPredArr (idx "pow3Proc") (idx "evalPredWram")) (by simp [dtaAtomicMod]))
-    hPow3 hEvalPred
-  have hBot := dtaBotWram_meets (w := w)
-    (hA.get (n := "dtaBotWram") (b := fun _ => dtaBotWram) (by simp [dtaAtomicMod]))
-  have hSub := dtaSubWram_meets (w := w)
-    (hA.get (n := "dtaSubWram") (b := fun _ => dtaSubWram) (by simp [dtaAtomicMod]))
-  have hLab := dtaLabPredWram_meets (w := w)
-    (hA.get (n := "dtaLabPredWram") (b := fun _ => dtaLabPredWram) (by simp [dtaAtomicMod]))
-  have hSing := dtaIsSingletonWram_meets (w := w)
-    (hA.get (n := "dtaIsSingletonWram") (b := fun _ => dtaIsSingletonWram) (by simp [dtaAtomicMod]))
-  have hChStep := childStepWram_meets (w := w)
-    (hA.get (n := "childStepWram") (b := fun _ => childStepWram) (by simp [dtaAtomicMod]))
-  have hChild := dtaChildRelWram_meets (w := w)
-    (hA.get (n := "dtaChildRelWram") (b := fun idx => dtaChildRelWram (idx "childStepWram")) (by simp [dtaAtomicMod]))
-    hChStep
-  have hNeg := dtaNegWram_meets (w := w)
-    (hC.get (n := "dtaNegWram") (b := fun _ => dtaNegWram) (by simp [dtaCombMod]))
-  have hAndStep := andStepWram_meets (w := w)
-    (hC.get (n := "andStepWram") (b := fun _ => andStepWram) (by simp [dtaCombMod]))
-  have hAnd := dtaAndWram_meets (w := w)
-    (hC.get (n := "dtaAndWram") (b := fun idx => dtaAndWram (idx "andStepWram")) (by simp [dtaCombMod]))
-    hAndStep
-  have hProjMask := projMaskWram_meets (w := w)
-    (hC.get (n := "projMaskWram") (b := fun _ => projMaskWram) (by simp [dtaCombMod]))
-  have hProjAcc := projAccWram_meets (w := w)
-    (hC.get (n := "projAccWram") (b := fun _ => projAccWram) (by simp [dtaCombMod]))
-  have hProj := dtaProjectWram_meets (w := w)
-    (hC.get (n := "dtaProjectWram") (b := fun idx => dtaProjectWram (idx "projMaskWram") (idx "projAccWram")) (by simp [dtaCombMod]))
-    hProjMask hProjAcc
-  have hAlloc := allocAtomDtaWram_meets (w := w)
-    (hP.get (n := "allocAtomDtaWram") (b := fun idx =>
-      allocAtomDtaWram (idx "dtaBotWram") (idx "dtaSubWram")
-        (idx "dtaIsSingletonWram") (idx "dtaChildRelWram")
-        (idx "fillPredArr") (idx "dtaLabPredWram")) (by simp [dtaCompileMod]))
-    hBot hSub hSing hChild hFill hLab
-  have hPush := evalRpnPushWram_meets (w := w)
-    (hP.get (n := "evalRpnPushWram") (b := fun idx => evalRpnPushWram (idx "pow2Proc") (idx "allocAtomDtaWram")) (by simp [dtaCompileMod]))
-    hPow2 hAlloc
-  have hENeg := evalNegWram_meets (w := w)
-    (hP.get (n := "evalNegWram") (b := fun idx => evalNegWram (idx "dtaNegWram")) (by simp [dtaCompileMod]))
-    hNeg
-  have hEAnd := evalAndWram_meets (w := w)
-    (hP.get (n := "evalAndWram") (b := fun idx => evalAndWram (idx "dtaAndWram")) (by simp [dtaCompileMod]))
-    hAnd
-  have hEProj := evalProjWram_meets (w := w)
-    (hP.get (n := "evalProjWram") (b := fun idx => evalProjWram (idx "pow2Proc") (idx "dtaProjectWram")) (by simp [dtaCompileMod]))
-    hPow2 hProj
-  have hComb := evalRpnCombWram_meets (w := w)
-    (hP.get (n := "evalRpnCombWram") (b := fun idx => evalRpnCombWram (idx "evalNegWram") (idx "evalAndWram") (idx "evalProjWram")) (by simp [dtaCompileMod]))
-    hENeg hEAnd hEProj
-  have hEval := evalRpnWram_meets (w := w)
-    (hP.get (n := "evalRpnWram") (b := fun idx => evalRpnWram (idx "evalRpnPushWram") (idx "evalRpnCombWram")) (by simp [dtaCompileMod]))
-    hPush hComb
-  exact ⟨hPow3, hEval⟩
+  fast_names_nodup
 
 private theorem bagQueryPipeline_placed_meets {w lv le nV nE : ℕ}
     (φ : Formula lv le 0 0 nV nE) (hw : 4 < 2 ^ w)
@@ -259,109 +101,109 @@ private theorem bagQueryPipeline_placed_meets {w lv le nV nE : ℕ}
   have hExec : bagQueryAutoExecMod.Placed p idx :=
     placed_sub hP fun q hq => by simp [bagQueryRuntimeMod, hq]
   have hPre := prefixSums_meets (w := w)
-    (hStd.get (n := "prefixSums") (b := fun _ => prefixSums) (by simp [bagQueryStdMod]))
+    (hStd.get (n := "prefixSums") (b := fun _ => prefixSums) (by first | mem_step | simp [bagQueryStdMod]))
   have hAdjCnt := adjCount_meets hw1
-    (hStd.get (n := "adjCount") (b := fun _ => adjCount) (by simp [bagQueryStdMod]))
+    (hStd.get (n := "adjCount") (b := fun _ => adjCount) (by first | mem_step | simp [bagQueryStdMod]))
   have hAdjFill := adjFill_meets hw1
-    (hStd.get (n := "adjFill") (b := fun _ => adjFill) (by simp [bagQueryStdMod]))
+    (hStd.get (n := "adjFill") (b := fun _ => adjFill) (by first | mem_step | simp [bagQueryStdMod]))
   have hAdjBld := adjBuild_meets
     (hStd.get (n := "adjBuild")
       (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill"))
-      (by simp [bagQueryStdMod]))
+      (by first | mem_step | simp [bagQueryStdMod]))
     hAdjCnt hPre hAdjFill
   have hBfsScan := bfsScan_meets (w := w)
-    (hStd.get (n := "bfsScan") (b := fun _ => bfsScan) (by simp [bagQueryStdMod]))
+    (hStd.get (n := "bfsScan") (b := fun _ => bfsScan) (by first | mem_step | simp [bagQueryStdMod]))
   have hBfs := bfs_meets (w := w)
-    (hStd.get (n := "bfs") (b := fun idx => bfs (idx "bfsScan")) (by simp [bagQueryStdMod]))
+    (hStd.get (n := "bfs") (b := fun idx => bfs (idx "bfsScan")) (by first | mem_step | simp [bagQueryStdMod]))
     hBfsScan
   have hDbl := doubleEdges_meets hw
-    (hRoot.get (n := "doubleEdges") (b := fun _ => doubleEdges) (by simp [bagQueryRootMod]))
+    (hRoot.get (n := "doubleEdges") (b := fun _ => doubleEdges) (by first | mem_step | simp [bagQueryRootMod]))
   have hPar := computeParents_meets hw2
-    (hRoot.get (n := "computeParents") (b := fun _ => computeParents) (by simp [bagQueryRootMod]))
+    (hRoot.get (n := "computeParents") (b := fun _ => computeParents) (by first | mem_step | simp [bagQueryRootMod]))
   have hPairs := makeDepthPairs_meets hw2
-    (hRoot.get (n := "makeDepthPairs") (b := fun _ => makeDepthPairs) (by simp [bagQueryRootMod]))
+    (hRoot.get (n := "makeDepthPairs") (b := fun _ => makeDepthPairs) (by first | mem_step | simp [bagQueryRootMod]))
   have hRootT := rootTree_meets hw
     (hRoot.get (n := "rootTree")
       (b := fun idx => rootTree (idx "doubleEdges") (idx "adjBuild") (idx "bfs")
         (idx "computeParents") (idx "makeDepthPairs"))
-      (by simp [bagQueryRootMod]))
+      (by first | mem_step | simp [bagQueryRootMod]))
     hDbl hAdjBld hBfs hPar hPairs
   have hFill := fillConst_meets hw2
-    (hCol.get (n := "fillConst") (b := fun _ => fillConst) (by simp [bagQueryColorMod]))
+    (hCol.get (n := "fillConst") (b := fun _ => fillConst) (by first | mem_step | simp [bagQueryColorMod]))
   have hFindFree := findFreeColor_meets hw2
-    (hCol.get (n := "findFreeColor") (b := fun _ => findFreeColor) (by simp [bagQueryColorMod]))
+    (hCol.get (n := "findFreeColor") (b := fun _ => findFreeColor) (by first | mem_step | simp [bagQueryColorMod]))
   have hPack := packBagCode_meets hw2
-    (hCol.get (n := "packBagCode") (b := fun _ => packBagCode) (by simp [bagQueryColorMod]))
+    (hCol.get (n := "packBagCode") (b := fun _ => packBagCode) (by first | mem_step | simp [bagQueryColorMod]))
   have hMark := markInherited_meets hw2
-    (hCol.get (n := "markInherited") (b := fun _ => markInherited) (by simp [bagQueryColorMod]))
+    (hCol.get (n := "markInherited") (b := fun _ => markInherited) (by first | mem_step | simp [bagQueryColorMod]))
   have hFix := fixSentinel_meets hw2
-    (hBld.get (n := "fixSentinel") (b := fun _ => fixSentinel) (by simp [bagQueryBuildMod]))
+    (hBld.get (n := "fixSentinel") (b := fun _ => fixSentinel) (by first | mem_step | simp [bagQueryBuildMod]))
   have hEmit := emitTreeEdges_meets hw2
-    (hBld.get (n := "emitTreeEdges") (b := fun _ => emitTreeEdges) (by simp [bagQueryBuildMod]))
+    (hBld.get (n := "emitTreeEdges") (b := fun _ => emitTreeEdges) (by first | mem_step | simp [bagQueryBuildMod]))
   have hOrd := orderBinaryTree_meets hw
     (hBld.get (n := "orderBinaryTree")
       (b := fun idx => orderBinaryTree (idx "emitTreeEdges") (idx "adjBuild") (idx "bfs") (idx "makeDepthPairs"))
-      (by simp [bagQueryBuildMod]))
+      (by first | mem_step | simp [bagQueryBuildMod]))
     hEmit hAdjBld hBfs hPairs
   have hDec1 := decodeOneSet_meets hw2
-    (hExec.get (n := "decodeOneSet") (b := fun _ => decodeOneSet) (by simp [bagQueryAutoExecMod]))
+    (hExec.get (n := "decodeOneSet") (b := fun _ => decodeOneSet) (by first | mem_step | simp [bagQueryAutoExecMod]))
   have hDec := decodeSets_meets (nV := nV) (nE := nE) hw2
-    (hExec.get (n := "decodeSets") (b := fun idx => decodeSets (idx "decodeOneSet")) (by simp [bagQueryAutoExecMod]))
+    (hExec.get (n := "decodeSets") (b := fun idx => decodeSets (idx "decodeOneSet")) (by first | mem_step | simp [bagQueryAutoExecMod]))
     hDec1
   refine ⟨fun k => ?_, fun k => ?_⟩
   · have hAssign := assignBorn_meets (lv := lv) (baseVert := 3 ^ (k + 1) + 1) hw2
-      (hCol.get (n := "assignBorn") (b := fun idx => assignBorn (idx "findFreeColor")) (by simp [bagQueryColorMod]))
+      (hCol.get (n := "assignBorn") (b := fun idx => assignBorn (idx "findFreeColor")) (by first | mem_step | simp [bagQueryColorMod]))
       hFindFree
     have hColor := colorAllBags_meets (lv := lv) (le := le) (k := k) hw2
       (hCol.get (n := "colorAllBags")
         (b := fun idx => colorAllBags (idx "fillConst") (idx "markInherited") (idx "assignBorn") (idx "packBagCode"))
-        (by simp [bagQueryColorMod]))
+        (by first | mem_step | simp [bagQueryColorMod]))
       hFill hMark hAssign hPack
     have hAttach := attachEdges_meets (kPlus1 := k + 1) (le := le)
       (baseEdge := 3 ^ (k + 1) + 1 + (k + 1) * lv) hw2
-      (hBld.get (n := "attachEdges") (b := fun _ => attachEdges) (by simp [bagQueryBuildMod]))
+      (hBld.get (n := "attachEdges") (b := fun _ => attachEdges) (by first | mem_step | simp [bagQueryBuildMod]))
     have hComb := buildCombs_meets (glueCode := 3 ^ (k + 1)) hw2
-      (hBld.get (n := "buildCombs") (b := fun _ => buildCombs) (by simp [bagQueryBuildMod]))
+      (hBld.get (n := "buildCombs") (b := fun _ => buildCombs) (by first | mem_step | simp [bagQueryBuildMod]))
     have h1A := buildTreeStage1A_meets hw
       (hBld.get (n := "buildTreeStage1A")
         (b := fun idx => buildTreeStage1A (idx "rootTree") (idx "fillConst") (idx "colorAllBags"))
-        (by simp [bagQueryBuildMod]))
+        (by first | mem_step | simp [bagQueryBuildMod]))
       hRootT hFill hColor
     have h1B := buildTreeStage1B_meets hw
       (hBld.get (n := "buildTreeStage1B")
         (b := fun idx => buildTreeStage1B (idx "attachEdges") (idx "buildCombs"))
-        (by simp [bagQueryBuildMod]))
+        (by first | mem_step | simp [bagQueryBuildMod]))
       hAttach hComb
     have h1 := buildTreeStage1_meets hw
       (hBld.get (n := "buildTreeStage1")
         (b := fun idx => buildTreeStage1 (idx "buildTreeStage1A") (idx "buildTreeStage1B"))
-        (by simp [bagQueryBuildMod]))
+        (by first | mem_step | simp [bagQueryBuildMod]))
       h1A h1B
     exact buildTree_meets hw
       (hBld.get (n := "buildTree")
         (b := fun idx => buildTree (idx "buildTreeStage1") (idx "fixSentinel") (idx "orderBinaryTree"))
-        (by simp [bagQueryBuildMod]))
+        (by first | mem_step | simp [bagQueryBuildMod]))
       h1 hFix hOrd
   · let A := queryDTA k φ
     let Q := A.numStates
     let total := 2 ^ (nV + nE) * Q * Q
     have hDpNode := dpNode_meets (total := total) (Q := Q) hw2
-      (hExec.get (n := "dpNode") (b := fun _ => dpNode) (by simp [bagQueryAutoExecMod]))
+      (hExec.get (n := "dpNode") (b := fun _ => dpNode) (by first | mem_step | simp [bagQueryAutoExecMod]))
     have hDp := dpBottomUp_meets (A := A) hw2
-      (hExec.get (n := "dpBottomUp") (b := fun idx => dpBottomUp (idx "dpNode")) (by simp [bagQueryAutoExecMod]))
+      (hExec.get (n := "dpBottomUp") (b := fun idx => dpBottomUp (idx "dpNode")) (by first | mem_step | simp [bagQueryAutoExecMod]))
       hDpNode
     have hFind := findAccept_meets (Q := Q) hw2
-      (hExec.get (n := "findAccept") (b := fun _ => findAccept) (by simp [bagQueryAutoExecMod]))
+      (hExec.get (n := "findAccept") (b := fun _ => findAccept) (by first | mem_step | simp [bagQueryAutoExecMod]))
     have hRecNode := recoverNode_meets (total := total) (Q := Q) hw2
-      (hExec.get (n := "recoverNode") (b := fun _ => recoverNode) (by simp [bagQueryAutoExecMod]))
+      (hExec.get (n := "recoverNode") (b := fun _ => recoverNode) (by first | mem_step | simp [bagQueryAutoExecMod]))
     have hRec := recoverTopDown_meets (A := A) hw2
-      (hExec.get (n := "recoverTopDown") (b := fun idx => recoverTopDown (idx "recoverNode")) (by simp [bagQueryAutoExecMod]))
+      (hExec.get (n := "recoverTopDown") (b := fun idx => recoverTopDown (idx "recoverNode")) (by first | mem_step | simp [bagQueryAutoExecMod]))
       hRecNode
     exact bagQueryExecAuto_meets φ
       (hExec.get (n := "bagQueryExecAuto")
         (b := fun idx => bagQueryExecAuto (idx "dpBottomUp") (idx "findAccept")
           (idx "recoverTopDown") (idx "decodeSets"))
-        (by simp [bagQueryAutoExecMod]))
+        (by first | mem_step | simp [bagQueryAutoExecMod]))
       hDp hFind hRec hDec
 
 /-- **Main theorem (`BagQueryContract`)** (Section 2, "Module contracts"; Section 11,
@@ -395,26 +237,26 @@ theorem bagQueryContract_holds : BagQueryContract := by
     have hComp := bagQueryCompileDta_meets
       (hP.get (n := "bagQueryCompileDta")
         (b := fun idx => bagQueryCompileDta (idx "pow3Proc") (idx "formulaToRpn") (idx "evalRpnWram"))
-        (by simp [bagQueryRuntimeMod]))
+        (by first | mem_step | simp [bagQueryRuntimeMod]))
       hPow3 hRpn hEval
     obtain ⟨hBuild, hExec⟩ := bagQueryPipeline_placed_meets φ hw4 hP
     have hExecComp : ∀ k : ℕ, Meets w p (idx "bagQueryExecCompiled") (bagQueryExecCompiledSpec w φ k) :=
       fun k => bagQueryExecCompiled_meets φ k
         (hP.get (n := "bagQueryExecCompiled")
           (b := fun idx => bagQueryExecCompiled (idx "bagQueryExecAuto"))
-          (by simp [bagQueryRuntimeMod]))
+          (by first | mem_step | simp [bagQueryRuntimeMod]))
         (hExec k)
     exact bagQueryRuntime_meets φ
       (hP.get (n := "bagQueryRuntime")
         (b := fun idx => bagQueryRuntime (idx "pow3Proc") (idx "bagQueryCompileDta")
           (idx "buildTree") (idx "bagQueryExecCompiled"))
-        (by simp [bagQueryRuntimeMod]))
+        (by first | mem_step | simp [bagQueryRuntimeMod]))
       hPow3 hComp hBuild hExecComp
   · -- Word size `2 ^ w ≤ 4`: the precondition `hp + budget + r < 2 ^ w` is impossible since `budget > 1000000`.
     have hp_entry := hP.get (n := "bagQueryRuntime")
       (b := fun idx => bagQueryRuntime (idx "pow3Proc") (idx "bagQueryCompileDta")
         (idx "buildTree") (idx "bagQueryExecCompiled"))
-      (by simp [bagQueryRuntimeMod])
+      (by first | mem_step | simp [bagQueryRuntimeMod])
     sep_enter ⟨k, L, D, r⟩ with hL hD hW hphi_w he_w hvl_w hel_w hbo_w hbe_w hte_w hout_w hhp_w
     have h1m := bagQueryTheta_ge_million k φ
     have hS := bagQueryInputSize_pos L D

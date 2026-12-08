@@ -3,6 +3,7 @@ module
 public import MinorDecomp.Dyn.WramRefineDriverRebuildPre
 
 import Mathlib.Tactic.Linarith
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # After the graft and the rebuild: the new decomposition is valid

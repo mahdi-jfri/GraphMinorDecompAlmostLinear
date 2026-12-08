@@ -2,6 +2,7 @@ module
 
 public import MinorDecomp.Lean.ML45Bound
 public import MinorDecomp.Lean.MainLemmaSpecs
+import MinorDecomp.Wram.FastArithHook
 
 /-!
 # The conditions of the stage of Main Lemma 4.5 and of `tangleUnbrMain`
